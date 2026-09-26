@@ -35,11 +35,13 @@ machinery on the two-state carrier.
   `beliefAffinity_eq_localAffinity` grounds `A` in
   `FEP.PathThermodynamics.localAffinity`.
 * Carriers stay decidable and finite (`Bool`); every rate or scaling
-  hypothesis is explicit.  No new axioms, no `sorry`, no `native_decide`.
+  hypothesis is explicit.  No new axioms, no proof placeholders, no
+  `native_decide`.
 * `FepSketches.ness_flow` is imported as its first consumer (orphan adoption
   marker); no mathematical dependence on it is used or claimed.
-* This file is standalone: it is not wired into the generated `fep_all.lean` —
-  the topics-row wire-up is a post-acceptance coordinator chore.
+* This file is rostered in the formal resource manifest and is imported by the
+  generated `fep_all.lean`; its catalogue topics are bridged from
+  `formal/compositions/efe_time_scale_separation.lean`.
 -/
 
 namespace FEP.TimeScaleEFE
