@@ -29,9 +29,8 @@ and is cited (not restated) for the reversible boundary.
   `A_10 = -1/4 < 0`, so no such boundary holds.
 * Carriers stay finite (`Fintype`); every hypothesis is explicit.  No new
   axioms, no proof placeholders, no `native_decide`.
-* This file is standalone: it is not wired into the generated `fep_all.lean`;
-  the catalogue wire-up (topic row, formal-resource roster entry, aggregate
-  hoist) is a post-acceptance coordinator chore.
+* This file is wired into the generated `fep_all.lean` (wave-4 catalogue
+  wire-up: topic row, formal-resource roster entry, aggregate hoist).
 -/
 
 namespace FEP.LawWeightedSplit
