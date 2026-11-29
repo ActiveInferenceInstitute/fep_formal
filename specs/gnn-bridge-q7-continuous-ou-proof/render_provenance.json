@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/dev/shm/fep-v521-preflight/727fd8e/tmp/q7-render-pyvt4vdf/FepLeanContinuousOU.md",
-    "/dev/shm/fep-v521-preflight/727fd8e/tmp/q7-render-pyvt4vdf/rendered"
+    "/dev/shm/gnn-wave2/fep/python-3.14/tmp/q7-render-at03132m/FepLeanContinuousOU.md",
+    "/dev/shm/gnn-wave2/fep/python-3.14/tmp/q7-render-at03132m/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "331bc86c329e275442095ddd4bfe3af74c4caa7d57d426d33a013a613b0711a2"
+    "sha256": "dee2b14749f01b8fcea380e05ad3446df5e3399af330b91e1d13fa9131dbff7a"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -182,13 +182,13 @@
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
       "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
       "src/fep_formal/output/release_bundle/__init__.py": "8e8b404c9f474ba6ab0b4a59acc9c52213b499ee99a5a6668a4eb7b50ba0aa81",
-      "src/fep_formal/output/release_bundle/_acceptance.py": "2985b881bd15f80a8b95691d5a817cafa95c63c95389da5e24c7878c41452333",
+      "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
       "src/fep_formal/output/release_bundle/_constants.py": "b13e7bc26863d8a471c6602b607d795d8d509e2701974794dd4cd153f4ed4367",
-      "src/fep_formal/output/release_bundle/_core.py": "850c62dc10ec455432f4e48d34d737fa7351630b8dcb0c27615c6bffc0a3ace3",
+      "src/fep_formal/output/release_bundle/_core.py": "b6865534034bd9bb6ff58dfd4a73549c7ad3de8f630e9a21fd995b94eaad3d16",
       "src/fep_formal/output/release_bundle/_identity.py": "f23124b2b2a7bad04e40257b2df374474954af32e5741d5e6562a9c4a708eaad",
-      "src/fep_formal/output/release_bundle/_manuscript.py": "27de570490bed1b0d48be628b9fe242f8f1e807855307aa72b0635ce638b6c79",
+      "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
       "src/fep_formal/output/release_bundle/_prerequisites.py": "6c3c846f2c3e5cf5495764988fbbbc9661f9e25b8f183266a0c0fe79524fd337",
       "src/fep_formal/output/release_bundle/_validate.py": "1bf23495a6737ab2ad42bab129266aab0c22fe31a93bf965da70e71c5ad2516a",
       "src/fep_formal/output/render_fonts.py": "e9554be08c11a029959f84e945fe0ed95b3dd42f3099122653f9d10afdb59951",
@@ -209,7 +209,7 @@
       "src/fep_formal/verification/_jsonutil.py": "8e389db30143881d795eecc8786df2ff5d9c21dd2fc1592e92e501991cee8e9d",
       "src/fep_formal/verification/_subprocess.py": "42a72dcd5da9501d61085bd8622dd87b4a2373db79c69e91d6c3ec7961406982",
       "src/fep_formal/verification/_toolchain.py": "aa86bc78b147a0ea8be0ff7d7f33c4743fc8db4762eca9176f9646896f88a280",
-      "src/fep_formal/verification/environment.py": "05e69e1592e4d006dbc21f70d70672d88b9c5a42155fc781abe6cdb6148b4377",
+      "src/fep_formal/verification/environment.py": "86c4da1ca5d2adc5a8c0bb36f63469e7ec912ab0d658217f261a468ad34f7c45",
       "src/fep_formal/verification/formalism_audit.py": "e57f28e03d67dcc37bec4a56fe33483a7425a1f236f0cfb6db48071ec19f672f",
       "src/fep_formal/verification/gnn_artifact_proof.py": "07e48fc01d65621c1ba4e03e24046d261917177e89a21761268e1abb57efe673",
       "src/fep_formal/verification/gnn_artifact_receipt.py": "2a13a621b1de77ab65a1b4de5979b2db475a8b93b06f15fdefffb438a9ec28bb",
@@ -339,15 +339,15 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "4ffc6bd74fc320387c1fc87b75d45a165d4e4668b1727d7d5bed86960b952595"
+      "uv.lock": "fffb45521f0da769db7b6874b750657f11891737fa6789db1e9aac2df102a2cd"
     },
     "gnn": {
       "docs/gnn/gnn_syntax.md": "c12f97444e7e5afc6cbfd9838c308e3ca593283a67ccc94a43a31fe816a276a4",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "a604ff3a0e9fd3d571a3f1b6a77cc2e8ff9489f3380f5e9dd5e7fd21dca51085",
+      "pyproject.toml": "e69f2790cabba98a1f19f774bcea1cf8ff1257767f2cfe1a58ca181777591d46",
       "src/gnn/main.py": "0cc97329773d681cacef176048157bf4c561f88c0be1960174cc1248c783e72a",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "9afd870894db5d17d8d8a7bdec6ffdb14044e4ee9538f6007a0302b4402c3bd3"
+      "uv.lock": "bd4a3a6e6c243402d074f64df687b27c311b373ae75ab3b8ec273c242aab67c6"
     }
   },
   "owners_before": {
@@ -513,13 +513,13 @@
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
       "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
       "src/fep_formal/output/release_bundle/__init__.py": "8e8b404c9f474ba6ab0b4a59acc9c52213b499ee99a5a6668a4eb7b50ba0aa81",
-      "src/fep_formal/output/release_bundle/_acceptance.py": "2985b881bd15f80a8b95691d5a817cafa95c63c95389da5e24c7878c41452333",
+      "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
       "src/fep_formal/output/release_bundle/_constants.py": "b13e7bc26863d8a471c6602b607d795d8d509e2701974794dd4cd153f4ed4367",
-      "src/fep_formal/output/release_bundle/_core.py": "850c62dc10ec455432f4e48d34d737fa7351630b8dcb0c27615c6bffc0a3ace3",
+      "src/fep_formal/output/release_bundle/_core.py": "b6865534034bd9bb6ff58dfd4a73549c7ad3de8f630e9a21fd995b94eaad3d16",
       "src/fep_formal/output/release_bundle/_identity.py": "f23124b2b2a7bad04e40257b2df374474954af32e5741d5e6562a9c4a708eaad",
-      "src/fep_formal/output/release_bundle/_manuscript.py": "27de570490bed1b0d48be628b9fe242f8f1e807855307aa72b0635ce638b6c79",
+      "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
       "src/fep_formal/output/release_bundle/_prerequisites.py": "6c3c846f2c3e5cf5495764988fbbbc9661f9e25b8f183266a0c0fe79524fd337",
       "src/fep_formal/output/release_bundle/_validate.py": "1bf23495a6737ab2ad42bab129266aab0c22fe31a93bf965da70e71c5ad2516a",
       "src/fep_formal/output/render_fonts.py": "e9554be08c11a029959f84e945fe0ed95b3dd42f3099122653f9d10afdb59951",
@@ -540,7 +540,7 @@
       "src/fep_formal/verification/_jsonutil.py": "8e389db30143881d795eecc8786df2ff5d9c21dd2fc1592e92e501991cee8e9d",
       "src/fep_formal/verification/_subprocess.py": "42a72dcd5da9501d61085bd8622dd87b4a2373db79c69e91d6c3ec7961406982",
       "src/fep_formal/verification/_toolchain.py": "aa86bc78b147a0ea8be0ff7d7f33c4743fc8db4762eca9176f9646896f88a280",
-      "src/fep_formal/verification/environment.py": "05e69e1592e4d006dbc21f70d70672d88b9c5a42155fc781abe6cdb6148b4377",
+      "src/fep_formal/verification/environment.py": "86c4da1ca5d2adc5a8c0bb36f63469e7ec912ab0d658217f261a468ad34f7c45",
       "src/fep_formal/verification/formalism_audit.py": "e57f28e03d67dcc37bec4a56fe33483a7425a1f236f0cfb6db48071ec19f672f",
       "src/fep_formal/verification/gnn_artifact_proof.py": "07e48fc01d65621c1ba4e03e24046d261917177e89a21761268e1abb57efe673",
       "src/fep_formal/verification/gnn_artifact_receipt.py": "2a13a621b1de77ab65a1b4de5979b2db475a8b93b06f15fdefffb438a9ec28bb",
@@ -670,15 +670,15 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "4ffc6bd74fc320387c1fc87b75d45a165d4e4668b1727d7d5bed86960b952595"
+      "uv.lock": "fffb45521f0da769db7b6874b750657f11891737fa6789db1e9aac2df102a2cd"
     },
     "gnn": {
       "docs/gnn/gnn_syntax.md": "c12f97444e7e5afc6cbfd9838c308e3ca593283a67ccc94a43a31fe816a276a4",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "a604ff3a0e9fd3d571a3f1b6a77cc2e8ff9489f3380f5e9dd5e7fd21dca51085",
+      "pyproject.toml": "e69f2790cabba98a1f19f774bcea1cf8ff1257767f2cfe1a58ca181777591d46",
       "src/gnn/main.py": "0cc97329773d681cacef176048157bf4c561f88c0be1960174cc1248c783e72a",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "9afd870894db5d17d8d8a7bdec6ffdb14044e4ee9538f6007a0302b4402c3bd3"
+      "uv.lock": "bd4a3a6e6c243402d074f64df687b27c311b373ae75ab3b8ec273c242aab67c6"
     }
   },
   "render_route": [
@@ -688,7 +688,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "a60ccb55d6a0b151996b8ef7080367ccf0a03cc3ede8a3ace34f09a9d5cf8e64",
+  "source_pin_sha256": "44fa7c015466318d950366eb35694f6af9159cb6c8edfaf87456bce6a491364f",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }
