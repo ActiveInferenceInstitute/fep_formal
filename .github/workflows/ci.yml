@@ -126,6 +126,7 @@ jobs:
               docs_only = bool(paths) and all(
                   path.suffix == ".md"
                   and (len(path.parts) == 1 or path.parts[0] == "docs")
+                  and path.parts[:2] != ("docs", "manuscript")
                   and path.name not in {
                       "formalism-coverage.md", "theorem-maturity-audit.md",
                       "lean-landscape.md",
@@ -180,6 +181,7 @@ jobs:
               docs_only = bool(paths) and all(
                   path.suffix == ".md"
                   and (len(path.parts) == 1 or path.parts[0] == "docs")
+                  and path.parts[:2] != ("docs", "manuscript")
                   and path.name not in {
                       "formalism-coverage.md", "theorem-maturity-audit.md",
                       "lean-landscape.md",

@@ -1365,7 +1365,8 @@ def plan_publication_capture(
         )
     )
     test_paths = _capture_directory_paths(root / "tests")
-    manuscript_paths = _capture_directory_paths(root / "docs" / "manuscript")
+    manuscript_dir = root / "docs" / "manuscript"
+    manuscript_paths = _capture_directory_paths(manuscript_dir)
     template_links = _capture_template_links(template, root)
     template_paths = _capture_directory_paths(template, resource_links=template_links)
     if not (template / "scripts/pipeline/stage_03_render.py").is_file():
@@ -1411,7 +1412,7 @@ def plan_publication_capture(
     collection_cache = paths("output/.cache/tests_collected.json")
     manuscript_projections = paths(
         "docs/manuscript/manuscript_vars.yaml",
-        f"manuscript/{UNIFIED_FORMALISM_CATALOGUE_FILENAME}",
+        f"docs/manuscript/{UNIFIED_FORMALISM_CATALOGUE_FILENAME}",
     )
     citation = paths("CITATION.cff")
     render = _capture_render_outputs(root)
@@ -1450,7 +1451,7 @@ def plan_publication_capture(
             ),
             render,
             3600,
-            ((root / "docs" / "manuscript", manuscript_paths), (template, template_paths)),
+            ((manuscript_dir, manuscript_paths), (template, template_paths)),
         ),
         stage(
             "python",
@@ -1467,7 +1468,7 @@ def plan_publication_capture(
             ),
             python,
             10800,
-            ((root / "tests", test_paths), (root / "docs" / "manuscript", manuscript_paths)),
+            ((root / "tests", test_paths), (manuscript_dir, manuscript_paths)),
         ),
         stage("numerical", (), common, numerical, 120),
         stage(
@@ -1505,7 +1506,7 @@ def plan_publication_capture(
             3600,
             (
                 (root / "tests", test_paths),
-                (root / "docs" / "manuscript", manuscript_paths),
+                (manuscript_dir, manuscript_paths),
                 (template, template_paths),
             ),
         ),
@@ -1661,7 +1662,8 @@ def _publication_capture_worker(
     elif stage == "render":
         errors = (
             *receipt_defects(
-                root / "docs/render-acceptance.json", manuscript_dir=root / "docs" / "manuscript"
+                root / "docs/render-acceptance.json",
+                manuscript_dir=root / "docs" / "manuscript",
             ),
             *bundle._rendered_manuscript_errors(root),
             *bundle.publication_manuscript_errors(root, source_date_epoch=source_epoch),

@@ -286,10 +286,13 @@ _FLOOR_LOCK_SHA256 = "5301956db0694e7fe19949769480a03bbe24a4fcdd76511b5449086710
 # grouping under pytest 9.2's private NodeId change) rewrote the wheel
 # inventory and is likewise not reversible line-by-line. The next profile
 # advances only pytest-httpserver to 1.2.1, ruff to 0.17.4 and types-PyYAML
-# to 20261111. Both profiles share the authenticated predecessor archive.
+# to 20261111. The third advances only ruff to 0.17.5 and types-PyYAML to
+# 20261113, with pytest still 9.1.1 for the same reason. All three profiles
+# share the authenticated predecessor archive.
 _DEPENDENCY_UPGRADE_LOCK_SHA256S = (
     "ba277c91ae48671009f68b75a367ec93ce4a598cd678599c22f1534c5ecaae4b",
     "0dde7b33869c6508caa52c0d836b13e9908429d520a6eafc4f1387021215d918",
+    "eac04aae6655702ca5d054b973162d4a9c4ec5f8a0e475a7341e0fb79592a1c5",
 )
 
 

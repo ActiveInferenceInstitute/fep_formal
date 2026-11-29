@@ -166,7 +166,10 @@ def _manuscript_inputs(project_root: Path) -> tuple[Path, ...]:
         rendered_root / source.name
         for source in bundle.manuscript_source_files(root / "docs" / "manuscript")
     )
-    return (*rendered, root / "docs" / "manuscript" / "09z_unified_formalism_catalogue.md")
+    return (
+        *rendered,
+        root / "docs" / "manuscript" / "09z_unified_formalism_catalogue.md",
+    )
 
 
 def _manuscript_source_records(

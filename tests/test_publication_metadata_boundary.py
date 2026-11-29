@@ -18,7 +18,7 @@ from fep_formal.output.publication_metadata import (
 
 
 def _asset_project(root: Path) -> tuple[dict[str, object], bytes]:
-    (root / "docs" / "manuscript").mkdir()
+    (root / "docs" / "manuscript").mkdir(parents=True)
     image = root / "cover.png"
     Image.new("RGB", (2, 2), (10, 20, 30)).save(image)
     data = image.read_bytes()
