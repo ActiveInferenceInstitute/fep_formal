@@ -460,7 +460,10 @@ def test_relation_captions_follow_the_canonical_counts_and_a_changed_count(
         (PROJECT_ROOT / "docs" / "formalism-coverage.json").read_text(encoding="utf-8")
     )
     source = (
-        PROJECT_ROOT / "docs" / "manuscript" / "08b_mathematical_positioning_supplement.md"
+        PROJECT_ROOT
+        / "docs"
+        / "manuscript"
+        / "08b_mathematical_positioning_supplement.md"
     ).read_text(encoding="utf-8")
     caption = next(line for line in source.splitlines() if f"#fig:{figure} " in line)
     count = coverage["relation_counts"][kind]
@@ -474,9 +477,9 @@ def test_relation_captions_follow_the_canonical_counts_and_a_changed_count(
 def test_second_expansion_heading_does_not_grow_with_the_full_catalogue() -> None:
     from fep_formal.output.rendering import substitute_placeholders
 
-    source = (PROJECT_ROOT / "docs" / "manuscript" / "04i_formalism_catalogue_155.md").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        PROJECT_ROOT / "docs" / "manuscript" / "04i_formalism_catalogue_155.md"
+    ).read_text(encoding="utf-8")
     heading = source.splitlines()[0]
     # Distinct synthetic counts expose an accidental use of the live total
     # instead of the endpoint owned by this particular expansion.
@@ -496,9 +499,9 @@ def test_second_expansion_heading_does_not_grow_with_the_full_catalogue() -> Non
 def test_second_expansion_current_toolchain_comes_from_workspace_variables() -> None:
     from fep_formal.output.rendering import substitute_placeholders
 
-    source = (PROJECT_ROOT / "docs" / "manuscript" / "04i_formalism_catalogue_155.md").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        PROJECT_ROOT / "docs" / "manuscript" / "04i_formalism_catalogue_155.md"
+    ).read_text(encoding="utf-8")
     toolchain_paragraph = next(
         paragraph
         for paragraph in source.split("\n\n")

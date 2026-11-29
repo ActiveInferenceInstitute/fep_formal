@@ -62,9 +62,9 @@ def test_numerical_receipt_rejects_incomplete_or_extra_live_roster(
 
 def test_python_receipts_bind_full_roster_and_coverage_floor(tmp_path: Path) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     test_root = tmp_path / "tests"
     test_root.mkdir()
     source = tmp_path / "src/fep_formal"
@@ -143,9 +143,9 @@ def test_python_receipts_require_actual_testcase_and_coverage_line_records(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     (manuscript / "manuscript_vars.yaml").write_text(
         "tests:\n  collected: 1\n", encoding="utf-8"
     )
@@ -169,9 +169,9 @@ def test_python_receipts_aggregate_invalid_junit_and_coverage_records(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     (manuscript / "manuscript_vars.yaml").write_text(
         "tests:\n  collected: 0\n", encoding="utf-8"
     )
@@ -207,10 +207,10 @@ def test_python_receipts_bind_the_exact_collected_node_id_roster(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     source = tmp_path / "src/fep_formal"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     source.mkdir(parents=True)
     (source / "a.py").write_text("value = 1\n", encoding="utf-8")
     (manuscript / "manuscript_vars.yaml").write_text(
@@ -256,10 +256,10 @@ def test_python_receipts_reject_noncanonical_coverage_source_records(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     source = tmp_path / "src/fep_formal"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     source.mkdir(parents=True)
     (source / "real.py").write_text("value = 1\n", encoding="utf-8")
     (manuscript / "manuscript_vars.yaml").write_text(
@@ -290,9 +290,9 @@ def test_python_coverage_floor_uses_exact_line_counters_not_rounded_rate(
     tmp_path: Path,
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     (manuscript / "manuscript_vars.yaml").write_text(
         "tests:\n  collected: 1\n", encoding="utf-8"
     )
@@ -325,10 +325,10 @@ def test_python_acceptance_is_emitted_only_by_the_exact_stable_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     tests = tmp_path / "tests"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     tests.mkdir()
     source = tmp_path / "src/fep_formal"
     source.mkdir(parents=True)
@@ -500,10 +500,10 @@ def test_python_acceptance_rolls_back_when_inputs_or_executor_change_during_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     tests = tmp_path / "tests"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     tests.mkdir()
     source = tmp_path / "src/fep_formal"
     source.mkdir(parents=True)
@@ -591,10 +591,10 @@ def test_python_acceptance_rolls_back_after_an_interrupted_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     tests = tmp_path / "tests"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     tests.mkdir()
     (tests / "test_fixture.py").write_text(
         "def test_fixture():\n    assert True\n", encoding="utf-8"
@@ -637,10 +637,10 @@ def test_python_acceptance_failure_removes_partial_new_receipts_and_restores_pri
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     output = tmp_path / "output"
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs" / "manuscript"
     tests = tmp_path / "tests"
     output.mkdir()
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     tests.mkdir()
     (tests / "test_fixture.py").write_text(
         "def test_fixture():\n    assert True\n", encoding="utf-8"

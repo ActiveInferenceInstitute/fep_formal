@@ -98,7 +98,8 @@ def discover_files(docs_dir: Path, *, include_root: bool) -> list[Path]:
     """Return the Markdown files in scope (``docs/**``, plus the repo with ``include_root``)."""
     manuscript = docs_dir / "manuscript"
     files = sorted(
-        path for path in docs_dir.glob("**/*.md")
+        path
+        for path in docs_dir.glob("**/*.md")
         if not path.is_relative_to(manuscript) or path.name in CONTRACT_NAMES
     )
     if not include_root:

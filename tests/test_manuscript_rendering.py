@@ -257,7 +257,9 @@ def test_render_manuscript_fails_closed_when_graphical_abstract_is_tampered(
     source = _write_graphical_abstract_render_fixture(tmp_path)
     asset = source / "assets/graphical-abstract.png"
     asset.parent.mkdir()
-    data = bytearray((PROJ / "docs/manuscript/assets/graphical-abstract.png").read_bytes())
+    data = bytearray(
+        (PROJ / "docs/manuscript/assets/graphical-abstract.png").read_bytes()
+    )
     data[-1] ^= 1
     asset.write_bytes(data)
     destination = tmp_path / "build"
@@ -305,7 +307,7 @@ def test_manuscript_projection_drift_detects_stale_stable_data(
         PROJ / "src" / "fep_formal" / "formal",
         tmp_path / "src" / "fep_formal" / "formal",
     )
-    (tmp_path / "manuscript").mkdir()
+    (tmp_path / "docs" / "manuscript").mkdir(parents=True)
     _copy_publication_metadata(tmp_path)
     (tmp_path / "tests").mkdir()
     monkeypatch.setattr(
@@ -580,8 +582,8 @@ def test_render_projects_canonical_cover_author_and_rejects_stale_variables(
 ) -> None:
     from fep_formal.output.publication_metadata import load_publication_author
 
-    source = tmp_path / "manuscript"
-    source.mkdir()
+    source = tmp_path / "docs" / "manuscript"
+    source.mkdir(parents=True)
     _copy_publication_metadata(tmp_path)
     _stage_asset_roster(tmp_path)
     (source / "01_chapter.md").write_text("Authored chapter\n")
