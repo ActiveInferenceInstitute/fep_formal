@@ -109,3 +109,18 @@ use them. Source-text coverage totals alone are not native audit evidence.
 Follow the [local contract](AGENTS.md) and the
 [source-owner evidence policy](../../../AGENTS.md#source-of-truth). Preserve
 historical receipts at their original source epoch when a resource changes.
+
+## Factorized GNN payloads
+
+`FEP.GnnFactorized` extends the discrete GNN denotation to documents with one
+likelihood for each outcome modality and one transition tensor, prior and habit
+for each state factor. `FactorizedPayload.joint` is the `DiscretePayload` on the
+products of the state factors, the modalities and the policies, each entry the
+product of the components' entries. `FactorizedPayload.Lawful.joint` proves
+that lawful components give a joint payload meeting every payload field of
+`DiscreteConforms`. The converse is false: two priors with totals `2` and
+`1 / 2` have a joint payload that is a law. `FactorizedConforms` adds the
+document conditions (well-formedness, declared dimensions, parameterization),
+and `twoFactorConforms` proves them for a two-factor Boolean exemplar. The
+module builds no `GenerativeModel` from a joint payload and states nothing
+about ontology terms.

@@ -158,6 +158,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         "FepSketches.active_inference": 44,
         "FepSketches.gnn_denotation": 7,
         "FepSketches.gnn_denotation_continuous": 9,
+        "FepSketches.gnn_denotation_factorized": 11,
         "FepSketches.gnn_render_statements": 7,
         "FepSketches.markov_blanket": 9,
         "FepSketches.information_geometry": 33,
