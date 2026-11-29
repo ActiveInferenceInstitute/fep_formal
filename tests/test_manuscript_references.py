@@ -215,9 +215,9 @@ def test_local_and_record_groups_are_checked_without_mathlib() -> None:
 
 def test_fep008_prose_names_the_row_not_a_bare_lemma() -> None:
     """fep-008's proof paragraph must not print a catalogue name as Mathlib's."""
-    prose = (PROJ / "docs" / "manuscript" / "04b_framework_active_inference.md").read_text(
-        encoding="utf-8"
-    )
+    prose = (
+        PROJ / "docs" / "manuscript" / "04b_framework_active_inference.md"
+    ).read_text(encoding="utf-8")
     assert "`fep008_min_agrees_on_value`" in prose
     assert "`min_agrees_on_value`" not in prose
 

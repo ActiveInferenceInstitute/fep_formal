@@ -695,21 +695,23 @@ def test_rendered_metadata_validates_canonical_bytes_and_rejects_extra_members(
         yaml.safe_dump(variables), encoding="utf-8"
     )
     rendered = tmp_path / "output/manuscript"
-    bundle_module.render_manuscript(tmp_path / "manuscript", rendered, variables)
+    bundle_module.render_manuscript(
+        tmp_path / "docs" / "manuscript", rendered, variables
+    )
     assert bundle_module._rendered_manuscript_errors(tmp_path) == ()
     actual = rendered / name
     if mutation == "missing":
         actual.unlink()
     elif mutation == "symlink":
         actual.unlink()
-        actual.symlink_to(tmp_path / "manuscript" / name)
+        actual.symlink_to(tmp_path / "docs" / "manuscript" / name)
     else:
         actual.write_bytes(actual.read_bytes() + b"changed\n")
     expected = "stale" if mutation == "stale" else "missing"
     assert bundle_module._rendered_manuscript_errors(tmp_path) == (
         f"rendered manuscript member is {expected}: {name}",
     )
-    shutil.copyfile(tmp_path / "manuscript" / name, rendered / "restored-copy")
+    shutil.copyfile(tmp_path / "docs" / "manuscript" / name, rendered / "restored-copy")
     actual.unlink(missing_ok=True)
     (rendered / "restored-copy").rename(actual)
     (rendered / "unowned.bib").write_bytes(b"unknown metadata\n")
@@ -757,7 +759,11 @@ def test_release_rejects_manuscript_sources_that_escape_through_symlinks(
         ),
         (
             "docs/formalism-atlas.svg",
-            "required file traverses a symlink",
+            "required regular file is missing",
+        ),
+        (
+            "docs",
+            "manuscript source is not a canonical regular file",
         ),
     ],
 )
@@ -769,7 +775,18 @@ def test_publication_renderer_rejects_symlinked_metadata_appendix_and_resources(
 ) -> None:
     _minimal_manuscript(tmp_path)
     canonical = tmp_path / relative
-    if relative.startswith(("output/manuscript/assets/", "docs/")):
+    if relative == "docs":
+        # The whole documentation tree, which holds the manuscript sources and
+        # the atlas, reached through a symlinked ancestor: the sources are
+        # refused before any resource is read.
+        outside_docs = tmp_path / "outside-docs"
+        canonical.rename(outside_docs)
+        canonical.symlink_to(outside_docs, target_is_directory=True)
+    atlas_resource = relative in {
+        "output/manuscript/assets/formalism-atlas.svg",
+        "docs/formalism-atlas.svg",
+    }
+    if atlas_resource:
         source = tmp_path / "docs/manuscript/01_chapter.md"
         rendered = tmp_path / "output/manuscript/01_chapter.md"
         source.write_text("![Atlas](../docs/formalism-atlas.svg)\n", encoding="utf-8")
@@ -779,15 +796,21 @@ def test_publication_renderer_rejects_symlinked_metadata_appendix_and_resources(
         (outside / canonical.name).write_text("<svg/>", encoding="utf-8")
         if relative.startswith("output/manuscript/assets/"):
             docs = tmp_path / "docs"
-            docs.mkdir()
+            docs.mkdir(exist_ok=True)
             (docs / "formalism-atlas.svg").write_text("<svg/>", encoding="utf-8")
             (outside / "graphical-abstract.png").write_bytes(
                 (PROJ / "docs/manuscript/assets/graphical-abstract.png").read_bytes()
             )
-        if canonical.parent.exists():
-            shutil.rmtree(canonical.parent)
-        canonical.parent.symlink_to(outside, target_is_directory=True)
-    else:
+        if relative.startswith("docs/"):
+            # ``docs`` also holds the manuscript sources, which must stay
+            # reachable, so alias the resource file itself.
+            canonical.unlink(missing_ok=True)
+            canonical.symlink_to(outside / canonical.name)
+        else:
+            if canonical.parent.exists():
+                shutil.rmtree(canonical.parent)
+            canonical.parent.symlink_to(outside, target_is_directory=True)
+    elif relative != "docs":
         outside = tmp_path / f"outside-{canonical.name}"
         outside.write_bytes(canonical.read_bytes())
         canonical.unlink()

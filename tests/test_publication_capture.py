@@ -112,8 +112,8 @@ def test_publication_capture_native_rejection_preserves_projection_pair(
     from fep_formal.output.release_bundle._core import _publication_capture_worker
     from fep_formal.verification import lean_verifier as verifier_module
 
-    directory = tmp_path / "manuscript"
-    directory.mkdir()
+    directory = tmp_path / "docs" / "manuscript"
+    directory.mkdir(parents=True)
     originals = {
         name: b"preserved projection\n"
         for name in ("manuscript_vars.yaml", "09z_unified_formalism_catalogue.md")
@@ -162,7 +162,7 @@ def test_publication_capture_projects_final_native_values_and_rejects_stale_valu
     from fep_formal.output.release_bundle._core import _publication_capture_worker
     from fep_formal.verification import lean_verifier as verifier_module
 
-    (tmp_path / "manuscript").mkdir()
+    (tmp_path / "docs" / "manuscript").mkdir(parents=True)
     (tmp_path / "output/.cache").mkdir(parents=True)
     receipt = tmp_path / "output/native-verification.json"
     receipt.write_text(json.dumps({"duration_s": 1.125}))
@@ -1317,7 +1317,7 @@ def test_publication_capture_real_renderer_asset_source_mutation_rejects(
     program = (
         "from pathlib import Path;import sys;"
         "from fep_formal.output.rendering import render_manuscript;"
-        "root=Path(sys.argv[1]);render_manuscript(root/'manuscript',root/'output/manuscript',{});"
+        "root=Path(sys.argv[1]);render_manuscript(root/'docs'/'manuscript',root/'output/manuscript',{});"
         "Path(sys.argv[2]).write_bytes(b'asset changed during render')"
     )
     stage = PublicationCaptureStage(
