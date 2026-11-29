@@ -1775,7 +1775,7 @@ def _render_candidate(root: Path) -> Path:
     from fep_formal.output.render_log import build_acceptance_receipt
 
     manuscript = root / "docs" / "manuscript"
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     (manuscript / "01_abstract.md").write_text("A named scientific model.\n")
     (manuscript / "09z_unified_formalism_catalogue.md").write_text("# Catalogue\n")
     (manuscript / "config.yaml").write_text("title: Render barrier fixture\n")
@@ -1800,7 +1800,7 @@ def _render_candidate(root: Path) -> Path:
         0,
     )
     receipt = root / "docs/render-acceptance.json"
-    receipt.parent.mkdir()
+    receipt.parent.mkdir(exist_ok=True)
     receipt.write_text(
         json.dumps(build_acceptance_receipt(manuscript, pdf, counts=counts))
     )
@@ -1837,7 +1837,9 @@ def test_render_barrier_rejects_invalid_receipts_before_reproduction(
     elif defect == "malformed":
         receipt.write_text("invalid JSON")
     elif defect == "stale_config":
-        (tmp_path / "docs/manuscript/config.yaml").write_text("title: Changed fixture\n")
+        (tmp_path / "docs/manuscript/config.yaml").write_text(
+            "title: Changed fixture\n"
+        )
     elif defect == "stale_references":
         (tmp_path / "docs/manuscript/references.bib").write_text(
             "% Changed reference input.\n"
@@ -1883,7 +1885,9 @@ def test_render_barrier_binds_acceptance_and_independent_reproduction(
                 "publication manuscript member is stale: output/manuscript/fep.pdf",
             )
         if defect == "source_race":
-            (root / "docs/manuscript/01_abstract.md").write_text("Changed during check.\n")
+            (root / "docs/manuscript/01_abstract.md").write_text(
+                "Changed during check.\n"
+            )
         elif defect == "receipt_race":
             receipt.write_text(receipt.read_text() + "\n")
         return ()

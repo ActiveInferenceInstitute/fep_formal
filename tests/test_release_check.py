@@ -81,7 +81,12 @@ def test_repository_metadata_agrees_on_one_release() -> None:
             "dependency",
         ),
         ("CITATION.cff", "date-released: ", "date-released: 1999-01-01 #", "CITATION"),
-        ("docs/manuscript/config.yaml", "  version: ", "  version: 0.0.1 #", "manuscript"),
+        (
+            "docs/manuscript/config.yaml",
+            "  version: ",
+            "  version: 0.0.1 #",
+            "manuscript",
+        ),
         ("config/settings.yaml", "  version: ", "  version: 0.0.1 #", "settings"),
         (".aii/config.yaml", "Release v", "Release v0.0.", ".aii"),
         (".aii/config.yaml", "updated: '", "updated: '1999-01-01' #", ".aii"),

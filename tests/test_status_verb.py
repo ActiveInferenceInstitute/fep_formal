@@ -70,7 +70,7 @@ def manuscript_tree(root: Path) -> Path:
     """Stage a minimal typeset manuscript, including the generated appendix
     the render receipt covers and fails closed without, under *root*."""
     manuscript = root / "docs" / "manuscript"
-    manuscript.mkdir()
+    manuscript.mkdir(parents=True)
     (manuscript / "01_chapter.md").write_text("# Chapter\n\nText.\n")
     (manuscript / "preamble.md").write_text("\\usepackage{fontspec}\n")
     (manuscript / "09z_unified_formalism_catalogue.md").write_text(
@@ -530,8 +530,8 @@ def test_consumed_screenshot_and_census_mutations_block_input_stability(
     receipt.parent.mkdir(parents=True)
     receipt.write_text("{}\n")
     if relative == "output/manuscript/01_chapter.md":
-        manuscript = tmp_path / "manuscript"
-        manuscript.mkdir()
+        manuscript = tmp_path / "docs" / "manuscript"
+        manuscript.mkdir(parents=True)
         (manuscript / "01_chapter.md").write_text("A consumed chapter.\n")
     observed = tmp_path / relative
     observed.parent.mkdir(parents=True, exist_ok=True)

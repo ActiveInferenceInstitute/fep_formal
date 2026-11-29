@@ -274,7 +274,10 @@ def _check_references_bib(project_root: Path) -> tuple[bool, str]:
         elif character == "}":
             depth -= 1
             if depth < 0:
-                return False, "docs/manuscript/references.bib has an unmatched closing brace"
+                return (
+                    False,
+                    "docs/manuscript/references.bib has an unmatched closing brace",
+                )
     if depth:
         return False, "docs/manuscript/references.bib has an unmatched opening brace"
 

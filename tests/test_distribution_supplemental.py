@@ -83,8 +83,8 @@ def _exercise_render_artifact_staging(
     )
     # The operator context supplies this real fixture HEAD below. Git commands
     # and recorded entry OIDs stay real; the fixture is never called the pin.
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
     (manuscript / "01_abstract.md").write_text("A rendered statement.\n")
     (manuscript / "preamble.md").write_text("\\setmainfont{TestFont}\n")
     (manuscript / "09z_unified_formalism_catalogue.md").write_text("Appendix.\n")

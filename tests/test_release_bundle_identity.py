@@ -226,7 +226,9 @@ def test_release_metadata_rejects_swapped_or_absent_doi_identity(
     tmp_path: Path, plane: str, replacement: str | None
 ) -> None:
     _write_release_metadata_fixture(tmp_path)
-    relative = "docs/manuscript/config.yaml" if plane == "manuscript" else "CITATION.cff"
+    relative = (
+        "docs/manuscript/config.yaml" if plane == "manuscript" else "CITATION.cff"
+    )
     path = tmp_path / relative
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
     if plane == "software":
