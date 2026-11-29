@@ -1,5 +1,17 @@
 ## Unreleased
 
+- Add `FEP.GnnFactorized` (`gnn_denotation_factorized.lean`): payload tables
+  for a family of state factors and outcome modalities, their joint
+  `DiscretePayload` on the product carriers, the implication from lawful
+  components to every payload field of `DiscreteConforms` for the joint
+  payload, a document-level `FactorizedConforms` predicate and a two-factor
+  Boolean exemplar. The implication runs one way, no `GenerativeModel` is
+  built, and ontology terms are not constrained. The manifest transition is
+  recognized by exact digest in the historical custody controls. Evidence:
+  the module and the full `FepSketches` library build natively without
+  warnings; strict catalog verification, serial Lean tests and hosted
+  acceptance remain pending (Issue #283).
+
 - Add publication metadata boundary tests and refresh the GNN source pair to
   `2001b94fe6f5`, retaining the existing coverage floors.
 

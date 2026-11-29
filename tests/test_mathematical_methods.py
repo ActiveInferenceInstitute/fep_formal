@@ -273,7 +273,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - proof_performance_extension
             - landauer_extension
         )
-        == 2185
+        == 2196
     )
     assert "not a certified" not in data["theorem_analysis"]["analysis_boundary"]
     assert (
