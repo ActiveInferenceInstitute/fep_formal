@@ -14,13 +14,15 @@ repository's own owner bytes separately. Update this pointer when the
 `gnn.commit` in the custody record changes.
 
 The job uses the pinned `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
-(v7.0.1), `astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2`
-(v10.3.3) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
+(v7.0.1), `astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d`
+(v10.4.0) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
 (v7.0.2), and calls `bash scripts/gate.sh gnn`. It does not use
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 
-The job still reports for documentation-only pull requests, skipping its
-heavier steps, and runs the GNN–FEP reader described below, then
+The workflow defines this job for all pull requests. It skips the conformance
+arm for Markdown changes admitted by the documentation allowlist. This
+pointer's `.github/` location is outside that allowlist. The arm runs the
+GNN–FEP reader described below, then
 `generate_probe.py --check` under `specs/gnn-bridge-q5-artifact-proof` and
 `specs/cascadia-geo-act-proof`,
 `check_geo_notation_bridge.py --check` over
@@ -42,7 +44,7 @@ gives pin parsing, pin and pointer validation, and `*.gnn.md` validation one
 home: `gnn.importers` in the pinned GNN revision. This repository adopts that
 reader and keeps no copy of it.
 
-The revision recorded here before this change was
+Before the shared-reader cutover, the recorded revision was
 `2778e65c2228148417b2cf71832eb86a019785fb`, with no release tag. That tree
 predates `src/gnn/importers.py` (`e6a9d3917`), so neither the module nor
 `python -m gnn.importers` existed in the environment the pin named:
@@ -51,7 +53,7 @@ newer checkout was diagnostic only. The pin then named `v5.1.0` at
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, the first release carrying the
 reader. The custody record subsequently named `2001b94fe6f55f7532619d8d53bb28c705997a94`
 and the integration checkpoint `c44896439ad8e2e2b50ef99f519182550098807e`.
-It now names `1e3235b06aab576369a522b1dd330692e0457390`.
+It later named `1e3235b06aab576369a522b1dd330692e0457390` before the current checkpoint.
 `bash scripts/gate.sh gnn` installs the current revision and runs:
 
 ```bash
