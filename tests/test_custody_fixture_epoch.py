@@ -120,10 +120,13 @@ def test_synthetic_epoch_uses_real_isolated_historical_validator(
     current_owners = current_r0._manifest_owners(
         (REPO_ROOT / current_r0.MANIFEST_PATH).read_text()
     )
-    assert len(owners) == 69 and len(current_owners) == 72
+    assert len(owners) == 69 and len(current_owners) == 73
     category_resource = "compositions/finite_kernel_category.lean"
     assert category_resource in {owner["resource"] for owner in current_owners}
     assert category_resource not in {owner["resource"] for owner in owners}
+    factorized_resource = "gnn_denotation_factorized.lean"
+    assert factorized_resource in {owner["resource"] for owner in current_owners}
+    assert factorized_resource not in {owner["resource"] for owner in owners}
     assert before == _production_snapshot()
     # The current validator refuses synthetic rewrites of the immutable past.
     with pytest.raises(ValueError, match="immutable R0 prior changed"):

@@ -11,23 +11,23 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Metric | Count |
 | --- | ---: |
 | Stable topics | 168 |
-| Maintained formal modules | 72 |
-| Foundation modules | 45 |
+| Maintained formal modules | 73 |
+| Foundation modules | 46 |
 | Topic theorem declarations | 590 |
-| Formal-resource theorem declarations | 1857 |
-| Foundation theorem declarations | 1471 |
-| Total theorem declarations | 2447 |
+| Formal-resource theorem declarations | 1868 |
+| Foundation theorem declarations | 1482 |
+| Total theorem declarations | 2458 |
 | Topic definitions | 95 |
-| Formal-resource definitions | 980 |
-| Total definitions | 1075 |
+| Formal-resource definitions | 984 |
+| Total definitions | 1079 |
 | Topic abbreviations | 7 |
 | Formal-resource abbreviations | 39 |
 | Total abbreviations | 46 |
-| Formal-resource structures | 56 |
+| Formal-resource structures | 60 |
 | Distinct Mathlib imports | 80 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 411 |
-| Internal formal-module dependencies | 173 |
+| Formal-resource import edges | 415 |
+| Internal formal-module dependencies | 174 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
 | Checked formal pairings | 118 |
@@ -269,6 +269,7 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.gnn_document` | `foundation` | 0 | 42 | 7 | — |
 | `FepSketches.gnn_denotation` | `foundation` | 7 | 16 | 2 | `FepSketches.active_inference`, `FepSketches.gnn_document` |
 | `FepSketches.gnn_denotation_continuous` | `foundation` | 9 | 12 | 2 | `FepSketches.gnn_document`, `FepSketches.linear_gaussian_semigroup` |
+| `FepSketches.gnn_denotation_factorized` | `foundation` | 11 | 4 | 4 | `FepSketches.gnn_denotation` |
 | `FepSketches.gnn_render_statements` | `foundation` | 7 | 8 | 1 | `FepSketches.active_inference`, `FepSketches.finite_markov_dynamics`, `FepSketches.finite_probability`, `FepSketches.gnn_denotation`, `FepSketches.gnn_document` |
 | `FepSketches.efe_policy_selection` | `foundation` | 25 | 5 | 0 | `FepSketches.controlled_markov`, `FepSketches.policy_tree`, `FepSketches.variational_duality` |
 | `FepSketches.perception_action_loop` | `foundation` | 40 | 18 | 1 | `FepSketches.active_inference`, `FepSketches.continuous_time_markov`, `FepSketches.controlled_markov`, `FepSketches.finite_markov_dynamics`, `FepSketches.policy_tree`, `FepSketches.temporal_inference` |
