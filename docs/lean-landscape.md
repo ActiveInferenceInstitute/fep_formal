@@ -70,7 +70,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `native_blanket` | foundation | `FEP.NativeBlanket` | markov_blanket |
 | `path_thermodynamics` | foundation | `FEP.PathThermodynamics` | finite_markov_dynamics, variational_duality |
 
-## Layer 4 (10 modules)
+## Layer 4 (11 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -81,6 +81,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `compositions.thermo_geometry` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, families.path_thermodynamics, path_thermodynamics, geometric_optimization |
 | `decision_risk` | foundation | `FEP.DecisionRisk` | native_blanket, finite_information |
 | `empirical_risk` | foundation | `FEP.EmpiricalRisk` | learning_theory |
+| `gnn_denotation_factorized` | foundation | `FEP.GnnFactorized` | gnn_denotation |
 | `gnn_render_statements` | foundation | `FEP.GnnRenderStatements` | gnn_document, gnn_denotation, active_inference, finite_probability, finite_markov_dynamics |
 | `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov |
 | `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov |
@@ -163,7 +164,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | --- | --- | --- | --- |
 | `composed` | aggregate | `—` | compositions.core, compositions.measure_variational, compositions.control_temporal, compositions.causal_predictive, compositions.thermo_geometry, compositions.collective_learning, compositions.risk_calibration, compositions.policy_trees, compositions.native_blanket_transfer, compositions.exponential_family, compositions.continuous_time, compositions.finite_scientific_implications, compositions.finite_policy_action, compositions.finite_reference_agent, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.smooth_reference_kernel, compositions.finite_kernel_category, compositions.efe_policy_selection, compositions.perception_action_loop, compositions.bayesian_model_reduction, compositions.efe_time_scale_separation, compositions.helmholtz_ao_ness, compositions.geometric_mechanics, compositions.h3_case_study |
 
-Total maintained formal modules: **72** across **14** dependency layers.
+Total maintained formal modules: **73** across **14** dependency layers.
 
 
 ## Reading order

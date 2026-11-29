@@ -264,6 +264,28 @@ _CATEGORY_OWNER_ANCHOR = (
     b'        declaration_namespace="FEPComposed.SmoothReferenceKernel",\n'
     b"    ),\n"
 )
+# The factorized GNN denotation is a second prospective foundation owner. Its
+# manifest block is recognized by exact digest and subtracted before the
+# category transition, so the historical preimage is recovered unchanged.
+_FACTORIZED_MANIFEST_SHA256 = (
+    "92d9e1908f419512bec33786655e264508ae12322b9fd84f7b576378d928393e"
+)
+_FACTORIZED_OWNER_BLOCK = (
+    b"    FormalModule(\n"
+    b'        resource="gnn_denotation_factorized.lean",\n'
+    b'        lean_module="FepSketches.gnn_denotation_factorized",\n'
+    b"        role=FormalModuleRole.FOUNDATION,\n"
+    b'        declaration_namespace="FEP.GnnFactorized",\n'
+    b"    ),\n"
+)
+_FACTORIZED_OWNER_ANCHOR = (
+    b"    FormalModule(\n"
+    b'        resource="gnn_denotation_continuous.lean",\n'
+    b'        lean_module="FepSketches.gnn_denotation_continuous",\n'
+    b"        role=FormalModuleRole.FOUNDATION,\n"
+    b'        declaration_namespace="FEP.GnnContinuous",\n'
+    b"    ),\n"
+)
 HISTORICAL_METADATA_ARCHIVE = "tests/fixtures/historical_h3_custody_metadata.json"
 HISTORICAL_METADATA_ARCHIVE_SHA256 = (
     "8ae9aff5bdc2061bdae4d419ec8203dc5f10975a379f35c3000cff814ff71d5d"
@@ -420,8 +442,13 @@ def historical_manifest_bytes(project_root: Path, live: bytes) -> bytes:
     if live.count(enum_note) == 1 and hashlib.sha256(unannotated).hexdigest() in {
         _HISTORICAL_MANIFEST_SHA256,
         _CATEGORY_MANIFEST_SHA256,
+        _FACTORIZED_MANIFEST_SHA256,
     }:
         live = unannotated
+    if hashlib.sha256(live).hexdigest() == _FACTORIZED_MANIFEST_SHA256:
+        assert live.count(_FACTORIZED_OWNER_BLOCK) == 1
+        assert live.count(_FACTORIZED_OWNER_ANCHOR + _FACTORIZED_OWNER_BLOCK) == 1
+        live = live.replace(_FACTORIZED_OWNER_BLOCK, b"", 1)
     live_digest = hashlib.sha256(live).hexdigest()
     assert live_digest in {_HISTORICAL_MANIFEST_SHA256, _CATEGORY_MANIFEST_SHA256}, (
         "unreviewed live custody manifest: src/fep_formal/formal/manifest.py"
