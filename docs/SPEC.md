@@ -10,7 +10,7 @@ link must resolve from its owning Markdown file. Generated manuscript inputs are
 The [root required-check inventory](../AGENTS.md#required-checks) owns the
 complete command list, including strict root-inclusive links and Markdown
 hygiene, pin/latest-stable audit and manuscript cross-references.
-[Testing](testing.md) explains local and hosted acceptance boundaries.
+[Testing](development/testing.md) explains local and hosted acceptance boundaries.
 
 Claims about catalog compilation must be backed by a current validated
 native receipt. Claims about maintained-module declarations and axioms must be
@@ -18,6 +18,14 @@ backed by the formalism audit. Claims about Hermes/OpenGauss execution must be
 backed by an independently validated complete `full` result and its manifest.
 Offline catalog output must be labeled as catalog data, and numerical
 dashboard witnesses must never be described as proof evidence.
+
+## Documentation layout
+
+The [documentation map](README.md) routes readers through the operator,
+reference, development, integration, research, publication, and review
+sections. Each section has its own index. The [flat index](documentation-index.md)
+lists canonical paths. Generated reports and historical records keep the
+paths used by their producers and receipts.
 
 ## Prospective design boundary
 

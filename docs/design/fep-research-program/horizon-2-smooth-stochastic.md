@@ -78,7 +78,7 @@ The historical pre-H2.7 aggregate is not the current authoring target.
 **Depends on:** H1 exit.
 
 **Single owner:** the active H2 spec owns exact probe files; stable pin claims
-remain in [`docs/lean4.md`](../../lean4.md).
+remain in [`docs/lean4.md`](../../research/lean4.md).
 
 **Accepted result:** 25 `go`, 13 optional no-go, three historical blocking
 no-go rows, and one historical upstream-required row. H2.5b-R0/H2.5b now

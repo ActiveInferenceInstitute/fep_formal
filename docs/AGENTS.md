@@ -8,9 +8,15 @@ Use FEP_Formal for the current project name. Preserve `fep_formal` imports,
 `fep-formal` commands and other real interface identifiers; dated reviews and
 coordinated mirror contracts retain their recorded source epoch.
 
+Use the [documentation map](README.md) to place an authored page in the
+section that owns its purpose. Update that section's index and the
+[flat index](documentation-index.md) when the canonical path changes.
+Compatibility landings at established paths point to the maintained
+page and keep the anchors required by external links and diagnostics.
+
 The [repository contract](../AGENTS.md#required-checks) owns the complete check
-list; [testing.md](testing.md) explains the validation tiers. The release gate
-is [release.md](release.md), checked by `release_check.py`. For documentation
+list; [testing.md](development/testing.md) explains the validation tiers. The release gate
+is [release.md](publication/release.md), checked by `release_check.py`. For documentation
 changes, run the strict link, Markdown hygiene and cross-reference checks from
 the canonical list at the project root.
 

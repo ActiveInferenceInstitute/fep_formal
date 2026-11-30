@@ -10,7 +10,7 @@ Later measured results belong to the source-bound execution and claim records;
 the canonical backlog owns subsequent delivery status.
 
 Release history: `v1.5.0` (2026-10-06) shipped the untagged `1.4.0`
-candidate through the [release procedure](../../release.md). The
+candidate through the [release procedure](../../publication/release.md). The
 [release overview](../../../README.md#release) owns the current release line. The original
 [nine-criterion program](../../../specs/comprehensive-science-improvement/PROTOCOL.md)
 remains binding; a successful subset or a new version cannot close it.
@@ -102,7 +102,7 @@ owns dated observations and failures.
 4. [Study closure](../../../specs/h3-reference-study/BUNDLE-DESIGN.md):
    outcome-bound claim/review/package bindings and fresh reproduction.
 5. [Remaining current acceptance](../../../specs/comprehensive-science-improvement/NEXT.md)
-   and [required checks](../../testing.md).
+   and [required checks](../../development/testing.md).
 6. [H2 mathematical contracts](horizon-2-smooth-stochastic.md) and
    [dependency map](dependency-map.md): retained dependencies and exclusions,
    rather than a new instruction to reopen completed H1/H2 slices.
