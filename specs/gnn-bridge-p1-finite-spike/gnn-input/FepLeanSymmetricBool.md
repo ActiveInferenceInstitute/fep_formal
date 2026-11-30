@@ -147,14 +147,14 @@ no planning depth, no precision modulation.
 
 ## Signature
 source_repository: fep_lean
-source_commit: 1472a9f1489e1abe0863eaf3bd20e02c9ca87d38
+source_commit: 9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: d5687ba31efd2607848c5e50c74ae08824cbc477
+pipeline_commit: 37e75649898e2d5891c64558318a12e2b3a42a17
 lean_module: lean/FepSketches/active_inference.lean
 lean_structure: FEP.ActiveInference.GenerativeModel
 lean_instance: FEP.ActiveInference.symmetricBoolModel trueBiasedPolicyPrior
 projection_tool: fep_lean specs/gnn-bridge-p1-finite-spike/projection.py (bridge P1/P2 deterministic emitter)
 target_syntax: GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: exact Lean rationals emitted as shortest exact terminating decimal strings; non-terminating expansions are a no-go, never rounded
-source_owners_sha256: 6f6d0fd16e4253218f66a9dbdba670f26a42bd2bba2fdae5ed192db2589721e7
-pipeline_owners_sha256: 7ecfdfdaadadba1a16916e48dbc977032d2c966b2c4eb4b2007470192c3c1b57
+source_owners_sha256: 22b8d954fed33e705bb5e2f6960378e8191a6501a8616aa1f27d930f1da368d3
+pipeline_owners_sha256: 3ca2575ba89e413e91f687b30da2f1cb3fb1fae92c1c448da0cb0171a44c933c

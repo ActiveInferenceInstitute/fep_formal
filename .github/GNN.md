@@ -4,8 +4,9 @@
 `.github/workflows/ci.yml`. This repository has no `.github/gnn-pin.json`; its
 custody record is `specs/gnn-bridge-w2-source-custody/source-pin.json`
 (schema_version 1), whose `gnn` entry names commit
-`d5687ba31efd2607848c5e50c74ae08824cbc477` (the GNN 5.3.0 manuscript publication checkpoint;
-the compound pin records a commit without a `tag`) and
+`37e75649898e2d5891c64558318a12e2b3a42a17` (the head of GNN's 5.4.0 relicensing branch,
+`claude/gnn-relicense-apache-cc-by`, GNN PR #454; the compound pin records a commit
+without a `tag`) and
 the SHA-256 of six GNN owner
 files (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
 `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md` and

@@ -137,9 +137,9 @@ v0.2 rounding. One-step horizon, passive (no control input).
 
 ## Signature
 source_repository: fep_lean
-source_commit: 1472a9f1489e1abe0863eaf3bd20e02c9ca87d38
+source_commit: 9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: d5687ba31efd2607848c5e50c74ae08824cbc477
+pipeline_commit: 37e75649898e2d5891c64558318a12e2b3a42a17
 lean_module: lean/FepSketches/compositions/smooth_reference_kernel.lean
 lean_structure: FEP.SmoothReferenceKernel composition instance
 lean_instance: selectedDynamics/selectedPrior/selectedFilter
@@ -147,5 +147,5 @@ exact_formulas: F = exp(-1); Q = 1 - exp(-2)  # recorded verbatim per contract v
 projection_tool: specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py (bridge P4b, contract v0.2)
 target_syntax: GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: contract v0.2: terminating decimals emit exactly; non-terminating exact Lean reals emit as float64 (shortest round-trip repr) with the exact formula recorded verbatim in provenance; consumers treat the float as an approximation, never as the Lean value
-source_owners_sha256: 6f6d0fd16e4253218f66a9dbdba670f26a42bd2bba2fdae5ed192db2589721e7
-pipeline_owners_sha256: 7ecfdfdaadadba1a16916e48dbc977032d2c966b2c4eb4b2007470192c3c1b57
+source_owners_sha256: 22b8d954fed33e705bb5e2f6960378e8191a6501a8616aa1f27d930f1da368d3
+pipeline_owners_sha256: 3ca2575ba89e413e91f687b30da2f1cb3fb1fae92c1c448da0cb0171a44c933c
