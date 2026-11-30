@@ -77,13 +77,13 @@ uv run python scripts/_maint_build_lean_landscape.py --check
 uv run fep-formal atlas --check
 uv run fep-formal dashboard --check
 uv run fep-formal catalogue
-uv run python scripts/render_manuscript.py --check
-uv run python scripts/render_manuscript.py --output-dir output/manuscript
 ```
 
 The projection commands with `--check` are non-mutating freshness checks.
 Remove `--check` only when a maintained owner was intentionally changed and
 its projection must be regenerated.
+
+### Restore native and manuscript outputs
 
 For a genuinely cold Lean workspace, use the bounded setup owner instead of
 manually manipulating `.lake` internals:
@@ -97,6 +97,20 @@ uv run fep-formal verify --fail-on-warnings \
 
 `lake exe cache get` restores the exact pinned Mathlib binary cache; a source
 rebuild of all upstream Mathlib modules is normally unnecessary.
+
+Strict manuscript validation requires claim-ready verification evidence for the
+current source. The native receipt above supplies that evidence for this local
+recovery. Rerun the catalog to include the receipt in the generated manuscript
+variables, then check and hydrate the manuscript:
+
+```bash
+uv run fep-formal catalogue
+uv run python scripts/render_manuscript.py --check
+uv run python scripts/render_manuscript.py --output-dir output/manuscript
+```
+
+The [local render runbook](../../scripts/README.md#local-render-runbook) owns
+the native PDF build and render acceptance.
 
 ## External Gauss and Hermes state
 
