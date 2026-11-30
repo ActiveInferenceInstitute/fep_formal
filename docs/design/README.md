@@ -32,8 +32,8 @@ and accepts them. They must not reserve future `fep-NNN` identifiers or add
 planned objects to generated coverage. Current implementation status belongs
 to the linked spec while active and to its archived acceptance record after
 exit; catalog and formalism ownership remain with the files listed in the
-[topic reference](../topics-reference.md) and
-[formalism authorship guide](../authorship-guide.md).
+[topic reference](../reference/topics-reference.md) and
+[formalism authorship guide](../development/authorship-guide.md).
 
 ## Design rules
 

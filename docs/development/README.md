@@ -1,0 +1,23 @@
+# Development
+
+Architecture, contribution workflow, and validation for changes to the maintained source.
+
+| Document | Use |
+| --- | --- |
+| [Architecture](architecture.md) | Package boundaries and the data flow between the catalog, Lean, Hermes, and OpenGauss. |
+| [Pipeline](pipeline.md) | Stages, execution modes, and programmatic result contracts. |
+| [Development guide](development.md) | Local setup, owner contracts, and bounded publication capture. |
+| [Testing](testing.md) | Local and CI validation, installed-wheel coverage, and evidence boundaries. |
+| [Local gate arms](gates.md) | The local gate entry point, check arms, and measured timings. |
+| [Branch coverage](coverage-branch.md) | Coverage policy and what the gate measures. |
+| [Quality-gate decision record (updated 2026-10-15)](quality.md) | Lint, formatting, and the dated quality policy record. |
+| [Formalism authorship guide](authorship-guide.md) | Author and review canonical formalism rows. |
+| [Scaffold portability](scaffold-portability.md) | Reuse the checkout and documentation scaffold. |
+| [FEP_Formal identity migration](identity-migration.md) | Canonical interfaces, deprecated aliases, and release transition. |
+
+## Related
+
+- [Required check inventory](../../AGENTS.md#required-checks)
+- [Contribution rules](../../CONTRIBUTING.md)
+
+[Documentation map](../README.md)

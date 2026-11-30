@@ -125,7 +125,7 @@ it outside the operator boundary.
 
 ## Navigation
 
-- [Hermes](hermes.md)
-- [Pipeline](pipeline.md)
-- [Public API](api.md)
-- [Documentation index](README.md)
+- [Hermes](../integrations/hermes.md)
+- [Pipeline](../development/pipeline.md)
+- [Public API](../reference/api.md)
+- [Documentation index](../README.md)

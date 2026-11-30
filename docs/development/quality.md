@@ -7,15 +7,15 @@
 ## Current policy — 2026-10-15
 
 Ruff lint and formatting remain blocking zero-debt gates. The
-[root required-check inventory](../AGENTS.md#required-checks) owns their exact
+[root required-check inventory](../../AGENTS.md#required-checks) owns their exact
 commands: lint covers the repository with the reviewed exclusions in
-[`pyproject.toml`](../pyproject.toml), while formatting covers `src`, `tests`,
+[`pyproject.toml`](../../pyproject.toml), while formatting covers `src`, `tests`,
 `scripts` and `docs`. Mypy checks `src`, `scripts` and `docs` with the declared
 3.14 target. The earlier narrower lint command below records its source epoch;
 it is not the current command owner.
 
 The aggregate coverage gate remains at 89% **line** coverage. Additional
-[package line floors](coverage-floors.json) use the authenticated baseline and
+[package line floors](../coverage-floors.json) use the authenticated baseline and
 selection rule in the [coverage guide](coverage-branch.md). CI checks the same
 split-suite XML after isolated Chrome appends its data; a high aggregate cannot
 mask a package below its floor. Missing package evidence rejects. The temporary
@@ -31,9 +31,9 @@ fallback. Both checks must pass under the pinned development dependency before
 acceptance is recorded for a source epoch.
 Exceptions require a reviewed `pyproject.toml` rule policy or a narrowly scoped,
 justified line-local suppression. The two `S102` suppressions currently in
-[`tests/test_release_bundle_manuscript.py`](../tests/test_release_bundle_manuscript.py) execute only
+[`tests/test_release_bundle_manuscript.py`](../../tests/test_release_bundle_manuscript.py) execute only
 allowlisted functions from held local workflow syntax. A separate suppression
-in [tests/_support/custody_fixture_knobs.py](../tests/_support/custody_fixture_knobs.py)
+in [tests/_support/custody_fixture_knobs.py](../../tests/_support/custody_fixture_knobs.py)
 loads the byte-checked historical validator for a synthetic, disposable test
 epoch. These suppressions do not authorize broad ignores, an informational CI
 wrapper or a lint fallback. Source review of an exception does not establish
@@ -74,6 +74,6 @@ by treating lint and format as separate gates with distinct promotion criteria.
 
 ## Related contracts
 
-- [Ideal-state assessment](../ISA.md)
-- [Canonical backlog](../TODO.md)
+- [Ideal-state assessment](../../ISA.md)
+- [Canonical backlog](../../TODO.md)
 - [Development checks](development.md)
