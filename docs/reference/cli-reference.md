@@ -1,6 +1,8 @@
 # CLI reference
 
-The only public command is `fep-formal`.
+Use `fep-formal` for all current commands. The package installs `fep-lean`
+as a deprecated alias during the
+[2.x compatibility period](../development/identity-migration.md).
 
 `methods` supports portable installed resources and numerical inputs without a checkout. The other
 substantive commands are source-checkout-bound and reject a
@@ -143,6 +145,7 @@ operation runs. Installed help remains available outside a checkout.
 | `verify` | Checkout and built pinned Lean/Mathlib workspace; optional topic/area filters | Starts native Lean compilation with temporary probe files; `--receipt PATH` writes the requested receipt. No Hermes or OpenGauss | Platforms supported by the pinned Lean workspace | 0 means every selected body passed the requested policy. Use `--fail-on-warnings` for publication and independently validate the receipt; a filtered run does not establish the full sealed roster. |
 | `bridge status`, `bridge emit --check`, `bridge verify-certificate` | Explicit `--gnn-root PATH`, current source bindings and the verb's identified document/result/receipt inputs | Read-only source/projection or certificate comparison; no model, compiler or emitting subprocess | Static inspection with the named checkout's Python dependencies | 0 means the named check passed; stale/malformed custody or failed comparison returns nonzero. Review changed owners before any explicit re-pin. Numerical certificate agreement does not prove generated-runner execution. |
 | `bridge verify-document` | Explicit GNN checkout, `--document PATH` and built Lean workspace | Imports the named extraction route and starts a temporary native Lean probe; writes a receipt only when requested | Named GNN/Python and pinned Lean runtime | 0 means the requested syntax/well-formedness check passed. Use `--fail-on-warnings` for strict checking; this does not prove denotation, scientific validity or runner execution. |
+| `bridge audit-semantic` | Explicit `--gnn-root PATH` and `--results WITNESS.json` with a self-contained `gnn-semantic-witness-v2` receipt | Reads both live source-owner sets and replays the supported numerical quantities. Writes audit JSON when `--receipt PATH` is supplied. | Python with both named source checkouts | 0 means the audit passed. Inspect the per-quantity outcomes and evidence scope in the audit receipt. |
 | `publication-capture --plan` | Checkout and explicit `--template PATH` | Prints the fixed policy without journal creation or subprocess execution | Static planning on supported Python platforms | 0 means the plan composed. Review its inputs and budgets before choosing execution; a plan is no completed capture. |
 | `publication-capture` execution or `--resume` | Reviewed plan inputs plus `--journal PATH`; exact declared template/toolchain/source inputs | Writes the owned journal and stage artifacts, and runs bounded local subprocesses. Resume revalidates custody before reuse | POSIX file custody and process supervision; Windows execution refuses before journal/process creation | 0 means the local capture completed. On failure inspect retained diagnostics and invalidation reasons. Completion supplies no hosted CI, publication, provider or scientific approval. |
 

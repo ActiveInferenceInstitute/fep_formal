@@ -86,8 +86,10 @@ above applies to catalog and full pipeline generation; there is no global
 
 Bridge option applicability preserves the shared parser's compatibility:
 `--model` affects `emit` and `verify-document`; `--results` is required by
-`certify`; `--receipt` is certificate input for `verify-certificate` and optional
-output for `certify` and `verify-document`; `--document` is required by
+`certify` and `audit-semantic`; `--receipt` is certificate input for
+`verify-certificate` and optional output for `certify`, `verify-document`,
+and `audit-semantic`. For `audit-semantic`, `--results` names a self-contained
+`gnn-semantic-witness-v2` receipt. `--document` is required by
 `verify-document`; `--fail-on-warnings` affects `verify-document`. Outside these
 operations, those flags are accepted and ignored, including their file paths;
 they do not request additional work. `--check` and `--refresh-digests` instead
