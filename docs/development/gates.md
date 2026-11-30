@@ -106,9 +106,18 @@ or long local run, not an arm.
 
 ## Documentation check
 
-There is no MkDocs or `markdown-link-check` configuration in this repository.
-The documentation gate is the repository's own pair:
-`uv run python docs/check_links.py --strict --include-root` (relative links and
-anchors, including the generated `.github/README.md` mirror) and
-`uv run python docs/md_hygiene.py --strict --include-root`. Both are in the
-`docs` and `static` arms.
+Run the local documentation gate and the separately required current-pin audit
+from the synchronized checkout.
+
+```bash
+bash scripts/gate.sh docs
+uv run python docs/pin_audit.py --check-latest
+```
+
+The `docs` arm materializes catalog and manuscript inputs, checks generated
+projections and the retained render receipt, and validates relative links,
+anchors, Markdown hygiene, and manuscript cross-references. It also runs
+`git diff --check`.
+The pin audit compares the selected Lean and Mathlib revisions with the latest
+stable pair. The [required-check inventory](../../AGENTS.md#required-checks)
+owns the check list.
