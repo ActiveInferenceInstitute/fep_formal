@@ -1,11 +1,11 @@
 # Public Python API
 
-**Version:** 1.6.0
-**Last reviewed:** 2026-10-19
-
-FEP_Formal's installed distribution exposes one root namespace, `fep_formal`.
-Generic top-level names such as `catalogue`, `pipeline`, and `output` are not packages
-and have no compatibility aliases. The root package re-exports the stable
+FEP_Formal's canonical Python namespace is `fep_formal`. The package version
+is declared in [`pyproject.toml`](../../pyproject.toml). The deprecated
+`fep_lean` namespace resolves to the same canonical objects during the
+[2.x compatibility period](../development/identity-migration.md).
+Import catalog, pipeline, and output modules through `fep_formal`.
+The root package re-exports the stable
 operator-facing types and functions listed in `fep_formal.__all__`; direct
 submodule imports make ownership clearest in application code.
 
