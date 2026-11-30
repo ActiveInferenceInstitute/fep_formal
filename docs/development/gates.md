@@ -30,8 +30,14 @@ with the [repository's acceptance validator](../../specs/publication-browser-acc
 Keep each required local result with the reviewed revision and its runtime
 and source inputs.
 
-Setup is not an arm: run `uv sync --locked --extra dev` once first. The arms do
-not install tools, fetch Mathlib or call a provider.
+Run `uv sync --locked --extra dev` before the arms. The `gnn` arm, including
+when it runs as part of `all`, installs the reader from the
+[GNN custody pin](../../.github/GNN.md) for its `uv --with` invocation. To run
+offline, first run `bash scripts/gate.sh gnn` with network access on the target
+platform and Python version. Reuse its populated uv cache for the same pin
+alongside the locked project environment. The
+[native Lean setup guide](../guides/getting-started.md#native-lean-tier) covers
+Lean and Mathlib for checks that need them.
 
 The `full` arm's two live Chrome probes resolve the browser through
 `shutil.which("google-chrome")` / `google-chrome-stable` (or Chromium's command
