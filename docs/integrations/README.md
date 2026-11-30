@@ -7,10 +7,19 @@ Configure external providers and persistence used by the documented execution ti
 | [Hermes](hermes.md) | HTTP client setup, requests, retries, caching, and response validation. |
 | [OpenGauss and SQLite](opengauss.md) | OpenGauss setup, SQLite state, and artifact persistence. |
 | [Prove2me](prove2me.md) | Credentials, Lean missions, proposals, and proof verification. |
+| [GNN bridge operations](../design/gnn-bridge/README.md#operating-the-bridge) | Source custody, document emission, and the order for updating pins. |
+
+## GNN checks
+
+Use the [bridge command reference](../reference/cli-reference.md#operator-support-and-exit-contracts)
+to run the read-only `fep-formal bridge status --gnn-root PATH` check of the
+selected source pair's owner digests. The [GNN conformance job](../../.github/GNN.md)
+checks the recorded pin, workflow pointer, and checked-in fixture with the
+pinned GNN reader. The [local gate guide](../development/gates.md) explains
+how to prepare that reader for an offline run.
 
 ## Related
 
-- [GNN bridge](../design/gnn-bridge/README.md)
 - [External full-mode tier](../guides/getting-started.md#external-full-mode-tier)
 
 [Documentation map](../README.md)
