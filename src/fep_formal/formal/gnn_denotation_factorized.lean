@@ -26,6 +26,9 @@ Contents:
     components' entries. It extends `FiniteLaw.product` and
     `CollectiveInference.productKernel` from two components to a finite family,
     with likelihoods that may read every factor.
+  - `vectorLaw_pi_iff`: for nonnegative entries, a product over a finite family
+    is a vector law exactly when the product of the factors' totals is `1`; the
+    factors themselves need not be vector laws.
   - `joint_likelihoodPayload`, `joint_kernelPayload`, `joint_preferences`,
     `joint_initialState`, `joint_habit`: each payload condition of the joint
     payload follows from the same condition on every component.
@@ -38,8 +41,12 @@ Contents:
     state factors and one Boolean modality, and its conformance.
 
 Boundaries. The implication runs from the components to the joint payload only:
-two priors with totals `2` and `1 / 2` have a joint payload that is a law. The
-joint payload is a construction on tables; this module does not build a
+two priors with totals `2` and `1 / 2` have a joint payload that is a law.
+`vectorLaw_pi_iff` gives the exact condition for a single such product field (a
+prior or a preference vector, not the whole `FactorizedPayload.Lawful`
+structure, which also carries likelihood and kernel payload conditions): the
+factors' totals multiply to `1`, whether or not each factor is itself a law.
+The joint payload is a construction on tables; this module does not build a
 `GenerativeModel` from it, and it states nothing about the ontology annotation of
 a factorized document, for which the GNN corpus has no fixed terms. A likelihood
 that reads only some factors is a table that is constant in the others.
@@ -94,6 +101,22 @@ theorem vectorLaw_pi {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}
   refine ⟨fun x => Finset.prod_nonneg fun i _ => (h i).1 (x i), ?_⟩
   rw [sum_pi_prod v]
   exact Finset.prod_eq_one fun i _ => (h i).2
+
+/-- For nonnegative entries, the product over a finite family is a vector law on
+the product exactly when the product of the factors' totals is `1`. The factors
+themselves need not be vector laws: two totals such as `2` and `1 / 2` multiply
+to `1`. -/
+theorem vectorLaw_pi_iff {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}
+    [∀ i, Fintype (X i)] (v : (i : I) → X i → ℝ) (hnonneg : ∀ i x, 0 ≤ v i x) :
+    VectorLaw (fun x : (i : I) → X i => ∏ i, v i (x i)) ↔ ∏ i, ∑ y, v i y = 1 := by
+  constructor
+  · intro h
+    rw [← sum_pi_prod v]
+    exact h.2
+  · intro h
+    refine ⟨fun x => Finset.prod_nonneg fun i _ => hnonneg i (x i), ?_⟩
+    rw [sum_pi_prod v]
+    exact h
 
 variable (p : FactorizedPayload State Outcome Policy)
 
