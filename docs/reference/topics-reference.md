@@ -10,16 +10,16 @@ Each view answers a different question:
 
 | Question | Authoritative source |
 | --- | --- |
-| What is the title, area, and Mathlib navigation hint? | [`config/catalogue_metadata.yaml`](../config/catalogue_metadata.yaml) |
-| What is the reviewed invariant, primary theorem, assumption boundary, non-vacuity argument, and disposition? | [`config/theorem_maturity.yaml`](../config/theorem_maturity.yaml) |
-| What Lean code is compiled? | Family modules under [`fep_formal.catalogue.bodies`](../src/fep_formal/catalogue/bodies/) merged by [`registry.py`](../src/fep_formal/catalogue/registry.py) |
-| How are expansion rows distinguished from earlier work? | [`config/formalism_novelty.yaml`](../config/formalism_novelty.yaml) |
-| Which formal/conceptual/blocker links and capability states were explicitly reviewed? | [`config/formalism_relations.yaml`](../config/formalism_relations.yaml) |
-| What is the joined, human-readable coverage view? | [Formalism coverage](formalism-coverage.md) |
-| How do the reviewed nodes and edges look as a graph? | [Interactive formalism atlas](formalism-atlas.html) or [static SVG](formalism-atlas.svg) |
-| How do selected finite laws behave numerically? | [Interactive formal-kernel dashboard](formal-kernel-dashboard.html) or [static SVG](formal-kernel-dashboard.svg) |
-| Which proofs genuinely compose stable topic namespaces? | Manifested leaves under [`src/fep_formal/formal/compositions/`](../src/fep_formal/formal/compositions/); [`composed.lean`](../src/fep_formal/formal/composed.lean) imports them |
-| Which shared finite carriers and laws support those proofs? | [Formal-kernel methods](formal-kernel-methods.md) and [`src/fep_formal/formal/`](../src/fep_formal/formal/) |
+| What is the title, area, and Mathlib navigation hint? | [`config/catalogue_metadata.yaml`](../../config/catalogue_metadata.yaml) |
+| What is the reviewed invariant, primary theorem, assumption boundary, non-vacuity argument, and disposition? | [`config/theorem_maturity.yaml`](../../config/theorem_maturity.yaml) |
+| What Lean code is compiled? | Family modules under [`fep_formal.catalogue.bodies`](../../src/fep_formal/catalogue/bodies/) merged by [`registry.py`](../../src/fep_formal/catalogue/registry.py) |
+| How are expansion rows distinguished from earlier work? | [`config/formalism_novelty.yaml`](../../config/formalism_novelty.yaml) |
+| Which formal/conceptual/blocker links and capability states were explicitly reviewed? | [`config/formalism_relations.yaml`](../../config/formalism_relations.yaml) |
+| What is the joined, human-readable coverage view? | [Formalism coverage](../formalism-coverage.md) |
+| How do the reviewed nodes and edges look as a graph? | [Interactive formalism atlas](../formalism-atlas.html) or [static SVG](../formalism-atlas.svg) |
+| How do selected finite laws behave numerically? | [Interactive formal-kernel dashboard](../formal-kernel-dashboard.html) or [static SVG](../formal-kernel-dashboard.svg) |
+| Which proofs genuinely compose stable topic namespaces? | Manifested leaves under [`src/fep_formal/formal/compositions/`](../../src/fep_formal/formal/compositions/); [`composed.lean`](../../src/fep_formal/formal/composed.lean) imports them |
+| Which shared finite carriers and laws support those proofs? | [Formal-kernel methods](../research/formal-kernel-methods.md) and [`src/fep_formal/formal/`](../../src/fep_formal/formal/) |
 | What exact theorem statements and proofs appear in the publication appendix? | Generated `docs/manuscript/09z_unified_formalism_catalogue.md` |
 | Did the current bytes compile? | A validated native receipt, normally `output/native-verification.json` |
 
@@ -97,12 +97,12 @@ optimization as broader claims. Parallel seven-topic families add finite
 policy trees, native blanket transfer, scalar exponential-family dual geometry,
 and an exact two-state continuous-time semigroup. Their scope and non-vacuity
 contracts are summarized in
-[`docs/manuscript/04i_formalism_catalogue_155.md`](manuscript/04i_formalism_catalogue_155.md).
+[`docs/manuscript/04i_formalism_catalogue_155.md`](../manuscript/04i_formalism_catalogue_155.md).
 Historical proxy and gap values remain part of the schema so older receipts
 and future regressions stay interpretable.
 
 The current disposition totals are generated in
-[formalism-coverage.md](formalism-coverage.md); this page intentionally does
+[formalism-coverage.md](../formalism-coverage.md); this page intentionally does
 not copy them.
 
 ## Relations are authored, imports are derived
@@ -140,5 +140,5 @@ blocked.
    exact-roster native receipt before publication.
 
 Commands and ownership are documented in
-[`scripts/README.md`](../scripts/README.md) and
-[`docs/development.md`](development.md).
+[`scripts/README.md`](../../scripts/README.md) and
+[`docs/development.md`](../development/development.md).

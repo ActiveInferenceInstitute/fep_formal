@@ -11,12 +11,12 @@ retains all nine original acceptance criteria. Future work cannot substitute
 for an unfinished criterion.
 
 The published [v1.6.0 release](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v1.6.0)
-contains the [mathematical methods integration](../../mathematical-methods.md).
+contains the [mathematical methods integration](../../research/mathematical-methods.md).
 Subsequent Lean 4.35 and support-aware changes have their own
 [accepted source checkpoint](../../../ISA.md#current-assessment).
 The [active next-step campaign](../../../specs/comprehensive-next-steps/README.md)
 reconciles this prospective roadmap against the delivered source and owns the
-current pickup point. Later releases retain the [release procedure](../../release.md).
+current pickup point. Later releases retain the [release procedure](../../publication/release.md).
 A version number, source publication or green CI run does not establish a
 completed scientific study.
 
@@ -84,7 +84,7 @@ predecessors and reviews; none changes the frozen scientific protocol.
 
 The bounded [operator-contract scope #62](https://github.com/ActiveInferenceInstitute/fep_formal/issues/62)
 is delivered; see [delivery history](../../../CHANGELOG.md), the
-[API guide](../../api.md) and [configuration guide](../../configuration.md).
+[API guide](../../reference/api.md) and [configuration guide](../../reference/configuration.md).
 These owners distinguish process-free inspection, native verification,
 production capture and archive parity. Exit zero from status means composition
 succeeded; omitted sibling comparison remains unverified. Later changes retain
@@ -117,7 +117,7 @@ keeps active reading paths synchronized as subsequent slices are accepted.
 ### CORE-D1 — expose one reusable typed readiness API
 
 The bounded [readiness API scope #64](https://github.com/ActiveInferenceInstitute/fep_formal/issues/64)
-is delivered. The [API guide](../../api.md) owns its public surface and
+is delivered. The [API guide](../../reference/api.md) owns its public surface and
 [delivery history](../../../CHANGELOG.md) records source-bound acceptance.
 CLI and non-CLI consumers share the immutable snapshot types and strict
 validators. Static readiness is process-free; it does not establish production
@@ -127,7 +127,7 @@ execution, two-archive parity or acceptance of later source epochs.
 
 The bounded [query API/schema scope #65](https://github.com/ActiveInferenceInstitute/fep_formal/issues/65)
 is delivered with independent API/schema and semantic review. Use the current
-[API guide](../../api.md), [methods integration](../../mathematical-methods.md)
+[API guide](../../reference/api.md), [methods integration](../../research/mathematical-methods.md)
 and [delivery history](../../../CHANGELOG.md). The existing canonical join owns
 packaged topic, theorem, assumption, relation and blocker queries; there is no
 new editable semantic registry. Metadata inspection supplies no native proof,
@@ -335,7 +335,7 @@ SDE, Itô and physical-entropy claims.
    later source-owner changes. Reconcile open-only guidance and obtain final-source
    evidence in each distinct plane; preserve prior accepted epochs and failed
    attempts unchanged.
-2. Cut versioned releases through the [release procedure](../../release.md):
+2. Cut versioned releases through the [release procedure](../../publication/release.md):
    one version/date, a dated changelog section and green hosted CI on the exact
    commit. Package archives, the H3 study/reproduction chain and provider
    evidence are research lanes reported in release notes, not release gates.
