@@ -181,10 +181,13 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. Its `gnn` entry binds six owner files at
-GNN publication checkpoint `d5687ba31efd2607848c5e50c74ae08824cbc477`.
-The `fep_lean` entry independently binds FEP_Formal owner bytes at
-`1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`. GNN v5.3.0 source commit
-`8db7dab691a9707854f7aa9622b3e2c269383332` matches the six reviewed GNN
+`37e75649898e2d5891c64558318a12e2b3a42a17`, the GNN 5.4.0 manuscript publication
+checkpoint on the relicensing branch (GNN PR #454), sealed pair-wide on 2026-11-30. The `fep_lean` entry
+independently binds FEP_Formal owner bytes at
+`9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0`. The previous seal bound GNN
+publication checkpoint `d5687ba31efd2607848c5e50c74ae08824cbc477` and
+`1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`, and GNN v5.3.0 source commit
+`8db7dab691a9707854f7aa9622b3e2c269383332` matched its six reviewed GNN
 hashes. [FEP_Formal #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285)
 records the reciprocal local checks and fresh native compilation of the
 static Q7 probe. The qualification applies to the named source pair and
