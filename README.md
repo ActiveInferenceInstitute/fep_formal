@@ -16,7 +16,7 @@ The project is **FEP_Formal**, the repository and Python import namespace are
 `fep_formal`, and the distribution and command are `fep-formal`.
 The previous `fep_lean` imports, `fep-lean` command, and public `FEP_LEAN_`
 environment variables are deprecated compatibility aliases. New work uses the
-canonical names; see the [migration guide](docs/identity-migration.md).
+canonical names; see the [migration guide](docs/development/identity-migration.md).
 
 Lean checks exact statements under their stated assumptions. A successful
 compile does not establish that a theorem captures an entire scientific
@@ -27,11 +27,13 @@ witnesses and execution receipts make those boundaries inspectable.
 
 | Start here | What it provides |
 | --- | --- |
-| [Documentation index](docs/README.md) | Guides for researchers, users, contributors and operators |
+| [Documentation map](docs/README.md) | Operator guides, reference, development, integrations, research, publication and reviews |
 | [Formalism coverage](docs/formalism-coverage.md) | Generated topic, declaration, maturity and relationship inventory |
 | [Formalism atlas](docs/formalism-atlas.html) | Offline interactive exploration of the same reviewed graph; download and open the HTML locally |
-| [Mathematical methods](docs/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
-| [Manuscript sources](docs/manuscript/README.md) | Authored chapters, generated inputs and reproducible publication workflow |
+| [Mathematical methods](docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
+| [GNN interoperability](docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
+| [Manuscript sources](docs/manuscript/README.md) | Authored chapters and bibliographic inputs |
+| [Publication](docs/publication/README.md) | Rendering and release procedures, qualification and archived artifacts |
 | [Accepted source checkpoints](ISA.md#current-assessment) | Exact commits and the evidence supporting their scoped acceptance |
 | [Open backlog](TODO.md) | Linked Issues with dependencies and concrete closure probes |
 
@@ -51,11 +53,11 @@ uv run fep-formal catalogue
 
 This offline command validates the catalog and creates deterministic figures,
 manuscript inputs and a report. It records **zero verified topics** and does
-not call Hermes or compile Lean. See [getting started](docs/getting-started.md)
+not call Hermes or compile Lean. See [getting started](docs/guides/getting-started.md)
 for expected outputs and the separate native and full-mode prerequisites.
 
 The development workspace pins Lean/Mathlib **v4.36.0**. The
-[Lean guide](docs/lean4.md) explains setup, compilation, diagnostics and deliberate
+[Lean guide](docs/research/lean4.md) explains setup, compilation, diagnostics and deliberate
 toolchain upgrades. Retained release and research receipts keep the toolchains
 they actually verified.
 
@@ -65,28 +67,28 @@ Choose the interface that matches the work:
 
 - **Explore without a model provider:** begin with the offline catalog above,
   the [atlas](docs/formalism-atlas.html) and the
-  [numerical dashboard guide](docs/formal-kernel-methods.md).
-- **Use the Python API:** start with the [API guide](docs/api.md). Installed
+  [numerical dashboard guide](docs/research/formal-kernel-methods.md).
+- **Use the Python API:** start with the [API guide](docs/reference/api.md). Installed
   wheels support packaged catalog resources and `fep-formal --help`; substantive
   operator commands require the checkout's configuration, Lean workspace and
   manuscript assets.
 - **Compile the canonical Lean statements:** follow the native setup and
-  `verify` workflow in [getting started](docs/getting-started.md). A
+  `verify` workflow in [getting started](docs/guides/getting-started.md). A
   publication-grade claim requires its validated, source-bound native receipt.
 - **Run configured model-assisted verification:** follow the
-  [pipeline guide](docs/pipeline.md) and [configuration reference](docs/configuration.md).
+  [pipeline guide](docs/development/pipeline.md) and [configuration reference](docs/reference/configuration.md).
   Full mode requires Hermes, OpenGauss, the pinned Lean environment and the
   required credentials. Failed capabilities or topics prevent a successful report.
 - **Audit GNN numerical semantics:** follow the
   [source-bound semantic audit guide](src/fep_formal/bridge/README.md#independent-semantic-audit).
   It checks a retained receipt against independent finite/Gaussian calculations;
   actual execution and native proof require separate evidence.
-- **Inspect mathematical methods:** use the [methods guide](docs/mathematical-methods.md),
+- **Inspect mathematical methods:** use the [methods guide](docs/research/mathematical-methods.md),
   including stable finite expectations, log partitions, exponential tilts and
   Gibbs diagnostics. Numerical agreement is explanatory evidence.
 
 From outside the checkout, place `--project-root /path/to/fep_formal` before the
-subcommand. [The command quick reference](docs/quickref.md) and
+subcommand. [The command quick reference](docs/guides/quickref.md) and
 `uv run fep-formal --help` describe the available workflows.
 
 ## Formal depth
@@ -97,7 +99,7 @@ expected-free-energy decompositions, controlled inference, finite Markov paths,
 information geometry and thermodynamic identities. Continuous constructions
 include explicit Gaussian, filtering and semigroup interfaces with stated
 support, regularity and carrier assumptions. The
-[support-aware variational guide](docs/support-aware-variational-methods.md)
+[support-aware variational guide](docs/research/support-aware-variational-methods.md)
 explains the sparse-prior and finite-path extensions.
 
 The generated [coverage report](docs/formalism-coverage.md) owns current counts
@@ -124,7 +126,7 @@ for repositories that consume the notation.
 The [execution contract](AGENTS.md#execution-contract) owns mode behavior,
 capability requirements, failure handling, runtime policy and evidence claims.
 The [functional specification](SPEC.md#public-api) defines public results and
-validation behavior. [Pipeline usage](docs/pipeline.md) gives operator examples.
+validation behavior. [Pipeline usage](docs/development/pipeline.md) gives operator examples.
 
 ## Release
 
@@ -142,6 +144,8 @@ their own compiler controls; neither plane proves universal translation or
 authenticates a supplied execution artifact. The release records retain the
 accepted source pair and its separately qualified native, manuscript, hosted
 and distribution evidence. Later source changes require fresh qualification.
+The [current GNN source-pair guide](docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)
+records the later source revisions and the scope of their qualification.
 
 The published [2.1.0 manuscript archive](https://doi.org/10.5281/zenodo.23607007)
 contains the accepted PDF, offline companion, ordinary wheel/source
@@ -162,7 +166,7 @@ release. The v4.35.0 migration and subsequent source improvements are recorded i
 and [active campaign](specs/comprehensive-next-steps/README.md) distinguish
 accepted scopes, proposals and remaining gates.
 
-[The release procedure](docs/release.md) owns version/date consistency,
+[The release procedure](docs/publication/release.md) owns version/date consistency,
 exact-commit CI, bundle validation and publication. Manuscript and software
 archives have distinct DOI histories:
 
@@ -191,7 +195,7 @@ rendered bytes are not alternative authoring surfaces.
 conventions. The complete required-check list is maintained once in
 [AGENTS.md](AGENTS.md#required-checks).
 
-The [publication capture runbook](docs/development.md#bounded-publication-capture)
+The [publication capture runbook](docs/development/development.md#bounded-publication-capture)
 and [local render runbook](scripts/README.md#local-render-runbook) own their
 prerequisites and acceptance boundaries. The
 [documentation maintenance contract](AGENTS.md#maintaining-documentation)

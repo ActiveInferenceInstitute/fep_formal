@@ -2,7 +2,8 @@
 
 FEP_Formal is a catalog of Lean 4 formalizations for the Free Energy Principle,
 Active Inference, Bayesian mechanics, information geometry, and thermodynamics.
-Install the `fep_formal` Python package and use the `fep-formal` command.
+The Python distribution and command are `fep-formal`. Python code imports
+`fep_formal`.
 
 | If you want to | Start here |
 | --- | --- |
