@@ -4,7 +4,7 @@
 `.github/workflows/ci.yml`. This repository has no `.github/gnn-pin.json`; its
 custody record is `specs/gnn-bridge-w2-source-custody/source-pin.json`
 (schema_version 1), whose `gnn` entry names commit
-`d5687ba31efd2607848c5e50c74ae08824cbc477` (the GNN 5.3.0 manuscript publication checkpoint;
+`37e75649898e2d5891c64558318a12e2b3a42a17` (the GNN 5.4.0 manuscript publication checkpoint;
 the compound pin records a commit without a `tag`) and
 the SHA-256 of six GNN owner
 files (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
@@ -53,7 +53,8 @@ newer checkout was diagnostic only. The pin then named `v5.1.0` at
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, the first release carrying the
 reader. The custody record subsequently named `2001b94fe6f55f7532619d8d53bb28c705997a94`
 and the integration checkpoint `c44896439ad8e2e2b50ef99f519182550098807e`.
-It later named `1e3235b06aab576369a522b1dd330692e0457390` before the current checkpoint.
+It later named `1e3235b06aab576369a522b1dd330692e0457390` and then
+`d5687ba31efd2607848c5e50c74ae08824cbc477` (GNN 5.3.0) before the current checkpoint.
 `bash scripts/gate.sh gnn` installs the current revision and runs:
 
 ```bash
