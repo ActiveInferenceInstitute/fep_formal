@@ -90,12 +90,20 @@ requires judgment calls is a finding to resolve, not a pipeline stage.
 
 ## Model-kind alignment
 
-The bridge aligns the two supported model kinds on each side:
+The bridge contract aligns two model families:
 
 | GNN model kind | FEP_Formal counterpart |
 | --- | --- |
 | Discrete POMDP family: `A` likelihood, `B` transition ordered `(next_state, previous_state, action)`, `C` preferences, `D` initial prior, optional `E` habit, `F[1]` variational-free-energy readout | finite carrier family: `lean/FepSketches/active_inference.lean` (`GenerativeModel`), `lean/FepSketches/finite_probability.lean` (`FiniteLaw`, `FiniteKernel`), `lean/FepSketches/temporal_inference.lean` (`FiniteHMM`) |
 | Continuous linear-Gaussian family: `F/H/Q/R` with `prior_mean`/`prior_cov`, `x_t = F x_{t-1} + u_{t-1} + N(0,Q)`, `y_t = H x_t + N(0,R)` | smooth/stochastic carrier family: `lean/FepSketches/linear_gaussian_semigroup.lean`, `lean/FepSketches/scalar_gaussian_semigroup.lean`, `lean/FepSketches/continuous_time_markov.lean` |
+
+The [factorized Lean denotation](../../../src/fep_formal/formal/README.md#factorized-gnn-payloads)
+extends the discrete family for independent state factors and outcome
+modalities. Lawful component tables give a joint payload satisfying the
+payload fields of `DiscreteConforms`. `FactorizedConforms` adds document
+conditions, verified for a two-factor Boolean exemplar. `GenerativeModel`
+construction, ontology terms, and executable renderer qualification have
+separate scopes.
 
 Blanket structure and the ontology bindings `s=HiddenState`, `o=Observation`,
 `π=PolicyVector`, `u=Action` correspond to
@@ -163,8 +171,8 @@ review under the [design lifecycle](../README.md).
 2. [Bridge contract](bridge-contract.md) — the shared rules both sides honor.
 3. [Direction 1](direction-1-lean-to-gnn.md) and
    [Direction 2](direction-2-gnn-to-lean.md).
-4. Background: [FEP background](../../fep-background.md) and
-   [formal-kernel methods](../../formal-kernel-methods.md); on the GNN side,
+4. Background: [FEP background](../../research/fep-background.md) and
+   [formal-kernel methods](../../research/formal-kernel-methods.md); on the GNN side,
    the mirror folder `GeneralizedNotationNotation/docs/other/fep_lean/`.
 
 ## Source pin and conformance job
@@ -172,21 +180,20 @@ review under the [design lifecycle](../README.md).
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-whose actual schema is `schema_version: 1`. Its `gnn` entry names the
-untagged GNN `main` commit `d38a20972e34dd83e42b733f16e74e7d87b0a6e1` (`v5.1.0-59-gd38a20972`) and the SHA-256
-digests of six pinned owner files (`pyproject.toml`, `uv.lock`,
-`src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`,
-`docs/gnn/gnn_syntax.md`, `docs/other/fep_lean/bridge-contract.md`). The
-`fep_lean` entry pins this repository's own owner bytes separately. The `gnn`
-entry first named the descriptive commit
-`2778e65c2228148417b2cf71832eb86a019785fb` with no tag; that tree predates the
-shared reader, which is why the entry moved to release `v5.1.0`
-(`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`). On 2026-11-16 the whole pair
-was re-frozen at `d38a2097` (Issue #244): relative to `v5.1.0`,
-`pyproject.toml`, `uv.lock` and `docs/gnn/gnn_syntax.md` changed; the syntax
-change adds only the `GNN-E006`/`GNN-E007` extractor error rows, and
-`specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` was resealed with it.
-No release tag names `d38a2097`, so the record carries no `tag`.
+which uses `schema_version: 1`. Its `gnn` entry binds six owner files at
+GNN publication checkpoint `d5687ba31efd2607848c5e50c74ae08824cbc477`.
+The `fep_lean` entry independently binds FEP_Formal owner bytes at
+`1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`. GNN v5.3.0 source commit
+`8db7dab691a9707854f7aa9622b3e2c269383332` matches the six reviewed GNN
+hashes. [FEP_Formal #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285)
+records the reciprocal local checks and fresh native compilation of the
+static Q7 probe. The qualification applies to the named source pair and
+the probe's coefficient and prediction-bound statements.
+
+The 2026-11-16 re-freeze at GNN `d38a2097` addressed extractor diagnostics
+`GNN-E006` and `GNN-E007`, resealed the earlier syntax and FEP_Formal owner
+digests, re-emitted both documents, and refreshed that pair's Q7 evidence.
+Earlier Q5, Q6, and Q7 receipts retain their recorded source pairs.
 
 The hosted conformance context is job key `gnn-conformance` with display name
 `gnn conformance (pinned)`. [`.github/GNN.md`](../../../.github/GNN.md) owns
@@ -197,26 +204,8 @@ the Gaussian composition replay controls. The job installs the pinned revision
 to run the reader but does not check out a GNN working tree, so the pin's owner
 digests are re-verified against a checkout by `bridge status --gnn-root PATH`
 alone.
-
-The `v5.1.0` reader adoption advanced only the `gnn` record and left the
-`fep_lean` record, whose `uv.lock` had already drifted, and the `2778e65c`
-projections as previously sealed. The 2026-11-16 pair-wide cycle (Issue #244)
-closed that gap in one `bridge pin` write against GNN `d38a2097`: it resealed
-the `fep_lean` owner digests, re-emitted both documents with
-`--refresh-digests`, refreshed the Q7 render, parity scaffold and generated
-probe, and checked `bridge status`, both `emit --check` runs and
-`verify_native.py --check`. Hosted dispatch of the qualification workflow
-remains blocked by the organisation's Actions billing lock; the local run of
-the same sequence is the evidence for this pair. Historical Q5/Q6/Q7 receipts
-keep their original pairs.
-
-The workflow uses `astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2`
-(v10.3.3), `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
-(v7.0.1) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
-(v7.0.2). It does not use
-`ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 Run the same checks locally with `bash scripts/gate.sh gnn`; see the
-[gate arms](../../gates.md).
+[gate arms](../../development/gates.md).
 
 ## Operating the bridge
 

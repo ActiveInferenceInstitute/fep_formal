@@ -56,7 +56,7 @@ removal.
 `output/reports/` may contain the only copy of a full-run receipt. Deleting it
 requires preserving that evidence first; repeating the provider-backed run
 produces a new observation, not the original receipt. It is not routine cache
-cleanup. The [retained pytest inventory](../specs/comprehensive-next-steps/retained-pytest-evidence.md)
+cleanup. The [retained pytest inventory](../../specs/comprehensive-next-steps/retained-pytest-evidence.md)
 also records evidence under temporary-looking names. A `pytest` or `tmp` name
 does not establish that a directory is disposable. Check named consumers and
 active worktrees before touching shared caches; this checkout's cleanup scope
@@ -111,8 +111,8 @@ repository.
 
 ## Acceptance after cleanup
 
-The [root required-check inventory](../AGENTS.md#required-checks) owns the
-complete gate list. [Testing](testing.md) explains credential-free selection,
+The [root required-check inventory](../../AGENTS.md#required-checks) owns the
+complete gate list. [Testing](../development/testing.md) explains credential-free selection,
 serial Lean scheduling and local/hosted evidence boundaries. Rebuilding a
 cache does not refresh source-bound receipts; rerun each affected acceptance
 owner only after its inputs are settled.
@@ -124,5 +124,5 @@ Finish by confirming that only intended generated projections changed with
 
 - [Getting started](getting-started.md)
 - [Troubleshooting](troubleshooting.md)
-- [Pipeline](pipeline.md)
-- [Documentation index](README.md)
+- [Pipeline](../development/pipeline.md)
+- [Documentation index](../README.md)

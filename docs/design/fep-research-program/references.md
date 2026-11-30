@@ -8,11 +8,11 @@ project can use.
 
 ## Current project boundary
 
-- [FEP background](../../fep-background.md) — current scientific scope and
+- [FEP background](../../research/fep-background.md) — current scientific scope and
   formalization boundary.
-- [Formal-kernel methods](../../formal-kernel-methods.md) — current carriers,
+- [Formal-kernel methods](../../research/formal-kernel-methods.md) — current carriers,
   module ownership, and evidence distinctions.
-- [Topic reference](../../topics-reference.md) — canonical metadata, maturity,
+- [Topic reference](../../reference/topics-reference.md) — canonical metadata, maturity,
   novelty, relation, body, and manifest owners.
 - [Formalism coverage](../../formalism-coverage.md) — generated current
   theorem/capability projection; not a future-work owner.
