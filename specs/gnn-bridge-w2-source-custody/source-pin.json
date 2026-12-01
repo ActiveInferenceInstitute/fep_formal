@@ -1,16 +1,16 @@
 {
   "fep_lean": {
-    "commit": "9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0",
+    "commit": "0709496ef75ce99a787b83a51d48cab553353eee",
     "owners": {
-      "compat/fep-lean/pyproject.toml": "71807dc84fc3473512f89116e4d32c4319d6f73dde4cfbec39fcd5c19c701b06",
+      "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
       "lean/lake-manifest.json": "2697ffddd1e028c0452543c172356302f33b0e18cfb38208a1dca1bb281458d1",
       "lean/lakefile.lean": "336e01f56c770de8b113fc35043975219927256e1d986272a78174dba3940509",
       "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-      "pyproject.toml": "0889a9ecb6890e355d7456acc5330e8a26f1e6ac9d3239d3b4bd6848cc21320e",
+      "pyproject.toml": "adaa2418277d739f0ae93b414118b62d60e6eba05eb1bfaab391506fb6423346",
       "specs/gnn-bridge-p1-finite-spike/projection.py": "fbfc63d13d38a319bc8c54b4969a2fbb7c96b5bae4f2d2c80facc5cfe35a527b",
       "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py": "70d29ff7ff68df98d4fb327fcd92383b8167602e563b0d5d766f35cc9aa5b1ea",
-      "src/fep_formal/__init__.py": "4aa1cea1c92376b961af0487052040a964de67f21531d956379157bfb556f793",
+      "src/fep_formal/__init__.py": "51234b7d27e83406d8f0e6cae1faf16fe25432289c2d223d53c9fd4085fd4853",
       "src/fep_formal/__main__.py": "7be6447f21ab6d3d43fcda455cb871976e7b268da03010d5eb01459e9336fa78",
       "src/fep_formal/_paths.py": "0f2f2addcc8c73447226e8ed17d691501e5d8764dd8179660313c08a60833aa3",
       "src/fep_formal/bridge/__init__.py": "a1abe46e10df0b3091ff02095c95833481db6bca36c35901e02bda03469f89be",
@@ -167,7 +167,7 @@
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "b13e7bc26863d8a471c6602b607d795d8d509e2701974794dd4cd153f4ed4367",
+      "src/fep_formal/output/release_bundle/_constants.py": "4fe0fc387ed267bb0029f9ef866a9da976de92a71e3ed750c5af27f7e40dbaea",
       "src/fep_formal/output/release_bundle/_core.py": "b6865534034bd9bb6ff58dfd4a73549c7ad3de8f630e9a21fd995b94eaad3d16",
       "src/fep_formal/output/release_bundle/_identity.py": "f23124b2b2a7bad04e40257b2df374474954af32e5741d5e6562a9c4a708eaad",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
@@ -321,18 +321,18 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "fffb45521f0da769db7b6874b750657f11891737fa6789db1e9aac2df102a2cd"
+      "uv.lock": "34a1acf4b811d6868e2778ad9fe9f851561c727e18decf085fb40f9cb130cdfa"
     }
   },
   "gnn": {
-    "commit": "37e75649898e2d5891c64558318a12e2b3a42a17",
+    "commit": "3f507ea140987e07da39f7b25aef9d3d29d8423f",
     "owners": {
       "docs/gnn/gnn_syntax.md": "c12f97444e7e5afc6cbfd9838c308e3ca593283a67ccc94a43a31fe816a276a4",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "a37118dac7df0b82ffbe1d12012a6d8d8cf8c73850f53df6586924d2f0cb4570",
+      "pyproject.toml": "2cc824a49ae09b167baf37c8702f131c22f01aae5c8aa6c6da041a52fa7312e6",
       "src/gnn/main.py": "0cc97329773d681cacef176048157bf4c561f88c0be1960174cc1248c783e72a",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "8ff517f3ed184f9e5eadba9054a68214a9ff8dd50643f97c8bdc53fe063af4f6"
+      "uv.lock": "7c7a4598ebb2feecea1a97ec1b04c84a8512a91d05a9b649d2cfb596ae3289ba"
     }
   },
   "schema_version": 1
