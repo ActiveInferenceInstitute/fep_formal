@@ -26,12 +26,12 @@ size and predecessors are carried in the columns below.
 | FORM-S16 | State `FactorizedPayload` and its `joint` payload for GNN documents with several state factors and outcome modalities, prove that lawful component tables give a `DiscreteConforms` joint, state `FactorizedConforms` for a bound document, and prove one exemplar document conforms. | `gh issue view 283 --repo ActiveInferenceInstitute/fep_formal --json state -q .state` prints `CLOSED` | `gnn_denotation.lean` (pinned); open design questions on ontology-term suffixes, absent habits and log-preference scope in the Issue | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283); [`docs/design/gnn-bridge/README.md`](docs/design/gnn-bridge/README.md) |
 
 As of 2026-11-30, two Issues are open: #282 (DEP-1) and #283 (FORM-S16), added
-above. Issue #97 (FORM-S14) closed as completed; Issues #50, #55, #56, #57,
-#59, #66, #67, #70, #71, #72, #100 and #102 closed as not planned because
-their scope predates the `v2.1.0` release and was stale; #244 (CUSTODY-GNN-1)
-closed as completed with the 2026-11-16 pair-wide GNN source re-freeze
-recorded in [CHANGELOG.md](CHANGELOG.md). A future item re-enters as a new
-linked Issue and row.
+above. Issue #97 (FORM-S14) closed as completed;
+Issues #50, #55, #56, #57, #59, #66, #67, #70, #71, #72, #100 and #102 closed
+as not planned because their scope predates the `v2.1.0` release and was
+stale; #244 (CUSTODY-GNN-1) closed as completed with the 2026-11-16
+pair-wide GNN source re-freeze recorded in [CHANGELOG.md](CHANGELOG.md). A
+future item re-enters as a new linked Issue and row.
 
 ## Release gate
 
