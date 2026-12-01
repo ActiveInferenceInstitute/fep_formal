@@ -11,11 +11,11 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "9443d39c42e6fdd08aa813a6183552fbf405e629ccc4b127c45c6d19a185cc73",
-  "pages": 391,
+  "manuscript_source_digest": "fb054f525a199ea03bf351787ea4187858001a65be2760d33c1eac7c05c6b581",
+  "pages": 393,
   "receipt_version": 2,
   "source_digests": {
-    "../CITATION.cff": "6e96bcecd2613291110f9efb4b9bc48fa177843f8a1569c69641485c200b28da",
+    "../CITATION.cff": "aa646788d333f993327841bc711ff75e05238eb40d66bfbee514f095a6c85622",
     "00_front_matter.md": "4a60230769eae923388c32a4fbe60d3e657b6d5adfed071f43da636347c84067",
     "01_abstract.md": "f52bf170254e9f1e83ba7f18fe9e71fc3ce12a5f6708dea0c857ed4396143d1c",
     "02a_introduction.md": "3a290c680bff1e4ddbe93ecb3eeec680edc24b556411d1c56477b98806b330b4",
@@ -47,7 +47,7 @@
     "08_appendix_a_overview.md": "8fa6ac2ec0c67bf0a08295170b6ede11d63f0145a2d2871ad15baeb2beaf641b",
     "08b_mathematical_positioning_supplement.md": "0fbb84936e3db837d9c93dca8b928a692580d6856f659ce9456d476df0de4ea9",
     "09z_unified_formalism_catalogue.md": "3cf19df6179e03bf975a24e767e44fa8c198c7653a1655dad6cfed8b3e71eacb",
-    "config.yaml": "d551d06b81adaa07378cf8d9adf9574854a3e58288afc705e703d53abdda0422",
+    "config.yaml": "9a55c3301690519608940b4f95bd5503ebef3961aff6e76d00d4f45e114bbcc6",
     "preamble.md": "4d3a2b4c6bfe7f34542cf6ca90b00726576012044757be2fed4531b3cb705e67",
     "references.bib": "240a65f3305926df7507b70de86ada7bdfd8d77c2f70c22f1650da03b86a34a5"
   }

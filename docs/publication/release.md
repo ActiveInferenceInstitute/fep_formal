@@ -15,10 +15,20 @@ actually ships, and it is fully checked by
 | Clean working tree; `HEAD` equals `origin/main` | `release_check.py --hosted` |
 | The newest hosted `ci.yml` run on that exact commit succeeded, and its `python`, `static`, `lean`, `render-deps`, `render` and every `distribution` matrix job each succeeded (none skipped) | `release_check.py --hosted` |
 
+## Prepared 2.2.0 pair release
+
+Version 2.2.0, dated 2026-12-01, pairs with the frozen GNN 5.4.1 candidate
+`3f507ea140987e07da39f7b25aef9d3d29d8423f`. The version-gated files, the
+manuscript title page and the InstituteOS sidecar's description and
+`meta.updated` carry the 2.2.0 identity. The sidecar's
+`provenance.current_release` stays `v2.1.0`, the latest published release,
+until a maintainer completes Steps 4 to 7 below for `v2.2.0`. GNN 5.4.1 then
+names the merged FEP_Formal commit in its `.github/fep-lean-pair.json`.
+
 ## Published coordinated 2.1.0 checkpoint
 
-The InstituteOS sidecar (`.aii/config.yaml`) records the same release identity
-the manuscript renders: `provenance.current_release: v2.1.0`,
+At 2.1.0 the InstituteOS sidecar (`.aii/config.yaml`) recorded the same release
+identity the manuscript rendered: `provenance.current_release: v2.1.0`,
 `meta.updated: 2026-10-24`, and concept DOI `10.5281/zenodo.19699233`
 (`provenance.citation.doi` in the sidecar, and the scholarly concept in
 [`CITATION.cff`](../../CITATION.cff) and [the manuscript](../manuscript/config.yaml)).

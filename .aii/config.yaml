@@ -1,12 +1,12 @@
 # AII sidecar — InstituteOS metadata. Schema: aii_platform.aii_sidecar
 meta:
   sidecar_version: 1.2.1
-  updated: '2026-10-24'
+  updated: '2026-12-01'
 repo:
   name: fep_formal
   slug: fep-formal
   full_name: ActiveInferenceInstitute/fep_formal
-  description: 'Release v2.1.0 implementation (2026-10-24) · Concept DOI
+  description: 'Release v2.2.0 preparation (2026-12-01; tag pending) · Concept DOI
     [10.5281/zenodo.19699233](https://doi.org/10.5281/zenodo.19699233) · License CC
     BY 4.0. FEP_Formal is a standalone catalog of 168 Free Energy Principle, Active
     Inference, Bayesian Mechanics, Information Geometry, and Thermodynamics topics.
