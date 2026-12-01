@@ -8,6 +8,25 @@
   preparation and `provenance.current_release` stays `v2.1.0` until the
   maintainer tags `v2.2.0`. Tagging, the GitHub release and Zenodo archival
   remain maintainer actions after hosted CI on the merged commit.
+- Re-pin the GNN bridge custody to the frozen GNN 5.4.1 candidate
+  `3f507ea140987e07da39f7b25aef9d3d29d8423f` (branch `claude/gnn-v5.4.1`).
+  Against the 2026-11-30 seal at GNN `37e75649898e2d5891c64558318a12e2b3a42a17`
+  only GNN's `pyproject.toml` and `uv.lock` changed (package version
+  5.4.0 → 5.4.1); the `fep_lean` record moves from `9ee0ab4` to `0709496`,
+  where only the five version-bump owners changed. Both bridge documents are
+  re-emitted; `bridge status` and both `emit --check` runs pass.
+- Refresh the Q7 canonical render provenance, fixture and generated proof
+  manifest through their owners for this pair and retain the fresh native
+  receipt `native_receipt_20261201_fep0709496_gnn3f507ea.json`. The rendered
+  runner is byte-identical. Compile and the independent retained check pass
+  all twelve statements with only `propext`, `Classical.choice` and
+  `Quot.sound`, no warnings or admissions; `runtime_execution_verified`
+  stays false. Historical receipts keep their own source pairs.
+- Refresh `docs/render-acceptance.json` from a local render of the 2.2.0
+  sources through the pinned template, after strict native verification of
+  all 168 topics on Lean 4.36.0 with no warnings or `sorry`. Hosted CI was
+  disabled, so these runs were local; the release gate's hosted run on the
+  merged commit remains outstanding.
 
 - Add `FEP.GnnFactorized` (`gnn_denotation_factorized.lean`): payload tables
   for a family of state factors and outcome modalities, their joint
