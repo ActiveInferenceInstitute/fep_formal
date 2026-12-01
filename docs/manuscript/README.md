@@ -1,12 +1,13 @@
 # Manuscript sources
 
-The current release identity is version `2.1.0`, dated `2026-10-24`, under the
-scholarly concept DOI `10.5281/zenodo.19699233`. This is the same identity the
-InstituteOS sidecar records (`provenance.current_release`, `meta.updated`,
-`provenance.citation.doi`) and the release gate checks; `config.yaml` carries
-the version and date that the title page renders. The separate 2.1.0
-manuscript-version DOI is `10.5281/zenodo.23607007`; it names the published
-deposit, not the concept.
+The release identity these sources render is version `2.2.0`, dated
+`2026-12-01`, under the scholarly concept DOI `10.5281/zenodo.19699233`. The
+release gate checks the same version and date in the InstituteOS sidecar
+(`meta.updated` and the description), whose `provenance.citation.doi` names the
+concept; `provenance.current_release` names the latest published release and
+stays `v2.1.0` until `v2.2.0` is tagged. `config.yaml` carries the version and
+date that the title page renders. The separate 2.1.0 manuscript-version DOI is
+`10.5281/zenodo.23607007`; it names the published deposit, not the concept.
 
 Run `uv run fep-formal catalogue` to generate `manuscript_vars.yaml` and
 `09z_unified_formalism_catalogue.md`. `uv run python scripts/render_manuscript.py
