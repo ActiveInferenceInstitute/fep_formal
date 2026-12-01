@@ -76,7 +76,7 @@ def test_repository_metadata_agrees_on_one_release() -> None:
         ),
         (
             "compat/fep-lean/pyproject.toml",
-            "fep-formal==2.1.0",
+            "fep-formal==2.2.0",
             "fep-formal==9.9.9",
             "dependency",
         ),

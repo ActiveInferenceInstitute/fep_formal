@@ -1,4 +1,13 @@
-## Unreleased
+## 2.2.0 — 2026-12-01 — Factorized GNN denotation and the GNN 5.4.1 pair
+
+- Prepare FEP_Formal 2.2.0 for the coordinated release with GNN 5.4.1. The
+  version and date move across every release-gated file with
+  `docs/release_check.py --bump`; `uv.lock` records the new package version,
+  and the citation abstract names the pinned Lean 4.36.0 / Mathlib 4.36.0
+  profile. The InstituteOS sidecar description reads as a tag-pending
+  preparation and `provenance.current_release` stays `v2.1.0` until the
+  maintainer tags `v2.2.0`. Tagging, the GitHub release and Zenodo archival
+  remain maintainer actions after hosted CI on the merged commit.
 
 - Add `FEP.GnnFactorized` (`gnn_denotation_factorized.lean`): payload tables
   for a family of state factors and outcome modalities, their joint

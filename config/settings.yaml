@@ -2,7 +2,7 @@
 
 project:
   name: fep_formal
-  version: "2.1.0"
+  version: "2.2.0"
   description: "FEP / Active Inference / Bayesian Mechanics Lean4 catalog"
 
 gauss:
