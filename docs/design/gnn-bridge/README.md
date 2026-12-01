@@ -181,10 +181,14 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. Its `gnn` entry binds six owner files at
-`37e75649898e2d5891c64558318a12e2b3a42a17`, the head of GNN's 5.4.0 relicensing
-branch (GNN PR #454), sealed pair-wide on 2026-11-30. The `fep_lean` entry
-independently binds FEP_Formal owner bytes at
-`9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0`. The previous seal bound GNN
+`3f507ea140987e07da39f7b25aef9d3d29d8423f`, the frozen GNN 5.4.1 release
+candidate (branch `claude/gnn-v5.4.1`), sealed pair-wide on 2026-12-01 for the
+FEP_Formal 2.2.0 pair release. The `fep_lean` entry independently binds
+FEP_Formal owner bytes at `0709496ef75ce99a787b83a51d48cab553353eee`, the 2.2.0
+version bump. Relative to the 2026-11-30 seal (GNN 5.4.0 relicensing branch
+head `37e75649898e2d5891c64558318a12e2b3a42a17` with FEP_Formal
+`9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0`), only GNN's `pyproject.toml` and
+`uv.lock` changed on the GNN side. An earlier seal bound GNN
 publication checkpoint `d5687ba31efd2607848c5e50c74ae08824cbc477` and
 `1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`, and GNN v5.3.0 source commit
 `8db7dab691a9707854f7aa9622b3e2c269383332` matched its six reviewed GNN
