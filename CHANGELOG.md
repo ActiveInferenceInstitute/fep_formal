@@ -8,6 +8,11 @@
   preparation and `provenance.current_release` stays `v2.1.0` until the
   maintainer tags `v2.2.0`. Tagging, the GitHub release and Zenodo archival
   remain maintainer actions after hosted CI on the merged commit.
+  The release-identity fixtures move to 2.2.0, and the historical custody
+  helper maps an approved later root release token back to the sealed 2.1.0
+  token before authenticating the Python 3.11/Pillow 13 `pyproject.toml`
+  profile, which had compared the raw file digest and so failed 81 serial
+  custody controls after the bump.
 - Re-pin the GNN bridge custody to the frozen GNN 5.4.1 candidate
   `3f507ea140987e07da39f7b25aef9d3d29d8423f` (branch `claude/gnn-v5.4.1`).
   Against the 2026-11-30 seal at GNN `37e75649898e2d5891c64558318a12e2b3a42a17`
