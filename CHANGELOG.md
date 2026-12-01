@@ -32,6 +32,12 @@
   all 168 topics on Lean 4.36.0 with no warnings or `sorry`. Hosted CI was
   disabled, so these runs were local; the release gate's hosted run on the
   merged commit remains outstanding.
+- Bring the documentation reachability test in line with the 2026-11-29
+  layout. `docs/README.md` reaches a page directly or through the flat index
+  it links, and each of the 22 compatibility route pages must open an existing
+  maintained page that the flat index lists. The test had failed on `main`
+  since that reorganization, which merged while hosted CI was disabled; an
+  orphan page and a route to a missing page still fail it.
 
 - Add `FEP.GnnFactorized` (`gnn_denotation_factorized.lean`): payload tables
   for a family of state factors and outcome modalities, their joint

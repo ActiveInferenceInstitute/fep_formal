@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -1001,15 +1002,35 @@ def test_md_hygiene_numeric_brackets_are_not_orphans(
     assert code == 0, out
 
 
+_ROUTE_PAGE = re.compile(
+    r"^Open the \[maintained page\]\(([^)#\s]+)(?:#[^)]*)?\)", re.MULTILINE
+)
+
+
 def test_every_docs_markdown_page_is_linked_from_docs_readme() -> None:
-    """Each ``docs/*.md`` page (bar README/AGENTS) must be reachable from the index."""
+    """Each ``docs/*.md`` page (bar README/AGENTS) must be reachable from the index.
+
+    The map links a page directly or through the flat index it links. A
+    compatibility route page keeps an older path working and must open an
+    existing maintained page that the flat index lists.
+    """
     docs = PROJECT_ROOT / "docs"
     index = (docs / "README.md").read_text(encoding="utf-8")
-    missing = sorted(
-        page.name
-        for page in docs.glob("*.md")
-        if page.name not in {"README.md", "AGENTS.md"}
-        and f"({page.name})" not in index
-        and f"({page.name}#" not in index
-    )
-    assert not missing, f"docs/README.md does not link: {missing}"
+    flat_name = "documentation-index.md"
+    assert f"({flat_name})" in index, "docs/README.md does not link the flat index"
+    flat = (docs / flat_name).read_text(encoding="utf-8")
+
+    def linked(text: str, target: str) -> bool:
+        return f"({target})" in text or f"({target}#" in text
+
+    missing = []
+    for page in sorted(docs.glob("*.md")):
+        if page.name in {"README.md", "AGENTS.md"}:
+            continue
+        if linked(index, page.name) or linked(flat, page.name):
+            continue
+        route = _ROUTE_PAGE.search(page.read_text(encoding="utf-8"))
+        if route and (docs / route[1]).is_file() and linked(flat, route[1]):
+            continue
+        missing.append(page.name)
+    assert not missing, f"docs/README.md does not reach: {missing}"
