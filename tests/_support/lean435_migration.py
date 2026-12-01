@@ -571,6 +571,22 @@ _FLOOR_MYPY_COMMENT = (
 _FLOOR_PYPROJECT_SHA256 = (
     "079d3655ee1242d59c73b4668fdad201ede746dfccabeaa0d44e38b54a1061f7"
 )
+# The floor digest seals the 2.1.0 root release token. A later approved root
+# release (tests/_support/release_lineage.py) changes only that token, so the
+# floor profile is compared with the token mapped back to the sealed release.
+_FLOOR_RELEASE_TOKEN = b'[project]\nname = "fep-formal"\nversion = "2.1.0"\n'
+
+
+def _floor_profile_digest(live: bytes) -> str:
+    """Digest the floor profile with one approved root release token sealed."""
+    from tests._support.release_lineage import LATER_RELEASE_VERSIONS
+
+    for version in LATER_RELEASE_VERSIONS:
+        token = _FLOOR_RELEASE_TOKEN.replace(b'"2.1.0"', f'"{version}"'.encode())
+        if live.count(token) == 1:
+            live = live.replace(token, _FLOOR_RELEASE_TOKEN, 1)
+            break
+    return hashlib.sha256(live).hexdigest()
 
 
 def _python_floor_metadata_predecessor(live: bytes) -> bytes:
@@ -581,7 +597,7 @@ def _python_floor_metadata_predecessor(live: bytes) -> bytes:
     ruff_predecessor = live.replace(ruff_current, b'target-version = "py310"\n', 1)
     if (
         live.count(ruff_current) == 1
-        and hashlib.sha256(ruff_predecessor).hexdigest() == _FLOOR_PYPROJECT_SHA256
+        and _floor_profile_digest(ruff_predecessor) == _FLOOR_PYPROJECT_SHA256
     ):
         live = ruff_predecessor
     floor = b'requires-python = ">=3.11"\n'
@@ -590,7 +606,7 @@ def _python_floor_metadata_predecessor(live: bytes) -> bytes:
         b"# covered separately by the declared Python 3.10+ distribution matrix.\n"
     )
     if (
-        hashlib.sha256(live).hexdigest() != _FLOOR_PYPROJECT_SHA256
+        _floor_profile_digest(live) != _FLOOR_PYPROJECT_SHA256
         or live.count(_FLOOR_METADATA) != 1
         or live.count(_FLOOR_REQUIRES_COMMENT) != 1
         or live.count(_FLOOR_MYPY_COMMENT) != 1
