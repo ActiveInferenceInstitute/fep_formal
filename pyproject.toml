@@ -14,7 +14,7 @@ constraint-dependencies = ["pillow>=13.0.0", "werkzeug>=3.1.9"]
 
 [project]
 name = "fep-formal"
-version = "2.1.0"
+version = "2.2.0"
 description = "FEP Lean4 catalog, OpenGauss-oriented session model, manuscript artifacts"
 readme = "README.md"
 authors = [
