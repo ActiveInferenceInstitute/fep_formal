@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/dev/shm/gnn-450-footprint.P6XFdYlc/q7-render-child.HtdnXXna/q7-render-2uwachus/FepLeanContinuousOU.md",
-    "/dev/shm/gnn-450-footprint.P6XFdYlc/q7-render-child.HtdnXXna/q7-render-2uwachus/rendered"
+    "/tmp/q7-render-dui70yh9/FepLeanContinuousOU.md",
+    "/tmp/q7-render-dui70yh9/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "63c6bac8f5abcac776c178def63efa5b6212216ed8cb8f07b6daffe34eff402f"
+    "sha256": "9d0c4e94e961a9d2e2e763e73ad7472fd50c2a76f8efa89529dd99b51f0d1566"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -132,7 +132,7 @@
       "src/fep_formal/formal/geometric_optimization.lean": "7b3a6c0313946b9708a472dcbe43e8678cec1f33e36c3b8873dcd29b57a4e1b0",
       "src/fep_formal/formal/gnn_denotation.lean": "4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc",
       "src/fep_formal/formal/gnn_denotation_continuous.lean": "129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585",
-      "src/fep_formal/formal/gnn_denotation_factorized.lean": "ffd4d240da441c62f953de57ebde0906487773dd478c88f09f985b3fb93e2592",
+      "src/fep_formal/formal/gnn_denotation_factorized.lean": "b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d",
       "src/fep_formal/formal/gnn_document.lean": "ea6b1efc013149de9e8734aa3e69cc75747e89a3c79ccba167dac1033d2a2cc2",
       "src/fep_formal/formal/gnn_render_statements.lean": "a8faf6b5f39f85ca75ad98e104164d380a884ffa08df6c01fc52bbfdf69cc6bc",
       "src/fep_formal/formal/h3_reference_model.lean": "1916ab890488b5dc8f46f1ccb85db0a4c13e80c8c3700a73b8e3c98f4e0a4d31",
@@ -464,7 +464,7 @@
       "src/fep_formal/formal/geometric_optimization.lean": "7b3a6c0313946b9708a472dcbe43e8678cec1f33e36c3b8873dcd29b57a4e1b0",
       "src/fep_formal/formal/gnn_denotation.lean": "4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc",
       "src/fep_formal/formal/gnn_denotation_continuous.lean": "129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585",
-      "src/fep_formal/formal/gnn_denotation_factorized.lean": "ffd4d240da441c62f953de57ebde0906487773dd478c88f09f985b3fb93e2592",
+      "src/fep_formal/formal/gnn_denotation_factorized.lean": "b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d",
       "src/fep_formal/formal/gnn_document.lean": "ea6b1efc013149de9e8734aa3e69cc75747e89a3c79ccba167dac1033d2a2cc2",
       "src/fep_formal/formal/gnn_render_statements.lean": "a8faf6b5f39f85ca75ad98e104164d380a884ffa08df6c01fc52bbfdf69cc6bc",
       "src/fep_formal/formal/h3_reference_model.lean": "1916ab890488b5dc8f46f1ccb85db0a4c13e80c8c3700a73b8e3c98f4e0a4d31",
@@ -690,7 +690,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "4b0e4c7bdcf90c626d93a672a8798904be66f8f369559c83302a9f6518df07f8",
+  "source_pin_sha256": "7ca53dc03af769b84ca5a583248edcc05cbe75bf8e054392c6183ecf37277f30",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }
