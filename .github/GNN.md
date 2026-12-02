@@ -1,17 +1,21 @@
 # GNN conformance
 
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
-`.github/workflows/ci.yml`. This repository has no `.github/gnn-pin.json`; its
-custody record is `specs/gnn-bridge-w2-source-custody/source-pin.json`
-(schema_version 1), whose `gnn` entry names commit
-`3f507ea140987e07da39f7b25aef9d3d29d8423f` (the frozen GNN 5.4.1 release candidate on
-branch `claude/gnn-v5.4.1`; the compound pin records a commit without a `tag`) and
-the SHA-256 of six GNN owner
-files (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
-`src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md` and
-`docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
-repository's own owner bytes separately. Update this pointer when the
-`gnn.commit` in the custody record changes.
+`.github/workflows/ci.yml`. The job reads the
+[W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
+Its `gnn` entry names `cf1258068671f232bac4b072b61df14e78ce6e24`, the frozen
+source for the [GNN dependency update](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/471),
+and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
+`src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
+and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
+repository's owner bytes separately. Update this pointer when `gnn.commit` in
+the custody record changes.
+
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261202_fep3ab998c_gnncf12580.json)
+binds this source pair. Lean 4.36.0 compiled 26 FEP modules and checked 12
+Q7 theorems using only standard axioms. The receipt establishes static
+coefficient-approximation and real-arithmetic bounds. It records
+`runtime_execution_verified: false`.
 
 The job uses the pinned `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
 (v7.0.1), `astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d`
