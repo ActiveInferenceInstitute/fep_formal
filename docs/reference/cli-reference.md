@@ -153,8 +153,8 @@ Argparse usage errors return 2; operation refusals/failures return nonzero
 rather than an accepted result. Read-only describes persistent artifact
 mutation separately from subprocess activity: preflight probes and document
 verification have the process behavior stated above. The
-[capture runbook](../development/development.md#bounded-publication-capture) owns execution
-budgets and support boundaries; [evidence receipts](api.md#evidence-receipts)
+[capture runbook](../development/evidence-workflows.md#bounded-publication-capture) owns execution
+budgets and support boundaries; [evidence receipts](python/evidence.md#evidence-receipts)
 owns claim readiness.
 
 ## Custody and publication orchestration
@@ -164,13 +164,13 @@ explicit staging `--output-dir`; `custody refresh` composes guarded refresh
 steps. Its mutually exclusive `--plan`, `--fixpoint` and `--resume` modes have
 different write and terminal-state boundaries. In particular, custody planning
 writes a journal even though it launches no test/audit subprocesses. The
-[custody runbook](../development/development.md#custody-refresh-orchestration) owns the
+[custody runbook](../development/evidence-workflows.md#custody-refresh-orchestration) owns the
 authorized-owner, source-freeze and render-acceptance requirements.
 
 `publication-capture --template PATH` orchestrates the fixed seven-stage
 capture. `--plan` prints policy without creating a journal or running tools;
 execution writes bounded evidence, and `--resume` revalidates an existing
-journal. The [capture runbook](../development/development.md#bounded-publication-capture)
+journal. The [capture runbook](../development/evidence-workflows.md#bounded-publication-capture)
 owns dependency order, invalidation and receipt interpretation. These generic
 capabilities do not override a governed production protocol's controller
 limits or prohibition on resume.
