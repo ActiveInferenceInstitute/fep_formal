@@ -88,7 +88,7 @@ font/renderer provenance, source hashes, and artifact hashes. Source drift or a
 missing required output prevents upload. Retained CI evidence must be validated
 against the live source and intended SHA before import or publication; it is
 never a substitute for the checks above. See the
-[retained-render procedure](development.md#documentation-prs-and-retained-renders).
+[retained-render procedure](evidence-workflows.md#documentation-prs-and-retained-renders).
 
 ## Transport and capability deadlines
 
