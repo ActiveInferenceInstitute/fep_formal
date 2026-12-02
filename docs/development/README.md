@@ -6,7 +6,10 @@ Architecture, contribution workflow, and validation for changes to the maintaine
 | --- | --- |
 | [Architecture](architecture.md) | Package boundaries and the data flow between the catalog, Lean, Hermes, and OpenGauss. |
 | [Pipeline](pipeline.md) | Stages, execution modes, and programmatic result contracts. |
-| [Development guide](development.md) | Local setup, owner contracts, and bounded publication capture. |
+| [Development guide](development.md) | Local setup and change loop. |
+| [Development runtimes](runtime.md) | Validator, installed-wheel compatibility, and profiling. |
+| [Source ownership and catalog changes](source-ownership.md) | Package contracts, formalism ownership, and roster changes. |
+| [Development evidence workflows](evidence-workflows.md) | Documentation PRs, custody refresh, and bounded publication capture. |
 | [Testing](testing.md) | Local and CI validation, installed-wheel coverage, and evidence boundaries. |
 | [Local gate arms](gates.md) | The local gate entry point, check arms, and measured timings. |
 | [Branch coverage](coverage-branch.md) | Coverage policy and what the gate measures. |

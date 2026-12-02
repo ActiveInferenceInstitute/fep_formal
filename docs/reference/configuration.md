@@ -24,7 +24,7 @@ Project-root selection uses explicit CLI `--project-root`, then the current
 package's checkout fallback. Context selection does not change `os.environ`
 and resets after errors. New threads and OS processes require explicit roots;
 the publication-capture owner copies its selected root into child environments.
-See [the public caller-root API](api.md#explicit-caller-roots-and-native-operations).
+See [the public caller-root API](python/verification.md#explicit-caller-roots-and-native-operations).
 
 Relative `output.root` settings are resolved from the project checkout. Relative
 explicit API paths and `FEP_FORMAL_OUTPUT_ROOT` paths retain their caller working
