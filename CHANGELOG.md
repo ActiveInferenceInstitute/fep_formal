@@ -1,3 +1,10 @@
+## Unreleased
+
+- Cache immutable Lean source masks up to 262,144 characters within the existing
+  32-entry content-keyed limit. Preserve oversized-input bypass, source offsets
+  and lexical refusal behavior. Python 3.14 remains the validation runtime;
+  local Python 3.15 timing observations do not establish CI or release speedups.
+
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and the GNN 5.4.1 pair
 
 - Prepare FEP_Formal 2.2.0 for the coordinated release with GNN 5.4.1. The

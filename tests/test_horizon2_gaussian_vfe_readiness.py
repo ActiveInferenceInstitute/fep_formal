@@ -209,6 +209,10 @@ def _copy_historical_custody_inputs(source: Path, destination: Path) -> None:
         HISTORICAL_MANIFEST_ARCHIVE,
         HISTORICAL_METADATA_ARCHIVE,
         "tests/fixtures/custody_toolchain_4_34_1.json",
+        "tests/fixtures/source_epoch_20261026.json",
+        "src/fep_formal/formal/compositions/h3_case_study_model_control.lean",
+        "src/fep_formal/formal/compositions/h3_case_study_path_information.lean",
+        "src/fep_formal/formal/compositions/h3_case_study_cost_feedback.lean",
     }:
         physical = _logical_source(source, relative)
         target = destination / physical.relative_to(source)
@@ -593,11 +597,11 @@ def test_h2_7_r0_typed_consumer_rejects_reversed_kl() -> None:
 
 def test_h2_7_r0_repair_is_source_bound_append_only_go() -> None:
     before = _production_custody_snapshot()
-    # The category owner is outside the frozen manifest transition. Its earlier
-    # refusal must not be mistaken for failure of the current native theorem.
+    # The current H3 facade has different owner metadata from the frozen
+    # historical manifest. The validator refuses at the owner check.
     with pytest.raises(
         ValueError,
-        match=r"^H3 owner subtraction does not recover the historical custody manifest$",
+        match=r"^H3 owner missing, duplicated, or changed$",
     ):
         validate_h2_r0_custody(PROJECT_ROOT)
     assert hashlib.sha256(

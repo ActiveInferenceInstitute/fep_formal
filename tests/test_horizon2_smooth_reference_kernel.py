@@ -424,11 +424,11 @@ def test_h2_7_consumes_only_an_accepted_source_bound_r0_decision() -> None:
             json.loads((PROJECT_ROOT / relative).read_bytes())["source_sha256"]
         )
     before = {relative: (PROJECT_ROOT / relative).read_bytes() for relative in paths}
-    # The historical go decision remains sealed. It cannot accept changed
-    # compiler/source bytes or category owner beyond its exact manifest rule.
+    # The historical go decision remains sealed. The current split changes
+    # the H3 facade owner, which the historical validator rejects.
     with pytest.raises(
         ValueError,
-        match=r"^H3 owner subtraction does not recover the historical custody manifest$",
+        match=r"^H3 owner missing, duplicated, or changed$",
     ):
         validate_h2_r0_custody(PROJECT_ROOT)
     assert hashlib.sha256(
