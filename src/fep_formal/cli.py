@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
+from importlib import import_module as _import_module
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,7 @@ from fep_formal._paths import (
 from fep_formal.bridge import operations
 from fep_formal.catalogue.generation import check_or_write
 from fep_formal.catalogue.topics import FEPTopicCatalogue
-from fep_formal.output import release_bundle
+from fep_formal.output import _add_capture_arguments
 from fep_formal.output.evidence import (
     NATIVE_RECEIPT,
     RENDER_RECEIPT,
@@ -38,15 +39,6 @@ from fep_formal.output.evidence import (
     render_receipt_section,
     report_to_json,
 )
-from fep_formal.output.formal_kernel_dashboard import (
-    formal_kernel_dashboard_drift,
-    write_formal_kernel_dashboard,
-)
-from fep_formal.output.formalism_atlas import (
-    atlas_projection_drift,
-    write_formalism_atlas,
-)
-from fep_formal.pipeline.orchestrator import run_pipeline, run_single_topic
 from fep_formal.verification.environment import _configure_logging
 from fep_formal.verification.environment import setup_workspace as _setup
 from fep_formal.verification.lean_verifier import LeanVerifier, verify_catalogue
@@ -75,6 +67,39 @@ __all__ = [
 ]
 
 
+_DEFERRED_IMPORTS = {
+    "atlas_projection_drift": "output.formalism_atlas",
+    "formal_kernel_dashboard_drift": "output.formal_kernel_dashboard",
+    "run_pipeline": "pipeline.orchestrator",
+    "run_single_topic": "pipeline.orchestrator",
+    "write_formal_kernel_dashboard": "output.formal_kernel_dashboard",
+    "write_formalism_atlas": "output.formalism_atlas",
+}
+
+
+def _command_binding(name: str) -> Any:
+    # Dispatch honors the same CLI attributes that callers can inspect or replace.
+    if name in globals():
+        return globals()[name]
+    if name == "release_bundle":
+        value = _import_module("fep_formal.output.release_bundle")
+    elif name in _DEFERRED_IMPORTS:
+        module = _import_module(f"fep_formal.{_DEFERRED_IMPORTS[name]}")
+        value = getattr(module, name)
+    else:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    globals()[name] = value
+    return value
+
+
+def __getattr__(name: str) -> Any:
+    return _command_binding(name)
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(_DEFERRED_IMPORTS) | {"release_bundle"})
+
+
 def _print_result(result: object) -> int:
     payload = result.as_dict() if hasattr(result, "as_dict") else result
     if not getattr(result, "complete", False):
@@ -88,8 +113,8 @@ def _atlas(root: Path, *, check: bool) -> int:
     """Write or fail-closed drift-check the formalism atlas projection."""
     return check_or_write(
         root,
-        atlas_projection_drift,
-        write_formalism_atlas,
+        _command_binding("atlas_projection_drift"),
+        _command_binding("write_formalism_atlas"),
         "formalism atlas projections are current",
         check=check,
         failure_emitter=_emit_failure,
@@ -100,8 +125,8 @@ def _dashboard(root: Path, *, check: bool) -> int:
     """Write or fail-closed drift-check the formal-kernel dashboard."""
     return check_or_write(
         root,
-        formal_kernel_dashboard_drift,
-        write_formal_kernel_dashboard,
+        _command_binding("formal_kernel_dashboard_drift"),
+        _command_binding("write_formal_kernel_dashboard"),
         "formal-kernel dashboard projections are current",
         check=check,
         failure_emitter=_emit_failure,
@@ -256,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
         "publication-capture",
         help="explicit bounded local publication evidence capture and resume",
     )
-    release_bundle.add_capture_arguments(capture)
+    _add_capture_arguments(capture)
     return parser
 
 
@@ -382,6 +407,7 @@ def _publication_capture(
         parser.error("--plan and --resume are mutually exclusive")
     if not args.plan and args.journal is None:
         parser.error("publication-capture requires --journal unless --plan is used")
+    release_bundle = _command_binding("release_bundle")
     try:
         plan = release_bundle.plan_publication_capture(
             root,
@@ -425,14 +451,14 @@ def _dispatch_command(
             fail_on_warnings=args.fail_on_warnings,
         ),
         "catalogue": lambda: _print_result(
-            run_pipeline(
+            _command_binding("run_pipeline")(
                 mode="catalogue", area_filter=args.area, topic_filter=args.topics
             )
         ),
         "atlas": lambda: _atlas(root, check=args.check),
         "dashboard": lambda: _dashboard(root, check=args.check),
         "run": lambda: _print_result(
-            run_pipeline(
+            _command_binding("run_pipeline")(
                 mode="full",
                 area_filter=args.area,
                 topic_filter=args.topics,
@@ -440,9 +466,13 @@ def _dispatch_command(
             )
         ),
         "topic": lambda: _print_result(
-            run_single_topic(args.topic_id, mode="full", workflow=args.workflow)
+            _command_binding("run_single_topic")(
+                args.topic_id, mode="full", workflow=args.workflow
+            )
         ),
-        "report": lambda: _print_result(run_pipeline(mode="catalogue")),
+        "report": lambda: _print_result(
+            _command_binding("run_pipeline")(mode="catalogue")
+        ),
         "preflight": lambda: _preflight(root),
         "status": lambda: _status(root, args.gnn_root),
         "publication-capture": lambda: _publication_capture(args, root, parser),
