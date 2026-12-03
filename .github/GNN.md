@@ -11,7 +11,7 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fepbc51d24_gnncf12580.json)
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fep1871607_gnncf12580.json)
 binds this source pair. Lean 4.36.0 compiled 26 FEP modules and checked 12
 Q7 theorems using only standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
