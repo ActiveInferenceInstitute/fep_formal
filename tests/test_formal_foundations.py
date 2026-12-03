@@ -140,6 +140,8 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
     assert {name: owners[name] for name in PAIRED_READ_THEOREM_OWNERS} == (
         PAIRED_READ_THEOREM_OWNERS
     )
+    factorized_vector_law = "FEP.GnnFactorized.vectorLaw_pi_iff"
+    assert owners[factorized_vector_law] == "FepSketches.gnn_denotation_factorized"
     assert Counter(
         owner
         for name, owner in owners.items()
@@ -152,6 +154,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         and name not in fast_relaxation_limits
         and name not in finite_rate_distortion
         and name not in obligation_extension
+        and name != factorized_vector_law
     ) == {
         "FepSketches.finite_probability": 19,
         "FepSketches.finite_information": 31,

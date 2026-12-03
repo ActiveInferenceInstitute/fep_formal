@@ -325,7 +325,7 @@ def test_h2_3_environment_census_rejects_every_public_declaration_form(
     # v4.34 core rejects `#print prefix`; the census probe emits one `#print axioms`
     # per injected declaration; the parser consumes the quoted axiom reports.
     probe.write_text(
-        """import Mathlib
+        """import Mathlib.Tactic.Lemma
 
 namespace FEP.PosteriorConvergenceCensusMutation
 

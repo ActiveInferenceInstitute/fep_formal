@@ -11881,7 +11881,7 @@
     "formal/geometric_optimization.lean": "7b3a6c0313946b9708a472dcbe43e8678cec1f33e36c3b8873dcd29b57a4e1b0",
     "formal/gnn_denotation.lean": "4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc",
     "formal/gnn_denotation_continuous.lean": "129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585",
-    "formal/gnn_denotation_factorized.lean": "ffd4d240da441c62f953de57ebde0906487773dd478c88f09f985b3fb93e2592",
+    "formal/gnn_denotation_factorized.lean": "b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d",
     "formal/gnn_document.lean": "ea6b1efc013149de9e8734aa3e69cc75747e89a3c79ccba167dac1033d2a2cc2",
     "formal/gnn_render_statements.lean": "a8faf6b5f39f85ca75ad98e104164d380a884ffa08df6c01fc52bbfdf69cc6bc",
     "formal/h3_reference_model.lean": "1916ab890488b5dc8f46f1ccb85db0a4c13e80c8c3700a73b8e3c98f4e0a4d31",
@@ -92828,7 +92828,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.joint_habit",
-        "source_line": 136,
+        "source_line": 159,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem joint_habit (h : ∀ f, VectorLaw (p.eHabit f)) :\n    VectorLaw p.joint.eHabit",
         "statement_sha256": "8fde14ae3827a794015de3a54e28a6e998fddde59625acaefd70a8505b139aa3"
@@ -93001,7 +93001,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.joint_initialState",
-        "source_line": 130,
+        "source_line": 153,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem joint_initialState (h : ∀ f, VectorLaw (p.dInitialState f)) :\n    VectorLaw p.joint.dInitialState",
         "statement_sha256": "c79817ee69f84e0083a128a5f3cc2d15dcfbbcf496188bfc2ed37da4cfb43292"
@@ -93164,7 +93164,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.joint_kernelPayload",
-        "source_line": 112,
+        "source_line": 135,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem joint_kernelPayload (h : ∀ f, KernelPayload (p.bTransition f)) :\n    KernelPayload p.joint.bTransition",
         "statement_sha256": "e91794fd0b88e67cc54bdc55d337ed5be7d05a0a78fe99b0d16963c93f6a95c6"
@@ -93322,7 +93322,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.joint_likelihoodPayload",
-        "source_line": 102,
+        "source_line": 125,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem joint_likelihoodPayload (h : ∀ m, LikelihoodPayload (p.aLikelihood m)) :\n    LikelihoodPayload p.joint.aLikelihood",
         "statement_sha256": "5bff193a09ed2f1ab3197d02f804f06b22c934a23ee7e995d5663f02a7756ac3"
@@ -93490,7 +93490,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.joint_preferences",
-        "source_line": 124,
+        "source_line": 147,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem joint_preferences (h : ∀ m, VectorLaw (p.cPreferences m)) :\n    VectorLaw p.joint.cPreferences",
         "statement_sha256": "59e92298026dbd2997ae15f9b302382d3a74a2256e243cbe786f5f5c9dcbecfb"
@@ -93668,7 +93668,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.GnnFactorized.sum_pi_prod",
-        "source_line": 85,
+        "source_line": 92,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem sum_pi_prod {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}\n    [∀ i, Fintype (X i)] (g : (i : I) → X i → ℝ) :\n    ∑ x : (i : I) → X i, ∏ i, g i (x i) = ∏ i, ∑ y, g i y",
         "statement_sha256": "55f6baea2b856ac310c9133885822d41db89082a1920572973fbb76eb58d8dbe"
@@ -93841,7 +93841,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.twoFactorConforms",
-        "source_line": 318,
+        "source_line": 341,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem twoFactorConforms :\n    FactorizedConforms twoFactorDoc twoFactorNaming twoFactorPayload",
         "statement_sha256": "ed288af44a14f99556a9b4057806208c2842917e684d66d4b54a40892a3fb990"
@@ -94001,7 +94001,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.twoFactorDoc_wellFormed",
-        "source_line": 284,
+        "source_line": 307,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem twoFactorDoc_wellFormed : WellFormed twoFactorDoc",
         "statement_sha256": "5601e8b064ffd494abcab83854efb07513e732664e62fe372eb73c893ef38947"
@@ -94161,7 +94161,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.twoFactorPayload_lawful",
-        "source_line": 287,
+        "source_line": 310,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem twoFactorPayload_lawful : twoFactorPayload.Lawful",
         "statement_sha256": "961568ae2b5eb9d090e4922e8778b8ca3b51b4837a83ab9fc0adc73f4fbbf539"
@@ -94321,7 +94321,7 @@
           }
         ],
         "qualified_name": "FEP.GnnFactorized.twoFactor_joint",
-        "source_line": 353,
+        "source_line": 376,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem twoFactor_joint :\n    LikelihoodPayload twoFactorPayload.joint.aLikelihood ∧\n      KernelPayload twoFactorPayload.joint.bTransition ∧\n      VectorLaw twoFactorPayload.joint.cPreferences ∧\n      VectorLaw twoFactorPayload.joint.dInitialState ∧\n      VectorLaw twoFactorPayload.joint.eHabit",
         "statement_sha256": "6adb41440bed9741fa50637b6fe3227bf7a87d735ffafb79bccf04f23298cabb"
@@ -94516,10 +94516,205 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.GnnFactorized.vectorLaw_pi",
-        "source_line": 91,
+        "source_line": 98,
         "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
         "statement": "theorem vectorLaw_pi {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}\n    [∀ i, Fintype (X i)] (v : (i : I) → X i → ℝ) (h : ∀ i, VectorLaw (v i)) :\n    VectorLaw (fun x : (i : I) → X i => ∏ i, v i (x i))",
         "statement_sha256": "33c67b27d4a9844944749b582adcbe11e1cf49fa2f381a29a7ce2b569703f96b"
+      },
+      "FEP.GnnFactorized.vectorLaw_pi_iff": {
+        "analysis_boundary": "Source-grounded semantic analysis: exact Lean source slices and lexical roles, joined to maintained review prose. This is neither a certified translation, Lean elaboration, a minimal kernel dependency graph, nor LLM execution. A proposition-looking binder is not classified as a proved hypothesis by this parser.",
+        "binders": [
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "I"
+            ],
+            "role": "typed_binder",
+            "source": "{I : Type*}",
+            "type_source": "Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[Fintype I]",
+            "type_source": "Fintype I",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[DecidableEq I]",
+            "type_source": "DecidableEq I",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "X"
+            ],
+            "role": "typed_binder",
+            "source": "{X : I → Type*}",
+            "type_source": "I → Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[∀ i, Fintype (X i)]",
+            "type_source": "∀ i, Fintype (X i)",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "v"
+            ],
+            "role": "typed_binder",
+            "source": "(v : (i : I) → X i → ℝ)",
+            "type_source": "(i : I) → X i → ℝ",
+            "visibility": "explicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "hnonneg"
+            ],
+            "role": "typed_binder",
+            "source": "(hnonneg : ∀ i x, 0 ≤ v i x)",
+            "type_source": "∀ i x, 0 ≤ v i x",
+            "visibility": "explicit"
+          }
+        ],
+        "conclusion": "VectorLaw (fun x : (i : I) → X i => ∏ i, v i (x i)) ↔ ∏ i, ∑ y, v i y = 1",
+        "context_binders": [
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "F",
+              "M"
+            ],
+            "role": "typed_binder",
+            "source": "{F M : Type*}",
+            "type_source": "Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[Fintype F]",
+            "type_source": "Fintype F",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[DecidableEq F]",
+            "type_source": "DecidableEq F",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[Fintype M]",
+            "type_source": "Fintype M",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[DecidableEq M]",
+            "type_source": "DecidableEq M",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "State"
+            ],
+            "role": "typed_binder",
+            "source": "{State : F → Type*}",
+            "type_source": "F → Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "Outcome"
+            ],
+            "role": "typed_binder",
+            "source": "{Outcome : M → Type*}",
+            "type_source": "M → Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [
+              "Policy"
+            ],
+            "role": "typed_binder",
+            "source": "{Policy : F → Type*}",
+            "type_source": "F → Type*",
+            "visibility": "implicit"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[∀ f, Fintype (State f)]",
+            "type_source": "∀ f, Fintype (State f)",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[∀ m, Fintype (Outcome m)]",
+            "type_source": "∀ m, Fintype (Outcome m)",
+            "visibility": "instance"
+          },
+          {
+            "hypothesis_status": "source syntax; proposition elaboration not performed",
+            "names": [],
+            "role": "instance_requirement",
+            "source": "[∀ f, Fintype (Policy f)]",
+            "type_source": "∀ f, Fintype (Policy f)",
+            "visibility": "instance"
+          }
+        ],
+        "declaration_mentions": [
+          {
+            "identifier": "sum_pi_prod",
+            "qualified_name": "FEP.GnnFactorized.sum_pi_prod",
+            "resolution": "exact or same-namespace source identifier",
+            "role": "proof_reference"
+          }
+        ],
+        "dependency_boundary": "Lexical declaration mentions and import context, not elaborated or minimal proof dependencies. Unresolved names remain unresolved.",
+        "import_context": [
+          "FepSketches.gnn_denotation",
+          "Mathlib.Algebra.BigOperators.Ring.Finset",
+          "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+          "Mathlib.Data.Fintype.Pi"
+        ],
+        "line_coordinate_kind": "formal_resource_file",
+        "namespace": "FEP.GnnFactorized",
+        "namespace_variable_context": [
+          "{F M : Type*} [Fintype F] [DecidableEq F] [Fintype M] [DecidableEq M]\n  {State : F → Type*} {Outcome : M → Type*} {Policy : F → Type*}\n  [∀ f, Fintype (State f)] [∀ m, Fintype (Outcome m)] [∀ f, Fintype (Policy f)]"
+        ],
+        "preceding_scope_directives": [],
+        "qualified_name": "FEP.GnnFactorized.vectorLaw_pi_iff",
+        "source_line": 109,
+        "source_owner": "src/fep_formal/formal/gnn_denotation_factorized.lean",
+        "statement": "theorem vectorLaw_pi_iff {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}\n    [∀ i, Fintype (X i)] (v : (i : I) → X i → ℝ) (hnonneg : ∀ i x, 0 ≤ v i x) :\n    VectorLaw (fun x : (i : I) → X i => ∏ i, v i (x i)) ↔ ∏ i, ∑ y, v i y = 1",
+        "statement_sha256": "f6b62dc9b884fe0f61ae8a060bdf0282bf91ddb03005081b362d73cde9ca83a4"
       },
       "FEP.GnnRenderStatements.discreteExecutionSemantics_holds": {
         "analysis_boundary": "Source-grounded semantic analysis: exact Lean source slices and lexical roles, joined to maintained review prose. This is neither a certified translation, Lean elaboration, a minimal kernel dependency graph, nor LLM execution. A proposition-looking binder is not classified as a proved hypothesis by this parser.",
