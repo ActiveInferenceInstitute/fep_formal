@@ -11,23 +11,23 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Metric | Count |
 | --- | ---: |
 | Stable topics | 168 |
-| Maintained formal modules | 73 |
+| Maintained formal modules | 76 |
 | Foundation modules | 46 |
 | Topic theorem declarations | 590 |
-| Formal-resource theorem declarations | 1869 |
-| Foundation theorem declarations | 1483 |
-| Total theorem declarations | 2459 |
+| Formal-resource theorem declarations | 1871 |
+| Foundation theorem declarations | 1485 |
+| Total theorem declarations | 2461 |
 | Topic definitions | 95 |
-| Formal-resource definitions | 984 |
-| Total definitions | 1079 |
+| Formal-resource definitions | 986 |
+| Total definitions | 1081 |
 | Topic abbreviations | 7 |
 | Formal-resource abbreviations | 39 |
 | Total abbreviations | 46 |
-| Formal-resource structures | 60 |
+| Formal-resource structures | 61 |
 | Distinct Mathlib imports | 80 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 415 |
-| Internal formal-module dependencies | 174 |
+| Formal-resource import edges | 454 |
+| Internal formal-module dependencies | 204 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
 | Checked formal pairings | 118 |
@@ -258,9 +258,9 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.gaussian_information_geometry` | `foundation` | 31 | 10 | 1 | — |
 | `FepSketches.smooth_information_geometry` | `foundation` | 16 | 7 | 0 | `FepSketches.gaussian_information_geometry` |
 | `FepSketches.continuous_time_markov` | `foundation` | 98 | 55 | 4 | `FepSketches.active_inference`, `FepSketches.decision_risk`, `FepSketches.finite_markov_dynamics`, `FepSketches.markov_blanket` |
-| `FepSketches.markov_semigroup` | `foundation` | 10 | 8 | 2 | `FepSketches.continuous_time_markov`, `FepSketches.native_blanket` |
-| `FepSketches.scalar_gaussian_semigroup` | `foundation` | 16 | 12 | 1 | `FepSketches.gaussian_information_geometry`, `FepSketches.markov_semigroup` |
-| `FepSketches.linear_gaussian_semigroup` | `foundation` | 26 | 13 | 1 | `FepSketches.markov_semigroup`, `FepSketches.scalar_gaussian_semigroup` |
+| `FepSketches.markov_semigroup` | `foundation` | 12 | 8 | 3 | `FepSketches.continuous_time_markov`, `FepSketches.native_blanket` |
+| `FepSketches.scalar_gaussian_semigroup` | `foundation` | 16 | 13 | 1 | `FepSketches.gaussian_information_geometry`, `FepSketches.markov_semigroup` |
+| `FepSketches.linear_gaussian_semigroup` | `foundation` | 26 | 14 | 1 | `FepSketches.markov_semigroup`, `FepSketches.scalar_gaussian_semigroup` |
 | `FepSketches.fin4_gaussian_semigroup` | `foundation` | 42 | 18 | 0 | `FepSketches.linear_gaussian_semigroup` |
 | `FepSketches.gaussian_precision_conditioning` | `foundation` | 31 | 16 | 0 | `FepSketches.fin4_gaussian_semigroup` |
 | `FepSketches.decision_risk` | `foundation` | 25 | 10 | 0 | `FepSketches.finite_information`, `FepSketches.native_blanket` |
@@ -304,8 +304,11 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.compositions.efe_time_scale_separation` | `composition` | 1 | 0 | 0 | `FepSketches.efe_time_scale_separation` |
 | `FepSketches.compositions.helmholtz_ao_ness` | `composition` | 2 | 0 | 0 | `FepSketches.helmholtz_ao_ness` |
 | `FepSketches.compositions.geometric_mechanics` | `composition` | 7 | 0 | 0 | `FepSketches.geometric_mechanics` |
-| `FepSketches.compositions.h3_case_study` | `composition` | 93 | 91 | 1 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
-| `FepSketches.composed` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.bayesian_model_reduction`, `FepSketches.compositions.causal_predictive`, `FepSketches.compositions.collective_learning`, `FepSketches.compositions.continuous_time`, `FepSketches.compositions.control_temporal`, `FepSketches.compositions.core`, `FepSketches.compositions.efe_policy_selection`, `FepSketches.compositions.efe_time_scale_separation`, `FepSketches.compositions.exponential_family`, `FepSketches.compositions.finite_kernel_category`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_reference_agent`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.geometric_mechanics`, `FepSketches.compositions.h3_case_study`, `FepSketches.compositions.helmholtz_ao_ness`, `FepSketches.compositions.measure_variational`, `FepSketches.compositions.native_blanket_transfer`, `FepSketches.compositions.perception_action_loop`, `FepSketches.compositions.policy_trees`, `FepSketches.compositions.risk_calibration`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.compositions.thermo_geometry` |
+| `FepSketches.compositions.h3_case_study_model_control` | `composition` | 63 | 61 | 1 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
+| `FepSketches.compositions.h3_case_study_path_information` | `composition` | 8 | 25 | 0 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
+| `FepSketches.compositions.h3_case_study_cost_feedback` | `composition` | 22 | 5 | 0 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
+| `FepSketches.compositions.h3_case_study` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.h3_case_study_cost_feedback`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information` |
+| `FepSketches.composed` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.bayesian_model_reduction`, `FepSketches.compositions.causal_predictive`, `FepSketches.compositions.collective_learning`, `FepSketches.compositions.continuous_time`, `FepSketches.compositions.control_temporal`, `FepSketches.compositions.core`, `FepSketches.compositions.efe_policy_selection`, `FepSketches.compositions.efe_time_scale_separation`, `FepSketches.compositions.exponential_family`, `FepSketches.compositions.finite_kernel_category`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_reference_agent`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.geometric_mechanics`, `FepSketches.compositions.h3_case_study_cost_feedback`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information`, `FepSketches.compositions.helmholtz_ao_ness`, `FepSketches.compositions.measure_variational`, `FepSketches.compositions.native_blanket_transfer`, `FepSketches.compositions.perception_action_loop`, `FepSketches.compositions.policy_trees`, `FepSketches.compositions.risk_calibration`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.compositions.thermo_geometry` |
 
 ## Authored formalism relations
 

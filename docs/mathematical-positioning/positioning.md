@@ -20087,7 +20087,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/bayesian_model_reduction.lean` | `721c1e39ffcfe5557c0138134cac5fb5c1b78669ac475cd99465401653fa441f` |
 | `formal/causal_dynamics.lean` | `a87844ec42f395cb8532fa96c7d5b6b956731e1b0f6069f748d512e43add686c` |
 | `formal/collective_inference.lean` | `f29ed5c7a736b84da55ca1fcbc9b0e89e34b7d8616775029615f362c546ac784` |
-| `formal/composed.lean` | `b150366a325e7c2b4046aac1c359182a5200a6031381e401dc7dc70553b0fc74` |
+| `formal/composed.lean` | `592fcfd4fd8b365a8fcf7b4c5231908bf88dead1513df4f2f92e232bce89b239` |
 | `formal/compositions/bayesian_model_reduction.lean` | `4a6e5113397c66cd4ec3967a14830eec685fb409fd9a6b95547263cd50e9b817` |
 | `formal/compositions/causal_predictive.lean` | `c71060d75bed0f8a5283fdf9ecdb08f18ae9a8b0c63dcda5fe6e1aa9144e1d4e` |
 | `formal/compositions/collective_learning.lean` | `07c5617a21dd16dc745fa2d6bd3dc2e5dda44a1163ee1bfbb10616dd89ef88d1` |
@@ -20105,7 +20105,10 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/gaussian_filter.lean` | `9580e9be505e2ca144cc5bdeec470b69483e3d6a06bd094a6793a6a3aedd46e0` |
 | `formal/compositions/gaussian_grid_path.lean` | `cc1f4020ab1cf8762b2eced248ff59976ce140ced7112eea2ab0de23c8d5561a` |
 | `formal/compositions/geometric_mechanics.lean` | `8f696611db7e04cdaae6355b3654375f8aa781c1b1021299e6de27b32d834357` |
-| `formal/compositions/h3_case_study.lean` | `000ab93934ba57c019bb94782b1cf83cbe3b863d86988c3398e803532ac518f1` |
+| `formal/compositions/h3_case_study.lean` | `691457cba871ffa9cfc4ba6a983ed249d8736e1c2c29a7312e7f5168c6dc205e` |
+| `formal/compositions/h3_case_study_cost_feedback.lean` | `fa7ef6448d44eaedb3e7c9f0d1fbebb82c8bbd2e58fa9bed6308462910816e20` |
+| `formal/compositions/h3_case_study_model_control.lean` | `cc599186dbc585a9caa3fb7d358f95b80abb876082b13b96c24ee07f8c4024ae` |
+| `formal/compositions/h3_case_study_path_information.lean` | `8f1c84ab2ef679020dfc5f43519e025845d49d0c3bc0f290d01a9e6f5848a953` |
 | `formal/compositions/helmholtz_ao_ness.lean` | `7de6f6c012d5e134d8bc84a4aec8c560adf2de60722d4466c4f77d9474d66c78` |
 | `formal/compositions/measure_variational.lean` | `63496c6d4add85393bcdbc5b147e94873f8533ee1d88311cf7865c6e7496e69d` |
 | `formal/compositions/native_blanket_transfer.lean` | `24f47ab14eb59463cccf85a9d79b7d666ad9763f81d1557d7301ae8772b290e7` |
@@ -20141,10 +20144,10 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/information_geometry.lean` | `0b9fddad4758c9e165e9fe13f0fe4ddca57d71d025c92d85068b93835acab88f` |
 | `formal/law_weighted_split.lean` | `8f3337e433c93828fb1a5185c962b47e2d521b4cd3792e75f3a484e5ca14bc35` |
 | `formal/learning_theory.lean` | `f39bf2504d47de1f76399fce0471396c0b546ddc25872572e8efa853b2e75582` |
-| `formal/linear_gaussian_semigroup.lean` | `d4373ff6c120d2b55bf717338b2a4a210f34d89c44a73fd98562f0226098985d` |
-| `formal/manifest.py` | `9686bd7e4f7d666b8bcbd82ccd36d714ffe4ad265530ffd103a1753d19fc6f68` |
+| `formal/linear_gaussian_semigroup.lean` | `b546a626b35d3c9a8b7e3f6f139c2ce22d7208c67f7f05064cf02c253facf55e` |
+| `formal/manifest.py` | `6dc70d9154cc4362df3cc9f450771aea124d2ceb876c4e81c8013bdd963b6b75` |
 | `formal/markov_blanket.lean` | `6e214ee37ba6525d1ca5b44130ceaf4b410e03a0bb18d9b3070c4f8b90280011` |
-| `formal/markov_semigroup.lean` | `03284d5d473fdb3b6a2af5ae43ca2970e6f46af1b3b8915f8d0c123c177f6c02` |
+| `formal/markov_semigroup.lean` | `78553d0eff3e8588b62faeef9cf2c96cc1a9c8356e411cad76342ba35ae3730c` |
 | `formal/measure_bayes.lean` | `e2fa1b071381bbf684625e7317a02a357337df80596f95d9084d6e721a719c51` |
 | `formal/native_blanket.lean` | `75390e5966d433782ef1e6dd150a7079bcefac7208f0c0003dcc172a2ecc8860` |
 | `formal/ness_flow.lean` | `d09408edccda4103d6da2b8680c2c4dfcab9ead185983efa5fe25110a462fb38` |
@@ -20153,7 +20156,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/policy_tree.lean` | `f88e5063dede806e31f4f7106b825ee7b3832bcc66cf17346e24b98cd9361176` |
 | `formal/posterior_convergence.lean` | `21c78105a1c318a717fd67e0c6f0df28cbdc458e4b6a3b3e6b422be19149dd6f` |
 | `formal/predictive_coding.lean` | `ef30d3fbe10511613f48bf6ec165d03c1ba89c356deaa47d61ed285ee4f814d0` |
-| `formal/scalar_gaussian_semigroup.lean` | `5cd5a0dad0a60f7ea4a6106929db1ec4039b1790c39747be990290b03b8abc73` |
+| `formal/scalar_gaussian_semigroup.lean` | `cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff` |
 | `formal/smooth_information_geometry.lean` | `1b6f54ef3516af317b2af2cd615f9c26aeb589b236a12e567facad1832431c04` |
 | `formal/statistical_convergence.lean` | `6ff46d028d91e8fb7473bd2ef83bfa54dd51dd9a2e500a4ee63c8b782e3485cf` |
 | `formal/temporal_inference.lean` | `8e685f26f38e1a7cfe2a6cd01a3161f3683abcdb357f59b1d68f3f0b250e5baf` |
@@ -20162,7 +20165,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `inputs/formalism_relations.yaml` | `7c3334ef66f8a2a94071dc7cc27471a0e6122ff49e19d90c926427daa331ba80` |
 | `inputs/positioning.yaml` | `d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d` |
 | `inputs/theorem_maturity.yaml` | `ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c` |
-| `lean_source.py` | `67790e70ab3ae3af48d9d2cd570e0d641f18fa03519c06b17c9a0b21acbc6781` |
+| `lean_source.py` | `fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473` |
 | `methods/__init__.py` | `3d9676464dc5a9c196e57bc502e42a7d69672f0add6bc535d31a31917da9ac99` |
 | `methods/model.py` | `a0cbe623dfc4ff07ca256690afc61c3b8482fa4fecb73597253985335edd7fa5` |
 | `methods/probes.py` | `4030265b3f3b04dc11f73164474daa2c3db343cc0a65f90a186903a334829e0a` |

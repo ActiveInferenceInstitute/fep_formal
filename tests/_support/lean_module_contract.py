@@ -741,8 +741,9 @@ def primary_alignment_theorem_extension(
     declarations: dict, project_root: Path
 ) -> set[str]:
     from tests._support.landauer_epoch import statement_view
+    from tests._support.source_epoch import historical_h3_owner_view
 
-    declarations = statement_view(declarations)
+    declarations = statement_view(historical_h3_owner_view(declarations, project_root))
     review = primary_alignment_review(project_root)
     for name, digest in review["old_declaration_statement_sha256"].items():
         assert name in declarations
@@ -1094,3 +1095,28 @@ def proof_performance_theorem_extension(declarations: dict) -> set[str]:
     return set(_PROOF_PERFORMANCE_THEOREM_EXTENSION) | next_cohort_theorem_extension(
         declarations
     )
+
+
+# Exact new derived laws; public scalar/vector compatibility theorems stay sealed.
+_GAUSSIAN_KERNEL_ACTION_EXTENSION = {
+    "FEP.MarkovSemigroup.ParameterKernelAction.kernel_add": (
+        "src/fep_formal/formal/markov_semigroup.lean",
+        "f03988285dafc642c5eb01b1abe2bc99df1c4c3232af55f4ed00651ce63c0313",
+    ),
+    "FEP.MarkovSemigroup.ParameterKernelAction.invariant_of_fixed": (
+        "src/fep_formal/formal/markov_semigroup.lean",
+        "cf78feef19d50580398070599b8e1ad01c08675f850ab129ac76bda07b790469",
+    ),
+}
+
+
+def gaussian_kernel_action_theorem_extension(declarations: dict) -> set[str]:
+    """Bind the two reviewed shared laws without changing any historical roster."""
+    for name, (owner, digest) in _GAUSSIAN_KERNEL_ACTION_EXTENSION.items():
+        assert name in declarations
+        assert declarations[name]["source_owner"] == owner
+        assert (
+            hashlib.sha256(declarations[name]["statement"].encode()).hexdigest()
+            == digest
+        )
+    return set(_GAUSSIAN_KERNEL_ACTION_EXTENSION)
