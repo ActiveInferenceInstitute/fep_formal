@@ -108,7 +108,8 @@ def predecessor_source(root: Path, relative: str, live: bytes) -> bytes:
     transition = _transition(root)
     pair = transition["pairs"][relative]
     assert _sha(_epoch_postimage(relative, live)) == pair["after_sha256"], (
-        f"unrecognized current source epoch: {relative}"
+        f"unrecognized current source epoch: {relative} "
+        f"(current path: {current_source_path(relative)})"
     )
     if relative == MANIFEST:
         authenticate_h3_partition(root)
