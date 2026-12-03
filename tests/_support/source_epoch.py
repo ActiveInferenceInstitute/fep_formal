@@ -1,0 +1,147 @@
+"""Exact current-to-historical test views; never production evidence or execution."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+TRANSITION_PATH = "tests/fixtures/source_epoch_20261026.json"
+TRANSITION_SHA256 = "a0a9f208c9bb721361c328c76ee093974ea9922dd1dd035ba04559872e831049"
+MANIFEST = "src/fep_lean/formal/manifest.py"
+_SCALAR = "src/fep_lean/formal/scalar_gaussian_semigroup.lean"
+_H3_COST_FEEDBACK = "src/fep_lean/formal/compositions/h3_case_study_cost_feedback.lean"
+
+
+def _sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _transition(root: Path) -> dict:
+    raw = (root / TRANSITION_PATH).read_bytes()
+    assert _sha(raw) == TRANSITION_SHA256, "static source transition identity changed"
+    data = json.loads(raw)
+    assert data["kind"] == "exact-source-epoch-static-test-adapter"
+    assert (
+        data["native_execution"]
+        is data["scientific_acceptance"]
+        is data["historical_evidence_renewed"]
+        is False
+    )
+    return data
+
+
+def current_source_path(relative: str) -> str:
+    """Resolve a frozen source-epoch ID at its maintained package path."""
+    return relative.replace("src/fep_lean/", "src/fep_formal/", 1)
+
+
+def _epoch_postimage(relative: str, raw: bytes) -> bytes:
+    """Reverse the package move and subsequent reviewed Lean 4.36 edits."""
+    digest = _sha(raw)
+    if relative == _SCALAR and digest == (
+        "cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff"
+    ):
+        return raw.replace(
+            b"(hOne.sub (model.decay_tendsto_zero.pow 2)) using 1\n  norm_num\n",
+            b"(hOne.sub (model.decay_tendsto_zero.pow 2)) using 1\n  all_goals norm_num\n",
+            1,
+        )
+    if relative == _H3_COST_FEEDBACK and digest == (
+        "fa7ef6448d44eaedb3e7c9f0d1fbebb82c8bbd2e58fa9bed6308462910816e20"
+    ):
+        return raw.replace(
+            b"tripleLinear, forwardCoordinateCoefficient, Fin.sum_univ_three]\n  ring\n",
+            b"tripleLinear, forwardCoordinateCoefficient, Fin.sum_univ_three]\n  all_goals ring\n",
+            1,
+        )
+    if relative == MANIFEST and digest in {
+        "6dc70d9154cc4362df3cc9f450771aea124d2ceb876c4e81c8013bdd963b6b75",
+        "997620c550ac2b5ffc256cd173042afa4dc507af60a5b2e94ee069929fb1de1a",
+    }:
+        from tests._support.lean435_migration import _FACTORIZED_OWNER_BLOCK
+
+        return (
+            raw.replace(
+                b"from fep_formal.lean_source import ",
+                b"from fep_lean.lean_source import ",
+                1,
+            )
+            .replace(b'"fep_formal"', b'"fep_lean"')
+            .replace(
+                b"  # noqa: UP042 - Preserve the public Enum string representation.",
+                b"",
+                1,
+            )
+            .replace(_FACTORIZED_OWNER_BLOCK, b"", 1)
+        )
+    return raw
+
+
+def authenticate_h3_partition(root: Path) -> None:
+    """Reconstruct the exact pre-split monolith before any historical replay."""
+    partition = _transition(root)["h3_partition"]
+    facade = root / current_source_path(partition["facade_path"])
+    assert (
+        not facade.is_symlink()
+        and _sha(facade.read_bytes()) == partition["facade_sha256"]
+    ), "H3 facade changed"
+    reconstructed = partition["original_prefix"].encode()
+    for part in partition["parts"]:
+        path = root / current_source_path(part["path"])
+        assert not path.is_symlink(), "H3 leaf symlink"
+        raw = _epoch_postimage(part["path"], path.read_bytes())
+        assert _sha(raw) == part["sha256"], "H3 leaf identity changed"
+        prefix, suffix = part["prefix"].encode(), part["suffix"].encode()
+        assert raw.startswith(prefix) and raw.endswith(suffix)
+        body = raw[len(prefix) : len(raw) - len(suffix)]
+        assert _sha(body) == part["body_sha256"], "H3 proof fragment changed"
+        reconstructed += body
+    reconstructed += partition["original_suffix"].encode()
+    assert _sha(reconstructed) == partition["original_sha256"], (
+        "H3 monolith reconstruction changed"
+    )
+
+
+def predecessor_source(root: Path, relative: str, live: bytes) -> bytes:
+    """Authenticate an exact approved postimage before returning static history."""
+    transition = _transition(root)
+    pair = transition["pairs"][relative]
+    assert _sha(_epoch_postimage(relative, live)) == pair["after_sha256"], (
+        f"unrecognized current source epoch: {relative} "
+        f"(current path: {current_source_path(relative)})"
+    )
+    if relative == MANIFEST:
+        authenticate_h3_partition(root)
+    before = pair["before_text"].encode()
+    assert len(before) == pair["before_size"] and _sha(before) == pair["before_sha256"]
+    return before
+
+
+def recognized_postimage(root: Path, relative: str, live: bytes) -> bool:
+    """Recognize only this named transition; callers retain all other refusals."""
+    return (
+        _sha(_epoch_postimage(relative, live))
+        == _transition(root)["pairs"][relative]["after_sha256"]
+    )
+
+
+def historical_h3_owner_view(declarations: dict, root: Path) -> dict:
+    """Return a copied historical comparison view; never mutate live results."""
+    transition = _transition(root)
+    authenticate_h3_partition(root)
+    moves = transition["h3_theorem_relocations"]
+    current_names = {
+        name for name in declarations if name.startswith("FEPComposed.H3CaseStudy.")
+    }
+    assert current_names == set(moves), "H3 declaration membership changed"
+    result = dict(declarations)
+    for name, move in moves.items():
+        assert declarations[name]["source_owner"] == current_source_path(
+            move["after_owner"]
+        ), "H3 theorem owner changed"
+        assert (
+            _sha(declarations[name]["statement"].encode()) == move["statement_sha256"]
+        ), "H3 statement changed"
+        result[name] = {**declarations[name], "source_owner": move["before_owner"]}
+    return result
