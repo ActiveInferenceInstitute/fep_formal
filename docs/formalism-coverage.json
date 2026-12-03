@@ -2897,7 +2897,7 @@
       "resource": "gnn_denotation_factorized.lean",
       "role": "foundation",
       "structure_count": 4,
-      "theorem_count": 11,
+      "theorem_count": 12,
       "theorems": [
         "FEP.GnnFactorized.joint_habit",
         "FEP.GnnFactorized.joint_initialState",
@@ -2909,7 +2909,8 @@
         "FEP.GnnFactorized.twoFactorDoc_wellFormed",
         "FEP.GnnFactorized.twoFactorPayload_lawful",
         "FEP.GnnFactorized.twoFactor_joint",
-        "FEP.GnnFactorized.vectorLaw_pi"
+        "FEP.GnnFactorized.vectorLaw_pi",
+        "FEP.GnnFactorized.vectorLaw_pi_iff"
       ]
     },
     {
@@ -5239,13 +5240,13 @@
     "formal_resource_abbreviations": 39,
     "formal_resource_definitions": 984,
     "formal_resource_structures": 60,
-    "formal_resource_theorems": 1868,
+    "formal_resource_theorems": 1869,
     "foundation_modules": 46,
-    "foundation_theorems": 1482,
+    "foundation_theorems": 1483,
     "open_capabilities": 0,
     "satisfied_capabilities": 50,
     "theorem_witnessed_relations": 150,
-    "theorems": 2458,
+    "theorems": 2459,
     "topic_abbreviations": 7,
     "topic_definitions": 95,
     "topic_import_edges": 268,
