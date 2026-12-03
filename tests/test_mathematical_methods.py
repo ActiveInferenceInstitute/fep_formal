@@ -255,6 +255,17 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
         + ".lean"
         for name, module in transport_owners.items()
     }
+    factorized_vector_law = "FEP.GnnFactorized.vectorLaw_pi_iff"
+    factorized_statement = declarations[factorized_vector_law]
+    assert (
+        factorized_statement["source_owner"]
+        == "src/fep_formal/formal/gnn_denotation_factorized.lean"
+    )
+    assert factorized_statement["statement"] == (
+        "theorem vectorLaw_pi_iff {I : Type*} [Fintype I] [DecidableEq I] {X : I → Type*}\n"
+        "    [∀ i, Fintype (X i)] (v : (i : I) → X i → ℝ) (hnonneg : ∀ i x, 0 ≤ v i x) :\n"
+        "    VectorLaw (fun x : (i : I) → X i => ∏ i, v i (x i)) ↔ ∏ i, ∑ y, v i y = 1"
+    )
     assert (
         len(
             declarations.keys()
@@ -272,6 +283,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - primary_alignment_extension
             - proof_performance_extension
             - landauer_extension
+            - {factorized_vector_law}
         )
         == 2196
     )
