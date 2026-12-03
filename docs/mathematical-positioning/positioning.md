@@ -20133,7 +20133,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/geometric_optimization.lean` | `7b3a6c0313946b9708a472dcbe43e8678cec1f33e36c3b8873dcd29b57a4e1b0` |
 | `formal/gnn_denotation.lean` | `4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc` |
 | `formal/gnn_denotation_continuous.lean` | `129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585` |
-| `formal/gnn_denotation_factorized.lean` | `ffd4d240da441c62f953de57ebde0906487773dd478c88f09f985b3fb93e2592` |
+| `formal/gnn_denotation_factorized.lean` | `b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d` |
 | `formal/gnn_document.lean` | `ea6b1efc013149de9e8734aa3e69cc75747e89a3c79ccba167dac1033d2a2cc2` |
 | `formal/gnn_render_statements.lean` | `a8faf6b5f39f85ca75ad98e104164d380a884ffa08df6c01fc52bbfdf69cc6bc` |
 | `formal/h3_reference_model.lean` | `1916ab890488b5dc8f46f1ccb85db0a4c13e80c8c3700a73b8e3c98f4e0a4d31` |
