@@ -3,15 +3,15 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `cf1258068671f232bac4b072b61df14e78ce6e24`, the frozen
-source for the [GNN dependency update](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/471),
+Its `gnn` entry names `034c41ba4347bda17a7908d5b7870559f9ce6772`, the frozen
+[GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fepbd8f259_gnncf12580.json)
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fepdea0210_gnn034c41b.json)
 binds this source pair. Lean 4.36.0 compiled 26 FEP modules and checked 12
 Q7 theorems using only standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
