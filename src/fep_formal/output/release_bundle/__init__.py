@@ -69,6 +69,7 @@ from fep_formal.catalogue.theorem_maturity_projection import (
 from fep_formal.catalogue.topics import (
     FEPTopicCatalogue as FEPTopicCatalogue,
 )
+from fep_formal.output import _add_capture_arguments
 from fep_formal.output.browser_capture import (
     BROWSER_ASSET_ROOT as BROWSER_ASSET_ROOT,
 )
@@ -755,18 +756,5 @@ def validate_render_acceptance_barrier(root: Path) -> dict[str, str]:
 
 
 def add_capture_arguments(parser: argparse.ArgumentParser) -> None:
-    """Register existing command flags without changing parser behavior."""
-    parser.add_argument("--template", type=Path, required=True)
-    parser.add_argument("--journal", type=Path)
-    parser.add_argument(
-        "--plan",
-        action="store_true",
-        help="print the fixed stage policy without running tools",
-    )
-    parser.add_argument(
-        "--resume",
-        action="store_true",
-        help="revalidate and resume an existing journal",
-    )
-    parser.add_argument("--source-date-epoch", type=int, default=0)
-    parser.add_argument("--timeout", type=float, default=21600)
+    """Register the publication capture command arguments."""
+    _add_capture_arguments(parser)
