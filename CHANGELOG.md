@@ -5,22 +5,30 @@
   and lexical refusal behavior. Python 3.14 remains the validation runtime;
   local Python 3.15 timing observations do not establish CI or release speedups.
 
-## 2.2.0 — 2026-12-01 — Factorized GNN denotation and the GNN 5.4.1 pair
+## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
-- Prepare FEP_Formal 2.2.0 for the coordinated release with GNN 5.4.1. The
+- Qualify the FEP source merged in [#307](https://github.com/ActiveInferenceInstitute/fep_formal/pull/307)
+  against the frozen [GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772).
+  The [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
+  records the checkpoint and six GNN owner hashes. The [Q7 native receipt](specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fepdea0210_gnn034c41b.json)
+  binds the paired source to 26 compiled FEP modules and twelve static
+  coefficient-approximation and real-arithmetic statements under Lean 4.36.0.
+  GNN's versioned distribution has its own release artifacts and checks.
+- Prepare the 2.2.0 metadata during the initial GNN 5.4.1 pairing. The
   version and date move across every release-gated file with
   `docs/release_check.py --bump`; `uv.lock` records the new package version,
   and the citation abstract names the pinned Lean 4.36.0 / Mathlib 4.36.0
-  profile. The InstituteOS sidecar description reads as a tag-pending
-  preparation and `provenance.current_release` stays `v2.1.0` until the
-  maintainer tags `v2.2.0`. Tagging, the GitHub release and Zenodo archival
+  profile. The InstituteOS sidecar describes the prepared 2.2.0 metadata
+  and its `provenance.current_release` points to [published FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0).
+  Tagging, the GitHub release and Zenodo archival
   remain maintainer actions after hosted CI on the merged commit.
   The release-identity fixtures move to 2.2.0, and the historical custody
   helper maps an approved later root release token back to the sealed 2.1.0
   token before authenticating the Python 3.11/Pillow 13 `pyproject.toml`
   profile, which had compared the raw file digest and so failed 81 serial
   custody controls after the bump.
-- Re-pin the GNN bridge custody to the frozen GNN 5.4.1 candidate
+- During the initial 2.2.0 preparation, re-pin the GNN bridge custody to
+  the frozen GNN 5.4.1 candidate
   `3f507ea140987e07da39f7b25aef9d3d29d8423f` (branch `claude/gnn-v5.4.1`).
   Against the 2026-11-30 seal at GNN `37e75649898e2d5891c64558318a12e2b3a42a17`
   only GNN's `pyproject.toml` and `uv.lock` changed (package version
@@ -28,7 +36,7 @@
   where only the five version-bump owners changed. Both bridge documents are
   re-emitted; `bridge status` and both `emit --check` runs pass.
 - Refresh the Q7 canonical render provenance, fixture and generated proof
-  manifest through their owners for this pair and retain the fresh native
+  manifest through their owners for that initial pair and retain the native
   receipt `native_receipt_20261201_fep0709496_gnn3f507ea.json`. The rendered
   runner is byte-identical. Compile and the independent retained check pass
   all twelve statements with only `propext`, `Classical.choice` and
@@ -54,9 +62,9 @@
   Boolean exemplar. The implication runs one way, no `GenerativeModel` is
   built, and ontology terms are not constrained. The manifest transition is
   recognized by exact digest in the historical custody controls. Evidence:
-  the module and the full `FepSketches` library build natively without
-  warnings; strict catalog verification, serial Lean tests and hosted
-  acceptance remain pending (Issue #283).
+  the module and the full `FepSketches` library built natively without
+  warnings. Strict catalog verification, serial Lean tests and hosted
+  acceptance were pending at that checkpoint (Issue #283).
 
 - Add publication metadata boundary tests and refresh the GNN source pair to
   `2001b94fe6f5`, retaining the existing coverage floors.
