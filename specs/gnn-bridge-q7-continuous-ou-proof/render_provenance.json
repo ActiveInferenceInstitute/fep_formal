@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/tmp/q7-render-2m9a32ia/FepLeanContinuousOU.md",
-    "/tmp/q7-render-2m9a32ia/rendered"
+    "/tmp/q7-render-k_7n_wdl/FepLeanContinuousOU.md",
+    "/tmp/q7-render-k_7n_wdl/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "3b1c7f82bc63db20657cf6cc825edecd1a604361e2dd43dde1de341c6989e242"
+    "sha256": "0455b7169e3ed265f5709de352387d284d2b9857c0409b4e704206f9696125a1"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -72,7 +72,7 @@
       "src/fep_formal/catalogue/semantics.py": "8fe6ddc4e695e3cb6a6942446019de4c35c893cc2dfda2b510c7472bf80090a3",
       "src/fep_formal/catalogue/theorem_maturity_projection.py": "5970528dc277d049ee6484e7cb31a8a1f910e0e5067605fe527ee4510301af1a",
       "src/fep_formal/catalogue/topics.py": "2398eef3219315dce92957b9425261023df5486b074efc77c0ee50ac16e626d0",
-      "src/fep_formal/cli.py": "5e78068492199a8f608a1b4ba17ca82a0e08012e6d70d8188d479a97d851d915",
+      "src/fep_formal/cli.py": "9e3757f8c0cd27345656447f3640c11ea7939511eb103ee1090bda4382427e94",
       "src/fep_formal/custody/__init__.py": "2f3f120ebc616a1de7b756a61f4d4ee541c74710a364628fd285df604db56123",
       "src/fep_formal/custody/apply.py": "d0d540cf0ceba8e8102b65e94d813f73d4d1cef2ada78cf3c44b4e2aa90d5105",
       "src/fep_formal/custody/census.py": "7b23cdac7b20e095c80d5b10bcf067686a3a69f3152774db4e619f49baa16476",
@@ -173,7 +173,7 @@
       "src/fep_formal/methods/probes.py": "4030265b3f3b04dc11f73164474daa2c3db343cc0a65f90a186903a334829e0a",
       "src/fep_formal/methods/projection.py": "fe13f02fcb239c5d6fb913ca4a430257ec2ef21c8ca2735ffd7166474b1dec0c",
       "src/fep_formal/methods/visualization.py": "f9243b9a7cc9420073fa0632954f33280449250b8e14fdfe74290c5e9546bc1c",
-      "src/fep_formal/output/__init__.py": "469df12d64d3e14a4c987a8be29d3375fae4244d3a05d2ea5c973889a002a34a",
+      "src/fep_formal/output/__init__.py": "e11a10a0a98c5325bb63ce06e086f57c2db461bbed28415bde29c8166697d92b",
       "src/fep_formal/output/browser_capture.py": "a1597fbeb6ecf68aa01b81b7732b97662cccdbcd3fc86d7230cdcb50345bf1a2",
       "src/fep_formal/output/evidence.py": "6f86ef9786a279e920fb404717e295f16ef0d336e55427d888e70b74f45da397",
       "src/fep_formal/output/figures.py": "ec6e05fd2438ed19ad0dc45d6a989db238f9b47006d2bac8dbeb3b862ea26679",
@@ -185,7 +185,7 @@
       "src/fep_formal/output/manuscript.py": "ff76feeefced20fcf93e60723ecfced14479cf5b6ecb055fd05671ef86408c39",
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
       "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
-      "src/fep_formal/output/release_bundle/__init__.py": "8e8b404c9f474ba6ab0b4a59acc9c52213b499ee99a5a6668a4eb7b50ba0aa81",
+      "src/fep_formal/output/release_bundle/__init__.py": "c915734af1a6d9c847b221ec78411e18ada9cb9441dcd92374d5263b9bc703f8",
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
@@ -348,10 +348,10 @@
     "gnn": {
       "docs/gnn/gnn_syntax.md": "31708823afb4410a1d1610fce754ff29bcbb0634c5a5f82726117467b708fc82",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "2cc824a49ae09b167baf37c8702f131c22f01aae5c8aa6c6da041a52fa7312e6",
+      "pyproject.toml": "ca96943f5a0acb3beaa8cc63b1bcd30c3c5492a7d52e3951b2fccc1f570bd7bc",
       "src/gnn/main.py": "0cc97329773d681cacef176048157bf4c561f88c0be1960174cc1248c783e72a",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "24ef18e1fcdd24b4c31d5f2e5500471111ef3e52f89cdbeafeb980e3ed91a390"
+      "uv.lock": "74b04faa8016dbf4f87712c2053fc3e325d96a48e5beb371cebdd08efb80a19e"
     }
   },
   "owners_before": {
@@ -407,7 +407,7 @@
       "src/fep_formal/catalogue/semantics.py": "8fe6ddc4e695e3cb6a6942446019de4c35c893cc2dfda2b510c7472bf80090a3",
       "src/fep_formal/catalogue/theorem_maturity_projection.py": "5970528dc277d049ee6484e7cb31a8a1f910e0e5067605fe527ee4510301af1a",
       "src/fep_formal/catalogue/topics.py": "2398eef3219315dce92957b9425261023df5486b074efc77c0ee50ac16e626d0",
-      "src/fep_formal/cli.py": "5e78068492199a8f608a1b4ba17ca82a0e08012e6d70d8188d479a97d851d915",
+      "src/fep_formal/cli.py": "9e3757f8c0cd27345656447f3640c11ea7939511eb103ee1090bda4382427e94",
       "src/fep_formal/custody/__init__.py": "2f3f120ebc616a1de7b756a61f4d4ee541c74710a364628fd285df604db56123",
       "src/fep_formal/custody/apply.py": "d0d540cf0ceba8e8102b65e94d813f73d4d1cef2ada78cf3c44b4e2aa90d5105",
       "src/fep_formal/custody/census.py": "7b23cdac7b20e095c80d5b10bcf067686a3a69f3152774db4e619f49baa16476",
@@ -508,7 +508,7 @@
       "src/fep_formal/methods/probes.py": "4030265b3f3b04dc11f73164474daa2c3db343cc0a65f90a186903a334829e0a",
       "src/fep_formal/methods/projection.py": "fe13f02fcb239c5d6fb913ca4a430257ec2ef21c8ca2735ffd7166474b1dec0c",
       "src/fep_formal/methods/visualization.py": "f9243b9a7cc9420073fa0632954f33280449250b8e14fdfe74290c5e9546bc1c",
-      "src/fep_formal/output/__init__.py": "469df12d64d3e14a4c987a8be29d3375fae4244d3a05d2ea5c973889a002a34a",
+      "src/fep_formal/output/__init__.py": "e11a10a0a98c5325bb63ce06e086f57c2db461bbed28415bde29c8166697d92b",
       "src/fep_formal/output/browser_capture.py": "a1597fbeb6ecf68aa01b81b7732b97662cccdbcd3fc86d7230cdcb50345bf1a2",
       "src/fep_formal/output/evidence.py": "6f86ef9786a279e920fb404717e295f16ef0d336e55427d888e70b74f45da397",
       "src/fep_formal/output/figures.py": "ec6e05fd2438ed19ad0dc45d6a989db238f9b47006d2bac8dbeb3b862ea26679",
@@ -520,7 +520,7 @@
       "src/fep_formal/output/manuscript.py": "ff76feeefced20fcf93e60723ecfced14479cf5b6ecb055fd05671ef86408c39",
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
       "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
-      "src/fep_formal/output/release_bundle/__init__.py": "8e8b404c9f474ba6ab0b4a59acc9c52213b499ee99a5a6668a4eb7b50ba0aa81",
+      "src/fep_formal/output/release_bundle/__init__.py": "c915734af1a6d9c847b221ec78411e18ada9cb9441dcd92374d5263b9bc703f8",
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
@@ -683,10 +683,10 @@
     "gnn": {
       "docs/gnn/gnn_syntax.md": "31708823afb4410a1d1610fce754ff29bcbb0634c5a5f82726117467b708fc82",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "2cc824a49ae09b167baf37c8702f131c22f01aae5c8aa6c6da041a52fa7312e6",
+      "pyproject.toml": "ca96943f5a0acb3beaa8cc63b1bcd30c3c5492a7d52e3951b2fccc1f570bd7bc",
       "src/gnn/main.py": "0cc97329773d681cacef176048157bf4c561f88c0be1960174cc1248c783e72a",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "24ef18e1fcdd24b4c31d5f2e5500471111ef3e52f89cdbeafeb980e3ed91a390"
+      "uv.lock": "74b04faa8016dbf4f87712c2053fc3e325d96a48e5beb371cebdd08efb80a19e"
     }
   },
   "render_route": [
@@ -696,7 +696,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "f94c35542e91ca434464dd8ab0a86c6e2ddbce9555044d5c2c94c614eec9bab6",
+  "source_pin_sha256": "1415780eb242923be668fb88a6c6123d6a3182bf4100caba14d4966488953127",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }
