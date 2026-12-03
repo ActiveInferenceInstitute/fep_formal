@@ -17,13 +17,25 @@ actually ships, and it is fully checked by
 
 ## Prepared 2.2.0 pair release
 
-Version 2.2.0, dated 2026-12-01, pairs with the frozen GNN 5.4.1 candidate
-`3f507ea140987e07da39f7b25aef9d3d29d8423f`. The version-gated files, the
-manuscript title page and the InstituteOS sidecar's description and
-`meta.updated` carry the 2.2.0 identity. The sidecar's
-`provenance.current_release` stays `v2.1.0`, the latest published release,
-until a maintainer completes Steps 4 to 7 below for `v2.2.0`. GNN 5.4.1 then
-names the merged FEP_Formal commit in its `.github/fep-lean-pair.json`.
+The version-gated files, manuscript title page and InstituteOS sidecar's
+description and `meta.updated` carry the prepared 2.2.0 identity dated
+2026-12-01. The sidecar's `provenance.current_release` points to
+[published FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0)
+until a maintainer completes Steps 4 to 7 below for `v2.2.0`.
+
+The initial preparation recorded GNN 5.4.1 checkpoint
+`3f507ea140987e07da39f7b25aef9d3d29d8423f`. The
+[published GNN 5.4.1 reciprocal pin](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91/.github/fep-lean-pair.json)
+records the FEP source for that release.
+
+[FEP #307](https://github.com/ActiveInferenceInstitute/fep_formal/pull/307)
+qualified the merged FEP source against the frozen
+[GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772).
+Read the checkpoint and six GNN owner hashes from the
+[W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json) at the
+exact FEP source under review. The [GNN conformance pointer](../../.github/GNN.md)
+identifies the matching Q7 receipt. GNN's versioned distribution has its own
+release checks and names the accepted FEP source in its reciprocal pin.
 
 ## Published coordinated 2.1.0 checkpoint
 
