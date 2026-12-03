@@ -597,11 +597,11 @@ def test_h2_7_r0_typed_consumer_rejects_reversed_kl() -> None:
 
 def test_h2_7_r0_repair_is_source_bound_append_only_go() -> None:
     before = _production_custody_snapshot()
-    # The category owner is outside the frozen manifest transition. Its earlier
-    # refusal must not be mistaken for failure of the current native theorem.
+    # The current H3 facade has different owner metadata from the frozen
+    # historical manifest. The validator refuses at the owner check.
     with pytest.raises(
         ValueError,
-        match=r"^H3 owner subtraction does not recover the historical custody manifest$",
+        match=r"^H3 owner missing, duplicated, or changed$",
     ):
         validate_h2_r0_custody(PROJECT_ROOT)
     assert hashlib.sha256(
