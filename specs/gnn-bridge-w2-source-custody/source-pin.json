@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "bd0b91a31a17eb22e397182b4a11af15f6c9b768",
+    "commit": "2fc63e10778f7c0b939b3a510936957bd7cce4cb",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -321,7 +321,7 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "34a1acf4b811d6868e2778ad9fe9f851561c727e18decf085fb40f9cb130cdfa"
+      "uv.lock": "5d677929e49a07853b4f53196d345c488b184a0c50b5d7214aeb4fe138f8383f"
     }
   },
   "gnn": {
