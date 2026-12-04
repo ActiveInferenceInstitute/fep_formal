@@ -22,35 +22,38 @@ size and predecessors are carried in the columns below.
 
 | ID | Outcome | Acceptance probe | Dependencies | Priority | Evidence source |
 | --- | --- | --- | --- | --- | --- |
-| DEP-1 | Hold `pytest` below `9.2` in `uv.lock` and stop Dependabot's grouped update from re-proposing it, until a `pytest-xdist` release restores `--dist loadgroup` grouping; then lift the hold in one PR that bumps both and re-runs the `remainder` arm. | `gh issue view 282 --repo ActiveInferenceInstitute/fep_formal --json state -q .state` prints `CLOSED` | Independent (upstream `pytest-xdist` grouping fix) | P2 | [Issue #282](https://github.com/ActiveInferenceInstitute/fep_formal/issues/282); `tests/_support/lean435_migration.py` |
-| FORM-S16 | State `FactorizedPayload` and its `joint` payload for GNN documents with several state factors and outcome modalities, prove that lawful component tables give a `DiscreteConforms` joint, state `FactorizedConforms` for a bound document, and prove one exemplar document conforms. | `gh issue view 283 --repo ActiveInferenceInstitute/fep_formal --json state -q .state` prints `CLOSED` | `gnn_denotation.lean` (pinned); open design questions on ontology-term suffixes, absent habits and log-preference scope in the Issue | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283); [`docs/design/gnn-bridge/README.md`](docs/design/gnn-bridge/README.md) |
+| DEP-1 | Adopt a released `pytest-xdist` version that restores `--dist loadgroup` with pytest 9.2, then lift the lock and Dependabot hold together. | The grouped dependency update passes `gate.sh remainder` without hand edits to the lock. | Upstream `pytest-xdist` release | P2 | [Issue #282](https://github.com/ActiveInferenceInstitute/fep_formal/issues/282) · [Upstream release tracker](https://github.com/pytest-dev/pytest-xdist/issues/1407) |
+| FORM-S16 | Qualify exact likelihood factor-axis order and resolve the remaining factorized conformance design questions. | Native Lean accepts the valid order, rejects duplicate and missing factors, and passes fresh W2 source custody. | Choice of ontology terms, absent habits, log preferences and partial likelihood representation | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
+| REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
 
-As of 2026-11-30, two Issues are open: #282 (DEP-1) and #283 (FORM-S16), added
-above. Issue #97 (FORM-S14) closed as completed;
-Issues #50, #55, #56, #57, #59, #66, #67, #70, #71, #72, #100 and #102 closed
-as not planned because their scope predates the `v2.1.0` release and was
-stale; #244 (CUSTODY-GNN-1) closed as completed with the 2026-11-16
-pair-wide GNN source re-freeze recorded in [CHANGELOG.md](CHANGELOG.md). A
-future item re-enters as a new linked Issue and row.
+The current `pytest` and `pytest-xdist` lock and the Dependabot ignore rule
+keep the supported grouping behavior while the upstream fix awaits a release.
+The factorized payload, lawful joint implication, bound conformance predicate,
+and Boolean exemplar landed in PR #284. Its native evidence records the
+scope compiled for that change. Issue #283 tracks the remaining conformance
+checks and design questions. [Native evidence](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284#issuecomment-7259407138)
+
+Issue #97 (FORM-S14) closed as completed. Issues #50, #55, #56 and #57
+closed as not planned because their scope predates `v2.1.0`. The same scope
+decision applies to issues #59, #66, #67, #70, #71, #72, #100 and #102. Issue #244
+(CUSTODY-GNN-1) closed as completed with the 2026-11-16 pair-wide GNN source
+re-freeze recorded in [CHANGELOG.md](CHANGELOG.md). A future item re-enters as
+a new linked Issue and row.
 
 ## Release gate
 
-Releases follow the short [release procedure](docs/release.md): one version
-and date across version-bearing files, a dated changelog section, and a
-successful hosted `ci.yml` run on the exact `main` commit, all checked by
-`docs/release_check.py`. The untagged `1.4.0` candidate shipped in
-`v1.5.0` (2026-10-06). Nothing above blocks a release.
+The [release procedure](docs/release.md) requires one version and date across
+the version-bearing files, a dated changelog section, and a successful hosted
+`ci.yml` run on the exact `main` commit. The checker verifies the original
+Linux, macOS and Windows installed-wheel matrix on the four supported CPython
+versions. FEP Formal 2.1.0 is published. The 2.2.0 source is prepared and its
+release qualification is tracked in [issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308).
 
-Hosted acceptance itself is currently unobtainable, and that is the one release
-blocker this backlog does not own. GitHub Actions is billing-locked for the
-organisation: the `ci.yml` run on `main` at `0cf22ab` concluded `failure` in four
-seconds with `The job was not started because your account is locked due to a
-billing issue` ([run 43258439685](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/43258439685)),
-and `docs/release_check.py --hosted` reports `hosted ci.yml run for
-0cf22ab7abfb496192045159dcb9e06ace57af28: failure` while the same check without
-`--hosted` passes `release v2.1.0 (2026-10-24)`. No local arm substitutes for the
-hosted matrix, so the gate stays red until an organisation billing administrator
-restores Actions — outside this repository.
+GitHub reports that `ci.yml` is disabled manually. An earlier hosted run at
+`0cf22ab` stopped at the organization billing lock. Issue #308 describes a
+runner-independent proposal with all 12 platform cells, the native and render
+evidence, and exact-source attestation. The authored release checker still
+requires hosted evidence. [Historical hosted run](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/43258439685)
 
 ## Retired production-capture dependencies
 
