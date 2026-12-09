@@ -25,7 +25,8 @@ tree; the pin JSON shape is
 `{"schema_version": 1, "fep_lean": {"commit", "owners"}, "gnn": {"commit", "tag", "owners"}}`,
 where `tag` names the release tag that points at the `gnn` commit and is
 absent when no release tag names the sealed commit (as for the current
-untagged `main` commit `d38a2097`) or the record predates a named release. The shared
+untagged checkpoint that [`.github/GNN.md`](../../../.github/GNN.md) names)
+or the record predates a named release. The shared
 GNN–FEP reader reads that same record with
 `python -m gnn.importers check --repo . --pin specs/gnn-bridge-w2-source-custody/source-pin.json --pin-party gnn`
 from the pinned revision; `bash scripts/gate.sh gnn` runs it.
