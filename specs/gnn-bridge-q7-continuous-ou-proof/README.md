@@ -396,3 +396,25 @@ validated the new receipt against the same source pair.
 This receipt was produced locally on workstation `institute` (macOS arm64),
 not by hosted Actions. Its scope remains the static binary64 coefficient and
 real-arithmetic prediction bounds above; `runtime_execution_verified` is false.
+
+## GNN main syntax-surface re-freeze checkpoint (2026-12-09)
+
+GNN #575 moved the bound `docs/gnn/gnn_syntax.md` surface: symbolic
+parameterizations now report `GNN-W005` instead of `GNN-E002`. The refreshed
+bridge and Q7 projections bind FEP source
+`e93196848646bb9106e6f31c067dc70f2121e93f` and GNN main source
+`75d38fc78cda06c8e72966c15b4fc99b4e8df291`.
+[GNN main source checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75d38fc78cda06c8e72966c15b4fc99b4e8df291)
+
+The W1 [syntax-surface pin](../gnn-bridge-w1-bridge-operations/syntax-pin.json)
+is re-frozen to the new syntax digest. The canonical renderer output, the Lean
+probe and the other five GNN owner hashes are unchanged. Canonical scaffold
+serialization matched across CPython 3.11–3.14. Lean 4.36.0 and the pinned
+Mathlib compiled all twelve static Q7 statements with standard axioms, no
+warnings or admissions, and an independent retained check validated the new
+receipt against the same source pair.
+[Native receipt](native_receipt_20261209_fepe931968_gnn75d38fc.json)
+
+This receipt was produced locally on workstation `institute` (macOS arm64),
+not by hosted Actions. Its scope remains the static binary64 coefficient and
+real-arithmetic prediction bounds above; `runtime_execution_verified` is false.
