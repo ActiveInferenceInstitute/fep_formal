@@ -1,5 +1,16 @@
 ## Unreleased
 
+- Re-freeze the GNN bridge custody against GNN main
+  [`e365e166`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/e365e166cedb1ee57025331fd3c3e21f5d8bcf78).
+  The [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
+  records the checkpoint and six GNN owner hashes. Both bridge emissions, the
+  canonical Q7 render, the probe manifest and the scaffold parity projection
+  were refreshed through their owners. The new
+  [Q7 native receipt](specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261209_fepd30d0f4_gnne365e16.json)
+  compiled 26 FEP modules and checked the twelve static Q7 statements on Lean
+  4.36.0 with only standard axioms and no warnings or admissions;
+  `runtime_execution_verified` remains false. The receipt was produced locally
+  on workstation `institute`, not by hosted Actions.
 - Cache immutable Lean source masks up to 262,144 characters within the existing
   32-entry content-keyed limit. Preserve oversized-input bypass, source offsets
   and lexical refusal behavior. Python 3.14 remains the validation runtime;
