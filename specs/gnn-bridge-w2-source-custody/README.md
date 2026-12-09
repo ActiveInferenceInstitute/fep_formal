@@ -46,8 +46,9 @@ pipeline outputs. The `gnn_output` trees under
 (`v3.2.0-3-g12a565b2f`), come from 2026-09-03 runs of the pre-rename
 `3_gnn.py` step script, and name the since-moved `doc/gnn/gnn_syntax.md`
 (now `docs/gnn/gnn_syntax.md`). They are historical records, not a
-reproduction against the current pin. The current pin is the untagged GNN
-`main` commit `d38a20972e34dd83e42b733f16e74e7d87b0a6e1`, sealed pair-wide on 2026-11-16 (Issue #244)
-together with the `fep_lean` record; both emitted projections were re-emitted
-against it, and `bridge status` plus both `emit --check` runs are the freshness
-checks.
+reproduction against the current pin. [`.github/GNN.md`](../../.github/GNN.md)
+names the current GNN revision recorded in [`source-pin.json`](source-pin.json);
+each re-pin re-emits both projections, and `bridge status` plus both
+`emit --check` runs are the freshness checks. The 2026-11-16 pair-wide seal at
+the untagged GNN `main` commit `d38a20972e34dd83e42b733f16e74e7d87b0a6e1`
+(Issue #244) is an earlier pin.
