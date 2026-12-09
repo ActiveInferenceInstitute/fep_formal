@@ -920,6 +920,73 @@ def test_cli_methods_branch_is_portable_and_explicit_roots_fail_closed(
     assert "FEP_FORMAL_PROJECT_ROOT" not in os.environ
 
 
+def test_map_value_cli_reads_joint_counts_without_a_catalogue(tmp_path, capsys):
+    # The explicit root has no catalogue owners. Input-driven commands still work.
+    command = ["--project-root", str(tmp_path), "methods", "map-value", "--counts"]
+    assert cli.main([*command, "[[7, 1], [2, 5]]"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "ok"
+    assert report["source_origin"] == "numerical-input"
+    assert report["result"] == {
+        "total_count": 15,
+        "fixed_success_count": 9,
+        "observed_success_count": 12,
+        "common_optimal_classes": [],
+        "gain": {"numerator": 1, "denominator": 5},
+    }
+
+    assert cli.main([*command, "[[2, 2], [0, 4], [0, 0]]"]) == 0
+    tied = json.loads(capsys.readouterr().out)["result"]
+    assert tied["common_optimal_classes"] == [1]
+    assert tied["gain"] == {"numerator": 0, "denominator": 1}
+
+
+@pytest.mark.parametrize(
+    "invalid", ["[", "1", "[1, 2]", "[[1.5]]", "[[true]]", "[[1], []]"]
+)
+def test_map_value_cli_returns_structured_input_errors(invalid, capsys):
+    assert cli.main(["methods", "map-value", "--counts", invalid]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
+def test_decision_value_cli_reports_exact_loss_reduction(tmp_path, capsys):
+    command = [
+        "--project-root",
+        str(tmp_path),
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[7, 1], [2, 5]]",
+        "--losses",
+    ]
+    assert cli.main([*command, "[[0, 2, 1], [6, 0, 1]]"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_origin"] == "numerical-input"
+    assert report["result"] == {
+        "total_count": 15,
+        "fixed_loss_sum": 15,
+        "observed_loss_sum": 10,
+        "common_optimal_actions": [],
+        "gain": {"numerator": 1, "denominator": 3},
+    }
+    assert cli.main([*command, "[[0, 1], [1, 0]]"]) == 0
+    assert json.loads(capsys.readouterr().out)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 5,
+    }
+
+
+@pytest.mark.parametrize("losses", ["[", "[[1, 2]]", "[[2, 3], [1, false]]"])
+def test_decision_value_cli_reports_invalid_losses(losses, capsys):
+    assert (
+        cli.main(
+            ["methods", "decision-value", "--counts", "[[2, 1]]", "--losses", losses]
+        )
+        == 1
+    )
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
 def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_path):
     """Build real wheel bytes and exercise public API/CLI in an isolated interpreter."""
     uv = shutil.which("uv")
@@ -963,7 +1030,7 @@ def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_pat
 import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
-from fep_formal.methods import load_packaged_formalism_query
+from fep_formal.methods import finite_decision_value, finite_map_value, load_packaged_formalism_query
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -974,6 +1041,8 @@ assert inspect_topic(model, 'fep-038')['primary_theorem_qualified'].startswith('
 assert finite_expectation((0.25, 0.75), (0.0, 4.0)) == 3.0
 assert log_partition((0.25, 0.75), (0.0, 0.0)) == 0.0
 assert exponential_tilt((0.25, 0.75), (0.0, 0.0)) == (0.25, 0.75)
+assert finite_map_value([[7, 1], [2, 5]]).gain.as_integer_ratio() == (1, 5)
+assert finite_decision_value([[7, 1], [2, 5]], [[0, 2, 1], [6, 0, 1]]).gain.as_integer_ratio() == (1, 3)
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True
@@ -1036,6 +1105,38 @@ print(json.dumps({{'topics':len(model.metadata.topic_ids), 'artifacts':len(paths
     assert gibbs_report["source_origin"] == "numerical-input"
     assert gibbs_report["result"]["identity_within_roundoff"] is True
     assert abs(gibbs_report["result"]["duality_gap"]) < 1e-14
+    decision = subprocess.run(
+        [str(console), "methods", "map-value", "--counts", "[[7, 1], [2, 5]]"],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(decision.stdout)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 5,
+    }
+    cost = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "decision-value",
+            "--counts",
+            "[[7, 1], [2, 5]]",
+            "--losses",
+            "[[0, 2, 1], [6, 0, 1]]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(cost.stdout)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 3,
+    }
     before = {
         path.relative_to(output): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in output.rglob("*")

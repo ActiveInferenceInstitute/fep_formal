@@ -81,3 +81,93 @@ These functions operate on numerical inputs without building a positioning
 model. The [numerical contract](../../research/mathematical-methods.md#reusable-finite-variational-methods)
 defines literal versus normalized masses, exact weighted accumulation,
 supported log-domain scaling, true support failure and optimizer underflow.
+
+## Value of observation for classification
+
+Use `finite_map_value` when the decision is a class prediction, all mistakes
+have unit cost, and a finite joint distribution is given as integer counts.
+Rows are possible observations and columns are the true classes in a fixed
+order. The counts may be frequencies or unnormalized integer weights.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import finite_map_value
+
+#              class A, class B
+result = finite_map_value([[8, 2], [1, 9]])
+assert result.fixed_success_count == 11  # always predict B
+assert result.observed_success_count == 17  # predict A in row 0, B in row 1
+assert result.gain == Fraction(3, 10)  # six extra successes in twenty
+assert result.common_optimal_classes == ()
+```
+
+A fixed decision scores the sum of its column. After observing the row, the
+best decision scores the largest entry in that row. Adding the row maxima
+therefore gives the best achievable success count. Dividing the improvement
+by the total count gives the exact reduction in expected zero-one loss.
+Multiplying the entire table by a positive integer leaves this fraction
+unchanged.
+
+The gain is zero exactly when one class maximizes every row. For example,
+`finite_map_value([[4, 4], [1, 3], [0, 0]]).common_optimal_classes` is
+`(1,)`. The first row admits a tie and the last observation has zero mass.
+The observations can change the posterior even when the optimal decision
+stays the same. A table with zero total mass has no success probability and
+raises `BoundaryProbeError`, as do ragged rows and negative or noninteger
+counts.
+
+The [Lean proof and worked examples](../../../specs/finite-map-information/README.md)
+derive the equality criterion and extend it to observations merged into
+groups. The [CLI reference](../cli-reference.md#portable-mathematical-methods)
+shows how to run the calculation on a JSON table.
+
+## Value of information under a loss matrix
+
+Use `finite_decision_value(counts, losses)` when errors have different costs
+or when the decision maker can take actions such as deferring a prediction.
+The columns of `counts` and the rows of `losses` must represent the same classes
+in the same order. Each column of `losses` is an available action. Both
+tables must be nonempty and rectangular with nonnegative integer entries.
+The counts must have positive total mass. Individual observation rows can
+have zero mass.
+
+For example, the actions below are predict A, predict B and defer. Predicting A
+when the truth is B costs five units. Deferring costs one unit in either class.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import finite_decision_value
+
+counts = [[3, 2], [5, 0]]  # observations by true classes A and B
+losses = [[0, 2, 1], [5, 0, 1]]  # true classes by actions
+result = finite_decision_value(counts, losses)
+assert result.total_count == 10
+assert result.fixed_loss_sum == 10
+assert result.observed_loss_sum == 5
+assert result.common_optimal_actions == ()
+assert result.gain == Fraction(1, 2)
+```
+
+In the first row, A is the most frequent class. The three actions incur total
+losses of 10, 6 and 5, so deferring minimizes loss. In the second row,
+predicting A costs zero. Without the observation, the best fixed action costs
+10 over the whole table. With the observation, the two row minima sum to 5.
+The gain of `(10 - 5) / 10` is the reduction in expected loss per decision,
+in the units of the loss matrix.
+
+`common_optimal_actions` contains the zero-based indices of all actions that
+minimize loss in every observation row. When this set is nonempty, one fixed
+action attains the observed optimum and the gain is zero. With one prediction
+action per class and loss zero on the diagonal and one elsewhere, the gain
+equals `finite_map_value(counts).gain`.
+
+The CLI accepts both matrices as JSON arrays.
+
+```bash
+fep-formal methods decision-value --counts '[[3,2],[5,0]]' --losses '[[0,2,1],[5,0,1]]'
+```
+
+Its `result.gain` object stores the reduced fraction as integer `numerator`
+and `denominator` fields.

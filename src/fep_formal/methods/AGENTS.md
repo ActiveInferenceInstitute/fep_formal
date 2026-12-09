@@ -5,8 +5,9 @@
   immutable `MathematicalPositioning` model, the exact-query functions and
   installed-wheel `RECORD` integrity checks.
 - `probes.py` owns deterministic numerical boundary probes, reusable finite
-  Gibbs methods and the fixed-precision `classical_mds`. Its only internal
-  dependency is the shared `FepLeanError` base; it performs no source discovery.
+  Gibbs methods, exact count-table decision values and the fixed-precision
+  `classical_mds`. Its only internal dependency is the shared `FepFormalError`
+  base.
 - `projection.py` owns the JSON and Markdown renderers, the combined artifact
   byte map, atomic export, and the non-mutating drift check.
 - `visualization.py` owns the visual model, SVG panels, and the offline
@@ -31,6 +32,8 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 ```python
 from fep_formal.methods import (
     BoundaryProbeError,
+    FiniteDecisionValue,
+    FiniteMapValue,
     MathematicalPositioning,
     PositioningError,
     SourceOrigin,
@@ -43,8 +46,10 @@ from fep_formal.methods import (
     exponential_tilt,
     export_mathematical_positioning,
     extended_kl,
+    finite_decision_value,
     finite_expectation,
     finite_kl_totalized,
+    finite_map_value,
     gibbs_duality_diagnostics,
     inspect_family,
     inspect_theorem,
@@ -58,7 +63,7 @@ from fep_formal.methods import (
 )
 ```
 
-The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,analyze,theorem,embedding,export,check}`.
+The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,map-value,decision-value,analyze,theorem,embedding,export,check}`.
 It needs no checkout (installed data is used); `export` writes only under
 `--output-root`, and `check` is read-only. Test in
 `tests/test_mathematical_methods.py` (import surface also in

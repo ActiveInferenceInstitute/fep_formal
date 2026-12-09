@@ -7,6 +7,7 @@ Mathematical context, Lean formalization, and the evidence that supports current
 | [FEP background and formalization boundary](fep-background.md) | Conceptual orientation to FEP with explicit formalization boundaries. |
 | [Mathematical methods and the OpenAI mathematics context](mathematical-methods.md) | Portable contracts, topic assumptions, and mathematical transfer. |
 | [Support-aware Gibbs laws and finite Markov paths](support-aware-variational-methods.md) | Sparse Gibbs optimization, finite-path marginals, and reversible KL drop. |
+| [Finite decisions with partial information](../../specs/finite-map-information/README.md) | Choose a class or action from a joint count table and quantify the cost of erasing an observation. |
 | [Formal-kernel methods and validation](formal-kernel-methods.md) | Shared carriers, theorem scope, and numerical witness contracts. |
 | [Lean 4 workspace](lean4.md) | Pinned Lean and Mathlib workflow, domain imports, and theorem development. |
 

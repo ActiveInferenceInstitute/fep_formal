@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from decimal import (
     ROUND_HALF_EVEN,
     Context,
@@ -22,6 +23,125 @@ from fep_formal._paths import FepFormalError
 
 class BoundaryProbeError(ValueError, FepFormalError):
     """A probability, support, or floating-point range contract failed."""
+
+
+@dataclass(frozen=True)
+class FiniteMapValue:
+    """Optimal correct counts before and after observing the row of a joint table."""
+
+    total_count: int
+    fixed_success_count: int
+    observed_success_count: int
+    common_optimal_classes: tuple[int, ...]
+
+    @property
+    def gain(self) -> Fraction:
+        """Exact increase in success probability for zero-one classification loss."""
+        return Fraction(
+            self.observed_success_count - self.fixed_success_count, self.total_count
+        )
+
+
+def _integer_rows(table: Sequence[Sequence[int]], name: str) -> Iterator[Sequence[int]]:
+    """Validate a nonempty rectangular table one row at a time."""
+    if not isinstance(table, Sequence) or not table:
+        raise BoundaryProbeError(f"{name} needs at least one row")
+    width = 0
+    for row in table:
+        if (
+            not isinstance(row, Sequence)
+            or isinstance(row, (str, bytes, bytearray))
+            or not row
+        ):
+            raise BoundaryProbeError(f"each {name} row needs at least one entry")
+        if width and len(row) != width:
+            raise BoundaryProbeError(f"all {name} rows must have the same width")
+        width = len(row)
+        if any(
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+            for value in row
+        ):
+            raise BoundaryProbeError(f"{name} must be nonnegative integers")
+        yield row
+
+
+def finite_map_value(counts: Sequence[Sequence[int]]) -> FiniteMapValue:
+    """Compute the value of observing a row before classifying its hidden class.
+
+    Each row gives joint integer counts across the same ordered classes. Counts
+    must be nonnegative and the whole table must have positive mass. Empty-mass
+    rows are allowed. A class is optimal across all rows exactly when its
+    column total attains the sum of the row maxima (ties included).
+    """
+    totals: list[int] = []
+    observed = 0
+    for row in _integer_rows(counts, "joint counts"):
+        if not totals:
+            totals = [0] * len(row)
+        for index, count in enumerate(row):
+            totals[index] += count
+        observed += max(row)
+    total = sum(totals)
+    if not total:
+        raise BoundaryProbeError("joint counts must have positive total mass")
+    return FiniteMapValue(
+        total_count=total,
+        fixed_success_count=max(totals),
+        observed_success_count=observed,
+        common_optimal_classes=tuple(
+            i for i, value in enumerate(totals) if value == observed
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class FiniteDecisionValue:
+    """Minimum count-weighted loss with a fixed or observation-dependent action."""
+
+    total_count: int
+    fixed_loss_sum: int
+    observed_loss_sum: int
+    common_optimal_actions: tuple[int, ...]
+
+    @property
+    def gain(self) -> Fraction:
+        """Exact reduction in expected loss from observing the row."""
+        return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
+
+
+def finite_decision_value(
+    counts: Sequence[Sequence[int]], losses: Sequence[Sequence[int]]
+) -> FiniteDecisionValue:
+    """Evaluate a finite decision problem by exact integer arithmetic.
+
+    Counts are indexed by observation and class. Losses are indexed by class
+    and action. A row's loss for an action is the dot product of its counts
+    with that action's loss column. Zero-mass observations tie all actions.
+    """
+    actions = tuple(zip(*_integer_rows(losses, "losses"), strict=True))
+    fixed = [0] * len(actions)
+    total = observed = 0
+    for row in _integer_rows(counts, "joint counts"):
+        if len(row) != len(actions[0]):
+            raise BoundaryProbeError("losses needs one row per class in counts")
+        total += sum(row)
+        row_losses = [
+            sum(count * cost for count, cost in zip(row, column, strict=True))
+            for column in actions
+        ]
+        observed += min(row_losses)
+        for action, loss in enumerate(row_losses):
+            fixed[action] += loss
+    if not total:
+        raise BoundaryProbeError("joint counts must have positive total mass")
+    return FiniteDecisionValue(
+        total_count=total,
+        fixed_loss_sum=min(fixed),
+        observed_loss_sum=observed,
+        common_optimal_actions=tuple(
+            i for i, loss in enumerate(fixed) if loss == observed
+        ),
+    )
 
 
 def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:
@@ -311,34 +431,68 @@ def _law_pair(p: Sequence[float], q: Sequence[float]) -> None:
             raise BoundaryProbeError("numeric law must be normalized and nonnegative")
 
 
+def _scaled_kl_term(source: float, reference: float) -> float:
+    """Return 2**512 times the nonnegative, totalized KL integrand."""
+    if source == reference or reference == 0:
+        return 0.0
+    # This exact rescaling keeps tiny terms normal until the final sum.
+    base = math.ldexp(reference, 512)
+    if source == 0:
+        return base
+    mass = math.ldexp(source, 512)
+    delta = mass - base
+    t = delta / (mass + base)
+    if abs(t) < 0.25:
+        # log(mass/base) = 2(t + t³/3 + ...). Combining its first term
+        # with -delta analytically leaves delta*t, quadratic near equality.
+        result = delta * t
+        power = 2 * mass * t
+        square = t * t
+        denominator = 3
+        while True:
+            power *= square
+            updated = result + power / denominator
+            if result == updated:
+                return result
+            result = updated
+            denominator += 2
+    ratio = mass / base
+    logarithm = (
+        math.log(ratio) if 0 < ratio < math.inf else math.log(mass) - math.log(base)
+    )
+    return math.fsum((mass * logarithm, -mass, base))
+
+
 def finite_kl_totalized(p: Sequence[float], q: Sequence[float]) -> float:
-    """Mirror q*klFun(p/q), with totalized division, for an explanatory probe."""
+    """Sum q*klFun(p/q) on positive reference atoms, using supplied masses."""
     _law_pair(p, q)
-    terms = []
-    for source, reference in zip(p, q, strict=True):
-        if reference == 0:
-            terms.append(0.0)
-        elif source == 0:
-            terms.append(reference)
-        else:
-            # Algebraically the same supported integrand without ratio overflow.
-            log_ratio = math.log(source) - math.log(reference)
-            terms.append(math.fsum((source * log_ratio, -source, reference)))
-    return math.fsum(terms)
+    scaled = math.fsum(_scaled_kl_term(a, b) for a, b in zip(p, q, strict=True))
+    return math.ldexp(scaled, -512)
 
 
 def extended_kl(p: Sequence[float], q: Sequence[float]) -> float:
     """Conventional extended-real discrete KL with its support-failure boundary."""
     _law_pair(p, q)
-    if any(
-        source > 0 and reference == 0 for source, reference in zip(p, q, strict=True)
-    ):
+    if any(a > 0 and b == 0 for a, b in zip(p, q, strict=True)):
         return math.inf
-    return math.fsum(
-        source * (math.log(source) - math.log(reference))
-        for source, reference in zip(p, q, strict=True)
-        if source > 0
+    scaled = math.fsum(_scaled_kl_term(a, b) for a, b in zip(p, q, strict=True))
+    # Accepted float laws can have unequal exact totals. Keep the signed
+    # correction, including mass on atoms where only the reference is positive.
+    correction = math.fsum(
+        math.ldexp(value, 512) for a, b in zip(p, q, strict=True) for value in (a, -b)
     )
+    result = scaled + correction
+    if abs(result) < 0.125 * scaled:
+        # The tolerated mass difference almost cancels the divergence. Use
+        # the original signed definition with enough digits across binary64.
+        with localcontext(_gibbs_context()):
+            exact = Decimal(0)
+            for a, b in zip(p, q, strict=True):
+                if a and a != b:
+                    mass = Decimal.from_float(float(a))
+                    exact += mass * (mass / Decimal.from_float(float(b))).ln()
+            return float(exact)
+    return math.ldexp(result, -512)
 
 
 def evaluate_boundary_probes() -> list[dict[str, Any]]:

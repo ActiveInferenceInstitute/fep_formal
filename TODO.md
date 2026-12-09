@@ -84,6 +84,18 @@ before activating an implementation. Demonstrate a concrete gap first for
 configuration and visualization work. New owners require a coordinated source
 roster refresh; new topics are not implicitly reserved by this plan.
 
+### Finite decision theory follow-up scopes
+
+The [count-table API](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
+and [finite decision theory slice](specs/finite-map-information/README.md)
+supply starting points for two prospective work packages. Each can be filed
+independently after selecting a reviewer.
+
+| Proposed work | Starting point | Closure probe |
+| --- | --- | --- |
+| Connect count-table loss to the packaged decision-risk formalism. | Normalize a positive-total table to a joint law and embed the finite class-by-action losses in the [decision-risk foundation](src/fep_formal/formal/decision_risk.lean). Construct the fixed and observation-dependent decision rules. | Prove that the difference in kernel risks equals the difference in count-weighted loss sums divided by total mass. Check a tied optimum, a zero-mass observation and an asymmetric loss with strict improvement. Require positive total mass at normalization. |
+| Expose the value of observing a group of rows through the decision API. | Specify one group label per observation. Sum joint counts inside each group before choosing its action, preserving the class and action order. | Compare the grouped risk with exhaustive group-dependent policies. A single group must reproduce the fixed optimum, singleton groups the observed optimum, and tied minimizers the equality case. Reject a grouping with missing or extra labels. |
+
 ## Local maintenance findings (2026-11-11)
 
 Found during the documentation completion pass and the 2026-11-12 backlog

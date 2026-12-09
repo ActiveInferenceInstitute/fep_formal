@@ -62,6 +62,8 @@ def test_mathematical_methods_public_import_surface():
 
     expected = {
         "BoundaryProbeError",
+        "FiniteDecisionValue",
+        "FiniteMapValue",
         "MathematicalPositioning",
         "PositioningError",
         "SourceOrigin",
@@ -74,8 +76,10 @@ def test_mathematical_methods_public_import_surface():
         "exponential_tilt",
         "export_mathematical_positioning",
         "extended_kl",
+        "finite_decision_value",
         "finite_expectation",
         "finite_kl_totalized",
+        "finite_map_value",
         "gibbs_duality_diagnostics",
         "inspect_family",
         "inspect_topic",

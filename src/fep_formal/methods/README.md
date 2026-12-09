@@ -29,7 +29,7 @@ authenticate replacement of the entire distribution. No extra query registry,
 subprocess, network operation or native receipt is introduced. See the
 [installed query API](../../../docs/api.md#mathematical-methods).
 
-Use `uv run fep-formal methods --help`. `inspect`, `neighbors`, `probe`, `gibbs`,
+Use `uv run fep-formal methods --help`. `inspect`, `neighbors`, `probe`, `gibbs`, `map-value`, `decision-value`,
 `analyze`, `theorem`, `embedding`, and `check` perform no writes; `export`
 writes the artifact tree under `--output-root` (default
 `output/mathematical-methods`). Failures print a JSON error and exit 1.
@@ -48,6 +48,15 @@ reference zeros from numerical underflow and report normalization explicitly.
 The `gibbs` CLI accepts three required JSON arrays and works without loading a
 catalog model. See the [numerical API guide](../../../docs/mathematical-methods.md#reusable-finite-variational-methods)
 for conventions, examples and range boundaries.
+
+For zero-one classification loss, `finite_map_value` compares optimal success
+counts before and after observing a row of a joint count table. The
+[`map-value` command](../../../docs/reference/cli-reference.md#portable-mathematical-methods)
+accepts the same table as JSON and reports the exact gain in accuracy.
+For arbitrary nonnegative integer costs, `finite_decision_value` and
+`methods decision-value` take an additional class-by-action loss matrix.
+The result is the exact reduction in expected loss from observing the row.
+See the [worked example](../../../docs/reference/python/methods.md#value-of-information-under-a-loss-matrix).
 
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature

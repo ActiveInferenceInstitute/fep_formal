@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
+from dataclasses import asdict
 from importlib import import_module as _import_module
 from pathlib import Path
 from typing import Any
@@ -198,6 +199,23 @@ def build_parser() -> argparse.ArgumentParser:
     gibbs.add_argument(
         "--potential", required=True, help="finite potential as a JSON array"
     )
+    map_value = methods_sub.add_parser(
+        "map-value", help="calculate the exact gain in MAP classification accuracy"
+    )
+    decision_value = methods_sub.add_parser(
+        "decision-value", help="calculate the exact reduction in expected decision loss"
+    )
+    for command in (map_value, decision_value):
+        command.add_argument(
+            "--counts",
+            required=True,
+            help="joint counts as a JSON matrix (rows are observations, columns are classes)",
+        )
+    decision_value.add_argument(
+        "--losses",
+        required=True,
+        help="nonnegative integer losses as a JSON matrix (rows are classes, columns are actions)",
+    )
     analysis = methods_sub.add_parser(
         "analyze", help="read source-grounded Lean statement and maintained prose"
     )
@@ -285,15 +303,38 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _print_methods_result(
+    version: str, origin: str, boundary: str, result: object
+) -> int:
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "package_version": version,
+                "source_origin": origin,
+                "evidence_boundary": boundary,
+                "result": result,
+            },
+            indent=2,
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
 def _methods(args: argparse.Namespace, root: Path | None) -> int:
     """Portable methods branch; no checkout is required for installed resources."""
     from fep_formal import __version__
     from fep_formal.methods import (
+        FiniteDecisionValue,
+        FiniteMapValue,
         analyze_topic,
         build_mathematical_positioning,
         cross_corpus_embedding,
         evaluate_boundary_probes,
         export_mathematical_positioning,
+        finite_decision_value,
+        finite_map_value,
         gibbs_duality_diagnostics,
         inspect_family,
         inspect_theorem,
@@ -310,20 +351,30 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 json.loads(args.reference),
                 json.loads(args.potential),
             )
-            print(
-                json.dumps(
-                    {
-                        "status": "ok",
-                        "package_version": __version__,
-                        "source_origin": "numerical-input",
-                        "evidence_boundary": diagnostic["evidence_boundary"],
-                        "result": diagnostic,
-                    },
-                    indent=2,
-                    allow_nan=False,
-                )
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                diagnostic["evidence_boundary"],
+                diagnostic,
             )
-            return 0
+        if args.methods_operation in {"map-value", "decision-value"}:
+            counts = json.loads(args.counts)
+            value: FiniteMapValue | FiniteDecisionValue
+            if args.methods_operation == "map-value":
+                value = finite_map_value(counts)
+                boundary = "Exact classification accuracy for the supplied counts under zero-one loss."
+            else:
+                value = finite_decision_value(counts, json.loads(args.losses))
+                boundary = "Exact expected loss for the supplied joint counts and action losses."
+            gain = value.gain
+            decision = asdict(value)
+            decision["gain"] = {
+                "numerator": gain.numerator,
+                "denominator": gain.denominator,
+            }
+            return _print_methods_result(
+                __version__, "numerical-input", boundary, decision
+            )
         if root is not None and args.methods_operation == "check":
             resources = package_resource_drift(root)
             if resources:
@@ -373,20 +424,12 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                     "methods artifact drift: " + ", ".join(str(path) for path in drift)
                 )
             payload = {"fresh": True}
-        print(
-            json.dumps(
-                {
-                    "status": "ok",
-                    "package_version": data["package_version"],
-                    "source_origin": model.origin.value,
-                    "evidence_boundary": data["evidence_boundary"],
-                    "result": payload,
-                },
-                indent=2,
-                allow_nan=False,
-            )
+        return _print_methods_result(
+            data["package_version"],
+            model.origin.value,
+            data["evidence_boundary"],
+            payload,
         )
-        return 0
     except (OSError, ValueError) as exc:
         return _emit_failure(str(exc))
 

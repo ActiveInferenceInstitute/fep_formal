@@ -20,9 +20,39 @@ from fep_formal.methods import (
     exponential_tilt,
     extended_kl,
     finite_expectation,
+    finite_kl_totalized,
     gibbs_duality_diagnostics,
     log_partition,
 )
+
+
+@pytest.mark.parametrize("delta", [2.0**-28, 2.0**-52])
+@pytest.mark.parametrize("scale", [1.0, 2.0**-925])
+def test_nearby_laws_retain_quadratic_divergence(delta, scale):
+    p = (scale * 0.5, scale * 0.5, 1 - scale)
+    q = (scale * (0.5 - delta), scale * (0.5 + delta), 1 - scale)
+    # The two logarithms combine algebraically into a single log(1 - 4δ²).
+    expected = scale * (-0.5 * math.log1p(-4 * delta**2))
+    assert expected > 0
+    with localcontext() as context:
+        context.prec = 4
+        context.traps[Inexact] = True
+        for divergence in (finite_kl_totalized, extended_kl):
+            assert divergence(p, q) == pytest.approx(expected, rel=2e-15, abs=0)
+
+
+def test_kl_conventions_preserve_a_tolerated_mass_difference():
+    delta = 2.0**-53
+    p, q = (1.0,), (1.0 - delta,)
+    assert extended_kl(p, q) == -math.log1p(-delta)
+    # -log(1-δ) - δ begins at δ²/2; higher terms are below one float ulp.
+    assert finite_kl_totalized(p, q) == delta**2 / 2
+
+    # The reference-only atom contributes nothing to literal extended KL.
+    # Combining a rounded totalized divergence and mass residual loses the
+    # signed contribution from the smallest candidate atom.
+    tiny = math.ulp(0.0)
+    assert extended_kl((1.0, 0.0, tiny), (1.0, 1e-13, 2 * tiny)) == -tiny
 
 
 def _decimal_oracle(reference, potential, candidate=None, *, precision=120):

@@ -9,7 +9,9 @@ The Python distribution and command are `fep-formal`. Python code imports
 | --- | --- |
 | Install the checkout or resolve a failed run | [Operator guides](guides/README.md) |
 | Look up a command, Python interface, setting, or topic | <a id="reference"></a>[Reference](reference/README.md) |
-| Work on the code or author a formalism | [Development](development/README.md) |
+| Trace one topic from its scientific assumptions to its Lean statement | [Read one formalism](guides/getting-started.md#read-one-formalism) |
+| Strengthen a theorem or review its assumptions | [Formalism authorship guide](development/authorship-guide.md) |
+| Change the code or choose a test tier | [Development](development/README.md) |
 | Configure Hermes, OpenGauss, Prove2me, or the GNN bridge | [Integrations](integrations/README.md) |
 | Understand the reviewed mathematics and Lean scope | [Research and formal methods](research/README.md) |
 | Render the paper, inspect a run report, or publish a release | [Publication](publication/README.md) |

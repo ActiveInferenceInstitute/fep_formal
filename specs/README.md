@@ -45,6 +45,11 @@ extends existing Gibbs and finite-path proof owners alongside reusable numerical
 methods. Its work-package matrix keeps native, numerical, publication and
 scientific evidence separate.
 
+[Finite decision theory](finite-map-information/README.md) compares optimal
+decisions with a full observation, a group of observations, or no observation.
+It gives the equality criterion for MAP accuracy and exact Python calculations
+for zero-one loss and integer class-by-action losses.
+
 Future spec acceptance artifacts MUST use bundle-backed durable copies and/or
 the `local_gitignored_path` field naming. Pointing a curated spec asset at a
 mutable gitignored `output/` path as if its current content were the accepted

@@ -1,80 +1,84 @@
 # Getting started
 
-These are checkout workflows. Keep `.python-version`, `pyproject.toml`,
-`uv.lock`, `config/`, the canonical and projected formal resources, and the
-`lean/` pin triple together. The wheel packages the catalog but still needs
-an explicit source checkout for configuration, verification, and publication.
-Outside that checkout, put the global option before the subcommand:
+## Catalog-only tier
 
-```bash
-fep-formal --project-root /path/to/fep_formal catalogue
-```
-
-## Portable mathematical inspection
-
-The installed package can inspect and export mathematical contracts without a
-checkout. Start with `fep-formal methods inspect --topic fep-001` and
-`fep-formal methods export --output-root ./mathematical-methods`. The
-[mathematical methods guide](../research/mathematical-methods.md) explains the API, offline
-explorer, numerical boundaries and canonical-source option. Native verification
-and publication still require the checkout assets described below.
-
-## Portable checkout kit
-
-On macOS or Linux, install Bash, Git, uv, elan (the pinned installer below),
-and `rsvg-convert` (the `librsvg` package on Homebrew or `librsvg2-bin` on
-Debian/Ubuntu). Then, from a fresh clone of the intended reviewed commit:
-
-```bash
-bash scripts/setup_checkout.sh
-```
-
-The kit resolves its own checkout root, including paths containing spaces.
-It runs `uv sync --locked --extra dev` with `.python-version`, checks the
-validator interpreter and locked environment, runs guarded `fep-formal setup`
-twice through the two existing entry points, and generates the catalog and
-manuscript figures. Python can be acquired by uv; Lean and the Mathlib cache
-are acquired by setup. Allow network access, several gigabytes for downloads,
-and tens of gigabytes of free space for the expanded toolchain and workspace.
-Use the same command again after an interrupted acquisition or to check
-idempotency. Each setup pass has its own `FEP_FORMAL_SETUP_TIMEOUT_SEC` deadline.
-The kit stops at the first failed command and prints each command it runs.
-
-This prepares the local Python/native gate environment; it does not assert
-that the [gate battery](../development/testing.md) passed. Run catalog generation before
-projection-dependent manuscript checks, and native verification before the
-strict manuscript-render check, which requires a current native receipt.
-Committed evidence may already be stale at the chosen commit; setup must not
-repair it. Publication rendering and live services retain their separate
-tiers below. For catalog-only use, without elan or the SVG rasterizer:
+From the root of a source checkout on macOS or Linux, use Bash, Git and the uv
+version pinned in `pyproject.toml`. The setup script reads `.python-version`,
+installs the locked development dependencies, generates the offline catalog and
+checks that the atlas and numerical dashboard match their sources. Allow
+network access on the first install so uv can acquire Python and the packages.
 
 ```bash
 bash scripts/setup_checkout.sh --catalogue-only
 ```
 
-The [off-host inventory](../development/scaffold-portability.md) lists machine dependencies,
-substitutions, and a clean-environment acceptance recipe. The kit delegates
-all Lean pin/cache validation to the existing setup implementation; it never
-copies a donor `.lake` tree or invokes `lake update`.
+The catalog command prints JSON. Look for `status: "ok"`, `mode: "catalogue"`
+and `complete: true`. Open `index.md` inside the reported `run_dir` for a
+readable account of the stages, or read `summary.json` there for structured
+results. The catalog validates the topics and generates the figures and
+manuscript inputs offline. In this mode, `verified_topics: 0` and
+`capabilities.verification: false` are expected. The kit finishes by checking
+the [atlas](../formalism-atlas.html) and [dashboard](../formal-kernel-dashboard.html).
 
-## Catalog-only tier
+To regenerate the catalog after an edit, run `uv run --locked fep-formal catalogue`
+from the same checkout. When invoking an installed executable from another
+directory, put the global option before the command, as in
+`fep-formal --project-root /path/to/fep_formal catalogue`.
 
-Install uv and use Python 3.14, the validator version in `.python-version`.
-The packaging floor in `pyproject.toml` is not the validator contract. From
-the checkout root:
+## Read one formalism
+
+Consider `fep-001`, the variational free energy bound. Inspect the current
+checkout's reviewed claim, then read its Lean statement alongside the prose.
 
 ```bash
-uv sync --locked --extra dev
-uv run --locked fep-formal catalogue
-uv run --locked fep-formal atlas --check
-uv run --locked fep-formal dashboard --check
+uv run --locked fep-formal --project-root . methods inspect --topic fep-001
+uv run --locked fep-formal --project-root . methods analyze fep-001
 ```
 
-Dependency installation requires network access unless already cached. Once
-installed, catalog mode is offline and needs no Lean, Hermes, OpenGauss,
-provider credentials, donor cache, or coordinator tooling. Its report records
-zero verified topics. The atlas is a structural view; the dashboard is
-numerical, non-proof evidence.
+In the first result, `body_source` points to the maintained theorem body and
+`primary_theorem_qualified` gives its declaration in the aggregate namespace.
+Read `semantic_review.invariant` together with `semantic_review.assumption_review`.
+For this topic, adding the KL divergence between approximate and exact
+posterior laws to surprisal gives an upper bound on surprisal. For finite measures and
+finite surprisal, equality holds exactly when the posterior laws agree.
+At infinite surprisal, adding a positive gap still gives infinity, so equality alone cannot identify the posterior.
+
+Use the [authorship guide](../development/authorship-guide.md) to strengthen a
+statement or its assumptions. To compile this example, follow the
+[native Lean tier](#native-lean-tier). The [theorem maturity audit](../theorem-maturity-audit.md)
+records the scientific scope assigned to each reviewed statement.
+
+## Portable mathematical inspection
+
+With an installed wheel, `fep-formal methods inspect --topic fep-001` reads
+the packaged topic contracts. Use `fep-formal methods export --output-root
+./mathematical-methods` to write an offline explorer. The checkout option
+above selects current source inputs when developing a change.
+See the [mathematical methods guide](../research/mathematical-methods.md) for
+the Python API and numerical examples.
+
+## Portable checkout kit
+
+To prepare both the Python and native Lean development environment, also
+install elan (the pinned installer below) and `rsvg-convert` (`librsvg` on
+Homebrew or `librsvg2-bin` on Debian/Ubuntu). From the checkout root run
+
+```bash
+bash scripts/setup_checkout.sh
+```
+
+The kit resolves its own checkout root, checks the validator interpreter and
+locked environment, runs guarded Lean setup twice through its two entry
+points, and generates the catalog and manuscript figures. Allow several
+gigabytes for downloads and tens of gigabytes for the expanded toolchain and
+workspace. Rerun the command after an interrupted acquisition. Each setup
+pass has its own `FEP_FORMAL_SETUP_TIMEOUT_SEC` deadline.
+
+Run catalog generation before projection-dependent manuscript checks, and
+native verification before the strict manuscript-render check, which requires
+a current native receipt. The [off-host inventory](../development/scaffold-portability.md)
+lists dependencies and a clean-environment acceptance recipe. Use the
+[testing guide](../development/testing.md) to select the gates for your change.
 
 ## Native Lean tier
 

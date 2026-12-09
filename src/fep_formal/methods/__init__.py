@@ -16,13 +16,17 @@ from .model import (
 )
 from .probes import (
     BoundaryProbeError,
+    FiniteDecisionValue,
+    FiniteMapValue,
     bernoulli_fisher,
     classical_mds,
     evaluate_boundary_probes,
     exponential_tilt,
     extended_kl,
+    finite_decision_value,
     finite_expectation,
     finite_kl_totalized,
+    finite_map_value,
     gibbs_duality_diagnostics,
     log_partition,
 )
@@ -34,6 +38,8 @@ from .projection import (
 
 __all__ = [
     "BoundaryProbeError",
+    "FiniteDecisionValue",
+    "FiniteMapValue",
     "MathematicalPositioning",
     "PositioningError",
     "SourceOrigin",
@@ -46,8 +52,10 @@ __all__ = [
     "exponential_tilt",
     "export_mathematical_positioning",
     "extended_kl",
+    "finite_decision_value",
     "finite_expectation",
     "finite_kl_totalized",
+    "finite_map_value",
     "gibbs_duality_diagnostics",
     "inspect_family",
     "inspect_theorem",

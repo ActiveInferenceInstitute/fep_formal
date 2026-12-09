@@ -1,5 +1,17 @@
 ## Unreleased
 
+- Add exact finite MAP classification from joint counts in the Python API and
+  `fep-formal methods map-value`. A standalone Lean development proves that
+  revealing an observation can only improve optimal zero-one accuracy and
+  characterizes equality under deterministic coarsening. See the
+  [classification slice](specs/finite-map-information/README.md).
+- Add `finite_decision_value` and `fep-formal methods decision-value` for
+  rectangular class-by-action loss matrices. Both return the exact reduction
+  in expected loss from observing a row and identify all actions optimal
+  across the rows. The finite Lean model gives the corresponding minimum-loss
+  and equality laws for erasure and grouping. [Python example](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
+- Improve the accuracy of the finite KL helpers for nearly identical laws and
+  document how their support and normalization conventions affect the result.
 - Re-freeze the GNN bridge custody against GNN main
   [`e365e166`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/e365e166cedb1ee57025331fd3c3e21f5d8bcf78).
   The [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json)

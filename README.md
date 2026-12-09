@@ -7,7 +7,7 @@
 
 FEP_Formal is a standalone catalog of 168 Free Energy Principle, Active
 Inference, Bayesian Mechanics, Information Geometry, and Thermodynamics topics.
-Its reviewed roster spans 22 reviewed families in five
+Its roster spans 22 reviewed families in five
 areas. Each topic connects an invariant, explicit assumptions, a canonical Lean
 4 theorem body and typeset signatures. The catalog is a versioned research
 interface, not an exhaustive census of the FEP literature.
@@ -53,8 +53,12 @@ uv run fep-formal catalogue
 
 This offline command validates the catalog and creates deterministic figures,
 manuscript inputs and a report. It records **zero verified topics** and does
-not call Hermes or compile Lean. See [getting started](docs/guides/getting-started.md)
-for expected outputs and the separate native and full-mode prerequisites.
+not call Hermes or compile Lean. Open `index.md` in the printed `run_dir` to
+see the stages and topic counts. To read the
+assumptions and exact Lean statement behind the first topic, follow
+[Read one formalism](docs/guides/getting-started.md#read-one-formalism).
+The [native Lean workflow](docs/guides/getting-started.md#native-lean-tier)
+compiles the selected theorem.
 
 The development workspace pins Lean/Mathlib **v4.36.0**. The
 [Lean guide](docs/research/lean4.md) explains setup, compilation, diagnostics and deliberate

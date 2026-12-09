@@ -212,3 +212,42 @@ All three JSON arrays are required. This operation reports the
 `--project-root`; it requires no valid checkout and writes no artifacts. Its support,
 normalization and underflow fields follow the
 [numerical API contract](../research/mathematical-methods.md#reusable-finite-variational-methods).
+
+For maximum a posteriori (MAP) classification, choose the most probable class.
+To measure the value of an observation under zero-one loss, supply a rectangular
+matrix of joint counts. Rows index observations and columns index classes.
+Counts must be nonnegative integers with positive total mass.
+
+```bash
+fep-formal methods map-value --counts '[[7, 1], [2, 5]]'
+```
+
+Here a single fixed prediction gets 9 of 15 cases right. Choosing the most
+frequent class in each row gets 12 right, so observing the row increases
+accuracy by 3/15. The JSON result reports this gain as the reduced fraction
+`{"numerator": 1, "denominator": 5}`. The `common_optimal_classes` array
+lists the zero-based indices of classes that maximize every row. In this
+example the two rows favor different classes, so the array is empty. The
+command runs on the supplied counts and works from an installed wheel.
+
+Use `decision-value` when different mistakes have different costs or when
+the decision maker can abstain. Supply the same observation-by-class counts
+and a second matrix with a row for each class and a column for each action.
+Each entry is the nonnegative integer loss incurred by that action when that
+class is true.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[7, 1], [2, 5]]' \
+  --losses '[[0, 2, 1], [6, 0, 1]]'
+```
+
+The actions in this example predict class 0, predict class 1, or abstain.
+Before seeing the observation, abstaining costs 15 across the table, the
+smallest loss among the three fixed actions. After seeing the row, the best
+actions cost 6 and 4 respectively. The result reports `fixed_loss_sum: 15`,
+`observed_loss_sum: 10`, and a gain of 1/3 loss units per case.
+`common_optimal_actions` lists the zero-based actions with minimum loss in
+every observation row. With the zero-one loss matrix
+`[[0, 1], [1, 0]]`, the reduction in loss equals the accuracy gain from
+`map-value`.
