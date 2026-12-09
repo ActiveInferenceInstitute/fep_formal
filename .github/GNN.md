@@ -3,19 +3,20 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `034c41ba4347bda17a7908d5b7870559f9ce6772`, the frozen
-[GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772),
+Its `gnn` entry names `e365e166cedb1ee57025331fd3c3e21f5d8bcf78`, the frozen
+[GNN main source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/e365e166cedb1ee57025331fd3c3e21f5d8bcf78),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261203_fepdea0210_gnn034c41b.json)
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261209_fepd30d0f4_gnne365e16.json)
 binds this source pair. Lean 4.36.0 compiled 26 FEP modules and checked 12
 Q7 theorems using only standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
-`runtime_execution_verified: false`.
+`runtime_execution_verified: false`. The receipt was produced locally on
+workstation `institute`, not by hosted Actions.
 
 The job uses the pinned `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
 (v7.0.1), `astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d`
@@ -57,7 +58,9 @@ newer checkout was diagnostic only. The pin then named `v5.1.0` at
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, the first release carrying the
 reader. The custody record subsequently named `2001b94fe6f55f7532619d8d53bb28c705997a94`
 and the integration checkpoint `c44896439ad8e2e2b50ef99f519182550098807e`.
-It later named `1e3235b06aab576369a522b1dd330692e0457390` before the current checkpoint.
+It later named `1e3235b06aab576369a522b1dd330692e0457390`, then
+`034c41ba4347bda17a7908d5b7870559f9ce6772`, before the current
+`e365e166cedb1ee57025331fd3c3e21f5d8bcf78`.
 `bash scripts/gate.sh gnn` installs the current revision and runs:
 
 ```bash
