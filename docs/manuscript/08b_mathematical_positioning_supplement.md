@@ -2197,6 +2197,45 @@ term is a selected surrogate, not a restatement of every EFE objective.
 
 ![Prediction and preference optimize different declared functions. For Bernoulli truth $0.7$, expected scalar Brier loss is minimized at report $0.7$. The selected preference surrogate $\mathrm{KL}(\operatorname{Bern}(q)\Vert\operatorname{Bern}(0.2))$ is minimized at $0.2$. This formula comparison distinguishes calibration from preference fulfillment; it is not a generic EFE identity or a simulated policy experiment.](../../output/figures/mathematical-risk-preference.png){#fig:math_risk_preference width=100%}
 
+Section [@sec:finite_decision_value] holds one loss matrix fixed and computes
+the risk of acting with no observation, a group label, or a fine observation.
+Its equality criterion admits ties in the minimizing actions.
+
+To quantify the effect of noise, consider two equally frequent binary
+observations with respective class counts $(4,1)$ and $(1,4)$. Assign unit
+loss to a wrong classification. A channel flips the observation with
+probability $p$ independently of the true class given the observation.
+Predicting the received label makes an error with probability
+$(1-p)/5+4p/5$. Predicting its opposite exchanges $p$ and $1-p$. Taking
+the better action at each output gives the optimal error
+
+$$
+e(p)=\frac{1+3\min(p,1-p)}{5}.
+$$ {#eq:binary_crossover_error}
+
+In the finite rational-channel development, `BinaryFourToOne.optimalLoss`
+establishes the count identity underlying [@eq:binary_crossover_error] for
+arbitrary nonnegative keep and flip weights with positive sum. Dividing
+by the output mass gives the formula for every rational $p$ in $[0,1]$.
+
+![Minimum zero-one error for the four-to-one binary count rows after a symmetric channel flips the observation. Error is 20 percent with perfect transmission, 35 percent at a quarter flip probability, and 50 percent for a fair coin. A certain flip returns the minimum error to 20 percent.](../../output/figures/crossover-error.png){#fig:binary_crossover_error width=100%}
+
+At $p=1/2$, the output is independent of both the observation and the true
+class, and a fixed prediction also attains error $1/2$. At $p=1$, the
+received label uniquely determines the original observation. Reversing it
+recovers the fine error $1/5$ ([@fig:binary_crossover_error]). This symmetry
+requires the decision maker to know the channel and be free to exchange
+the two actions.
+
+Two successive channels model an observation relayed twice. For independent
+flips with probability $1/4$ at each relay, exactly one flip changes the
+original label. This has probability $2(1/4)(3/4)=3/8$. Substitution into
+[@eq:binary_crossover_error] gives minimum error $17/40$, up from $7/20$
+after the first relay. For arbitrary finite rational channels, composing
+the ticket matrices multiplies their denominators. The per-action losses
+at the final output agree with applying each channel in turn, so the
+minimum expected loss can only increase at the second relay.
+
 A policy comparison additionally fixes the information budget and admissible
 class. The finite open-loop embedding and H3 measurable two-step comparison
 provide exact containment witnesses. A new claim about the value of sensing,

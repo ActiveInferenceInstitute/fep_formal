@@ -94,7 +94,7 @@ independently after selecting a reviewer.
 | Proposed work | Starting point | Closure probe |
 | --- | --- | --- |
 | Connect count-table loss to the packaged decision-risk formalism. | Normalize a positive-total table to a joint law and embed the finite class-by-action losses in the [decision-risk foundation](src/fep_formal/formal/decision_risk.lean). Construct the fixed and observation-dependent decision rules. | Prove that the difference in kernel risks equals the difference in count-weighted loss sums divided by total mass. Check a tied optimum, a zero-mass observation and an asymmetric loss with strict improvement. Require positive total mass at normalization. |
-| Expose the value of observing a group of rows through the decision API. | Specify one group label per observation. Sum joint counts inside each group before choosing its action, preserving the class and action order. | Compare the grouped risk with exhaustive group-dependent policies. A single group must reproduce the fixed optimum, singleton groups the observed optimum, and tied minimizers the equality case. Reject a grouping with missing or extra labels. |
+| Expose the risk of a randomized observation channel through the decision API. | Accept integer input-by-output weights with a common positive row sum. Use the [finite channel laws](specs/finite-map-information/RandomizedDecision.lean) to specify the output joint counts, normalization and equality condition. | Compare output risk with exhaustive output-dependent policies. Cover a deterministic partition, a class-independent fair coin, an unreachable output and an invertible relabeling. Reproduce the binary crossover curve with exact fractions and reject malformed channels. |
 
 ## Local maintenance findings (2026-11-11)
 

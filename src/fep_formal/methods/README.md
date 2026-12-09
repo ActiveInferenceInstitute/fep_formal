@@ -58,6 +58,13 @@ For arbitrary nonnegative integer costs, `finite_decision_value` and
 The result is the exact reduction in expected loss from observing the row.
 See the [worked example](../../../docs/reference/python/methods.md#value-of-information-under-a-loss-matrix).
 
+`finite_grouped_decision_value(counts, losses, groups)` lets several rows
+share an action. Supply one nonnegative integer label per row, or pass the
+same list as JSON with `methods decision-value --groups`. In the 14-case
+example, the fixed, grouped and row-specific losses are 14, 12 and 4.
+Observing the group saves 1/7 loss units per case and observing the full row
+saves a further 4/7. See the [grouped API example](../../../docs/reference/python/methods.md#observing-a-group-before-the-full-row).
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no

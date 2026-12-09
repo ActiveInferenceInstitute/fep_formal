@@ -63,6 +63,7 @@ def test_mathematical_methods_public_import_surface():
     expected = {
         "BoundaryProbeError",
         "FiniteDecisionValue",
+        "FiniteGroupedDecisionValue",
         "FiniteMapValue",
         "MathematicalPositioning",
         "PositioningError",
@@ -78,6 +79,7 @@ def test_mathematical_methods_public_import_surface():
         "extended_kl",
         "finite_decision_value",
         "finite_expectation",
+        "finite_grouped_decision_value",
         "finite_kl_totalized",
         "finite_map_value",
         "gibbs_duality_diagnostics",

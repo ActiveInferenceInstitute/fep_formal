@@ -976,6 +976,29 @@ def test_decision_value_cli_reports_exact_loss_reduction(tmp_path, capsys):
     }
 
 
+def test_decision_value_cli_distinguishes_observation_resolutions(capsys):
+    command = [
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[5, 0], [0, 3], [1, 5]]",
+        "--losses",
+        "[[0, 4, 1], [6, 0, 1]]",
+        "--groups",
+    ]
+    assert cli.main([*command, "[2, 2, 7]"]) == 0
+    result = json.loads(capsys.readouterr().out)["result"]
+    assert result["group_labels"] == [2, 7]
+    assert result["grouped_loss_sum"] == 12
+    assert result["group_gain"] == {"numerator": 1, "denominator": 7}
+    assert result["refinement_gain"] == {"numerator": 4, "denominator": 7}
+    assert result["gain"] == {"numerator": 5, "denominator": 7}
+
+    for invalid in ("[0, false, 1]", "[0, 1]", "null"):
+        assert cli.main([*command, invalid]) == 1
+        assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
 @pytest.mark.parametrize("losses", ["[", "[[1, 2]]", "[[2, 3], [1, false]]"])
 def test_decision_value_cli_reports_invalid_losses(losses, capsys):
     assert (
@@ -1030,7 +1053,7 @@ def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_pat
 import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
-from fep_formal.methods import finite_decision_value, finite_map_value, load_packaged_formalism_query
+from fep_formal.methods import finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -1043,6 +1066,9 @@ assert log_partition((0.25, 0.75), (0.0, 0.0)) == 0.0
 assert exponential_tilt((0.25, 0.75), (0.0, 0.0)) == (0.25, 0.75)
 assert finite_map_value([[7, 1], [2, 5]]).gain.as_integer_ratio() == (1, 5)
 assert finite_decision_value([[7, 1], [2, 5]], [[0, 2, 1], [6, 0, 1]]).gain.as_integer_ratio() == (1, 3)
+grouped = finite_grouped_decision_value([[5, 0], [0, 3], [1, 5]], [[0, 4, 1], [6, 0, 1]], [0, 0, 1])
+assert (grouped.fixed_loss_sum, grouped.grouped_loss_sum, grouped.observed_loss_sum) == (14, 12, 4)
+assert grouped.group_gain + grouped.refinement_gain == grouped.gain
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True
@@ -1136,6 +1162,28 @@ print(json.dumps({{'topics':len(model.metadata.topic_ids), 'artifacts':len(paths
     assert json.loads(cost.stdout)["result"]["gain"] == {
         "numerator": 1,
         "denominator": 3,
+    }
+    grouped = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "decision-value",
+            "--counts",
+            "[[5,0],[0,3],[1,5]]",
+            "--losses",
+            "[[0,4,1],[6,0,1]]",
+            "--groups",
+            "[0,0,1]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(grouped.stdout)["result"]["refinement_gain"] == {
+        "numerator": 4,
+        "denominator": 7,
     }
     before = {
         path.relative_to(output): hashlib.sha256(path.read_bytes()).hexdigest()

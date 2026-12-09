@@ -251,3 +251,28 @@ actions cost 6 and 4 respectively. The result reports `fixed_loss_sum: 15`,
 every observation row. With the zero-one loss matrix
 `[[0, 1], [1, 0]]`, the reduction in loss equals the accuracy gain from
 `map-value`.
+
+Pass `--groups` to evaluate how much of the gain is available when only the
+group label is visible. Supply one nonnegative JSON integer per observation
+row. Repeated labels share an action, and labels may be nonconsecutive.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[5, 0], [0, 3], [1, 5]]' \
+  --losses '[[0, 4, 1], [6, 0, 1]]' \
+  --groups '[2, 2, 7]'
+```
+
+The result reports `group_labels` as `[2, 7]` in first-appearance order.
+Over the same 14 cases, the fixed, grouped, and row-specific policies incur
+total losses of 14, 12, and 4. The three gain fields divide the corresponding
+loss differences by 14 and return reduced integer fractions.
+
+| JSON result field | Calculation | Returned fraction |
+| --- | --- | --- |
+| `group_gain` | (14 − 12) / 14 | `{"numerator": 1, "denominator": 7}` |
+| `refinement_gain` | (12 − 4) / 14 | `{"numerator": 4, "denominator": 7}` |
+| `gain` | (14 − 4) / 14 | `{"numerator": 5, "denominator": 7}` |
+
+An invalid groups array, including a boolean label or a length mismatch,
+produces a JSON error and exits with status 1.

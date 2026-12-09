@@ -215,6 +215,15 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
         build_mathematical_positioning(catalogue_project),
         catalogue_project / "docs/mathematical-positioning",
     )
+    decision_figures = {
+        "grouped-decision": "04g_finite_active_inference_kernel.md",
+        "crossover-error": "08b_mathematical_positioning_supplement.md",
+    }
+    slice_dir = Path("specs/finite-map-information")
+    (catalogue_project / slice_dir).mkdir(parents=True, exist_ok=True)
+    for name in decision_figures:
+        figure = slice_dir / f"{name}.svg"
+        shutil.copyfile(PROJ / figure, catalogue_project / figure)
     write_manuscript_figure_pngs(catalogue_project)
     catalogue = FEPTopicCatalogue.from_yaml(
         catalogue_project / "config" / "topics.yaml"
@@ -231,6 +240,12 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
     assert "Active Inference Institute" in front_matter
     assert "https://orcid.org/0000-0001-6232-9096" in front_matter
     assert "daniel@activeinference.institute" in front_matter
+    for name, chapter in decision_figures.items():
+        asset = f"assets/{name}.png"
+        assert asset in (tmp_path / "build" / chapter).read_text(encoding="utf-8")
+        assert (tmp_path / "build" / asset).read_bytes() == (
+            catalogue_project / "output/figures" / f"{name}.png"
+        ).read_bytes()
     assert "assets/graphical-abstract.png" in front_matter
     assert (tmp_path / "build/assets/graphical-abstract.png").read_bytes() == (
         PROJ / "docs/manuscript/assets/graphical-abstract.png"

@@ -33,6 +33,7 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 from fep_formal.methods import (
     BoundaryProbeError,
     FiniteDecisionValue,
+    FiniteGroupedDecisionValue,
     FiniteMapValue,
     MathematicalPositioning,
     PositioningError,
@@ -48,6 +49,7 @@ from fep_formal.methods import (
     extended_kl,
     finite_decision_value,
     finite_expectation,
+    finite_grouped_decision_value,
     finite_kl_totalized,
     finite_map_value,
     gibbs_duality_diagnostics,
@@ -81,6 +83,16 @@ Finite unrepresentable outputs fail explicitly; true extended-domain infinities
 are JSON strings. Numerical identity residuals are not proof certificates.
 Independent arithmetic contracts live in
 `tests/test_generic_variational_methods.py`.
+
+`finite_grouped_decision_value` and `methods decision-value --groups` assign
+one nonnegative integer label to each observation row. Keep group labels in
+first-appearance order, including labels on zero-mass rows. Boolean labels,
+negative labels and length mismatches raise `BoundaryProbeError` at the API.
+`group_gain`, `refinement_gain` and total `gain` use the full table's count
+as denominator. The API returns reduced `Fraction` values and the CLI emits
+integer numerator/denominator pairs. The direct policy enumeration in
+`tests/test_finite_grouped_decision_value.py` covers all five partitions of
+three rows.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

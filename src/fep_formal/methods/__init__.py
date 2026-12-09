@@ -17,6 +17,7 @@ from .model import (
 from .probes import (
     BoundaryProbeError,
     FiniteDecisionValue,
+    FiniteGroupedDecisionValue,
     FiniteMapValue,
     bernoulli_fisher,
     classical_mds,
@@ -25,6 +26,7 @@ from .probes import (
     extended_kl,
     finite_decision_value,
     finite_expectation,
+    finite_grouped_decision_value,
     finite_kl_totalized,
     finite_map_value,
     gibbs_duality_diagnostics,
@@ -39,6 +41,7 @@ from .projection import (
 __all__ = [
     "BoundaryProbeError",
     "FiniteDecisionValue",
+    "FiniteGroupedDecisionValue",
     "FiniteMapValue",
     "MathematicalPositioning",
     "PositioningError",
@@ -54,6 +57,7 @@ __all__ = [
     "extended_kl",
     "finite_decision_value",
     "finite_expectation",
+    "finite_grouped_decision_value",
     "finite_kl_totalized",
     "finite_map_value",
     "gibbs_duality_diagnostics",

@@ -171,3 +171,41 @@ fep-formal methods decision-value --counts '[[3,2],[5,0]]' --losses '[[0,2,1],[5
 
 Its `result.gain` object stores the reduced fraction as integer `numerator`
 and `denominator` fields.
+
+### Observing a group before the full row
+
+`finite_grouped_decision_value(counts, losses, groups)` also evaluates a policy
+that can choose a different action for each group. Rows with the same label
+share an action. The function sums those rows' losses for each action before
+choosing the cheapest action in the group.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import finite_grouped_decision_value
+
+counts = [[5, 0], [0, 3], [1, 5]]
+losses = [[0, 4, 1], [6, 0, 1]]  # predict A, predict B, defer
+value = finite_grouped_decision_value(counts, losses, [2, 2, 7])
+assert value.group_labels == (2, 7)
+assert value.total_count == 14
+assert (value.fixed_loss_sum, value.grouped_loss_sum, value.observed_loss_sum) == (
+    14,
+    12,
+    4,
+)
+assert value.group_gain == Fraction(1, 7)
+assert value.refinement_gain == Fraction(4, 7)
+assert value.gain == Fraction(5, 7)
+```
+
+A fixed policy defers on all 14 cases. Seeing the group lets it defer in
+group 2 for a cost of 8 and predict B in group 7 for a cost of 4. Seeing
+the full row saves another 8 units in group 2. The immutable
+`FiniteGroupedDecisionValue` divides each loss reduction by the same
+`total_count` to give exact loss units saved per case.
+
+Supply one nonnegative integer label per observation row. Labels can repeat
+and can have gaps. The result lists distinct labels in first-appearance
+order, including groups with zero count. A wrong number of labels, booleans,
+negative values or nonintegers raise `BoundaryProbeError`.

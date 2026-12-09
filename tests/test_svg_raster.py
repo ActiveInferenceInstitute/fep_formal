@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
+import sys
 import textwrap
 import time
 from pathlib import Path
@@ -34,6 +36,16 @@ MINIMAL_SVG = (
     '<rect width="80" height="40" fill="#4a6"/></svg>\n'
 )
 FAKE_PNG = b"\x89PNG\r\n\x1a\nfake-png-bytes"
+
+
+@pytest.mark.parametrize(
+    "generator", ["render_grouped_decision", "render_crossover_error"]
+)
+def test_decision_figures_match_their_source_tables(generator: str) -> None:
+    root = Path(__file__).resolve().parents[1]
+    script = root / "specs" / "finite-map-information" / f"{generator}.py"
+    subprocess.run([sys.executable, str(script), "--check"], cwd=root, check=True)
+
 
 FAKE_RASTERIZER = textwrap.dedent(
     """\

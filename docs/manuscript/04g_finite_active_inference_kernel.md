@@ -66,6 +66,82 @@ The law in [@eq:kernel_boltzmann_policy] has a strictly positive partition and a
 
 For temporal depth, a list of policies composes the transition kernels chronologically. Empty plans preserve the initial law; concatenated plans obey prefix--suffix prediction; and a positive-mass terminal observation yields an exact planned posterior reconstruction. A second recursion updates the predicted state law after every stage and accumulates stage-dependent EFE. Its value decomposes exactly at every plan concatenation and is nonnegative under a recursive stagewise support contract. This carrier is finite-horizon and open-loop. The controlled-Markov foundation first adds an exact two-stage observation-dependent feedback witness. The later `FEP.PolicyTrees` foundation defines arbitrary finite-depth observation-contingent trees on finite carriers, proves recursive Bellman optimality and optimizer existence, embeds open-loop plans, proves closed-loop weak dominance, and lifts the EFE decomposition treewise. It does not supply an infinite-horizon partially observed stochastic game or learn a posterior over trees.
 
+### What an observation is worth under a fixed loss {#sec:finite_decision_value}
+
+Suppose an agent sees a signal and then takes one action. Keep the true
+classes, available actions, and cost of each mistake fixed. How much loss can
+the agent avoid by seeing the exact observation instead of a group label?
+For a finite table, the answer follows by minimizing the loss at each level
+of information.
+
+Let $n_{oc}$ count cases with observation $o$ and true class $c$, with total
+$N=\sum_{o,c}n_{oc}>0$. For each action $a$ in a finite, nonempty set, let $L(c,a)$ be its
+nonnegative integer loss in class $c$. Then $d_o(a)=\sum_c n_{oc}L(c,a)$ is
+the total loss from applying $a$ to row $o$. For a deterministic grouping $g$, the smallest empirical risks are
+
+$$
+\begin{aligned}
+R_{\mathrm{fixed}} &= N^{-1}\min_a \sum_o d_o(a),\\
+R_{\mathrm{group}} &= N^{-1}\sum_b \min_a \sum_{o:\,g(o)=b}d_o(a),\\
+R_{\mathrm{fine}}  &= N^{-1}\sum_o \min_a d_o(a).
+\end{aligned}
+$$ {#eq:finite_decision_risks}
+
+Every fixed rule is available to a decision maker who sees the group, and
+every group rule is available to one who sees the row. Thus
+$R_{\mathrm{fine}}\le R_{\mathrm{group}}\le R_{\mathrm{fixed}}$.
+For an action chosen in a given group,
+each row contributes a nonnegative excess over its own minimum. Their sum
+vanishes exactly when that action minimizes every row in the group. Hence
+grouping preserves the fine risk exactly when each group admits a common
+minimizing action. Ties are allowed. Erasing the group label preserves the grouped risk
+exactly when one action minimizes every group's aggregate loss. A zero-mass
+row contributes zero for every action.
+
+For a worked example, the actions are report A, report B, and defer. Their
+losses are $(0,4,1)$ for true class A and $(6,0,1)$ for true class B.
+Multiplying each observation's counts by these costs gives the action losses
+in the last three columns.
+
+| Observation | Group | Class A count | Class B count | Report A | Report B | Defer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 0 | 5 | 0 | 0 | 20 | 5 |
+| Second | 0 | 0 | 3 | 18 | 0 | 3 |
+| Third | 1 | 1 | 5 | 30 | 4 | 6 |
+
+With no observation, the optimal action is to defer in all 14 cases.
+In group 0, reporting A costs 18, reporting B costs 20, and deferring costs
+8. In group 1, reporting B costs 4. With the fine observation, the first
+two rows each admit a zero-loss decision and the third still costs 4.
+
+![Minimum loss on the same 14 cases when the decision maker sees no row label, a group label, or the exact row. Deferring costs one unit per case. Group labels reduce total loss from 14 to 12, and fine labels reduce it to 4.](../../output/figures/grouped-decision.png){#fig:grouped_decision_risk width=100%}
+
+The gain from observing the group is $(14-12)/14=1/7$ loss units per case.
+Seeing the row within its group saves a further $(12-4)/14=4/7$
+([@fig:grouped_decision_risk]). The same figure also shows a group label
+with zero refinement gain. Pooling the second and third rows preserves the
+fine loss of 4 because reporting B minimizes the loss in both rows.
+These are empirical risks for the supplied
+counts and loss matrix. Predicting performance on new cases requires a
+sampling model or separate observations.
+
+A noisy signal allows a row to contribute to several possible outputs.
+Suppose the signal depends only on $o$, so its conditional distribution
+$K(s\mid o)$ is the same for every hidden class at that row and sums to one
+over $s$. Minimizing loss at each output gives risk
+$N^{-1}\sum_s\min_a\sum_o K(s\mid o)d_o(a)$. This equals the fine risk
+exactly when, for each signal, the rows with $K(s\mid o)>0$ admit a common
+minimizing action. Deterministic grouping is the special case $K(g(o)\mid o)=1$. A signal that also reads the hidden class
+has access to extra information and falls outside this comparison.
+
+The finite count proofs use natural-number losses and unnormalized sums.
+The noisy-channel proof represents each row by integer weights with a common
+positive denominator, covering finite rational channels.
+The kernel Bayes-risk formalism in [@sec:h2_composed] gives a separate
+measure-theoretic garbling inequality. Identifying a normalized count table
+and its decision rules with that kernel representation remains a separate
+proof obligation.
+
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 
 The static blanket carrier constructs

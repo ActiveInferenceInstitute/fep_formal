@@ -65,6 +65,8 @@ MATHEMATICAL_POSITIONING_SVG_FIGURES: Mapping[str, str] = {
 MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
     "formalism-atlas.png": "docs/formalism-atlas.svg",
     "formal-kernel-dashboard.png": "docs/formal-kernel-dashboard.svg",
+    "grouped-decision.png": "specs/finite-map-information/grouped-decision.svg",
+    "crossover-error.png": "specs/finite-map-information/crossover-error.svg",
     **MATHEMATICAL_POSITIONING_SVG_FIGURES,
 }
 # Authored image assets a chapter cites that must also be published under

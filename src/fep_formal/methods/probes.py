@@ -109,6 +109,36 @@ class FiniteDecisionValue:
         return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
 
 
+def _decision_loss_sums(
+    counts: Sequence[Sequence[int]],
+    losses: Sequence[Sequence[int]],
+    groups: Sequence[int] | None,
+) -> tuple[int, int, dict[int, list[int]]]:
+    """Accumulate action losses per group and the loss with fully observed rows."""
+    actions = tuple(zip(*_integer_rows(losses, "losses"), strict=True))
+    by_group: dict[int, list[int]] = {}
+    total = observed = 0
+    for index, row in enumerate(_integer_rows(counts, "joint counts")):
+        if len(row) != len(actions[0]):
+            raise BoundaryProbeError("losses needs one row per class in counts")
+        total += sum(row)
+        row_losses = [
+            sum(count * cost for count, cost in zip(row, column, strict=True))
+            for column in actions
+        ]
+        observed += min(row_losses)
+        label = 0 if groups is None else groups[index]
+        accumulated = by_group.get(label)
+        if accumulated is None:
+            by_group[label] = row_losses
+        else:
+            for action, loss in enumerate(row_losses):
+                accumulated[action] += loss
+    if not total:
+        raise BoundaryProbeError("joint counts must have positive total mass")
+    return total, observed, by_group
+
+
 def finite_decision_value(
     counts: Sequence[Sequence[int]], losses: Sequence[Sequence[int]]
 ) -> FiniteDecisionValue:
@@ -118,22 +148,8 @@ def finite_decision_value(
     and action. A row's loss for an action is the dot product of its counts
     with that action's loss column. Zero-mass observations tie all actions.
     """
-    actions = tuple(zip(*_integer_rows(losses, "losses"), strict=True))
-    fixed = [0] * len(actions)
-    total = observed = 0
-    for row in _integer_rows(counts, "joint counts"):
-        if len(row) != len(actions[0]):
-            raise BoundaryProbeError("losses needs one row per class in counts")
-        total += sum(row)
-        row_losses = [
-            sum(count * cost for count, cost in zip(row, column, strict=True))
-            for column in actions
-        ]
-        observed += min(row_losses)
-        for action, loss in enumerate(row_losses):
-            fixed[action] += loss
-    if not total:
-        raise BoundaryProbeError("joint counts must have positive total mass")
+    total, observed, by_group = _decision_loss_sums(counts, losses, None)
+    fixed = by_group[0]
     return FiniteDecisionValue(
         total_count=total,
         fixed_loss_sum=min(fixed),
@@ -141,6 +157,70 @@ def finite_decision_value(
         common_optimal_actions=tuple(
             i for i, loss in enumerate(fixed) if loss == observed
         ),
+    )
+
+
+@dataclass(frozen=True)
+class FiniteGroupedDecisionValue:
+    """Optimal count-weighted losses when information ranges from none to full."""
+
+    total_count: int
+    fixed_loss_sum: int
+    grouped_loss_sum: int
+    observed_loss_sum: int
+    group_labels: tuple[int, ...]
+
+    @property
+    def group_gain(self) -> Fraction:
+        """Expected loss saved by learning the group."""
+        return Fraction(self.fixed_loss_sum - self.grouped_loss_sum, self.total_count)
+
+    @property
+    def refinement_gain(self) -> Fraction:
+        """Additional expected loss saved by learning the row within its group."""
+        return Fraction(
+            self.grouped_loss_sum - self.observed_loss_sum, self.total_count
+        )
+
+    @property
+    def gain(self) -> Fraction:
+        """Total expected loss saved by learning the row."""
+        return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
+
+
+def finite_grouped_decision_value(
+    counts: Sequence[Sequence[int]],
+    losses: Sequence[Sequence[int]],
+    groups: Sequence[int],
+) -> FiniteGroupedDecisionValue:
+    """Evaluate fixed, group-dependent, and row-dependent decisions exactly.
+
+    Counts are observation by class, and losses are class by action. Assign
+    each row a nonnegative integer group label. The grouped policy chooses a
+    single action for all rows sharing its label, minimizing their combined
+    loss. Labels appear in input order, including groups of zero total mass.
+    """
+    if (
+        not isinstance(groups, Sequence)
+        or isinstance(groups, (str, bytes, bytearray))
+        or not isinstance(counts, Sequence)
+        or len(groups) != len(counts)
+    ):
+        raise BoundaryProbeError("groups needs one integer label per observation row")
+    if any(
+        not isinstance(label, int) or isinstance(label, bool) or label < 0
+        for label in groups
+    ):
+        raise BoundaryProbeError("group labels must be nonnegative integers")
+    total, observed, by_group = _decision_loss_sums(counts, losses, groups)
+    fixed = min(sum(column) for column in zip(*by_group.values(), strict=True))
+    grouped = sum(min(costs) for costs in by_group.values())
+    return FiniteGroupedDecisionValue(
+        total_count=total,
+        fixed_loss_sum=fixed,
+        grouped_loss_sum=grouped,
+        observed_loss_sum=observed,
+        group_labels=tuple(by_group),
     )
 
 

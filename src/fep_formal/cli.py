@@ -9,6 +9,7 @@ import sys
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
 from dataclasses import asdict
+from fractions import Fraction
 from importlib import import_module as _import_module
 from pathlib import Path
 from typing import Any
@@ -216,6 +217,10 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="nonnegative integer losses as a JSON matrix (rows are classes, columns are actions)",
     )
+    decision_value.add_argument(
+        "--groups",
+        help="one nonnegative integer group label per observation, as a JSON array",
+    )
     analysis = methods_sub.add_parser(
         "analyze", help="read source-grounded Lean statement and maintained prose"
     )
@@ -322,11 +327,16 @@ def _print_methods_result(
     return 0
 
 
+def _fraction_result(value: Fraction) -> dict[str, int]:
+    return {"numerator": value.numerator, "denominator": value.denominator}
+
+
 def _methods(args: argparse.Namespace, root: Path | None) -> int:
     """Portable methods branch; no checkout is required for installed resources."""
     from fep_formal import __version__
     from fep_formal.methods import (
         FiniteDecisionValue,
+        FiniteGroupedDecisionValue,
         FiniteMapValue,
         analyze_topic,
         build_mathematical_positioning,
@@ -334,6 +344,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
         evaluate_boundary_probes,
         export_mathematical_positioning,
         finite_decision_value,
+        finite_grouped_decision_value,
         finite_map_value,
         gibbs_duality_diagnostics,
         inspect_family,
@@ -359,19 +370,23 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
             )
         if args.methods_operation in {"map-value", "decision-value"}:
             counts = json.loads(args.counts)
-            value: FiniteMapValue | FiniteDecisionValue
+            value: FiniteMapValue | FiniteDecisionValue | FiniteGroupedDecisionValue
             if args.methods_operation == "map-value":
                 value = finite_map_value(counts)
                 boundary = "Exact classification accuracy for the supplied counts under zero-one loss."
+            elif args.groups is not None:
+                value = finite_grouped_decision_value(
+                    counts, json.loads(args.losses), json.loads(args.groups)
+                )
+                boundary = "Exact loss reduction from observing the group and then the individual row."
             else:
                 value = finite_decision_value(counts, json.loads(args.losses))
                 boundary = "Exact expected loss for the supplied joint counts and action losses."
-            gain = value.gain
             decision = asdict(value)
-            decision["gain"] = {
-                "numerator": gain.numerator,
-                "denominator": gain.denominator,
-            }
+            decision["gain"] = _fraction_result(value.gain)
+            if isinstance(value, FiniteGroupedDecisionValue):
+                decision["group_gain"] = _fraction_result(value.group_gain)
+                decision["refinement_gain"] = _fraction_result(value.refinement_gain)
             return _print_methods_result(
                 __version__, "numerical-input", boundary, decision
             )

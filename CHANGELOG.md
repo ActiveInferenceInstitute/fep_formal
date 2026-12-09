@@ -10,6 +10,12 @@
   in expected loss from observing a row and identify all actions optimal
   across the rows. The finite Lean model gives the corresponding minimum-loss
   and equality laws for erasure and grouping. [Python example](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
+- Add exact group and refinement gains to Python and the decision CLI. The
+  Lean proofs characterize when pooling rows or passing them through a
+  randomized channel preserves minimum loss. Two manuscript figures trace
+  the change in loss across all five partitions of three rows and across
+  binary crossover probabilities. The [offline explorer](specs/finite-map-information/grouped-decision.html)
+  lets readers vary the partition and the loss matrix.
 - Improve the accuracy of the finite KL helpers for nearly identical laws and
   document how their support and normalization conventions affect the result.
 - Re-freeze the GNN bridge custody against GNN main

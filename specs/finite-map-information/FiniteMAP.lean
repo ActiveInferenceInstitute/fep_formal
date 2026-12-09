@@ -74,6 +74,31 @@ def total {Row : Type} (score : Row → Nat) : List Row → Nat
   | [] => 0
   | row :: rows => score row + total score rows
 
+/-- Summing the zero score contributes nothing, even for repeated rows. -/
+theorem total_zero {Row : Type} (rows : List Row) : total (fun _ => 0) rows = 0 := by
+  induction rows <;> simp_all [total]
+
+/-- Total of a pointwise sum of scores. -/
+theorem total_add_scores {Row : Type} (f g : Row → Nat) (rows : List Row) :
+    total (fun x => f x + g x) rows = total f rows + total g rows := by
+  induction rows with
+  | nil => rfl
+  | cons x xs ih => simp only [total, ih]; omega
+
+/-- A common right-hand factor can be taken outside the sum. -/
+theorem total_mul_right {Row : Type} (f : Row → Nat) (rows : List Row) (a : Nat) :
+    total (fun x => f x * a) rows = total f rows * a := by
+  induction rows with
+  | nil => simp [total]
+  | cons x xs ih => simp [total, ih, Nat.add_mul]
+
+/-- Total of a score over concatenated lists of rows. -/
+theorem total_append {Row : Type} (f : Row → Nat) (xs ys : List Row) :
+    total f (xs ++ ys) = total f xs + total f ys := by
+  induction xs with
+  | nil => simp [total]
+  | cons x xs ih => simp [total, ih, Nat.add_assoc]
+
 private theorem total_le {Row : Type} (f g : Row → Nat) (rows : List Row)
     (h : ∀ r ∈ rows, f r ≤ g r) : total f rows ≤ total g rows := by
   induction rows with
@@ -144,12 +169,6 @@ theorem erased_eq_observed_iff (first : Class) (others : List Class) (rows : Lis
       (total_eq_iff _ _ rows (fun r _ => le_winner r first others hc)).mpr h
     exact Nat.le_antisymm (erased_le_observed first others rows)
       (heq ▸ le_winner (fixedCorrect rows) first others hc)
-
-private theorem total_append {Row : Type} (f : Row → Nat) (xs ys : List Row) :
-    total f (xs ++ ys) = total f xs + total f ys := by
-  induction xs with
-  | nil => simp [total]
-  | cons x xs ih => simp [total, ih, Nat.add_assoc]
 
 private theorem total_flatten {Row : Type} (f : Row → Nat) (blocks : List (List Row)) :
     total f blocks.flatten = total (total f) blocks := by
@@ -315,12 +334,7 @@ theorem zeroOne_rowLoss_add_correct (classes : List Class) (counts : Class → N
 private theorem total_pair {Row : Type} (f g mass : Row → Nat) (rows : List Row)
     (h : ∀ r, f r + g r = mass r) :
     total f rows + total g rows = total mass rows := by
-  induction rows with
-  | nil => rfl
-  | cons r rs ih =>
-    have hr := h r
-    simp only [total]
-    omega
+  rw [← total_add_scores, show (fun r => f r + g r) = mass from funext h]
 
 omit [DecidableEq Class] in
 private theorem min_add_max (cost correct : Class → Nat) (first : Class) (others : List Class)

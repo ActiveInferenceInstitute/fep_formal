@@ -125,6 +125,43 @@ the maintained EFE decomposition treewise. This still does not establish
 online optimality on an unrestricted belief simplex, infinite horizon, or
 learning a distribution over trees.
 
+### Decision risk at three levels of observation
+
+For a joint table of observations and true classes, compare decisions under
+one loss matrix while varying which row labels the decision maker sees.
+With the exact label, minimize loss separately in each row. With a group
+label, sum the class counts within each group before minimizing. With no
+label, minimize once on the column totals. The gain from learning the row
+is the sum of the gain from seeing its group and the gain from seeing the
+row within that group.
+
+In the [worked manuscript example](../manuscript/04g_finite_active_inference_kernel.md),
+the most costly error loses six units, and deferring always costs one. Reporting A is optimal in the first row.
+The second and third rows both favor reporting B. Try merging those two rows in
+the [offline decision explorer](../../specs/finite-map-information/grouped-decision.html).
+The decision maker can still attain the fine-label optimum. More generally,
+any group whose rows admit a common minimizing action can be merged without
+increasing loss, even when the rows have different counts or tied optima.
+
+In the finite [rational-channel formalism](../../specs/finite-map-information/RandomizedDecision.lean),
+one input row can contribute positive weight to several output labels.
+For each output, inspect all fine rows that can reach it. Their minimizing
+actions must have a nonempty intersection for observation through the channel
+to preserve the fine risk. This comparison assumes the channel reads the fine
+observation alone. To see why the output labels matter, start with two equally frequent rows
+whose respective MAP classes are correct four times out of five. Pass the
+row label through a binary channel that flips it with probability $t$.
+When $t=1/4$, reading the output label directly makes an error with probability
+$(3/4)(1/5)+(1/4)(4/5)=7/20$. At $t=1/2$ the output is independent of the
+input and the minimum error is $1/2$. At $t=1$ the decision maker can undo
+the certain flip and recover the original $1/5$ error. The [crossover error
+figure](../../specs/finite-map-information/crossover-error.svg) shows the optimal
+choice on both sides of the tie.
+
+The [decision-risk foundation](../../src/fep_formal/formal/decision_risk.lean)
+states garbling monotonicity for measure-theoretic kernels. Identifying the
+normalized count calculation with that kernel risk is an open bridge.
+
 ### Finite Markov blankets
 
 The blanket foundation separates state partitioning from probabilistic

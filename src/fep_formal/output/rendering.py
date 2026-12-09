@@ -19,7 +19,10 @@ from fep_formal.output.publication_metadata import (
     load_publication_author,
     project_cover_author,
 )
-from fep_formal.output.svg_raster import MATHEMATICAL_POSITIONING_SVG_FIGURES
+from fep_formal.output.svg_raster import (
+    MANUSCRIPT_SVG_FIGURES,
+    MATHEMATICAL_POSITIONING_SVG_FIGURES,
+)
 from fep_formal.verification._subprocess import run_process_group
 
 PLACEHOLDER_RE = re.compile(r"\{\{([^}]+)\}\}")
@@ -116,19 +119,6 @@ MANUSCRIPT_ASSETS: dict[str, tuple[Path, Path]] = {
         Path("output/figures/topics_by_area.png"),
         Path("assets/topics_by_area.png"),
     ),
-    # Rasterized from the SVG projections by
-    # ``scripts/build_manuscript_figures.py`` (fep_formal.output.svg_raster).
-    # 04f and 04g cite these two as PNGs; without the rows here the combined
-    # render kept an escaping ``../`` path and aborted on
-    # ``! Unable to load picture or PDF file``.
-    "../output/figures/formalism-atlas.png": (
-        Path("output/figures/formalism-atlas.png"),
-        Path("assets/formalism-atlas.png"),
-    ),
-    "../output/figures/formal-kernel-dashboard.png": (
-        Path("output/figures/formal-kernel-dashboard.png"),
-        Path("assets/formal-kernel-dashboard.png"),
-    ),
 }
 MANUSCRIPT_ASSETS["../docs/mathematical-positioning/mathematical-map.html"] = (
     Path("docs/mathematical-positioning/mathematical-map.html"),
@@ -138,11 +128,12 @@ MANUSCRIPT_ASSETS["../docs/mathematical-positioning/visual-model.json"] = (
     Path("docs/mathematical-positioning/visual-model.json"),
     Path("assets/visual-model.json"),
 )
-for _png_name, _svg_relative in MATHEMATICAL_POSITIONING_SVG_FIGURES.items():
+for _svg_relative in MATHEMATICAL_POSITIONING_SVG_FIGURES.values():
     MANUSCRIPT_ASSETS[f"../{_svg_relative}"] = (
         Path(_svg_relative),
         Path("assets/panels") / Path(_svg_relative).name,
     )
+for _png_name in MANUSCRIPT_SVG_FIGURES:
     MANUSCRIPT_ASSETS[f"../output/figures/{_png_name}"] = (
         Path("output/figures") / _png_name,
         Path("assets") / _png_name,
