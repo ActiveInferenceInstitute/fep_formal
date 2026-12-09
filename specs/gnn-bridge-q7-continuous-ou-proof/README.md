@@ -379,3 +379,20 @@ Canonical scaffold serialization matched across CPython 3.11–3.14. Lean
 with standard axioms. An independent retained check validated the new
 receipt against the same source pair.
 [Native receipt](native_receipt_20261128_fep440bcaa_gnn1e3235b.json)
+
+## GNN main re-freeze checkpoint (2026-12-09)
+
+The refreshed bridge and Q7 projections bind FEP source
+`d30d0f46c080133283eaafd06f518a26845c7a70` and GNN main source
+`e365e166cedb1ee57025331fd3c3e21f5d8bcf78`.
+[GNN main source checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e365e166cedb1ee57025331fd3c3e21f5d8bcf78)
+
+Canonical scaffold serialization matched across CPython 3.11–3.14. Lean
+4.36.0 and the pinned Mathlib compiled all twelve static Q7 statements with
+standard axioms, no warnings or admissions. An independent retained check
+validated the new receipt against the same source pair.
+[Native receipt](native_receipt_20261209_fepd30d0f4_gnne365e16.json)
+
+This receipt was produced locally on workstation `institute` (macOS arm64),
+not by hosted Actions. Its scope remains the static binary64 coefficient and
+real-arithmetic prediction bounds above; `runtime_execution_verified` is false.
