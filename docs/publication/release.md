@@ -37,6 +37,11 @@ exact FEP source under review. The [GNN conformance pointer](../../.github/GNN.m
 identifies the matching Q7 receipt. GNN's versioned distribution has its own
 release checks and names the accepted FEP source in its reciprocal pin.
 
+The W2 pin was re-frozen on 2026-12-09 against GNN main
+`e365e166cedb1ee57025331fd3c3e21f5d8bcf78`. Its matching Q7 native receipt
+`native_receipt_20261209_fepd30d0f4_gnne365e16.json` was produced locally on
+workstation `institute`, not by hosted Actions.
+
 ## Published coordinated 2.1.0 checkpoint
 
 At 2.1.0 the InstituteOS sidecar (`.aii/config.yaml`) recorded the same release
