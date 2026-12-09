@@ -38,8 +38,10 @@ identifies the matching Q7 receipt. GNN's versioned distribution has its own
 release checks and names the accepted FEP source in its reciprocal pin.
 
 The W2 pin was re-frozen on 2026-12-09 against GNN main
-`e365e166cedb1ee57025331fd3c3e21f5d8bcf78`. Its matching Q7 native receipt
-`native_receipt_20261209_fepd30d0f4_gnne365e16.json` was produced locally on
+`75d38fc78cda06c8e72966c15b4fc99b4e8df291`, after GNN #575 moved the bound
+`docs/gnn/gnn_syntax.md` surface; the W1 syntax-surface pin was re-frozen to
+the new digest. Its matching Q7 native receipt
+`native_receipt_20261209_fepe931968_gnn75d38fc.json` was produced locally on
 workstation `institute`, not by hosted Actions.
 
 ## Published coordinated 2.1.0 checkpoint

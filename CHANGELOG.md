@@ -13,6 +13,21 @@
 - Improve the accuracy of the finite KL helpers for nearly identical laws and
   document how their support and normalization conventions affect the result.
 - Re-freeze the GNN bridge custody against GNN main
+  [`75d38fc`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/75d38fc78cda06c8e72966c15b4fc99b4e8df291)
+  after GNN #575 moved the bound `docs/gnn/gnn_syntax.md` surface (symbolic
+  parameterizations now report `GNN-W005` instead of `GNN-E002`). The
+  [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json) records
+  the new checkpoint and six owner hashes, and the W1
+  [syntax-surface pin](specs/gnn-bridge-w1-bridge-operations/syntax-pin.json)
+  is re-frozen to the new syntax digest; the other five owners, the emitted
+  model content, the canonical renderer output and the Lean probe are
+  unchanged. The new
+  [Q7 native receipt](specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261209_fepe931968_gnn75d38fc.json)
+  compiled 26 FEP modules and checked the twelve static Q7 statements on Lean
+  4.36.0 with only standard axioms and no warnings or admissions;
+  `runtime_execution_verified` remains false. The receipt was produced locally
+  on workstation `institute`, not by hosted Actions.
+- Re-freeze the GNN bridge custody against GNN main
   [`e365e166`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/e365e166cedb1ee57025331fd3c3e21f5d8bcf78).
   The [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
   records the checkpoint and six GNN owner hashes. Both bridge emissions, the
