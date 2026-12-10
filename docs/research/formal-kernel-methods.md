@@ -181,14 +181,81 @@ Both produce error `37/80`, but only the three-quarter channel requires
 inverting the final label. The [mathematical supplement](../manuscript/08b_mathematical_positioning_supplement.md)
 derives the error from the probabilities of an even or odd number of flips.
 
-The finite joint assigns rational mass `count / total_count` to every
-observation and class pair. Its rules have expected losses equal to their
-count losses divided by the total. Passing the joint through a rational
-channel preserves each fixed action's expected loss and weakly increases
-the optimum. The identification of this finite expectation with the
-measure-theoretic kernel risk remains open.
-[Finite empirical expectation](../../specs/finite-map-information/EmpiricalRisk.lean) ·
-[Kernel Bayes risk](../../src/fep_formal/formal/decision_risk.lean)
+### From counts to average risk for a rule
+
+Use the empirical joint distribution of the observation and hidden class as
+the prior. The experiment reports only the observation. Under a deterministic
+rule, the decision kernel returns the action assigned to that observation.
+The expected loss sums each observation/class atom's probability times the
+loss of that action in the corresponding class. There is no need to divide
+by individual row or column totals, which may be zero.
+
+For the zero-one classification table with rows `(3,1,0)`, `(1,3,0)`,
+`(1,1,0)` and `(0,0,0)`, allow reports A or B. Both constant rules incur
+five errors in ten cases. Predicting A on the first row and B on the
+second incurs three errors in ten. Changing the third-row decision moves
+one error from one class to the other. Changing the fourth-row decision
+moves no errors because the row has zero probability. These two changes
+leave the same expected loss for different reasons.
+[Errors by observation and decision rule](../../specs/finite-map-information/empirical-risk.svg) ·
+[Worked prior and decision rules](../manuscript/04g_finite_active_inference_kernel.md)
+
+The bridge equates Mathlib's `avgRisk` of a specified deterministic rule
+with its exact rational expectation embedded in the nonnegative extended
+reals. The rowwise rule minimizes this risk over deterministic policies
+using the listed actions. For the separate `bayesRisk` statement, the
+action type is finite, all singletons are measurable, and the nonempty
+action list exhausts that type. A randomized rule takes an average of the
+row's action losses, bounded below by its minimum. After complete erasure
+the same argument uses the whole table. The native declarations for the
+two cases target the finite count optima divided by total mass. Their
+pinned Mathlib qualification is pending.
+[Native-risk bridge declarations](../../specs/finite-map-information/MathlibDecisionRisk.lean) ·
+[Randomized-rule Bayes-risk declarations](../../specs/finite-map-information/MathlibBayesRisk.lean) ·
+[Rational finite expectation](../../specs/finite-map-information/EmpiricalRisk.lean)
+
+### Checking a proposed simulation
+
+Given a source experiment and a target experiment on the same inputs,
+supply a candidate channel that maps source outputs to target outputs.
+The product of the source and candidate must match the target on *every*
+input. Comparing only the output distribution averaged under one prior
+can hide a rowwise mismatch. The Python checker accepts nonnegative
+integer weights with a common positive row sum within each matrix.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import check_channel_garbling
+
+source = [[3, 1, 0], [0, 2, 2]]
+target = [[14, 10], [4, 20]]
+valid = [[2, 1], [1, 2], [0, 3]]
+changed = [[1, 2], [1, 2], [0, 3]]
+assert check_channel_garbling(source, target, valid).matches
+mismatch = check_channel_garbling(source, target, changed).first_mismatch
+assert mismatch is not None
+assert (mismatch.input_index, mismatch.output_index) == (0, 0)
+assert (mismatch.expected, mismatch.simulated) == (Fraction(7, 12), Fraction(1, 3))
+```
+
+The target has denominator 24 and the product denominator 12. Both
+represent the same probabilities with the first candidate, certifying that
+an observer of the source can simulate the target. The second candidate
+falls short by one quarter on input zero, output zero. Finding such a
+failed entry settles only that candidate. To establish impossibility, the
+complementary sensor example instead gives two loss functions that rank
+the experiments in opposite orders.
+[Try the offline witness explorer](../../specs/finite-map-information/channel-witness.html)
+
+For two oriented binary symmetric channels with rational crossovers
+`p ≤ q ≤ 1/2` and `p < 1/2`, a relay of crossover
+`(q − p) / (1 − 2p)` produces the target. For example, a quarter-flip
+relay turns a quarter-flip source into a three-eighths-flip target.
+No reverse relay can undo the increase in optimal classification error
+from `7/20` to `17/40` on the four-to-one task. A fair source permits a
+fair target only within this family. For crossover probabilities above
+one half, first invert each affected output label.
+[Exact oriented comparison](../../specs/finite-map-information/BinaryChannelOrder.lean)
 
 ### Finite Markov blankets
 

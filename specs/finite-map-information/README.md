@@ -189,6 +189,42 @@ has expected loss at least as large as the fine optimum. These statements
 use the supplied counts. A population-risk guarantee would require additional
 sampling assumptions.
 
+### The empirical prior in Mathlib
+
+The parameter is the pair of observation and truth slots. A weighted sum of
+Dirac measures assigns it mass `w(o,c)/N`. The observation kernel reveals
+the first coordinate. A deterministic decision kernel then applies the
+chosen rule. This construction only divides by the positive total count,
+so it assigns the right weight to every empty row and truth column.
+
+`MathlibDecisionRisk.lean` identifies Mathlib's `avgRisk` for such a rule
+with the empirical rational expectation embedded in the extended
+nonnegative reals. The rowwise rule minimizes that risk among deterministic
+rules taking values in the supplied nonempty list of actions. The file also
+specializes the foundation's Bayes-risk inequality to further Markov
+postprocessing of the observation.
+
+For example, let the input rows have class counts `(3,1,0)`, `(1,3,0)`,
+`(1,1,0)`, and `(0,0,0)` for truths A, B, and C. Actions A and B cost one
+when they miss the truth. Always reporting A gives row losses 1, 3, 1, 0.
+Reporting A, B, A, A gives 1, 1, 1, 0. The average risks are **5/10**
+and **3/10**. Changing either of the last two actions preserves the total.
+One row incurs a single error under either action. The empty row incurs
+zero under both. [Loss of each rule on all ten cases](empirical-risk.svg)
+
+`MathlibBayesRisk.lean` asks what happens when the decision kernel can
+randomize. Here the action type is finite with measurable singletons
+and the nonempty action list contains every action. Each randomized
+decision averages the available losses at a row. Its average is bounded
+below by the minimum, which a deterministic decision attains. The
+declarations identify Mathlib's `bayesRisk` with the optimal row loss
+divided by `N`. When the experiment always reports the single unit value,
+they identify it with the best fixed loss divided by `N`. For the table
+above, `FourByThree.worked_bayesRisks` gives 3/10 with the row and 1/2
+after erasure. The pinned Mathlib compilation of these two bridge modules
+is pending.
+[Deterministic risks](MathlibDecisionRisk.lean) · [Bayes risks](MathlibBayesRisk.lean)
+
 ## Choosing between two sensors
 
 Suppose two independent fair bits describe the truth. One sensor reports the
@@ -199,6 +235,54 @@ weights summing to one the risks cross at ¼ when the two bits have equal
 cost. Giving all the weight to either bit reverses the ranking. Even allowing
 randomization, neither sensor's output can reproduce the other sensor's
 conditional law for all four input pairs. [Sensor comparison](sensor-tradeoff.svg)
+
+### Can a source sensor simulate a target?
+
+A postprocessor draws a target output using only the reported source
+output. If its composition with the source reproduces the target's
+conditional law at every input, any decision available after the target can
+also be made after the source. Thus every finite decision problem with
+nonnegative integer costs has optimal normalized loss at the source at
+most its loss at the target. Composing witnesses gives a witness for the
+whole chain. Witnesses in both directions give equal optimal losses.
+
+For an asymmetric example, the following ticket tables each have one
+denominator common to their own rows. The source's three outputs index the
+three rows of the postprocessor. The target's two rows refer to the same
+inputs as the source.
+
+```sh
+uv run --locked fep-formal methods check-garbling \
+  --source '[[3,1,0],[0,2,2]]' --target '[[14,10],[4,20]]' \
+  --postprocessor '[[2,1],[1,2],[0,3]]'
+```
+
+Each simulated input row has 4 × 3 = 12 ticket pairs. The result is
+`[[7,5],[2,10]]/12`, exactly the target `[[14,10],[4,20]]/24`, so
+`matches` is true. Changing the first postprocessor row to `[1,2]` gives
+`[[4,8],[2,10]]/12`. The returned `first_mismatch` identifies input 0,
+output 0, with target probability 7/12 and simulated probability 1/3.
+This failure rules out the modified candidate. The original candidate
+still witnesses the same source-to-target simulation.
+[Witness chart](channel-witness.svg) · [Offline ticket explorer](channel-witness.html) ·
+[Python checker](../../docs/reference/python/methods.md#checking-a-proposed-channel-postprocessor)
+
+### When does a binary symmetric witness exist?
+
+A binary symmetric sensor with crossover probability `p` flips either
+input with the same probability. Reversing both output labels changes
+`p` to `1−p` without changing the information. Define its effective
+crossover to be `min(p,1−p)`. For rational crossovers with positive ticket
+denominators, a source can simulate a target **exactly when the source's
+effective crossover is at most the target's**. The necessity holds for any
+binary rational postprocessor. For crossovers already in `[0,1/2]`, a
+symmetric postprocessor supplies a witness whenever the inequality holds.
+
+In particular a quarter-flip source followed by another quarter-flip
+gives three-eighths crossover. The criterion rules out every reverse
+witness. A fair source produces precisely the fair target within this
+family, while a perfectly inverted source can recover the input with a
+deterministic label swap. [Binary comparison theorem and witnesses](BinaryChannelOrder.lean)
 
 ## Proofs and executable checks
 
@@ -213,47 +297,63 @@ conditional law for all four input pairs. [Sensor comparison](sensor-tradeoff.sv
 | [RepeatedChannel.lean](RepeatedChannel.lean) | `RepeatedChannel.iterate_eq_symmetric` identifies the effective channel at every depth. `ticketContrast` tracks parity and `advantageOverChance` gives the exact risk curve. |
 | [EmpiricalRisk.lean](EmpiricalRisk.lean) | `atomWeights_sum_one` normalizes the joint table. `expectedRisk_eq_countRisk` identifies rational expectation with count loss divided by total mass, and `optimal_expectedRisk_le_policy` proves rowwise optimality on that distribution. |
 | [ComplementarySensors.lean](ComplementarySensors.lean) | `optimalLosses` gives both sensor risks at all integer weights, `ranking_reverses` supplies the opposite loss rankings, and `noPostprocessing` rules out a rational channel between these sensors in either direction. |
+| [ChannelComparison.lean](ChannelComparison.lean) | `postprocessing_loss_le` and `mutual_postprocessing_loss_eq` compare optimal losses after clearing the denominators. `postprocessing_trans` composes witnesses. |
+| [BinaryChannelOrder.lean](BinaryChannelOrder.lean) | `symmetric_witness` constructs the extra relay for an informative source after orienting its labels. `postprocessing_iff_min_crossover` decides the order for all positive binary symmetric ticket totals. |
+| [MathlibDecisionRisk.lean](MathlibDecisionRisk.lean) | `prior_singleton` identifies each atom's mass. `avgRisk_eq_expectedRisk` compares the native integral with the rational expectation of the same rule. `FourByThree.worked_avgRisks` specializes both decisions above. |
+| [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
 
-The count identities allow empty or zero-mass blocks; probability and expected
-loss use positive total mass. The two-class example and pooling rules also
-appear in the manuscript. Translating these count proofs to the repository's
-measure-theoretic decision kernels is a separate proof obligation.
+The count identities allow empty or zero-mass blocks. Probability and
+expected loss require positive total mass.
 [Finite decision manuscript](../../docs/manuscript/04g_finite_active_inference_kernel.md) · [Mathematical positioning supplement](../../docs/manuscript/08b_mathematical_positioning_supplement.md) · [Decision-risk foundation](../../src/fep_formal/formal/decision_risk.lean)
 
-From the repository root, use the pinned Python development environment with
-the pinned Lean and Lake on your path. The native test compiles the modules
-in import order with warnings treated as errors and checks each listed
-theorem's reported axioms. The integer proofs use at most `propext` and
-`Quot.sound`. Nine rational-arithmetic results in `EmpiricalRisk` also permit
-`Classical.choice` through Lean's standard rational-number library. The Python tests
-exercise classification and loss-matrix risk with exact, grouped, and noisy
-observations. [Getting started](../../docs/guides/getting-started.md)
+From the repository root, use the pinned Python environment and put the
+pinned Lean and Lake on your path. The standard-library test builds the
+finite modules into temporary storage, treats warnings as errors, and
+checks their named axiom reports. Their integer results permit `propext`
+and `Quot.sound`. Nine rational-arithmetic results in `EmpiricalRisk` also
+permit `Classical.choice`. The Python tests include exact policy enumeration,
+witness direction, independently scaled denominator representations, and
+the first disagreement in row-major order. [Getting started](../../docs/guides/getting-started.md)
 
 ```sh
 uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_finite_map_value.py tests/test_finite_decision_value.py \
-  tests/test_finite_grouped_decision_value.py tests/test_finite_channel_decision_value.py
+  tests/test_finite_grouped_decision_value.py tests/test_finite_channel_decision_value.py \
+  tests/test_channel_comparison.py
 ```
 
-To reproduce the four charts and both explorers in `output/finite-map-information`
-and check the tracked versions for drift, run the following commands from the
-repository root. Omitting `--output-dir` on a render regenerates the tracked
-files beside the scripts.
+The two Mathlib bridges import the repository's decision-risk foundation.
+Prepare the pinned workspace and build the required imports before running
+the standalone checker. It compiles the two bridges in temporary storage
+and checks their named axiom reports. The checker accepts an already-built
+matching workspace at `FEP_FORMAL_DIR`. [Bridge check](check_mathlib_bridge.py)
+
+```sh
+uv run --locked fep-formal setup
+(cd lean && lake build +FepSketches.decision_risk:olean +Mathlib.Algebra.BigOperators.Fin:olean +Mathlib.Data.Rat.BigOperators:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean)
+uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
+```
+
+The six chart generators also reproduce the three offline explorers.
+Render into an output directory, then check each tracked asset for drift.
+Omitting `--output-dir` on a render writes the assets beside the script.
 
 ```sh
 proofs=specs/finite-map-information
 figures=output/finite-map-information
-uv run --locked python "$proofs/render_grouped_decision.py" --output-dir "$figures"
-uv run --locked python "$proofs/render_crossover_error.py" --output-dir "$figures"
-uv run --locked python "$proofs/render_relay_risk.py" --output-dir "$figures"
-uv run --locked python "$proofs/render_sensor_tradeoff.py" --output-dir "$figures"
-uv run --locked python "$proofs/render_grouped_decision.py" --check
-uv run --locked python "$proofs/render_crossover_error.py" --check
-uv run --locked python "$proofs/render_relay_risk.py" --check
-uv run --locked python "$proofs/render_sensor_tradeoff.py" --check
+for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk
+do
+  uv run --locked python "$proofs/render_${chart}.py" --output-dir "$figures"
+  uv run --locked python "$proofs/render_${chart}.py" --check
+done
 ```
 
-The figure tests compare regenerated files byte for byte and exercise keyboard
-operation in a local Chromium executable selected with `CHROME_BIN`. The
-relay tests also enumerate independent flip sequences to check every displayed
-risk. [Grouped explorer tests](test_grouped_decision_figure.py) · [Relay explorer tests](test_relay_risk.py)
+The explorer tests reproduce the assets, check exact probabilities against
+independent counts, and operate their keyboard controls in a local Chromium
+browser. Set `CHROME_BIN` to the browser executable if needed.
+
+```sh
+uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_figure.py \
+  specs/finite-map-information/test_relay_risk.py \
+  specs/finite-map-information/test_channel_witness_figure.py
+```

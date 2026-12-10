@@ -2311,6 +2311,78 @@ one of those risk comparisons. The finite theorem
 `ComplementarySensors.noPostprocessing` rules out both simulations by a
 rational channel on the report.
 
+How can a decision maker establish the opposite conclusion for a pair of
+sensors? Let $A$ and $B$ be conditional probability matrices with the
+same input rows, and suppose a proposed channel $G$ reads only the output
+of $A$. To simulate $B$, every row of $AG$ must equal the corresponding
+row of $B$. Take two inputs, three possible outputs of the source, and
+two possible outputs of the target. Their conditional probabilities are
+
+$$
+A=\frac14\begin{pmatrix}3&1&0\\0&2&2\end{pmatrix},\qquad
+G=\frac13\begin{pmatrix}2&1\\1&2\\0&3\end{pmatrix},\qquad
+B=\frac1{24}\begin{pmatrix}14&10\\4&20\end{pmatrix}.
+$$ {#eq:finite_garbling_witness}
+
+Multiplication in [@eq:finite_garbling_witness] gives rows $(7,5)/12$
+and $(2,10)/12$, exactly the rows of $B$. An observer of $A$ can draw a
+target report using $G$ and then use any decision rule available to an
+observer of $B$. Thus $B$ cannot give a smaller minimum expected loss in
+a decision problem under the same prior, costs and actions. The theorem
+`postprocessing_loss_le` formalizes this implication for finite nonempty
+action lists and nonnegative integer input-action cost totals. Its comparison
+cross-multiplies by the denominators, so duplicating tickets cannot alter
+the risk order.
+
+![A proposed output channel either reproduces both target probability rows or fails at a specific entry. Moving one ticket in its first row changes the probability of target report zero on input zero from seven twelfths to one third. The valid channel still simulates the same target.](../../output/figures/channel-witness.png){#fig:finite_garbling_witness width=100%}
+
+To see what a failed check establishes, change the first row of $G$ to
+$(1,2)/3$ and keep its other rows. For input zero, the proposed simulator
+now emits output zero with probability $1/3$, falling short of the
+required $7/12$ by $1/4$ ([@fig:finite_garbling_witness]). This calculation
+rejects that particular simulator. The original $G$ still works.
+Proving that no simulator exists requires an argument covering every
+candidate, as the two complementary sensor tasks above illustrate.
+
+For symmetric binary channels an exact comparison is possible without
+searching over candidate matrices. Orient each report to make its
+crossover probability at most one half. Let $p$ be the source crossover
+and $q$ the target crossover. Following the source with an independent
+relay of crossover $r$ yields an effective crossover
+
+$$
+q=p(1-r)+(1-p)r=p+(1-2p)r.
+$$ {#eq:binary_garbling_witness}
+
+For $p<1/2$ and $p\le q\le1/2$, choosing
+$r=(q-p)/(1-2p)$ in [@eq:binary_garbling_witness] gives a valid
+postprocessor. Rational crossovers give a rational witness. For necessity
+even an asymmetric simulator must obey the risk order. On the four-to-one
+task, [@eq:binary_crossover_error] increases strictly with crossover on
+this interval. Thus a greater $p$ precludes simulation of a smaller $q$.
+A fair source is independent of its input and can simulate only a fair
+target within this oriented family. For rational crossover probabilities
+the criterion is `BinaryChannelOrder.postprocessing_iff`. If an original
+crossover exceeds one half, swapping its output labels replaces it by its
+complement. Swaps are reversible, so for arbitrary binary symmetric channels
+one can compare $\min(p,1-p)$ and $\min(q,1-q)$. This arbitrary-label
+criterion is `postprocessing_iff_min_crossover` for the rational channels.
+
+For instance, a quarter-flip source followed by a quarter-flip relay gives
+a three-eighths-flip target. Their optimal errors on the four-to-one task
+are $7/20$ and $17/40$ respectively. A reverse simulator would require
+$17/40\le 7/20$, contrary to the three additional errors per forty cases.
+
+A strict order can also arise when noise affects only one input.
+Consider a perfect binary sensor and add noise only on input one, reporting
+zero half the time on that input. With equally likely inputs and unit loss
+for a wrong prediction, the perfect sensor has error zero and the noisy
+sensor has error $1/4$. Producing the perfect report from the noisy report
+would improve this risk, which rules out a reverse channel. By contrast, a
+binary channel that flips with probability $1/4$ and one that flips with
+probability $3/4$ can each simulate the other by inverting the report.
+They have the same optimum for every decision cost covered by the comparison.
+
 A policy comparison additionally fixes the information budget and admissible
 class. The finite open-loop embedding and H3 measurable two-step comparison
 provide exact containment witnesses. A new claim about the value of sensing,

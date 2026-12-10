@@ -91,9 +91,10 @@ Choose the interface that matches the work:
   including stable finite expectations, log partitions, exponential tilts and
   Gibbs diagnostics. Numerical agreement is explanatory evidence.
 - **Calculate the value of an observation.** Compare the best action with an
-  exact row, a group label, or a noisy signal. The finite decision guide pairs
-  the Lean proofs with a 14-case pooling example and interactive charts for
-  partitions and noisy relays.
+  exact row, a group label, or a noisy signal. Trace a ten-case table from
+  fixed-action loss to rowwise optimal risk. Use the channel comparison
+  explorer to test whether a proposed randomized postprocessor reproduces
+  a second sensor, entry by entry.
   [Finite decision guide](specs/finite-map-information/README.md)
 
 From outside the checkout, place `--project-root /path/to/fep_formal` before the

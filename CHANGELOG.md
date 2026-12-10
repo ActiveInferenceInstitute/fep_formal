@@ -1,5 +1,18 @@
 ## Unreleased
 
+- Compare observation channels with `fep-formal methods check-garbling`.
+  The checker accepts different ticket denominators and reports the first
+  unequal pair of probabilities as exact fractions. The Lean development
+  proves risk ordering under postprocessing and gives a necessary and
+  sufficient comparison for binary symmetric channels, including fair and
+  inverted signals. [Channel witness explorer](specs/finite-map-information/channel-witness.html)
+- Add a Mathlib decision-risk bridge for a finite empirical joint law.
+  Its two modules relate the count optimizer to native average risk and
+  Bayes risk with finite, exhaustive actions. A worked table includes a
+  positive-mass tie and an empty row. The manuscript traces how observing
+  the row reduces the loss from 5/10 to 3/10.
+  [Decision-risk example and verification instructions](specs/finite-map-information/README.md)
+
 - Add an exact rational-channel calculator to the public decision API and CLI.
   The new Lean proofs identify expected loss with a normalized finite sum, attribute
   the loss from a noisy observation to individual inputs, and characterize when

@@ -168,15 +168,69 @@ row sum $D$. The decomposition also holds for any admissible output rule
 when its incurred loss replaces the output optimum. On the count scale the fine
 optimum is multiplied by $D$. Dividing the output excess by $ND$ gives
 [@eq:finite_channel_excess_risk] in expected loss units per case.
-The finite empirical joint assigns mass $n_{oc}/N$ to each observation and
-class pair, including zero-count pairs. These rational masses sum to one.
-For any observation rule $h$, `EmpiricalRisk.expectedRisk_eq_countRisk`
-proves that its expectation under this joint equals $N^{-1}\sum_o d_o(h(o))$.
-Pushing the joint through the channel preserves each fixed action's expected
-loss and can only increase the minimum expected loss. The kernel Bayes-risk
-formalism in [@sec:h2_composed] gives a measure-theoretic garbling inequality.
-Identifying this rational finite joint and its rules with that kernel
-representation remains a separate proof obligation.
+
+#### The empirical joint as a prior {#sec:empirical_joint_prior}
+
+What experiment realizes the count calculation as an expected loss? Take
+the parameter to be the pair $\theta=(o,c)$ of observation slot and hidden
+class. Put probability $n_{oc}/N$ on each pair. These masses sum to one and
+define a finite prior $\pi$ on the pairs. The experiment $P$ reveals only
+the first projection $o$. It returns that row with probability one even
+though the loss depends on the hidden class $c$. A deterministic rule $h$
+maps each reported row to an action. Its decision kernel $D_h$ puts all
+its mass on that action. Composing the two kernels and averaging over the
+prior yields
+
+$$
+\operatorname{avgRisk}(L,P,D_h,\pi)
+ = \sum_{o,c}\frac{n_{oc}}{N}L(c,h(o))
+ = \frac{1}{N}\sum_o d_o(h(o)).
+$$ {#eq:empirical_native_expected_risk}
+
+For example, suppose the action is to report A or B, with unit loss when
+the report differs from the true class. The table gives all counts and the
+loss of each action on each row.
+
+| Observed row | Class A | Class B | Class C | Report A | Report B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 3 | 1 | 0 | 1 | 3 |
+| Second | 1 | 3 | 0 | 3 | 1 |
+| Third | 1 | 1 | 0 | 1 | 1 |
+| Fourth | 0 | 0 | 0 | 0 | 0 |
+
+![Errors under two rules on the same ten cases. Switching from always reporting A to reporting B on the second row corrects three class B errors and introduces one class A error. The net reduction is two errors. The positive tie in the third row and the empty fourth row leave the total unchanged.](../../output/figures/empirical-risk.png){#fig:empirical_native_risk width=100%}
+
+In [@eq:empirical_native_expected_risk], $N=10$. A constant report has
+expected loss $5/10$ whichever action it takes. Reporting A on the first
+row and B on the second lowers the loss to $(1+1+1+0)/10=3/10$
+([@fig:empirical_native_risk]). Either
+report on the third row gives the same loss on a positive-probability
+event. The fourth row and class C have probability zero. Changing the rule
+on the fourth row has no effect on its expected loss. Constructing the
+joint prior requires only $N>0$, so these null events require no choice of
+a conditional distribution.
+
+The bridge declaration `FEP.EmpiricalDecision.avgRisk_eq_expectedRisk`
+states [@eq:empirical_native_expected_risk] using Mathlib's nonnegative
+extended-real risk and the embedding of the exact rational expectation.
+Its action space has measurable singletons and its losses are nonnegative
+integers. The row-minimizing rule is chosen from a supplied nonempty finite
+action list. Its comparison with other deterministic rules assumes they
+take values in the same list. The worked specialization is
+`FourByThree.worked_avgRisks`.
+
+Mathlib's `bayesRisk` takes the infimum over randomized Markov decision
+kernels. Suppose now that the action space is finite and the list contains
+every action. At a given row, any randomized rule averages the listed
+actions' losses, so it cannot improve on their minimum. Applying this
+bound row by row gives $3/10$ for the example, even with randomization.
+If the experiment always reports the same single output, averaging whole-table
+losses gives the fixed optimum $1/2$. The declarations
+`bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` express these
+two finite cases, specialized to this table in
+`FourByThree.worked_bayesRisks`. The garbling inequality in
+[@sec:h2_composed] also applies to this prior. The bridge modules' native
+qualification against the pinned Mathlib build is pending.
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 
