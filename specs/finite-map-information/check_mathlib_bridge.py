@@ -1,0 +1,156 @@
+"""Compile the empirical decision bridges against an already-built pinned workspace."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fep_formal.lean_source import LEAN_IMPORT_RE, lean_code_without_comments
+from fep_formal.verification._subprocess import run_process_group
+from fep_formal.verification._toolchain import (
+    find_executable,
+    lean_version_matches_pin,
+    read_toolchain_pin,
+    subprocess_env,
+)
+from fep_formal.verification.formalism_audit import parse_axiom_output
+
+SLICE = Path(__file__).resolve().parent
+LEAN_ROOT = SLICE.parents[1] / "lean"
+CORE_MODULES = ("FiniteMAP", "RandomizedDecision", "ChannelRegret", "EmpiricalRisk")
+BRIDGES = {
+    "MathlibDecisionRisk": (
+        "prior_singleton",
+        "avgRisk_eq_expectedRisk",
+        "fixed_avgRisk",
+        "rowOptimal_avgRisk",
+        "rowOptimal_avgRisk_le_policy",
+        "bayesRisk_mono_garbling",
+        "FourByThree.worked_avgRisks",
+    ),
+    "MathlibBayesRisk": (
+        "bayesRisk_eq_rowOptimal",
+        "bayesRisk_eq_countRisk",
+        "bayesRisk_erased_eq_countRisk",
+        "FourByThree.worked_bayesRisks",
+    ),
+}
+NATIVE_IMPORTS = (
+    "FepSketches.decision_risk",
+    "Mathlib.Algebra.BigOperators.Fin",
+    "Mathlib.Data.Rat.BigOperators",
+    "Mathlib.MeasureTheory.MeasurableSpace.Instances",
+)
+
+
+def check_project_sources(workspace: Path) -> None:
+    """An alternate workspace may differ on modules outside this build."""
+    pending = [name for name in NATIVE_IMPORTS if name.startswith("FepSketches.")]
+    checked = set()
+    while pending:
+        name = pending.pop()
+        if name in checked:
+            continue
+        checked.add(name)
+        relative = Path(*name.split(".")).with_suffix(".lean")
+        source = (LEAN_ROOT / relative).read_bytes()
+        if source != (workspace / relative).read_bytes():
+            raise ValueError(f"The selected Lean workspace differs at {relative}")
+        for match in LEAN_IMPORT_RE.finditer(
+            lean_code_without_comments(source.decode())
+        ):
+            dep = match.group().split()[-1]
+            if dep.startswith("FepSketches."):
+                pending.append(dep)
+
+
+def audit(module: str, evidence: str) -> None:
+    expected = tuple(f"FEP.EmpiricalDecision.{name}" for name in BRIDGES[module])
+    records, errors = parse_axiom_output(evidence, expected=expected)
+    if errors:
+        raise ValueError("\n".join(errors))
+    for theorem, axioms in records.items():
+        if set(axioms) - {"propext", "Classical.choice", "Quot.sound"}:
+            raise ValueError(f"Unexpected axioms for {theorem}: {axioms}")
+
+
+def check() -> None:
+    workspace = Path(os.environ.get("FEP_FORMAL_DIR", LEAN_ROOT)).resolve()
+    # An alternate build directory must represent the same inputs as this checkout.
+    for name in ("lean-toolchain", "lakefile.lean", "lake-manifest.json"):
+        if (workspace / name).read_bytes() != (LEAN_ROOT / name).read_bytes():
+            raise ValueError(f"The selected Lean workspace differs at {name}")
+    if workspace != LEAN_ROOT:
+        check_project_sources(workspace)
+
+    # Lake can materialize missing Git packages even for an environment query.
+    # Check the installed revisions before invoking it.
+    manifest = json.loads((LEAN_ROOT / "lake-manifest.json").read_text())
+    for package in manifest["packages"]:
+        checkout = workspace / manifest["packagesDir"] / package["name"]
+        if not (checkout / ".git").exists():
+            raise ValueError(
+                f"Missing {checkout}. Prepare the project with fep-formal setup."
+            )
+        head = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=checkout, text=True
+        )
+        if head.strip() != package["rev"]:
+            raise ValueError(f"{checkout} does not match its manifest revision")
+
+    lake = find_executable("lake", workspace)
+    if not lake:
+        raise ValueError("Install the Lean toolchain named in lean/lean-toolchain.")
+    env = subprocess_env(workspace)
+    env["PATH"] = str(Path(lake).parent) + os.pathsep + env["PATH"]
+
+    def run(*args: str) -> str:
+        result = run_process_group([lake, *args], cwd=workspace, env=env, timeout=300)
+        if result.returncode:
+            raise ValueError(
+                result.stdout + result.stderr or f"Lake exited with {result.returncode}"
+            )
+        return result.stdout
+
+    version = run("--wfail", "env", "lean", "--version")
+    if not lean_version_matches_pin(version, read_toolchain_pin(LEAN_ROOT) or ""):
+        raise ValueError(
+            f"Compiler differs from lean/lean-toolchain: {version.strip()}"
+        )
+    run(
+        "--no-cache",
+        "--no-build",
+        "--fail-fast",
+        "--wfail",
+        "build",
+        *(f"+{m}:olean" for m in NATIVE_IMPORTS),
+    )
+
+    with TemporaryDirectory(prefix="fep-decision-risk-") as output:
+        env["LEAN_PATH"] = output
+        for module in (*CORE_MODULES, *BRIDGES):
+            evidence = run(
+                "--wfail",
+                "env",
+                "lean",
+                "-DwarningAsError=true",
+                "-R",
+                str(SLICE),
+                "-o",
+                str(Path(output) / f"{module}.olean"),
+                str(SLICE / f"{module}.lean"),
+            )
+            if module in BRIDGES:
+                audit(module, evidence)
+                print(evidence, end="")
+
+
+if __name__ == "__main__":
+    try:
+        check()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Mathlib decision bridge check failed: {error}")
