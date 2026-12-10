@@ -97,9 +97,9 @@ Choose the interface that matches the work:
   `methods find-garbling` to find a simulation between two sensors or a
   decision problem that certifies why the simulation is impossible. Use
   `methods channel-deficiency` to measure the smallest achievable error.
-  Replay a saved rational certificate in Lean, or vary the prior and
-  sensor reliability to see why two blanks can change the optimal report.
-  [Finite decision guide](specs/finite-map-information/README.md) · [Certificate replay](specs/finite-map-information/README.md#replay-a-serialized-certificate-in-lean) · [Finite-horizon explorer](specs/finite-map-information/blank-readings.html)
+  Replay exact or partial bounds in Lean. For observations with a price,
+  compare the cost of stopping now with buying another reading only after a blank.
+  [Finite decision guide](specs/finite-map-information/README.md) · [Bounded search](specs/finite-map-information/README.md#what-can-a-stopped-search-certify) · [Paid-reading explorer](specs/finite-map-information/paid-readings.html)
 
 From outside the checkout, place `--project-root /path/to/fep_formal` before the
 subcommand. [The command quick reference](docs/guides/quickref.md) and

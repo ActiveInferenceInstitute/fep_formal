@@ -93,8 +93,8 @@ independently after selecting a reviewer.
 
 | Proposed work | Starting point | Closure probe |
 | --- | --- | --- |
-| Replay partial lower and upper bounds when a deficiency search stops early. | The [v1 certificate replay](specs/finite-map-information/README.md#replay-a-serialized-certificate-in-lean) proves an exact optimum when both bounds meet. | Specify an interval-certificate format, prove its lower and upper endpoints bound the optimum, and replay a rectangular example with a strict interval. Reject reversed or unsupported endpoints and preserve existing exact v1 documents. |
-| Choose when to stop paying for readings. | The [finite-horizon proof](specs/finite-map-information/MathlibReadingHorizon.lean) evaluates prescribed schedules. The [finite policy-tree foundation](src/fep_formal/formal/policy_tree.lean) supplies a Bellman recursion for observation-dependent choices. | At a finite maximum horizon and a positive cost per fresh observation, prove a recursion comparing immediate decision loss with the cost of another reading and its conditional continuation loss. Verify a case that stops on a revealed bit, one that continues after a blank, and one that stops before the first reading. |
+| Compose certified approximate simulations. | The [interval certificate](specs/finite-map-information/README.md#what-can-a-stopped-search-certify) bounds one source-to-target comparison. | Prove that composing supplied postprocessors bounds the end-to-end worst-row error by the sum of their upper bounds, capped at one. Replay a three-channel example with strict slack and exhibit why lower bounds need separate witnesses. |
+| Choose between differently priced sensors after each history. | The [paid-reading policy](specs/finite-map-information/PaidReading.lean) optimizes stop or buy along a prescribed offer sequence. | Permit a finite menu at each history, prove attainment for the resulting Bellman recursion, and verify an example where the updated posterior changes which instrument to buy. |
 
 ## Local maintenance findings (2026-11-11)
 

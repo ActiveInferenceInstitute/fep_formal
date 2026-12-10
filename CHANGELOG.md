@@ -1,5 +1,14 @@
 ## Unreleased
 
+- Replay lower and upper bounds from a pivot-limited channel comparison with
+  `methods channel-deficiency --bounds --certificate`. At 12 pivots a
+  three-input example certifies an interval of [1/3, 2/3]. A further
+  three pivots certify the exact value of 1/2. [Worked interval](specs/finite-map-information/README.md#what-can-a-stopped-search-certify)
+- Prove finite optimal stopping for paid, conditionally independent truthful
+  erasure readings. The policy can buy the next offer or report at each
+  history. A worked example lowers expected loss from 1/5 to 13/80 with
+  two opportunities. [Lean proof](specs/finite-map-information/PaidReading.lean) · [Interactive prices and policies](specs/finite-map-information/paid-readings.html)
+
 - Export portable deficiency certificates with `methods channel-deficiency
   --certificate`. The replay command checks the specified simulator and
   proves optimality over all real stochastic postprocessors using the

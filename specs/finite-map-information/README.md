@@ -296,6 +296,49 @@ any positive number of copies of a single reading gives error `e/2`.
 The explorer varies the prior, loss, conditional erasure rates and horizon.
 [Offline blank-reading explorer](blank-readings.html) · [Ordered-history count proof](ReadingSchedule.lean) · [Native finite-horizon theorem](MathlibReadingHorizon.lean) · [Fresh and copied histories](erasure-horizon.svg)
 
+### When is another reading worth buying?
+
+Keep the same prior and conditionally independent sensor. Charge 1/12 per
+purchase, with at most two purchases and unit cost for a mistake. A reveal
+permits an immediate correct report. After a blank the decision maker can
+stop or buy the next offer. Only a blank at the first purchase can trigger
+a second one, an event of probability `(4/5)(1/4) + (1/5)(3/4) = 7/20`.
+
+| Policy | Expected purchases | Mistake risk | Total expected loss |
+| --- | ---: | ---: | ---: |
+| Report immediately | 0 | 1/5 | 1/5 |
+| Buy once, then report | 1 | 3/20 | 7/30 |
+| Buy again only after a blank | 27/20 | 1/20 | **13/80** |
+| Pay for two readings on every path | 2 | 1/20 | 13/60 |
+
+With one opportunity the price exceeds the error saving of 1/20. With two
+opportunities the error saving is 3/20, and the expected fee is
+`(27/20)(1/12) = 9/80`. Buying the first reading is strictly optimal.
+At price 1/9 that two-purchase rule ties the immediate report.
+
+For the general recursion let `w₀,w₁` be the unnormalized truth weights
+after the blanks so far. A wrong report at truth `t` costs `cₜ`. Stopping
+costs `min(w₀c₀,w₁c₁)`. An offer with price `p` and conditional blank
+rates `e₀,e₁` costs `p(w₀+w₁) + V(next, w₀e₀, w₁e₁)`. Both reveal
+branches can stop at zero additional loss. At each step take the smaller
+of these two amounts. At the horizon only the stop value is available.
+The Lean proof allows the prices and sensor to change at each step,
+bounds the cost of every deterministic branching policy, and constructs
+one attaining the bound. Nonnegative fees justify stopping after a reveal.
+
+For a fair bit, a common blank probability of 1/2, mistake cost `u` and
+price `k`, buying after each blank is strictly better when `4k < u`.
+At `4k = u` buying and reporting tie. At higher prices the optimal policy
+reports immediately. In the cheaper regime the expected total loss with a
+cap of `n` is `2k(1−2⁻ⁿ) + u/2ⁿ⁺¹`. The first term prices the expected
+purchases and the second pays for the remaining mistakes. At price 1/8,
+unit mistake cost and cap three, these terms sum to `7/32 + 1/16 = 9/32`.
+
+For a fixed price and one repeated sensor, each possible blank cutoff
+has a cost of the form `mistake risk + price × expected purchases`. The
+explorer plots these lines and their lower envelope, including ties,
+unreachable blanks, and horizon zero. [Offline price explorer](paid-readings.html) · [Paid-reading proof](PaidReading.lean) · [Worked stopping figure](paid-observation-stopping.svg)
+
 ## Choosing between two sensors
 
 Suppose two independent fair bits describe the truth. One sensor reports the
@@ -466,6 +509,34 @@ channel for this blind source. A scaled ticket encoding of any channel is
 also valid. The certificate proves a statement about the matrices
 contained in the document. [Lean verifier](MathlibDeficiencyCertificate.lean) · [Replay command](replay_deficiency.py)
 
+### What can a stopped search certify?
+
+Three truths produce source rows `[1,1]`, `[0,2]`, and `[2,0]`. The
+three-report target reveals the truth. After 12 simplex pivots the solver
+returns the ticket simulator `[[2,0,1],[0,1,2]]`. Each simulated row puts
+1/3 on the correct target outcome, giving worst-row error 2/3. The payoff
+`[[2,0,0],[0,0,0],[0,1,1]]` has unnormalized target score 3, best
+source score 2 and total row range 3. Its lower bound is `(3−2)/3 = 1/3`.
+An interval replay checks the two witnesses separately. A strict gap
+leaves room for a better simulator and a stronger payoff.
+
+| Pivot budget | Certified lower bound | Attained upper bound |
+| ---: | ---: | ---: |
+| 0 | 0 | 1 |
+| 12 | 1/3 | 2/3 |
+| 15 | 1/2 | 1/2 |
+
+The exact answer also has a short derivation. If worst-row error is at most
+`d`, the source's two output rules must each assign at least `1−d` to the
+distinct target labels forced by the two pure source rows. Each rule can
+then assign at most `d` to the remaining label. The mixed source row needs
+at least `1−d` on that label, so `d ≥ 1/2`. Rules `[1,0,1]/2` and
+`[1,1,0]/2` attain equality. More generally, real stochastic matrices form a compact
+set, and worst-row error is continuous. An optimal postprocessor exists
+for every pair of these channels, even when the search stops with separate
+bounds. The 12-pivot archive certifies the wider
+interval on its own. [Existence proof](MathlibDeficiencyMinimum.lean) · [Saved interval](rectangular-deficiency-interval.json) · [Interval figure](partial-deficiency.svg) · [CLI export and replay](../../docs/reference/cli-reference.md#save-bounds-under-a-pivot-budget)
+
 ## Worked examples in companion projects
 
 Can one reading simulate two fresh readings of the same truth? In the GNN
@@ -509,9 +580,9 @@ given prior is invariant to that choice.
 
 | Question | What to reproduce |
 | --- | --- |
-| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. At eight fresh readings, 45 count vectors suffice to score all 6,561 ordered histories. Copying the first reading still gives error 3/16. [GNN model and checker](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/34bacbf3330cf2a10d37bb00d7e186c9d5ce5e8c/examples/finite_decisions) |
-| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. The GEO-specific policy certificate reproduces both losses by checking the groups and recommended actions. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/7474347774e0b779316e9e5e73e5b59d7f6cb6db/docs/guides/flood-warning-zones.md) · [Policy certificate](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/7474347774e0b779316e9e5e73e5b59d7f6cb6db/docs/guides/flood-warning-zones-certificate.json) |
-| Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. The same reading label can occur in two fresh trials or in a duplicated record. With five fresh readings, 243 possible histories reduce to eleven posterior odds. The optimal error is 903/6250 for fresh readings and 3/10 for copies. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/929c827ffcc6e6615df06322812ddcde615693de/docs/integration/finite-decision-annotations.md) |
+| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. At eight fresh readings, 45 count vectors suffice to score all 6,561 ordered histories. Copying the first reading still gives error 3/16. At price 1/8 and horizon two, buy a second reading only after outcome 1. Expected purchases are 21/16 and total loss is 9/32. [GNN model, checker and policy diagram](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/d03466c921f46a3ca04bd6e2123356aff2c26ada/examples/finite_decisions) |
+| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. The GEO-specific policy certificate reproduces both losses by checking the groups and recommended actions. At a lookup price of 1/3, requesting cell identity only in Upper/high gives total expected loss 61/120. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/315d04b23c8acf6eed182c9393b0098098a40081/docs/guides/flood-warning-zones.md) · [Policy certificate](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/315d04b23c8acf6eed182c9393b0098098a40081/docs/guides/flood-warning-zones-certificate.json) |
+| Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. The same reading label can occur in two fresh trials or in a duplicated record. With five fresh readings, 243 possible histories reduce to eleven posterior odds. The optimal error is 903/6250 for fresh readings and 3/10 for copies. With the first reading free and a second priced at 1/25, buying only after the tied first reading gives total loss 67/250. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/160a57d4c64cd662fcda73e7480fa6fe080cb2b1/docs/integration/finite-decision-annotations.md) |
 
 ## Proofs and executable checks
 
@@ -519,6 +590,8 @@ given prior is invariant to that choice.
 | --- | --- |
 | [FiniteMAP.lean](FiniteMAP.lean) | `FEP.FiniteMAP` defines row losses and proves policy optimality, the common-action erasure criterion, and the identity between zero–one loss reduction and MAP success gain. |
 | [ErasureCoupling.lean](ErasureCoupling.lean) | `attainable_iff` characterizes all joint blank counts for a fixed denominator and marginal. `pair_mistakes` and `single_mistakes` compute the minimizing losses from the joint table. |
+| [PaidReading.lean](PaidReading.lean) | `value_le_score` bounds every finite branching policy. `optimal_attains` constructs a minimizing policy. `both_attain_at_tie` verifies both root choices at equal cost. |
+
 | [ReadingSchedule.lean](ReadingSchedule.lean) | `count_total` normalizes the full ordered-history table. `report_false_after_blanks_iff` identifies when 0 is optimal after only blanks. `optimal_loss` allows different per-truth and per-reading rates and mistake costs. |
 | [GroupedDecision.lean](GroupedDecision.lean) | `FEP.GroupedDecision` proves pooling preserves mass and fixed losses, orders fine, grouped and erased risks, and characterizes both equalities. `gains_telescope` proves the two gains add. |
 | [RandomizedDecision.lean](RandomizedDecision.lean) | `FEP.FiniteMAP.channelCost_rowLoss` relates weighted risks to the output count table. `fineLoss_eq_channelLoss_iff` gives the equality criterion, and `BinaryFourToOne.optimalLoss` proves the crossover formula. |
@@ -538,7 +611,8 @@ given prior is invariant to that choice.
 | [MathlibClassConditional.lean](MathlibClassConditional.lean) | `classConditional_compProd` reconstructs the whole joint measure in truth-first order. `classConditional_avgRisk` and `classConditional_bayesRisk` identify the risks for every choice of law on a null column. |
 | [MathlibRepeatedObservation.lean](MathlibRepeatedObservation.lean) | `forget_pair` recovers the first marginal of a conditionally independent experiment. `bayesRisk_copy_eq` treats copying one realized reading. `HalfErasure.one_risk` and `HalfErasure.two_risk` give the two native optima. |
 | [MathlibReadingHorizon.lean](MathlibReadingHorizon.lean) | `forget_last` recovers the prefix of an independent observation schedule. `fresh_common_rate` and `copied_common_rate` give the exact fair-bit risks for fresh readings at every depth and copies at positive depths. |
-| [MathlibDeficiencyCertificate.lean](MathlibDeficiencyCertificate.lean) | `checked_post_attains` verifies the supplied postprocessor's attained error. `optimal_of_certificate` proves the claimed rational value is least over all real stochastic simulators. |
+| [MathlibDeficiencyMinimum.lean](MathlibDeficiencyMinimum.lean) | `exists_optimal_postprocessor` proves that an actual stochastic matrix attains the minimum. `interval_contains_attained_minimum` locates such an optimizer in the certified interval. |
+| [MathlibDeficiencyCertificate.lean](MathlibDeficiencyCertificate.lean) | `checked_post_attains` verifies the supplied postprocessor's attained error. `optimal_of_certificate` proves an exact global minimum. `interval_post_attains` checks the upper witness and `interval_lower_le` bounds all real stochastic simulators. |
 | [MathlibApproximateSimulation.lean](MathlibApproximateSimulation.lean) | `ticket_bayesRisk_le_of_rowTV` bounds native Bayes risk from a supplied simulator. `FairBit.sharp_half` proves that simulating a perfect bit with an uninformative coin has minimum worst-row distance 1/2. |
 | [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |
 
@@ -550,8 +624,9 @@ From the repository root, use the pinned Python environment and put the
 pinned Lean and Lake on your path. The standard-library test builds the
 finite modules into temporary storage, treats warnings as errors, and
 checks their named axiom reports. Their integer results permit `propext`
-and `Quot.sound`. Nine rational-arithmetic results in `EmpiricalRisk` also
-permit `Classical.choice`. The Python tests include exact policy enumeration,
+and `Quot.sound`. The harness also permits `Classical.choice` for nine
+rational-arithmetic results in `EmpiricalRisk` and the three numerical
+`PaidReading.Examples` results involving rational expected loss. The Python tests include exact policy enumeration,
 witness direction, independently scaled denominator representations, and
 the first disagreement in row-major order. [Getting started](../../docs/guides/getting-started.md)
 
@@ -560,13 +635,12 @@ uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_finite_map_value.py tests/test_finite_decision_value.py \
   tests/test_finite_grouped_decision_value.py tests/test_finite_channel_decision_value.py \
   tests/test_channel_comparison.py tests/test_channel_feasibility.py tests/test_channel_deficiency.py \
-  tests/test_channel_deficiency_certificate.py
+  tests/test_channel_deficiency_certificate.py tests/test_channel_deficiency_interval.py
 ```
 
-Two native modules use the finite probability foundation. Eight more
-connect those results to the repository's measure-theoretic decision-risk
-foundation. The full checker compiles all ten in temporary storage and
-audits their named declarations. The native acceptance suite runs the same
+The native modules combine finite probability laws, measure-theoretic
+decision risk, and compact optimization. The full checker compiles them
+in temporary storage and audits their named declarations. The native acceptance suite runs the same
 check. Pass `--finite` to check just the finite laws and kernels, including
 five named results on normalization, expectation, equivalence and
 composition. The checker accepts a matching prebuilt workspace at
@@ -576,19 +650,20 @@ composition. The checker accepts a matching prebuilt workspace at
 uv run --locked fep-formal setup
 (cd lean && lake build +FepSketches.finite_probability:olean +Mathlib.Data.Rat.Cast.Order:olean)
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py --finite
-(cd lean && lake build +FepSketches.decision_risk:olean +FepSketches.finite_markov_dynamics:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean +Mathlib.Data.Fin.VecNotation:olean)
+(cd lean && lake build +FepSketches.decision_risk:olean +FepSketches.finite_markov_dynamics:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean +Mathlib.Data.Fin.VecNotation:olean +Mathlib.Topology.Order.Compact:olean)
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
 ```
 
-The nine chart generators also reproduce the partition, relay and witness
-explorers. The erasure coupling and finite-horizon explorers are standalone HTML files.
+The chart generators also reproduce the partition, relay and witness
+explorers. The erasure coupling, finite-horizon and paid-reading explorers
+are standalone HTML files.
 Render into an output directory, then check each tracked asset for drift.
 Omitting `--output-dir` on a render writes the assets beside the script.
 
 ```sh
 proofs=specs/finite-map-information
 figures=output/finite-map-information
-for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk class_conditional sensor_experiments decision_certificates
+for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk class_conditional sensor_experiments decision_certificates budgeted_decisions
 do
   uv run --locked python "$proofs/render_${chart}.py" --output-dir "$figures"
   uv run --locked python "$proofs/render_${chart}.py" --check
@@ -606,6 +681,7 @@ uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_fig
   specs/finite-map-information/test_class_conditional_figure.py \
   specs/finite-map-information/test_sensor_experiment_figures.py \
   specs/finite-map-information/test_decision_certificate_figures.py \
+  specs/finite-map-information/test_budgeted_decision_figures.py \
   specs/finite-map-information/test_erasure_coupling.py
 ```
 

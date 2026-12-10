@@ -256,6 +256,15 @@ three independent readings have risk `1/16` while three copies have risk
 can change the posterior. The explorer also accepts different priors and
 costs for a wrong report. [Horizon risk and count distributions](../../specs/finite-map-information/erasure-horizon.svg) · [Offline blank-reading explorer](../../specs/finite-map-information/blank-readings.html) · [Native horizon proofs](../../specs/finite-map-information/MathlibReadingHorizon.lean)
 
+With a per-reading price, the decision at a blank compares the cost of
+reporting under the updated prior with the price plus future Bayes risk.
+The finite policy proof includes all three observation branches and permits
+time-dependent prices. With prior (4/5, 1/5), blank rates (1/4, 3/4) and
+price 1/12, a single purchase followed by a report costs 7/30. The option
+to buy again after a blank yields a smaller total of 13/80 and reverses the
+initial decision. [Finite policy proof](../../specs/finite-map-information/PaidReading.lean) · [Price explorer](../../specs/finite-map-information/paid-readings.html)
+
+
 ### Checking a proposed simulation
 
 Given a source experiment and a target experiment on the same inputs,
@@ -393,6 +402,16 @@ uv run --locked python specs/finite-map-information/replay_deficiency.py \
 ```
 
 [Replay command](../../specs/finite-map-information/replay_deficiency.py) · [Rational check and optimality theorem](../../specs/finite-map-information/MathlibDeficiencyCertificate.lean)
+
+A capped search may end with a strict interval. In the three-input identity
+target example, twelve pivots find a simulator with worst-row error 2/3
+and a payoff witnessing a lower bound of 1/3. The archived interval checks
+both claims. Real stochastic postprocessors form a compact subset of a
+finite-dimensional cube. Worst-row total variation is continuous there,
+so some postprocessor attains the minimum. Its error lies inside every
+certified interval.
+With fifteen pivots the bounds meet at 1/2. [Interval replay and direct calculation](../../specs/finite-map-information/README.md#what-can-a-stopped-search-certify)
+
 
 ### Finite Markov blankets
 
