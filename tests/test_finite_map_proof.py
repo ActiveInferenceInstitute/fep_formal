@@ -11,6 +11,20 @@ from tests._support.lean_runner import run_lake_lean_probe
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "specs" / "finite-map-information"
 
+# Standard-library Rat arithmetic uses Classical.choice. Only these results
+# inherit it, including the rational quotient used for atom probabilities.
+RATIONAL_RESULTS = (
+    "FEP.EmpiricalRisk.atomWeight_nonneg",
+    "FEP.EmpiricalRisk.atomWeights_sum_one",
+    "FEP.EmpiricalRisk.expectedRisk_eq_countRisk",
+    "FEP.EmpiricalRisk.fixed_expectedRisk",
+    "FEP.EmpiricalRisk.optimal_expectedRisk",
+    "FEP.EmpiricalRisk.optimal_expectedRisk_le_policy",
+    "FEP.EmpiricalRisk.ticket_scale_cancel",
+    "FEP.EmpiricalRisk.fixedRisk_throughChannel",
+    "FEP.EmpiricalRisk.optimalRisk_le_channelRisk",
+)
+
 # Compile the shared module before its importers. Each list is independent of
 # the Lean source so a removed or renamed axiom query fails the audit.
 AUDITED_MODULES = (
@@ -65,6 +79,38 @@ AUDITED_MODULES = (
             "FEP.FiniteMAP.FiniteChannel.quarter_flip_twice",
         ),
     ),
+    (
+        "ChannelRegret",
+        (
+            "FEP.FiniteMAP.FiniteChannel.fixedLoss_channelCost",
+            "FEP.FiniteMAP.FiniteChannel.policyLoss_eq_fine_add_regret",
+            "FEP.FiniteMAP.FiniteChannel.optimalLossGap_eq_totalRegret",
+            "FEP.FiniteMAP.FiniteChannel.erasedLoss_channelCost",
+            "FEP.FiniteMAP.FiniteChannel.channelLoss_le_scaledErasedLoss",
+            "FEP.FiniteMAP.FiniteChannel.quarter_flip_regret",
+        ),
+    ),
+    (
+        "RepeatedChannel",
+        (
+            "FEP.FiniteMAP.RepeatedChannel.ticketTotal",
+            "FEP.FiniteMAP.RepeatedChannel.ticketContrast",
+            "FEP.FiniteMAP.RepeatedChannel.iterate_eq_symmetric",
+            "FEP.FiniteMAP.RepeatedChannel.optimalLoss",
+            "FEP.FiniteMAP.RepeatedChannel.advantageOverChance",
+        ),
+    ),
+    (
+        "RecoverableChannel",
+        (
+            "FEP.FiniteMAP.FiniteChannel.separates_iff_decode",
+            "FEP.FiniteMAP.FiniteChannel.preserves_of_separates",
+            "FEP.FiniteMAP.FiniteChannel.matching_preserved_iff_separates",
+            "FEP.FiniteMAP.FiniteChannel.preserves_all_iff_separates",
+            "FEP.FiniteMAP.FiniteChannel.fair_coin_preserves_one_problem",
+        ),
+    ),
+    ("EmpiricalRisk", (*RATIONAL_RESULTS, "FEP.EmpiricalRisk.mass_throughChannel")),
 )
 
 
@@ -98,4 +144,7 @@ def test_finite_map_laws_compile(
         axioms, errors = parse_axiom_output(result.stdout, expected=expected)
         assert not errors, errors
         for theorem, deps in axioms.items():
-            assert set(deps) <= {"propext", "Quot.sound"}, (theorem, deps)
+            allowed = {"propext", "Quot.sound"}
+            if theorem in RATIONAL_RESULTS:
+                allowed.add("Classical.choice")
+            assert set(deps) <= allowed, (theorem, deps)
