@@ -68,6 +68,8 @@ MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
     "grouped-decision.png": "specs/finite-map-information/grouped-decision.svg",
     "crossover-error.png": "specs/finite-map-information/crossover-error.svg",
     "relay-risk.png": "specs/finite-map-information/relay-risk.svg",
+    "channel-witness.png": "specs/finite-map-information/channel-witness.svg",
+    "empirical-risk.png": "specs/finite-map-information/empirical-risk.svg",
     "sensor-tradeoff.png": "specs/finite-map-information/sensor-tradeoff.svg",
     **MATHEMATICAL_POSITIONING_SVG_FIGURES,
 }

@@ -45,6 +45,8 @@ FAKE_PNG = b"\x89PNG\r\n\x1a\nfake-png-bytes"
         "render_crossover_error",
         "render_relay_risk",
         "render_sensor_tradeoff",
+        "render_channel_witness",
+        "render_empirical_risk",
     ],
 )
 def test_decision_figures_match_their_source_tables(generator: str) -> None:
