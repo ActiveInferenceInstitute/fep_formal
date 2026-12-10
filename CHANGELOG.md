@@ -1,5 +1,86 @@
 ## Unreleased
 
+- Replay lower and upper bounds from a pivot-limited channel comparison with
+  `methods channel-deficiency --bounds --certificate`. At 12 pivots a
+  three-input example certifies an interval of [1/3, 2/3]. A further
+  three pivots certify the exact value of 1/2. [Worked interval](specs/finite-map-information/README.md#what-can-a-stopped-search-certify)
+- Prove finite optimal stopping for paid, conditionally independent truthful
+  erasure readings. The policy can buy the next offer or report at each
+  history. A worked example lowers expected loss from 1/5 to 13/80 with
+  two opportunities. [Lean proof](specs/finite-map-information/PaidReading.lean) · [Interactive prices and policies](specs/finite-map-information/paid-readings.html)
+
+- Export portable deficiency certificates with `methods channel-deficiency
+  --certificate`. The replay command checks the specified simulator and
+  proves optimality over all real stochastic postprocessors using the
+  pinned Lean kernel. A two-input, three-report example has optimum 3/8.
+  [Worked replay](specs/finite-map-information/README.md#replay-a-serialized-certificate-in-lean)
+- Extend the decision-risk proofs to arbitrary finite schedules of
+  conditionally independent readings. Fresh erasures of a fair bit have
+  error `eⁿ/2` at every horizon, including zero. Exact ordered-history
+  counts also cover asymmetric priors, mistake costs and erasure rates.
+  [Worked decision after a run of blanks](specs/finite-map-information/README.md#when-blanks-carry-evidence)
+- Compute directed deficiency between finite rational channels with
+  `fep-formal methods channel-deficiency`. The result includes a simulator
+  and a payoff table certifying the optimum. Native Lean proofs bound
+  the change in Bayes risk for losses in the unit interval and justify
+  the payoff lower bound. [Worked comparison](specs/finite-map-information/README.md#how-close-can-an-imperfect-simulation-get)
+- Prove how a conditionally independent second observation changes Bayes
+  risk and why duplicating a realized reading preserves it. Inspect the
+  sharp attainable error range for two faithful erasure readings at fixed
+  marginal reliability. [Interactive coupling explorer](specs/finite-map-information/erasure-coupling.html) · [Native risk proof](specs/finite-map-information/MathlibRepeatedObservation.lean)
+
+- Find exact simulations between finite rational channels with
+  `fep-formal methods find-garbling`. The result supplies either integer
+  postprocessor tickets or a decision payoff whose target score exceeds
+  the best source score. Both certificates can be replayed independently.
+  [Channel comparison examples](specs/finite-map-information/README.md#finding-a-simulator-or-proving-it-impossible)
+- Factor the empirical joint law into a truth prior and an observation
+  kernel in Mathlib. Every kernel completion on an impossible truth
+  reconstructs the same joint law and preserves each rule's average risk
+  and the Bayes risk. A worked figure traces the four-by-three example.
+  [Proof](specs/finite-map-information/MathlibClassConditional.lean) · [Figure](specs/finite-map-information/class-conditional.svg)
+
+- Compare observation channels with `fep-formal methods check-garbling`.
+  The checker accepts different ticket denominators and reports the first
+  unequal pair of probabilities as exact fractions. The Lean development
+  proves risk ordering under postprocessing and gives a necessary and
+  sufficient comparison for binary symmetric channels, including fair and
+  inverted signals. [Channel witness explorer](specs/finite-map-information/channel-witness.html)
+- Embed empirical count tables as real finite laws and rational ticket
+  matrices as normalized finite kernels. The Mathlib risk modules relate
+  the count optimizer to average and Bayes risk with finite, exhaustive
+  actions, and carry a postprocessor witness to a native risk order.
+  A worked table includes a
+  positive-mass tie and an empty row. The manuscript traces how observing
+  the row reduces the loss from 5/10 to 3/10.
+  [Decision-risk example and verification instructions](specs/finite-map-information/README.md)
+
+- Add an exact rational-channel calculator to the public decision API and CLI.
+  The new Lean proofs identify expected loss with a normalized finite sum, attribute
+  the loss from a noisy observation to individual inputs, and characterize when
+  a deterministic decoder preserves every input-dependent decision. A closed
+  formula for repeated binary relays powers the new [offline explorer](specs/finite-map-information/relay-risk.html).
+  A second figure compares two sensors whose ranking reverses when the two
+  errors change in relative cost. [Sensor comparison](specs/finite-map-information/sensor-tradeoff.svg)
+
+- Add exact finite MAP classification from joint counts in the Python API and
+  `fep-formal methods map-value`. A standalone Lean development proves that
+  revealing an observation can only improve optimal zero-one accuracy and
+  characterizes equality under deterministic coarsening. See the
+  [classification slice](specs/finite-map-information/README.md).
+- Add `finite_decision_value` and `fep-formal methods decision-value` for
+  rectangular class-by-action loss matrices. Both return the exact reduction
+  in expected loss from observing a row and identify all actions optimal
+  across the rows. The finite Lean model gives the corresponding minimum-loss
+  and equality laws for erasure and grouping. [Python example](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
+- Add exact group and refinement gains to Python and the decision CLI. The
+  Lean proofs characterize when pooling rows or passing them through a
+  randomized channel preserves minimum loss. Two manuscript figures trace
+  the change in loss across all five partitions of three rows and across
+  binary crossover probabilities. The [offline explorer](specs/finite-map-information/grouped-decision.html)
+  lets readers vary the partition and the loss matrix.
+- Improve the accuracy of the finite KL helpers for nearly identical laws and
+  document how their support and normalization conventions affect the result.
 - Re-freeze the GNN bridge custody against GNN main
   [`75d38fc`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/75d38fc78cda06c8e72966c15b4fc99b4e8df291)
   after GNN #575 moved the bound `docs/gnn/gnn_syntax.md` surface (symbolic

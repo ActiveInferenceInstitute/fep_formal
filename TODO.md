@@ -84,6 +84,18 @@ before activating an implementation. Demonstrate a concrete gap first for
 configuration and visualization work. New owners require a coordinated source
 roster refresh; new topics are not implicitly reserved by this plan.
 
+### Finite decision theory follow-up scopes
+
+The [count-table API](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
+and [finite decision theory slice](specs/finite-map-information/README.md)
+supply starting points for two prospective work packages. Each can be filed
+independently after selecting a reviewer.
+
+| Proposed work | Starting point | Closure probe |
+| --- | --- | --- |
+| Compose certified approximate simulations. | The [interval certificate](specs/finite-map-information/README.md#what-can-a-stopped-search-certify) bounds one source-to-target comparison. | Prove that composing supplied postprocessors bounds the end-to-end worst-row error by the sum of their upper bounds, capped at one. Replay a three-channel example with strict slack and exhibit why lower bounds need separate witnesses. |
+| Choose between differently priced sensors after each history. | The [paid-reading policy](specs/finite-map-information/PaidReading.lean) optimizes stop or buy along a prescribed offer sequence. | Permit a finite menu at each history, prove attainment for the resulting Bellman recursion, and verify an example where the updated posterior changes which instrument to buy. |
+
 ## Local maintenance findings (2026-11-11)
 
 Found during the documentation completion pass and the 2026-11-12 backlog

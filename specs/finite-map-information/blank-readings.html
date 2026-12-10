@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can a run of blank readings tell us? · FEP_Formal</title>
+<style>
+:root{color-scheme:light;--ink:#16383a;--teal:#116959;--amber:#9a5120;--stroke:#afc1b9}
+*{box-sizing:border-box}body{margin:0;background:#fafbf6;color:var(--ink);font:1rem/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:69rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font:normal clamp(2.2rem,5vw,3.8rem)/1.1 Georgia,serif;max-width:50rem;margin:0}h2{font-size:1.16rem;margin:0 0 .6rem}p{margin:.6rem 0 1rem}.intro{max-width:52rem}
+.layout{display:grid;grid-template-columns:minmax(14rem,2fr) minmax(20rem,3fr);gap:clamp(1rem,4vw,3rem)}section{border-top:2px solid var(--teal);padding-top:1rem}
+label{display:block;font-weight:600;margin:.45rem 0}label output{float:right}
+select{font:inherit;color:var(--ink);background:white;border:1px solid var(--stroke);padding:.25rem;width:100%;margin:0 0 .45rem}
+input[type=range]{width:100%;accent-color:var(--teal);margin:0 0 .5rem}select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+svg{display:block;width:100%;height:auto;max-width:38rem}svg text{font:.9rem system-ui,sans-serif;fill:var(--ink)}svg path{vector-effect:non-scaling-stroke}
+table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:bold;margin:.5rem 0}th,td{padding:.35rem .2rem;border-bottom:1px solid var(--stroke);text-align:left}td{text-align:right}
+output,td{font-variant-numeric:tabular-nums}.key{font-size:.92rem}.fresh,.copy{display:inline-block;vertical-align:middle;width:1.8rem;border-top:3px solid var(--teal);margin-right:.3rem}.copy{border-top:2px dashed var(--amber);margin-left:1rem}
+.note{background:#e5f0e7;padding:.6rem .8rem}a{color:var(--teal)}@media(max-width:45rem){.layout{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<h1>What can a run of blank readings tell us?</h1>
+<p class="intro">Each instrument reports the hidden bit correctly or goes blank. Fresh readings are independent given the bit. Copying a report repeats exactly what was already seen. A blank can itself be evidence when one truth makes a blank more likely.</p>
+<div class="layout"><section><h2>Observation model</h2>
+<label for="prior">Prior probability of bit 1</label><select id="prior"><option value="1/5">1/5</option><option value="1/2">1/2</option><option value="4/5">4/5</option></select>
+<label for="blank0">Chance of blank given bit 0 <output id="e0" for="blank0">1/4</output></label>
+<input id="blank0" type="range" min="0" max="4" value="1" step="1">
+<label for="blank1">Chance of blank given bit 1 <output id="e1" for="blank1">3/4</output></label>
+<input id="blank1" type="range" min="0" max="4" value="3" step="1">
+<label for="loss">Cost of reporting 0 when the bit is 1</label><select id="loss"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select>
+<p class="key">Reporting 1 when the bit is 0 costs one. Correct reports cost zero.</p>
+<label for="horizon">Number of readings <output id="n" for="horizon">2</output></label>
+<input id="horizon" type="range" min="0" max="12" value="2" step="1">
+</section><section><h2>Minimum expected loss</h2>
+<svg viewBox="0 0 530 200" role="img" aria-labelledby="title desc">
+<title id="title">Fresh and copied measurements from zero to twelve readings</title>
+<desc id="desc">The curves use the chosen costs, prior and conditional blank probabilities. The vertical line marks the selected horizon. The table gives that horizon’s exact costs.</desc>
+<path d="M50 23V151H506" fill="none" stroke="#86978c"/>
+<g text-anchor="end"><text x="43" y="155">0</text><text id="upper" x="43" y="29">1/5</text></g>
+<g text-anchor="middle"><text x="50" y="172">0</text><text x="274" y="172">6</text><text x="498" y="172">12</text><text x="274" y="194">Number of readings</text></g>
+<path id="chosen" fill="none" stroke="#aab5a6" stroke-width="1.5"/>
+<path id="freshLine" fill="none" stroke="#116959" stroke-width="3"/>
+<path id="copyLine" fill="none" stroke="#9a5120" stroke-width="2" stroke-dasharray="6 4"/>
+</svg>
+<p class="key"><span class="fresh"></span>Fresh readings <span class="copy"></span>Copied first reading</p>
+<table><caption>At the selected horizon</caption><tbody>
+<tr><th scope="row">Chance all fresh readings are blank</th><td id="blankChance">13/80</td></tr>
+<tr><th scope="row">Chance bit is 1 given all blanks</th><td id="posterior">9/13</td></tr>
+<tr><th scope="row">Best report after all blanks</th><td id="report">1</td></tr>
+<tr><th scope="row">Risk with fresh readings</th><td id="freshRisk">1/20</td></tr>
+<tr><th scope="row">Risk with copies</th><td id="copyRisk">3/20</td></tr></tbody></table>
+<p id="summary" class="note" aria-live="polite" aria-atomic="true">After two blanks, report 1. A revealed bit always determines the correct report.</p>
+</section></div>
+<noscript>The table gives the two-reading example. Enable JavaScript to change the inputs and draw the curves.</noscript>
+<p><a href="README.md#when-blanks-carry-evidence">Worked derivation</a> · <a href="ReadingSchedule.lean">Finite-schedule proof</a></p>
+</main><script>
+"use strict";
+const field = id => document.getElementById(id);
+function ratio(a, b) {
+  if (b === 0n) return "undefined";
+  let x = a, y = b;
+  while (y !== 0n) [x, y] = [y, x % y];
+  return b === x ? String(a / x) : (a / x) + "/" + (b / x);
+}
+function update() {
+  const [p, d] = field("prior").value.split("/").map(BigInt);
+  const e0 = BigInt(field("blank0").value), e1 = BigInt(field("blank1").value);
+  const loss = BigInt(field("loss").value), n = Number(field("horizon").value);
+  const stage = k => {
+    const z = (d-p)*e0**BigInt(k), o = p*e1**BigInt(k), missed = o*loss;
+    return {z, o, missed, best:z < missed ? z : missed, denom:d*4n**BigInt(k)};
+  };
+  const s = stage(n), copy = stage(Math.min(1,n));
+  const report = s.z+s.o === 0n ? "impossible" : s.z === s.missed ? "either" : s.z < s.missed ? "1" : "0";
+  const values = {e0:ratio(e0,4n), e1:ratio(e1,4n), n:String(n), blankChance:ratio(s.z+s.o,s.denom),
+    posterior:ratio(s.o,s.z+s.o), report, freshRisk:ratio(s.best,s.denom), copyRisk:ratio(copy.best,copy.denom)};
+  for (const [id,value] of Object.entries(values)) field(id).textContent = value;
+  field("blank0").setAttribute("aria-valuetext",values.e0);
+  field("blank1").setAttribute("aria-valuetext",values.e1);
+  const context = n === 0 ? "With no readings" : "After " + n + (n === 1 ? " blank" : " blanks");
+  field("summary").textContent = report === "impossible" ? "This all-blank history has probability zero." :
+    context + (report === "either" ? ", either report attains the minimum." : ", report " + report + ".") +
+    " A revealed bit always determines the correct report.";
+  const initial = stage(0), ymax = Number(initial.best) / Number(initial.denom);
+  field("upper").textContent = ratio(initial.best,initial.denom);
+  const x = k => 50 + 448*k/12, y = state => 151 - 126*Number(state.best)/Number(state.denom)/ymax;
+  for (const [id,copied] of [["freshLine",false],["copyLine",true]]) {
+    const path = Array.from({length:13},(_,k) => (k ? "L" : "M") + x(k) + " " + y(stage(copied ? Math.min(k,1) : k)));
+    field(id).setAttribute("d",path.join(" "));
+  }
+  field("chosen").setAttribute("d","M"+ x(n) +" 23V151");
+}
+for (const id of ["prior","blank0","blank1","loss","horizon"]) field(id).addEventListener("input",update);
+update();
+</script></body></html>

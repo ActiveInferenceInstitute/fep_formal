@@ -21,10 +21,11 @@ Set `FEP_FORMAL_LIVE_TESTS=0` for credential-free runs: the Gauss runner live
 family otherwise also enables itself when a provider key is present. Hermes
 and end-to-end live families require explicit opt-in and credentials.
 
-The full required-check list lives in one place, the "Required checks" block
-of [`AGENTS.md`](../../AGENTS.md#required-checks); it is not repeated here.
-Hosted `ci.yml` runs it, and a green hosted run on the exact commit is the
-release gate (see the [release procedure](../publication/release.md)).
+For an ordinary pull request, retain Full integration results from the
+reviewed revision. The local gate arms cover the Python and GNN components.
+Changes to Lean proofs or manuscript sources also require the corresponding
+native or publication checks. A versioned release requires a successful
+hosted workflow on the exact release commit. [Ordinary integration requirements](../../AGENTS.md#ordinary-pull-request-integration) · [Local gates](gates.md) · [Release procedure](../publication/release.md)
 
 Hosted Python acceptance records the complete non-serial test selection, runs
 the remainder in parallel, then runs the two real Chrome probes once with no
@@ -40,6 +41,12 @@ startup timeouts. See the [acceptance validator](../../specs/publication-browser
 The native formal commands (`lake build FepSketches`, the formalism audit,
 `fep-formal verify --fail-on-warnings --receipt ...`) require the pinned
 toolchain and Mathlib build and are listed in the same block.
+
+For the finite decision examples, the standard-library harness compiles
+the count and stopping proofs. The serial native suite compiles the Mathlib
+bridges and replays the saved deficiency certificates, including malformed
+claims. Their inputs, setup commands and expected results are in the
+[proof and replay guide](../../specs/finite-map-information/README.md#proofs-and-executable-checks).
 
 Hermes/OpenGauss full validation additionally requires external credentials;
 `fep-formal preflight` reports each missing capability without modifying the

@@ -125,6 +125,295 @@ the maintained EFE decomposition treewise. This still does not establish
 online optimality on an unrestricted belief simplex, infinite horizon, or
 learning a distribution over trees.
 
+### Decision risk at three levels of observation
+
+For a joint table of observations and true classes, compare decisions under
+one loss matrix while varying which row labels the decision maker sees.
+With the exact label, minimize loss separately in each row. With a group
+label, sum the class counts within each group before minimizing. With no
+label, minimize once on the column totals. The gain from learning the row
+is the sum of the gain from seeing its group and the gain from seeing the
+row within that group.
+
+In the [worked manuscript example](../manuscript/04g_finite_active_inference_kernel.md),
+the most costly error loses six units, and deferring always costs one. Reporting A is optimal in the first row.
+The second and third rows both favor reporting B. Try merging those two rows in
+the [offline decision explorer](../../specs/finite-map-information/grouped-decision.html).
+The decision maker can still attain the fine-label optimum. More generally,
+any group whose rows admit a common minimizing action can be merged without
+increasing loss, even when the rows have different counts or tied optima.
+
+For a noisy signal, a single fine row can reach multiple outputs. To
+attribute lost accuracy or increased cost, first choose a minimum-loss
+action at each output. For each fine row, subtract its minimum loss from
+the loss of that assigned action. Multiply by the probability of the output
+given that row, sum the terms, and divide by the total count. Each term
+measures the cost of acting on the signal in that row. For deterministic
+grouping, the merged first and second rows of the example contribute five
+and three units. The third contributes zero, accounting for the entire
+eight-unit difference between grouped and fine decisions. With ties, keep
+the chosen minimizing action fixed when comparing individual contributions.
+
+In the finite [rational-channel formalism](../../specs/finite-map-information/RandomizedDecision.lean),
+the channel reads the fine observation and uses the same output distribution
+for every true class in that row. The fine and signal risks agree when every
+output's positive-weight rows share a minimizing action. An impossible output
+adds no loss.
+
+To test whether the same channel preserves *all* finite decision problems
+with costs on input labels, use the input itself as the prediction target.
+With zero-one loss the fine optimum is zero. Each reachable output must come
+from a single input for the output optimum to remain zero. Its decoder then
+recovers the input for any other choice of costs. A fair coin independent of
+the input can preserve a particular task whose rows share a best action,
+even though it loses this guessing game on two equally frequent inputs.
+[Finite recoverability proof](../../specs/finite-map-information/RecoverableChannel.lean)
+
+The [crossover error figure](../../specs/finite-map-information/crossover-error.svg)
+shows the minimum error obtainable with either direct or inverted decoding
+for a single symmetric binary channel.
+For a quarter-flip channel acting on two equally frequent rows with class
+counts `(4,1)` and `(1,4)`, the optimal error is `7/20`. Relay the result
+through a second independent copy of the channel, keeping only the last
+output, and the error rises to `17/40`. In the [relay explorer](../../specs/finite-map-information/relay-risk.html),
+compare flip probabilities of one quarter and three quarters at three relays.
+Both produce error `37/80`, but only the three-quarter channel requires
+inverting the final label. The [mathematical supplement](../manuscript/08b_mathematical_positioning_supplement.md)
+derives the error from the probabilities of an even or odd number of flips.
+
+### From counts to average risk for a rule
+
+Use the empirical joint distribution of the observation and hidden class as
+the prior. The experiment reports only the observation. Under a deterministic
+rule, the decision kernel returns the action assigned to that observation.
+The expected loss sums each observation/class atom's probability times the
+loss of that action in the corresponding class. There is no need to divide
+by individual row or column totals, which may be zero.
+
+For the zero-one classification table with rows `(3,1,0)`, `(1,3,0)`,
+`(1,1,0)` and `(0,0,0)`, allow reports A or B. Both constant rules incur
+five errors in ten cases. Predicting A on the first row and B on the
+second incurs three errors in ten. Changing the third-row decision moves
+one error from one class to the other. Changing the fourth-row decision
+moves no errors because the row has zero probability. These two changes
+leave the same expected loss for different reasons.
+[Errors by observation and decision rule](../../specs/finite-map-information/empirical-risk.svg) ·
+[Worked prior and decision rules](../manuscript/04g_finite_active_inference_kernel.md)
+
+The bridge equates Mathlib's `avgRisk` of a specified deterministic rule
+with its exact rational expectation embedded in the nonnegative extended
+reals. The rowwise rule minimizes this risk over deterministic policies
+using the listed actions. For the separate `bayesRisk` statement, the
+action type is finite, all singletons are measurable, and the nonempty
+action list exhausts that type. A randomized rule takes an average of the
+row's action losses, bounded below by its minimum. After complete erasure
+the same argument uses the whole table. Dividing the respective minimum
+loss counts by total mass gives the two Mathlib Bayes risks. On the table
+above, the row-minimizing deterministic policy attains `3/10` even when
+competing policies may randomize. Complete erasure raises the optimum to
+`1/2`.
+[Empirical joint law](../../specs/finite-map-information/MathlibEmpiricalLaw.lean) ·
+[Deterministic average risk](../../specs/finite-map-information/MathlibDecisionRisk.lean) ·
+[Bayes risk with randomized decisions](../../specs/finite-map-information/MathlibBayesRisk.lean)
+
+The same table defines an experiment that first samples the hidden class.
+Sum each column and divide by ten to get priors `(1/2, 1/2, 0)`.
+Normalize A's and B's positive columns separately to obtain the
+observation probabilities conditional on the class. C's column has no
+counts to normalize. Give C any probability distribution over the four
+rows, for example one concentrated on the first row or one concentrated
+on the fourth. Multiplying either by C's prior restores the zero column
+of the joint table. This choice specifies a full probability kernel while
+preserving the risk of every randomized rule from observations to actions.
+The native equivalence assumes nonnegative extended-real loss measurable
+in the action for each class. The worked theorem allows any observation
+law at C and yields Bayes risk `3/10` under this prior.
+[Class-conditional decomposition of the ten cases](../../specs/finite-map-information/class-conditional.svg) ·
+[Class-conditional Mathlib experiment](../../specs/finite-map-information/MathlibClassConditional.lean)
+
+### A second reading of the same truth
+
+Two reports can have the same individual likelihoods yet give different
+decision risks together. Consider a sensor whose report is the correct
+bit half the time and an erasure otherwise. A fair prior and zero–one
+loss give risk 1/4 with one report. Drawing two readings independently
+conditional on the same bit yields double erasure with probability
+1/4, hence risk 1/8. Copying the first report gives double erasure
+probability 1/2 and leaves risk at 1/4. If each reading erases with
+probability 1/2 and the device always reveals exactly one of the two,
+risk falls to zero. The joint erasure mechanism determines which answer
+applies. [Paired report tables](../../specs/finite-map-information/repeated-erasure.svg) · [Native repeated-observation proofs](../../specs/finite-map-information/MathlibRepeatedObservation.lean)
+
+### From two readings to a finite horizon
+
+With a fair hidden bit and a fixed conditional erasure probability
+`e`, an independent sequence of `n` readings leaves the truth unknown
+exactly when all readings erase. Its minimum error is `e^n/2`.
+Copying a single reading keeps error at `e/2` for every positive
+horizon. Both models start at `1/2` before any reading. At `e = 1/2`,
+three independent readings have risk `1/16` while three copies have risk
+`1/4`. When the erasure rates depend on the hidden bit, the all-blank word
+can change the posterior. The explorer also accepts different priors and
+costs for a wrong report. [Horizon risk and count distributions](../../specs/finite-map-information/erasure-horizon.svg) · [Offline blank-reading explorer](../../specs/finite-map-information/blank-readings.html) · [Native horizon proofs](../../specs/finite-map-information/MathlibReadingHorizon.lean)
+
+With a per-reading price, compare the expected loss of reporting now with
+the price of one reading plus the expected remaining fees and mistake loss
+under optimal continuation. The expectation uses the next reading's
+conditional probabilities. A truthful reveal permits a correct report
+immediately, so only the blank branch contributes further cost. The finite
+policy proof permits a different sensor and price at each stage. With prior (4/5, 1/5), blank rates (1/4, 3/4) and
+price 1/12, a single purchase followed by a report costs 7/30. The option
+to buy again after a blank yields a smaller total of 13/80 and reverses the
+initial decision. [Finite policy proof](../../specs/finite-map-information/PaidReading.lean) · [Price explorer](../../specs/finite-map-information/paid-readings.html)
+
+### Checking a proposed simulation
+
+Given a source experiment and a target experiment on the same inputs,
+supply a candidate channel that maps source outputs to target outputs.
+The product of the source and candidate must match the target on *every*
+input. Comparing only the output distribution averaged under one prior
+can hide a rowwise mismatch. The Python checker accepts nonnegative
+integer weights with a common positive row sum within each matrix.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import check_channel_garbling
+
+source = [[3, 1, 0], [0, 2, 2]]
+target = [[14, 10], [4, 20]]
+valid = [[2, 1], [1, 2], [0, 3]]
+changed = [[1, 2], [1, 2], [0, 3]]
+assert check_channel_garbling(source, target, valid).matches
+mismatch = check_channel_garbling(source, target, changed).first_mismatch
+assert mismatch is not None
+assert (mismatch.input_index, mismatch.output_index) == (0, 0)
+assert (mismatch.expected, mismatch.simulated) == (Fraction(7, 12), Fraction(1, 3))
+```
+
+The target has denominator 24 and the product denominator 12. Both
+represent the same probabilities with the first candidate, certifying that
+an observer of the source can simulate the target. The second candidate
+falls short by one quarter on input zero, output zero. Finding such a
+failed entry settles only that candidate. To establish impossibility, the
+complementary sensor example instead gives two loss functions that rank
+the experiments in opposite orders.
+[Try the offline witness explorer](../../specs/finite-map-information/channel-witness.html)
+
+To use that certificate in Mathlib, enumerate all input and output slots
+once and divide each ticket count by its channel's denominator. Each
+normalized row gives a Markov kernel's distribution on outputs. The
+theorem `FEP.TicketExperiment.nativeKernel_compose` identifies ticket
+matrix multiplication with applying the source kernel and then the
+postprocessor. A matching target therefore has Bayes risk at least as
+large for every prior measure on the finite inputs, measurable action
+space and nonnegative extended-real loss. The same certificate works for
+all these choices.
+[Normalized finite ticket kernels](../../specs/finite-map-information/MathlibTicketKernel.lean) ·
+[Postprocessing and Mathlib Bayes risk](../../specs/finite-map-information/MathlibChannelComparison.lean)
+
+When the simulator is unknown, `find_channel_garbling` searches for it
+with exact rational arithmetic. A feasible result supplies a ticket
+matrix to replay. An infeasible result supplies a payoff table on inputs
+and reports. Under a uniform input prior, reporting the target output
+as observed must earn strictly more than the best source decision for
+that table. The best source decision may choose its report separately
+for each output. Randomly choosing among reports cannot increase this
+maximum. Verify either result independently with the corresponding
+checker. If an optional pivot budget expires, the feasibility question
+remains open for that run.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import (
+    check_channel_garbling,
+    check_channel_separation,
+    find_channel_garbling,
+)
+
+quarter = [[3, 1], [1, 3]]
+three_eighths = [[5, 3], [3, 5]]
+forward = find_channel_garbling(quarter, three_eighths)
+assert forward.feasible and forward.postprocessor is not None
+assert check_channel_garbling(quarter, three_eighths, forward.postprocessor).matches
+
+reverse = find_channel_garbling(three_eighths, quarter)
+assert not reverse.feasible and reverse.separation is not None
+assert check_channel_separation(
+    three_eighths, quarter, reverse.separation.payoffs
+).separates
+guess = check_channel_separation(three_eighths, quarter, [[1, 0], [0, 1]])
+assert (guess.target_score, guess.source_bound) == (Fraction(3, 4), Fraction(5, 8))
+```
+
+For a three-eighths-flip source, the four deterministic reporting rules
+give the corners of a parallelogram. Every randomized reporting rule lands
+inside or on the boundary. The quarter-flip target lies outside it. The same
+payoff gap rules out a simulator in Lean for arbitrary finite ticket tables.
+[Geometric construction](../../specs/finite-map-information/channel-region.svg) · [Payoff certificate theorem](../../specs/finite-map-information/ChannelSeparation.lean)
+
+For two oriented binary symmetric channels with rational crossovers
+`p ≤ q ≤ 1/2` and `p < 1/2`, a relay of crossover
+`(q − p) / (1 − 2p)` produces the target. For example, a quarter-flip
+relay turns a quarter-flip source into a three-eighths-flip target.
+No reverse relay can undo the increase in optimal classification error
+from `7/20` to `17/40` on the four-to-one task. A fair source permits a
+fair target only within this family. For crossover probabilities above
+one half, first invert each affected output label.
+[Exact oriented comparison](../../specs/finite-map-information/BinaryChannelOrder.lean)
+
+### Measuring the best approximate simulation
+
+For any candidate postprocessor, compare each simulated row with its
+target row by total variation, then take the largest row discrepancy.
+Minimizing this quantity over reporting rules gives the directed deficiency.
+For binary crossovers oriented into `[0,1/2]`, going from `p` to `q`
+costs exactly `max(p − q, 0)`. For example, at `p = 3/8` and `q = 1/4`,
+passing the source report through unchanged gives a worst-row distance
+of 1/8. The preceding correct-guess payoff gap is also 1/8. As the
+payoff lies in the unit interval, a simulation closer than 1/8 could
+not explain that gap. The upper and lower bounds agree. Reversing the
+sensors gives distance zero via a quarter-flip relay. The general solver
+`channel_deficiency` returns both certificates. The native risk theorem
+for a supplied ticket simulator permits every probability prior and loss
+in the unit interval measurable in the action. For a candidate payoff
+table, `payoffLowerBound_le` also proves that the checker's normalized
+payoff gap is a lower bound on every simulator's worst-row error.
+[Directed distances in both orders](../../specs/finite-map-information/directed-deficiency.svg) · [Native risk bound](../../specs/finite-map-information/MathlibApproximateSimulation.lean) · [API with exact certificate replay](../reference/python/methods.md#how-closely-can-one-channel-simulate-another)
+
+### Replaying a saved optimum
+
+The rectangular example has two fair-coin source reports and three target
+reports. The proposed postprocessor outputs probabilities `(3/8, 1/4, 3/8)`
+at either input. Both target rows have total variation distance `3/8`
+from that distribution. The unit-range payoff gives `7/8` from a target
+and at most `1/2` from a source, independently forcing distance at least
+`3/8`. The postprocessor and payoff together establish the positive
+optimum. [Rectangular certificate](../../specs/finite-map-information/rectangular-deficiency.json) · [Visual derivation](../../specs/finite-map-information/rectangular-certificate.svg)
+
+To reproduce the Lean check from the repository root, use the prepared
+pinned workspace and run the command below. It reads the saved matrices,
+normalizes their ticket counts and checks the claimed rational distance.
+In the `FEP.SerializedDeficiency` namespace, `attained` identifies the
+error of the proposed reporting matrix and `verified` proves it is the
+least error over all real stochastic postprocessors.
+
+```sh
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  specs/finite-map-information/rectangular-deficiency.json
+```
+
+[Replay command](../../specs/finite-map-information/replay_deficiency.py) · [Rational check and optimality theorem](../../specs/finite-map-information/MathlibDeficiencyCertificate.lean)
+
+A capped search may end with a strict interval. In the three-input identity
+target example, twelve pivots find a simulator with worst-row error 2/3
+and a payoff witnessing a lower bound of 1/3. The archived interval checks
+both claims. Real stochastic postprocessors form a compact subset of a
+finite-dimensional cube. Worst-row total variation is continuous there,
+so some postprocessor attains the minimum. Its error lies inside every
+certified interval.
+With fifteen pivots the bounds meet at 1/2. [Interval replay and direct calculation](../../specs/finite-map-information/README.md#what-can-a-stopped-search-certify)
+
+
 ### Finite Markov blankets
 
 The blanket foundation separates state partitioning from probabilistic

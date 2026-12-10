@@ -212,3 +212,229 @@ All three JSON arrays are required. This operation reports the
 `--project-root`; it requires no valid checkout and writes no artifacts. Its support,
 normalization and underflow fields follow the
 [numerical API contract](../research/mathematical-methods.md#reusable-finite-variational-methods).
+
+For maximum a posteriori (MAP) classification, choose the most probable class.
+To measure the value of an observation under zero-one loss, supply a rectangular
+matrix of joint counts. Rows index observations and columns index classes.
+Counts must be nonnegative integers with positive total mass.
+
+```bash
+fep-formal methods map-value --counts '[[7, 1], [2, 5]]'
+```
+
+Here a single fixed prediction gets 9 of 15 cases right. Choosing the most
+frequent class in each row gets 12 right, so observing the row increases
+accuracy by 3/15. The JSON result reports this gain as the reduced fraction
+`{"numerator": 1, "denominator": 5}`. The `common_optimal_classes` array
+lists the zero-based indices of classes that maximize every row. In this
+example the two rows favor different classes, so the array is empty. The
+command runs on the supplied counts and works from an installed wheel.
+
+Use `decision-value` when different mistakes have different costs or when
+the decision maker can abstain. Supply the same observation-by-class counts
+and a second matrix with a row for each class and a column for each action.
+Each entry is the nonnegative integer loss incurred by that action when that
+class is true.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[7, 1], [2, 5]]' \
+  --losses '[[0, 2, 1], [6, 0, 1]]'
+```
+
+The actions in this example predict class 0, predict class 1, or abstain.
+Before seeing the observation, abstaining costs 15 across the table, the
+smallest loss among the three fixed actions. After seeing the row, the best
+actions cost 6 and 4 respectively. The result reports `fixed_loss_sum: 15`,
+`observed_loss_sum: 10`, and a gain of 1/3 loss units per case.
+`common_optimal_actions` lists the zero-based actions with minimum loss in
+every observation row. With the zero-one loss matrix
+`[[0, 1], [1, 0]]`, the reduction in loss equals the accuracy gain from
+`map-value`.
+
+Pass `--groups` to evaluate how much of the gain is available when only the
+group label is visible. Supply one nonnegative JSON integer per observation
+row. Repeated labels share an action, and labels may be nonconsecutive.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[5, 0], [0, 3], [1, 5]]' \
+  --losses '[[0, 4, 1], [6, 0, 1]]' \
+  --groups '[2, 2, 7]'
+```
+
+The result reports `group_labels` as `[2, 7]` in first-appearance order.
+Over the same 14 cases, the fixed, grouped, and row-specific policies incur
+total losses of 14, 12, and 4. The three gain fields divide the corresponding
+loss differences by 14 and return reduced integer fractions.
+
+| JSON result field | Calculation | Returned fraction |
+| --- | --- | --- |
+| `group_gain` | (14 − 12) / 14 | `{"numerator": 1, "denominator": 7}` |
+| `refinement_gain` | (12 − 4) / 14 | `{"numerator": 4, "denominator": 7}` |
+| `gain` | (14 − 4) / 14 | `{"numerator": 5, "denominator": 7}` |
+
+An invalid groups array, including a boolean label or a length mismatch,
+produces a JSON error and exits with status 1.
+
+Pass `--channel` to evaluate a noisy observation. Each row of this JSON
+matrix gives integer weights for the possible outputs of the corresponding
+input row. Weights must be nonnegative, and every row must have the same
+positive sum, even for inputs with zero counts. `--groups` and `--channel`
+are mutually exclusive. With just `--counts` and `--losses`, the command
+compares fixed actions with actions chosen after seeing the full row.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[4, 1], [1, 4]]' \
+  --losses '[[0, 1], [1, 0]]' \
+  --channel '[[3, 1], [1, 3]]'
+```
+
+The channel flips the input label with probability 1/4. The result gives
+`total_count` 10, `channel_denominator` 4 and `output_counts`
+`[[13, 7], [7, 13]]` in output-by-class order. The minimum loss on those
+weighted counts is 14. Dividing by 40 gives `channel_risk` as
+`{"numerator": 7, "denominator": 20}`. Seeing the signal saves 3/20 loss
+units per case relative to the fixed action. Revealing the full input row
+saves a further 3/20.
+
+`optimal_actions_by_output` reports the best actions for each output, here
+`[[0], [1]]`. `common_optimal_actions_by_output` reports actions optimal for
+every input contributing to the output, here `[[], []]`. For an unreachable
+output both arrays list every action index. To model another noisy stage,
+pass the returned `output_counts` as `--counts`, keep the loss matrix and
+supply the next output channel. See the [two-stage calculation](python/methods.md#observing-a-noisy-signal).
+
+### Verify a proposed postprocessing of one channel into another
+
+Use `methods check-garbling` when the proposed postprocessor is known.
+All three arguments are rectangular JSON matrices of nonnegative integer
+tickets. Each matrix has a common positive row sum of its own. The source
+and target share input rows, and each postprocessor row corresponds to one
+source output.
+
+```bash
+fep-formal methods check-garbling \
+  --source '[[3,1,0],[0,2,2]]' \
+  --target '[[14,10],[4,20]]' \
+  --postprocessor '[[2,1],[1,2],[0,3]]'
+```
+
+This candidate produces counts `[[7,5],[2,10]]` with denominator 12.
+They give exactly the target probabilities with denominator 24. The result
+has `matches: true` and `first_mismatch: null`. Replacing the first
+postprocessor row by `[1,2]` gives `matches: false`. At input 0 and output 0,
+the target probability is 7/12 and the simulated probability is 1/3.
+The result reports both as reduced fractions with their zero-based indices.
+Another postprocessor can still succeed, as the original matrix demonstrates.
+
+Both comparison outcomes return status 0. Malformed JSON, incompatible
+dimensions, and invalid ticket weights produce an error and status 1.
+[Worked comparison](../../specs/finite-map-information/README.md)
+
+### Find a channel postprocessor or a separation certificate
+
+Use `methods find-garbling` when only the source and target channels are
+known. The command works offline on the two supplied ticket matrices.
+
+```bash
+fep-formal methods find-garbling \
+  --source '[[3,1],[1,3]]' --target '[[5,3],[3,5]]'
+```
+
+The result has `feasible: true` and a `postprocessor` matrix, here
+`[[3,1],[1,3]]`. Pass that matrix to `methods check-garbling` to verify
+the simulation. Swapping these source and target arguments returns
+`feasible: false` and a `separation` object. Its `payoffs` matrix
+describes a decision problem where the target achieves `target_score`
+and even the best source decision attains only `source_bound`. Scores
+are reduced numerator/denominator pairs under a uniform input prior.
+
+Both decisions return status 0. The optional `--max-pivots N` bounds
+simplex pivots. An exhausted budget returns status 1 and an undetermined
+feasibility message. Malformed matrices also return an error. The Python
+reference gives the certificate checks and cost of the search.
+[Python examples and certificate formulas](python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)
+
+### Measure the best approximate channel simulation
+
+Use `methods channel-deficiency` to minimize worst-input total variation
+distance over all postprocessors. The matrices use the same row order and
+integer ticket convention as `find-garbling`.
+
+```bash
+fep-formal methods channel-deficiency \
+  --source '[[5,3],[3,5]]' --target '[[3,1],[1,3]]'
+```
+
+The optimum distance here is 1/8. Read `result.distance` for
+`{"numerator": 1, "denominator": 8}`. The same `result` object carries a
+minimizing `postprocessor`, matching lower-bound `payoffs`, and `pivots`.
+Swapping `--source` and `--target` gives a distance of zero.
+
+| Options | Successful output on standard output |
+| --- | --- |
+| Default | An envelope with `status: "ok"` and an exact optimum in `result.distance`. |
+| `--certificate` | A standalone exact document with top-level `schema` and `distance`. |
+| `--bounds` | An envelope with `result.lower_bound`, `result.upper_bound`, the witnesses, row errors and search status. |
+| `--bounds --certificate` | A standalone interval document with top-level `schema`, `lower_bound` and `upper_bound`, including when the endpoints coincide. |
+
+`--max-pivots 0` allows the initial basis and no pivots. With the two
+channels above, exact mode exits with status 1 and prints a JSON error
+containing `status: "error"` and a `failure_reason`. This also applies
+with `--certificate`, so check the exit status before treating redirected
+output as a certificate. Adding `--bounds` returns status 0 with the
+witnessed interval from 0 to 3/4. Invalid ticket matrices and negative
+budgets return status 1 in either mode. A missing required option or a
+nonnumeric `--max-pivots` is a usage error and exits with status 2.
+[Replay both bounds in Python](python/methods.md#how-closely-can-one-channel-simulate-another)
+
+#### Save a certificate and replay it in Lean
+
+Add `--certificate` to print the standalone v1 document. From the FEP_Formal
+checkout, the second command reads it, checks its two bounds and compiles
+the optimality theorem against the pinned, already-built Lean workspace.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency --certificate \
+  --source '[[1,1],[1,1]]' --target '[[3,1,0],[0,1,3]]' > /tmp/decision-certificate.json
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  /tmp/decision-certificate.json --emit-lean /tmp/SerializedDeficiency.lean
+```
+
+Here the checker reports a minimum worst-input total variation distance
+of 3/8. The compiled declarations prove that the supplied simulator attains
+this distance and that it is the minimum over every real stochastic
+postprocessor with these dimensions. The optional `--emit-lean` writes
+the checked declaration for inspection. The arithmetic decoder in the
+installed Python package can also replay the file independently.
+[Portable format and worked arithmetic](python/methods.md#serializing-a-channel-deficiency-certificate)
+
+#### Save bounds under a pivot budget
+
+Add `--bounds` to request certified endpoints when a pivot limit is reached.
+With `--certificate` the standalone interval document goes to standard
+output. The same pinned Lean entry point accepts both interval and exact v1
+documents.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency --bounds --certificate \
+  --max-pivots 12 --source '[[1,1],[0,2],[2,0]]' --target '[[1,0,0],[0,1,0],[0,0,1]]' \
+  > /tmp/decision-interval.json
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  /tmp/decision-interval.json --emit-lean /tmp/SerializedDeficiencyInterval.lean
+```
+
+The two witnesses in this archive certify an attainable error of 2/3 and
+a lower bound of 1/3 on every real stochastic simulator. The command
+returns status 0 for a valid strict interval. Without `--certificate` the
+JSON also reports individual row errors, pivots, `stopped_at_limit` and
+`is_optimal`. The exact search mode continues to report an undetermined
+optimum if its pivot budget expires. The generated theorem
+`FEP.SerializedDeficiencyInterval.optimal_in_interval` exhibits the existence
+of a real stochastic postprocessor attaining a minimum within the interval.
+At 15 pivots the two endpoints agree, so the replay also proves their common
+value of 1/2 is the minimum. At that budget the simplex still has a pivot
+available. Bounds mode reports both `stopped_at_limit: true` and
+`is_optimal: true`, while exact mode exits with status 1. [Interval format and budget example](python/methods.md#checking-an-interval-certificate)

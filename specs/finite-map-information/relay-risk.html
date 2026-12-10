@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Decisions after a noisy relay · FEP_Formal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172f39;
+      --muted: #425d64;
+      --paper: #f7f8f3;
+      --line: #c8d3cf;
+      --optimal: #086454;
+      --follow: #98531f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 1rem/1.45 "Source Sans 3", system-ui, sans-serif;
+    }
+    main { max-width: 1150px; padding: clamp(18px, 4vw, 52px); margin: auto; }
+    h1, h2, caption {
+      font-family: "STIX Two Text", Georgia, serif;
+      font-weight: 400;
+      margin: 0;
+    }
+    h1 { font-size: clamp(2.45rem, 5.5vw, 4.4rem); line-height: 1.05; letter-spacing: -.045em; }
+    header p { max-width: 76ch; font-size: 1.08rem; color: var(--muted); margin: .85em 0 1.7em; }
+    .layout { display: grid; grid-template-columns: minmax(200px, .68fr) minmax(0, 1.6fr); gap: 30px; }
+    .settings, .result { border-top: 3px solid var(--ink); padding-top: 15px; }
+    .settings { border-color: var(--optimal); }
+    .settings label, .metrics dt { display: block; font-weight: 650; }
+    .settings label + p { color: var(--muted); margin: 3px 0 10px; font-size: .94rem; }
+    .settings > div + div { margin-top: 25px; }
+    select { font: inherit; background: white; border: 1px solid #71867e; border-radius: 4px; min-height: 40px; padding: 3px 12px; }
+    .depth { display: flex; align-items: center; gap: 12px; }
+    input[type=range] { width: min(78%, 200px); accent-color: var(--optimal); }
+    :focus-visible { outline: 3px solid #2168ad; outline-offset: 3px; }
+    .depth output { font-variant-numeric: tabular-nums; font-size: 1.25rem; }
+    .result h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; }
+    #rule { color: var(--optimal); }
+    .metrics { display: flex; flex-wrap: wrap; gap: 12px 40px; border-bottom: 1px solid var(--line); margin: 0; padding: 18px 0; }
+    .metrics dt { color: var(--muted); font-size: .9rem; }
+    .metrics dd { margin: 2px 0 0; font: 1.9rem/1.2 "STIX Two Text", Georgia, serif; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 4px; color: var(--ink); font-size: .92rem; }
+    .legend span::before { content: ""; width: 22px; margin-right: 6px; vertical-align: middle; display: inline-block; }
+    .legend .opt::before { border-top: 3px solid var(--optimal); }
+    .legend .trust::before { border-top: 2px dashed var(--follow); }
+    svg { display: block; width: 100%; max-width: 760px; height: auto; }
+    svg text { fill: var(--muted); font: 14px "Source Sans 3", system-ui, sans-serif; }
+    .chart-foot { color: var(--muted); font-size: .9rem; margin: 0; }
+    .exact { margin-top: 25px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; font-size: 1.45rem; padding-bottom: 8px; }
+    th, td { padding: 8px 9px; text-align: right; border-bottom: 1px solid var(--line); }
+    thead th { font-size: .85rem; color: var(--muted); }
+    td:last-child, th:last-child { text-align: left; }
+    .selected { background: #e0eee5; }
+    .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .settings > div + div { margin-top: 0; }
+      svg text { font-size: 17px; }
+      h1 { max-width: 14ch; }
+      th, td { font-size: .88rem; padding: 7px 4px; }
+    }
+    @media print {
+      main { max-width: none; padding: 0; }
+      .layout { display: block; }
+      .settings { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Decisions after a noisy relay</h1>
+    <p>An initial label classifies 8 of 10 cases correctly. Each relay independently flips the label with the same probability. If you see only the final label, when should you follow it and when should you reverse it?</p>
+  </header>
+  <div class="layout">
+    <div class="settings">
+      <div>
+        <label for="chance">Flip probability per relay</label>
+        <p>A value of 1 flips the label every time.</p>
+        <select id="chance"><option value="0">0</option><option value="1/8">1/8</option><option value="1/4">1/4</option><option value="3/8">3/8</option><option value="1/2">1/2</option><option value="5/8">5/8</option><option value="3/4" selected>3/4</option><option value="7/8">7/8</option><option value="1">1</option></select>
+      </div>
+      <div>
+        <label for="depth">Number of relays</label>
+        <p>Depth zero gives the initial label.</p>
+        <div class="depth">
+          <input id="depth" type="range" min="0" max="6" value="1" step="1">
+          <output id="depth-readout" for="depth">1</output>
+        </div>
+      </div>
+    </div>
+    <section class="result" aria-labelledby="rule">
+      <h2 id="rule">Reverse the output</h2>
+      <dl class="metrics">
+        <div><dt>Optimal error</dt><dd id="optimal">7/20</dd></div>
+        <div><dt>Error if you always follow</dt><dd id="follow">13/20</dd></div>
+        <div><dt>Final label differs from input</dt><dd id="net-flip">3/4</dd></div>
+      </dl>
+      <div id="chart-area" hidden>
+        <div class="legend"><span class="opt">Choose optimally</span><span class="trust">Always follow</span></div>
+        <svg viewBox="0 0 560 243" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Classification error by relay depth</title>
+          <desc id="chart-desc">Exact probabilities and action choices are listed in the table.</desc>
+          <g id="axes"></g>
+          <line id="cursor" stroke="#768882" stroke-width="1.2" stroke-dasharray="3 4" y1="15" y2="188"></line>
+          <polyline id="follow-line" stroke="#98531f" stroke-width="3" stroke-dasharray="7 5" fill="none"></polyline>
+          <polyline id="optimal-line" stroke="#086454" stroke-width="2.5" fill="none"></polyline>
+          <circle id="follow-dot" fill="#f7f8f3" stroke="#98531f" stroke-width="2.4" r="6"></circle>
+          <circle id="optimal-dot" fill="#086454" r="3.6"></circle>
+        </svg>
+        <p class="chart-foot">The vertical marker shows the chosen depth. The curves coincide whenever following the output is optimal.</p>
+      </div>
+    </section>
+  </div>
+  <div class="exact">
+    <table>
+      <caption>Exact probabilities at each depth</caption>
+      <thead><tr><th scope="col">Relays</th><th scope="col">Net flip</th><th scope="col">Optimal error</th><th scope="col">Always-follow error</th><th scope="col">Optimal decision</th></tr></thead>
+      <tbody id="series"><tr><th scope="row">0</th><td>0</td><td>1/5</td><td>1/5</td><td>Follow the output</td></tr><tr class=selected><th scope="row">1</th><td>3/4</td><td>7/20</td><td>13/20</td><td>Reverse the output</td></tr><tr><th scope="row">2</th><td>3/8</td><td>17/40</td><td>17/40</td><td>Follow the output</td></tr><tr><th scope="row">3</th><td>9/16</td><td>37/80</td><td>43/80</td><td>Reverse the output</td></tr><tr><th scope="row">4</th><td>15/32</td><td>77/160</td><td>77/160</td><td>Follow the output</td></tr><tr><th scope="row">5</th><td>33/64</td><td>157/320</td><td>163/320</td><td>Reverse the output</td></tr><tr><th scope="row">6</th><td>63/128</td><td>317/640</td><td>317/640</td><td>Follow the output</td></tr></tbody>
+    </table>
+  </div>
+  <p class="chart-foot">Input counts by true class are (4, 1) for label A and (1, 4) for label B. A mistake costs one unit. Ignoring the output gives error 1/2 at every depth.</p>
+  <p id="status" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p>Enable JavaScript to change the flip probability and depth. The table shows flip probability 3/4.</p></noscript>
+</main>
+<script type="application/json" id="scenario-data">{"0":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"}],"1/8":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1/8","risk":"11/40","follow":"11/40","riskPercent":27.5,"followPercent":27.5,"rule":"Follow the output"},{"crossover":"7/32","risk":"53/160","follow":"53/160","riskPercent":33.125,"followPercent":33.125,"rule":"Follow the output"},{"crossover":"37/128","risk":"239/640","follow":"239/640","riskPercent":37.34375,"followPercent":37.34375,"rule":"Follow the output"},{"crossover":"175/512","risk":"1037/2560","follow":"1037/2560","riskPercent":40.5078125,"followPercent":40.5078125,"rule":"Follow the output"},{"crossover":"781/2048","risk":"4391/10240","follow":"4391/10240","riskPercent":42.880859375,"followPercent":42.880859375,"rule":"Follow the output"},{"crossover":"3367/8192","risk":"18293/40960","follow":"18293/40960","riskPercent":44.66064453125,"followPercent":44.66064453125,"rule":"Follow the output"}],"1/4":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1/4","risk":"7/20","follow":"7/20","riskPercent":35.0,"followPercent":35.0,"rule":"Follow the output"},{"crossover":"3/8","risk":"17/40","follow":"17/40","riskPercent":42.5,"followPercent":42.5,"rule":"Follow the output"},{"crossover":"7/16","risk":"37/80","follow":"37/80","riskPercent":46.25,"followPercent":46.25,"rule":"Follow the output"},{"crossover":"15/32","risk":"77/160","follow":"77/160","riskPercent":48.125,"followPercent":48.125,"rule":"Follow the output"},{"crossover":"31/64","risk":"157/320","follow":"157/320","riskPercent":49.0625,"followPercent":49.0625,"rule":"Follow the output"},{"crossover":"63/128","risk":"317/640","follow":"317/640","riskPercent":49.53125,"followPercent":49.53125,"rule":"Follow the output"}],"3/8":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"3/8","risk":"17/40","follow":"17/40","riskPercent":42.5,"followPercent":42.5,"rule":"Follow the output"},{"crossover":"15/32","risk":"77/160","follow":"77/160","riskPercent":48.125,"followPercent":48.125,"rule":"Follow the output"},{"crossover":"63/128","risk":"317/640","follow":"317/640","riskPercent":49.53125,"followPercent":49.53125,"rule":"Follow the output"},{"crossover":"255/512","risk":"1277/2560","follow":"1277/2560","riskPercent":49.8828125,"followPercent":49.8828125,"rule":"Follow the output"},{"crossover":"1023/2048","risk":"5117/10240","follow":"5117/10240","riskPercent":49.970703125,"followPercent":49.970703125,"rule":"Follow the output"},{"crossover":"4095/8192","risk":"20477/40960","follow":"20477/40960","riskPercent":49.99267578125,"followPercent":49.99267578125,"rule":"Follow the output"}],"1/2":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"},{"crossover":"1/2","risk":"1/2","follow":"1/2","riskPercent":50.0,"followPercent":50.0,"rule":"Either class is optimal"}],"5/8":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"5/8","risk":"17/40","follow":"23/40","riskPercent":42.5,"followPercent":57.5,"rule":"Reverse the output"},{"crossover":"15/32","risk":"77/160","follow":"77/160","riskPercent":48.125,"followPercent":48.125,"rule":"Follow the output"},{"crossover":"65/128","risk":"317/640","follow":"323/640","riskPercent":49.53125,"followPercent":50.46875,"rule":"Reverse the output"},{"crossover":"255/512","risk":"1277/2560","follow":"1277/2560","riskPercent":49.8828125,"followPercent":49.8828125,"rule":"Follow the output"},{"crossover":"1025/2048","risk":"5117/10240","follow":"5123/10240","riskPercent":49.970703125,"followPercent":50.029296875,"rule":"Reverse the output"},{"crossover":"4095/8192","risk":"20477/40960","follow":"20477/40960","riskPercent":49.99267578125,"followPercent":49.99267578125,"rule":"Follow the output"}],"3/4":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"3/4","risk":"7/20","follow":"13/20","riskPercent":35.0,"followPercent":65.0,"rule":"Reverse the output"},{"crossover":"3/8","risk":"17/40","follow":"17/40","riskPercent":42.5,"followPercent":42.5,"rule":"Follow the output"},{"crossover":"9/16","risk":"37/80","follow":"43/80","riskPercent":46.25,"followPercent":53.75,"rule":"Reverse the output"},{"crossover":"15/32","risk":"77/160","follow":"77/160","riskPercent":48.125,"followPercent":48.125,"rule":"Follow the output"},{"crossover":"33/64","risk":"157/320","follow":"163/320","riskPercent":49.0625,"followPercent":50.9375,"rule":"Reverse the output"},{"crossover":"63/128","risk":"317/640","follow":"317/640","riskPercent":49.53125,"followPercent":49.53125,"rule":"Follow the output"}],"7/8":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"7/8","risk":"11/40","follow":"29/40","riskPercent":27.5,"followPercent":72.5,"rule":"Reverse the output"},{"crossover":"7/32","risk":"53/160","follow":"53/160","riskPercent":33.125,"followPercent":33.125,"rule":"Follow the output"},{"crossover":"91/128","risk":"239/640","follow":"401/640","riskPercent":37.34375,"followPercent":62.65625,"rule":"Reverse the output"},{"crossover":"175/512","risk":"1037/2560","follow":"1037/2560","riskPercent":40.5078125,"followPercent":40.5078125,"rule":"Follow the output"},{"crossover":"1267/2048","risk":"4391/10240","follow":"5849/10240","riskPercent":42.880859375,"followPercent":57.119140625,"rule":"Reverse the output"},{"crossover":"3367/8192","risk":"18293/40960","follow":"18293/40960","riskPercent":44.66064453125,"followPercent":44.66064453125,"rule":"Follow the output"}],"1":[{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1","risk":"1/5","follow":"4/5","riskPercent":20.0,"followPercent":80.0,"rule":"Reverse the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1","risk":"1/5","follow":"4/5","riskPercent":20.0,"followPercent":80.0,"rule":"Reverse the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"},{"crossover":"1","risk":"1/5","follow":"4/5","riskPercent":20.0,"followPercent":80.0,"rule":"Reverse the output"},{"crossover":"0","risk":"1/5","follow":"1/5","riskPercent":20.0,"followPercent":20.0,"rule":"Follow the output"}]}</script>
+<script>
+  const series = JSON.parse(document.querySelector("#scenario-data").textContent);
+  const byId = id => document.getElementById(id);
+  const chance = byId("chance");
+  const depth = byId("depth");
+  const x = n => 52 + 480 * n / Number(depth.max);
+  const y = percent => 188 - 1.7 * percent;
+  function axisElement(tag, attributes, text = "") {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.textContent = text;
+    byId("axes").appendChild(node);
+  }
+  for (const percent of [0, 25, 50, 75, 100]) {
+    axisElement("line", {x1: x(0), x2: x(depth.max), y1: y(percent), y2: y(percent), stroke: "#cbd5d1"});
+    axisElement("text", {x: x(0) - 7, y: y(percent) + 4, "text-anchor": "end"}, percent + "%");
+  }
+  for (let n = 0; n <= Number(depth.max); n++) {
+    axisElement("text", {x: x(n), y: 209, "text-anchor": "middle"}, n);
+  }
+  axisElement("text", {x: x(depth.max / 2), y: 236, "text-anchor": "middle"}, "Number of relays");
+  function update() {
+    const stages = series[chance.value];
+    const n = Number(depth.value);
+    const stage = stages[n];
+    byId("depth-readout").textContent = n;
+    byId("rule").textContent = stage.rule;
+    byId("optimal").textContent = stage.risk;
+    byId("follow").textContent = stage.follow;
+    byId("net-flip").textContent = stage.crossover;
+    byId("cursor").setAttribute("x1", x(n));
+    byId("cursor").setAttribute("x2", x(n));
+    for (const [name, field] of [["optimal", "riskPercent"], ["follow", "followPercent"]]) {
+      const points = stages.map((s, i) => x(i) + "," + y(s[field]));
+      byId(name + "-line").setAttribute("points", points.join(" "));
+      byId(name + "-dot").setAttribute("cx", x(n));
+      byId(name + "-dot").setAttribute("cy", y(stage[field]));
+    }
+    for (const [i, s] of stages.entries()) {
+      const row = byId("series").rows[i];
+      const cells = [i, s.crossover, s.risk, s.follow, s.rule];
+      cells.forEach((value, j) => { row.cells[j].textContent = value; });
+      row.classList.toggle("selected", n === i);
+    }
+    byId("status").textContent = n + " relays, flip probability " + chance.value +
+      ", optimal error " + stage.risk + ". " + stage.rule + ".";
+  }
+  chance.addEventListener("change", update);
+  depth.addEventListener("input", update);
+  update();
+  byId("chart-area").hidden = false;
+</script>
+</body>
+</html>

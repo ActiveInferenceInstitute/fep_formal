@@ -1,0 +1,254 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="676.8pt" height="320.4pt" viewBox="0 0 676.8 320.4" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+ <ns0:title id="panel-title">When is one more reading worth its fee?</ns0:title><ns0:desc id="panel-desc">With half-erasure readings priced at 1/8, stopping now costs 1/2, buying all three costs 7/16, and buying until the first reveal or the third trial costs 9/32. When the bit-zero and bit-one erasure probabilities are 1/4 and 3/4, the conditional error saved by one more reading after 0, 1, 2 and 3 blanks is 3/8, 3/16, 3/40 and 3/112. A price of 1/16 exceeds the fourth saving.</ns0:desc><ns0:defs>
+  <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
+ </ns0:defs>
+ <ns0:g id="figure_1">
+  <ns0:g id="patch_1">
+   <ns0:path d="M 0 320.4  L 676.8 320.4  L 676.8 0  L 0 0  z " style="fill: #ffffff" />
+  </ns0:g>
+  <ns0:g id="axes_1">
+   <ns0:g id="patch_2">
+    <ns0:path d="M 57.528 248.31  L 311.328 248.31  L 311.328 120.15  L 57.528 120.15  z " style="fill: #ffffff" />
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_1">
+    <ns0:g id="xtick_1">
+     <ns0:g id="line2d_1" />
+     <ns0:g id="text_1">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="93.946717" y="259.907656" transform="rotate(-0 93.946717 259.907656)">Stop now</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_2">
+     <ns0:g id="line2d_2" />
+     <ns0:g id="text_2">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="184.428" y="259.908438" transform="rotate(-0 184.428 259.908438)">Buy all three</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_3">
+     <ns0:g id="line2d_3" />
+     <ns0:g id="text_3">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173744" transform="translate(256.928033 260.908633)">Stop at</ns0:text>
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173744" transform="translate(248.039752 272.911367)">first reveal</ns0:text>
+     </ns0:g>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_2">
+    <ns0:g id="ytick_1">
+     <ns0:g id="line2d_4">
+      <ns0:path d="M 57.528 248.31  L 311.328 248.31  " clip-path="url(#p6badfefa5a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_5" />
+     <ns0:g id="text_4">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="53.528" y="252.108828" transform="rotate(-0 53.528 252.108828)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_2">
+     <ns0:g id="line2d_6">
+      <ns0:path d="M 57.528 192.099474  L 311.328 192.099474  " clip-path="url(#p6badfefa5a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_7" />
+     <ns0:g id="text_5">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="53.528" y="195.898302" transform="rotate(-0 53.528 195.898302)">1/4</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_3">
+     <ns0:g id="line2d_8">
+      <ns0:path d="M 57.528 135.888947  L 311.328 135.888947  " clip-path="url(#p6badfefa5a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_9" />
+     <ns0:g id="text_6">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="53.528" y="139.687775" transform="rotate(-0 53.528 139.687775)">1/2</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_7">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="31.031906" y="184.23" transform="rotate(-90 31.031906 184.23)">Expected total loss</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="patch_3">
+    <ns0:path d="M 69.064364 248.31  L 118.82907 248.31  L 118.82907 135.888947  L 69.064364 135.888947  z " clip-path="url(#p6badfefa5a)" style="fill: #096b61" />
+   </ns0:g>
+   <ns0:g id="patch_4">
+    <ns0:path d="M 159.545647 248.31  L 209.310353 248.31  L 209.310353 234.257368  L 159.545647 234.257368  z " clip-path="url(#p6badfefa5a)" style="fill: #096b61" />
+   </ns0:g>
+   <ns0:g id="patch_5">
+    <ns0:path d="M 250.02693 248.31  L 299.791636 248.31  L 299.791636 234.257368  L 250.02693 234.257368  z " clip-path="url(#p6badfefa5a)" style="fill: #096b61" />
+   </ns0:g>
+   <ns0:g id="patch_6">
+    <ns0:path d="M 69.064364 135.888947  L 118.82907 135.888947  L 118.82907 135.888947  L 69.064364 135.888947  z " clip-path="url(#p6badfefa5a)" style="fill: #c5824c" />
+   </ns0:g>
+   <ns0:g id="patch_7">
+    <ns0:path d="M 159.545647 234.257368  L 209.310353 234.257368  L 209.310353 149.941579  L 159.545647 149.941579  z " clip-path="url(#p6badfefa5a)" style="fill: #c5824c" />
+   </ns0:g>
+   <ns0:g id="patch_8">
+    <ns0:path d="M 250.02693 234.257368  L 299.791636 234.257368  L 299.791636 185.073158  L 250.02693 185.073158  z " clip-path="url(#p6badfefa5a)" style="fill: #c5824c" />
+   </ns0:g>
+   <ns0:g id="patch_9">
+    <ns0:path d="M 57.528 248.31  L 57.528 120.15  " style="fill: none; stroke: #81969a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="patch_10">
+    <ns0:path d="M 57.528 248.31  L 311.328 248.31  " style="fill: none; stroke: #81969a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="text_8">
+    <ns0:text style="font-size: 9.7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="57.528" y="113.742" transform="rotate(-0 57.528 113.742)">Erasure 1/2, fee 1/8, at most three readings</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_9">
+    <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="93.946717" y="130.788498" transform="rotate(-0 93.946717 130.788498)">1/2</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_10">
+    <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="184.428" y="144.84113" transform="rotate(-0 184.428 144.84113)">7/16</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_11">
+    <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="274.909283" y="179.972709" transform="rotate(-0 274.909283 179.972709)">9/32</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_12">
+    <ns0:text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="57.528" y="92.15" transform="rotate(-0 57.528 92.15)">Equal erasure rates</ns0:text>
+   </ns0:g>
+   <ns0:g id="legend_1">
+    <ns0:g id="patch_11">
+     <ns0:path d="M 102.805734 301.696594  L 111.805734 301.696594  L 111.805734 295.396594  L 102.805734 295.396594  z " style="fill: #096b61" />
+    </ns0:g>
+    <ns0:g id="text_13">
+     <ns0:text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="115.405734" y="301.696594" transform="rotate(-0 115.405734 301.696594)">Guessing error</ns0:text>
+    </ns0:g>
+    <ns0:g id="patch_12">
+     <ns0:path d="M 189.664172 301.696594  L 198.664172 301.696594  L 198.664172 295.396594  L 189.664172 295.396594  z " style="fill: #c5824c" />
+    </ns0:g>
+    <ns0:g id="text_14">
+     <ns0:text style="font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="202.264172" y="301.696594" transform="rotate(-0 202.264172 301.696594)">Expected fees</ns0:text>
+    </ns0:g>
+   </ns0:g>
+  </ns0:g>
+  <ns0:g id="axes_2">
+   <ns0:g id="patch_13">
+    <ns0:path d="M 406.08 248.31  L 653.112 248.31  L 653.112 120.15  L 406.08 120.15  z " style="fill: #ffffff" />
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_3">
+    <ns0:g id="xtick_4">
+     <ns0:g id="line2d_10" />
+     <ns0:g id="text_15">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="413.611463" y="259.907656" transform="rotate(-0 413.611463 259.907656)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_5">
+     <ns0:g id="line2d_11" />
+     <ns0:g id="text_16">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="488.926098" y="259.907656" transform="rotate(-0 488.926098 259.907656)">1</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_6">
+     <ns0:g id="line2d_12" />
+     <ns0:g id="text_17">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="564.240732" y="259.907656" transform="rotate(-0 564.240732 259.907656)">2</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_7">
+     <ns0:g id="line2d_13" />
+     <ns0:g id="text_18">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="639.555366" y="259.907656" transform="rotate(-0 639.555366 259.907656)">3</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_19">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="529.596" y="273.908438" transform="rotate(-0 529.596 273.908438)">Blank readings already seen</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_4">
+    <ns0:g id="ytick_4">
+     <ns0:g id="line2d_14">
+      <ns0:path d="M 406.08 248.31  L 653.112 248.31  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_15" />
+     <ns0:g id="text_20">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="402.08" y="252.108828" transform="rotate(-0 402.08 252.108828)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_5">
+     <ns0:g id="line2d_16">
+      <ns0:path d="M 406.08 208.754444  L 653.112 208.754444  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_17" />
+     <ns0:g id="text_21">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="402.08" y="212.553273" transform="rotate(-0 402.08 212.553273)">1/8</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_6">
+     <ns0:g id="line2d_18">
+      <ns0:path d="M 406.08 169.198889  L 653.112 169.198889  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_19" />
+     <ns0:g id="text_22">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="402.08" y="172.997717" transform="rotate(-0 402.08 172.997717)">1/4</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_7">
+     <ns0:g id="line2d_20">
+      <ns0:path d="M 406.08 129.643333  L 653.112 129.643333  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke: #dbe4e1; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_21" />
+     <ns0:g id="text_23">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173744" x="402.08" y="133.442161" transform="rotate(-0 402.08 133.442161)">3/8</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_24">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173744" transform="translate(366.580195 237.721406) rotate(-90)">Expected error saved</ns0:text>
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173744" transform="translate(378.58293 236.379219) rotate(-90)">by one more reading</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="line2d_22">
+    <ns0:path d="M 406.08 228.532222  L 653.112 228.532222  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #964625; stroke-width: 1.8" />
+   </ns0:g>
+   <ns0:g id="patch_14">
+    <ns0:path d="M 406.08 248.31  L 406.08 120.15  " style="fill: none; stroke: #81969a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="patch_15">
+    <ns0:path d="M 406.08 248.31  L 653.112 248.31  " style="fill: none; stroke: #81969a; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="text_25">
+    <ns0:text style="font-size: 9.7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="406.08" y="113.742" transform="rotate(-0 406.08 113.742)">Erasure 1/4 or 3/4, at most four readings</ns0:text>
+   </ns0:g>
+   <ns0:g id="line2d_23">
+    <ns0:path d="M 413.611463 129.643333  L 488.926098 188.976667  L 564.240732 224.576667  L 639.555366 239.83381  " clip-path="url(#pe6b38c641a)" style="fill: none; stroke: #096b61; stroke-width: 2.1; stroke-linecap: square" />
+    <ns0:defs>
+     <ns0:path id="m12fca349ad" d="M 0 3  C 0.795609 3 1.55874 2.683901 2.12132 2.12132  C 2.683901 1.55874 3 0.795609 3 0  C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132  C 1.55874 -2.683901 0.795609 -3 0 -3  C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132  C -2.683901 -1.55874 -3 -0.795609 -3 0  C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132  C -1.55874 2.683901 -0.795609 3 0 3  z " style="stroke: #096b61" />
+    </ns0:defs>
+    <ns0:g clip-path="url(#pe6b38c641a)">
+     <ns0:use ns1:href="#m12fca349ad" x="413.611463" y="129.643333" style="fill: #096b61; stroke: #096b61" />
+     <ns0:use ns1:href="#m12fca349ad" x="488.926098" y="188.976667" style="fill: #096b61; stroke: #096b61" />
+     <ns0:use ns1:href="#m12fca349ad" x="564.240732" y="224.576667" style="fill: #096b61; stroke: #096b61" />
+     <ns0:use ns1:href="#m12fca349ad" x="639.555366" y="239.83381" style="fill: #096b61; stroke: #096b61" />
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="text_26">
+    <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="422.611463" y="130.643333" transform="rotate(-0 422.611463 130.643333)">3/8</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_27">
+    <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="490.926098" y="181.976667" transform="rotate(-0 490.926098 181.976667)">3/16</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_28">
+    <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="566.240732" y="217.576667" transform="rotate(-0 566.240732 217.576667)">3/40</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_29">
+    <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173744" x="639.555366" y="225.83381" transform="rotate(-0 639.555366 225.83381)">3/112</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_30">
+    <ns0:text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="406.08" y="92.15" transform="rotate(-0 406.08 92.15)">Truth-dependent erasures</ns0:text>
+   </ns0:g>
+  </ns0:g>
+  <ns0:g id="text_31">
+   <ns0:text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="30.456" y="24.03" transform="rotate(-0 30.456 24.03)">When is one more reading worth its fee?</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_32">
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173744" x="30.456" y="49.9824" transform="rotate(-0 30.456 49.9824)">A fair bit. A wrong report costs one. A visible bit can always be reported correctly.</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_33">
+   <ns0:text style="font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #964625" x="406.08" y="298.9332" transform="rotate(-0 406.08 298.9332)">Dashed line   ·   Fee of 1/16</ns0:text>
+  </ns0:g>
+ </ns0:g>
+ <ns0:defs>
+  <ns0:clipPath id="p6badfefa5a">
+   <ns0:rect x="57.528" y="120.15" width="253.8" height="128.16" />
+  </ns0:clipPath>
+  <ns0:clipPath id="pe6b38c641a">
+   <ns0:rect x="406.08" y="120.15" width="247.032" height="128.16" />
+  </ns0:clipPath>
+ </ns0:defs>
+</ns0:svg>

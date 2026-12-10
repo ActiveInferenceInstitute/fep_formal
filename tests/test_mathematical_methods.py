@@ -920,6 +920,162 @@ def test_cli_methods_branch_is_portable_and_explicit_roots_fail_closed(
     assert "FEP_FORMAL_PROJECT_ROOT" not in os.environ
 
 
+def test_map_value_cli_reads_joint_counts_without_a_catalogue(tmp_path, capsys):
+    # The explicit root has no catalogue owners. Input-driven commands still work.
+    command = ["--project-root", str(tmp_path), "methods", "map-value", "--counts"]
+    assert cli.main([*command, "[[7, 1], [2, 5]]"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "ok"
+    assert report["source_origin"] == "numerical-input"
+    assert report["result"] == {
+        "total_count": 15,
+        "fixed_success_count": 9,
+        "observed_success_count": 12,
+        "common_optimal_classes": [],
+        "gain": {"numerator": 1, "denominator": 5},
+    }
+
+    assert cli.main([*command, "[[2, 2], [0, 4], [0, 0]]"]) == 0
+    tied = json.loads(capsys.readouterr().out)["result"]
+    assert tied["common_optimal_classes"] == [1]
+    assert tied["gain"] == {"numerator": 0, "denominator": 1}
+
+
+@pytest.mark.parametrize(
+    "invalid", ["[", "1", "[1, 2]", "[[1.5]]", "[[true]]", "[[1], []]"]
+)
+def test_map_value_cli_returns_structured_input_errors(invalid, capsys):
+    assert cli.main(["methods", "map-value", "--counts", invalid]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
+def test_cli_checks_a_supplied_channel_witness_without_a_checkout(tmp_path, capsys):
+    command = [
+        "--project-root",
+        str(tmp_path),
+        "methods",
+        "check-garbling",
+        "--source",
+        "[[3,1,0],[0,2,2]]",
+        "--target",
+        "[[14,10],[4,20]]",
+        "--postprocessor",
+    ]
+    assert cli.main([*command, "[[2,1],[1,2],[0,3]]"]) == 0
+    passed = json.loads(capsys.readouterr().out)
+    assert passed["source_origin"] == "numerical-input"
+    assert passed["result"]["matches"] is True
+    assert passed["result"]["first_mismatch"] is None
+    assert passed["result"]["simulated_counts"] == [[7, 5], [2, 10]]
+
+    assert cli.main([*command, "[[1,2],[1,2],[0,3]]"]) == 0
+    rejected = json.loads(capsys.readouterr().out)
+    assert rejected["status"] == "ok"
+    assert rejected["result"]["matches"] is False
+    assert rejected["result"]["first_mismatch"] == {
+        "input_index": 0,
+        "output_index": 0,
+        "expected": {"numerator": 7, "denominator": 12},
+        "simulated": {"numerator": 1, "denominator": 3},
+    }
+
+    assert cli.main([*command, "[[0,0],[0,0],[0,0]]"]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
+def test_decision_value_cli_reports_exact_loss_reduction(tmp_path, capsys):
+    command = [
+        "--project-root",
+        str(tmp_path),
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[7, 1], [2, 5]]",
+        "--losses",
+    ]
+    assert cli.main([*command, "[[0, 2, 1], [6, 0, 1]]"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_origin"] == "numerical-input"
+    assert report["result"] == {
+        "total_count": 15,
+        "fixed_loss_sum": 15,
+        "observed_loss_sum": 10,
+        "common_optimal_actions": [],
+        "gain": {"numerator": 1, "denominator": 3},
+    }
+    assert cli.main([*command, "[[0, 1], [1, 0]]"]) == 0
+    assert json.loads(capsys.readouterr().out)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 5,
+    }
+
+
+def test_decision_value_cli_distinguishes_observation_resolutions(capsys):
+    command = [
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[5, 0], [0, 3], [1, 5]]",
+        "--losses",
+        "[[0, 4, 1], [6, 0, 1]]",
+        "--groups",
+    ]
+    assert cli.main([*command, "[2, 2, 7]"]) == 0
+    result = json.loads(capsys.readouterr().out)["result"]
+    assert result["group_labels"] == [2, 7]
+    assert result["grouped_loss_sum"] == 12
+    assert result["group_gain"] == {"numerator": 1, "denominator": 7}
+    assert result["refinement_gain"] == {"numerator": 4, "denominator": 7}
+    assert result["gain"] == {"numerator": 5, "denominator": 7}
+
+    for invalid in ("[0, false, 1]", "[0, 1]", "null"):
+        assert cli.main([*command, invalid]) == 1
+        assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
+def test_decision_value_cli_evaluates_and_validates_a_noisy_signal(capsys):
+    command = [
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[4,1],[1,4]]",
+        "--losses",
+        "[[0,1],[1,0]]",
+        "--channel",
+    ]
+    assert cli.main([*command, "[[3,1],[1,3]]"]) == 0
+    value = json.loads(capsys.readouterr().out)["result"]
+    assert value["output_counts"] == [[13, 7], [7, 13]]
+    assert value["scaled_channel_loss_sum"] == 14
+    assert value["channel_risk"] == {"numerator": 7, "denominator": 20}
+    assert (
+        value["channel_gain"]
+        == value["refinement_gain"]
+        == {
+            "numerator": 3,
+            "denominator": 20,
+        }
+    )
+    assert value["common_optimal_actions_by_output"] == [[], []]
+
+    assert cli.main([*command, "[[3,1],[1,2]]"]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+    with pytest.raises(SystemExit) as error:
+        cli.main([*command, "[[3,1],[1,3]]", "--groups", "[0,1]"])
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize("losses", ["[", "[[1, 2]]", "[[2, 3], [1, false]]"])
+def test_decision_value_cli_reports_invalid_losses(losses, capsys):
+    assert (
+        cli.main(
+            ["methods", "decision-value", "--counts", "[[2, 1]]", "--losses", losses]
+        )
+        == 1
+    )
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
 def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_path):
     """Build real wheel bytes and exercise public API/CLI in an isolated interpreter."""
     uv = shutil.which("uv")
@@ -963,7 +1119,8 @@ def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_pat
 import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
-from fep_formal.methods import load_packaged_formalism_query
+from fep_formal.methods import check_channel_garbling, finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
+from fep_formal.methods import channel_deficiency, check_channel_deficiency, check_channel_separation, find_channel_garbling
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -974,6 +1131,22 @@ assert inspect_topic(model, 'fep-038')['primary_theorem_qualified'].startswith('
 assert finite_expectation((0.25, 0.75), (0.0, 4.0)) == 3.0
 assert log_partition((0.25, 0.75), (0.0, 0.0)) == 0.0
 assert exponential_tilt((0.25, 0.75), (0.0, 0.0)) == (0.25, 0.75)
+assert finite_map_value([[7, 1], [2, 5]]).gain.as_integer_ratio() == (1, 5)
+assert finite_decision_value([[7, 1], [2, 5]], [[0, 2, 1], [6, 0, 1]]).gain.as_integer_ratio() == (1, 3)
+grouped = finite_grouped_decision_value([[5, 0], [0, 3], [1, 5]], [[0, 4, 1], [6, 0, 1]], [0, 0, 1])
+assert (grouped.fixed_loss_sum, grouped.grouped_loss_sum, grouped.observed_loss_sum) == (14, 12, 4)
+assert grouped.group_gain + grouped.refinement_gain == grouped.gain
+channel = finite_channel_decision_value([[4,1],[1,4]], [[0,1],[1,0]], [[3,1],[1,3]])
+assert channel.channel_risk.as_integer_ratio() == (7, 20)
+assert check_channel_garbling([[1,0],[0,1]], [[3,1],[1,3]], [[6,2],[2,6]]).matches
+source, target = [[3,1],[1,3]], [[5,3],[3,5]]
+witness = find_channel_garbling(source, target).postprocessor
+assert check_channel_garbling(source, target, witness).matches
+approximate = channel_deficiency([[5,3],[3,5]], [[3,1],[1,3]])
+assert approximate.distance.as_integer_ratio() == (1, 8)
+assert check_channel_deficiency([[5,3],[3,5]], [[3,1],[1,3]], approximate.postprocessor, approximate.payoffs).is_optimal
+certificate = find_channel_garbling(target, source).separation
+assert check_channel_separation(target, source, certificate.payoffs).separates
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True
@@ -1014,6 +1187,23 @@ print(json.dumps({{'topics':len(model.metadata.topic_ids), 'artifacts':len(paths
         text=True,
     )
     assert json.loads(result.stdout)["source_origin"] == "installed_package"
+    found = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "find-garbling",
+            "--source",
+            "[[1],[1]]",
+            "--target",
+            "[[1,0],[0,1]]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(found.stdout)["result"]["separation"]["separates"] is True
     gibbs_result = subprocess.run(
         [
             str(console),
@@ -1036,6 +1226,60 @@ print(json.dumps({{'topics':len(model.metadata.topic_ids), 'artifacts':len(paths
     assert gibbs_report["source_origin"] == "numerical-input"
     assert gibbs_report["result"]["identity_within_roundoff"] is True
     assert abs(gibbs_report["result"]["duality_gap"]) < 1e-14
+    decision = subprocess.run(
+        [str(console), "methods", "map-value", "--counts", "[[7, 1], [2, 5]]"],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(decision.stdout)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 5,
+    }
+    cost = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "decision-value",
+            "--counts",
+            "[[7, 1], [2, 5]]",
+            "--losses",
+            "[[0, 2, 1], [6, 0, 1]]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(cost.stdout)["result"]["gain"] == {
+        "numerator": 1,
+        "denominator": 3,
+    }
+    grouped = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "decision-value",
+            "--counts",
+            "[[5,0],[0,3],[1,5]]",
+            "--losses",
+            "[[0,4,1],[6,0,1]]",
+            "--groups",
+            "[0,0,1]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(grouped.stdout)["result"]["refinement_gain"] == {
+        "numerator": 4,
+        "denominator": 7,
+    }
     before = {
         path.relative_to(output): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in output.rglob("*")

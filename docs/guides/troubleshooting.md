@@ -1,5 +1,21 @@
 # Troubleshooting
 
+## The catalog completed with zero verified topics
+
+Check the command's `mode`, `complete` and `run_dir` fields. In `catalogue`
+mode, a complete report with zero verified topics means the offline data
+checks and artifact generation succeeded. To examine its stages, open
+`index.md` in that run directory. To check a theorem with the compiler,
+follow the [one-topic native check](quickref.md#compile-a-theorem-locally).
+
+## Topic inspection reports that the source changed
+
+`methods inspect` and `methods analyze` read and hash their source inputs.
+If they report `source changed during methods analysis`, finish any active
+edit or generator that writes those inputs and rerun the same command.
+For a checkout you are editing, pass `--project-root .` before `methods`
+from the checkout root so the result identifies its origin as `checkout`.
+
 ## Preflight fails
 
 Run `uv run fep-formal preflight`. The JSON lists the exact missing capability.
