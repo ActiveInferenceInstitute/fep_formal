@@ -269,6 +269,33 @@ of one. A second copy of the realized reading preserves Bayes risk exactly.
 The native half-erasure example also allows any observation law at a
 third truth with zero prior probability. [Mathlib repeated-observation proof](MathlibRepeatedObservation.lean)
 
+### When blanks carry evidence
+
+Begin with prior probabilities 4/5 for bit 0 and 1/5 for bit 1. A sensor
+goes blank with probability 1/4 at bit 0 and 3/4 at bit 1. At each
+measurement a nonblank reading reveals the truth. After `n` conditionally independent
+readings that all went blank, the two posterior weights are proportional to
+`4 × 1ⁿ` and `3ⁿ`. With unit mistake costs the best report switches to 1
+on the second blank. The final column averages over **all** possible
+histories, including those in which the truth was revealed.
+
+| Number of readings | Probability of bit 1 given all blanks | Best report given all blanks | Minimum expected loss |
+| ---: | ---: | ---: | ---: |
+| 0 | 1/5 | 0 | 1/5 |
+| 1 | 3/7 | 0 | 3/20 |
+| 2 | 9/13 | 1 | 1/20 |
+| 3 | 27/31 | 1 | 1/80 |
+
+More generally, let πₜ be the prior weight of truth `t`, let `cₜ` be the loss
+for misreporting it, and let `eᵢₜ` be its conditional erasure probability on
+reading `i`. For a probability prior, the minimum expected loss is
+`min(π₀ c₀ ∏ᵢ eᵢ₀, π₁ c₁ ∏ᵢ eᵢ₁)`. This includes different instruments at
+different times. For a fair bit, unit costs and a shared erasure rate `e`,
+the result is `eⁿ/2`. With zero readings the empty product is one. Retaining
+any positive number of copies of a single reading gives error `e/2`.
+The explorer varies the prior, loss, conditional erasure rates and horizon.
+[Offline blank-reading explorer](blank-readings.html) · [Ordered-history count proof](ReadingSchedule.lean) · [Native finite-horizon theorem](MathlibReadingHorizon.lean) · [Fresh and copied histories](erasure-horizon.svg)
+
 ## Choosing between two sensors
 
 Suppose two independent fair bits describe the truth. One sensor reports the
@@ -397,6 +424,48 @@ action. The native theorem also gives the sharper bound obtained by
 averaging the simulator's row distances under the chosen prior.
 [Deficiency curve](directed-deficiency.svg) · [Risk bound and sharp example](MathlibApproximateSimulation.lean) · [Certificate API](../../docs/reference/python/methods.md#how-closely-can-one-channel-simulate-another)
 
+### Replay a serialized certificate in Lean
+
+Take a blind source with two equiprobable outputs at either truth. The
+target instead has conditional report probabilities `(3,1,0)/4` and
+`(0,1,3)/4`. The supplied postprocessor produces their midpoint
+`(3,2,3)/8` at both inputs, at total variation distance 3/8 from each
+target row. For a fair truth, the supplied payoff matrix rewards reports
+0 and 1 at truth 0 and report 2 at truth 1. The target earns 7/8, while
+the blind source can earn at most 1/2. The resulting lower bound of 3/8
+equals the simulator's upper bound. [Certificate JSON](rectangular-deficiency.json) · [Certificate diagram](rectangular-certificate.svg)
+
+From the repository root with the pinned native workspace prepared, run:
+
+```sh
+proofs=specs/finite-map-information
+uv run --locked python "$proofs/replay_deficiency.py" "$proofs/rectangular-deficiency.json"
+```
+
+The versioned JSON document carries both channels, the postprocessor,
+payoffs and reduced fraction. The Python loader validates it and rechecks
+both bounds. During compilation, Lean's JSON parser separately reads the
+original UTF-8 bytes and checks that the document describes the typed
+matrices, payoff and fraction. The Lean kernel then checks row sums and
+rational arithmetic. `FEP.SerializedDeficiency.attained` proves that the
+supplied postprocessor attains 3/8. `FEP.SerializedDeficiency.verified`
+proves **3/8 is the least worst-input error over all real stochastic
+postprocessors** for those two channels. Add `--emit-lean PATH.lean` to
+retain the checked source, including the embedded document. Use the
+following command to produce a new certificate in the same format.
+
+```sh
+uv run --locked fep-formal methods channel-deficiency --source '[[1,1],[1,1]]' \
+  --target '[[3,1,0],[0,1,3]]' --certificate > /tmp/rectangular-deficiency.json
+uv run --locked python specs/finite-map-information/replay_deficiency.py /tmp/rectangular-deficiency.json
+```
+
+Two distinct simulators may certify the same optimum. For example, making
+both postprocessor rows `[3,2,3]` produces exactly the same simulated
+channel for this blind source. A scaled ticket encoding of any channel is
+also valid. The certificate proves a statement about the matrices
+contained in the document. [Lean verifier](MathlibDeficiencyCertificate.lean) · [Replay command](replay_deficiency.py)
+
 ## Worked examples in companion projects
 
 Can one reading simulate two fresh readings of the same truth? In the GNN
@@ -408,6 +477,17 @@ Projection from the pair back to one reading is exact. A copied pair can
 also be simulated exactly in either direction. The classification error
 for the fresh pair is a different quantity, **11/128** under the supplied
 fair prior.
+
+Replay the GNN single-to-pair result from its saved nine-report certificate.
+The input rows use the GNN likelihood; within each target row, entries
+are ordered pairs in lexicographic order. Lean checks the simulator's
+attained value as well as global optimality at 19/160.
+[GNN certificate](gnn-one-to-two-deficiency.json)
+
+```sh
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  specs/finite-map-information/gnn-one-to-two-deficiency.json
+```
 
 ```python
 from fractions import Fraction
@@ -429,9 +509,9 @@ given prior is invariant to that choice.
 
 | Question | What to reproduce |
 | --- | --- |
-| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. The example reads the declared likelihood and reporting matrices from the model. [GNN model and checker](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/50084a7c2f7dacdd4cb3610288cfd4fa87683e2c/examples/finite_decisions) |
-| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. With one false alarm costing one, pooling cells into zones preserves the fitted optimum exactly at missed-flood cost zero or from 1/3 through 2/3 inclusive. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/03d8eb76daf5104fd99c251bdfe3e6ac0226455f/docs/guides/flood-warning-zones.md) |
-| Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. The same reading label can occur in two fresh trials or in a duplicated record. Two reports of reading zero give posterior probability 9/10 or 3/4 for class A, respectively. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/87d75c3fe8a1cf3482377481d038bc42e91886b8/docs/integration/finite-decision-annotations.md) |
+| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. At eight fresh readings, 45 count vectors suffice to score all 6,561 ordered histories. Copying the first reading still gives error 3/16. [GNN model and checker](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/34bacbf3330cf2a10d37bb00d7e186c9d5ce5e8c/examples/finite_decisions) |
+| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. The GEO-specific policy certificate reproduces both losses by checking the groups and recommended actions. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/7474347774e0b779316e9e5e73e5b59d7f6cb6db/docs/guides/flood-warning-zones.md) · [Policy certificate](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/7474347774e0b779316e9e5e73e5b59d7f6cb6db/docs/guides/flood-warning-zones-certificate.json) |
+| Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. The same reading label can occur in two fresh trials or in a duplicated record. With five fresh readings, 243 possible histories reduce to eleven posterior odds. The optimal error is 903/6250 for fresh readings and 3/10 for copies. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/929c827ffcc6e6615df06322812ddcde615693de/docs/integration/finite-decision-annotations.md) |
 
 ## Proofs and executable checks
 
@@ -439,6 +519,7 @@ given prior is invariant to that choice.
 | --- | --- |
 | [FiniteMAP.lean](FiniteMAP.lean) | `FEP.FiniteMAP` defines row losses and proves policy optimality, the common-action erasure criterion, and the identity between zero–one loss reduction and MAP success gain. |
 | [ErasureCoupling.lean](ErasureCoupling.lean) | `attainable_iff` characterizes all joint blank counts for a fixed denominator and marginal. `pair_mistakes` and `single_mistakes` compute the minimizing losses from the joint table. |
+| [ReadingSchedule.lean](ReadingSchedule.lean) | `count_total` normalizes the full ordered-history table. `report_false_after_blanks_iff` identifies when 0 is optimal after only blanks. `optimal_loss` allows different per-truth and per-reading rates and mistake costs. |
 | [GroupedDecision.lean](GroupedDecision.lean) | `FEP.GroupedDecision` proves pooling preserves mass and fixed losses, orders fine, grouped and erased risks, and characterizes both equalities. `gains_telescope` proves the two gains add. |
 | [RandomizedDecision.lean](RandomizedDecision.lean) | `FEP.FiniteMAP.channelCost_rowLoss` relates weighted risks to the output count table. `fineLoss_eq_channelLoss_iff` gives the equality criterion, and `BinaryFourToOne.optimalLoss` proves the crossover formula. |
 | [ChannelComposition.lean](ChannelComposition.lean) | `FiniteChannel.compose_row_sum` proves the product denominator, `channelCost_compose` identifies the final losses, and `sequential_loss_bounds` orders the risks before and after each relay. |
@@ -456,6 +537,8 @@ given prior is invariant to that choice.
 | [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
 | [MathlibClassConditional.lean](MathlibClassConditional.lean) | `classConditional_compProd` reconstructs the whole joint measure in truth-first order. `classConditional_avgRisk` and `classConditional_bayesRisk` identify the risks for every choice of law on a null column. |
 | [MathlibRepeatedObservation.lean](MathlibRepeatedObservation.lean) | `forget_pair` recovers the first marginal of a conditionally independent experiment. `bayesRisk_copy_eq` treats copying one realized reading. `HalfErasure.one_risk` and `HalfErasure.two_risk` give the two native optima. |
+| [MathlibReadingHorizon.lean](MathlibReadingHorizon.lean) | `forget_last` recovers the prefix of an independent observation schedule. `fresh_common_rate` and `copied_common_rate` give the exact fair-bit risks for fresh readings at every depth and copies at positive depths. |
+| [MathlibDeficiencyCertificate.lean](MathlibDeficiencyCertificate.lean) | `checked_post_attains` verifies the supplied postprocessor's attained error. `optimal_of_certificate` proves the claimed rational value is least over all real stochastic simulators. |
 | [MathlibApproximateSimulation.lean](MathlibApproximateSimulation.lean) | `ticket_bayesRisk_le_of_rowTV` bounds native Bayes risk from a supplied simulator. `FairBit.sharp_half` proves that simulating a perfect bit with an uninformative coin has minimum worst-row distance 1/2. |
 | [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |
 
@@ -476,13 +559,14 @@ the first disagreement in row-major order. [Getting started](../../docs/guides/g
 uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_finite_map_value.py tests/test_finite_decision_value.py \
   tests/test_finite_grouped_decision_value.py tests/test_finite_channel_decision_value.py \
-  tests/test_channel_comparison.py tests/test_channel_feasibility.py tests/test_channel_deficiency.py
+  tests/test_channel_comparison.py tests/test_channel_feasibility.py tests/test_channel_deficiency.py \
+  tests/test_channel_deficiency_certificate.py
 ```
 
-Two native modules use the finite probability foundation. Six more
+Two native modules use the finite probability foundation. Eight more
 connect those results to the repository's measure-theoretic decision-risk
-foundation. The full checker compiles all eight in temporary storage and
-audits 45 named declarations. The native acceptance suite runs the same
+foundation. The full checker compiles all ten in temporary storage and
+audits their named declarations. The native acceptance suite runs the same
 check. Pass `--finite` to check just the finite laws and kernels, including
 five named results on normalization, expectation, equivalence and
 composition. The checker accepts a matching prebuilt workspace at
@@ -492,19 +576,19 @@ composition. The checker accepts a matching prebuilt workspace at
 uv run --locked fep-formal setup
 (cd lean && lake build +FepSketches.finite_probability:olean +Mathlib.Data.Rat.Cast.Order:olean)
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py --finite
-(cd lean && lake build +FepSketches.decision_risk:olean +FepSketches.finite_markov_dynamics:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean)
+(cd lean && lake build +FepSketches.decision_risk:olean +FepSketches.finite_markov_dynamics:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean +Mathlib.Data.Fin.VecNotation:olean)
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
 ```
 
-The eight chart generators also reproduce the partition, relay and witness
-explorers. The erasure coupling explorer is a standalone HTML source file.
+The nine chart generators also reproduce the partition, relay and witness
+explorers. The erasure coupling and finite-horizon explorers are standalone HTML files.
 Render into an output directory, then check each tracked asset for drift.
 Omitting `--output-dir` on a render writes the assets beside the script.
 
 ```sh
 proofs=specs/finite-map-information
 figures=output/finite-map-information
-for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk class_conditional sensor_experiments
+for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk class_conditional sensor_experiments decision_certificates
 do
   uv run --locked python "$proofs/render_${chart}.py" --output-dir "$figures"
   uv run --locked python "$proofs/render_${chart}.py" --check
@@ -521,6 +605,7 @@ uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_fig
   specs/finite-map-information/test_channel_witness_figure.py \
   specs/finite-map-information/test_class_conditional_figure.py \
   specs/finite-map-information/test_sensor_experiment_figures.py \
+  specs/finite-map-information/test_decision_certificate_figures.py \
   specs/finite-map-information/test_erasure_coupling.py
 ```
 

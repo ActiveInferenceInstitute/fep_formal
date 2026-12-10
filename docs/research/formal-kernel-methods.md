@@ -244,6 +244,18 @@ probability 1/2 and the device always reveals exactly one of the two,
 risk falls to zero. The joint erasure mechanism determines which answer
 applies. [Paired report tables](../../specs/finite-map-information/repeated-erasure.svg) · [Native repeated-observation proofs](../../specs/finite-map-information/MathlibRepeatedObservation.lean)
 
+### From two readings to a finite horizon
+
+With a fair hidden bit and a fixed conditional erasure probability
+`e`, an independent sequence of `n` readings leaves the truth unknown
+exactly when all readings erase. Its minimum error is `e^n/2`.
+Copying a single reading keeps error at `e/2` for every positive
+horizon. Both models start at `1/2` before any reading. At `e = 1/2`,
+three independent readings have risk `1/16` while three copies have risk
+`1/4`. When the erasure rates depend on the hidden bit, the all-blank word
+can change the posterior. The explorer also accepts different priors and
+costs for a wrong report. [Horizon risk and count distributions](../../specs/finite-map-information/erasure-horizon.svg) · [Offline blank-reading explorer](../../specs/finite-map-information/blank-readings.html) · [Native horizon proofs](../../specs/finite-map-information/MathlibReadingHorizon.lean)
+
 ### Checking a proposed simulation
 
 Given a source experiment and a target experiment on the same inputs,
@@ -357,6 +369,30 @@ in the unit interval measurable in the action. For a candidate payoff
 table, `payoffLowerBound_le` also proves that the checker's normalized
 payoff gap is a lower bound on every simulator's worst-row error.
 [Directed distances in both orders](../../specs/finite-map-information/directed-deficiency.svg) · [Native risk bound](../../specs/finite-map-information/MathlibApproximateSimulation.lean) · [API with exact certificate replay](../reference/python/methods.md#how-closely-can-one-channel-simulate-another)
+
+### Replaying a saved optimum
+
+The rectangular example has two fair-coin source reports and three target
+reports. The proposed postprocessor outputs probabilities `(3/8, 1/4, 3/8)`
+at either input. Both target rows have total variation distance `3/8`
+from that distribution. The unit-range payoff gives `7/8` from a target
+and at most `1/2` from a source, independently forcing distance at least
+`3/8`. The postprocessor and payoff together establish the positive
+optimum. [Rectangular certificate](../../specs/finite-map-information/rectangular-deficiency.json) · [Visual derivation](../../specs/finite-map-information/rectangular-certificate.svg)
+
+To reproduce the Lean check from the repository root, use the prepared
+pinned workspace and run the command below. It reads the saved matrices,
+normalizes their ticket counts and checks the claimed rational distance.
+In the `FEP.SerializedDeficiency` namespace, `attained` identifies the
+error of the proposed reporting matrix and `verified` proves it is the
+least error over all real stochastic postprocessors.
+
+```sh
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  specs/finite-map-information/rectangular-deficiency.json
+```
+
+[Replay command](../../specs/finite-map-information/replay_deficiency.py) · [Rational check and optimality theorem](../../specs/finite-map-information/MathlibDeficiencyCertificate.lean)
 
 ### Finite Markov blankets
 

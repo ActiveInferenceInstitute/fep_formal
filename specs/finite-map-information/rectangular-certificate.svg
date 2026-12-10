@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" width="673.2pt" height="295.2pt" viewBox="0 0 673.2 295.2" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+ <ns0:title id="panel-title">Two ways to certify the same simulation error</ns0:title><ns0:desc id="panel-desc">The target puts probabilities (3/4, 1/4, 0) and (0, 1/4, 3/4) on reports A, B and C. The witnessed simulation has (3/8, 1/4, 3/8) at either input. Each row has total variation distance 3/8. The unit-range payoff scores 7/8 at the target and at most 1/2 at the source, forcing distance at least 3/8.</ns0:desc><ns0:defs>
+  <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
+ </ns0:defs>
+ <ns0:g id="figure_1">
+  <ns0:g id="patch_1">
+   <ns0:path d="M 0 295.2  L 673.2 295.2  L 673.2 0  L 0 0  z " style="fill: #ffffff" />
+  </ns0:g>
+  <ns0:g id="axes_1">
+   <ns0:g id="patch_2">
+    <ns0:path d="M 104.346 228.78  L 350.064 228.78  L 350.064 95.94  L 104.346 95.94  z " style="fill: #ffffff" />
+   </ns0:g>
+   <ns0:g id="patch_3">
+    <ns0:path d="M 104.346 101.978182  L 288.6345 101.978182  L 288.6345 130.202633  L 104.346 130.202633  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #146c63" />
+   </ns0:g>
+   <ns0:g id="patch_4">
+    <ns0:path d="M 288.6345 101.978182  L 350.064 101.978182  L 350.064 130.202633  L 288.6345 130.202633  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #bfdacf" />
+   </ns0:g>
+   <ns0:g id="patch_5">
+    <ns0:path d="M 104.346 148.247774  L 196.49025 148.247774  L 196.49025 176.472226  L 104.346 176.472226  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #146c63" />
+   </ns0:g>
+   <ns0:g id="patch_6">
+    <ns0:path d="M 196.49025 148.247774  L 257.91975 148.247774  L 257.91975 176.472226  L 196.49025 176.472226  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #bfdacf" />
+   </ns0:g>
+   <ns0:g id="patch_7">
+    <ns0:path d="M 257.91975 148.247774  L 350.064 148.247774  L 350.064 176.472226  L 257.91975 176.472226  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #935433" />
+   </ns0:g>
+   <ns0:g id="patch_8">
+    <ns0:path d="M 104.346 194.517367  L 165.7755 194.517367  L 165.7755 222.741818  L 104.346 222.741818  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #bfdacf" />
+   </ns0:g>
+   <ns0:g id="patch_9">
+    <ns0:path d="M 165.7755 194.517367  L 350.064 194.517367  L 350.064 222.741818  L 165.7755 222.741818  z " clip-path="url(#p3fbb2f4cb6)" style="fill: #935433" />
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_1" />
+   <ns0:g id="matplotlib.axis_2">
+    <ns0:g id="ytick_1">
+     <ns0:g id="line2d_1" />
+     <ns0:g id="text_1">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173541" x="99.346" y="119.889236" transform="rotate(-0 99.346 119.889236)">Target at 0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_2">
+     <ns0:g id="line2d_2" />
+     <ns0:g id="text_2">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(48.813187 160.65834)">Simulated</ns0:text>
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(27.766312 172.661074)">at either input</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_3">
+     <ns0:g id="line2d_3" />
+     <ns0:g id="text_3">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #173541" x="99.346" y="212.428421" transform="rotate(-0 99.346 212.428421)">Target at 1</ns0:text>
+     </ns0:g>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="text_4">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="196.49025" y="118.817947" transform="rotate(-0 196.49025 118.817947)">3/4</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_5">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173541" x="319.34925" y="118.817947" transform="rotate(-0 319.34925 118.817947)">1/4</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_6">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="150.418125" y="165.087539" transform="rotate(-0 150.418125 165.087539)">3/8</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_7">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173541" x="227.205" y="165.087539" transform="rotate(-0 227.205 165.087539)">1/4</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_8">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="303.991875" y="165.087539" transform="rotate(-0 303.991875 165.087539)">3/8</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_9">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #173541" x="135.06075" y="211.357132" transform="rotate(-0 135.06075 211.357132)">1/4</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_10">
+    <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #ffffff" x="257.91975" y="211.357132" transform="rotate(-0 257.91975 211.357132)">3/4</ns0:text>
+   </ns0:g>
+   <ns0:g id="text_11">
+    <ns0:text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173541" x="104.346" y="85.94" transform="rotate(-0 104.346 85.94)">Conditional output probabilities</ns0:text>
+   </ns0:g>
+   <ns0:g id="legend_1">
+    <ns0:g id="patch_10">
+     <ns0:path d="M 139.722617 256.504116  L 149.697617 256.504116  L 149.697617 249.854116  L 139.722617 249.854116  z " style="fill: #146c63" />
+    </ns0:g>
+    <ns0:g id="text_12">
+     <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="152.547617" y="256.504116" transform="rotate(-0 152.547617 256.504116)">Report A</ns0:text>
+    </ns0:g>
+    <ns0:g id="patch_11">
+     <ns0:path d="M 200.209414 256.504116  L 210.184414 256.504116  L 210.184414 249.854116  L 200.209414 249.854116  z " style="fill: #bfdacf" />
+    </ns0:g>
+    <ns0:g id="text_13">
+     <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="213.034414" y="256.504116" transform="rotate(-0 213.034414 256.504116)">Report B</ns0:text>
+    </ns0:g>
+    <ns0:g id="patch_12">
+     <ns0:path d="M 260.715508 256.504116  L 270.690508 256.504116  L 270.690508 249.854116  L 260.715508 249.854116  z " style="fill: #935433" />
+    </ns0:g>
+    <ns0:g id="text_14">
+     <ns0:text style="font-size: 9.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="273.540508" y="256.504116" transform="rotate(-0 273.540508 256.504116)">Report C</ns0:text>
+    </ns0:g>
+   </ns0:g>
+  </ns0:g>
+  <ns0:g id="text_15">
+   <ns0:text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173541" x="23.562" y="24.2064" transform="rotate(-0 23.562 24.2064)">Two ways to certify the same simulation error</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_16">
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #173541" x="23.562" y="49.2984" transform="rotate(-0 23.562 49.2984)">Two equally likely inputs. The source outputs a fair coin at either input. The target has three reports.</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_17">
+   <ns0:text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #046a61" x="410.652" y="103.32" transform="rotate(-0 410.652 103.32)">Upper bound from row distances</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_18">
+   <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(410.652 142.5426)">At either input, 3/8 of the mass must</ns0:text>
+   <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(410.652 158.8176)">move between reports A and C.</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_19">
+   <ns0:text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #984322" x="410.652" y="197.1936" transform="rotate(-0 410.652 197.1936)">Lower bound from the payoff</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_20">
+   <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(410.652 230.283305)">Target score  7/8</ns0:text>
+   <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(410.652 245.587875)">Best source score  1/2</ns0:text>
+   <ns0:text style="font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #173541" transform="translate(410.652 259.776)">Unit-range payoff gap  3/8</ns0:text>
+  </ns0:g>
+ </ns0:g>
+ <ns0:defs>
+  <ns0:clipPath id="p3fbb2f4cb6">
+   <ns0:rect x="104.346" y="95.94" width="245.718" height="132.84" />
+  </ns0:clipPath>
+ </ns0:defs>
+</ns0:svg>

@@ -237,6 +237,11 @@ def build_parser() -> argparse.ArgumentParser:
         "channel-deficiency",
         help="compute the exact worst-input error of optimal simulation",
     )
+    deficiency.add_argument(
+        "--certificate",
+        action="store_true",
+        help="emit a standalone v1 certificate as JSON",
+    )
     for command in (garbling, search, deficiency):
         command.add_argument(
             "--source",
@@ -422,6 +427,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
     """Portable methods branch; no checkout is required for installed resources."""
     from fep_formal import __version__
     from fep_formal.methods import (
+        ChannelDeficiencyCertificate,
         analyze_topic,
         build_mathematical_positioning,
         channel_deficiency,
@@ -453,11 +459,19 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 diagnostic,
             )
         if args.methods_operation == "channel-deficiency":
-            optimum = channel_deficiency(
-                json.loads(args.source),
-                json.loads(args.target),
-                max_pivots=args.max_pivots,
-            )
+            source = json.loads(args.source)
+            target = json.loads(args.target)
+            optimum = channel_deficiency(source, target, max_pivots=args.max_pivots)
+            if args.certificate:
+                certificate = ChannelDeficiencyCertificate(
+                    tuple(map(tuple, source)),
+                    tuple(map(tuple, target)),
+                    optimum.postprocessor,
+                    optimum.payoffs,
+                    optimum.distance,
+                )
+                sys.stdout.write(certificate.to_json())
+                return 0
             return _print_methods_result(
                 __version__,
                 "numerical-input",

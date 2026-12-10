@@ -63,6 +63,7 @@ def test_mathematical_methods_public_import_surface():
     expected = {
         "BoundaryProbeError",
         "ChannelDeficiency",
+        "ChannelDeficiencyCertificate",
         "ChannelDeficiencyCheck",
         "ChannelGarblingCheck",
         "ChannelGarblingSearch",

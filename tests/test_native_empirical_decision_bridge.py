@@ -21,3 +21,53 @@ def test_native_empirical_decision_bridge() -> None:
     # The checker resolves the installed pin, including the direct binary
     # behind CI's elan proxy.
     runpy.run_path(str(CHECKER))["check"]()
+
+
+@pytest.mark.serial_lean
+def test_native_deficiency_certificate_and_alternate_witness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import importlib
+    import json
+
+    from fep_formal.methods import ChannelDeficiencyCertificate
+
+    lake_executable(missing="raise", context="serialized deficiency certificates")
+    monkeypatch.syspath_prepend(str(CHECKER.parent))
+    replay = importlib.import_module("replay_deficiency")
+    document = CHECKER.with_name("rectangular-deficiency.json").read_bytes()
+    verified = ChannelDeficiencyCertificate.from_json(document)
+    alternate = json.loads(document)
+    alternate["postprocessor"] = [[6, 4, 6], [6, 4, 6]]
+    alternate["source"] = [[2, 2], [2, 2]]
+    alternate["payoffs"] = [[3, 3, 1], [4, 4, 6]]
+    with replay.replay_compiler() as compile_checked:
+        alternate_bytes = json.dumps(
+            dict(reversed(alternate.items())), indent=1
+        ).encode()
+        variant = ChannelDeficiencyCertificate.from_json(alternate_bytes)
+        for certificate, original in ((verified, document), (variant, alternate_bytes)):
+            source = compile_checked(certificate, original)
+            assert (
+                "theorem attained : worstRowError source target post.kernel" in source
+            )
+            assert "theorem verified : IsLeast (errorSet source target)" in source
+            assert "native_decide" not in source
+        # Both records certify 3/8. A different valid witness has distinct
+        # tickets, so Lean's independent archive decoder must still reject it.
+        with pytest.raises(ValueError, match="error:"):
+            compile_checked(verified, alternate_bytes)
+        # A forged mathematical claim must also fail the kernel calculation
+        # independently of the document check.
+        forged_record = json.loads(document)
+        forged_record["distance"] = {"numerator": 1, "denominator": 4}
+        forged_bytes = json.dumps(forged_record).encode()
+        source_with_forged_document = replay.proof_source(verified, forged_bytes)
+        forged_source = source_with_forged_document.replace(
+            "def distance : ℚ := 3 / 8", "def distance : ℚ := 1 / 4"
+        )
+        assert forged_source != source_with_forged_document
+        monkeypatch.setattr(replay, "proof_source", lambda *_: forged_source)
+        with pytest.raises(ValueError, match="[Dd]ecide") as error:
+            compile_checked(verified, forged_bytes)
+        assert "guard failed" not in str(error.value).lower()

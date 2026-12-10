@@ -458,3 +458,51 @@ to the sum of the ranges. Every returned pair of certificates is checked
 against the original tickets. Set `max_pivots` to
 bound simplex steps. If more are needed, `ChannelSearchLimit` reports
 that the optimum is undetermined.
+
+### Serializing a channel deficiency certificate
+
+`ChannelDeficiencyCertificate.from_json` accepts a JSON string or UTF-8 bytes.
+It verifies the two bounds from the tickets and payoff entries. Its result
+stores the four matrices as tuples and `distance` as a `Fraction`.
+`to_json()` serializes the complete experiment, proposed simulator and bound.
+
+```python
+from fractions import Fraction
+from pathlib import Path
+from fep_formal.methods import ChannelDeficiencyCertificate
+
+path = Path("specs/finite-map-information/rectangular-deficiency.json")
+certificate = ChannelDeficiencyCertificate.from_json(path.read_bytes())
+assert certificate.distance == Fraction(3, 8)
+assert ChannelDeficiencyCertificate.from_json(certificate.to_json()) == certificate
+```
+
+The v1 document has exactly six keys. Each matrix is a nonempty rectangular
+array of nonnegative integers. Within a channel the row sums must be equal
+and positive. Each channel has its own denominator, obtained from its row
+sum. The format permits independently rescaled ticket matrices.
+
+| Field | Value |
+| --- | --- |
+| `schema` | The string `fep-formal.channel-deficiency/v1`. |
+| `source`, `target` | Input-by-output ticket matrices with the same number of inputs. |
+| `postprocessor` | One row per source output and one column per target output. |
+| `payoffs` | An input-by-target-output integer payoff matrix. |
+| `distance` | An object with integer `numerator` and positive integer `denominator` in lowest terms, between zero and one inclusive. |
+
+In the example, a blind source must give both inputs the same simulated
+distribution. The midpoint `(3,2,3)/8` has distance 3/8 from each target
+row. On a uniform input prior, the supplied payoff earns 7/8 from the
+target and at most 1/2 from the source. Its range is one at each input.
+This proves a matching lower bound of 3/8. The two source outputs can be
+postprocessed differently as in the fixture or can both return that midpoint.
+
+The decoder rejects duplicate or unexpected JSON keys, malformed or
+unequally normalized rows, and certificates whose two bounds and claimed
+value do not match. The standalone Lean replay further proves that the
+submitted distance is the least error among all normalized real
+postprocessors. The generated Lean source embeds the original UTF-8 document
+as decimal byte literals. During compilation Lean’s JSON evaluator checks
+that its decoded object equals the source, target, witness, payoff, and bound
+used in the theorem. The kernel then evaluates the finite rational
+certificate and applies the generic theorem. [CLI replay](../cli-reference.md#save-a-certificate-and-replay-it-in-lean) · [Generic Lean verifier](../../../specs/finite-map-information/MathlibDeficiencyCertificate.lean)

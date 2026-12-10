@@ -1,5 +1,15 @@
 ## Unreleased
 
+- Export portable deficiency certificates with `methods channel-deficiency
+  --certificate`. The replay command checks the specified simulator and
+  proves optimality over all real stochastic postprocessors using the
+  pinned Lean kernel. A two-input, three-report example has optimum 3/8.
+  [Worked replay](specs/finite-map-information/README.md#replay-a-serialized-certificate-in-lean)
+- Extend the decision-risk proofs to arbitrary finite schedules of
+  conditionally independent readings. Fresh erasures of a fair bit have
+  error `eⁿ/2` at every horizon, including zero. Exact ordered-history
+  counts also cover asymmetric priors, mistake costs and erasure rates.
+  [Worked decision after a run of blanks](specs/finite-map-information/README.md#when-blanks-carry-evidence)
 - Compute directed deficiency between finite rational channels with
   `fep-formal methods channel-deficiency`. The result includes a simulator
   and a payoff table certifying the optimum. Native Lean proofs bound

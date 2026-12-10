@@ -2464,6 +2464,43 @@ changes when the sensor order is reversed.
 
 ![Directed deficiencies between an oriented binary sensor with variable crossover and the quarter-flip sensor. When the variable crossover reaches three eighths, the best simulation of the quarter-flip target has error one eighth in total variation. In the other direction simulation is exact.](../../output/figures/directed-deficiency.png){#fig:finite_directed_deficiency width=100%}
 
+#### Reading a rectangular simulation certificate {#sec:rectangular_deficiency_certificate}
+
+A sensor with two outputs emits a fair coin under either of two possible
+inputs. The target has three reports, A, B and C. Its ticket rows are
+$(3,1,0)$ at input zero and $(0,1,3)$ at input one. A saved certificate
+supplies the source rows, target rows, proposed reporting matrix, payoff
+table and claimed distance. Each matrix of channel tickets is normalized
+by its own row total. The distance is the fraction $3/8$.
+
+For the upper bound, let the two source outputs use reporting rows
+$(0,1,3)/4$ and $(3,1,0)/4$, respectively. At either input the source
+outputs occur equally often, so the simulated distribution is
+$(3/8,1/4,3/8)$. Turning this distribution into the first target row moves
+$3/8$ of the mass from C to A. Turning it into the second moves $3/8$
+from A to C ([@fig:rectangular_deficiency_certificate]). Each row has
+total variation $3/8$. The postprocessor that simply uses
+$(3,2,3)/8$ for both of its rows gives the same simulated law.
+
+For the lower bound, use equally likely inputs and give target reports
+A and B payoff one at input zero, and report C payoff one at input one.
+The other entries pay zero. The target scores one at input zero and
+$3/4$ at input one, giving mean payoff $7/8$. At either source output
+the hidden input is still fair. Each of A, B and C earns exactly $1/2$
+there, so randomizing a report cannot improve on $1/2$. A unit-range
+payoff changes by at most the total variation of the report law. The
+gap of $7/8-1/2=3/8$ therefore matches the upper bound and certifies
+optimality over every stochastic reporting matrix.
+
+Replaying the JSON document produces two Lean results in the
+`FEP.SerializedDeficiency` namespace. The theorem `attained` gives
+worst-row error $3/8$ for the supplied matrix. The theorem `verified`
+identifies $3/8$ as the least attainable error over all real stochastic
+postprocessors. The arithmetic check uses the four integer tables and
+the claimed fraction directly.
+
+![The three target reports, the simulated law and the two bounds on directed deficiency. The simulated probabilities equal the midpoint of the target probability rows. The row discrepancy and the difference between the target payoff and the best source payoff both give three eighths.](../../output/figures/rectangular-certificate.png){#fig:rectangular_deficiency_certificate width=100%}
+
 <!-- decision-excerpt:end -->
 
 A policy comparison additionally fixes the information budget and admissible

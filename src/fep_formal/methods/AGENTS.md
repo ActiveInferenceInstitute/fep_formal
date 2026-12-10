@@ -6,8 +6,8 @@
   installed-wheel `RECORD` integrity checks.
 - `probes.py` owns deterministic numerical boundary probes, reusable finite
   Gibbs methods, exact count-table decision values and the fixed-precision
-  `classical_mds`. Its only internal dependency is the shared `FepFormalError`
-  base.
+  `classical_mds`. It uses the shared `FepFormalError` base and the strict JSON loader
+  for serialized deficiency certificates.
 - `projection.py` owns the JSON and Markdown renderers, the combined artifact
   byte map, atomic export, and the non-mutating drift check.
 - `visualization.py` owns the visual model, SVG panels, and the offline
@@ -33,6 +33,7 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 from fep_formal.methods import (
     BoundaryProbeError,
     ChannelDeficiency,
+    ChannelDeficiencyCertificate,
     ChannelDeficiencyCheck,
     ChannelGarblingCheck,
     ChannelGarblingSearch,

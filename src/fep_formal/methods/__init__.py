@@ -17,6 +17,7 @@ from .model import (
 from .probes import (
     BoundaryProbeError,
     ChannelDeficiency,
+    ChannelDeficiencyCertificate,
     ChannelDeficiencyCheck,
     ChannelGarblingCheck,
     ChannelGarblingSearch,
@@ -55,6 +56,7 @@ from .projection import (
 __all__ = [
     "BoundaryProbeError",
     "ChannelDeficiency",
+    "ChannelDeficiencyCertificate",
     "ChannelDeficiencyCheck",
     "ChannelGarblingCheck",
     "ChannelGarblingSearch",

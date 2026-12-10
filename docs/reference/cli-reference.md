@@ -373,3 +373,24 @@ and denominator, a minimizing `postprocessor`, matching lower-bound
 `payoffs`, and the number of pivots. Supplying `--max-pivots N` limits the
 work and exits with status 1 if the optimum is still undetermined.
 [Replay both bounds in Python](python/methods.md#how-closely-can-one-channel-simulate-another)
+
+#### Save a certificate and replay it in Lean
+
+Add `--certificate` to print the standalone v1 document. From the FEP_Formal
+checkout, the second command reads it, checks its two bounds and compiles
+the optimality theorem against the pinned, already-built Lean workspace.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency --certificate \
+  --source '[[1,1],[1,1]]' --target '[[3,1,0],[0,1,3]]' > /tmp/decision-certificate.json
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  /tmp/decision-certificate.json --emit-lean /tmp/SerializedDeficiency.lean
+```
+
+Here the checker reports a minimum worst-input total variation distance
+of 3/8. The compiled declarations prove that the supplied simulator attains
+this distance and that it is the minimum over every real stochastic
+postprocessor with these dimensions. The optional `--emit-lean` writes
+the checked declaration for inspection. The arithmetic decoder in the
+installed Python package can also replay the file independently.
+[Portable format and worked arithmetic](python/methods.md#serializing-a-channel-deficiency-certificate)

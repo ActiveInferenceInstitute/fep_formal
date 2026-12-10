@@ -7,6 +7,8 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -86,6 +88,12 @@ BRIDGES = {
         "FEP.ApproximateSimulation.ticket_bayesRisk_le_of_rowTV",
         "FEP.ApproximateSimulation.FairBit.sharp_half",
     ),
+    "MathlibDeficiencyCertificate": (
+        "FEP.DeficiencyCertificate.rowTVQ_cast",
+        "FEP.DeficiencyCertificate.payoffLowerQ_cast",
+        "FEP.DeficiencyCertificate.checked_post_attains",
+        "FEP.DeficiencyCertificate.optimal_of_certificate",
+    ),
     "MathlibRepeatedObservation": (
         "FEP.RepeatedObservation.forget_pair",
         "FEP.RepeatedObservation.bayesRisk_pair_le",
@@ -95,6 +103,18 @@ BRIDGES = {
         "FEP.RepeatedObservation.HalfErasure.risk_of_single_ambiguous_reading",
         "FEP.RepeatedObservation.HalfErasure.one_risk",
         "FEP.RepeatedObservation.HalfErasure.two_risk",
+    ),
+    "MathlibReadingHorizon": (
+        "FEP.ReadingHorizon.independent_atom",
+        "FEP.ReadingHorizon.forget_last",
+        "FEP.ReadingHorizon.schedule_risk_antitone",
+        "FEP.ReadingHorizon.copies_succ_risk",
+        "FEP.ReadingHorizon.independent_risk",
+        "FEP.ReadingHorizon.fresh_risk",
+        "FEP.ReadingHorizon.fresh_common_rate",
+        "FEP.ReadingHorizon.copied_risk",
+        "FEP.ReadingHorizon.fresh_risk_antitone",
+        "FEP.ReadingHorizon.copied_common_rate",
     ),
 }
 
@@ -150,12 +170,13 @@ def check_package(checkout: Path, revision: str) -> None:
         raise ValueError(f"{checkout} contains tracked changes:\n{changes}")
 
 
-def check(*, finite: bool = False) -> None:
-    bridges = FINITE_BRIDGES if finite else BRIDGES
+@contextmanager
+def pinned_compiler(modules: tuple[str, ...]) -> Iterator[Callable[[Path], str]]:
+    """Compile local Lean sources in a fresh import directory using the checked pin."""
     native_imports = tuple(
         dict.fromkeys(
             dep
-            for module in bridges
+            for module in modules
             for dep in imports((SLICE / f"{module}.lean").read_bytes())
             if dep.startswith(("FepSketches.", "Mathlib."))
         )
@@ -211,18 +232,29 @@ def check(*, finite: bool = False) -> None:
 
     with TemporaryDirectory(prefix="fep-decision-risk-") as output:
         env["LEAN_PATH"] = output
-        for module in (*CORE_MODULES, *bridges):
-            evidence = run(
+
+        def compile_source(path: Path) -> str:
+            return run(
                 "--wfail",
                 "env",
                 "lean",
                 "-DwarningAsError=true",
                 "-R",
-                str(SLICE),
+                str(path.parent),
                 "-o",
-                str(Path(output) / f"{module}.olean"),
-                str(SLICE / f"{module}.lean"),
+                str(Path(output) / f"{path.stem}.olean"),
+                str(path),
             )
+
+        yield compile_source
+
+
+def check(*, finite: bool = False) -> None:
+    bridges = FINITE_BRIDGES if finite else BRIDGES
+    modules = (*CORE_MODULES, *bridges)
+    with pinned_compiler(modules) as compile_source:
+        for module in modules:
+            evidence = compile_source(SLICE / f"{module}.lean")
             if module in bridges:
                 audit(module, evidence)
                 print(evidence, end="")

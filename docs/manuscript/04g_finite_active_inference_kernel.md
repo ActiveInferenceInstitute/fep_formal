@@ -318,6 +318,50 @@ give $1/4$ and $1/8$ even with a third, impossible truth whose observation
 law is arbitrary. For any sensor, `bayesRisk_copy_eq` identifies the risk
 of seeing the diagonal pair with the risk of seeing the original report.
 
+#### How many independent readings help? {#sec:erasure_horizon}
+
+Start with a single fair hidden bit and record $n$ readings of that same
+bit. At each reading, independently conditional on the truth, the device
+erases with probability $e$ and otherwise reveals the bit without error.
+The observable record includes the erasures. As soon as any reading
+reveals a bit, all compatible truths agree with it. If every reading
+erases, both truths have likelihood $e^n$ for that record. Under zero–one
+loss the minimum guessing error is therefore
+$$
+R_n^{\mathrm{ind}}=\tfrac12 e^n.
+$$ {#eq:independent_erasure_horizon}
+
+At horizon zero the record is empty under both truths, and its
+probability is one. The optimal error is $1/2$ even for a sensor with
+$e=0$, in agreement with the empty-product convention $e^0=1$.
+For $n\ge1$, copying the outcome of one reading $n$ times gives
+$R_n^{\mathrm{copy}}=e/2$. When $e=1$ every report erases and both
+experiments retain error $1/2$. When $e=0$, the first reading suffices
+in either experiment.
+
+At $e=1/2$ and $n=3$, three independent readings have zero, one, two or
+three visible bits with respective probabilities $(1,3,3,1)/8$.
+Only the first event contributes errors, giving $1/16$. Three copies
+have zero or three visible bits with probabilities $1/2$ each and
+retain error $1/4$. Thus at horizon three the two designs have
+the same expected number of visible bits, $3/2$, yet different
+probabilities of learning the truth ([@fig:erasure_horizon]).
+
+![Minimum fair-bit error from zero through five half-erasure readings, together with the distribution of the number of visible reports at horizon three. Both designs average 1.5 visible reports at that horizon. Their probabilities of having no visible bit are one eighth and one half.](../../output/figures/erasure-horizon.png){#fig:erasure_horizon width=100%}
+
+If erasure probabilities differ between truths, a blank can itself be
+evidence. For example, take $e_0=1/4$ and $e_1=3/4$ under the same fair
+prior. Two independent blanks have probability $(1+9)/32=5/16$ and
+give posterior probability $9/10$ to bit one. Reporting one then errs
+only on the bit-zero, double-blank event, whose mass is $1/32$.
+In general the all-blank row contributes
+$\min(e_0^n,e_1^n)/2$. Every other reachable row reveals the truth.
+The native theorem `fresh_risk` proves this expression for every
+horizon and allows an arbitrary observation law at a third, impossible
+truth. Its common-rate specialization `fresh_common_rate` gives
+[@eq:independent_erasure_horizon]. The positive-horizon counterpart
+for copies is `copied_common_rate`.
+
 <!-- decision-excerpt:end -->
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}

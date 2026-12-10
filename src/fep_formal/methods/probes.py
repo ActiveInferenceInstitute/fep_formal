@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -712,6 +713,106 @@ def check_channel_deficiency(
     advantage = len(target) * (score.target_score - score.source_bound)
     lower = max(_ZERO, advantage / oscillation) if oscillation else _ZERO
     return ChannelDeficiencyCheck(row_distances, lower, max(row_distances))
+
+
+_DEFICIENCY_SCHEMA = "fep-formal.channel-deficiency/v1"
+
+
+@dataclass(frozen=True)
+class ChannelDeficiencyCertificate:
+    """A replayable v1 certificate with integer channels, a simulator and a payoff."""
+
+    source: _IntegerMatrix
+    target: _IntegerMatrix
+    postprocessor: _IntegerMatrix
+    payoffs: _IntegerMatrix
+    distance: Fraction
+
+    def __post_init__(self) -> None:
+        if type(self.distance) is not Fraction or not 0 <= self.distance <= 1:
+            raise BoundaryProbeError("distance must be a Fraction in [0, 1]")
+        for name in ("source", "target", "postprocessor", "payoffs"):
+            rows = tuple(tuple(row) for row in _integer_rows(getattr(self, name), name))
+            if any(type(value) is not int for row in rows for value in row):
+                raise BoundaryProbeError(f"{name} entries must be plain integers")
+            object.__setattr__(self, name, rows)
+        check = check_channel_deficiency(
+            self.source, self.target, self.postprocessor, self.payoffs
+        )
+        if not check.is_optimal or self.distance != check.upper_bound:
+            raise BoundaryProbeError(
+                f"claimed distance {self.distance} disagrees with certificate bounds "
+                f"[{check.lower_bound}, {check.upper_bound}]"
+            )
+
+    @classmethod
+    def from_json(cls, document: str | bytes) -> ChannelDeficiencyCertificate:
+        """Parse strict JSON and replay both bounds without running the optimizer."""
+        from fep_formal.verification._jsonutil import load_strict_json
+
+        text = document.decode("utf-8") if isinstance(document, bytes) else document
+        record = load_strict_json(text)
+        if not isinstance(record, dict) or set(record) != {
+            "schema",
+            "source",
+            "target",
+            "postprocessor",
+            "payoffs",
+            "distance",
+        }:
+            raise BoundaryProbeError(
+                "unexpected or missing deficiency certificate fields"
+            )
+        if record["schema"] != _DEFICIENCY_SCHEMA:
+            raise BoundaryProbeError("unsupported deficiency certificate schema")
+        distance = record["distance"]
+        if not isinstance(distance, dict) or set(distance) != {
+            "numerator",
+            "denominator",
+        }:
+            raise BoundaryProbeError("distance needs integer numerator and denominator")
+        num, den = distance["numerator"], distance["denominator"]
+        if (
+            type(num) is not int
+            or type(den) is not int
+            or not 0 <= num <= den
+            or den <= 0
+        ):
+            raise BoundaryProbeError(
+                "distance must be a nonnegative rational at most one with positive denominator"
+            )
+        if math.gcd(num, den) != 1:
+            raise BoundaryProbeError(
+                "distance numerator and denominator must be in lowest terms"
+            )
+
+        return cls(
+            record["source"],
+            record["target"],
+            record["postprocessor"],
+            record["payoffs"],
+            Fraction(num, den),
+        )
+
+    def to_json(self) -> str:
+        """Serialize the certificate with no optimizer traces or file references."""
+        return (
+            json.dumps(
+                {
+                    "schema": _DEFICIENCY_SCHEMA,
+                    "source": self.source,
+                    "target": self.target,
+                    "postprocessor": self.postprocessor,
+                    "payoffs": self.payoffs,
+                    "distance": {
+                        "numerator": self.distance.numerator,
+                        "denominator": self.distance.denominator,
+                    },
+                },
+                indent=2,
+            )
+            + "\n"
+        )
 
 
 def channel_deficiency(
