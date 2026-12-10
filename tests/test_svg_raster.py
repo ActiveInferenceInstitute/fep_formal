@@ -50,6 +50,7 @@ FAKE_PNG = b"\x89PNG\r\n\x1a\nfake-png-bytes"
         "render_class_conditional",
         "render_sensor_experiments",
         "render_decision_certificates",
+        "render_budgeted_decisions",
     ],
 )
 def test_decision_figures_match_their_source_tables(generator: str) -> None:

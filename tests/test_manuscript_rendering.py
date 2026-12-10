@@ -226,6 +226,8 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
         "directed-deficiency": "08b_mathematical_positioning_supplement.md",
         "erasure-horizon": "04g_finite_active_inference_kernel.md",
         "rectangular-certificate": "08b_mathematical_positioning_supplement.md",
+        "paid-observation-stopping": "04g_finite_active_inference_kernel.md",
+        "partial-deficiency": "08b_mathematical_positioning_supplement.md",
         "sensor-tradeoff": "08b_mathematical_positioning_supplement.md",
     }
     slice_dir = Path("specs/finite-map-information")

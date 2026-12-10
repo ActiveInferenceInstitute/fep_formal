@@ -75,6 +75,8 @@ MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
     "directed-deficiency.png": "specs/finite-map-information/directed-deficiency.svg",
     "erasure-horizon.png": "specs/finite-map-information/erasure-horizon.svg",
     "rectangular-certificate.png": "specs/finite-map-information/rectangular-certificate.svg",
+    "paid-observation-stopping.png": "specs/finite-map-information/paid-observation-stopping.svg",
+    "partial-deficiency.png": "specs/finite-map-information/partial-deficiency.svg",
     "sensor-tradeoff.png": "specs/finite-map-information/sensor-tradeoff.svg",
     **MATHEMATICAL_POSITIONING_SVG_FIGURES,
 }

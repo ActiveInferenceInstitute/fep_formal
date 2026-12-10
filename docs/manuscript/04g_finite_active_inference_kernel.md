@@ -362,6 +362,57 @@ truth. Its common-rate specialization `fresh_common_rate` gives
 [@eq:independent_erasure_horizon]. The positive-horizon counterpart
 for copies is `copied_common_rate`.
 
+#### When should the observer pay for another reading? {#sec:paid_erasure_stop}
+
+A reading now costs $c>0$ whether it reveals the hidden bit or erases.
+The observer can stop and guess before buying the next reading. Assume
+a fair prior and unit cost for a wrong guess. Readings are conditionally
+independent given the bit, with erasure rates $e_0,e_1$. At a history of
+blanks let $w_0,w_1$ be the unnormalized joint masses of that history
+with each truth. Stopping costs
+$\min(w_0,w_1)$. Buying a reading incurs the fee at the entire history
+mass. A reveal resolves the truth and a blank changes the weights to
+$(w_0 e_0,w_1 e_1)$. With $h$ readings available, the optimal remaining
+loss on this mass scale obeys
+
+$$
+V_0(w_0,w_1)=\min(w_0,w_1),\qquad
+V_{h+1}(w_0,w_1)=\min\!\left\{V_0(w_0,w_1),\;
+c(w_0+w_1)+V_h(w_0e_0,w_1e_1)\right\}.
+$$ {#eq:paid_erasure_bellman}
+
+At the root the weights are $(1/2,1/2)$, so [@eq:paid_erasure_bellman]
+gives expected total loss directly. Let $e_0=e_1=1/2$, $c=1/8$ and
+the horizon be three. The observer buys the first reading for sure, the
+second with probability $1/2$, and the third with probability $1/4$.
+The expected fee is $(1+1/2+1/4)/8=7/32$. The remaining guessing error
+is $1/16$, so the optimum is $9/32$. Buying all three even after a reveal
+incurs the same error and raises total loss to $7/16$. When the price
+is $1/4$, stopping at a blank and buying one more reading tie. At a
+higher price immediate stopping is optimal.
+
+The optimal policy can also stop before the horizon while the bit is
+still unknown. Take $e_0=1/4$, $e_1=3/4$, $c=1/16$ and a horizon of
+four. After $k$ blanks, reporting one has conditional error $1/(1+3^k)$.
+Observing one more reading and then guessing saves $3/[4(1+3^k)]$ in
+conditional expected error. The savings decrease with $k$. The first
+three exceed the fee, while the fourth saves only $3/112$.
+The optimal rule stops at the first reveal or after three blanks. It
+pays for $1+1/2+5/16=29/16$ readings on average, leaving expected
+fees $29/256$ and error $1/128$ for a total of $31/256$
+([@fig:paid_erasure_stopping]).
+
+The value of one more reading can itself depend on later opportunities.
+Keep the same erasure rates, give bit zero prior probability $4/5$, and
+charge $1/12$. Stopping now costs $1/5$, while buying one reading and
+then guessing costs $7/30$. With two opportunities, buying the first
+and buying the second only after a blank costs $13/80$, less than $1/5$.
+In `PaidReading.lean`, `value_le_score` and `optimal_attains` prove
+optimality over finite policy trees. The Std results `fair_eighth`,
+`interior_stop` and `lookahead_reversal` check the three numerical examples.
+
+![Expected guessing error and reading fees under three policies with equal erasure rates, followed by the conditional value of another reading when bit-zero and bit-one erasure probabilities are one quarter and three quarters. After three blanks the expected error saved falls below the fee.](../../output/figures/paid-observation-stopping.png){#fig:paid_erasure_stopping width=100%}
+
 <!-- decision-excerpt:end -->
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}

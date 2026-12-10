@@ -2501,6 +2501,50 @@ the claimed fraction directly.
 
 ![The three target reports, the simulated law and the two bounds on directed deficiency. The simulated probabilities equal the midpoint of the target probability rows. The row discrepancy and the difference between the target payoff and the best source payoff both give three eighths.](../../output/figures/rectangular-certificate.png){#fig:rectangular_deficiency_certificate width=100%}
 
+#### What does an unfinished search certify? {#sec:partial_deficiency_certificate}
+
+The proposed simulator and the payoff table can be checked before they
+give the same number. If their bounds are $L$ and $U$, the justified
+statement is $L\le\delta(S,T)\le U$. A positive $L$ rules out exact
+simulation. A positive $U$ alone is compatible with zero deficiency.
+A strict interval leaves equality with either endpoint open.
+
+Consider three inputs labelled A, B and C. The target reports the input
+itself. The source has just two outputs, which A produces equally often.
+B always produces the second output, and C always produces the first.
+At a budget of twelve pivots the search supplies reporting rows
+$(2,0,1)/3$ and $(0,1,2)/3$. The simulated report matches its input
+with probability $1/3$ under each of A, B and C. The total variation
+distance from a point mass equals one minus the probability of that
+point. Thus the three row distances all equal $2/3$, giving $U=2/3$.
+
+For the payoff certificate, the input-by-report rows are $(2,0,0)$,
+$(0,0,0)$ and $(0,1,1)$. Under the uniform prior the target earns
+$(2+0+1)/3=1$. At the first source output, reporting A earns an
+unnormalized score of one from the half of A's cases sent there.
+Reporting B or C also earns one from C. At the second source output the
+best unnormalized score is one, achieved by reporting A. Dividing their
+sum by three gives the best source score $2/3$. The payoff ranges in the
+three input rows are $2,0,1$, whose mean is one. The normalized payoff
+gap is therefore $(1-2/3)/1=1/3$, giving $L=1/3$.
+
+The saved witnesses thus certify $[1/3,2/3]$. At fifteen pivots the
+two bounds coincide at $1/2$ ([@fig:partial_deficiency_certificates]).
+One optimal reporting matrix uses rows $(1,0,1)/2$ and $(1,1,0)/2$,
+giving each correct report probability $1/2$. For payoff rows
+$(2,0,0),(0,1,1),(0,1,1)$, the target scores $4/3$, the best source
+scores $2/3$, and the mean row range is $4/3$. Their normalized gap is
+$1/2$. These matching witnesses justify the value at the midpoint of the
+earlier interval.
+
+On the saved twelve-pivot JSON, Lean proves `attained` for the proposed
+matrix at $2/3$ and `bounded` for the infimum in $[1/3,2/3]$, both in
+`FEP.SerializedDeficiencyInterval`. The general Mathlib theorem
+`interval_contains_attained_minimum` shows that some real stochastic
+matrix achieves the minimum in this interval.
+
+![Certificates for three pivot budgets on the same rectangular pair of channels. The twelve-pivot payoff and simulator bound the optimum between one third and two thirds. At fifteen pivots both witnesses certify one half.](../../output/figures/partial-deficiency.png){#fig:partial_deficiency_certificates width=100%}
+
 <!-- decision-excerpt:end -->
 
 A policy comparison additionally fixes the information budget and admissible
