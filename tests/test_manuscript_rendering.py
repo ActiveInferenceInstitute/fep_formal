@@ -222,6 +222,8 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
         "channel-witness": "08b_mathematical_positioning_supplement.md",
         "empirical-risk": "04g_finite_active_inference_kernel.md",
         "class-conditional": "04g_finite_active_inference_kernel.md",
+        "repeated-erasure": "04g_finite_active_inference_kernel.md",
+        "directed-deficiency": "08b_mathematical_positioning_supplement.md",
         "sensor-tradeoff": "08b_mathematical_positioning_supplement.md",
     }
     slice_dir = Path("specs/finite-map-information")

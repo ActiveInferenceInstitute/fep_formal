@@ -429,7 +429,7 @@ _ONE = Fraction(1)
 
 
 class ChannelSearchLimit(BoundaryProbeError):
-    """The requested pivot budget expired before feasibility was determined."""
+    """The requested pivot budget expired before the search reached a conclusion."""
 
 
 @dataclass(frozen=True)
@@ -550,8 +550,21 @@ def _garbling_phase_one(
         basis.append(artificial)
         _subtract_multiple(objective, _ONE, row)
         row[artificial] = _ONE
+    pivots = _minimize_tableau(rows, basis, objective, max_pivots, phase_one=True)
+    return basis, objective, pivots
+
+
+def _minimize_tableau(
+    rows: list[_SimplexRow],
+    basis: list[int],
+    objective: _SimplexRow,
+    max_pivots: int | None,
+    *,
+    phase_one: bool = False,
+) -> int:
+    """Pivot a bounded, primal-feasible equality tableau in place using Bland's rule."""
     pivots = 0
-    while objective.get(_RHS, _ZERO) < 0:
+    while not phase_one or objective.get(_RHS, _ZERO) < 0:
         # Bland's smallest-index entering and minimum-ratio leaving rules
         # give finite termination even for linearly dependent constraints.
         entering = min(
@@ -560,15 +573,16 @@ def _garbling_phase_one(
         if entering is None:
             break
         if max_pivots is not None and pivots >= max_pivots:
+            quantity = "feasibility" if phase_one else "optimum"
             raise ChannelSearchLimit(
-                f"pivot limit {max_pivots} reached; feasibility is undetermined"
+                f"pivot limit {max_pivots} reached; {quantity} is undetermined"
             )
         candidates = (
             (row.get(_RHS, _ZERO) / row[entering], basis[i], i)
             for i, row in enumerate(rows)
             if row.get(entering, _ZERO) > 0
         )
-        # The nonnegative Phase I objective is bounded below by zero.
+        # Both callers have a bounded objective, so a leaving row exists.
         _, _, leaving = min(candidates)
         divisor = rows[leaving][entering]
         pivot = {j: value / divisor for j, value in rows[leaving].items()}
@@ -579,7 +593,7 @@ def _garbling_phase_one(
         _subtract_multiple(objective, objective[entering], pivot)
         basis[leaving] = entering
         pivots += 1
-    return basis, objective, pivots
+    return pivots
 
 
 def _primitive_integer_scale(values: list[Fraction]) -> list[int]:
@@ -647,6 +661,142 @@ def find_channel_garbling(
     if not separation.separates:
         raise ArithmeticError("constructed payoff table failed exact separation")
     return ChannelGarblingSearch(False, None, separation, pivots)
+
+
+@dataclass(frozen=True)
+class ChannelDeficiencyCheck:
+    """Bounds on the optimal worst-input total variation distance from source to target."""
+
+    row_distances: tuple[Fraction, ...]
+    lower_bound: Fraction
+    upper_bound: Fraction
+
+    @property
+    def is_optimal(self) -> bool:
+        """The two independent witnesses establish the same exact optimum."""
+        return self.lower_bound == self.upper_bound
+
+
+@dataclass(frozen=True)
+class ChannelDeficiency:
+    """Minimum worst-input simulation error and the witnesses attaining both bounds."""
+
+    distance: Fraction
+    postprocessor: _IntegerMatrix
+    payoffs: _IntegerMatrix
+    pivots: int
+
+
+def check_channel_deficiency(
+    source: _Tickets, target: _Tickets, postprocessor: _Tickets, payoffs: _Tickets
+) -> ChannelDeficiencyCheck:
+    """Check a candidate postprocessor and payoff certificate using only finite sums."""
+    simulation = check_channel_garbling(source, target, postprocessor)
+    score = check_channel_separation(source, target, payoffs)
+    row_distances = tuple(
+        sum(
+            abs(
+                actual * simulation.target_denominator
+                - desired * simulation.simulated_denominator
+            )
+            for actual, desired in zip(simulated, original, strict=True)
+        )
+        * Fraction(
+            1, 2 * simulation.target_denominator * simulation.simulated_denominator
+        )
+        for simulated, original in zip(simulation.simulated_counts, target, strict=True)
+    )
+    # Maximal change in the payoff expectation at input i is at most TV_i
+    # times the range of row i. Remove the checker's uniform-prior factor.
+    oscillation = sum(max(row) - min(row) for row in score.payoffs)
+    advantage = len(target) * (score.target_score - score.source_bound)
+    lower = max(_ZERO, advantage / oscillation) if oscillation else _ZERO
+    return ChannelDeficiencyCheck(row_distances, lower, max(row_distances))
+
+
+def channel_deficiency(
+    source: _Tickets, target: _Tickets, *, max_pivots: int | None = None
+) -> ChannelDeficiency:
+    """Minimize max_i TV((source @ G)[i], target[i]) over stochastic maps G.
+
+    The rational simplex maximizes the overlap guaranteed at every input.
+    Both the computed simulator and a dual payoff certificate are replayed
+    on the original channels before returning.
+    """
+    if max_pivots is not None and (type(max_pivots) is not int or max_pivots < 0):
+        raise BoundaryProbeError("max_pivots must be a nonnegative integer or None")
+    source_rows, ds, target_rows, dt = _comparison_channels(source, target)
+    inputs, signals, reports = (
+        len(source_rows),
+        len(source_rows[0]),
+        len(target_rows[0]),
+    )
+    # Variables G[j,k], overlap[i,k], and guaranteed overlap, in that order.
+    overlap_start = signals * reports
+    guarantee = overlap_start + inputs * reports
+    slack_start = guarantee + 1
+    rows: list[_SimplexRow] = []
+    for j in range(signals):
+        row = {j * reports + k: _ONE for k in range(reports)}
+        row[_RHS] = _ONE
+        rows.append(row)  # sum_k G[j,k] <= 1
+
+    # Keep each family contiguous so its slack reduced costs give the dual
+    # variables in input-major order. Every coefficient is exact.
+    for i, observed in enumerate(source_rows):
+        for k in range(reports):
+            row = {overlap_start + i * reports + k: _ONE}
+            for j, tickets in enumerate(observed):
+                if tickets:
+                    row[j * reports + k] = Fraction(-tickets, ds)
+            rows.append(row)  # overlap[i,k] <= (S G)[i,k]
+    for i, desired in enumerate(target_rows):
+        for k, tickets in enumerate(desired):
+            rows.append(
+                {overlap_start + i * reports + k: _ONE, _RHS: Fraction(tickets, dt)}
+            )
+    for i in range(inputs):
+        row = {overlap_start + i * reports + k: -_ONE for k in range(reports)}
+        row[guarantee] = _ONE
+        rows.append(row)  # guarantee <= sum_k overlap[i,k]
+
+    basis = list(range(slack_start, slack_start + len(rows)))
+    for row, slack in zip(rows, basis, strict=True):
+        row[slack] = _ONE
+    objective = {guarantee: -_ONE}
+    pivots = _minimize_tableau(rows, basis, objective, max_pivots)
+    solution = [_ZERO] * overlap_start
+    for basic, row in zip(basis, rows, strict=True):
+        if basic < overlap_start:
+            solution[basic] = row.get(_RHS, _ZERO)
+    # The LP allowed substochastic G. Filling unused probability can only
+    # increase the overlap at each input; the optimal guarantee already bounds it.
+    for start in range(0, overlap_start, reports):
+        solution[start + reports - 1] += _ONE - sum(solution[start : start + reports])
+    witness = _ticket_matrix(_primitive_integer_scale(solution), reports)
+
+    # Dual weights b[i,k] price the overlap <= S G constraints, d[i] the
+    # guarantee constraints. The optimal guarantee is positive (uniform G
+    # attains at least 1/reports), so complementary slackness gives sum d = 1.
+    # H[i,k] = min(b[i,k], d[i]) is a bounded payoff witnessing the gap.
+    b_start = slack_start + signals
+    d_start = b_start + 2 * inputs * reports
+    prices = [
+        min(
+            objective.get(b_start + i * reports + k, _ZERO),
+            objective.get(d_start + i, _ZERO),
+        )
+        for i in range(inputs)
+        for k in range(reports)
+    ]
+    payoffs = _ticket_matrix(_primitive_integer_scale(prices), reports)
+    check = check_channel_deficiency(source_rows, target_rows, witness, payoffs)
+    distance = _ONE - objective.get(_RHS, _ZERO)
+    if not check.is_optimal or check.upper_bound != distance:
+        raise ArithmeticError(
+            "constructed deficiency certificates failed exact verification"
+        )
+    return ChannelDeficiency(distance, witness, payoffs, pivots)
 
 
 def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:

@@ -32,6 +32,8 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 ```python
 from fep_formal.methods import (
     BoundaryProbeError,
+    ChannelDeficiency,
+    ChannelDeficiencyCheck,
     ChannelGarblingCheck,
     ChannelGarblingSearch,
     ChannelProbabilityMismatch,
@@ -47,6 +49,8 @@ from fep_formal.methods import (
     analyze_topic,
     bernoulli_fisher,
     build_mathematical_positioning,
+    channel_deficiency,
+    check_channel_deficiency,
     check_channel_garbling,
     check_channel_separation,
     classical_mds,
@@ -75,7 +79,7 @@ from fep_formal.methods import (
 )
 ```
 
-The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,map-value,decision-value,check-garbling,find-garbling,analyze,theorem,embedding,export,check}`.
+The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,map-value,decision-value,check-garbling,find-garbling,channel-deficiency,analyze,theorem,embedding,export,check}`.
 It needs no checkout (installed data is used); `export` writes only under
 `--output-root`, and `check` is read-only. Test in
 `tests/test_mathematical_methods.py` (import surface also in
@@ -125,6 +129,10 @@ postprocessor polytope. Keep pivot arithmetic exact and use Bland’s rule
 for both entering and leaving variables. Verify positive results through
 `check_channel_garbling` and negative results through `check_channel_separation`.
 A caller’s pivot limit reports undetermined feasibility via `ChannelSearchLimit`.
+
+The directed distance from `channel_deficiency(source, target)` minimizes
+worst-input total variation over stochastic postprocessors. Preserve replay
+through `check_channel_deficiency` with integer tickets and payoffs.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

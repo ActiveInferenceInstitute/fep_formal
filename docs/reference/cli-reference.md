@@ -356,3 +356,20 @@ simplex pivots. An exhausted budget returns status 1 and an undetermined
 feasibility message. Malformed matrices also return an error. The Python
 reference gives the certificate checks and cost of the search.
 [Python examples and certificate formulas](python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)
+
+### Measure the best approximate channel simulation
+
+Use `methods channel-deficiency` to minimize worst-input total variation
+distance over all postprocessors. The matrices use the same row order and
+integer ticket convention as `find-garbling`.
+
+```bash
+fep-formal methods channel-deficiency \
+  --source '[[5,3],[3,5]]' --target '[[3,1],[1,3]]'
+```
+
+The optimum distance here is 1/8. The JSON contains its integer numerator
+and denominator, a minimizing `postprocessor`, matching lower-bound
+`payoffs`, and the number of pivots. Supplying `--max-pivots N` limits the
+work and exits with status 1 if the optimum is still undetermined.
+[Replay both bounds in Python](python/methods.md#how-closely-can-one-channel-simulate-another)

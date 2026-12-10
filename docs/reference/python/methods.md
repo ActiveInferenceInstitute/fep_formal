@@ -380,3 +380,81 @@ Set `max_pivots` to a nonnegative integer to bound pivot steps. If more are
 needed, the search raises `ChannelSearchLimit`, leaving feasibility
 undetermined. The default has no pivot limit. Invalid matrices and budgets
 raise `BoundaryProbeError`.
+
+### How closely can one channel simulate another?
+
+`channel_deficiency(source, target)` minimizes the largest input-wise total
+variation distance between the target and the simulated channel. Write
+$S$ and $T$ for the normalized source and target and $G$ for a stochastic
+reporting matrix. The directed distance is
+
+$$
+\delta(S,T)=\min_G\max_i\frac12\sum_k |(SG)_{ik}-T_{ik}|.
+$$
+
+The result contains a reduced `Fraction`, a minimizing integer ticket
+matrix, a lower-bound payoff table and the number of simplex pivots. The
+source and target share their input rows and may have different numbers of
+outputs. A zero distance gives an exact simulation in the specified direction.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import channel_deficiency, check_channel_deficiency
+
+source = [[5, 3], [3, 5]]
+target = [[3, 1], [1, 3]]
+opt = channel_deficiency(source, target)
+assert opt.distance == Fraction(1, 8)
+check = check_channel_deficiency(source, target, opt.postprocessor, opt.payoffs)
+assert check.is_optimal and check.lower_bound == check.upper_bound == opt.distance
+assert channel_deficiency(target, source).distance == 0
+```
+
+For a hand check, use the identity postprocessor and award one point for
+guessing the input bit correctly. The difference in each simulated row is
+1/8 in total variation. The target earns 3/4 on a fair bit and the source
+can earn at most 5/8. This gives a matching lower bound of 1/8.
+
+**Checking other certificates.** For any proposed $G$, `row_distances`
+are its actual row errors and `upper_bound` is their maximum. For a
+nonnegative integer payoff table $H$ let $r_i=\max_k H_{ik}-\min_k H_{ik}$.
+The change in its expected payoff at input $i$ is bounded by $r_i$ times
+the row's total variation distance. Maximizing the source payoff over its
+reporting rules and applying this estimate to a minimum-error simulator gives
+
+$$
+\sum_{i,k} T_{ik}H_{ik} -
+\sum_j \max_k \sum_i S_{ij}H_{ik}
+\;\le\; \delta(S,T)\sum_i r_i.
+$$
+
+The second term already permits the best reporting decision at each
+source output. `lower_bound` divides the payoff advantage by the sum of
+the ranges and takes the maximum with zero. A table constant within each
+row gives lower bound zero. Matching bounds certify an optimum through
+finite sums. The checker can also return a strict interval for supplied
+witnesses that do not meet.
+
+**Computing the certificates.** The solver maximizes a common overlap
+$g$ subject to $0\le u_{ik}\le (SG)_{ik}$, $u_{ik}\le T_{ik}$ and
+$\sum_k u_{ik}\ge g$ for every input. The optimum is $1-\delta$ because
+the sum of coordinatewise minima of two probability vectors is one minus
+their total variation distance. Allowing $\sum_k G_{jk}\le 1$ gives a
+feasible zero starting point. Any unused row mass can be assigned to a
+report without decreasing overlap.
+
+To recover a lower certificate, let $a_j$ price each row capacity,
+$b_{ik}$ and $c_{ik}$ the two upper bounds on $u_{ik}$, and $d_i$ the
+guaranteed overlap in row $i$. These dual prices are nonnegative.
+The dual constraints give $a_j\ge\sum_i S_{ij}b_{ik}$ and
+$b_{ik}+c_{ik}\ge d_i$. A uniform simulator attains positive overlap,
+so complementary slackness gives $\sum_i d_i=1$. Set
+$H_{ik}=\min(b_{ik},d_i)$. Then $H_{ik}\le b_{ik}$,
+$c_{ik}\ge d_i-H_{ik}$, and $\sum_i r_i\le 1$.
+The optimal dual value $\sum_j a_j+\sum_{i,k}T_{ik}c_{ik}=1-\delta$
+therefore places the target's payoff at least $\delta$ above the best
+source payoff. Clearing the denominators preserves the ratio of this gap
+to the sum of the ranges. Every returned pair of certificates is checked
+against the original tickets. Set `max_pivots` to
+bound simplex steps. If more are needed, `ChannelSearchLimit` reports
+that the optimum is undetermined.

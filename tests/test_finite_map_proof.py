@@ -48,6 +48,16 @@ AUDITED_MODULES = (
         ),
     ),
     (
+        "ErasureCoupling",
+        (
+            "FEP.FiniteMAP.ErasureCoupling.Masks.cell_total",
+            "FEP.FiniteMAP.ErasureCoupling.Masks.coordinate_marginals",
+            "FEP.FiniteMAP.ErasureCoupling.Masks.pair_mistakes",
+            "FEP.FiniteMAP.ErasureCoupling.Masks.single_mistakes",
+            "FEP.FiniteMAP.ErasureCoupling.Masks.attainable_iff",
+        ),
+    ),
+    (
         "GroupedDecision",
         (
             "FEP.GroupedDecision.rowLoss_poolCounts",

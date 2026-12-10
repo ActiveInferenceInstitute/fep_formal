@@ -231,6 +231,19 @@ law at C and yields Bayes risk `3/10` under this prior.
 [Class-conditional decomposition of the ten cases](../../specs/finite-map-information/class-conditional.svg) ·
 [Class-conditional Mathlib experiment](../../specs/finite-map-information/MathlibClassConditional.lean)
 
+### A second reading of the same truth
+
+Two reports can have the same individual likelihoods yet give different
+decision risks together. Consider a sensor whose report is the correct
+bit half the time and an erasure otherwise. A fair prior and zero–one
+loss give risk 1/4 with one report. Drawing two readings independently
+conditional on the same bit yields double erasure with probability
+1/4, hence risk 1/8. Copying the first report gives double erasure
+probability 1/2 and leaves risk at 1/4. If each reading erases with
+probability 1/2 and the device always reveals exactly one of the two,
+risk falls to zero. The joint erasure mechanism determines which answer
+applies. [Paired report tables](../../specs/finite-map-information/repeated-erasure.svg) · [Native repeated-observation proofs](../../specs/finite-map-information/MathlibRepeatedObservation.lean)
+
 ### Checking a proposed simulation
 
 Given a source experiment and a target experiment on the same inputs,
@@ -325,6 +338,25 @@ from `7/20` to `17/40` on the four-to-one task. A fair source permits a
 fair target only within this family. For crossover probabilities above
 one half, first invert each affected output label.
 [Exact oriented comparison](../../specs/finite-map-information/BinaryChannelOrder.lean)
+
+### Measuring the best approximate simulation
+
+For any candidate postprocessor, compare each simulated row with its
+target row by total variation, then take the largest row discrepancy.
+Minimizing this quantity over reporting rules gives the directed deficiency.
+For binary crossovers oriented into `[0,1/2]`, going from `p` to `q`
+costs exactly `max(p − q, 0)`. For example, at `p = 3/8` and `q = 1/4`,
+passing the source report through unchanged gives a worst-row distance
+of 1/8. The preceding correct-guess payoff gap is also 1/8. As the
+payoff lies in the unit interval, a simulation closer than 1/8 could
+not explain that gap. The upper and lower bounds agree. Reversing the
+sensors gives distance zero via a quarter-flip relay. The general solver
+`channel_deficiency` returns both certificates. The native risk theorem
+for a supplied ticket simulator permits every probability prior and loss
+in the unit interval measurable in the action. For a candidate payoff
+table, `payoffLowerBound_le` also proves that the checker's normalized
+payoff gap is a lower bound on every simulator's worst-row error.
+[Directed distances in both orders](../../specs/finite-map-information/directed-deficiency.svg) · [Native risk bound](../../specs/finite-map-information/MathlibApproximateSimulation.lean) · [API with exact certificate replay](../reference/python/methods.md#how-closely-can-one-channel-simulate-another)
 
 ### Finite Markov blankets
 

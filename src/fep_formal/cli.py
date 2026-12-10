@@ -233,7 +233,11 @@ def build_parser() -> argparse.ArgumentParser:
     search = methods_sub.add_parser(
         "find-garbling", help="find an exact postprocessor or a separating payoff table"
     )
-    for command in (garbling, search):
+    deficiency = methods_sub.add_parser(
+        "channel-deficiency",
+        help="compute the exact worst-input error of optimal simulation",
+    )
+    for command in (garbling, search, deficiency):
         command.add_argument(
             "--source",
             required=True,
@@ -244,11 +248,12 @@ def build_parser() -> argparse.ArgumentParser:
             required=True,
             help="input by target-output ticket matrix as JSON",
         )
-    search.add_argument(
-        "--max-pivots",
-        type=int,
-        help="optional simplex pivot limit (default: unlimited)",
-    )
+    for command in (search, deficiency):
+        command.add_argument(
+            "--max-pivots",
+            type=int,
+            help="optional simplex pivot limit (default: unlimited)",
+        )
     garbling.add_argument(
         "--postprocessor",
         required=True,
@@ -419,6 +424,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
     from fep_formal.methods import (
         analyze_topic,
         build_mathematical_positioning,
+        channel_deficiency,
         check_channel_garbling,
         cross_corpus_embedding,
         evaluate_boundary_probes,
@@ -445,6 +451,18 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 "numerical-input",
                 diagnostic["evidence_boundary"],
                 diagnostic,
+            )
+        if args.methods_operation == "channel-deficiency":
+            optimum = channel_deficiency(
+                json.loads(args.source),
+                json.loads(args.target),
+                max_pivots=args.max_pivots,
+            )
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact minimum worst-input total variation distance for this source and target.",
+                {**asdict(optimum), "distance": _fraction_result(optimum.distance)},
             )
         if args.methods_operation == "find-garbling":
             search = find_channel_garbling(

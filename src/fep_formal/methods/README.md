@@ -97,6 +97,10 @@ unknown. It returns a stochastic ticket matrix or a payoff table that
 separates the two experiments under a uniform input prior.
 [Exact feasibility and certificate verification](../../../docs/reference/python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)
 
+Use `channel_deficiency(source, target)` to compute the minimum worst-input
+total variation error. It returns an optimal postprocessor and a payoff table
+that gives the same lower bound. [Approximate simulation and certificates](../../../docs/reference/python/methods.md#how-closely-can-one-channel-simulate-another)
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no

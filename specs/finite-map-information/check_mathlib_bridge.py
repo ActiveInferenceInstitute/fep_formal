@@ -75,6 +75,27 @@ BRIDGES = {
         "FEP.TicketExperiment.equivalent_nativeKernel",
         "FEP.TicketExperiment.bayesRisk_le_of_postprocessing",
     ),
+    "MathlibApproximateSimulation": (
+        "FEP.ApproximateSimulation.expectation_le_add_totalVariation",
+        "FEP.ApproximateSimulation.expectation_le_add_range_mul_tv",
+        "FEP.ApproximateSimulation.payoff_gap_le_error_mul_range",
+        "FEP.ApproximateSimulation.payoffLowerBound_le",
+        "FEP.ApproximateSimulation.avgRisk_le_add_integral_totalVariation",
+        "FEP.ApproximateSimulation.bayesRisk_le_add_integral_totalVariation",
+        "FEP.ApproximateSimulation.bayesRisk_le_of_approximatePostprocessing",
+        "FEP.ApproximateSimulation.ticket_bayesRisk_le_of_rowTV",
+        "FEP.ApproximateSimulation.FairBit.sharp_half",
+    ),
+    "MathlibRepeatedObservation": (
+        "FEP.RepeatedObservation.forget_pair",
+        "FEP.RepeatedObservation.bayesRisk_pair_le",
+        "FEP.RepeatedObservation.bayesRisk_copy_eq",
+        "FEP.RepeatedObservation.bayesRisk_repeat_deterministic",
+        "FEP.RepeatedObservation.bayesRisk_of_rowwise",
+        "FEP.RepeatedObservation.HalfErasure.risk_of_single_ambiguous_reading",
+        "FEP.RepeatedObservation.HalfErasure.one_risk",
+        "FEP.RepeatedObservation.HalfErasure.two_risk",
+    ),
 }
 
 

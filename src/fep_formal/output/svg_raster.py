@@ -71,6 +71,8 @@ MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
     "channel-witness.png": "specs/finite-map-information/channel-witness.svg",
     "empirical-risk.png": "specs/finite-map-information/empirical-risk.svg",
     "class-conditional.png": "specs/finite-map-information/class-conditional.svg",
+    "repeated-erasure.png": "specs/finite-map-information/repeated-erasure.svg",
+    "directed-deficiency.png": "specs/finite-map-information/directed-deficiency.svg",
     "sensor-tradeoff.png": "specs/finite-map-information/sensor-tradeoff.svg",
     **MATHEMATICAL_POSITIONING_SVG_FIGURES,
 }

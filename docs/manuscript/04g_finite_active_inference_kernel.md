@@ -276,6 +276,48 @@ corresponding minimum loss counts divided by $N$. Their specialization
 general Markov garbling of the row, the inequality in [@sec:h2_composed]
 also applies to this empirical prior.
 
+<!-- decision-excerpt:continue -->
+
+#### Does a second reading reduce uncertainty? {#sec:repeated_erasure_observations}
+
+A sensor reads a fair hidden bit. It reports the correct bit with
+probability $1/2$ and the erasure symbol $e$ otherwise, with the same
+erasure probability for either truth. Under unit cost for a wrong guess,
+a reported bit incurs zero error. Given $e$, both truths still have
+posterior probability $1/2$. The minimum error from one reading is
+therefore $(1/2)(1/2)=1/4$.
+
+Draw two reports independently **conditional on the same truth**. Their
+conditional law is $K_2(y,z\mid t)=K(y\mid t)K(z\mid t)$. Summing
+over $z$ recovers $K(y\mid t)$, so the observer with both readings can
+always use a rule that only looks at the first. Any rule that reads a
+visible bit is correct whenever at least one report reveals it. The
+double erasure has probability $1/4$ and leaves the prior unchanged.
+Thus the pair has minimum error $1/8$.
+
+Another recording device simply copies the first reading into a second
+field. Both fields have the same individual law as before. Their joint
+law is concentrated on the diagonal, so they erase together with
+probability $1/2$. The minimum error stays at $1/4$. The two experiments
+put their uncertain cases in the same cell of [@fig:paired_erasure_risk]
+but assign that cell different mass.
+
+![Joint probabilities of the paired reports after averaging over the fair bit. Rows are first readings and columns are second readings. In the outlined cell both readings erase, and any guess has conditional error one half.](../../output/figures/repeated-erasure.png){#fig:paired_erasure_risk width=100%}
+
+More generally, let each reading erase with probability $u$ and assume
+the erasure pattern has the same distribution under either truth. If
+$r$ is the probability of a double erasure, minimum error is $r/2$.
+The two marginal erasure probabilities allow
+$\max(0,2u-1)\le r\le u$. Independent erasures give $r=u^2$, while
+copying the report gives $r=u$. For $u=1/2$ one can even arrange for
+exactly one reading to erase on every trial. Then the two marginals are
+unchanged and minimum error is zero.
+
+The native examples `HalfErasure.one_risk` and `HalfErasure.two_risk`
+give $1/4$ and $1/8$ even with a third, impossible truth whose observation
+law is arbitrary. For any sensor, `bayesRisk_copy_eq` identifies the risk
+of seeing the diagonal pair with the risk of seeing the original report.
+
 <!-- decision-excerpt:end -->
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}

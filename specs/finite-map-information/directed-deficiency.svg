@@ -1,0 +1,141 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="604.8pt" height="309.6pt" viewBox="0 0 604.8 309.6" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+ <ns0:title id="panel-title">How closely can one binary sensor simulate another?</ns0:title><ns0:desc id="panel-desc">For crossover p between 0 and 1/2, simulating the quarter-flip target costs max(p − 1/4, 0) in worst-row total variation. In reverse it costs max(1/4 − p, 0). At p = 3/8 the directed distances are 1/8 and zero.</ns0:desc><ns0:defs>
+  <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
+ </ns0:defs>
+ <ns0:g id="figure_1">
+  <ns0:g id="patch_1">
+   <ns0:path d="M 0 309.6  L 604.8 309.6  L 604.8 0  L 0 0  z " style="fill: #ffffff" />
+  </ns0:g>
+  <ns0:g id="axes_1">
+   <ns0:g id="patch_2">
+    <ns0:path d="M 66.528 250.776  L 326.592 250.776  L 326.592 86.688  L 66.528 86.688  z " style="fill: #ffffff" />
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_1">
+    <ns0:g id="xtick_1">
+     <ns0:g id="line2d_1" />
+     <ns0:g id="text_1">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="70.544432" y="262.373656" transform="rotate(-0 70.544432 262.373656)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_2">
+     <ns0:g id="line2d_2" />
+     <ns0:g id="text_2">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="133.301189" y="262.373656" transform="rotate(-0 133.301189 262.373656)">1/8</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_3">
+     <ns0:g id="line2d_3" />
+     <ns0:g id="text_3">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="196.057946" y="262.373656" transform="rotate(-0 196.057946 262.373656)">1/4</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_4">
+     <ns0:g id="line2d_4" />
+     <ns0:g id="text_4">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="258.814703" y="262.373656" transform="rotate(-0 258.814703 262.373656)">3/8</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_5">
+     <ns0:g id="line2d_5" />
+     <ns0:g id="text_5">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="321.571459" y="262.373656" transform="rotate(-0 321.571459 262.373656)">1/2</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_6">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="196.56" y="276.373656" transform="rotate(-0 196.56 276.373656)">Crossover p</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_2">
+    <ns0:g id="ytick_1">
+     <ns0:g id="line2d_6">
+      <ns0:path d="M 66.528 243.536824  L 326.592 243.536824  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #dbe4e3; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_7" />
+     <ns0:g id="text_7">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #193341" x="62.528" y="247.335652" transform="rotate(-0 62.528 247.335652)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_2">
+     <ns0:g id="line2d_8">
+      <ns0:path d="M 66.528 168.128735  L 326.592 168.128735  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #dbe4e3; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_9" />
+     <ns0:g id="text_8">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #193341" x="62.528" y="171.927563" transform="rotate(-0 62.528 171.927563)">1/8</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_3">
+     <ns0:g id="line2d_10">
+      <ns0:path d="M 66.528 92.720647  L 326.592 92.720647  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #dbe4e3; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_11" />
+     <ns0:g id="text_9">
+      <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #193341" x="62.528" y="96.519475" transform="rotate(-0 62.528 96.519475)">1/4</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_10">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #193341" x="40.031906" y="168.732" transform="rotate(-90 40.031906 168.732)">Minimum worst-row total variation</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="LineCollection_1">
+    <ns0:path d="M 258.814703 243.536824  L 258.814703 168.128735  " clip-path="url(#p44443d83fb)" style="fill: none; stroke-dasharray: 1.2,1.98; stroke-dashoffset: 0; stroke: #72868a; stroke-width: 1.2" />
+   </ns0:g>
+   <ns0:g id="patch_3">
+    <ns0:path d="M 66.528 250.776  L 66.528 86.688  " style="fill: none; stroke: #8fa0a2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="patch_4">
+    <ns0:path d="M 66.528 250.776  L 326.592 250.776  " style="fill: none; stroke: #8fa0a2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="line2d_12">
+    <ns0:path d="M 70.544432 243.536824  L 78.389027 243.536824  L 86.233622 243.536824  L 94.078216 243.536824  L 101.922811 243.536824  L 109.767405 243.536824  L 117.612 243.536824  L 125.456595 243.536824  L 133.301189 243.536824  L 141.145784 243.536824  L 148.990378 243.536824  L 156.834973 243.536824  L 164.679568 243.536824  L 172.524162 243.536824  L 180.368757 243.536824  L 188.213351 243.536824  L 196.057946 243.536824  L 203.902541 234.110812  L 211.747135 224.684801  L 219.59173 215.25879  L 227.436324 205.832779  L 235.280919 196.406768  L 243.125514 186.980757  L 250.970108 177.554746  L 258.814703 168.128735  L 266.659297 158.702724  L 274.503892 149.276713  L 282.348486 139.850702  L 290.193081 130.424691  L 298.037676 120.99868  L 305.88227 111.572669  L 313.726865 102.146658  L 321.571459 92.720647  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #006960; stroke-width: 2.7; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="line2d_13">
+    <ns0:path d="M 70.544432 92.720647  L 78.389027 102.146658  L 86.233622 111.572669  L 94.078216 120.99868  L 101.922811 130.424691  L 109.767405 139.850702  L 117.612 149.276713  L 125.456595 158.702724  L 133.301189 168.128735  L 141.145784 177.554746  L 148.990378 186.980757  L 156.834973 196.406768  L 164.679568 205.832779  L 172.524162 215.25879  L 180.368757 224.684801  L 188.213351 234.110812  L 196.057946 243.536824  L 203.902541 243.536824  L 211.747135 243.536824  L 219.59173 243.536824  L 227.436324 243.536824  L 235.280919 243.536824  L 243.125514 243.536824  L 250.970108 243.536824  L 258.814703 243.536824  L 266.659297 243.536824  L 274.503892 243.536824  L 282.348486 243.536824  L 290.193081 243.536824  L 298.037676 243.536824  L 305.88227 243.536824  L 313.726865 243.536824  L 321.571459 243.536824  " clip-path="url(#p44443d83fb)" style="fill: none; stroke-dasharray: 9.25,4; stroke-dashoffset: 0; stroke: #9c3f22; stroke-width: 2.5" />
+   </ns0:g>
+   <ns0:g id="line2d_14">
+    <ns0:path d="M 258.814703 168.128735  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #006960; stroke-width: 1.5; stroke-linecap: square" />
+    <ns0:defs>
+     <ns0:path id="mdd87653b6c" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke: #006960" />
+    </ns0:defs>
+    <ns0:g clip-path="url(#p44443d83fb)">
+     <ns0:use ns1:href="#mdd87653b6c" x="258.814703" y="168.128735" style="fill: #006960; stroke: #006960" />
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="line2d_15">
+    <ns0:path d="M 258.814703 243.536824  " clip-path="url(#p44443d83fb)" style="fill: none; stroke: #9c3f22; stroke-width: 1.5; stroke-linecap: square" />
+    <ns0:defs>
+     <ns0:path id="me10697673a" d="M -3 3  L 3 3  L 3 -3  L -3 -3  z " style="stroke: #9c3f22; stroke-linejoin: miter" />
+    </ns0:defs>
+    <ns0:g clip-path="url(#p44443d83fb)">
+     <ns0:use ns1:href="#me10697673a" x="258.814703" y="243.536824" style="fill: #9c3f22; stroke: #9c3f22; stroke-linejoin: miter" />
+    </ns0:g>
+   </ns0:g>
+  </ns0:g>
+  <ns0:g id="text_11">
+   <ns0:text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #193341" x="27.216" y="27.864" transform="rotate(-0 27.216 27.864)">How closely can one binary sensor simulate another?</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_12">
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #193341" x="27.216" y="52.632" transform="rotate(-0 27.216 52.632)">One sensor flips a bit with probability 1/4. The other has crossover p.</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_13">
+   <ns0:text style="font-weight: 700; font-size: 11.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #006960" x="365.904" y="108.36" transform="rotate(-0 365.904 108.36)">Simulate the quarter-flip target</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_14">
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #193341" transform="translate(365.904 143.444)">The solid curve is max(p − 1/4, 0).</ns0:text>
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #193341" transform="translate(365.904 159.444)">At p = 3/8 the circle marks 1/8.</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_15">
+   <ns0:text style="font-weight: 700; font-size: 11.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #9c3f22" x="365.904" y="201.24" transform="rotate(-0 365.904 201.24)">Use the quarter-flip source</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_16">
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #193341" transform="translate(365.904 236.324)">The dashed curve is max(1/4 − p, 0).</ns0:text>
+   <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #193341" transform="translate(365.904 252.324)">At p = 3/8 the square marks 0.</ns0:text>
+  </ns0:g>
+ </ns0:g>
+ <ns0:defs>
+  <ns0:clipPath id="p44443d83fb">
+   <ns0:rect x="66.528" y="86.688" width="260.064" height="164.088" />
+  </ns0:clipPath>
+ </ns0:defs>
+</ns0:svg>

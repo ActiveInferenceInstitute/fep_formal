@@ -2199,8 +2199,6 @@ term is a selected surrogate, not a restatement of every EFE objective.
 
 <!-- decision-excerpt:begin -->
 
-<!-- decision-excerpt:continue -->
-
 #### Classification through a binary channel {#sec:finite_binary_classification}
 
 Section [@sec:finite_decision_value] holds one loss matrix fixed and computes
@@ -2419,6 +2417,52 @@ would improve this risk, which rules out a reverse channel. By contrast, a
 binary channel that flips with probability $1/4$ and one that flips with
 probability $3/4$ can each simulate the other by inverting the report.
 They have the same optimum for every decision cost covered by the comparison.
+
+#### The best approximate simulation {#sec:finite_directed_deficiency}
+
+When exact simulation fails, one can still ask how close the source gets.
+For finite channels $S$ and $T$ with the same inputs, define the directed
+deficiency from $S$ to $T$ by
+$$
+\delta(S,T)=\min_G\max_x\;\frac12\sum_z
+       \big|(SG)(z\mid x)-T(z\mid x)\big|.
+$$ {#eq:finite_directed_deficiency}
+The minimum runs over all stochastic postprocessors from source reports
+to target reports. The maximum compares conditional output laws at a
+fixed input before any prior averaging. A simulation within $\varepsilon$
+in every row increases the expected loss of any target decision rule by
+at most $\varepsilon$ when losses lie in $[0,1]$. Indeed, at each input
+the rule assigns each possible report an expected loss between zero and
+one. Changing that report distribution changes its expectation by at
+most the row's total variation. Averaging over the input prior preserves
+the bound. The source can use this simulated rule, so its optimal risk
+is at most the target's optimal risk plus the directed deficiency.
+For a supplied ticket postprocessor, `ticket_bayesRisk_le_of_rowTV`
+gives the native Mathlib inequality for every probability prior and
+every loss in the unit interval measurable in the action. The comparison
+allows randomized decision rules. The sharper
+`bayesRisk_le_add_integral_totalVariation` uses the prior-weighted row
+distances, so a discrepancy at an impossible truth costs nothing.
+
+For an oriented binary symmetric channel $B_p$, the crossover $p$ lies
+in $[0,1/2]$. If $p\le q$, the relay constructed in
+[@sec:finite_order_binary_sensors] gives $\delta(B_p,B_q)=0$,
+including the identical fair channels. If $p>q$, using the identity
+postprocessor gives row distance $p-q$ at both inputs. For a matching
+lower bound, let the input be a fair bit and charge one for a wrong
+guess. The optimal risks are $p$ after the source and $q$ after
+the target, forcing every simulator to have worst-row distance
+at least $p-q$. Together the two bounds give
+$\delta(B_p,B_q)=\max(p-q,0)$.
+
+In particular the three-eighths-flip source can approximate the
+quarter-flip target to within $1/8$, and this is optimal over all
+randomized postprocessors. In reverse, a quarter-flip relay after the
+quarter-flip source gives crossover $3/8$ exactly. The two curves in
+[@fig:finite_directed_deficiency] show how the minimizing discrepancy
+changes when the sensor order is reversed.
+
+![Directed deficiencies between an oriented binary sensor with variable crossover and the quarter-flip sensor. When the variable crossover reaches three eighths, the best simulation of the quarter-flip target has error one eighth in total variation. In the other direction simulation is exact.](../../output/figures/directed-deficiency.png){#fig:finite_directed_deficiency width=100%}
 
 <!-- decision-excerpt:end -->
 

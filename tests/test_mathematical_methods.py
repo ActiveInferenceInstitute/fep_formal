@@ -1120,7 +1120,7 @@ import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
 from fep_formal.methods import check_channel_garbling, finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
-from fep_formal.methods import check_channel_separation, find_channel_garbling
+from fep_formal.methods import channel_deficiency, check_channel_deficiency, check_channel_separation, find_channel_garbling
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -1142,6 +1142,9 @@ assert check_channel_garbling([[1,0],[0,1]], [[3,1],[1,3]], [[6,2],[2,6]]).match
 source, target = [[3,1],[1,3]], [[5,3],[3,5]]
 witness = find_channel_garbling(source, target).postprocessor
 assert check_channel_garbling(source, target, witness).matches
+approximate = channel_deficiency([[5,3],[3,5]], [[3,1],[1,3]])
+assert approximate.distance.as_integer_ratio() == (1, 8)
+assert check_channel_deficiency([[5,3],[3,5]], [[3,1],[1,3]], approximate.postprocessor, approximate.payoffs).is_optimal
 certificate = find_channel_garbling(target, source).separation
 assert check_channel_separation(target, source, certificate.payoffs).separates
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))

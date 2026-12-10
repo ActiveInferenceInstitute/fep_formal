@@ -16,6 +16,8 @@ from .model import (
 )
 from .probes import (
     BoundaryProbeError,
+    ChannelDeficiency,
+    ChannelDeficiencyCheck,
     ChannelGarblingCheck,
     ChannelGarblingSearch,
     ChannelProbabilityMismatch,
@@ -26,6 +28,8 @@ from .probes import (
     FiniteGroupedDecisionValue,
     FiniteMapValue,
     bernoulli_fisher,
+    channel_deficiency,
+    check_channel_deficiency,
     check_channel_garbling,
     check_channel_separation,
     classical_mds,
@@ -50,6 +54,8 @@ from .projection import (
 
 __all__ = [
     "BoundaryProbeError",
+    "ChannelDeficiency",
+    "ChannelDeficiencyCheck",
     "ChannelGarblingCheck",
     "ChannelGarblingSearch",
     "ChannelProbabilityMismatch",
@@ -65,6 +71,8 @@ __all__ = [
     "analyze_topic",
     "bernoulli_fisher",
     "build_mathematical_positioning",
+    "channel_deficiency",
+    "check_channel_deficiency",
     "check_channel_garbling",
     "check_channel_separation",
     "classical_mds",

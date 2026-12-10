@@ -62,6 +62,8 @@ def test_mathematical_methods_public_import_surface():
 
     expected = {
         "BoundaryProbeError",
+        "ChannelDeficiency",
+        "ChannelDeficiencyCheck",
         "ChannelGarblingCheck",
         "ChannelGarblingSearch",
         "ChannelProbabilityMismatch",
@@ -77,6 +79,8 @@ def test_mathematical_methods_public_import_surface():
         "analyze_topic",
         "bernoulli_fisher",
         "build_mathematical_positioning",
+        "channel_deficiency",
+        "check_channel_deficiency",
         "check_channel_garbling",
         "check_channel_separation",
         "classical_mds",

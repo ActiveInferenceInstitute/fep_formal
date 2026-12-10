@@ -1,5 +1,15 @@
 ## Unreleased
 
+- Compute directed deficiency between finite rational channels with
+  `fep-formal methods channel-deficiency`. The result includes a simulator
+  and a payoff table certifying the optimum. Native Lean proofs bound
+  the change in Bayes risk for losses in the unit interval and justify
+  the payoff lower bound. [Worked comparison](specs/finite-map-information/README.md#how-close-can-an-imperfect-simulation-get)
+- Prove how a conditionally independent second observation changes Bayes
+  risk and why duplicating a realized reading preserves it. Inspect the
+  sharp attainable error range for two faithful erasure readings at fixed
+  marginal reliability. [Interactive coupling explorer](specs/finite-map-information/erasure-coupling.html) · [Native risk proof](specs/finite-map-information/MathlibRepeatedObservation.lean)
+
 - Find exact simulations between finite rational channels with
   `fep-formal methods find-garbling`. The result supplies either integer
   postprocessor tickets or a decision payoff whose target score exceeds
