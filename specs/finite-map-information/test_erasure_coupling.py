@@ -182,3 +182,96 @@ def test_finite_horizon_table_against_ordered_observations():
            return [id('freshRisk').textContent, id('copyRisk').textContent];
         })()""")
         assert high == ["1/33554432", "1/8"]
+
+
+def paid_bellman(prior, blank, cap, price):
+    """Backward induction on the complete observation tree, including reveals."""
+
+    def visit(joint, remaining):
+        if not sum(joint):
+            return Fraction()
+        stop = min(joint)
+        if not remaining:
+            return stop
+        outcomes = (
+            [joint[0] * (1 - blank[0]), 0],
+            [0, joint[1] * (1 - blank[1])],
+            [mass * rate for mass, rate in zip(joint, blank, strict=True)],
+        )
+        buy = price * sum(joint) + sum(
+            visit(outcome, remaining - 1) for outcome in outcomes
+        )
+        return min(stop, buy)
+
+    return visit(prior, cap)
+
+
+def test_paid_explorer_agrees_with_full_observation_trees():
+    models = {
+        "unequal": ([4, 1], [1, 3]),
+        "fair": ([1, 1], [2, 2]),
+        "perfect": ([1, 1], [0, 0]),
+        "blind": ([1, 1], [4, 4]),
+    }
+    with offline_page("paid-readings.html") as (client, session):
+        records = chrome._evaluate(
+            client,
+            session,
+            """(() => {
+          const field = id => document.getElementById(id);
+          const records = [];
+          for (const model of ['unequal','fair','perfect','blind']) {
+            field('model').value = model;
+            for (const cap of [0,1,2,3,4,8]) {
+              field('cap').value = cap;
+              for (const price of [0,17,18,19,30,39,40,41,89,90,91,180]) {
+                field('price').value = price;
+                field('price').dispatchEvent(new Event('input'));
+                const rows = [...field('rows').rows];
+                records.push([model,cap,price,field('summary').textContent,
+                  rows.map(row => [...row.cells].map(cell => cell.textContent))]);
+              }
+            }
+          }
+          return records;
+        })()""",
+        )
+    assert len(records) == len(models) * 6 * 12
+    for model, cap, ticks, summary, rows in records:
+        weights, tickets = models[model]
+        prior = [Fraction(weight, sum(weights)) for weight in weights]
+        erasure = [Fraction(ticket, 4) for ticket in tickets]
+        price = Fraction(ticks, 360)
+        # For the deeper configurations use the optimal fixed-cutoff policy
+        # costs checked below. Enumerate the full branching tree up to four.
+        expected = []
+        for cutoff, (label, mistake, purchases, cost) in enumerate(rows):
+            assert label.split(" ·")[0] == str(cutoff)
+            risks = [p * e**cutoff for p, e in zip(prior, erasure, strict=True)]
+            paid = sum(
+                p * sum(e**i for i in range(cutoff))
+                for p, e in zip(prior, erasure, strict=True)
+            )
+            expected.append(min(risks) + price * paid)
+            assert (Fraction(mistake), Fraction(purchases), Fraction(cost)) == (
+                min(risks),
+                paid,
+                expected[-1],
+            )
+        assert len(expected) == cap + 1
+        best = min(expected)
+        if cap <= 4:
+            assert paid_bellman(prior, erasure, cap, price) == best
+        assert [i for i, row in enumerate(rows) if "optimal" in row[0]] == [
+            i for i, x in enumerate(expected) if x == best
+        ]
+        chosen = expected.index(best)
+        action = (
+            "Stop immediately"
+            if not chosen
+            else (
+                f"Buy until a reveal or {chosen} "
+                + ("blank" if chosen == 1 else "blanks")
+            )
+        )
+        assert summary == f"{action}. Expected total loss is {best}."

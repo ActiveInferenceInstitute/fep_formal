@@ -25,6 +25,12 @@ RATIONAL_RESULTS = (
     "FEP.EmpiricalRisk.optimalRisk_le_channelRisk",
 )
 
+PAID_RATIONAL_RESULTS = (
+    "FEP.FiniteMAP.PaidReading.Examples.fair_eighth",
+    "FEP.FiniteMAP.PaidReading.Examples.lookahead_reversal",
+    "FEP.FiniteMAP.PaidReading.Examples.interior_stop",
+)
+
 # Compile the shared module before its importers. Each list is independent of
 # the Lean source so a removed or renamed axiom query fails the audit.
 AUDITED_MODULES = (
@@ -55,6 +61,25 @@ AUDITED_MODULES = (
             "FEP.FiniteMAP.ReadingSchedule.report_false_after_blanks_iff",
             "FEP.FiniteMAP.ReadingSchedule.optimal_loss",
             "FEP.FiniteMAP.ReadingSchedule.optimal_loss_repeat",
+        ),
+    ),
+    (
+        "PaidReading",
+        (
+            "FEP.FiniteMAP.PaidReading.scale_pos",
+            "FEP.FiniteMAP.PaidReading.horizon_zero",
+            "FEP.FiniteMAP.PaidReading.bellman",
+            "FEP.FiniteMAP.PaidReading.value_le_score",
+            "FEP.FiniteMAP.PaidReading.optimal_attains",
+            "FEP.FiniteMAP.PaidReading.value_le_mixture",
+            "FEP.FiniteMAP.PaidReading.both_attain_at_tie",
+            "FEP.FiniteMAP.PaidReading.HalfErasure.expensive_value",
+            "FEP.FiniteMAP.PaidReading.HalfErasure.cheap_value",
+            "FEP.FiniteMAP.PaidReading.HalfErasure.buy_iff",
+            "FEP.FiniteMAP.PaidReading.HalfErasure.tie_at_quarter",
+            "FEP.FiniteMAP.PaidReading.HalfErasure.stop_strict",
+            "FEP.FiniteMAP.PaidReading.Examples.lookahead_thresholds",
+            *PAID_RATIONAL_RESULTS,
         ),
     ),
     (
@@ -206,6 +231,6 @@ def test_finite_map_laws_compile(
         assert not errors, errors
         for theorem, deps in axioms.items():
             allowed = {"propext", "Quot.sound"}
-            if theorem in RATIONAL_RESULTS:
+            if theorem in RATIONAL_RESULTS or theorem in PAID_RATIONAL_RESULTS:
                 allowed.add("Classical.choice")
             assert set(deps) <= allowed, (theorem, deps)
