@@ -8,10 +8,10 @@ import Mathlib.MeasureTheory.MeasurableSpace.Instances
 # Average decision risk of an empirical joint law
 
 The parameter space is the finite rectangular table of observation and truth
-slots. A weighted-Dirac prior draws one joint atom; the experiment reveals
-its observation coordinate. A deterministic decision kernel then reports the
-chosen action. This construction uses no conditional probabilities, including
-on zero-mass observations and truths.
+slots. The prior is a finite sum of weighted Dirac measures on joint atoms.
+The experiment reveals the observation coordinate of the selected atom. A
+deterministic decision kernel then reports the chosen action. Joint atom
+weights handle zero-mass observations and truths without division by a marginal.
 -/
 
 namespace FEP.EmpiricalDecision
