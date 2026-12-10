@@ -21,22 +21,37 @@ from fep_formal.verification.formalism_audit import parse_axiom_output
 
 SLICE = Path(__file__).resolve().parent
 LEAN_ROOT = SLICE.parents[1] / "lean"
-CORE_MODULES = ("FiniteMAP", "RandomizedDecision", "ChannelRegret", "EmpiricalRisk")
+CORE_MODULES = (
+    "FiniteMAP",
+    "RandomizedDecision",
+    "ChannelComposition",
+    "ChannelComparison",
+    "ChannelRegret",
+    "EmpiricalRisk",
+)
 BRIDGES = {
     "MathlibDecisionRisk": (
-        "prior_singleton",
-        "avgRisk_eq_expectedRisk",
-        "fixed_avgRisk",
-        "rowOptimal_avgRisk",
-        "rowOptimal_avgRisk_le_policy",
-        "bayesRisk_mono_garbling",
-        "FourByThree.worked_avgRisks",
+        "FEP.EmpiricalDecision.prior_singleton",
+        "FEP.EmpiricalDecision.avgRisk_eq_expectedRisk",
+        "FEP.EmpiricalDecision.fixed_avgRisk",
+        "FEP.EmpiricalDecision.rowOptimal_avgRisk",
+        "FEP.EmpiricalDecision.rowOptimal_avgRisk_le_policy",
+        "FEP.EmpiricalDecision.bayesRisk_mono_garbling",
+        "FEP.EmpiricalDecision.FourByThree.worked_avgRisks",
     ),
     "MathlibBayesRisk": (
-        "bayesRisk_eq_rowOptimal",
-        "bayesRisk_eq_countRisk",
-        "bayesRisk_erased_eq_countRisk",
-        "FourByThree.worked_bayesRisks",
+        "FEP.EmpiricalDecision.bayesRisk_eq_rowOptimal",
+        "FEP.EmpiricalDecision.bayesRisk_eq_countRisk",
+        "FEP.EmpiricalDecision.bayesRisk_erased_eq_countRisk",
+        "FEP.EmpiricalDecision.FourByThree.worked_bayesRisks",
+    ),
+    "MathlibChannelComparison": (
+        "FEP.TicketExperiment.finiteKernel_apply",
+        "FEP.TicketExperiment.equivalent_finiteKernel",
+        "FEP.TicketExperiment.finiteKernel_compose",
+        "FEP.TicketExperiment.nativeKernel_compose",
+        "FEP.TicketExperiment.equivalent_nativeKernel",
+        "FEP.TicketExperiment.bayesRisk_le_of_postprocessing",
     ),
 }
 NATIVE_IMPORTS = (
@@ -69,8 +84,7 @@ def check_project_sources(workspace: Path) -> None:
 
 
 def audit(module: str, evidence: str) -> None:
-    expected = tuple(f"FEP.EmpiricalDecision.{name}" for name in BRIDGES[module])
-    records, errors = parse_axiom_output(evidence, expected=expected)
+    records, errors = parse_axiom_output(evidence, expected=BRIDGES[module])
     if errors:
         raise ValueError("\n".join(errors))
     for theorem, axioms in records.items():

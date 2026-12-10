@@ -9,7 +9,7 @@ import pytest
 def test_audit_rejects_missing_records_and_extra_axioms() -> None:
     module = "MathlibBayesRisk"
     records = [
-        f"'FEP.EmpiricalDecision.{name}' depends on axioms: [propext, Quot.sound]"
+        f"'{name}' depends on axioms: [propext, Quot.sound]"
         for name in bridge.BRIDGES[module]
     ]
     bridge.audit(module, "\n".join(records))
