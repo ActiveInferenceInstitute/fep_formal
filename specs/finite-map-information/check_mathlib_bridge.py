@@ -92,6 +92,25 @@ def audit(module: str, evidence: str) -> None:
             raise ValueError(f"Unexpected axioms for {theorem}: {axioms}")
 
 
+def check_package(checkout: Path, revision: str) -> None:
+    if not (checkout / ".git").exists():
+        raise ValueError(
+            f"Missing {checkout}. Prepare the project with fep-formal setup."
+        )
+    head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=checkout, text=True
+    )
+    if head.strip() != revision:
+        raise ValueError(f"{checkout} does not match its manifest revision")
+    changes = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+        cwd=checkout,
+        text=True,
+    )
+    if changes:
+        raise ValueError(f"{checkout} contains tracked changes:\n{changes}")
+
+
 def check() -> None:
     workspace = Path(os.environ.get("FEP_FORMAL_DIR", LEAN_ROOT)).resolve()
     # An alternate build directory must represent the same inputs as this checkout.
@@ -106,15 +125,7 @@ def check() -> None:
     manifest = json.loads((LEAN_ROOT / "lake-manifest.json").read_text())
     for package in manifest["packages"]:
         checkout = workspace / manifest["packagesDir"] / package["name"]
-        if not (checkout / ".git").exists():
-            raise ValueError(
-                f"Missing {checkout}. Prepare the project with fep-formal setup."
-            )
-        head = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=checkout, text=True
-        )
-        if head.strip() != package["rev"]:
-            raise ValueError(f"{checkout} does not match its manifest revision")
+        check_package(checkout, package["rev"])
 
     lake = find_executable("lake", workspace)
     if not lake:

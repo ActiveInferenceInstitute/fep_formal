@@ -16,7 +16,8 @@ CHECKER = (
 
 
 @pytest.mark.serial_lean
-def test_native_empirical_decision_bridge(monkeypatch: pytest.MonkeyPatch) -> None:
-    lake = lake_executable(missing="raise", context="native empirical decision bridges")
-    monkeypatch.setenv("FEP_FORMAL_LAKE_EXE", lake)
+def test_native_empirical_decision_bridge() -> None:
+    lake_executable(missing="raise", context="native empirical decision bridges")
+    # The checker resolves the installed pin, including the direct binary
+    # behind CI's elan proxy.
     runpy.run_path(str(CHECKER))["check"]()

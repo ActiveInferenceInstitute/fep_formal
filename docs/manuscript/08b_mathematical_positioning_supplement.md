@@ -2347,8 +2347,8 @@ cross-multiplies by the denominators, so duplicating tickets cannot alter
 the risk order.
 
 The same witness supplies a comparison for Mathlib's statistical experiments.
-Index each input and output exactly once. Dividing each ticket by its row
-denominator assigns probability to the corresponding output atom. In this
+Index each input and output exactly once. Divide each output's ticket
+count by the common positive row total to get its probability. In this
 embedding, applying $A$ and then $G$ gives the same Markov kernel as $B$,
 even when their integer denominators differ.
 `TicketExperiment.bayesRisk_le_of_postprocessing` states that the source's

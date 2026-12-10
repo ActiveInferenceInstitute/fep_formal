@@ -1,5 +1,6 @@
 """Failure paths for the native empirical-risk axiom audit and workspace selection."""
 
+import subprocess
 from pathlib import Path
 
 import check_mathlib_bridge as bridge
@@ -36,3 +37,31 @@ def test_alternate_workspace_requires_matching_transitive_sources(
     (alternate / "FepSketches" / "foundation.lean").write_text("def n := 0\n")
     with pytest.raises(ValueError, match="foundation.lean"):
         bridge.check_project_sources(alternate)
+
+
+def test_package_allows_build_outputs_but_rejects_tracked_edits(tmp_path: Path) -> None:
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    git("init", "--quiet")
+    source = tmp_path / "Package.lean"
+    source.write_text("def n := 1\n")
+    git("add", "Package.lean")
+    git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "Pin",
+    )
+    pin = git("rev-parse", "HEAD")
+    (tmp_path / "Package.olean").touch()
+    bridge.check_package(tmp_path, pin)
+    source.write_text("def n := 2\n")
+    with pytest.raises(ValueError, match="tracked changes"):
+        bridge.check_package(tmp_path, pin)
+    git("add", "Package.lean")
+    with pytest.raises(ValueError, match="tracked changes"):
+        bridge.check_package(tmp_path, pin)
