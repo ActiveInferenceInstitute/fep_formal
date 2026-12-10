@@ -1,7 +1,5 @@
-import EmpiricalRisk
+import MathlibEmpiricalLaw
 import FepSketches.decision_risk
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Rat.BigOperators
 import Mathlib.MeasureTheory.MeasurableSpace.Instances
 
 /-!
@@ -23,23 +21,6 @@ noncomputable section
 
 variable {n m : ℕ} {Action : Type}
 
-/-- Convert the double rational slot sum into a sum over the product type. -/
-private theorem sum_atoms (f : Fin n × Fin m → ℚ) :
-    ∑ p, f p = ratTotal (fun x => ratTotal (fun t => f (x, t)) (List.finRange m))
-      (List.finRange n) := by
-  rw [Fintype.sum_prod_type]
-  simp only [Fin.sum_univ_def, ratTotal]
-
-/-- Real finite law on joint atoms, using the empirical rational probability
-at each atom. -/
-def jointLaw (joint : Joint n m) : FiniteLaw (Fin n × Fin m) where
-  mass p := (atomWeight joint p.1 p.2 : ℝ)
-  nonneg p := Rat.cast_nonneg.mpr (atomWeight_nonneg joint p.1 p.2)
-  sum_one := by
-    have h : ∑ p : Fin n × Fin m, atomWeight joint p.1 p.2 = 1 :=
-      (sum_atoms (fun p : Fin n × Fin m => atomWeight joint p.1 p.2)).trans (atomWeights_sum_one joint)
-    simpa only [Rat.cast_sum, Rat.cast_one] using congrArg (fun q : ℚ => (q : ℝ)) h
-
 /-- The repository's weighted-Dirac embedding makes the joint law a native prior. -/
 def prior (joint : Joint n m) : Measure (Fin n × Fin m) := embeddedLaw (jointLaw joint)
 
@@ -56,15 +37,6 @@ def observation : Kernel (Fin n × Fin m) (Fin n) := Kernel.deterministic Prod.f
 instance : IsMarkovKernel (observation (n := n) (m := m)) := by
   unfold observation
   infer_instance
-
-private theorem real_expectedRisk (joint : Joint n m) (loss : Fin m → Action → ℕ)
-    (policy : Fin n → Action) :
-    (expectedRisk joint loss policy : ℝ) =
-      ∑ p : Fin n × Fin m, (atomWeight joint p.1 p.2 : ℝ) * (loss p.2 (policy p.1) : ℝ) := by
-  have h : expectedRisk joint loss policy =
-      ∑ p : Fin n × Fin m, atomWeight joint p.1 p.2 * (loss p.2 (policy p.1) : ℚ) :=
-    (sum_atoms (fun p : Fin n × Fin m => atomWeight joint p.1 p.2 * (loss p.2 (policy p.1) : ℚ))).symm
-  simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_natCast] using congrArg (fun q : ℚ => (q : ℝ)) h
 
 variable [MeasurableSpace Action]
 
