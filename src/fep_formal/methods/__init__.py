@@ -16,6 +16,7 @@ from .model import (
 )
 from .probes import (
     BoundaryProbeError,
+    FiniteChannelDecisionValue,
     FiniteDecisionValue,
     FiniteGroupedDecisionValue,
     FiniteMapValue,
@@ -24,6 +25,7 @@ from .probes import (
     evaluate_boundary_probes,
     exponential_tilt,
     extended_kl,
+    finite_channel_decision_value,
     finite_decision_value,
     finite_expectation,
     finite_grouped_decision_value,
@@ -40,6 +42,7 @@ from .projection import (
 
 __all__ = [
     "BoundaryProbeError",
+    "FiniteChannelDecisionValue",
     "FiniteDecisionValue",
     "FiniteGroupedDecisionValue",
     "FiniteMapValue",
@@ -55,6 +58,7 @@ __all__ = [
     "exponential_tilt",
     "export_mathematical_positioning",
     "extended_kl",
+    "finite_channel_decision_value",
     "finite_decision_value",
     "finite_expectation",
     "finite_grouped_decision_value",

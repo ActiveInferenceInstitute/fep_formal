@@ -62,6 +62,7 @@ def test_mathematical_methods_public_import_surface():
 
     expected = {
         "BoundaryProbeError",
+        "FiniteChannelDecisionValue",
         "FiniteDecisionValue",
         "FiniteGroupedDecisionValue",
         "FiniteMapValue",
@@ -77,6 +78,7 @@ def test_mathematical_methods_public_import_surface():
         "exponential_tilt",
         "export_mathematical_positioning",
         "extended_kl",
+        "finite_channel_decision_value",
         "finite_decision_value",
         "finite_expectation",
         "finite_grouped_decision_value",

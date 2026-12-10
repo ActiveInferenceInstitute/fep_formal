@@ -32,6 +32,7 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 ```python
 from fep_formal.methods import (
     BoundaryProbeError,
+    FiniteChannelDecisionValue,
     FiniteDecisionValue,
     FiniteGroupedDecisionValue,
     FiniteMapValue,
@@ -47,6 +48,7 @@ from fep_formal.methods import (
     exponential_tilt,
     export_mathematical_positioning,
     extended_kl,
+    finite_channel_decision_value,
     finite_decision_value,
     finite_expectation,
     finite_grouped_decision_value,
@@ -93,6 +95,16 @@ as denominator. The API returns reduced `Fraction` values and the CLI emits
 integer numerator/denominator pairs. The direct policy enumeration in
 `tests/test_finite_grouped_decision_value.py` covers all five partitions of
 three rows.
+
+`finite_channel_decision_value(counts, losses, channel)` uses an
+observation-by-output matrix with nonnegative integer entries and the same
+positive row sum `channel_denominator` on every row, including zero-count
+inputs. `total_count`, `fixed_loss_sum` and `observed_loss_sum` use the original
+count units. `output_counts` and `scaled_channel_loss_sum` are scaled by the
+channel denominator. `channel_risk` divides the scaled loss by
+`total_count * channel_denominator`. Preserve all minimizing action indices
+per output and the actions minimizing every contributing input's loss.
+An impossible output admits all actions in both tuples.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

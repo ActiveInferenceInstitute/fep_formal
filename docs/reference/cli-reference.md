@@ -276,3 +276,32 @@ loss differences by 14 and return reduced integer fractions.
 
 An invalid groups array, including a boolean label or a length mismatch,
 produces a JSON error and exits with status 1.
+
+Pass `--channel` to evaluate a noisy observation. Each row of this JSON
+matrix gives integer weights for the possible outputs of the corresponding
+input row. Weights must be nonnegative, and every row must have the same
+positive sum, even for inputs with zero counts. `--groups` and `--channel`
+are mutually exclusive. With just `--counts` and `--losses`, the command
+compares fixed actions with actions chosen after seeing the full row.
+
+```bash
+fep-formal methods decision-value \
+  --counts '[[4, 1], [1, 4]]' \
+  --losses '[[0, 1], [1, 0]]' \
+  --channel '[[3, 1], [1, 3]]'
+```
+
+The channel flips the input label with probability 1/4. The result gives
+`total_count` 10, `channel_denominator` 4 and `output_counts`
+`[[13, 7], [7, 13]]` in output-by-class order. The minimum loss on those
+weighted counts is 14. Dividing by 40 gives `channel_risk` as
+`{"numerator": 7, "denominator": 20}`. Seeing the signal saves 3/20 loss
+units per case relative to the fixed action. Revealing the full input row
+saves a further 3/20.
+
+`optimal_actions_by_output` reports the best actions for each output, here
+`[[0], [1]]`. `common_optimal_actions_by_output` reports actions optimal for
+every input contributing to the output, here `[[], []]`. For an unreachable
+output both arrays list every action index. To model another noisy stage,
+pass the returned `output_counts` as `--counts`, keep the loss matrix and
+supply the next output channel. See the [two-stage calculation](python/methods.md#observing-a-noisy-signal).

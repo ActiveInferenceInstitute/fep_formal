@@ -217,9 +217,14 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="nonnegative integer losses as a JSON matrix (rows are classes, columns are actions)",
     )
-    decision_value.add_argument(
+    signal = decision_value.add_mutually_exclusive_group()
+    signal.add_argument(
         "--groups",
         help="one nonnegative integer group label per observation, as a JSON array",
+    )
+    signal.add_argument(
+        "--channel",
+        help="integer channel tickets as a JSON matrix (observations by outputs, equal positive row sums)",
     )
     analysis = methods_sub.add_parser(
         "analyze", help="read source-grounded Lean statement and maintained prose"
@@ -331,21 +336,64 @@ def _fraction_result(value: Fraction) -> dict[str, int]:
     return {"numerator": value.numerator, "denominator": value.denominator}
 
 
+def _decision_value_result(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
+    from fep_formal.methods import (
+        finite_channel_decision_value,
+        finite_decision_value,
+        finite_grouped_decision_value,
+        finite_map_value,
+    )
+
+    counts = json.loads(args.counts)
+    if args.methods_operation == "map-value":
+        mapped = finite_map_value(counts)
+        return (
+            "Exact classification accuracy for the supplied counts under zero-one loss.",
+            {**asdict(mapped), "gain": _fraction_result(mapped.gain)},
+        )
+
+    losses = json.loads(args.losses)
+    if args.channel is not None:
+        channel = finite_channel_decision_value(
+            counts, losses, json.loads(args.channel)
+        )
+        return (
+            "Exact expected loss when the reported output depends only on the observation row.",
+            {
+                **asdict(channel),
+                "channel_risk": _fraction_result(channel.channel_risk),
+                "channel_gain": _fraction_result(channel.channel_gain),
+                "refinement_gain": _fraction_result(channel.refinement_gain),
+                "gain": _fraction_result(channel.gain),
+            },
+        )
+    if args.groups is not None:
+        grouped = finite_grouped_decision_value(counts, losses, json.loads(args.groups))
+        return (
+            "Exact loss reduction from observing the group and then the individual row.",
+            {
+                **asdict(grouped),
+                "group_gain": _fraction_result(grouped.group_gain),
+                "refinement_gain": _fraction_result(grouped.refinement_gain),
+                "gain": _fraction_result(grouped.gain),
+            },
+        )
+    decision = finite_decision_value(counts, losses)
+    return (
+        "Exact expected loss for the supplied joint counts and action losses.",
+        {**asdict(decision), "gain": _fraction_result(decision.gain)},
+    )
+
+
 def _methods(args: argparse.Namespace, root: Path | None) -> int:
     """Portable methods branch; no checkout is required for installed resources."""
     from fep_formal import __version__
     from fep_formal.methods import (
-        FiniteDecisionValue,
-        FiniteGroupedDecisionValue,
-        FiniteMapValue,
         analyze_topic,
         build_mathematical_positioning,
         cross_corpus_embedding,
         evaluate_boundary_probes,
         export_mathematical_positioning,
-        finite_decision_value,
-        finite_grouped_decision_value,
-        finite_map_value,
         gibbs_duality_diagnostics,
         inspect_family,
         inspect_theorem,
@@ -369,24 +417,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 diagnostic,
             )
         if args.methods_operation in {"map-value", "decision-value"}:
-            counts = json.loads(args.counts)
-            value: FiniteMapValue | FiniteDecisionValue | FiniteGroupedDecisionValue
-            if args.methods_operation == "map-value":
-                value = finite_map_value(counts)
-                boundary = "Exact classification accuracy for the supplied counts under zero-one loss."
-            elif args.groups is not None:
-                value = finite_grouped_decision_value(
-                    counts, json.loads(args.losses), json.loads(args.groups)
-                )
-                boundary = "Exact loss reduction from observing the group and then the individual row."
-            else:
-                value = finite_decision_value(counts, json.loads(args.losses))
-                boundary = "Exact expected loss for the supplied joint counts and action losses."
-            decision = asdict(value)
-            decision["gain"] = _fraction_result(value.gain)
-            if isinstance(value, FiniteGroupedDecisionValue):
-                decision["group_gain"] = _fraction_result(value.group_gain)
-                decision["refinement_gain"] = _fraction_result(value.refinement_gain)
+            boundary, decision = _decision_value_result(args)
             return _print_methods_result(
                 __version__, "numerical-input", boundary, decision
             )

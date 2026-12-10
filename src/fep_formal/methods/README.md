@@ -65,6 +65,28 @@ example, the fixed, grouped and row-specific losses are 14, 12 and 4.
 Observing the group saves 1/7 loss units per case and observing the full row
 saves a further 4/7. See the [grouped API example](../../../docs/reference/python/methods.md#observing-a-group-before-the-full-row).
 
+`finite_channel_decision_value(counts, losses, channel)` evaluates a noisy
+observation. Each input row of `channel` gives integer weights for the
+possible outputs. Dividing by their common positive row sum gives the
+conditional probabilities. Here the binary channel flips a label one quarter
+of the time.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import finite_channel_decision_value
+
+result = finite_channel_decision_value(
+    counts=[[4, 1], [1, 4]], losses=[[0, 1], [1, 0]], channel=[[3, 1], [1, 3]]
+)
+assert result.output_counts == ((13, 7), (7, 13))
+assert result.channel_risk == Fraction(7, 20)  # 14 mistakes in 40 weighted cases
+```
+
+The original 10 cases have fixed-action risk 5/10 and fully observed risk
+2/10. The channel therefore saves 3/20 loss units per case, and seeing its
+input would save a further 3/20. For successive channels, pass
+`result.output_counts` to the next calculation with the same loss matrix.
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no

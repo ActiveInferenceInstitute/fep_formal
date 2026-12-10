@@ -209,3 +209,60 @@ Supply one nonnegative integer label per observation row. Labels can repeat
 and can have gaps. The result lists distinct labels in first-appearance
 order, including groups with zero count. A wrong number of labels, booleans,
 negative values or nonintegers raise `BoundaryProbeError`.
+
+### Observing a noisy signal
+
+`finite_channel_decision_value(counts, losses, channel)` evaluates a policy
+that sees a random output generated from the observation row. Give each input
+row one channel row, with a nonnegative integer weight for each possible
+output. All rows, including zero-count inputs, must have the same positive
+sum `D`. Dividing a weight by `D` gives the probability of that output
+conditional on the input row, shared by all true classes in the row.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import finite_channel_decision_value
+
+counts = [[4, 1], [1, 4]]
+losses = [[0, 1], [1, 0]]
+channel = [[3, 1], [1, 3]]  # preserve the input 3/4 of the time, flip it 1/4
+signal = finite_channel_decision_value(counts, losses, channel)
+assert (signal.total_count, signal.channel_denominator) == (10, 4)
+assert signal.output_counts == ((13, 7), (7, 13))  # output by true class
+assert (signal.fixed_loss_sum, signal.observed_loss_sum) == (5, 2)
+assert signal.scaled_channel_loss_sum == 14
+assert signal.channel_risk == Fraction(7, 20)  # 14 / (10 * 4)
+assert signal.channel_gain == signal.refinement_gain == Fraction(3, 20)
+assert signal.gain == Fraction(3, 10)
+assert signal.optimal_actions_by_output == ((0,), (1,))
+assert signal.common_optimal_actions_by_output == ((), ())
+```
+
+The immutable `FiniteChannelDecisionValue` records fixed and fully observed
+loss sums over the original cases. The output counts and channel loss sum are
+scaled by `D`. All risks and gains above are in loss units per case. Here the
+signal reduces risk from 5/10 to 7/20, and revealing the input reduces it
+further to 2/10.
+
+`optimal_actions_by_output` lists all action indices minimizing the loss
+after pooling the inputs that can produce each output.
+`common_optimal_actions_by_output` lists the actions that minimize loss on
+every contributing input individually. In the example each output favors a
+different action, but either input can produce either output, so neither
+output has a common minimizer. An unreachable output has zero counts and
+lists every action in both tuples.
+
+For a second channel, give it one row per **first-stage output** and pass
+`output_counts` directly as its input counts. The class columns and loss
+matrix retain their order. A second independent quarter-flip raises the risk
+to 17/40.
+
+```python
+relay = finite_channel_decision_value(signal.output_counts, losses, channel)
+assert relay.total_count == 40
+assert relay.output_counts == ((46, 34), (34, 46))
+assert relay.channel_risk == Fraction(17, 40)
+assert relay.refinement_gain == Fraction(3, 40)
+assert relay.channel_risk - signal.channel_risk == relay.refinement_gain
+```

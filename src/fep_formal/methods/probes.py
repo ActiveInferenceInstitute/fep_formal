@@ -109,6 +109,17 @@ class FiniteDecisionValue:
         return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
 
 
+def _row_action_losses(
+    row: Sequence[int], actions: Sequence[Sequence[int]]
+) -> list[int]:
+    if len(row) != len(actions[0]):
+        raise BoundaryProbeError("losses needs one row per class in counts")
+    return [
+        sum(count * cost for count, cost in zip(row, column, strict=True))
+        for column in actions
+    ]
+
+
 def _decision_loss_sums(
     counts: Sequence[Sequence[int]],
     losses: Sequence[Sequence[int]],
@@ -119,13 +130,8 @@ def _decision_loss_sums(
     by_group: dict[int, list[int]] = {}
     total = observed = 0
     for index, row in enumerate(_integer_rows(counts, "joint counts")):
-        if len(row) != len(actions[0]):
-            raise BoundaryProbeError("losses needs one row per class in counts")
         total += sum(row)
-        row_losses = [
-            sum(count * cost for count, cost in zip(row, column, strict=True))
-            for column in actions
-        ]
+        row_losses = _row_action_losses(row, actions)
         observed += min(row_losses)
         label = 0 if groups is None else groups[index]
         accumulated = by_group.get(label)
@@ -221,6 +227,116 @@ def finite_grouped_decision_value(
         grouped_loss_sum=grouped,
         observed_loss_sum=observed,
         group_labels=tuple(by_group),
+    )
+
+
+@dataclass(frozen=True)
+class FiniteChannelDecisionValue:
+    """Optimal losses when an observation passes through a finite rational channel."""
+
+    total_count: int
+    channel_denominator: int
+    output_counts: tuple[tuple[int, ...], ...]
+    fixed_loss_sum: int
+    observed_loss_sum: int
+    scaled_channel_loss_sum: int
+    optimal_actions_by_output: tuple[tuple[int, ...], ...]
+    common_optimal_actions_by_output: tuple[tuple[int, ...], ...]
+
+    @property
+    def channel_risk(self) -> Fraction:
+        """Minimum expected loss per case when only the channel output is observed."""
+        return Fraction(
+            self.scaled_channel_loss_sum, self.total_count * self.channel_denominator
+        )
+
+    @property
+    def channel_gain(self) -> Fraction:
+        """Loss saved per original case by observing the channel output."""
+        return Fraction(
+            self.fixed_loss_sum * self.channel_denominator
+            - self.scaled_channel_loss_sum,
+            self.total_count * self.channel_denominator,
+        )
+
+    @property
+    def refinement_gain(self) -> Fraction:
+        """Additional loss saved per original case by learning the input row."""
+        return Fraction(
+            self.scaled_channel_loss_sum
+            - self.observed_loss_sum * self.channel_denominator,
+            self.total_count * self.channel_denominator,
+        )
+
+    @property
+    def gain(self) -> Fraction:
+        """Total expected loss saved by observing the input row."""
+        return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
+
+
+def finite_channel_decision_value(
+    counts: Sequence[Sequence[int]],
+    losses: Sequence[Sequence[int]],
+    channel: Sequence[Sequence[int]],
+) -> FiniteChannelDecisionValue:
+    """Pass observation-by-class counts through a class-independent channel.
+
+    Each input row of the channel gives nonnegative integer weights for the
+    same outputs and has the same positive total D. Output counts and the
+    channel loss sum are scaled by D. Fixed and fully observed loss sums are
+    in original count units. Output and action indices follow column order.
+    """
+    weights = tuple(_integer_rows(channel, "channel"))
+    if not isinstance(counts, Sequence) or len(weights) != len(counts):
+        raise BoundaryProbeError("channel needs one row per observation in counts")
+    denominator = sum(weights[0])
+    if denominator == 0 or any(sum(row) != denominator for row in weights):
+        raise BoundaryProbeError("channel rows must have the same positive sum")
+    actions = tuple(zip(*_integer_rows(losses, "losses"), strict=True))
+    output_counts = [[0] * len(actions[0]) for _ in weights[0]]
+    # With the input revealed, its minimizing action can be chosen separately
+    # for each row. Track that lower bound for each output to identify ties.
+    fine_bounds = [0] * len(output_counts)
+    fixed = [0] * len(actions)
+    total = observed = 0
+    for row, tickets in zip(
+        _integer_rows(counts, "joint counts"), weights, strict=True
+    ):
+        row_losses = _row_action_losses(row, actions)
+        minimum = min(row_losses)
+        total += sum(row)
+        observed += minimum
+        for action, cost in enumerate(row_losses):
+            fixed[action] += cost
+        for output, weight in enumerate(tickets):
+            if weight:
+                fine_bounds[output] += weight * minimum
+                for cls, count in enumerate(row):
+                    output_counts[output][cls] += weight * count
+    if not total:
+        raise BoundaryProbeError("joint counts must have positive total mass")
+
+    channel_loss = 0
+    optimal = []
+    common = []
+    for joint, fine_bound in zip(output_counts, fine_bounds, strict=True):
+        output_losses = _row_action_losses(joint, actions)
+        minimum = min(output_losses)
+        minimizers = tuple(i for i, cost in enumerate(output_losses) if cost == minimum)
+        channel_loss += minimum
+        optimal.append(minimizers)
+        # Nonnegative weighted regrets sum to zero iff each supported regret
+        # vanishes. An impossible output gives a tie across all actions.
+        common.append(minimizers if minimum == fine_bound else ())
+    return FiniteChannelDecisionValue(
+        total_count=total,
+        channel_denominator=denominator,
+        output_counts=tuple(tuple(row) for row in output_counts),
+        fixed_loss_sum=min(fixed),
+        observed_loss_sum=observed,
+        scaled_channel_loss_sum=channel_loss,
+        optimal_actions_by_output=tuple(optimal),
+        common_optimal_actions_by_output=tuple(common),
     )
 
 

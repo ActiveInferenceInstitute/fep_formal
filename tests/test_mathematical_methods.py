@@ -999,6 +999,38 @@ def test_decision_value_cli_distinguishes_observation_resolutions(capsys):
         assert json.loads(capsys.readouterr().out)["status"] == "error"
 
 
+def test_decision_value_cli_evaluates_and_validates_a_noisy_signal(capsys):
+    command = [
+        "methods",
+        "decision-value",
+        "--counts",
+        "[[4,1],[1,4]]",
+        "--losses",
+        "[[0,1],[1,0]]",
+        "--channel",
+    ]
+    assert cli.main([*command, "[[3,1],[1,3]]"]) == 0
+    value = json.loads(capsys.readouterr().out)["result"]
+    assert value["output_counts"] == [[13, 7], [7, 13]]
+    assert value["scaled_channel_loss_sum"] == 14
+    assert value["channel_risk"] == {"numerator": 7, "denominator": 20}
+    assert (
+        value["channel_gain"]
+        == value["refinement_gain"]
+        == {
+            "numerator": 3,
+            "denominator": 20,
+        }
+    )
+    assert value["common_optimal_actions_by_output"] == [[], []]
+
+    assert cli.main([*command, "[[3,1],[1,2]]"]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+    with pytest.raises(SystemExit) as error:
+        cli.main([*command, "[[3,1],[1,3]]", "--groups", "[0,1]"])
+    assert error.value.code == 2
+
+
 @pytest.mark.parametrize("losses", ["[", "[[1, 2]]", "[[2, 3], [1, false]]"])
 def test_decision_value_cli_reports_invalid_losses(losses, capsys):
     assert (
@@ -1053,7 +1085,7 @@ def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_pat
 import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
-from fep_formal.methods import finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
+from fep_formal.methods import finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -1069,6 +1101,8 @@ assert finite_decision_value([[7, 1], [2, 5]], [[0, 2, 1], [6, 0, 1]]).gain.as_i
 grouped = finite_grouped_decision_value([[5, 0], [0, 3], [1, 5]], [[0, 4, 1], [6, 0, 1]], [0, 0, 1])
 assert (grouped.fixed_loss_sum, grouped.grouped_loss_sum, grouped.observed_loss_sum) == (14, 12, 4)
 assert grouped.group_gain + grouped.refinement_gain == grouped.gain
+channel = finite_channel_decision_value([[4,1],[1,4]], [[0,1],[1,0]], [[3,1],[1,3]])
+assert channel.channel_risk.as_integer_ratio() == (7, 20)
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True
