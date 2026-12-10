@@ -32,6 +32,8 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 ```python
 from fep_formal.methods import (
     BoundaryProbeError,
+    ChannelGarblingCheck,
+    ChannelProbabilityMismatch,
     FiniteChannelDecisionValue,
     FiniteDecisionValue,
     FiniteGroupedDecisionValue,
@@ -42,6 +44,7 @@ from fep_formal.methods import (
     analyze_topic,
     bernoulli_fisher,
     build_mathematical_positioning,
+    check_channel_garbling,
     classical_mds,
     cross_corpus_embedding,
     evaluate_boundary_probes,
@@ -105,6 +108,12 @@ channel denominator. `channel_risk` divides the scaled loss by
 `total_count * channel_denominator`. Preserve all minimizing action indices
 per output and the actions minimizing every contributing input's loss.
 An impossible output admits all actions in both tuples.
+
+`check_channel_garbling(source, target, postprocessor)` compares the
+source–postprocessor product with the target after accounting for each
+matrix's denominator. Preserve raw product tickets, compare probabilities
+by exact cross-multiplication, and report the first row-major mismatch.
+The decision is specific to the supplied postprocessor.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

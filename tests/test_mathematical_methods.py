@@ -949,6 +949,40 @@ def test_map_value_cli_returns_structured_input_errors(invalid, capsys):
     assert json.loads(capsys.readouterr().out)["status"] == "error"
 
 
+def test_cli_checks_a_supplied_channel_witness_without_a_checkout(tmp_path, capsys):
+    command = [
+        "--project-root",
+        str(tmp_path),
+        "methods",
+        "check-garbling",
+        "--source",
+        "[[3,1,0],[0,2,2]]",
+        "--target",
+        "[[14,10],[4,20]]",
+        "--postprocessor",
+    ]
+    assert cli.main([*command, "[[2,1],[1,2],[0,3]]"]) == 0
+    passed = json.loads(capsys.readouterr().out)
+    assert passed["source_origin"] == "numerical-input"
+    assert passed["result"]["matches"] is True
+    assert passed["result"]["first_mismatch"] is None
+    assert passed["result"]["simulated_counts"] == [[7, 5], [2, 10]]
+
+    assert cli.main([*command, "[[1,2],[1,2],[0,3]]"]) == 0
+    rejected = json.loads(capsys.readouterr().out)
+    assert rejected["status"] == "ok"
+    assert rejected["result"]["matches"] is False
+    assert rejected["result"]["first_mismatch"] == {
+        "input_index": 0,
+        "output_index": 0,
+        "expected": {"numerator": 7, "denominator": 12},
+        "simulated": {"numerator": 1, "denominator": 3},
+    }
+
+    assert cli.main([*command, "[[0,0],[0,0],[0,0]]"]) == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
 def test_decision_value_cli_reports_exact_loss_reduction(tmp_path, capsys):
     command = [
         "--project-root",
@@ -1085,7 +1119,7 @@ def test_installed_wheel_methods_run_without_checkout_or_sibling_imports(tmp_pat
 import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
-from fep_formal.methods import finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
+from fep_formal.methods import check_channel_garbling, finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -1103,6 +1137,7 @@ assert (grouped.fixed_loss_sum, grouped.grouped_loss_sum, grouped.observed_loss_
 assert grouped.group_gain + grouped.refinement_gain == grouped.gain
 channel = finite_channel_decision_value([[4,1],[1,4]], [[0,1],[1,0]], [[3,1],[1,3]])
 assert channel.channel_risk.as_integer_ratio() == (7, 20)
+assert check_channel_garbling([[1,0],[0,1]], [[3,1],[1,3]], [[6,2],[2,6]]).matches
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True

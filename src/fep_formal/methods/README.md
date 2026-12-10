@@ -87,6 +87,11 @@ The original 10 cases have fixed-action risk 5/10 and fully observed risk
 input would save a further 3/20. For successive channels, pass
 `result.output_counts` to the next calculation with the same loss matrix.
 
+To check how two channels are related independently of a particular loss
+matrix, use `check_channel_garbling(source, target, postprocessor)`. The
+result compares every target probability with the source followed by the
+supplied postprocessor. See the [worked comparison](../../../docs/reference/python/methods.md#checking-a-proposed-channel-postprocessor).
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no

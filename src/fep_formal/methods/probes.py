@@ -274,6 +274,16 @@ class FiniteChannelDecisionValue:
         return Fraction(self.fixed_loss_sum - self.observed_loss_sum, self.total_count)
 
 
+def _channel_tickets(
+    channel: Sequence[Sequence[int]], name: str
+) -> tuple[tuple[Sequence[int], ...], int]:
+    rows = tuple(_integer_rows(channel, name))
+    denominator = sum(rows[0])
+    if denominator == 0 or any(sum(row) != denominator for row in rows):
+        raise BoundaryProbeError(f"{name} rows must have the same positive sum")
+    return rows, denominator
+
+
 def finite_channel_decision_value(
     counts: Sequence[Sequence[int]],
     losses: Sequence[Sequence[int]],
@@ -286,12 +296,9 @@ def finite_channel_decision_value(
     channel loss sum are scaled by D. Fixed and fully observed loss sums are
     in original count units. Output and action indices follow column order.
     """
-    weights = tuple(_integer_rows(channel, "channel"))
+    weights, denominator = _channel_tickets(channel, "channel")
     if not isinstance(counts, Sequence) or len(weights) != len(counts):
         raise BoundaryProbeError("channel needs one row per observation in counts")
-    denominator = sum(weights[0])
-    if denominator == 0 or any(sum(row) != denominator for row in weights):
-        raise BoundaryProbeError("channel rows must have the same positive sum")
     actions = tuple(zip(*_integer_rows(losses, "losses"), strict=True))
     output_counts = [[0] * len(actions[0]) for _ in weights[0]]
     # With the input revealed, its minimizing action can be chosen separately
@@ -337,6 +344,79 @@ def finite_channel_decision_value(
         scaled_channel_loss_sum=channel_loss,
         optimal_actions_by_output=tuple(optimal),
         common_optimal_actions_by_output=tuple(common),
+    )
+
+
+@dataclass(frozen=True)
+class ChannelProbabilityMismatch:
+    """One target probability and the probability produced by the supplied witness."""
+
+    input_index: int
+    output_index: int
+    expected: Fraction
+    simulated: Fraction
+
+
+@dataclass(frozen=True)
+class ChannelGarblingCheck:
+    """Entrywise comparison of a target with the source followed by the witness."""
+
+    matches: bool
+    simulated_counts: tuple[tuple[int, ...], ...]
+    simulated_denominator: int
+    target_denominator: int
+    first_mismatch: ChannelProbabilityMismatch | None
+
+
+def check_channel_garbling(
+    source: Sequence[Sequence[int]],
+    target: Sequence[Sequence[int]],
+    postprocessor: Sequence[Sequence[int]],
+) -> ChannelGarblingCheck:
+    """Check whether the given postprocessor sends the source channel to the target.
+
+    Each channel is an input-by-output matrix of nonnegative integer tickets
+    with its own common positive row sum. The postprocessor maps source outputs
+    to target outputs. A failed check identifies a mismatch for this witness.
+    """
+    source_rows, source_denominator = _channel_tickets(source, "source")
+    target_rows, target_denominator = _channel_tickets(target, "target")
+    post_rows, post_denominator = _channel_tickets(postprocessor, "postprocessor")
+    if len(source_rows) != len(target_rows):
+        raise BoundaryProbeError("source and target must have the same input rows")
+    if len(post_rows) != len(source_rows[0]):
+        raise BoundaryProbeError("postprocessor needs one row per source output")
+    if len(post_rows[0]) != len(target_rows[0]):
+        raise BoundaryProbeError("postprocessor needs one column per target output")
+
+    denominator = source_denominator * post_denominator
+    columns = tuple(zip(*post_rows, strict=True))
+    simulated_counts = []
+    mismatch = None
+    for i, (row, target_row) in enumerate(zip(source_rows, target_rows, strict=True)):
+        simulated_row = []
+        for j, column in enumerate(columns):
+            count = sum(
+                weight * tickets for weight, tickets in zip(row, column, strict=True)
+            )
+            simulated_row.append(count)
+            if (
+                mismatch is None
+                and count * target_denominator != target_row[j] * denominator
+            ):
+                mismatch = ChannelProbabilityMismatch(
+                    input_index=i,
+                    output_index=j,
+                    expected=Fraction(target_row[j], target_denominator),
+                    simulated=Fraction(count, denominator),
+                )
+        simulated_counts.append(tuple(simulated_row))
+    return ChannelGarblingCheck(
+        matches=mismatch is None,
+        simulated_counts=tuple(simulated_counts),
+        simulated_denominator=denominator,
+        target_denominator=target_denominator,
+        first_mismatch=mismatch,
     )
 
 

@@ -226,6 +226,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--channel",
         help="integer channel tickets as a JSON matrix (observations by outputs, equal positive row sums)",
     )
+    garbling = methods_sub.add_parser(
+        "check-garbling",
+        help="check whether a supplied postprocessor reproduces a target channel",
+    )
+    garbling.add_argument(
+        "--source", required=True, help="input by source-output ticket matrix as JSON"
+    )
+    garbling.add_argument(
+        "--target", required=True, help="input by target-output ticket matrix as JSON"
+    )
+    garbling.add_argument(
+        "--postprocessor",
+        required=True,
+        help="source-output by target-output ticket matrix as JSON",
+    )
     analysis = methods_sub.add_parser(
         "analyze", help="read source-grounded Lean statement and maintained prose"
     )
@@ -391,6 +406,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
     from fep_formal.methods import (
         analyze_topic,
         build_mathematical_positioning,
+        check_channel_garbling,
         cross_corpus_embedding,
         evaluate_boundary_probes,
         export_mathematical_positioning,
@@ -415,6 +431,26 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 "numerical-input",
                 diagnostic["evidence_boundary"],
                 diagnostic,
+            )
+        if args.methods_operation == "check-garbling":
+            witness = check_channel_garbling(
+                json.loads(args.source),
+                json.loads(args.target),
+                json.loads(args.postprocessor),
+            )
+            report = asdict(witness)
+            mismatch = witness.first_mismatch
+            if mismatch is not None:
+                report["first_mismatch"] = {
+                    **asdict(mismatch),
+                    "expected": _fraction_result(mismatch.expected),
+                    "simulated": _fraction_result(mismatch.simulated),
+                }
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact entrywise comparison of the target with this proposed postprocessing.",
+                report,
             )
         if args.methods_operation in {"map-value", "decision-value"}:
             boundary, decision = _decision_value_result(args)

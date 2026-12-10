@@ -305,3 +305,30 @@ every input contributing to the output, here `[[], []]`. For an unreachable
 output both arrays list every action index. To model another noisy stage,
 pass the returned `output_counts` as `--counts`, keep the loss matrix and
 supply the next output channel. See the [two-stage calculation](python/methods.md#observing-a-noisy-signal).
+
+### Verify a proposed postprocessing of one channel into another
+
+Use `methods check-garbling` when the proposed postprocessor is known.
+All three arguments are rectangular JSON matrices of nonnegative integer
+tickets. Each matrix has a common positive row sum of its own. The source
+and target share input rows, and each postprocessor row corresponds to one
+source output.
+
+```bash
+fep-formal methods check-garbling \
+  --source '[[3,1,0],[0,2,2]]' \
+  --target '[[14,10],[4,20]]' \
+  --postprocessor '[[2,1],[1,2],[0,3]]'
+```
+
+This candidate produces counts `[[7,5],[2,10]]` with denominator 12.
+They give exactly the target probabilities with denominator 24. The result
+has `matches: true` and `first_mismatch: null`. Replacing the first
+postprocessor row by `[1,2]` gives `matches: false`. At input 0 and output 0,
+the target probability is 7/12 and the simulated probability is 1/3.
+The result reports both as reduced fractions with their zero-based indices.
+Another postprocessor can still succeed, as the original matrix demonstrates.
+
+Both comparison outcomes return status 0. Malformed JSON, incompatible
+dimensions, and invalid ticket weights produce an error and status 1.
+[Worked comparison](../../specs/finite-map-information/README.md)

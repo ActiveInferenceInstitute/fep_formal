@@ -266,3 +266,44 @@ assert relay.channel_risk == Fraction(17, 40)
 assert relay.refinement_gain == Fraction(3, 40)
 assert relay.channel_risk - signal.channel_risk == relay.refinement_gain
 ```
+
+### Checking a proposed channel postprocessor
+
+Use `check_channel_garbling(source, target, postprocessor)` to check whether
+one channel reproduces another. The source and target take the same inputs.
+Each row of the postprocessor describes what to do after seeing one source
+output, in source-column order. Its columns follow the target output order.
+Each matrix has nonnegative integer entries and its own common positive row
+sum. Invalid entries or incompatible dimensions raise `BoundaryProbeError`.
+
+Two independent quarter-flips produce a total flip probability of
+`(3/4)(1/4) + (1/4)(3/4) = 3/8`. The product and target below use different
+ticket counts to represent those same probabilities.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import check_channel_garbling
+
+source = [[3, 1], [1, 3]]
+target = [[5, 3], [3, 5]]
+check = check_channel_garbling(source, target, postprocessor=source)
+assert check.matches and check.first_mismatch is None
+assert check.simulated_counts == ((10, 6), (6, 10))
+assert (check.simulated_denominator, check.target_denominator) == (16, 8)
+
+identity = [[1, 0], [0, 1]]
+failed = check_channel_garbling(source, target, postprocessor=identity)
+assert not failed.matches
+difference = failed.first_mismatch
+assert difference is not None
+assert (difference.input_index, difference.output_index) == (0, 0)
+assert difference.expected == Fraction(5, 8)
+assert difference.simulated == Fraction(3, 4)
+```
+
+`ChannelGarblingCheck` retains the full product and the first mismatch in
+input-row, then output-column order. A match supplies an explicit way to
+simulate the target from the source for every input. A mismatch rules out
+that particular postprocessor. In this example the identity fails while the
+quarter-flip succeeds.

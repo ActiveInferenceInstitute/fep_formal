@@ -62,6 +62,8 @@ def test_mathematical_methods_public_import_surface():
 
     expected = {
         "BoundaryProbeError",
+        "ChannelGarblingCheck",
+        "ChannelProbabilityMismatch",
         "FiniteChannelDecisionValue",
         "FiniteDecisionValue",
         "FiniteGroupedDecisionValue",
@@ -72,6 +74,7 @@ def test_mathematical_methods_public_import_surface():
         "analyze_topic",
         "bernoulli_fisher",
         "build_mathematical_positioning",
+        "check_channel_garbling",
         "classical_mds",
         "cross_corpus_embedding",
         "evaluate_boundary_probes",

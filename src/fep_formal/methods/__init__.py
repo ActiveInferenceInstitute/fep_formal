@@ -16,11 +16,14 @@ from .model import (
 )
 from .probes import (
     BoundaryProbeError,
+    ChannelGarblingCheck,
+    ChannelProbabilityMismatch,
     FiniteChannelDecisionValue,
     FiniteDecisionValue,
     FiniteGroupedDecisionValue,
     FiniteMapValue,
     bernoulli_fisher,
+    check_channel_garbling,
     classical_mds,
     evaluate_boundary_probes,
     exponential_tilt,
@@ -42,6 +45,8 @@ from .projection import (
 
 __all__ = [
     "BoundaryProbeError",
+    "ChannelGarblingCheck",
+    "ChannelProbabilityMismatch",
     "FiniteChannelDecisionValue",
     "FiniteDecisionValue",
     "FiniteGroupedDecisionValue",
@@ -52,6 +57,7 @@ __all__ = [
     "analyze_topic",
     "bernoulli_fisher",
     "build_mathematical_positioning",
+    "check_channel_garbling",
     "classical_mds",
     "cross_corpus_embedding",
     "evaluate_boundary_probes",
