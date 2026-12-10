@@ -122,6 +122,19 @@ AUDITED_MODULES = (
             "FEP.FiniteMAP.FiniteChannel.ComparisonExamples.relabeling_witnesses",
         ),
     ),
+    (
+        "BinaryChannelOrder",
+        (
+            "FEP.FiniteMAP.BinaryChannelOrder.witness_denominator",
+            "FEP.FiniteMAP.BinaryChannelOrder.symmetric_witness",
+            "FEP.FiniteMAP.BinaryChannelOrder.postprocessing_iff",
+            "FEP.FiniteMAP.BinaryChannelOrder.fair_source_iff",
+            "FEP.FiniteMAP.BinaryChannelOrder.swap_witness",
+            "FEP.FiniteMAP.BinaryChannelOrder.postprocessing_iff_min_crossover",
+            "FEP.FiniteMAP.BinaryChannelOrder.quarter_to_three_eighths",
+            "FEP.FiniteMAP.BinaryChannelOrder.three_eighths_not_to_quarter",
+        ),
+    ),
     ("EmpiricalRisk", (*RATIONAL_RESULTS, "FEP.EmpiricalRisk.mass_throughChannel")),
     (
         "ComplementarySensors",
