@@ -103,13 +103,15 @@ row contributes zero for every action.
 For a worked example, the actions are report A, report B, and defer. Their
 losses are $(0,4,1)$ for true class A and $(6,0,1)$ for true class B.
 Multiplying each observation's counts by these costs gives the action losses
-in the last three columns.
+in the last three columns of [@tbl:finite_grouped_losses].
 
 | Observation | Group | Class A count | Class B count | Report A | Report B | Defer |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | First | 0 | 5 | 0 | 0 | 20 | 5 |
 | Second | 0 | 0 | 3 | 18 | 0 | 3 |
 | Third | 1 | 1 | 5 | 30 | 4 | 6 |
+
+: Observation counts and action losses for the grouped decision. {#tbl:finite_grouped_losses}
 
 With no observation, the optimal action is to defer in all 14 cases.
 In group 0, reporting A costs 18, reporting B costs 20, and deferring costs
@@ -192,8 +194,8 @@ $$
 $$ {#eq:empirical_native_expected_risk}
 
 For example, suppose the action is to report A or B, with unit loss when
-the report differs from the true class. The table gives all counts and the
-loss of each action on each row.
+the report differs from the true class. [@tbl:finite_empirical_row_losses]
+gives the counts and the loss of each action on each row.
 
 | Observed row | Class A | Class B | Class C | Report A | Report B |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -201,6 +203,8 @@ loss of each action on each row.
 | Second | 1 | 3 | 0 | 3 | 1 |
 | Third | 1 | 1 | 0 | 1 | 1 |
 | Fourth | 0 | 0 | 0 | 0 | 0 |
+
+: Counts and action losses for the empirical decision, including a tied row and an empty row. {#tbl:finite_empirical_row_losses}
 
 ![Errors under two rules on the same ten cases. Switching from always reporting A to reporting B on the second row corrects three class B errors and introduces one class A error. The net reduction is two errors. The positive tie in the third row and the empty fourth row leave the total unchanged.](../../output/figures/empirical-risk.png){#fig:empirical_native_risk width=100%}
 

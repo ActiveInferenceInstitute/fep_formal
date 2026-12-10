@@ -2269,12 +2269,17 @@ $$
 e_n = \frac12-\frac{3}{10}\lvert 1-2p\rvert^n .
 $$ {#eq:binary_relay_error}
 
+[@tbl:binary_relay_errors] gives the effective flip probabilities and the
+minimum decision error at relay depths zero through three.
+
 | Relays | Effective flip at $p=1/4$ | Effective flip at $p=3/4$ | Minimum error in either case |
 | ---: | ---: | ---: | ---: |
 | 0 | $0$ | $0$ | $1/5$ |
 | 1 | $1/4$ | $3/4$ | $7/20$ |
 | 2 | $3/8$ | $3/8$ | $17/40$ |
 | 3 | $7/16$ | $9/16$ | $37/80$ |
+
+: Effective crossover and minimum error under repeated binary relays for the four-to-one class counts. {#tbl:binary_relay_errors}
 
 ![Minimum classification error by relay depth for the four-to-one binary class counts. Flip probabilities of one quarter and three quarters give equal errors at each depth. With the three-quarter channel the best prediction inverts the received label at odd depths.](../../output/figures/relay-risk.png){#fig:binary_relay_risk width=100%}
 
