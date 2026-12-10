@@ -110,6 +110,18 @@ AUDITED_MODULES = (
             "FEP.FiniteMAP.FiniteChannel.fair_coin_preserves_one_problem",
         ),
     ),
+    (
+        "ChannelComparison",
+        (
+            "FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.optimalLoss",
+            "FEP.FiniteMAP.FiniteChannel.postprocessing_loss_le",
+            "FEP.FiniteMAP.FiniteChannel.mutual_postprocessing_loss_eq",
+            "FEP.FiniteMAP.FiniteChannel.postprocessing_trans",
+            "FEP.FiniteMAP.FiniteChannel.ComparisonExamples.asymmetric_witness",
+            "FEP.FiniteMAP.FiniteChannel.ComparisonExamples.asymmetric_no_reverse",
+            "FEP.FiniteMAP.FiniteChannel.ComparisonExamples.relabeling_witnesses",
+        ),
+    ),
     ("EmpiricalRisk", (*RATIONAL_RESULTS, "FEP.EmpiricalRisk.mass_throughChannel")),
     (
         "ComplementarySensors",
