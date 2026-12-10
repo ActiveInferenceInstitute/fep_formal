@@ -51,7 +51,9 @@ characterize equality for deterministic groups and rational channels. An
 [interactive example](finite-map-information/grouped-decision.html) computes
 how much each partition reveals under two loss matrices. A second
 [explorer](finite-map-information/relay-risk.html) traces exact classification
-error through repeated independent binary relays.
+error through repeated independent binary relays. The same guide covers
+[paid observations](finite-map-information/README.md#when-is-another-reading-worth-buying)
+and [exact or interval certificate replay](finite-map-information/README.md#replay-a-serialized-certificate-in-lean).
 
 Future spec acceptance artifacts MUST use bundle-backed durable copies and/or
 the `local_gitignored_path` field naming. Pointing a curated spec asset at a

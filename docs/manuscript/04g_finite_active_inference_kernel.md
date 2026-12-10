@@ -18,13 +18,13 @@ $$ {#eq:kernel_carrier_axioms}
 
 Point masses, uniform laws, independent products, marginals, and deterministic pushforwards preserve this carrier. `FEP.FiniteKernel α β` similarly stores normalized rows. Its identity kernel and sequential composition satisfy left identity, right identity, and associativity, while predictive propagation satisfies the matching identity and composition laws. Consequently, multi-step prediction is not a fresh normalization argument at each horizon; it is inherited from a checked kernel algebra.
 
-The information layer uses Mathlib's zero-safe `Real.negMulLog` and `InformationTheory.klFun`. It proves entropy nonnegativity, KL nonnegativity, support-free separation for normalized finite laws, conditional KL separation under positive input-law support but without reference-row support, cross-entropy identities, exact prior--kernel KL chain rules, marginal KL domination, independent-product KL additivity, entropy chain and product laws, and support-free mutual-information separation. The logarithmic identities and chain laws retain the positive-reference assumptions used by their derivations. This matters because the real-valued definition is totalized: for disjoint Boolean point masses its cross-entropy is zero and its KL value is one, not positive infinity. In particular, for finite laws $p$ and $q$,
+The information layer uses Mathlib's zero-safe `Real.negMulLog` and `InformationTheory.klFun`. It proves entropy nonnegativity, KL nonnegativity, support-free separation for normalized finite laws, conditional KL separation under positive input-law support but without reference-row support, cross-entropy identities, exact prior--kernel KL chain rules, marginal KL domination, independent-product KL additivity, entropy chain and product laws, and support-free mutual-information separation. The logarithmic identities and chain laws retain the positive-reference assumptions used by their derivations. This matters because the real-valued definition is totalized: for disjoint Boolean point masses its cross-entropy is zero and its KL value is one, not positive infinity. For a finite joint law $J$ with marginals $J_X$ and $J_Y$, the separation theorem states
 
 $$
-I(p\otimes q)=0
+I(J)=0 \quad\Longleftrightarrow\quad J=J_X\otimes J_Y.
 $$ {#eq:kernel_mi_separation}
 
-The separation in [@eq:kernel_mi_separation] holds without adding artificial positivity assumptions at zero-mass atoms.
+Both directions in [@eq:kernel_mi_separation] hold when some marginal atoms have zero mass (`mutualInformation_eq_zero_iff`).
 
 ### Variational inference and the evidence bound {#sec:finite_kernel_vfe}
 

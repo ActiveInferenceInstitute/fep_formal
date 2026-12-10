@@ -256,14 +256,15 @@ three independent readings have risk `1/16` while three copies have risk
 can change the posterior. The explorer also accepts different priors and
 costs for a wrong report. [Horizon risk and count distributions](../../specs/finite-map-information/erasure-horizon.svg) · [Offline blank-reading explorer](../../specs/finite-map-information/blank-readings.html) · [Native horizon proofs](../../specs/finite-map-information/MathlibReadingHorizon.lean)
 
-With a per-reading price, the decision at a blank compares the cost of
-reporting under the updated prior with the price plus future Bayes risk.
-The finite policy proof includes all three observation branches and permits
-time-dependent prices. With prior (4/5, 1/5), blank rates (1/4, 3/4) and
+With a per-reading price, compare the expected loss of reporting now with
+the price of one reading plus the expected remaining fees and mistake loss
+under optimal continuation. The expectation uses the next reading's
+conditional probabilities. A truthful reveal permits a correct report
+immediately, so only the blank branch contributes further cost. The finite
+policy proof permits a different sensor and price at each stage. With prior (4/5, 1/5), blank rates (1/4, 3/4) and
 price 1/12, a single purchase followed by a report costs 7/30. The option
 to buy again after a blank yields a smaller total of 13/80 and reverses the
 initial decision. [Finite policy proof](../../specs/finite-map-information/PaidReading.lean) · [Price explorer](../../specs/finite-map-information/paid-readings.html)
-
 
 ### Checking a proposed simulation
 

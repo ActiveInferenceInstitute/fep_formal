@@ -1,0 +1,123 @@
+{
+  "FEP_Formal": {
+    "revision": "7c2610bf65ae22295aad91a2b92c5ad6808f0c8d",
+    "solver_sha256": "56279a3979842fc7417c5aa050905720ef68984858d5a24dc58ffc5ae4a2d103",
+    "paid_lean_sha256": "10e54018398fb8106aa2ef03f480782d24f881572178a5cce7028ec195956646",
+    "unequal_prior": {
+      "minimum_total_loss": "13/80",
+      "error": "1/20",
+      "mean_paid_observations": "27/20",
+      "buy_after": [
+        2
+      ],
+      "thresholds_after_first": {
+        "0": "0",
+        "1": "0",
+        "2": "2/7"
+      },
+      "schedules_scored": 9,
+      "fixed_stop_before_reading": "1/5",
+      "fixed_one": "7/30",
+      "fixed_two": "13/60"
+    },
+    "rectangular_deficiency": {
+      "archive_sha256": "6210f7a7186b71798993556a35fe505a253c76bb2af4681b1d67d989cb9279bd",
+      "target_payoff_sum": "3",
+      "maximum_source_payoff_sum": "2",
+      "range_sum": "3",
+      "row_TV": [
+        "2/3",
+        "2/3",
+        "2/3"
+      ],
+      "intervals_by_pivot_budget": {
+        "0": [
+          "0",
+          "1"
+        ],
+        "12": [
+          "1/3",
+          "2/3"
+        ],
+        "15": [
+          "1/2",
+          "1/2"
+        ]
+      }
+    }
+  },
+  "GNN": {
+    "pr": 582,
+    "revision": "d03466c921f46a3ca04bd6e2123356aff2c26ada",
+    "fee": "1/8",
+    "first_reading_is_free": false,
+    "source": "examples/finite_decisions/observation_reports.gnn.md",
+    "observations": {
+      "minimum_total_loss": "9/32",
+      "error": "15/128",
+      "mean_paid_observations": "21/16",
+      "buy_after": [
+        1
+      ],
+      "thresholds_after_first": {
+        "0": "1/14",
+        "1": "9/40",
+        "2": "0"
+      },
+      "schedules_scored": 9,
+      "fixed_stop_before_reading": "1/2",
+      "fixed_one": "5/16",
+      "fixed_two": "43/128"
+    }
+  },
+  "ontology": {
+    "pr": 37,
+    "revision": "160a57d4c64cd662fcda73e7480fa6fe080cb2b1",
+    "fee": "1/25",
+    "first_reading_is_free": true,
+    "source": "docs/integration/finite-decision-annotations.md",
+    "observations": {
+      "minimum_total_loss": "67/250",
+      "error": "13/50",
+      "mean_paid_observations": "1/5",
+      "buy_after": [
+        2
+      ],
+      "thresholds_after_first": {
+        "0": "0",
+        "1": "0",
+        "2": "1/5"
+      },
+      "schedules_scored": 8,
+      "fixed_stop_before_reading": "1/2",
+      "fixed_one": "3/10",
+      "fixed_two": "3/10"
+    }
+  },
+  "GEO": {
+    "pr": 183,
+    "revision": "315d04b23c8acf6eed182c9393b0098098a40081",
+    "fee": "1/3",
+    "source": "GEO-INFER-WATER/examples/flood_warning_zones.py",
+    "lookup": {
+      "total_loss_per_case": "61/120",
+      "groups_buying": [
+        [
+          "Upper",
+          "high"
+        ]
+      ],
+      "mean_paid_lookups": "1/4",
+      "warning_loss_sum": "17",
+      "fees_sum": "10/3",
+      "candidate_lookup_masks": 16,
+      "group_break_even_prices": {
+        "Upper/quiet": "4/13",
+        "Upper/high": "1/2",
+        "Lower/quiet": "0",
+        "Lower/high": "0"
+      }
+    }
+  },
+  "verification": "Enumerate every eligible second-read mask, fit each terminal report with finite_decision_value, and compare with an independent direct finite loss sum. GNN input uses the structured parser and matches the native stopping CLI. GEO reuses its committed xarray fixture and certificate and matches the paid-lookup CLI. Archive bounds checked by direct row TV and all 9 source reporting rules, then by public FEP certificate replay and bounded pivot search."
+}

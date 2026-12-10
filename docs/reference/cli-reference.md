@@ -368,10 +368,26 @@ fep-formal methods channel-deficiency \
   --source '[[5,3],[3,5]]' --target '[[3,1],[1,3]]'
 ```
 
-The optimum distance here is 1/8. The JSON contains its integer numerator
-and denominator, a minimizing `postprocessor`, matching lower-bound
-`payoffs`, and the number of pivots. Supplying `--max-pivots N` limits the
-work and exits with status 1 if the optimum is still undetermined.
+The optimum distance here is 1/8. Read `result.distance` for
+`{"numerator": 1, "denominator": 8}`. The same `result` object carries a
+minimizing `postprocessor`, matching lower-bound `payoffs`, and `pivots`.
+Swapping `--source` and `--target` gives a distance of zero.
+
+| Options | Successful output on standard output |
+| --- | --- |
+| Default | An envelope with `status: "ok"` and an exact optimum in `result.distance`. |
+| `--certificate` | A standalone exact document with top-level `schema` and `distance`. |
+| `--bounds` | An envelope with `result.lower_bound`, `result.upper_bound`, the witnesses, row errors and search status. |
+| `--bounds --certificate` | A standalone interval document with top-level `schema`, `lower_bound` and `upper_bound`, including when the endpoints coincide. |
+
+`--max-pivots 0` allows the initial basis and no pivots. With the two
+channels above, exact mode exits with status 1 and prints a JSON error
+containing `status: "error"` and a `failure_reason`. This also applies
+with `--certificate`, so check the exit status before treating redirected
+output as a certificate. Adding `--bounds` returns status 0 with the
+witnessed interval from 0 to 3/4. Invalid ticket matrices and negative
+budgets return status 1 in either mode. A missing required option or a
+nonnumeric `--max-pivots` is a usage error and exits with status 2.
 [Replay both bounds in Python](python/methods.md#how-closely-can-one-channel-simulate-another)
 
 #### Save a certificate and replay it in Lean
@@ -419,4 +435,6 @@ optimum if its pivot budget expires. The generated theorem
 `FEP.SerializedDeficiencyInterval.optimal_in_interval` exhibits the existence
 of a real stochastic postprocessor attaining a minimum within the interval.
 At 15 pivots the two endpoints agree, so the replay also proves their common
-value of 1/2 is the minimum. [Interval format and budget example](python/methods.md#checking-an-interval-certificate)
+value of 1/2 is the minimum. At that budget the simplex still has a pivot
+available. Bounds mode reports both `stopped_at_limit: true` and
+`is_optimal: true`, while exact mode exits with status 1. [Interval format and budget example](python/methods.md#checking-an-interval-certificate)

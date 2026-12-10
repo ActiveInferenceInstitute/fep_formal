@@ -17,3 +17,17 @@
   session client; it is not a database server dependency.
 - **Run manifest** — JSON record containing mode, capabilities, per-topic
   outcomes, source/configuration digests, and artifact hashes.
+
+## Finite decision theory
+
+- **Bayes risk** is the smallest expected loss attainable by a decision rule
+  that uses the available observations. The expectation weights the possible
+  truths by the specified prior. [Risk from a joint count table](../../specs/finite-map-information/README.md#from-counts-to-an-empirical-distribution)
+- **Directed deficiency** measures how closely a source sensor can simulate
+  a specified target sensor. For each stochastic postprocessor, take the
+  largest total variation error over all input truths, then minimize over
+  postprocessors. Swapping source and target can change the answer. [Approximate channel comparison](../../specs/finite-map-information/README.md#how-close-can-an-imperfect-simulation-get)
+- **Stopping policy** chooses, at each observation history, whether to
+  report or purchase another available reading. Its total expected loss
+  includes the fees on the paths where a purchase occurs and the loss of
+  the eventual report. [Worked purchase decision](../../specs/finite-map-information/README.md#when-is-another-reading-worth-buying)

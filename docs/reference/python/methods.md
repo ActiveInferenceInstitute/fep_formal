@@ -392,8 +392,9 @@ $$
 \delta(S,T)=\min_G\max_i\frac12\sum_k |(SG)_{ik}-T_{ik}|.
 $$
 
-The result contains a reduced `Fraction`, a minimizing integer ticket
-matrix, a lower-bound payoff table and the number of simplex pivots. The
+The returned `ChannelDeficiency` exposes `distance` as a reduced
+`Fraction`, the minimizing `postprocessor`, the lower-bound `payoffs`
+and the integer `pivots` count. The
 source and target share their input rows and may have different numbers of
 outputs. A zero distance gives an exact simulation in the specified direction.
 
@@ -462,7 +463,8 @@ that the optimum is undetermined.
 ### Serializing a channel deficiency certificate
 
 `ChannelDeficiencyCertificate.from_json` accepts a JSON string or UTF-8 bytes.
-It verifies the two bounds from the tickets and payoff entries. Its result
+Pass `Path(...).read_bytes()` to read a file. The class verifies the two
+bounds from the tickets and payoff entries without running the simplex. Its result
 stores the four matrices as tuples and `distance` as a `Fraction`.
 `to_json()` serializes the complete experiment, proposed simulator and bound.
 
@@ -517,6 +519,9 @@ have negative entries. Clipping them at zero gives an admissible payoff
 table whose measured advantage supplies the lower bound. Completing each
 postprocessor row to probability one gives the upper witness.
 
+The returned `ChannelDeficiencyBounds` contains `row_distances` in input
+order and both endpoints as exact `Fraction` values. Its `postprocessor`
+and `payoffs` can be passed directly to `check_channel_deficiency`.
 `stopped_at_limit` records whether another pivot was available.
 `is_optimal` records whether the two checked bounds coincide. These can
 both be true. With no pivot budget the returned interval closes at the
@@ -551,6 +556,12 @@ endpoints use the same reduced nonnegative fraction encoding as an exact
 certificate’s `distance`. Both endpoints must equal the values supported
 by the archived witnesses, even when a looser interval would contain the
 optimum. The decoder checks endpoint order and accepts a singleton interval.
+`read_deficiency_certificate` chooses the class from the schema, so a
+singleton interval still returns a `ChannelDeficiencyIntervalCertificate`.
+Use `ValueError` to catch invalid archives, including malformed JSON and
+witnesses that fail replay. In either search API an invalid channel or
+budget raises `BoundaryProbeError`. Only the exact search raises its
+subclass `ChannelSearchLimit` when another pivot would exceed the limit.
 
 On the example above, the source can produce two reports and the target
 reveals one of three inputs. At 12 pivots the returned simulator gives a

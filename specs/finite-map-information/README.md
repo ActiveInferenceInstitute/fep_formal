@@ -327,7 +327,8 @@ bounds the cost of every deterministic branching policy, and constructs
 one attaining the bound. Nonnegative fees justify stopping after a reveal.
 
 For a fair bit, a common blank probability of 1/2, mistake cost `u` and
-price `k`, buying after each blank is strictly better when `4k < u`.
+price `k`, buying after a blank is strictly better when an offer remains
+and `4k < u`.
 At `4k = u` buying and reporting tie. At higher prices the optimal policy
 reports immediately. In the cheaper regime the expected total loss with a
 cap of `n` is `2k(1−2⁻ⁿ) + u/2ⁿ⁺¹`. The first term prices the expected
@@ -580,9 +581,12 @@ given prior is invariant to that choice.
 
 | Question | What to reproduce |
 | --- | --- |
-| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. At eight fresh readings, 45 count vectors suffice to score all 6,561 ordered histories. Copying the first reading still gives error 3/16. At price 1/8 and horizon two, buy a second reading only after outcome 1. Expected purchases are 21/16 and total loss is 9/32. [GNN model, checker and policy diagram](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/d03466c921f46a3ca04bd6e2123356aff2c26ada/examples/finite_decisions) |
-| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. The GEO-specific policy certificate reproduces both losses by checking the groups and recommended actions. At a lookup price of 1/3, requesting cell identity only in Upper/high gives total expected loss 61/120. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/315d04b23c8acf6eed182c9393b0098098a40081/docs/guides/flood-warning-zones.md) · [Policy certificate](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/315d04b23c8acf6eed182c9393b0098098a40081/docs/guides/flood-warning-zones-certificate.json) |
+| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. At eight fresh readings, 45 count vectors suffice to score all 6,561 ordered histories. Copying the first reading still gives error 3/16. At price 1/8 and horizon two, buy a second reading only after outcome 1. Expected purchases are 21/16 and total loss is 9/32. [GNN model, checker and policy diagram](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/48fb6319df3cd3de1bb939e6bbd0865f110d0f30/examples/finite_decisions) |
+| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. The GEO-specific policy certificate reproduces both losses by checking the groups and recommended actions. At a lookup price of 1/3, requesting cell identity only in Upper/high gives total expected loss 61/120. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/1899ea21978a2e7cc314c1847100878878d53d5d/docs/guides/flood-warning-zones.md) · [Policy certificate](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/1899ea21978a2e7cc314c1847100878878d53d5d/docs/guides/flood-warning-zones-certificate.json) |
 | Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. The same reading label can occur in two fresh trials or in a duplicated record. With five fresh readings, 243 possible histories reduce to eleven posterior odds. The optimal error is 903/6250 for fresh readings and 3/10 for copies. With the first reading free and a second priced at 1/25, buying only after the tied first reading gives total loss 67/250. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/160a57d4c64cd662fcda73e7480fa6fe080cb2b1/docs/integration/finite-decision-annotations.md) |
+
+The [public replay records](evidence/README.md) give the exact input
+revisions and risk tables used for these comparisons.
 
 ## Proofs and executable checks
 
@@ -591,7 +595,6 @@ given prior is invariant to that choice.
 | [FiniteMAP.lean](FiniteMAP.lean) | `FEP.FiniteMAP` defines row losses and proves policy optimality, the common-action erasure criterion, and the identity between zero–one loss reduction and MAP success gain. |
 | [ErasureCoupling.lean](ErasureCoupling.lean) | `attainable_iff` characterizes all joint blank counts for a fixed denominator and marginal. `pair_mistakes` and `single_mistakes` compute the minimizing losses from the joint table. |
 | [PaidReading.lean](PaidReading.lean) | `value_le_score` bounds every finite branching policy. `optimal_attains` constructs a minimizing policy. `both_attain_at_tie` verifies both root choices at equal cost. |
-
 | [ReadingSchedule.lean](ReadingSchedule.lean) | `count_total` normalizes the full ordered-history table. `report_false_after_blanks_iff` identifies when 0 is optimal after only blanks. `optimal_loss` allows different per-truth and per-reading rates and mistake costs. |
 | [GroupedDecision.lean](GroupedDecision.lean) | `FEP.GroupedDecision` proves pooling preserves mass and fixed losses, orders fine, grouped and erased risks, and characterizes both equalities. `gains_telescope` proves the two gains add. |
 | [RandomizedDecision.lean](RandomizedDecision.lean) | `FEP.FiniteMAP.channelCost_rowLoss` relates weighted risks to the output count table. `fineLoss_eq_channelLoss_iff` gives the equality criterion, and `BinaryFourToOne.optimalLoss` proves the crossover formula. |
@@ -687,10 +690,11 @@ uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_fig
 
 ### Build the illustrated manuscript excerpt
 
-From the repository root, run the command below to create
-`output/finite-map-information/decision-risk-excerpt.pdf`. It selects the
-worked examples directly from the two authored chapters and renders the
-figures from the tracked SVGs. Install the project's Pandoc and
+[Read the illustrated excerpt (PDF)](decision-risk-excerpt.pdf). To rebuild
+it from the authored chapters, run the command below from the repository
+root. The builder selects the worked passages from the two chapters, renders
+the figures from their tracked SVGs, and writes
+`output/finite-map-information/decision-risk-excerpt.pdf`. Install the project's Pandoc and
 pandoc-crossref versions, XeLaTeX with Pandoc's standard template packages
 and `titlesec`, and `rsvg-convert`. Use `--output PATH.pdf` for another
 destination. [Excerpt builder](render_decision_excerpt.py)

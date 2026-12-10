@@ -18,6 +18,21 @@ to reconcile a specific report with the checkout. Generated artifacts live
 under `output/`. The manuscript variables and unified appendix also appear
 under `docs/manuscript/`.
 
+## Compare two observation channels
+
+To bound the error of simulating an exact three-way observation from two
+source outputs, give both channels in the same input-row order.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency --bounds --max-pivots 12 \
+  --source '[[1,1],[0,2],[2,0]]' --target '[[1,0,0],[0,1,0],[0,0,1]]'
+```
+
+Read `result.lower_bound` and `result.upper_bound` for 1/3 and 2/3.
+Add `--certificate` to write the channels and both witnesses to standard
+output as one JSON document. For an exact search to completion, omit `--bounds` and the
+pivot limit. [CLI modes and Lean replay](../reference/cli-reference.md#measure-the-best-approximate-channel-simulation) · [Python API](../reference/python/methods.md#checking-an-interval-certificate)
+
 ## Compile a theorem locally
 
 After installing elan, use these commands for a native check of the example

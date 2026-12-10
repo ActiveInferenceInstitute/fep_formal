@@ -57,6 +57,27 @@ above selects current source inputs when developing a change.
 See the [mathematical methods guide](../research/mathematical-methods.md) for
 the Python API and numerical examples.
 
+### Compare a blind signal with a perfect signal
+
+The installed CLI can also compute with your own channel matrices.
+Each row lists integer tickets for the possible outputs of one input.
+A row `[1,1]` therefore reports either bit with equal probability. Here
+the source emits that fair bit for both inputs, while the target reveals
+the input exactly.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency \
+  --source '[[1,1],[1,1]]' --target '[[1,0],[0,1]]'
+```
+
+The CLI returns `result.distance` as `{"numerator": 1, "denominator": 2}`.
+Any reporting rule applied to the blind source gives the same distribution
+at both inputs. Its worst error against the two perfect reports is at least
+1/2, and reporting a fair bit attains that bound. Swapping source and
+target gives zero because the perfect signal can always be discarded.
+This calculation runs in Python. From a prepared native checkout you can
+also compile a Lean proof for a saved certificate. [Budgeted example](quickref.md#compare-two-observation-channels) · [Export and Lean replay](../reference/cli-reference.md#save-a-certificate-and-replay-it-in-lean)
+
 ## Portable checkout kit
 
 To prepare both the Python and native Lean development environment, also

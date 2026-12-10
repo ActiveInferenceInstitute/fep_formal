@@ -2421,14 +2421,18 @@ They have the same optimum for every decision cost covered by the comparison.
 #### The best approximate simulation {#sec:finite_directed_deficiency}
 
 When exact simulation fails, one can still ask how close the source gets.
-For finite channels $S$ and $T$ with the same inputs, define the directed
+For finite channels $S$ and $T$ with the same inputs and nonempty input
+and report alphabets, define the directed
 deficiency from $S$ to $T$ by
 $$
 \delta(S,T)=\min_G\max_x\;\frac12\sum_z
        \big|(SG)(z\mid x)-T(z\mid x)\big|.
 $$ {#eq:finite_directed_deficiency}
 The minimum runs over all stochastic postprocessors from source reports
-to target reports. The maximum compares conditional output laws at a
+to target reports. Their rows range over a product of closed probability
+simplices. This product is compact, and the maximum of finitely many
+continuous row distances is continuous, so a minimizing matrix exists.
+The maximum compares conditional output laws at a
 fixed input before any prior averaging. A simulation within $\varepsilon$
 in every row increases the expected loss of any target decision rule by
 at most $\varepsilon$ when losses lie in $[0,1]$. Indeed, at each input
@@ -2537,11 +2541,12 @@ scores $2/3$, and the mean row range is $4/3$. Their normalized gap is
 $1/2$. These matching witnesses justify the value at the midpoint of the
 earlier interval.
 
-On the saved twelve-pivot JSON, Lean proves `attained` for the proposed
-matrix at $2/3$ and `bounded` for the infimum in $[1/3,2/3]$, both in
-`FEP.SerializedDeficiencyInterval`. The general Mathlib theorem
-`interval_contains_attained_minimum` shows that some real stochastic
-matrix achieves the minimum in this interval.
+Replaying the saved twelve-pivot JSON produces three Lean theorems in
+`FEP.SerializedDeficiencyInterval`. Theorem `attained` gives error $2/3$
+for the submitted matrix, `bounded` places the infimum in $[1/3,2/3]$,
+and `optimal_in_interval` gives a real stochastic matrix achieving the
+minimum in that interval. Here the submitted matrix has error $1/6$
+above the eventual optimum.
 
 ![Certificates for three pivot budgets on the same rectangular pair of channels. The twelve-pivot payoff and simulator bound the optimum between one third and two thirds. At fifteen pivots both witnesses certify one half.](../../output/figures/partial-deficiency.png){#fig:partial_deficiency_certificates width=100%}
 
