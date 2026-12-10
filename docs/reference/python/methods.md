@@ -506,3 +506,56 @@ as decimal byte literals. During compilation Lean’s JSON evaluator checks
 that its decoded object equals the source, target, witness, payoff, and bound
 used in the theorem. The kernel then evaluates the finite rational
 certificate and applies the generic theorem. [CLI replay](../cli-reference.md#save-a-certificate-and-replay-it-in-lean) · [Generic Lean verifier](../../../specs/finite-map-information/MathlibDeficiencyCertificate.lean)
+
+### Checking an interval certificate
+
+`channel_deficiency_bounds(source, target, max_pivots=N)` exports an actual
+postprocessor and payoff at the current simplex basis. It recomputes the row
+distances, the attainable `upper_bound`, and the payoff’s `lower_bound`
+from the original tickets. At an intermediate basis the price estimates may
+have negative entries. Clipping them at zero gives an admissible payoff
+table whose measured advantage supplies the lower bound. Completing each
+postprocessor row to probability one gives the upper witness.
+
+`stopped_at_limit` records whether another pivot was available.
+`is_optimal` records whether the two checked bounds coincide. These can
+both be true. With no pivot budget the returned interval closes at the
+exact optimum. Individual bounds from successive bases can change in
+either direction. Across runs on the same channels, the payoff giving
+the highest lower bound and the simulator giving the lowest upper bound
+can be replayed together.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import (
+    ChannelDeficiencyIntervalCertificate,
+    channel_deficiency_bounds,
+    read_deficiency_certificate,
+)
+
+source = ((1, 1), (0, 2), (2, 0))
+target = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+run = channel_deficiency_bounds(source, target, max_pivots=12)
+assert run.stopped_at_limit and not run.is_optimal
+assert (run.lower_bound, run.upper_bound) == (Fraction(1, 3), Fraction(2, 3))
+certificate = ChannelDeficiencyIntervalCertificate(
+    source, target, run.postprocessor, run.payoffs, run.lower_bound, run.upper_bound
+)
+assert read_deficiency_certificate(certificate.to_json()) == certificate
+```
+
+The interval wire format has the schema tag
+`fep-formal.channel-deficiency-interval/v1`. It carries `source`, `target`,
+`postprocessor`, `payoffs`, `lower_bound`, and `upper_bound`. The rational
+endpoints use the same reduced nonnegative fraction encoding as an exact
+certificate’s `distance`. Both endpoints must equal the values supported
+by the archived witnesses, even when a looser interval would contain the
+optimum. The decoder checks endpoint order and accepts a singleton interval.
+
+On the example above, the source can produce two reports and the target
+reveals one of three inputs. At 12 pivots the returned simulator gives a
+row error of 2/3 for every input. The payoff scores 3 for the target and
+at most 2 for the source when summing over all three inputs. The sum of
+the payoff ranges is 3, giving a lower bound of 1/3. At 15 pivots the
+witnesses agree at 1/2. The saved interval certifies that an optimal real
+postprocessor exists with error between 1/3 and 2/3. [Export and replay](../cli-reference.md#save-bounds-under-a-pivot-budget) · [Worked bounds](../../../specs/finite-map-information/README.md#what-can-a-stopped-search-certify)

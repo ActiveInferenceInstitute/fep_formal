@@ -238,6 +238,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="compute the exact worst-input error of optimal simulation",
     )
     deficiency.add_argument(
+        "--bounds",
+        action="store_true",
+        help="return a certified interval even when the pivot budget expires",
+    )
+    deficiency.add_argument(
         "--certificate",
         action="store_true",
         help="emit a standalone v1 certificate as JSON",
@@ -428,9 +433,11 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
     from fep_formal import __version__
     from fep_formal.methods import (
         ChannelDeficiencyCertificate,
+        ChannelDeficiencyIntervalCertificate,
         analyze_topic,
         build_mathematical_positioning,
         channel_deficiency,
+        channel_deficiency_bounds,
         check_channel_garbling,
         cross_corpus_embedding,
         evaluate_boundary_probes,
@@ -461,6 +468,35 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
         if args.methods_operation == "channel-deficiency":
             source = json.loads(args.source)
             target = json.loads(args.target)
+            if args.bounds:
+                bounds = channel_deficiency_bounds(
+                    source, target, max_pivots=args.max_pivots
+                )
+                if args.certificate:
+                    interval = ChannelDeficiencyIntervalCertificate(
+                        tuple(map(tuple, source)),
+                        tuple(map(tuple, target)),
+                        bounds.postprocessor,
+                        bounds.payoffs,
+                        bounds.lower_bound,
+                        bounds.upper_bound,
+                    )
+                    sys.stdout.write(interval.to_json())
+                    return 0
+                return _print_methods_result(
+                    __version__,
+                    "numerical-input",
+                    "Certified bounds on the minimum worst-input total variation distance.",
+                    {
+                        **asdict(bounds),
+                        "row_distances": [
+                            _fraction_result(d) for d in bounds.row_distances
+                        ],
+                        "lower_bound": _fraction_result(bounds.lower_bound),
+                        "upper_bound": _fraction_result(bounds.upper_bound),
+                        "is_optimal": bounds.is_optimal,
+                    },
+                )
             optimum = channel_deficiency(source, target, max_pivots=args.max_pivots)
             if args.certificate:
                 certificate = ChannelDeficiencyCertificate(

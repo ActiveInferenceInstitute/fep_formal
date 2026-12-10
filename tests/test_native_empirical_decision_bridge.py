@@ -71,3 +71,57 @@ def test_native_deficiency_certificate_and_alternate_witness(
         with pytest.raises(ValueError, match="[Dd]ecide") as error:
             compile_checked(verified, forged_bytes)
         assert "guard failed" not in str(error.value).lower()
+
+
+@pytest.mark.serial_lean
+def test_native_deficiency_interval(monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib
+    import json
+
+    from fep_formal.methods import (
+        ChannelDeficiencyIntervalCertificate,
+        channel_deficiency_bounds,
+    )
+
+    lake_executable(missing="raise", context="serialized deficiency intervals")
+    monkeypatch.syspath_prepend(str(CHECKER.parent))
+    replay = importlib.import_module("replay_deficiency")
+    document = CHECKER.with_name("rectangular-deficiency-interval.json").read_bytes()
+    strict = ChannelDeficiencyIntervalCertificate.from_json(document)
+    fit = channel_deficiency_bounds(strict.source, strict.target, max_pivots=15)
+    closed = ChannelDeficiencyIntervalCertificate(
+        strict.source,
+        strict.target,
+        fit.postprocessor,
+        fit.payoffs,
+        fit.lower_bound,
+        fit.upper_bound,
+    )
+    assert (
+        strict.lower_bound
+        < closed.lower_bound
+        == closed.upper_bound
+        < strict.upper_bound
+    )
+    with replay.replay_compiler(interval=True) as compile_checked:
+        strict_source = compile_checked(strict, document)
+        assert (
+            "theorem bounded : sInf (errorSet source target) ∈ Set.Icc" in strict_source
+        )
+        assert "import MathlibDeficiencyMinimum" in strict_source
+        assert "theorem optimal_in_interval" in strict_source
+        assert "theorem verified" not in strict_source
+        assert "theorem verified : IsLeast" in compile_checked(
+            closed, closed.to_json().encode()
+        )
+        # The byte document and typed lower endpoint agree on the forgery.
+        # The JSON guard succeeds, so the kernel must refute its arithmetic.
+        fake = json.loads(document)
+        fake["lower_bound"] = {"numerator": 1, "denominator": 2}
+        fake_bytes = json.dumps(fake).encode()
+        generated = replay.proof_source(strict, fake_bytes)
+        forged = generated.replace("def lower : ℚ := 1 / 3", "def lower : ℚ := 1 / 2")
+        assert forged != generated
+        monkeypatch.setattr(replay, "proof_source", lambda *_: forged)
+        with pytest.raises(ValueError, match="[Dd]ecide"):
+            compile_checked(strict, fake_bytes)

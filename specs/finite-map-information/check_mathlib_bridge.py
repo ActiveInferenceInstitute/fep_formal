@@ -91,8 +91,16 @@ BRIDGES = {
     "MathlibDeficiencyCertificate": (
         "FEP.DeficiencyCertificate.rowTVQ_cast",
         "FEP.DeficiencyCertificate.payoffLowerQ_cast",
+        "FEP.DeficiencyCertificate.interval_post_attains",
+        "FEP.DeficiencyCertificate.interval_lower_le",
+        "FEP.DeficiencyCertificate.interval_of_certificate",
+        "FEP.DeficiencyCertificate.interval_optimal_of_eq",
         "FEP.DeficiencyCertificate.checked_post_attains",
         "FEP.DeficiencyCertificate.optimal_of_certificate",
+    ),
+    "MathlibDeficiencyMinimum": (
+        "FEP.DeficiencyCertificate.exists_optimal_postprocessor",
+        "FEP.DeficiencyCertificate.interval_contains_attained_minimum",
     ),
     "MathlibRepeatedObservation": (
         "FEP.RepeatedObservation.forget_pair",

@@ -394,3 +394,29 @@ postprocessor with these dimensions. The optional `--emit-lean` writes
 the checked declaration for inspection. The arithmetic decoder in the
 installed Python package can also replay the file independently.
 [Portable format and worked arithmetic](python/methods.md#serializing-a-channel-deficiency-certificate)
+
+#### Save bounds under a pivot budget
+
+Add `--bounds` to request certified endpoints when a pivot limit is reached.
+With `--certificate` the standalone interval document goes to standard
+output. The same pinned Lean entry point accepts both interval and exact v1
+documents.
+
+```bash
+uv run --locked fep-formal methods channel-deficiency --bounds --certificate \
+  --max-pivots 12 --source '[[1,1],[0,2],[2,0]]' --target '[[1,0,0],[0,1,0],[0,0,1]]' \
+  > /tmp/decision-interval.json
+uv run --locked python specs/finite-map-information/replay_deficiency.py \
+  /tmp/decision-interval.json --emit-lean /tmp/SerializedDeficiencyInterval.lean
+```
+
+The two witnesses in this archive certify an attainable error of 2/3 and
+a lower bound of 1/3 on every real stochastic simulator. The command
+returns status 0 for a valid strict interval. Without `--certificate` the
+JSON also reports individual row errors, pivots, `stopped_at_limit` and
+`is_optimal`. The exact search mode continues to report an undetermined
+optimum if its pivot budget expires. The generated theorem
+`FEP.SerializedDeficiencyInterval.optimal_in_interval` exhibits the existence
+of a real stochastic postprocessor attaining a minimum within the interval.
+At 15 pivots the two endpoints agree, so the replay also proves their common
+value of 1/2 is the minimum. [Interval format and budget example](python/methods.md#checking-an-interval-certificate)

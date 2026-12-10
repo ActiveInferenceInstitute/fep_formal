@@ -1,0 +1,71 @@
+{
+  "schema": "fep-formal.channel-deficiency-interval/v1",
+  "source": [
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      0
+    ]
+  ],
+  "target": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "postprocessor": [
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      2
+    ]
+  ],
+  "payoffs": [
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1
+    ]
+  ],
+  "lower_bound": {
+    "numerator": 1,
+    "denominator": 3
+  },
+  "upper_bound": {
+    "numerator": 2,
+    "denominator": 3
+  }
+}

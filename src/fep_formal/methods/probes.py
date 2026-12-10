@@ -716,29 +716,67 @@ def check_channel_deficiency(
 
 
 _DEFICIENCY_SCHEMA = "fep-formal.channel-deficiency/v1"
+_INTERVAL_SCHEMA = "fep-formal.channel-deficiency-interval/v1"
+_MATRIX_KEYS = ("source", "target", "postprocessor", "payoffs")
+
+
+def _decode_endpoint(record: dict[str, Any], key: str) -> Fraction:
+    value = record[key]
+    if not isinstance(value, dict) or set(value) != {"numerator", "denominator"}:
+        raise BoundaryProbeError(f"{key} needs integer numerator and denominator")
+    num, den = value["numerator"], value["denominator"]
+    if type(num) is not int or type(den) is not int or den <= 0 or not 0 <= num <= den:
+        raise BoundaryProbeError(
+            f"{key} must be a rational in [0, 1] with positive denominator"
+        )
+    if math.gcd(num, den) != 1:
+        raise BoundaryProbeError(
+            f"{key} numerator and denominator must be in lowest terms"
+        )
+    return Fraction(num, den)
 
 
 @dataclass(frozen=True)
-class ChannelDeficiencyCertificate:
-    """A replayable v1 certificate with integer channels, a simulator and a payoff."""
+class _DeficiencyWitnesses:
+    """Matrices shared by the exact and interval archive formats."""
 
     source: _IntegerMatrix
     target: _IntegerMatrix
     postprocessor: _IntegerMatrix
     payoffs: _IntegerMatrix
+
+    def _freeze_and_replay(self) -> ChannelDeficiencyCheck:
+        for name in _MATRIX_KEYS:
+            rows = tuple(tuple(row) for row in _integer_rows(getattr(self, name), name))
+            if any(type(value) is not int for row in rows for value in row):
+                raise BoundaryProbeError(f"{name} entries must be plain integers")
+            object.__setattr__(self, name, rows)
+        return check_channel_deficiency(
+            self.source, self.target, self.postprocessor, self.payoffs
+        )
+
+    def _json(self, schema: str, **endpoints: Fraction) -> str:
+        record = {
+            "schema": schema,
+            **{name: getattr(self, name) for name in _MATRIX_KEYS},
+            **{
+                name: {"numerator": x.numerator, "denominator": x.denominator}
+                for name, x in endpoints.items()
+            },
+        }
+        return json.dumps(record, indent=2) + "\n"
+
+
+@dataclass(frozen=True)
+class ChannelDeficiencyCertificate(_DeficiencyWitnesses):
+    """An exact optimum with an attaining simulator and a matching payoff."""
+
     distance: Fraction
 
     def __post_init__(self) -> None:
         if type(self.distance) is not Fraction or not 0 <= self.distance <= 1:
             raise BoundaryProbeError("distance must be a Fraction in [0, 1]")
-        for name in ("source", "target", "postprocessor", "payoffs"):
-            rows = tuple(tuple(row) for row in _integer_rows(getattr(self, name), name))
-            if any(type(value) is not int for row in rows for value in row):
-                raise BoundaryProbeError(f"{name} entries must be plain integers")
-            object.__setattr__(self, name, rows)
-        check = check_channel_deficiency(
-            self.source, self.target, self.postprocessor, self.payoffs
-        )
+        check = self._freeze_and_replay()
         if not check.is_optimal or self.distance != check.upper_bound:
             raise BoundaryProbeError(
                 f"claimed distance {self.distance} disagrees with certificate bounds "
@@ -747,72 +785,98 @@ class ChannelDeficiencyCertificate:
 
     @classmethod
     def from_json(cls, document: str | bytes) -> ChannelDeficiencyCertificate:
-        """Parse strict JSON and replay both bounds without running the optimizer."""
-        from fep_formal.verification._jsonutil import load_strict_json
-
-        text = document.decode("utf-8") if isinstance(document, bytes) else document
-        record = load_strict_json(text)
-        if not isinstance(record, dict) or set(record) != {
-            "schema",
-            "source",
-            "target",
-            "postprocessor",
-            "payoffs",
-            "distance",
-        }:
-            raise BoundaryProbeError(
-                "unexpected or missing deficiency certificate fields"
-            )
-        if record["schema"] != _DEFICIENCY_SCHEMA:
-            raise BoundaryProbeError("unsupported deficiency certificate schema")
-        distance = record["distance"]
-        if not isinstance(distance, dict) or set(distance) != {
-            "numerator",
-            "denominator",
-        }:
-            raise BoundaryProbeError("distance needs integer numerator and denominator")
-        num, den = distance["numerator"], distance["denominator"]
-        if (
-            type(num) is not int
-            or type(den) is not int
-            or not 0 <= num <= den
-            or den <= 0
-        ):
-            raise BoundaryProbeError(
-                "distance must be a nonnegative rational at most one with positive denominator"
-            )
-        if math.gcd(num, den) != 1:
-            raise BoundaryProbeError(
-                "distance numerator and denominator must be in lowest terms"
-            )
-
-        return cls(
-            record["source"],
-            record["target"],
-            record["postprocessor"],
-            record["payoffs"],
-            Fraction(num, den),
-        )
+        """Parse an exact certificate and replay its witnesses without running the optimizer."""
+        result = read_deficiency_certificate(document)
+        if not isinstance(result, cls):
+            raise BoundaryProbeError("expected an exact deficiency certificate")
+        return result
 
     def to_json(self) -> str:
-        """Serialize the certificate with no optimizer traces or file references."""
-        return (
-            json.dumps(
-                {
-                    "schema": _DEFICIENCY_SCHEMA,
-                    "source": self.source,
-                    "target": self.target,
-                    "postprocessor": self.postprocessor,
-                    "payoffs": self.payoffs,
-                    "distance": {
-                        "numerator": self.distance.numerator,
-                        "denominator": self.distance.denominator,
-                    },
-                },
-                indent=2,
+        """Encode the stable, standalone exact v1 archive."""
+        return self._json(_DEFICIENCY_SCHEMA, distance=self.distance)
+
+
+@dataclass(frozen=True)
+class ChannelDeficiencyIntervalCertificate(_DeficiencyWitnesses):
+    """A lower bound from a payoff and an attainable upper bound from a simulator."""
+
+    lower_bound: Fraction
+    upper_bound: Fraction
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.lower_bound) is not Fraction
+            or type(self.upper_bound) is not Fraction
+            or not 0 <= self.lower_bound <= self.upper_bound <= 1
+        ):
+            raise BoundaryProbeError(
+                "interval endpoints must be ordered Fractions in [0, 1]"
             )
-            + "\n"
+        check = self._freeze_and_replay()
+        if (self.lower_bound, self.upper_bound) != (
+            check.lower_bound,
+            check.upper_bound,
+        ):
+            raise BoundaryProbeError(
+                f"claimed interval disagrees with certificate bounds [{check.lower_bound}, {check.upper_bound}]"
+            )
+
+    @classmethod
+    def from_json(cls, document: str | bytes) -> ChannelDeficiencyIntervalCertificate:
+        """Parse an interval and recompute both endpoints from its two witnesses."""
+        result = read_deficiency_certificate(document)
+        if not isinstance(result, cls):
+            raise BoundaryProbeError("expected an interval deficiency certificate")
+        return result
+
+    def to_json(self) -> str:
+        return self._json(
+            _INTERVAL_SCHEMA, lower_bound=self.lower_bound, upper_bound=self.upper_bound
         )
+
+
+def read_deficiency_certificate(
+    document: str | bytes,
+) -> ChannelDeficiencyCertificate | ChannelDeficiencyIntervalCertificate:
+    """Decode either v1 schema using strict JSON and verify its arithmetic."""
+    from fep_formal.verification._jsonutil import load_strict_json
+
+    text = document.decode("utf-8") if isinstance(document, bytes) else document
+    record = load_strict_json(text)
+    if not isinstance(record, dict) or record.get("schema") not in (
+        _DEFICIENCY_SCHEMA,
+        _INTERVAL_SCHEMA,
+    ):
+        raise BoundaryProbeError("unsupported deficiency certificate schema")
+    exact = record["schema"] == _DEFICIENCY_SCHEMA
+    endpoints = ("distance",) if exact else ("lower_bound", "upper_bound")
+    if set(record) != {"schema", *_MATRIX_KEYS, *endpoints}:
+        raise BoundaryProbeError("unexpected or missing deficiency certificate fields")
+    matrices = (
+        record["source"],
+        record["target"],
+        record["postprocessor"],
+        record["payoffs"],
+    )
+    if exact:
+        return ChannelDeficiencyCertificate(
+            *matrices, _decode_endpoint(record, "distance")
+        )
+    return ChannelDeficiencyIntervalCertificate(
+        *matrices,
+        _decode_endpoint(record, "lower_bound"),
+        _decode_endpoint(record, "upper_bound"),
+    )
+
+
+@dataclass(frozen=True)
+class ChannelDeficiencyBounds(ChannelDeficiencyCheck):
+    """Replayable bounds at the final or budget-limited simplex basis."""
+
+    postprocessor: _IntegerMatrix
+    payoffs: _IntegerMatrix
+    pivots: int
+    stopped_at_limit: bool
 
 
 def channel_deficiency(
@@ -824,6 +888,22 @@ def channel_deficiency(
     Both the computed simulator and a dual payoff certificate are replayed
     on the original channels before returning.
     """
+    result = _deficiency_search(source, target, max_pivots, allow_partial=False)
+    return ChannelDeficiency(
+        result.upper_bound, result.postprocessor, result.payoffs, result.pivots
+    )
+
+
+def channel_deficiency_bounds(
+    source: _Tickets, target: _Tickets, *, max_pivots: int | None = None
+) -> ChannelDeficiencyBounds:
+    """Return an independently verified interval even if a pivot budget expires."""
+    return _deficiency_search(source, target, max_pivots, allow_partial=True)
+
+
+def _deficiency_search(
+    source: _Tickets, target: _Tickets, max_pivots: int | None, *, allow_partial: bool
+) -> ChannelDeficiencyBounds:
     if max_pivots is not None and (type(max_pivots) is not int or max_pivots < 0):
         raise BoundaryProbeError("max_pivots must be a nonnegative integer or None")
     source_rows, ds, target_rows, dt = _comparison_channels(source, target)
@@ -865,13 +945,20 @@ def channel_deficiency(
     for row, slack in zip(rows, basis, strict=True):
         row[slack] = _ONE
     objective = {guarantee: -_ONE}
-    pivots = _minimize_tableau(rows, basis, objective, max_pivots)
+    stopped = False
+    try:
+        pivots = _minimize_tableau(rows, basis, objective, max_pivots)
+    except ChannelSearchLimit:
+        if not allow_partial or max_pivots is None:
+            raise
+        pivots = max_pivots
+        stopped = True
     solution = [_ZERO] * overlap_start
     for basic, row in zip(basis, rows, strict=True):
         if basic < overlap_start:
             solution[basic] = row.get(_RHS, _ZERO)
-    # The LP allowed substochastic G. Filling unused probability can only
-    # increase the overlap at each input; the optimal guarantee already bounds it.
+    # Filling unused probability can only increase overlap. This completes
+    # a stochastic upper witness even when the search exhausts its budget.
     for start in range(0, overlap_start, reports):
         solution[start + reports - 1] += _ONE - sum(solution[start : start + reports])
     witness = _ticket_matrix(_primitive_integer_scale(solution), reports)
@@ -890,14 +977,27 @@ def channel_deficiency(
         for i in range(inputs)
         for k in range(reports)
     ]
+    if stopped:
+        # At a nonoptimal basis the putative dual prices can be negative.
+        # Any nonnegative payoff is admissible; score the actual decision
+        # advantage below without assuming these prices are dual feasible.
+        prices = [max(_ZERO, price) for price in prices]
     payoffs = _ticket_matrix(_primitive_integer_scale(prices), reports)
     check = check_channel_deficiency(source_rows, target_rows, witness, payoffs)
     distance = _ONE - objective.get(_RHS, _ZERO)
-    if not check.is_optimal or check.upper_bound != distance:
+    if not stopped and (not check.is_optimal or check.upper_bound != distance):
         raise ArithmeticError(
             "constructed deficiency certificates failed exact verification"
         )
-    return ChannelDeficiency(distance, witness, payoffs, pivots)
+    return ChannelDeficiencyBounds(
+        check.row_distances,
+        check.lower_bound,
+        check.upper_bound,
+        witness,
+        payoffs,
+        pivots,
+        stopped,
+    )
 
 
 def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:

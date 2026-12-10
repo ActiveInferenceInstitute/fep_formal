@@ -33,8 +33,10 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 from fep_formal.methods import (
     BoundaryProbeError,
     ChannelDeficiency,
+    ChannelDeficiencyBounds,
     ChannelDeficiencyCertificate,
     ChannelDeficiencyCheck,
+    ChannelDeficiencyIntervalCertificate,
     ChannelGarblingCheck,
     ChannelGarblingSearch,
     ChannelProbabilityMismatch,
@@ -51,6 +53,7 @@ from fep_formal.methods import (
     bernoulli_fisher,
     build_mathematical_positioning,
     channel_deficiency,
+    channel_deficiency_bounds,
     check_channel_deficiency,
     check_channel_garbling,
     check_channel_separation,
@@ -77,6 +80,7 @@ from fep_formal.methods import (
     mathematical_positioning_drift,
     package_resource_drift,
     positioning_neighbors,
+    read_deficiency_certificate,
 )
 ```
 
@@ -134,6 +138,10 @@ A caller’s pivot limit reports undetermined feasibility via `ChannelSearchLimi
 The directed distance from `channel_deficiency(source, target)` minimizes
 worst-input total variation over stochastic postprocessors. Preserve replay
 through `check_channel_deficiency` with integer tickets and payoffs.
+
+Use `channel_deficiency_bounds` for an opt-in budget-limited interval.
+Check endpoints against the original matrices, and preserve the separate
+exact and interval schema tags and exact-search exception behavior.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

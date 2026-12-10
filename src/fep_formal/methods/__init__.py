@@ -17,8 +17,10 @@ from .model import (
 from .probes import (
     BoundaryProbeError,
     ChannelDeficiency,
+    ChannelDeficiencyBounds,
     ChannelDeficiencyCertificate,
     ChannelDeficiencyCheck,
+    ChannelDeficiencyIntervalCertificate,
     ChannelGarblingCheck,
     ChannelGarblingSearch,
     ChannelProbabilityMismatch,
@@ -30,6 +32,7 @@ from .probes import (
     FiniteMapValue,
     bernoulli_fisher,
     channel_deficiency,
+    channel_deficiency_bounds,
     check_channel_deficiency,
     check_channel_garbling,
     check_channel_separation,
@@ -46,6 +49,7 @@ from .probes import (
     finite_map_value,
     gibbs_duality_diagnostics,
     log_partition,
+    read_deficiency_certificate,
 )
 from .projection import (
     export_mathematical_positioning,
@@ -56,8 +60,10 @@ from .projection import (
 __all__ = [
     "BoundaryProbeError",
     "ChannelDeficiency",
+    "ChannelDeficiencyBounds",
     "ChannelDeficiencyCertificate",
     "ChannelDeficiencyCheck",
+    "ChannelDeficiencyIntervalCertificate",
     "ChannelGarblingCheck",
     "ChannelGarblingSearch",
     "ChannelProbabilityMismatch",
@@ -74,6 +80,7 @@ __all__ = [
     "bernoulli_fisher",
     "build_mathematical_positioning",
     "channel_deficiency",
+    "channel_deficiency_bounds",
     "check_channel_deficiency",
     "check_channel_garbling",
     "check_channel_separation",
@@ -100,4 +107,5 @@ __all__ = [
     "mathematical_positioning_drift",
     "package_resource_drift",
     "positioning_neighbors",
+    "read_deficiency_certificate",
 ]

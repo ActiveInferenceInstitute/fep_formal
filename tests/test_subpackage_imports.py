@@ -63,8 +63,10 @@ def test_mathematical_methods_public_import_surface():
     expected = {
         "BoundaryProbeError",
         "ChannelDeficiency",
+        "ChannelDeficiencyBounds",
         "ChannelDeficiencyCertificate",
         "ChannelDeficiencyCheck",
+        "ChannelDeficiencyIntervalCertificate",
         "ChannelGarblingCheck",
         "ChannelGarblingSearch",
         "ChannelProbabilityMismatch",
@@ -81,6 +83,7 @@ def test_mathematical_methods_public_import_surface():
         "bernoulli_fisher",
         "build_mathematical_positioning",
         "channel_deficiency",
+        "channel_deficiency_bounds",
         "check_channel_deficiency",
         "check_channel_garbling",
         "check_channel_separation",
@@ -107,6 +110,7 @@ def test_mathematical_methods_public_import_surface():
         "mathematical_positioning_drift",
         "package_resource_drift",
         "positioning_neighbors",
+        "read_deficiency_certificate",
     }
     assert set(methods.__all__) == expected
     assert all(callable(getattr(methods, name)) for name in expected)

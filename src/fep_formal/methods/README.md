@@ -101,6 +101,11 @@ Use `channel_deficiency(source, target)` to compute the minimum worst-input
 total variation error. It returns an optimal postprocessor and a payoff table
 that gives the same lower bound. [Approximate simulation and certificates](../../../docs/reference/python/methods.md#how-closely-can-one-channel-simulate-another)
 
+Use `channel_deficiency_bounds` to keep independently checked lower and
+upper witnesses when a pivot budget expires. Exact and interval v1 files
+share a strict schema-dispatching reader, `read_deficiency_certificate`.
+[Partial certificates](../../../docs/reference/python/methods.md#checking-an-interval-certificate)
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no
