@@ -111,6 +111,14 @@ AUDITED_MODULES = (
         ),
     ),
     ("EmpiricalRisk", (*RATIONAL_RESULTS, "FEP.EmpiricalRisk.mass_throughChannel")),
+    (
+        "ComplementarySensors",
+        (
+            "FEP.FiniteMAP.ComplementarySensors.optimalLosses",
+            "FEP.FiniteMAP.ComplementarySensors.ranking_reverses",
+            "FEP.FiniteMAP.ComplementarySensors.noPostprocessing",
+        ),
+    ),
 )
 
 
