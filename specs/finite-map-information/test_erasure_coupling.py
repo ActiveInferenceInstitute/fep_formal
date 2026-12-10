@@ -1,6 +1,7 @@
-"""Drive the offline coupling explorer and score its full ticket grid independently."""
+"""Compare the offline erasure explorers with independently enumerated histories."""
 
 import os
+from contextlib import contextmanager
 from fractions import Fraction
 from itertools import product
 from pathlib import Path
@@ -8,12 +9,13 @@ from pathlib import Path
 from fep_formal.output import browser_capture as chrome
 
 
-def test_explorer_matches_all_realizable_couplings():
+@contextmanager
+def offline_page(filename):
     executable = os.environ.get("CHROME_BIN")
     _, binary, _, _ = chrome.resolve_browser_executable(
         executable=Path(executable) if executable else None
     )
-    page = Path(__file__).with_name("erasure-coupling.html")
+    page = Path(__file__).with_name(filename)
     with chrome._chrome_client(binary) as (client, session):
         client.call(
             "Network.emulateNetworkConditions",
@@ -31,6 +33,12 @@ def test_explorer_matches_all_realizable_couplings():
             {"frameId": tree["frameTree"]["frame"]["id"], "html": page.read_text()},
             session_id=session,
         )
+
+        yield client, session
+
+
+def test_explorer_matches_all_realizable_couplings():
+    with offline_page("erasure-coupling.html") as (client, session):
 
         def evaluate(expression):
             return chrome._evaluate(client, session, expression)
@@ -105,3 +113,72 @@ def test_explorer_matches_all_realizable_couplings():
                 session_id=session,
             )
         assert evaluate("document.getElementById('pair').textContent") == "31/128"
+
+
+def score_histories(prior, penalty, e0, e1, depth):
+    states = {(): prior}
+    for _ in range(depth):
+        states = {
+            (*history, r): [
+                mass * (e if r is None else (4 - e) * (r == t))
+                for t, (mass, e) in enumerate(zip(weights, (e0, e1), strict=True))
+            ]
+            for history, weights in states.items()
+            for r in (0, 1, None)
+        }
+    denom = sum(sum(weights) for weights in states.values())
+    loss = sum(min(z, penalty * o) for z, o in states.values())
+    z, o = states[(None,) * depth]
+    return Fraction(loss, denom), Fraction(z + o, denom), z, o
+
+
+def test_finite_horizon_table_against_ordered_observations():
+    """Enumerate conditional outcome masses before choosing the best report."""
+    with offline_page("blank-readings.html") as (client, session):
+
+        def evaluate(js):
+            return chrome._evaluate(client, session, js)
+
+        rows = evaluate("""(() => {
+          const get = id => document.getElementById(id);
+          const set = (id,v) => {get(id).value=v;};
+          const result = [];
+          for (const p of ['1/5','1/2','4/5']) for (const c of [1,2,4]) {
+            set('prior',p); set('loss',c);
+            for (let a=0;a<=4;++a) for (let b=0;b<=4;++b) for(let n=0;n<=4;++n) {
+              set('blank0',a);set('blank1',b);set('horizon',n);
+              get('horizon').dispatchEvent(new Event('input'));
+              result.push([p,c,a,b,n,...['blankChance','posterior','report','freshRisk','copyRisk']
+                .map(id=>get(id).textContent)]);
+            }
+          }
+          return result;
+        })()""")
+        assert len(rows) == 1125
+        for p, penalty, e0, e1, n, blanks, posterior, report, fresh, copied in rows:
+            p1 = Fraction(p)
+            prior = [p1.denominator - p1.numerator, p1.numerator]
+
+            full, blank_mass, z, o = score_histories(prior, penalty, e0, e1, n)
+            short, _, _, _ = score_histories(prior, penalty, e0, e1, min(n, 1))
+            assert (Fraction(fresh), Fraction(copied), Fraction(blanks)) == (
+                full,
+                short,
+                blank_mass,
+            )
+            if not blank_mass:
+                assert (posterior, report) == ("undefined", "impossible")
+                continue
+            assert Fraction(posterior) == Fraction(o, z + o)
+            assert report == (
+                "either" if z == penalty * o else "0" if penalty * o < z else "1"
+            )
+
+        high = evaluate("""(() => {
+           const id = name => document.getElementById(name);
+           for (const [k,v] of Object.entries({prior:'1/2',blank0:1,blank1:1,loss:1,horizon:12}))
+             id(k).value = v;
+           id('horizon').dispatchEvent(new Event('input'));
+           return [id('freshRisk').textContent, id('copyRisk').textContent];
+        })()""")
+        assert high == ["1/33554432", "1/8"]

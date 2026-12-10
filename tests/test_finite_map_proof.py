@@ -48,6 +48,16 @@ AUDITED_MODULES = (
         ),
     ),
     (
+        "ReadingSchedule",
+        (
+            "FEP.FiniteMAP.ReadingSchedule.count_total",
+            "FEP.FiniteMAP.ReadingSchedule.count_blanks",
+            "FEP.FiniteMAP.ReadingSchedule.report_false_after_blanks_iff",
+            "FEP.FiniteMAP.ReadingSchedule.optimal_loss",
+            "FEP.FiniteMAP.ReadingSchedule.optimal_loss_repeat",
+        ),
+    ),
+    (
         "ErasureCoupling",
         (
             "FEP.FiniteMAP.ErasureCoupling.Masks.cell_total",
