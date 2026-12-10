@@ -33,10 +33,11 @@ def test_alternate_workspace_requires_matching_transitive_sources(
         )
         (owners / "foundation.lean").write_text("def n := 1\n")
     (root / "FepSketches" / "unrelated.lean").write_text("def other := 1\n")
-    bridge.check_project_sources(alternate)
+    imports = ("FepSketches.decision_risk",)
+    bridge.check_project_sources(alternate, imports)
     (alternate / "FepSketches" / "foundation.lean").write_text("def n := 0\n")
     with pytest.raises(ValueError, match="foundation.lean"):
-        bridge.check_project_sources(alternate)
+        bridge.check_project_sources(alternate, imports)
 
 
 def test_package_allows_build_outputs_but_rejects_tracked_edits(tmp_path: Path) -> None:

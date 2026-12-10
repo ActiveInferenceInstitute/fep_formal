@@ -197,6 +197,11 @@ the first coordinate. A deterministic decision kernel then applies the
 chosen rule. This construction only divides by the positive total count,
 so it assigns the right weight to every empty row and truth column.
 
+The finite-law module constructs the normalized real mass on these slots
+and identifies its expected loss with the rational count calculation.
+Its compilation requires only the finite probability foundation.
+[Empirical law and finite expectation](MathlibEmpiricalLaw.lean)
+
 `MathlibDecisionRisk.lean` identifies Mathlib's `avgRisk` for such a rule
 with the empirical rational expectation embedded in the extended
 nonnegative reals. The rowwise rule minimizes that risk among deterministic
@@ -310,6 +315,8 @@ deterministic label swap. [Binary comparison theorem and witnesses](BinaryChanne
 | [ComplementarySensors.lean](ComplementarySensors.lean) | `optimalLosses` gives both sensor risks at all integer weights, `ranking_reverses` supplies the opposite loss rankings, and `noPostprocessing` rules out a rational channel between these sensors in either direction. |
 | [ChannelComparison.lean](ChannelComparison.lean) | `postprocessing_loss_le` and `mutual_postprocessing_loss_eq` compare optimal losses after clearing the denominators. `postprocessing_trans` composes witnesses. |
 | [BinaryChannelOrder.lean](BinaryChannelOrder.lean) | `symmetric_witness` constructs the extra relay for an informative source after orienting its labels. `postprocessing_iff_min_crossover` decides the order for all positive binary symmetric ticket totals. |
+| [MathlibEmpiricalLaw.lean](MathlibEmpiricalLaw.lean) | `jointLaw_apply` gives the real weight of an observation–truth pair. `real_expectedRisk` identifies the finite real sum with the rational expected loss. |
+| [MathlibTicketKernel.lean](MathlibTicketKernel.lean) | `equivalent_finiteKernel` identifies normalized ticket representations. `finiteKernel_compose` gives exact agreement with the project's finite real kernel composition. |
 | [MathlibDecisionRisk.lean](MathlibDecisionRisk.lean) | `prior_singleton` identifies each atom's mass. `avgRisk_eq_expectedRisk` compares the native integral with the rational expectation of the same rule. `FourByThree.worked_avgRisks` specializes both decisions above. |
 | [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
 | [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |
@@ -334,16 +341,20 @@ uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_channel_comparison.py
 ```
 
-The three Mathlib bridges import the repository's decision-risk foundation.
-Prepare the pinned workspace and build the required imports before running
-the standalone checker. It compiles the bridges in temporary storage and
-checks 17 named axiom reports. The native acceptance suite runs the same
-check, and the checker accepts a matching prebuilt workspace at
+Two native modules use the finite probability foundation. Three more
+connect those results to the repository's measure-theoretic decision-risk
+foundation. The full checker compiles all five in temporary storage and
+checks 19 named axiom reports. The native acceptance suite runs the same
+check. Pass `--finite` to check just the finite laws and kernels, including
+five named results on normalization, expectation, equivalence and
+composition. The checker accepts a matching prebuilt workspace at
 `FEP_FORMAL_DIR`. [Bridge check](check_mathlib_bridge.py)
 
 ```sh
 uv run --locked fep-formal setup
-(cd lean && lake build +FepSketches.decision_risk:olean +Mathlib.Algebra.BigOperators.Fin:olean +Mathlib.Data.Rat.BigOperators:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean)
+(cd lean && lake build +FepSketches.finite_probability:olean +Mathlib.Data.Rat.Cast.Order:olean)
+uv run --locked python specs/finite-map-information/check_mathlib_bridge.py --finite
+(cd lean && lake build +FepSketches.decision_risk:olean +Mathlib.MeasureTheory.MeasurableSpace.Instances:olean)
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
 ```
 

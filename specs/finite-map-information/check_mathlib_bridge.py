@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -13,6 +14,7 @@ from fep_formal.lean_source import LEAN_IMPORT_RE, lean_code_without_comments
 from fep_formal.verification._subprocess import run_process_group
 from fep_formal.verification._toolchain import (
     find_executable,
+    lake_version_matches_pin,
     lean_version_matches_pin,
     read_toolchain_pin,
     subprocess_env,
@@ -29,7 +31,19 @@ CORE_MODULES = (
     "ChannelRegret",
     "EmpiricalRisk",
 )
+FINITE_BRIDGES = {
+    "MathlibEmpiricalLaw": (
+        "FEP.EmpiricalDecision.jointLaw_apply",
+        "FEP.EmpiricalDecision.real_expectedRisk",
+    ),
+    "MathlibTicketKernel": (
+        "FEP.TicketExperiment.finiteKernel_apply",
+        "FEP.TicketExperiment.equivalent_finiteKernel",
+        "FEP.TicketExperiment.finiteKernel_compose",
+    ),
+}
 BRIDGES = {
+    **FINITE_BRIDGES,
     "MathlibDecisionRisk": (
         "FEP.EmpiricalDecision.prior_singleton",
         "FEP.EmpiricalDecision.avgRisk_eq_expectedRisk",
@@ -46,25 +60,23 @@ BRIDGES = {
         "FEP.EmpiricalDecision.FourByThree.worked_bayesRisks",
     ),
     "MathlibChannelComparison": (
-        "FEP.TicketExperiment.finiteKernel_apply",
-        "FEP.TicketExperiment.equivalent_finiteKernel",
-        "FEP.TicketExperiment.finiteKernel_compose",
         "FEP.TicketExperiment.nativeKernel_compose",
         "FEP.TicketExperiment.equivalent_nativeKernel",
         "FEP.TicketExperiment.bayesRisk_le_of_postprocessing",
     ),
 }
-NATIVE_IMPORTS = (
-    "FepSketches.decision_risk",
-    "Mathlib.Algebra.BigOperators.Fin",
-    "Mathlib.Data.Rat.BigOperators",
-    "Mathlib.MeasureTheory.MeasurableSpace.Instances",
-)
 
 
-def check_project_sources(workspace: Path) -> None:
+def imports(source: bytes) -> list[str]:
+    return [
+        m.group().split()[-1]
+        for m in LEAN_IMPORT_RE.finditer(lean_code_without_comments(source.decode()))
+    ]
+
+
+def check_project_sources(workspace: Path, native_imports: tuple[str, ...]) -> None:
     """An alternate workspace may differ on modules outside this build."""
-    pending = [name for name in NATIVE_IMPORTS if name.startswith("FepSketches.")]
+    pending = [name for name in native_imports if name.startswith("FepSketches.")]
     checked = set()
     while pending:
         name = pending.pop()
@@ -75,12 +87,7 @@ def check_project_sources(workspace: Path) -> None:
         source = (LEAN_ROOT / relative).read_bytes()
         if source != (workspace / relative).read_bytes():
             raise ValueError(f"The selected Lean workspace differs at {relative}")
-        for match in LEAN_IMPORT_RE.finditer(
-            lean_code_without_comments(source.decode())
-        ):
-            dep = match.group().split()[-1]
-            if dep.startswith("FepSketches."):
-                pending.append(dep)
+        pending.extend(dep for dep in imports(source) if dep.startswith("FepSketches."))
 
 
 def audit(module: str, evidence: str) -> None:
@@ -111,14 +118,23 @@ def check_package(checkout: Path, revision: str) -> None:
         raise ValueError(f"{checkout} contains tracked changes:\n{changes}")
 
 
-def check() -> None:
+def check(*, finite: bool = False) -> None:
+    bridges = FINITE_BRIDGES if finite else BRIDGES
+    native_imports = tuple(
+        dict.fromkeys(
+            dep
+            for module in bridges
+            for dep in imports((SLICE / f"{module}.lean").read_bytes())
+            if dep.startswith(("FepSketches.", "Mathlib."))
+        )
+    )
     workspace = Path(os.environ.get("FEP_FORMAL_DIR", LEAN_ROOT)).resolve()
     # An alternate build directory must represent the same inputs as this checkout.
     for name in ("lean-toolchain", "lakefile.lean", "lake-manifest.json"):
         if (workspace / name).read_bytes() != (LEAN_ROOT / name).read_bytes():
             raise ValueError(f"The selected Lean workspace differs at {name}")
     if workspace != LEAN_ROOT:
-        check_project_sources(workspace)
+        check_project_sources(workspace, native_imports)
 
     # Lake can materialize missing Git packages even for an environment query.
     # Check the installed revisions before invoking it.
@@ -141,8 +157,14 @@ def check() -> None:
             )
         return result.stdout
 
+    pin = read_toolchain_pin(LEAN_ROOT) or ""
+    lake_version = run("--version")
+    if not lake_version_matches_pin(lake_version, pin):
+        raise ValueError(
+            f"Lake differs from lean/lean-toolchain: {lake_version.strip()}"
+        )
     version = run("--wfail", "env", "lean", "--version")
-    if not lean_version_matches_pin(version, read_toolchain_pin(LEAN_ROOT) or ""):
+    if not lean_version_matches_pin(version, pin):
         raise ValueError(
             f"Compiler differs from lean/lean-toolchain: {version.strip()}"
         )
@@ -152,12 +174,12 @@ def check() -> None:
         "--fail-fast",
         "--wfail",
         "build",
-        *(f"+{m}:olean" for m in NATIVE_IMPORTS),
+        *(f"+{m}:olean" for m in native_imports),
     )
 
     with TemporaryDirectory(prefix="fep-decision-risk-") as output:
         env["LEAN_PATH"] = output
-        for module in (*CORE_MODULES, *BRIDGES):
+        for module in (*CORE_MODULES, *bridges):
             evidence = run(
                 "--wfail",
                 "env",
@@ -169,13 +191,20 @@ def check() -> None:
                 str(Path(output) / f"{module}.olean"),
                 str(SLICE / f"{module}.lean"),
             )
-            if module in BRIDGES:
+            if module in bridges:
                 audit(module, evidence)
                 print(evidence, end="")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--finite",
+        action="store_true",
+        help="check only the finite law and ticket-kernel modules",
+    )
+    args = parser.parse_args()
     try:
-        check()
+        check(finite=args.finite)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         sys.exit(f"Mathlib decision bridge check failed: {error}")
