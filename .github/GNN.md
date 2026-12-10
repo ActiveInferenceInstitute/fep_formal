@@ -22,8 +22,8 @@ digest; the other five GNN owners, the canonical renderer output and the Lean
 probe are unchanged.
 
 The job uses the pinned `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
-(v7.0.1), `astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d`
-(v10.4.0) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
+(v7.0.1), `astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951`
+(v10.4.2) and `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
 (v7.0.2), and calls `bash scripts/gate.sh gnn`. It does not use
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 
