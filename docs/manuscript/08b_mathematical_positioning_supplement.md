@@ -2197,6 +2197,366 @@ term is a selected surrogate, not a restatement of every EFE objective.
 
 ![Prediction and preference optimize different declared functions. For Bernoulli truth $0.7$, expected scalar Brier loss is minimized at report $0.7$. The selected preference surrogate $\mathrm{KL}(\operatorname{Bern}(q)\Vert\operatorname{Bern}(0.2))$ is minimized at $0.2$. This formula comparison distinguishes calibration from preference fulfillment; it is not a generic EFE identity or a simulated policy experiment.](../../output/figures/mathematical-risk-preference.png){#fig:math_risk_preference width=100%}
 
+<!-- decision-excerpt:begin -->
+
+#### Classification through a binary channel {#sec:finite_binary_classification}
+
+Section [@sec:finite_decision_value] holds one loss matrix fixed and computes
+the risk of acting with no observation, a group label, or a fine observation.
+Its equality criterion admits ties in the minimizing actions.
+
+To quantify the effect of noise, consider two equally frequent binary
+observations with respective class counts $(4,1)$ and $(1,4)$. Assign unit
+loss to a wrong classification. A channel flips the observation with
+probability $p$ independently of the true class given the observation.
+Predicting the received label makes an error with probability
+$(1-p)/5+4p/5$. Predicting its opposite exchanges $p$ and $1-p$. Taking
+the better action at each output gives the optimal error
+
+$$
+e(p)=\frac{1+3\min(p,1-p)}{5}.
+$$ {#eq:binary_crossover_error}
+
+In the finite rational-channel development, `BinaryFourToOne.optimalLoss`
+establishes the count identity underlying [@eq:binary_crossover_error] for
+arbitrary nonnegative keep and flip weights with positive sum. Dividing
+by the output mass gives the formula for every rational $p$ in $[0,1]$.
+
+![Minimum zero-one error for the four-to-one binary count rows after a symmetric channel flips the observation. Error is 20 percent with perfect transmission, 35 percent at a quarter flip probability, and 50 percent for a fair coin. A certain flip returns the minimum error to 20 percent.](../../output/figures/crossover-error.png){#fig:binary_crossover_error width=100%}
+
+At $p=1/2$, the output is independent of both the observation and the true
+class, and a fixed prediction also attains error $1/2$. At $p=1$, the
+received label uniquely determines the original observation. Reversing it
+recovers the fine error $1/5$ ([@fig:binary_crossover_error]). This symmetry
+requires the decision maker to know the channel and be free to exchange
+the two actions.
+
+The quarter-flip case also illustrates [@eq:finite_channel_excess_risk].
+Represent each input case by four tickets, three that keep its label and
+one that flips it. On each row, a decision based on a flipped label makes
+four errors among the five class counts, while the fine decision makes
+one. Each of the two outputs therefore contributes three extra errors per
+40 tickets. The total penalty is $6/40=3/20$, accounting for the increase
+from $1/5$ to $7/20$.
+
+#### Repeated independent relays {#sec:finite_repeated_relays}
+
+Now suppose the original observation passes through $n$ independent binary
+relays, each flipping its input with the same probability $p$. The decision
+maker knows the channel and sees only the last output. Let $q_n$ be the
+probability that this output differs from the original observation, with
+$q_0=0$. An odd number of flips after the next relay requires an even number
+followed by a flip, or an odd number followed by a transmission without a
+flip. Consequently
+
+$$
+q_{n+1}=p(1-q_n)+(1-p)q_n,\qquad
+1-2q_{n+1}=(1-2p)(1-2q_n).
+$$ {#eq:binary_relay_recursion}
+
+For rational $p$, write $a$ for the number of keep tickets, $b$ for the
+flip tickets, and $D=a+b>0$, so $p=b/D$. The finite proof counts paths
+ending in the original and opposite labels. After $n$ relays their counts
+sum to $D^n$, and their signed difference is $(a-b)^n$
+(`RepeatedChannel.ticketContrast`). Normalizing yields
+$q_n=(1-(1-2p)^n)/2$, the solution of [@eq:binary_relay_recursion].
+The count identity `RepeatedChannel.advantageOverChance` gives the
+advantage over a fixed prediction. Dividing it by the total output mass
+$10D^n$, or substituting $q_n$ into [@eq:binary_crossover_error], yields
+the minimum error for these four-to-one counts. For $n\ge1$ it is
+
+$$
+e_n = \frac12-\frac{3}{10}\lvert 1-2p\rvert^n .
+$$ {#eq:binary_relay_error}
+
+[@tbl:binary_relay_errors] gives the effective flip probabilities and the
+minimum decision error at relay depths zero through three.
+
+| Relays | Effective flip at $p=1/4$ | Effective flip at $p=3/4$ | Minimum error in either case |
+| ---: | ---: | ---: | ---: |
+| 0 | $0$ | $0$ | $1/5$ |
+| 1 | $1/4$ | $3/4$ | $7/20$ |
+| 2 | $3/8$ | $3/8$ | $17/40$ |
+| 3 | $7/16$ | $9/16$ | $37/80$ |
+
+: Effective crossover and minimum error under repeated binary relays for the four-to-one class counts. {#tbl:binary_relay_errors}
+
+![Minimum classification error by relay depth for the four-to-one binary class counts. Flip probabilities of one quarter and three quarters give equal errors at each depth. With the three-quarter channel the best prediction inverts the received label at odd depths.](../../output/figures/relay-risk.png){#fig:binary_relay_risk width=100%}
+
+For example, after two quarter-flip relays, exactly one flip changes the
+original label, with probability $2(1/4)(3/4)=3/8$. At three relays, the
+optimal error is $37/80$ for both channels in the table, although their
+optimal decisions differ. With $p=1/4$ one should predict the received
+label. With $p=3/4$ one should predict its opposite. The absolute value in
+[@eq:binary_relay_error] preserves the optimal risk while discarding this
+sign change ([@fig:binary_relay_risk]). For $0<p<1$ the error approaches
+$1/2$ with depth. At $p=0$ or $p=1$ every transmission can be undone
+exactly, so the error stays at $1/5$.
+
+#### When the loss changes the better sensor {#sec:finite_complementary_sensors}
+
+Two sensors can also support different decisions. Suppose the truth is a
+pair of independent fair bits. One sensor reveals the first bit, the other
+reveals the second, and the decision maker must predict both. Charge
+$\lambda$ for a mistake on the first bit and $1-\lambda$ for a mistake on
+the second, with $0\le\lambda\le1$. Either sensor reveals its reported bit
+exactly. Conditional on that report the other bit is still fair, so any
+guess for it has error probability $1/2$. The minimum expected losses are
+
+$$
+R_{\mathrm{first}}(\lambda)=\frac{1-\lambda}{2},\qquad
+R_{\mathrm{second}}(\lambda)=\frac{\lambda}{2}.
+$$ {#eq:complementary_sensor_risk}
+
+For integer penalties $a,b$ with $a+b>0$, the finite theorem
+`ComplementarySensors.optimalLosses` gives total losses $2b$ and $2a$ over
+the four pairs. Dividing by $4(a+b)$ gives [@eq:complementary_sensor_risk]
+with $\lambda=a/(a+b)$.
+
+![Minimum expected loss for two sensors on four equally likely bit pairs. As the penalty for a first-bit error increases from zero to one, risk falls for the sensor that reports the first bit and rises for the sensor that reports the second. Ignoring both bits costs one half throughout.](../../output/figures/sensor-tradeoff.png){#fig:complementary_sensor_risk width=100%}
+
+At equal penalties the sensors tie at $1/4$. At $\lambda=0$ the second
+sensor attains zero loss while the first incurs $1/2$. At $\lambda=1$ the
+ranking reverses ([@fig:complementary_sensor_risk]). These two finite tasks
+witness that neither sensor dominates the other over all decision costs.
+Obtaining either sensor by processing the other report alone would violate
+one of those risk comparisons. The finite theorem
+`ComplementarySensors.noPostprocessing` rules out both simulations by a
+rational channel on the report.
+
+#### Checking a proposed simulation {#sec:finite_check_simulation}
+
+How can a decision maker establish the opposite conclusion for a pair of
+sensors? Let $A$ and $B$ be conditional probability matrices with the
+same input rows, and suppose a proposed channel $G$ reads only the output
+of $A$. To simulate $B$, every row of $AG$ must equal the corresponding
+row of $B$. Take two inputs, three possible outputs of the source, and
+two possible outputs of the target. Their conditional probabilities are
+
+$$
+A=\frac14\begin{pmatrix}3&1&0\\0&2&2\end{pmatrix},\qquad
+G=\frac13\begin{pmatrix}2&1\\1&2\\0&3\end{pmatrix},\qquad
+B=\frac1{24}\begin{pmatrix}14&10\\4&20\end{pmatrix}.
+$$ {#eq:finite_garbling_witness}
+
+Multiplication in [@eq:finite_garbling_witness] gives rows $(7,5)/12$
+and $(2,10)/12$, exactly the rows of $B$. An observer of $A$ can draw a
+target report using $G$ and then use any decision rule available to an
+observer of $B$. Thus $B$ cannot give a smaller minimum expected loss in
+a decision problem under the same prior, costs and actions. The theorem
+`postprocessing_loss_le` formalizes this implication for finite nonempty
+action lists and nonnegative integer input-action cost totals. Its comparison
+cross-multiplies by the denominators, so duplicating tickets cannot alter
+the risk order.
+
+The same witness supplies a comparison for Mathlib's statistical experiments.
+Index each input and output exactly once. Divide each output's ticket
+count by the common positive row total to get its probability. In this
+embedding, applying $A$ and then $G$ gives the same Markov kernel as $B$,
+even when their integer denominators differ.
+The theorem `TicketExperiment.bayesRisk_le_of_postprocessing` therefore
+orders the Mathlib Bayes risks for any prior measure on the finite inputs,
+any measurable action space, and any nonnegative extended-real loss on
+inputs and actions. Composing a target decision rule with the simulator
+reproduces its risk at the source. Taking the infimum over rules gives
+the inequality for the prior supplied by the decision problem.
+
+![A proposed output channel either reproduces both target probability rows or fails at a specific entry. Moving one ticket in its first row changes the probability of target report zero on input zero from seven twelfths to one third. The valid channel still simulates the same target.](../../output/figures/channel-witness.png){#fig:finite_garbling_witness width=100%}
+
+To see what a failed check establishes, change the first row of $G$ to
+$(1,2)/3$ and keep its other rows. For input zero, the proposed simulator
+now emits output zero with probability $1/3$, falling short of the
+required $7/12$ by $1/4$ ([@fig:finite_garbling_witness]). This calculation
+rejects that particular simulator. The original $G$ still works.
+Proving that no simulator exists requires an argument covering every
+candidate, as the two complementary sensor tasks above illustrate.
+
+#### Ordering binary sensors {#sec:finite_order_binary_sensors}
+
+For symmetric binary channels an exact comparison is possible without
+searching over candidate matrices. Orient each report to make its
+crossover probability at most one half. Let $p$ be the source crossover
+and $q$ the target crossover. Following the source with an independent
+relay of crossover $r$ yields an effective crossover
+
+$$
+q=p(1-r)+(1-p)r=p+(1-2p)r.
+$$ {#eq:binary_garbling_witness}
+
+For $p<1/2$ and $p\le q\le1/2$, choosing
+$r=(q-p)/(1-2p)$ in [@eq:binary_garbling_witness] gives a valid
+postprocessor. Rational crossovers give a rational witness. For necessity
+even an asymmetric simulator must obey the risk order. On the four-to-one
+task, [@eq:binary_crossover_error] increases strictly with crossover on
+this interval. Thus a greater $p$ precludes simulation of a smaller $q$.
+A fair source is independent of its input and can simulate only a fair
+target within this oriented family. For rational crossover probabilities
+the criterion is `BinaryChannelOrder.postprocessing_iff`. If an original
+crossover exceeds one half, swapping its output labels replaces it by its
+complement. Swaps are reversible, so for arbitrary binary symmetric channels
+one can compare $\min(p,1-p)$ and $\min(q,1-q)$. This arbitrary-label
+criterion is `postprocessing_iff_min_crossover` for the rational channels.
+
+For instance, a quarter-flip source followed by a quarter-flip relay gives
+a three-eighths-flip target. Their optimal errors on the four-to-one task
+are $7/20$ and $17/40$ respectively. A reverse simulator would require
+$17/40\le 7/20$, contrary to the three additional errors per forty cases.
+
+There is also a certificate one can check directly on the two channel
+matrices. Give the inputs equal probability, award one point for correctly
+reporting the input, and award zero otherwise. Reporting the output of the
+quarter-flip channel earns $3/4$ point on average. With the
+three-eighths-flip channel, following the output is optimal and earns
+only $5/8$. If a reverse simulator existed, it could reproduce the
+quarter-flip report and earn $3/4$ from the noisier signal. The strict
+gap $1/8$ rules that out. This certificate uses the input itself as the
+prediction target. The preceding $3/40$ gap used the four-to-one table
+and its hidden classes.
+
+A strict order can also arise when noise affects only one input.
+Consider a perfect binary sensor and add noise only on input one, reporting
+zero half the time on that input. With equally likely inputs and unit loss
+for a wrong prediction, the perfect sensor has error zero and the noisy
+sensor has error $1/4$. Producing the perfect report from the noisy report
+would improve this risk, which rules out a reverse channel. By contrast, a
+binary channel that flips with probability $1/4$ and one that flips with
+probability $3/4$ can each simulate the other by inverting the report.
+They have the same optimum for every decision cost covered by the comparison.
+
+#### The best approximate simulation {#sec:finite_directed_deficiency}
+
+When exact simulation fails, one can still ask how close the source gets.
+For finite channels $S$ and $T$ with the same inputs and nonempty input
+and report alphabets, define the directed
+deficiency from $S$ to $T$ by
+$$
+\delta(S,T)=\min_G\max_x\;\frac12\sum_z
+       \big|(SG)(z\mid x)-T(z\mid x)\big|.
+$$ {#eq:finite_directed_deficiency}
+The minimum runs over all stochastic postprocessors from source reports
+to target reports. Their rows range over a product of closed probability
+simplices. This product is compact, and the maximum of finitely many
+continuous row distances is continuous, so a minimizing matrix exists.
+The maximum compares conditional output laws at a
+fixed input before any prior averaging. A simulation within $\varepsilon$
+in every row increases the expected loss of any target decision rule by
+at most $\varepsilon$ when losses lie in $[0,1]$. Indeed, at each input
+the rule assigns each possible report an expected loss between zero and
+one. Changing that report distribution changes its expectation by at
+most the row's total variation. Averaging over the input prior preserves
+the bound. The source can use this simulated rule, so its optimal risk
+is at most the target's optimal risk plus the directed deficiency.
+For a supplied ticket postprocessor, `ticket_bayesRisk_le_of_rowTV`
+gives the native Mathlib inequality for every probability prior and
+every loss in the unit interval measurable in the action. The comparison
+allows randomized decision rules. The sharper
+`bayesRisk_le_add_integral_totalVariation` uses the prior-weighted row
+distances, so a discrepancy at an impossible truth costs nothing.
+
+For an oriented binary symmetric channel $B_p$, the crossover $p$ lies
+in $[0,1/2]$. If $p\le q$, the relay constructed in
+[@sec:finite_order_binary_sensors] gives $\delta(B_p,B_q)=0$,
+including the identical fair channels. If $p>q$, using the identity
+postprocessor gives row distance $p-q$ at both inputs. For a matching
+lower bound, let the input be a fair bit and charge one for a wrong
+guess. The optimal risks are $p$ after the source and $q$ after
+the target, forcing every simulator to have worst-row distance
+at least $p-q$. Together the two bounds give
+$\delta(B_p,B_q)=\max(p-q,0)$.
+
+In particular the three-eighths-flip source can approximate the
+quarter-flip target to within $1/8$, and this is optimal over all
+randomized postprocessors. In reverse, a quarter-flip relay after the
+quarter-flip source gives crossover $3/8$ exactly. The two curves in
+[@fig:finite_directed_deficiency] show how the minimizing discrepancy
+changes when the sensor order is reversed.
+
+![Directed deficiencies between an oriented binary sensor with variable crossover and the quarter-flip sensor. When the variable crossover reaches three eighths, the best simulation of the quarter-flip target has error one eighth in total variation. In the other direction simulation is exact.](../../output/figures/directed-deficiency.png){#fig:finite_directed_deficiency width=100%}
+
+#### Reading a rectangular simulation certificate {#sec:rectangular_deficiency_certificate}
+
+A sensor with two outputs emits a fair coin under either of two possible
+inputs. The target has three reports, A, B and C. Its ticket rows are
+$(3,1,0)$ at input zero and $(0,1,3)$ at input one. A saved certificate
+supplies the source rows, target rows, proposed reporting matrix, payoff
+table and claimed distance. Each matrix of channel tickets is normalized
+by its own row total. The distance is the fraction $3/8$.
+
+For the upper bound, let the two source outputs use reporting rows
+$(0,1,3)/4$ and $(3,1,0)/4$, respectively. At either input the source
+outputs occur equally often, so the simulated distribution is
+$(3/8,1/4,3/8)$. Turning this distribution into the first target row moves
+$3/8$ of the mass from C to A. Turning it into the second moves $3/8$
+from A to C ([@fig:rectangular_deficiency_certificate]). Each row has
+total variation $3/8$. The postprocessor that simply uses
+$(3,2,3)/8$ for both of its rows gives the same simulated law.
+
+For the lower bound, use equally likely inputs and give target reports
+A and B payoff one at input zero, and report C payoff one at input one.
+The other entries pay zero. The target scores one at input zero and
+$3/4$ at input one, giving mean payoff $7/8$. At either source output
+the hidden input is still fair. Each of A, B and C earns exactly $1/2$
+there, so randomizing a report cannot improve on $1/2$. A unit-range
+payoff changes by at most the total variation of the report law. The
+gap of $7/8-1/2=3/8$ therefore matches the upper bound and certifies
+optimality over every stochastic reporting matrix.
+
+Replaying the JSON document produces two Lean results in the
+`FEP.SerializedDeficiency` namespace. The theorem `attained` gives
+worst-row error $3/8$ for the supplied matrix. The theorem `verified`
+identifies $3/8$ as the least attainable error over all real stochastic
+postprocessors. The arithmetic check uses the four integer tables and
+the claimed fraction directly.
+
+![The three target reports, the simulated law and the two bounds on directed deficiency. The simulated probabilities equal the midpoint of the target probability rows. The row discrepancy and the difference between the target payoff and the best source payoff both give three eighths.](../../output/figures/rectangular-certificate.png){#fig:rectangular_deficiency_certificate width=100%}
+
+#### What does an unfinished search certify? {#sec:partial_deficiency_certificate}
+
+The proposed simulator and the payoff table can be checked before they
+give the same number. If their bounds are $L$ and $U$, the justified
+statement is $L\le\delta(S,T)\le U$. A positive $L$ rules out exact
+simulation. A positive $U$ alone is compatible with zero deficiency.
+A strict interval leaves equality with either endpoint open.
+
+Consider three inputs labelled A, B and C. The target reports the input
+itself. The source has just two outputs, which A produces equally often.
+B always produces the second output, and C always produces the first.
+At a budget of twelve pivots the search supplies reporting rows
+$(2,0,1)/3$ and $(0,1,2)/3$. The simulated report matches its input
+with probability $1/3$ under each of A, B and C. The total variation
+distance from a point mass equals one minus the probability of that
+point. Thus the three row distances all equal $2/3$, giving $U=2/3$.
+
+For the payoff certificate, the input-by-report rows are $(2,0,0)$,
+$(0,0,0)$ and $(0,1,1)$. Under the uniform prior the target earns
+$(2+0+1)/3=1$. At the first source output, reporting A earns an
+unnormalized score of one from the half of A's cases sent there.
+Reporting B or C also earns one from C. At the second source output the
+best unnormalized score is one, achieved by reporting A. Dividing their
+sum by three gives the best source score $2/3$. The payoff ranges in the
+three input rows are $2,0,1$, whose mean is one. The normalized payoff
+gap is therefore $(1-2/3)/1=1/3$, giving $L=1/3$.
+
+The saved witnesses thus certify $[1/3,2/3]$. At fifteen pivots the
+two bounds coincide at $1/2$ ([@fig:partial_deficiency_certificates]).
+One optimal reporting matrix uses rows $(1,0,1)/2$ and $(1,1,0)/2$,
+giving each correct report probability $1/2$. For payoff rows
+$(2,0,0),(0,1,1),(0,1,1)$, the target scores $4/3$, the best source
+scores $2/3$, and the mean row range is $4/3$. Their normalized gap is
+$1/2$. These matching witnesses justify the value at the midpoint of the
+earlier interval.
+
+Replaying the saved twelve-pivot JSON produces three Lean theorems in
+`FEP.SerializedDeficiencyInterval`. Theorem `attained` gives error $2/3$
+for the submitted matrix, `bounded` places the infimum in $[1/3,2/3]$,
+and `optimal_in_interval` gives a real stochastic matrix achieving the
+minimum in that interval. Here the submitted matrix has error $1/6$
+above the eventual optimum.
+
+![Certificates for three pivot budgets on the same rectangular pair of channels. The twelve-pivot payoff and simulator bound the optimum between one third and two thirds. At fifteen pivots both witnesses certify one half.](../../output/figures/partial-deficiency.png){#fig:partial_deficiency_certificates width=100%}
+
+<!-- decision-excerpt:end -->
+
 A policy comparison additionally fixes the information budget and admissible
 class. The finite open-loop embedding and H3 measurable two-step comparison
 provide exact containment witnesses. A new claim about the value of sensing,

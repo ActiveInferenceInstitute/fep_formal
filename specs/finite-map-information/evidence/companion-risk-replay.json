@@ -1,0 +1,27 @@
+{
+  "FEP_Formal": "6d2a836163098dea38c2dc4dd058bb02c3faf309",
+  "GNN": {
+    "revision": "8888f4f1bc73b2ace8aed6c24378734b854665eb",
+    "risks": {
+      "fine": "3/16",
+      "merged": "1/4",
+      "erased": "1/2"
+    }
+  },
+  "GEO": {
+    "revision": "3b4189666f3b343deafa7c0174daebb0df7fe466",
+    "risks": {
+      "cell+reading": "13/40",
+      "zone+reading": "11/20",
+      "reading": "3/5",
+      "erased": "7/10"
+    }
+  },
+  "ontology": {
+    "revision": "15ed003ce5c2be694f7a8ad35ee3ce0379413057",
+    "risks": {
+      "observed": "3/10",
+      "erased": "1/2"
+    }
+  }
+}

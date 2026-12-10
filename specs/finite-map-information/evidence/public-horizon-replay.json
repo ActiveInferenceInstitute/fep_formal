@@ -1,0 +1,194 @@
+{
+  "FEP_Formal": {
+    "revision": "15c0b03f98242062f550c98a15a5c420df99fd2d",
+    "source": "immutable archive of src at the named revision",
+    "entry_points": [
+      "fep_formal.methods.finite_decision_value",
+      "fep_formal.methods.finite_grouped_decision_value"
+    ]
+  },
+  "GNN": {
+    "revision": "34bacbf3330cf2a10d37bb00d7e186c9d5ce5e8c",
+    "pull_request": 582,
+    "model": "examples/finite_decisions/observation_reports.gnn.md",
+    "reference": "examples/finite_decisions/README.md",
+    "risks_by_horizon": {
+      "0": {
+        "fine": "1/2",
+        "merged": "1/2",
+        "duplicate": "1/2"
+      },
+      "1": {
+        "fine": "3/16",
+        "merged": "1/4",
+        "duplicate": "3/16"
+      },
+      "2": {
+        "fine": "11/128",
+        "merged": "1/8",
+        "duplicate": "3/16"
+      },
+      "3": {
+        "fine": "45/1024",
+        "merged": "1/16",
+        "duplicate": "3/16"
+      },
+      "4": {
+        "fine": "191/8192",
+        "merged": "1/32",
+        "duplicate": "3/16"
+      },
+      "8": {
+        "fine": "47879/33554432",
+        "merged": "1/512",
+        "duplicate": "3/16"
+      }
+    },
+    "method": "Structured GNN parser extracts D,A,K. Enumerated ordered histories of A, K times A, and a diagonal copy model. Scaled each empirical joint to integer tickets and called finite_decision_value under zero-one loss. Matched all 18 guide entries."
+  },
+  "ontology": {
+    "revision": "929c827ffcc6e6615df06322812ddcde615693de",
+    "pull_request": 37,
+    "source": "docs/integration/finite-decision-annotations.md",
+    "risks_by_horizon": {
+      "0": {
+        "ordered": "1/2",
+        "duplicate": "1/2",
+        "by_signed_balance": "1/2"
+      },
+      "1": {
+        "ordered": "3/10",
+        "duplicate": "3/10",
+        "by_signed_balance": "3/10"
+      },
+      "2": {
+        "ordered": "13/50",
+        "duplicate": "3/10",
+        "by_signed_balance": "13/50"
+      },
+      "3": {
+        "ordered": "51/250",
+        "duplicate": "3/10",
+        "by_signed_balance": "51/250"
+      },
+      "4": {
+        "ordered": "217/1250",
+        "duplicate": "3/10",
+        "by_signed_balance": "217/1250"
+      },
+      "5": {
+        "ordered": "903/6250",
+        "duplicate": "3/10",
+        "by_signed_balance": "903/6250"
+      }
+    },
+    "method": "Read the ten-case Markdown table, reconstruct class prior and conditional kernel, enumerate all four-slot histories at n=0..5. Compared FEP fine and grouped decision value, grouping by zero-minus-one reading balance, including zero-mass histories. Matched all 12 risk entries and group counts."
+  },
+  "GEO": {
+    "revision": "7474347774e0b779316e9e5e73e5b59d7f6cb6db",
+    "pull_request": 183,
+    "source": "GEO-INFER-WATER/examples/flood_warning_zones.py",
+    "certificate": "docs/guides/flood-warning-zones-certificate.json",
+    "sample_count": 40,
+    "certificate_replay_at_4": [
+      {
+        "zone": "Lower",
+        "reading": "quiet",
+        "action": "wait",
+        "cell_loss": "4",
+        "zone_loss": "4",
+        "gap": "0"
+      },
+      {
+        "zone": "Lower",
+        "reading": "high",
+        "action": "warn",
+        "cell_loss": "1",
+        "zone_loss": "1",
+        "gap": "0"
+      },
+      {
+        "zone": "Upper",
+        "reading": "quiet",
+        "action": "warn",
+        "cell_loss": "6",
+        "zone_loss": "10",
+        "gap": "4"
+      },
+      {
+        "zone": "Upper",
+        "reading": "high",
+        "action": "warn",
+        "cell_loss": "2",
+        "zone_loss": "7",
+        "gap": "5"
+      }
+    ],
+    "resolution_checks_by_cost_ratio": {
+      "0": {
+        "total_losses": {
+          "Cell + reading": "0",
+          "Zone + reading": "0",
+          "Reading only": "0",
+          "One fixed action": "0"
+        },
+        "cell_to_zone_gap": "0"
+      },
+      "1/3": {
+        "total_losses": {
+          "Cell + reading": "10/3",
+          "Zone + reading": "10/3",
+          "Reading only": "4",
+          "One fixed action": "4"
+        },
+        "cell_to_zone_gap": "0"
+      },
+      "1/2": {
+        "total_losses": {
+          "Cell + reading": "9/2",
+          "Zone + reading": "9/2",
+          "Reading only": "6",
+          "One fixed action": "6"
+        },
+        "cell_to_zone_gap": "0"
+      },
+      "2/3": {
+        "total_losses": {
+          "Cell + reading": "17/3",
+          "Zone + reading": "17/3",
+          "Reading only": "8",
+          "One fixed action": "8"
+        },
+        "cell_to_zone_gap": "0"
+      },
+      "1": {
+        "total_losses": {
+          "Cell + reading": "7",
+          "Zone + reading": "8",
+          "Reading only": "12",
+          "One fixed action": "12"
+        },
+        "cell_to_zone_gap": "1"
+      },
+      "4": {
+        "total_losses": {
+          "Cell + reading": "13",
+          "Zone + reading": "22",
+          "Reading only": "24",
+          "One fixed action": "28"
+        },
+        "cell_to_zone_gap": "9"
+      },
+      "8": {
+        "total_losses": {
+          "Cell + reading": "17",
+          "Zone + reading": "26",
+          "Reading only": "28",
+          "One fixed action": "28"
+        },
+        "cell_to_zone_gap": "9"
+      }
+    },
+    "method": "Ran the committed example synthetic_counts() for the xarray labels and rows. FEP finite_decision_value checked all four conditional cell and zone optima, and independent direct scoring checked each claimed action. FEP finite_grouped_decision_value independently matched all four native resolution optima at seven exact ratios."
+  }
+}

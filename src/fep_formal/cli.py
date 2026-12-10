@@ -8,6 +8,8 @@ import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
+from dataclasses import asdict
+from fractions import Fraction
 from importlib import import_module as _import_module
 from pathlib import Path
 from typing import Any
@@ -198,6 +200,75 @@ def build_parser() -> argparse.ArgumentParser:
     gibbs.add_argument(
         "--potential", required=True, help="finite potential as a JSON array"
     )
+    map_value = methods_sub.add_parser(
+        "map-value", help="calculate the exact gain in MAP classification accuracy"
+    )
+    decision_value = methods_sub.add_parser(
+        "decision-value", help="calculate the exact reduction in expected decision loss"
+    )
+    for command in (map_value, decision_value):
+        command.add_argument(
+            "--counts",
+            required=True,
+            help="joint counts as a JSON matrix (rows are observations, columns are classes)",
+        )
+    decision_value.add_argument(
+        "--losses",
+        required=True,
+        help="nonnegative integer losses as a JSON matrix (rows are classes, columns are actions)",
+    )
+    signal = decision_value.add_mutually_exclusive_group()
+    signal.add_argument(
+        "--groups",
+        help="one nonnegative integer group label per observation, as a JSON array",
+    )
+    signal.add_argument(
+        "--channel",
+        help="integer channel tickets as a JSON matrix (observations by outputs, equal positive row sums)",
+    )
+    garbling = methods_sub.add_parser(
+        "check-garbling",
+        help="check whether a supplied postprocessor reproduces a target channel",
+    )
+    search = methods_sub.add_parser(
+        "find-garbling", help="find an exact postprocessor or a separating payoff table"
+    )
+    deficiency = methods_sub.add_parser(
+        "channel-deficiency",
+        help="compute the exact worst-input error of optimal simulation",
+    )
+    deficiency.add_argument(
+        "--bounds",
+        action="store_true",
+        help="return a certified interval even when the pivot budget expires",
+    )
+    deficiency.add_argument(
+        "--certificate",
+        action="store_true",
+        help="emit a standalone v1 certificate as JSON",
+    )
+    for command in (garbling, search, deficiency):
+        command.add_argument(
+            "--source",
+            required=True,
+            help="input by source-output ticket matrix as JSON",
+        )
+        command.add_argument(
+            "--target",
+            required=True,
+            help="input by target-output ticket matrix as JSON",
+        )
+    for command in (search, deficiency):
+        command.add_argument(
+            "--max-pivots",
+            type=int,
+            help="optional simplex pivot limit (default: unlimited)",
+        )
+    garbling.add_argument(
+        "--postprocessor",
+        required=True,
+        help="source-output by target-output ticket matrix as JSON",
+    )
     analysis = methods_sub.add_parser(
         "analyze", help="read source-grounded Lean statement and maintained prose"
     )
@@ -285,15 +356,93 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _print_methods_result(
+    version: str, origin: str, boundary: str, result: object
+) -> int:
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "package_version": version,
+                "source_origin": origin,
+                "evidence_boundary": boundary,
+                "result": result,
+            },
+            indent=2,
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
+def _fraction_result(value: Fraction) -> dict[str, int]:
+    return {"numerator": value.numerator, "denominator": value.denominator}
+
+
+def _decision_value_result(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
+    from fep_formal.methods import (
+        finite_channel_decision_value,
+        finite_decision_value,
+        finite_grouped_decision_value,
+        finite_map_value,
+    )
+
+    counts = json.loads(args.counts)
+    if args.methods_operation == "map-value":
+        mapped = finite_map_value(counts)
+        return (
+            "Exact classification accuracy for the supplied counts under zero-one loss.",
+            {**asdict(mapped), "gain": _fraction_result(mapped.gain)},
+        )
+
+    losses = json.loads(args.losses)
+    if args.channel is not None:
+        channel = finite_channel_decision_value(
+            counts, losses, json.loads(args.channel)
+        )
+        return (
+            "Exact expected loss when the reported output depends only on the observation row.",
+            {
+                **asdict(channel),
+                "channel_risk": _fraction_result(channel.channel_risk),
+                "channel_gain": _fraction_result(channel.channel_gain),
+                "refinement_gain": _fraction_result(channel.refinement_gain),
+                "gain": _fraction_result(channel.gain),
+            },
+        )
+    if args.groups is not None:
+        grouped = finite_grouped_decision_value(counts, losses, json.loads(args.groups))
+        return (
+            "Exact loss reduction from observing the group and then the individual row.",
+            {
+                **asdict(grouped),
+                "group_gain": _fraction_result(grouped.group_gain),
+                "refinement_gain": _fraction_result(grouped.refinement_gain),
+                "gain": _fraction_result(grouped.gain),
+            },
+        )
+    decision = finite_decision_value(counts, losses)
+    return (
+        "Exact expected loss for the supplied joint counts and action losses.",
+        {**asdict(decision), "gain": _fraction_result(decision.gain)},
+    )
+
+
 def _methods(args: argparse.Namespace, root: Path | None) -> int:
     """Portable methods branch; no checkout is required for installed resources."""
     from fep_formal import __version__
     from fep_formal.methods import (
+        ChannelDeficiencyCertificate,
+        ChannelDeficiencyIntervalCertificate,
         analyze_topic,
         build_mathematical_positioning,
+        channel_deficiency,
+        channel_deficiency_bounds,
+        check_channel_garbling,
         cross_corpus_embedding,
         evaluate_boundary_probes,
         export_mathematical_positioning,
+        find_channel_garbling,
         gibbs_duality_diagnostics,
         inspect_family,
         inspect_theorem,
@@ -310,20 +459,107 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 json.loads(args.reference),
                 json.loads(args.potential),
             )
-            print(
-                json.dumps(
-                    {
-                        "status": "ok",
-                        "package_version": __version__,
-                        "source_origin": "numerical-input",
-                        "evidence_boundary": diagnostic["evidence_boundary"],
-                        "result": diagnostic,
-                    },
-                    indent=2,
-                    allow_nan=False,
-                )
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                diagnostic["evidence_boundary"],
+                diagnostic,
             )
-            return 0
+        if args.methods_operation == "channel-deficiency":
+            source = json.loads(args.source)
+            target = json.loads(args.target)
+            if args.bounds:
+                bounds = channel_deficiency_bounds(
+                    source, target, max_pivots=args.max_pivots
+                )
+                if args.certificate:
+                    interval = ChannelDeficiencyIntervalCertificate(
+                        tuple(map(tuple, source)),
+                        tuple(map(tuple, target)),
+                        bounds.postprocessor,
+                        bounds.payoffs,
+                        bounds.lower_bound,
+                        bounds.upper_bound,
+                    )
+                    sys.stdout.write(interval.to_json())
+                    return 0
+                return _print_methods_result(
+                    __version__,
+                    "numerical-input",
+                    "Certified bounds on the minimum worst-input total variation distance.",
+                    {
+                        **asdict(bounds),
+                        "row_distances": [
+                            _fraction_result(d) for d in bounds.row_distances
+                        ],
+                        "lower_bound": _fraction_result(bounds.lower_bound),
+                        "upper_bound": _fraction_result(bounds.upper_bound),
+                        "is_optimal": bounds.is_optimal,
+                    },
+                )
+            optimum = channel_deficiency(source, target, max_pivots=args.max_pivots)
+            if args.certificate:
+                certificate = ChannelDeficiencyCertificate(
+                    tuple(map(tuple, source)),
+                    tuple(map(tuple, target)),
+                    optimum.postprocessor,
+                    optimum.payoffs,
+                    optimum.distance,
+                )
+                sys.stdout.write(certificate.to_json())
+                return 0
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact minimum worst-input total variation distance for this source and target.",
+                {**asdict(optimum), "distance": _fraction_result(optimum.distance)},
+            )
+        if args.methods_operation == "find-garbling":
+            search = find_channel_garbling(
+                json.loads(args.source),
+                json.loads(args.target),
+                max_pivots=args.max_pivots,
+            )
+            report = asdict(search)
+            separation = search.separation
+            if separation is not None:
+                report["separation"] = {
+                    "payoffs": separation.payoffs,
+                    "target_score": _fraction_result(separation.target_score),
+                    "source_bound": _fraction_result(separation.source_bound),
+                    "separates": separation.separates,
+                }
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact postprocessing feasibility for these two finite channels.",
+                report,
+            )
+        if args.methods_operation == "check-garbling":
+            witness = check_channel_garbling(
+                json.loads(args.source),
+                json.loads(args.target),
+                json.loads(args.postprocessor),
+            )
+            report = asdict(witness)
+            mismatch = witness.first_mismatch
+            if mismatch is not None:
+                report["first_mismatch"] = {
+                    **asdict(mismatch),
+                    "expected": _fraction_result(mismatch.expected),
+                    "simulated": _fraction_result(mismatch.simulated),
+                }
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact entrywise comparison of the target with this proposed postprocessing.",
+                report,
+            )
+        if args.methods_operation in {"map-value", "decision-value"}:
+            boundary, decision = _decision_value_result(args)
+            return _print_methods_result(
+                __version__, "numerical-input", boundary, decision
+            )
         if root is not None and args.methods_operation == "check":
             resources = package_resource_drift(root)
             if resources:
@@ -373,20 +609,12 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                     "methods artifact drift: " + ", ".join(str(path) for path in drift)
                 )
             payload = {"fresh": True}
-        print(
-            json.dumps(
-                {
-                    "status": "ok",
-                    "package_version": data["package_version"],
-                    "source_origin": model.origin.value,
-                    "evidence_boundary": data["evidence_boundary"],
-                    "result": payload,
-                },
-                indent=2,
-                allow_nan=False,
-            )
+        return _print_methods_result(
+            data["package_version"],
+            model.origin.value,
+            data["evidence_boundary"],
+            payload,
         )
-        return 0
     except (OSError, ValueError) as exc:
         return _emit_failure(str(exc))
 

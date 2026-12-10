@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The value of a finer observation · FEP_Formal</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #182f39;
+  --muted: #4e646c;
+  --rule: #c6d0cc;
+  --green: #165f51;
+  --pale: #e3eee7;
+  --paper: #f8f8f3
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: system-ui,sans-serif;
+  line-height: 1.45
+}
+
+main {
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(20px,4vw,54px)
+}
+
+header {
+  max-width: 850px;
+  margin-bottom: 32px
+}
+
+h1,h2,caption {
+  font-family: Georgia,serif;
+  font-weight: normal
+}
+
+h1 {
+  font-size: clamp(2.4rem,5.3vw,4.5rem);
+  line-height: 1.03;
+  margin: 0 0 16px;
+  letter-spacing: -.045em
+}
+
+.intro {
+  font-size: 1.09rem;
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted)
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(235px,.8fr) minmax(0,1.55fr);
+  gap: clamp(20px,4vw,48px);
+  align-items: start
+}
+
+.settings {
+  border-top: 3px solid var(--green);
+  padding-top: 13px
+}
+
+.settings section+section {
+  margin-top: 32px
+}
+
+h2,caption {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin: 0
+}
+
+p {
+  margin: 7px 0 15px
+}
+
+.settings p,.result>p,.gain-grid p {
+  color: var(--muted)
+}
+
+select {
+  font: inherit;
+  border: 1px solid #72877e;
+  border-radius: 4px;
+  color: var(--ink);
+  background: white;
+  padding: .35em .55em;
+  min-width: 3.3rem;
+  min-height: 2.5rem
+}
+
+select:focus-visible {
+  outline: 3px solid #2168ad;
+  outline-offset: 2px
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: .91rem
+}
+
+th,td {
+  text-align: right;
+  padding: .57em .38em;
+  border-bottom: 1px solid var(--rule)
+}
+
+th:first-child {
+  text-align: left
+}
+
+thead th {
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 600;
+  vertical-align: bottom
+}
+
+.settings td {
+  height: 3.4em
+}
+
+tbody th {
+  font-weight: 600
+}
+
+.result {
+  border-top: 3px solid var(--ink);
+  padding-top: 13px
+}
+
+.result h2 {
+  font-size: clamp(1.65rem,3vw,2.25rem)
+}
+
+.bars {
+  margin: 22px 0 26px
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 8.2em 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: .65rem 0
+}
+
+.bar-row dt {
+  font-size: .95rem
+}
+
+.bar-row dd {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 2em;
+  align-items: center;
+  gap: .6em
+}
+
+.bar-row strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right
+}
+
+.track {
+  display: block;
+  height: 13px;
+  background: #e0e5e2
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  background: #657f90
+}
+
+.bar-row:nth-child(2) i {
+  background: var(--green)
+}
+
+.gain-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--pale);
+  border-top: 1px solid #b5c9ba;
+  padding: 18px 0
+}
+
+.gain-grid>div {
+  padding: 0 clamp(10px,2.4vw,26px)
+}
+
+.gain-grid>div+div {
+  border-left: 1px solid #abbfb1
+}
+
+.gain-grid h3 {
+  font: 600 .92rem system-ui,sans-serif;
+  margin: 0
+}
+
+.gain-grid strong {
+  display: block;
+  color: var(--green);
+  font: normal 2.65rem/1.2 Georgia,serif
+}
+
+.gain-grid p {
+  font-size: .86rem;
+  margin: .2rem 0 0
+}
+
+.scroll {
+  overflow: auto
+}
+
+caption {
+  text-align: left;
+  padding: 26px 0 10px;
+  font-size: 1.25rem
+}
+
+.result th:last-child,.result td:last-child {
+  text-align: left;
+  padding-left: 12px
+}
+
+.result td:last-child {
+  font-weight: 600;
+  color: var(--green)
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+[hidden] {
+  display: none!important
+}
+
+@media(max-width:725px) {
+  .layout {
+    grid-template-columns: minmax(0,1fr)
+  }
+
+  .settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px
+  }
+
+  .settings section+section {
+    margin-top: 0
+  }
+}
+
+@media(max-width:510px) {
+  main {
+    padding: 22px 15px
+  }
+
+  .settings {
+    display: block
+  }
+
+  .settings section+section {
+    margin-top: 20px
+  }
+
+  .bar-row {
+    grid-template-columns: 7.2em 1fr;
+    gap: 6px
+  }
+
+  .result th,.result td {
+    padding-left: 3px;
+    padding-right: 3px
+  }
+}
+
+@media print {
+  main {
+    padding: 0
+  }
+
+  .layout {
+    display: block
+  }
+
+  .settings {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.4rem
+  }
+
+  .settings section {
+    flex: 1
+  }
+
+  .settings section+section {
+    margin-top: 0
+  }
+
+  .result {
+    break-inside: avoid
+  }
+
+  .track,.gain-grid {
+    print-color-adjust: exact
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The value of a finer observation</h1>
+<p class="intro">An observer can predict class A, predict class B, or defer. Choose which rows the observer can distinguish, then compare the losses of the best decisions.</p>
+</header>
+<div class="layout">
+<div class="settings">
+<section aria-labelledby="obs-heading">
+<h2 id="obs-heading">Observations</h2>
+<p>Give rows the same group number to make them share an action.</p>
+<table aria-label="Joint counts and observation groups">
+<thead><tr><th scope="col">Row</th><th scope="col">Class A</th><th scope="col">Class B</th><th scope="col">Group</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>5</td><td>0</td><td><select class="group" aria-label="Group for observation row 1"><option value="0" selected>1</option><option value="1">2</option><option value="2">3</option></select></td></tr><tr><th scope="row">2</th><td>0</td><td>3</td><td><select class="group" aria-label="Group for observation row 2"><option value="0" selected>1</option><option value="1">2</option><option value="2">3</option></select></td></tr><tr><th scope="row">3</th><td>1</td><td>5</td><td><select class="group" aria-label="Group for observation row 3"><option value="0">1</option><option value="1" selected>2</option><option value="2">3</option></select></td></tr></tbody></table>
+</section>
+<section aria-labelledby="loss-heading">
+<h2 id="loss-heading">Cost of a decision</h2>
+<p>Change the cost of predicting B when the true class is A to see when actions tie.</p>
+<table aria-label="Loss per case for each class and action">
+<thead><tr><th scope="col">True class</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th></tr></thead>
+<tbody><tr><th scope="row">A</th><td>0</td><td><select id="cost" aria-label="Loss for predicting B when the class is A"><option value="4">4</option><option value="6">6</option></select></td><td>1</td></tr><tr><th scope="row">B</th><td>6</td><td>0</td><td>1</td></tr></tbody></table>
+</section>
+</div>
+<div>
+<section class="result" id="p-000-4" aria-label="Decision results" hidden>
+  <h2>All rows together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>0</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>5/7</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 2, 3</th><td>48</td><td>24</td><td>14</td><td>Defer</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-001-4" aria-label="Decision results">
+  <h2>Rows 1 and 2 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:85.7143%"></i></span><strong>12</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>1/7</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>4/7</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 2</th><td>18</td><td>20</td><td>8</td><td>Defer</td></tr><tr><th scope="row">3</th><td>30</td><td>4</td><td>6</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-010-4" aria-label="Decision results" hidden>
+  <h2>Rows 1 and 3 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:78.5714%"></i></span><strong>11</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>3/14</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>1/2</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 3</th><td>30</td><td>24</td><td>11</td><td>Defer</td></tr><tr><th scope="row">2</th><td>18</td><td>0</td><td>3</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-011-4" aria-label="Decision results" hidden>
+  <h2>Rows 2 and 3 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>5/7</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>0</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>0</td><td>20</td><td>5</td><td>Predict A</td></tr><tr><th scope="row">2, 3</th><td>48</td><td>4</td><td>9</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-012-4" aria-label="Decision results" hidden>
+  <h2>Every row separate</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:28.5714%"></i></span><strong>4</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>5/7</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>0</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>0</td><td>20</td><td>5</td><td>Predict A</td></tr><tr><th scope="row">2</th><td>18</td><td>0</td><td>3</td><td>Predict B</td></tr><tr><th scope="row">3</th><td>30</td><td>4</td><td>6</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-000-6" aria-label="Decision results" hidden>
+  <h2>All rows together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>0</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>4/7</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 2, 3</th><td>48</td><td>36</td><td>14</td><td>Defer</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-001-6" aria-label="Decision results" hidden>
+  <h2>Rows 1 and 2 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>0</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>4/7</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 2</th><td>18</td><td>30</td><td>8</td><td>Defer</td></tr><tr><th scope="row">3</th><td>30</td><td>6</td><td>6</td><td>Predict B, Defer</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-010-6" aria-label="Decision results" hidden>
+  <h2>Rows 1 and 3 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:78.5714%"></i></span><strong>11</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>3/14</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>5/14</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1, 3</th><td>30</td><td>36</td><td>11</td><td>Defer</td></tr><tr><th scope="row">2</th><td>18</td><td>0</td><td>3</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-011-6" aria-label="Decision results" hidden>
+  <h2>Rows 2 and 3 together</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>4/7</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>0</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>0</td><td>30</td><td>5</td><td>Predict A</td></tr><tr><th scope="row">2, 3</th><td>48</td><td>6</td><td>9</td><td>Predict B</td></tr></tbody>
+  </table></div>
+</section>
+<section class="result" id="p-012-6" aria-label="Decision results" hidden>
+  <h2>Every row separate</h2>
+  <p>Optimal total loss over 14 cases</p>
+  <dl class="bars"><div class="bar-row"><dt>No observation</dt><dd><span class="track" aria-hidden="true"><i style="width:100.0000%"></i></span><strong>14</strong></dd></div><div class="bar-row"><dt>Group observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div><div class="bar-row"><dt>Row observed</dt><dd><span class="track" aria-hidden="true"><i style="width:42.8571%"></i></span><strong>6</strong></dd></div></dl>
+  <div class="gain-grid">
+    <div><h3>Value of the group</h3><strong>4/7</strong><p>loss units saved per case<br>over a fixed action</p></div>
+    <div><h3>Value of the exact row</h3><strong>0</strong><p>additional loss units saved<br>per case within groups</p></div>
+  </div>
+  <div class="scroll"><table>
+    <caption>Loss by group and action</caption>
+    <thead><tr><th scope="col">Rows</th><th scope="col">Predict A</th><th scope="col">Predict B</th><th scope="col">Defer</th><th scope="col">Best action(s)</th></tr></thead>
+    <tbody><tr><th scope="row">1</th><td>0</td><td>30</td><td>5</td><td>Predict A</td></tr><tr><th scope="row">2</th><td>18</td><td>0</td><td>3</td><td>Predict B</td></tr><tr><th scope="row">3</th><td>30</td><td>6</td><td>6</td><td>Predict B, Defer</td></tr></tbody>
+  </table></div>
+</section></div>
+</div>
+<div id="notice" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<noscript><p>The initial partition is shown. Enable JavaScript to change groups and costs.</p></noscript>
+</main>
+<script>
+const groups = [...document.querySelectorAll(".group")];
+const cost = document.getElementById("cost");
+function update() {
+  const labels = groups.map(group => group.value);
+  const ordered = [...new Set(labels)];
+  const key = labels.map(label => ordered.indexOf(label)).join("");
+  const selected = document.getElementById("p-" + key + "-" + cost.value);
+  for (const panel of document.querySelectorAll(".result")) panel.hidden = panel !== selected;
+  const gains = selected.querySelectorAll(".gain-grid strong");
+  document.getElementById("notice").textContent = selected.querySelector("h2").textContent +
+    ". Group gain " + gains[0].textContent + ", additional row gain " + gains[1].textContent + " loss units per case.";
+}
+for (const input of [...groups, cost]) input.addEventListener("change", update);
+update();
+</script>
+</body>
+</html>

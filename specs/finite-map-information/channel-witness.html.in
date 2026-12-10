@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checking a channel witness</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf8;color:#193341;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:clamp(1.1rem,4vw,3rem)}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}
+h1{font-size:clamp(2.1rem,6vw,3.4rem);margin:.45rem 0 1rem;max-width:16ch}
+h2{margin:.35rem 0;font-size:1.6rem}
+p{margin:.7rem 0 1rem}
+.explorer{background:#fff;border:1px solid #bacbcc;padding:clamp(.8rem,3vw,1.5rem);margin:1.6rem 0}
+fieldset{border:none;margin:0 0 1.5rem;padding:0}
+legend{font-weight:650;margin-bottom:.6rem}
+.options{display:flex;flex-wrap:wrap;gap:.5rem}
+label{display:flex;align-items:center;gap:.3rem;padding:.36rem .6rem;border:1px solid #78918f;border-radius:.25rem;cursor:pointer}
+label:has(:checked){background:#deeeea;border-color:#00685e}
+input{accent-color:#00685e}
+label:focus-within{outline:2px solid #135a85;outline-offset:2px}
+.case{display:none}
+$selectors
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(.8rem,2.6vw,1rem)}
+th,td{border-bottom:1px solid #d0dada;text-align:right;padding:.5rem .25rem}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:650}code{white-space:normal}
+.joint,footer{font-size:.93rem;color:#3b545b}
+details{border-top:1px solid #bdcbce;padding:.8rem 0}
+summary{cursor:pointer;font-weight:650}
+@media print{.case{display:block;break-inside:avoid}fieldset{display:none}}
+</style></head>
+<body><main>
+<h1>Checking a channel witness</h1>
+<p>Can the three labels of a source sensor reproduce a target sensor with two outputs? Choose how often intermediate label 0 becomes final output 0. Labels 1 and 2 report output 0 with probabilities 1/3 and 0.</p>
+<div class="explorer"><fieldset><legend>Tickets from intermediate label 0 to output 0</legend>
+<div class="options">$controls</div></fieldset>
+<p><strong>Probability of final output 0</strong></p>
+$cases
+</div>
+<p>With two tickets assigned to output 0, the proposed postprocessor reproduces the target for both inputs. A different allocation can fail for this same pair of sensors. One failed proposal rules out that allocation alone.</p>
+<details><summary>Source and target ticket tables</summary>
+<p>Rows condition on inputs 0 and 1. Within each row the columns list successive output labels.</p>
+<table aria-label="Source and target ticket counts"><thead><tr><th>Input</th><th>Source counts / 4</th><th>Target counts / 24</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>[3, 1, 0]</td><td>[14, 10]</td></tr><tr><th scope="row">1</th><td>[0, 2, 2]</td><td>[4, 20]</td></tr></tbody></table>
+<p>The source and postprocessor provide 4 × 3 = 12 ticket pairs per input. Divide each simulated count by 12 and each target count by 24 to compare probabilities. For both sensors the probability of final output 1 is one minus the probability of output 0.</p>
+</details>
+</main></body></html>

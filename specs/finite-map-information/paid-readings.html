@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When is another reading worth buying? · FEP_Formal</title>
+<style>
+:root { color-scheme: light; --ink: #1b3334; --teal: #08675b; --orange: #944c22; --rule: #c3cdc1; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 "Source Sans 3", system-ui, sans-serif; color: var(--ink); background: #fbfaf4; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem,4vw,3.2rem); }
+h1 { font: 500 clamp(2.2rem,5vw,3.8rem)/1.08 Georgia,serif; max-width: 20ch; margin: 0; }
+h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+p { max-width: 74ch; margin: .5rem 0 1.2rem; }
+a { color: var(--teal); }
+.layout { display: grid; grid-template-columns: minmax(13rem,1fr) minmax(19rem,2fr); gap: 2rem; }
+section { border-top: 2px solid var(--teal); padding: .8rem 0; min-width: 0; }
+label { display: block; font-weight: 600; margin: .7rem 0 .25rem; }
+label output { float: right; font-variant-numeric: tabular-nums; }
+input,select { width: 100%; accent-color: var(--teal); }
+select { font: inherit; border: 1px solid #80968c; background: #fff; padding: .3rem; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+svg { display: block; width: 100%; max-width: 41rem; }
+svg text { fill: var(--ink); font: 12px system-ui,sans-serif; }
+.plot p, .detail { font-size: .93rem; }
+#summary { font-weight: 650; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; margin: .1rem 0 .5rem; }
+th,td { padding: .48rem .35rem; border-bottom: 1px solid var(--rule); text-align: right; }
+td:first-child, th:first-child { text-align: left; }
+tr.chosen { background: #dceee6; }
+@media (max-width: 42rem) { .layout { grid-template-columns: 1fr; gap: .3rem; } }
+@media (max-width: 28rem) { th,td { padding: .4rem .15rem; } table { font-size: .9rem; } }
+</style>
+</head>
+<body><main>
+<h1>When is another reading worth buying?</h1>
+<p>A sensor either reveals the hidden bit or returns a blank. Fresh readings are independent conditional on the bit. A wrong report costs one. Each purchase adds the same price, even if it returns a blank.</p>
+<div class="layout">
+<section><h2>Observation design</h2>
+<label for="model">Prior and blank probabilities</label>
+<select id="model">
+  <option value="unequal" selected>Unequal prior and erasure rates</option>
+  <option value="fair">Fair bit, half the readings blank</option>
+  <option value="blind">Fair bit, always blank</option>
+  <option value="perfect">Fair bit, always reveals</option>
+</select>
+<p class="detail" id="design">Prior probabilities (4/5, 1/5). Blank probabilities given the two bits (1/4, 3/4).</p>
+<label for="cap">Maximum purchases <output id="capLabel" for="cap">2</output></label>
+<input id="cap" type="range" min="0" max="8" value="2">
+<label for="price">Price per purchase <output id="priceLabel" for="price">1/12</output></label>
+<input id="price" type="range" min="0" max="180" value="30">
+<p class="detail">The price runs from zero to half the cost of a mistake. A reveal always permits an immediate correct report.</p>
+</section>
+<section class="plot"><h2>Cost of each stopping rule</h2>
+<svg viewBox="0 0 510 224" role="img" aria-labelledby="plot-title plot-description">
+<title id="plot-title">Minimum expected total loss as the purchase price changes</title>
+<desc id="plot-description">Each gray line gives mistake risk plus purchase cost at one blank cutoff. The dark green curve is their minimum. The dot marks the selected price. Exact values appear in the table.</desc>
+<defs><clipPath id="frame"><rect x="55" y="12" width="429" height="157"/></clipPath></defs>
+<path d="M56 13V168H483" fill="none" stroke="#899e91"/>
+<g id="candidates" clip-path="url(#frame)" fill="none" stroke="#a6b1a8" stroke-width="1.35"></g>
+<path id="minimum" clip-path="url(#frame)" fill="none" stroke="#08675b" stroke-width="3"/>
+<circle id="marker" r="5" fill="#944c22" stroke="#fbfaf4" stroke-width="1.5"/>
+<g text-anchor="end"><text x="49" y="171">0</text><text x="49" y="20" id="ymax"></text></g>
+<g text-anchor="middle"><text x="56" y="189">0</text><text x="270" y="189">1/4</text><text x="483" y="189">1/2</text><text x="270" y="211">Price per purchase</text></g>
+</svg>
+<p>Each line prices a rule that stops on the first reveal or at its blank cutoff. The green curve traces the least total loss. The dot marks your selected price.</p>
+</section></div>
+<section><h2>What the optimal policy buys</h2>
+<p aria-live="polite" id="summary">Buy until a reveal or two blanks. Expected total loss is 13/80.</p>
+<table><caption>Policy costs at the selected price</caption>
+<thead><tr><th scope="col">Blank cutoff</th><th scope="col">Mistake risk</th><th scope="col">Expected purchases</th><th scope="col">Total loss</th></tr></thead>
+<tbody id="rows">
+<tr><th scope="row">0</th><td>1/5</td><td>0</td><td>1/5</td></tr>
+<tr><th scope="row">1</th><td>3/20</td><td>1</td><td>7/30</td></tr>
+<tr class="chosen"><th scope="row">2 · optimal</th><td>1/20</td><td>27/20</td><td>13/80</td></tr>
+</tbody></table>
+<p class="detail">At a tie, the summary selects the earliest cutoff. Expected purchases count only readings bought before stopping. The mistake risk averages over both truths and every observation history.</p>
+</section>
+<p><a href="README.md#when-is-another-reading-worth-buying">Worked derivation and Lean proof</a></p>
+<noscript>The table shows the two-purchase example at price 1/12. Enable JavaScript to change the design.</noscript>
+</main>
+<script>
+"use strict";
+const element = id => document.getElementById(id);
+const models = {
+  unequal: {prior:[4,1], blank:[1,3]}, fair: {prior:[1,1], blank:[2,2]},
+  blind: {prior:[1,1], blank:[4,4]}, perfect: {prior:[1,1], blank:[0,0]}
+};
+const priceUnit = 360;
+function fraction(value, denominator) {
+  let a = value, b = denominator;
+  while (b) [a,b] = [b,a % b];
+  return denominator === a ? String(value / a) : (value / a) + "/" + (denominator / a);
+}
+function policies(model, cap) {
+  const unit = (model.prior[0] + model.prior[1]) * 4 ** cap;
+  let [zero, one] = model.prior.map(weight => weight * 4 ** cap);
+  let purchases = 0;
+  const rules = [];
+  for (let cutoff = 0; cutoff <= cap; cutoff++) {
+    rules.push({cutoff, mistakes:Math.min(zero, one), purchases});
+    purchases += zero + one;
+    zero = zero * model.blank[0] / 4;
+    one = one * model.blank[1] / 4;
+  }
+  return {unit,rules};
+}
+function total(rule, price) { return priceUnit * rule.mistakes + price * rule.purchases; }
+function plot(rules, unit, price, selectedLoss) {
+  const x = p => 56 + 427 * p / (priceUnit / 2);
+  // Stop-now loss is always an upper bound. Leave room to see nearby alternatives.
+  const ceiling = rules[0].mistakes + unit / 8;
+  const y = count => 168 - 154 * count / (priceUnit * ceiling);
+  element("ymax").textContent = fraction(8 * rules[0].mistakes + unit, 8 * unit);
+  const lines = rules.map(rule => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M56 " + y(total(rule,0)) + "L483 " + y(total(rule,priceUnit / 2)));
+    return path;
+  });
+  element("candidates").replaceChildren(...lines);
+  // Every possible change of optimal cutoff occurs at a pairwise intersection.
+  const knots = new Set([0,priceUnit / 2]);
+  rules.forEach((a,i) => {
+    for (const b of rules.slice(i + 1)) {
+      if (a.purchases === b.purchases) continue;
+      const crossing = priceUnit * (a.mistakes - b.mistakes) / (b.purchases - a.purchases);
+      if (crossing > 0 && crossing < priceUnit / 2) knots.add(crossing);
+    }
+  });
+  const coordinates = [...knots].sort((a,b) => a-b).map(p =>
+    x(p) + " " + y(Math.min(...rules.map(rule => total(rule,p))))
+  );
+  element("minimum").setAttribute("d", "M" + coordinates.join("L"));
+  element("marker").setAttribute("cx", x(price));
+  element("marker").setAttribute("cy", y(selectedLoss));
+}
+function update() {
+  const model = models[element("model").value];
+  const cap = Number(element("cap").value), price = Number(element("price").value);
+  const {unit,rules} = policies(model,cap);
+  const priorTotal = model.prior[0] + model.prior[1];
+  element("design").textContent = "Prior probabilities (" + model.prior.map(p => fraction(p,priorTotal)).join(", ") +
+    "). Blank probabilities given the two bits (" + model.blank.map(p => fraction(p,4)).join(", ") + ").";
+  element("capLabel").value = cap;
+  element("priceLabel").value = fraction(price,priceUnit);
+  element("price").setAttribute("aria-valuetext", fraction(price,priceUnit));
+  const best = Math.min(...rules.map(rule => total(rule,price)));
+  const chosen = rules.find(rule => total(rule,price) === best);
+  const action = chosen.cutoff === 0 ? "Stop immediately" : "Buy until a reveal or " +
+    chosen.cutoff + (chosen.cutoff === 1 ? " blank" : " blanks");
+  element("summary").textContent = action + ". Expected total loss is " + fraction(best,unit * priceUnit) + ".";
+  const rows = rules.map(rule => {
+    const loss = total(rule,price);
+    const tr = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = rule.cutoff + (loss === best ? " · optimal" : "");
+    if (loss === best) tr.className = "chosen";
+    tr.append(heading);
+    for (const value of [fraction(rule.mistakes,unit), fraction(rule.purchases,unit), fraction(loss,unit * priceUnit)]) {
+      const cell = tr.insertCell();
+      cell.textContent = value;
+    }
+    return tr;
+  });
+  element("rows").replaceChildren(...rows);
+  plot(rules,unit,price,best);
+}
+for (const control of ["model","cap","price"]) element(control).addEventListener("input",update);
+update();
+</script>
+</body></html>

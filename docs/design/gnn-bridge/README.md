@@ -105,6 +105,28 @@ conditions, verified for a two-factor Boolean exemplar. `GenerativeModel`
 construction, ontology terms, and executable renderer qualification have
 separate scopes.
 
+### Likelihood axes in a factorized document
+
+The declaration check reads the outcome dimension first and then the state
+dimensions in the caller's `Naming.factorOrder`. Two factors can have the
+same cardinality. In the Boolean exemplar, an axis list containing the first
+factor twice would produce the same dimension list as the intended order:
+`[2, 2, 2]`. Comparing dimensions alone cannot detect that substitution.
+
+[Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283)
+can be qualified with three controls against the same lawful payload:
+
+| Candidate axis list | Required result in a strengthened conformance check |
+| --- | --- |
+| Each named factor occurs once | Accept its declared enumeration and check dimensions in that order. |
+| One factor is duplicated and another is absent, with matching cardinalities | Reject by factor identity even though the dimension list agrees. |
+| A factor is omitted and the likelihood declaration is shortened to match | Reject the missing factor independently of the shape check. |
+
+A permutation of equal-size axes also preserves shape. If a format or renderer
+fixes their semantic order, qualification needs an independent axis-to-factor
+binding. A likelihood that depends on fewer factors can still be represented on
+the full product by making its entries constant along unused axes.
+
 Blanket structure and the ontology bindings `s=HiddenState`, `o=Observation`,
 `π=PolicyVector`, `u=Action` correspond to
 `lean/FepSketches/markov_blanket.lean` and `lean/FepSketches/native_blanket.lean`.

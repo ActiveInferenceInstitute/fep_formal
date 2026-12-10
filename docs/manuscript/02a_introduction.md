@@ -86,6 +86,13 @@ The remainder of this paper is organized as follows.
 
 **[@sec:discussion]** examines Mathlib4 coverage gaps, the execution-integrity standard, and implications for the FEP debate. **[@sec:conclusion_and_future_work]** concludes with an engineering-outcomes analysis and future directions.
 
+Readers interested in the value of information can follow a sequence of
+worked examples. [@sec:finite_decision_value] derives the effect of grouping
+observations under a fixed loss, and [@sec:paid_erasure_stop] asks when to pay
+for another reading. Supplement A then compares whole experiments across
+decision problems and shows how to read an unfinished channel comparison
+([@sec:finite_directed_deficiency], [@sec:partial_deficiency_certificate]).
+
 **[@sec:appendix_comprehensive_formalisms_overview]** orients readers to the catalog, anchors, and injection path. **[@sec:appendix_b_full_topic_lean_catalogue]** is the unified per-topic catalog: each stable topic juxtaposes the full Lean body with typeset statement signatures and deterministic section/equation anchors for cross-references.
 
 ## Notation {#sec:notation}

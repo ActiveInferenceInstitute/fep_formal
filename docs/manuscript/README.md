@@ -15,6 +15,10 @@ Run `uv run fep-formal catalogue` to generate `manuscript_vars.yaml` and
 The [local render runbook](../../scripts/README.md#local-render-runbook) covers
 hydrating the chapters into `output/manuscript/`, building the combined
 publication with Pandoc and XeLaTeX, and verifying the render receipt.
+For a draft with unavailable native evidence, use
+`uv run python scripts/render_manuscript.py --check --allow-unavailable-evidence`
+after generating the catalog. The default publication check requires a
+claim-ready native receipt.
 
 `config.yaml` contains static metadata. Runtime values are emitted by
 `src/fep_formal/output/manuscript.py`; rendering is source-preserving and any
@@ -59,6 +63,30 @@ retained 50-topic provider receipt remains historical.
 `04j_horizon2_smooth_stochastic_kernel.md` completes the ordered sequence,
 carrying the kernel onto the Horizon-2 smooth and stochastic foundations.
 
+## Read and reproduce the finite decision examples
+
+| Question | Worked passage and companion |
+| --- | --- |
+| How much is a reading worth under a specified loss? | The [finite-kernel chapter](04g_finite_active_inference_kernel.md) derives Bayes risk from counts, compares independent readings with copies, and solves a finite stopping problem with reading fees. Vary the prior, erasures and fees in the [offline price explorer](../../specs/finite-map-information/paid-readings.html). |
+| Can one sensor stand in for another across decision problems? | The [mathematical supplement](08b_mathematical_positioning_supplement.md) works through exact channel simulation and directed deficiency. Compare the [exact certificate](../../specs/finite-map-information/rectangular-deficiency.json) and the [strict interval certificate](../../specs/finite-map-information/rectangular-deficiency-interval.json) with their human calculations in the section on decision losses. |
+
+The [illustrated decision-risk reading copy](../../specs/finite-map-information/decision-risk-excerpt.pdf)
+contains the two chapters' worked decision passages and figures. It can be
+reviewed on its own. The full manuscript and its publication receipt have a
+separate build. Run these commands from the repository root to reproduce
+the reading copy and compare it to the submitted PDF.
+
+```sh
+uv run --locked python specs/finite-map-information/render_decision_excerpt.py
+cmp output/finite-map-information/decision-risk-excerpt.pdf specs/finite-map-information/decision-risk-excerpt.pdf
+```
+
+The builder reads the marked passages and their tracked SVGs. The proof guide
+gives the pinned Lean checks, serialization and replay commands, and the
+requirements for reproducing the PDF bytes. [Proofs and executable checks](../../specs/finite-map-information/README.md#proofs-and-executable-checks) · [Excerpt build and dependencies](../../specs/finite-map-information/README.md#build-the-illustrated-manuscript-excerpt)
+
+## Mathematical positioning supplement
+
 `08b_mathematical_positioning_supplement.md` places the catalog and maintained
 foundations within probability, topology, statistical geometry, inference,
 control, and stochastic mechanics. It compares selected result families from
@@ -68,8 +96,8 @@ and boundary diagnostics live in the
 [modular methods slice](../../specs/openai-math-methods/README.md).
 
 Supplement A develops nine worked result passports, eight proposed
-mathematical packets, Lean-to-language analysis, and twelve deterministic
-publication figures, including a common FEP/OpenAI feature embedding. The
+mathematical packets, and Lean-to-language analysis. Its positioning figures
+include a common FEP/OpenAI feature embedding. The
 [portable guide](../mathematical-methods.md) explains the installed API and
 [offline explorer](../mathematical-positioning/mathematical-map.html).
 Prepare the visual source and cited PNGs before rendering:

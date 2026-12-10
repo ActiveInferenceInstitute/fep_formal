@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two readings of a hidden bit · FEP_Formal</title>
+<style>
+:root{color-scheme:light;--ink:#153843;--teal:#116759;--orange:#9c4c25;--line:#bccdc8}
+*{box-sizing:border-box}
+body{margin:0;background:#f8fbf9;color:var(--ink);font:1rem/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:69rem;margin:auto;padding:clamp(1.15rem,4vw,3rem)}
+h1,h2,p{margin:0 0 .75rem}h1{font:normal clamp(2rem,5vw,3.6rem)/1.12 Georgia,serif}h2{font-size:1.25rem}
+.intro{max-width:52rem;margin:1rem 0 1.5rem}.layout{display:grid;grid-template-columns:minmax(16rem,4fr) minmax(19rem,5fr);gap:clamp(1rem,4vw,3.5rem)}
+section{border-top:2px solid var(--teal);padding-top:1rem}label{display:flex;justify-content:space-between;gap:1rem;font-weight:650}output,td,th{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);height:1.6rem;margin:.25rem 0 .7rem}
+button{border:1px solid var(--line);border-radius:.3rem;background:white;color:var(--ink);padding:.4rem .65rem;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--teal)}button:focus-visible,input:focus-visible{outline:3px solid #b65f16;outline-offset:3px}
+.controls{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+table{border-collapse:collapse;width:100%;text-align:left}caption{text-align:left;font-weight:bold;margin:.65rem 0 .25rem}
+td,th{border-bottom:1px solid var(--line);padding:.32rem .4rem}td{text-align:right}thead th:not(:first-child){text-align:right}
+.summary{font-size:1.14rem;background:#e5f1ec;padding:.7rem 1rem;margin:.9rem 0}.plot{width:100%;max-width:33rem;height:auto;display:block}
+.axis{stroke:#64827d;stroke-width:1}.plot text{font-family:system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+.key{margin-top:.55rem;font-size:.94rem}.note{font-size:.91rem;margin:1.1rem 0 0}a{color:var(--teal)}
+@media(max-width:48rem){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<h1>Two readings of a hidden bit</h1>
+<p class="intro">A fair bit is read twice. Each instrument either reports its value exactly or leaves it blank. The instruments have equal blank rates, and the entire pattern of blanks has the same probabilities at both bit values. Change how often their blanks coincide to see how much the second reading helps.</p>
+<div class="layout">
+<section aria-labelledby="coupling"><h2 id="coupling">How often do both miss?</h2>
+<label for="marginal">Chance each reading is blank <output id="mval" for="marginal">1/2</output></label>
+<input id="marginal" type="range" min="0" max="8" value="4" step="1">
+<label for="overlap">Chance both are blank <output id="bval" for="overlap">1/4</output></label>
+<input id="overlap" type="range" min="0" max="32" value="16" step="1">
+<div class="controls" role="group" aria-label="Set the dependence between blanks">
+<button type="button" data-mode="low" aria-pressed="false">Minimum overlap</button>
+<button type="button" data-mode="independent" aria-pressed="true">Independent</button>
+<button type="button" data-mode="copy" aria-pressed="false">Duplicate</button></div>
+<table><caption>Outcome probabilities given either bit</caption>
+<thead><tr><th scope="col">First reading</th><th scope="col">Second reads bit</th><th scope="col">Second blank</th></tr></thead>
+<tbody><tr><th scope="row">Reads bit</th><td id="neither">1/4</td><td id="second">1/4</td></tr>
+<tr><th scope="row">Blank</th><td id="first">1/4</td><td id="both">1/4</td></tr></tbody></table>
+<p class="note">Both sliders use exact ticket counts. Once the marginal is fixed, nonnegative cell probabilities determine the overlap slider’s endpoints.</p>
+</section>
+<section aria-labelledby="risk"><h2 id="risk">Minimum chance of a wrong guess</h2>
+<p class="summary" aria-live="polite" aria-atomic="true">One reading <strong id="single">1/4</strong> · Both readings <strong id="pair">1/8</strong></p>
+<svg class="plot" viewBox="0 0 460 245" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">All attainable two-reading error rates</title>
+<desc id="plot-desc">The shaded region contains all couplings with the same marginal. The dashed curve gives independent erasures. The dot marks the displayed pair error.</desc>
+<path fill="#d1e7de" stroke="#267667" d="M49 195 L419 25 L234 195 Z"/>
+<path fill="none" stroke="#81512d" stroke-width="2.2" stroke-dasharray="5 4" d="M49 195 Q234 195 419 25"/>
+<path class="axis" fill="none" d="M49 20 V195 H428"/>
+<g text-anchor="end"><text x="41" y="199">0</text><text x="41" y="114">¼</text><text x="41" y="30">½</text></g>
+<g text-anchor="middle"><text x="49" y="216">0</text><text x="234" y="216">½</text><text x="419" y="216">1</text><text x="234" y="238">Marginal blank probability</text></g>
+<text x="50" y="15">Error with both readings</text><circle id="marker" cx="234" cy="152.5" r="5.6" stroke="white" stroke-width="1.8" fill="#173a48"/>
+</svg>
+<p class="key">Shading shows every attainable pair error. The dashed curve assumes independent blanks. The dot marks the current choice.</p>
+<p>If either reading succeeds, report that bit. Only two blanks leave a fair guess, so the pair error is half their joint probability.</p>
+</section></div>
+<noscript><p>Enable JavaScript to vary the probabilities. The displayed example uses independent half-probability erasures.</p></noscript>
+<p class="note"><a href="README.md#two-readings-of-the-same-truth">Worked derivation</a> · <a href="ErasureCoupling.lean">Lean proof of the attainable range</a></p>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const marginal = el("marginal"), overlap = el("overlap");
+const presets = [...document.querySelectorAll("[data-mode]")];
+const denominator = 64;
+let mode = "independent";
+function fraction(n, d) {
+  let a = n, b = d;
+  while (b) [a, b] = [b, a % b];
+  return d === a ? String(n / a) : (n / a) + "/" + (d / a);
+}
+function update() {
+  const eighths = Number(marginal.value), e = 8 * eighths;
+  const lo = Math.max(0, 2 * e - denominator);
+  overlap.min = lo;
+  overlap.max = e;
+  if (mode !== "custom") overlap.value = {low:lo, independent:eighths * eighths, copy:e}[mode];
+  const b = Number(overlap.value);
+  marginal.setAttribute("aria-valuetext", fraction(e, denominator));
+  overlap.setAttribute("aria-valuetext", fraction(b, denominator));
+  for (const [id, n] of Object.entries({mval:e, bval:b, both:b, first:e-b, second:e-b, neither:denominator-2*e+b})) {
+    el(id).textContent = fraction(n, denominator);
+  }
+  el("single").textContent = fraction(e, 2*denominator);
+  el("pair").textContent = fraction(b, 2*denominator);
+  el("marker").setAttribute("cx", 49 + 370*e/denominator);
+  el("marker").setAttribute("cy", 195 - 170*b/denominator);
+  for (const button of presets) button.setAttribute("aria-pressed", button.dataset.mode === mode);
+}
+for (const button of presets) button.addEventListener("click", () => { mode = button.dataset.mode; update(); });
+marginal.addEventListener("input", update);
+overlap.addEventListener("input", () => { mode = "custom"; update(); });
+update();
+</script></body></html>

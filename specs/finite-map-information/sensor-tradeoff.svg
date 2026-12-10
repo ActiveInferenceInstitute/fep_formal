@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="550.8pt" height="324pt" viewBox="0 0 550.8 324" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+ <ns0:title id="panel-title">Which bit should the sensor reveal?</ns0:title><ns0:desc id="panel-desc">Errors in the first and second bits cost λ and 1−λ, respectively. Revealing the first bit gives risk (1−λ)/2 and revealing the second gives λ/2. Both risks are 1/4 at λ=1/2. A decision without either observation has risk 1/2 throughout.</ns0:desc><ns0:defs>
+  <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
+ </ns0:defs>
+ <ns0:g id="figure_1">
+  <ns0:g id="patch_1">
+   <ns0:path d="M 0 324  L 550.8 324  L 550.8 0  L 0 0  z " style="fill: #ffffff" />
+  </ns0:g>
+  <ns0:g id="axes_1">
+   <ns0:g id="patch_2">
+    <ns0:path d="M 71.604 264.06  L 528.768 264.06  L 528.768 108.54  L 71.604 108.54  z " style="fill: #ffffff" />
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_1">
+    <ns0:g id="xtick_1">
+     <ns0:g id="line2d_1" />
+     <ns0:g id="text_1">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="71.604" y="278.417422" transform="rotate(-0 71.604 278.417422)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_2">
+     <ns0:g id="line2d_2" />
+     <ns0:g id="text_2">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="185.895" y="278.417422" transform="rotate(-0 185.895 278.417422)">¼</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_3">
+     <ns0:g id="line2d_3" />
+     <ns0:g id="text_3">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="300.186" y="278.417422" transform="rotate(-0 300.186 278.417422)">½</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_4">
+     <ns0:g id="line2d_4" />
+     <ns0:g id="text_4">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="414.477" y="278.417422" transform="rotate(-0 414.477 278.417422)">¾</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="xtick_5">
+     <ns0:g id="line2d_5" />
+     <ns0:g id="text_5">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="528.768" y="278.417422" transform="rotate(-0 528.768 278.417422)">1</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_6">
+     <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="300.186" y="296.418281" transform="rotate(-0 300.186 296.418281)">Loss weight λ for a wrong first bit</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="matplotlib.axis_2">
+    <ns0:g id="ytick_1">
+     <ns0:g id="line2d_6">
+      <ns0:path d="M 71.604 258.455676  L 528.768 258.455676  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #d8e0e0; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_7" />
+     <ns0:g id="text_7">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="65.604" y="262.634387" transform="rotate(-0 65.604 262.634387)">0</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_2">
+     <ns0:g id="line2d_8">
+      <ns0:path d="M 71.604 223.428649  L 528.768 223.428649  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #d8e0e0; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_9" />
+     <ns0:g id="text_8">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="65.604" y="227.60736" transform="rotate(-0 65.604 227.60736)">⅛</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_3">
+     <ns0:g id="line2d_10">
+      <ns0:path d="M 71.604 188.401622  L 528.768 188.401622  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #d8e0e0; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_11" />
+     <ns0:g id="text_9">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="65.604" y="192.580333" transform="rotate(-0 65.604 192.580333)">¼</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_4">
+     <ns0:g id="line2d_12">
+      <ns0:path d="M 71.604 153.374595  L 528.768 153.374595  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #d8e0e0; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_13" />
+     <ns0:g id="text_10">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="65.604" y="157.553306" transform="rotate(-0 65.604 157.553306)">⅜</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="ytick_5">
+     <ns0:g id="line2d_14">
+      <ns0:path d="M 71.604 118.347568  L 528.768 118.347568  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #d8e0e0; stroke-width: 0.7; stroke-linecap: square" />
+     </ns0:g>
+     <ns0:g id="line2d_15" />
+     <ns0:g id="text_11">
+      <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end" x="65.604" y="122.526279" transform="rotate(-0 65.604 122.526279)">½</ns0:text>
+     </ns0:g>
+    </ns0:g>
+    <ns0:g id="text_12">
+     <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="46.300016" y="186.3" transform="rotate(-90 46.300016 186.3)">Minimum expected loss</ns0:text>
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="line2d_16">
+    <ns0:path d="M 71.604 118.347568  L 83.0331 121.85027  L 94.4622 125.352973  L 105.8913 128.855676  L 117.3204 132.358378  L 128.7495 135.861081  L 140.1786 139.363784  L 151.6077 142.866486  L 163.0368 146.369189  L 174.4659 149.871892  L 185.895 153.374595  L 197.3241 156.877297  L 208.7532 160.38  L 220.1823 163.882703  L 231.6114 167.385405  L 243.0405 170.888108  L 254.4696 174.390811  L 265.8987 177.893514  L 277.3278 181.396216  L 288.7569 184.898919  L 300.186 188.401622  L 311.6151 191.904324  L 323.0442 195.407027  L 334.4733 198.90973  L 345.9024 202.412432  L 357.3315 205.915135  L 368.7606 209.417838  L 380.1897 212.920541  L 391.6188 216.423243  L 403.0479 219.925946  L 414.477 223.428649  L 425.9061 226.931351  L 437.3352 230.434054  L 448.7643 233.936757  L 460.1934 237.439459  L 471.6225 240.942162  L 483.0516 244.444865  L 494.4807 247.947568  L 505.9098 251.45027  L 517.3389 254.952973  L 528.768 258.455676  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #086454; stroke-width: 2.5; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="line2d_17">
+    <ns0:path d="M 71.604 258.455676  L 83.0331 254.952973  L 94.4622 251.45027  L 105.8913 247.947568  L 117.3204 244.444865  L 128.7495 240.942162  L 140.1786 237.439459  L 151.6077 233.936757  L 163.0368 230.434054  L 174.4659 226.931351  L 185.895 223.428649  L 197.3241 219.925946  L 208.7532 216.423243  L 220.1823 212.920541  L 231.6114 209.417838  L 243.0405 205.915135  L 254.4696 202.412432  L 265.8987 198.90973  L 277.3278 195.407027  L 288.7569 191.904324  L 300.186 188.401622  L 311.6151 184.898919  L 323.0442 181.396216  L 334.4733 177.893514  L 345.9024 174.390811  L 357.3315 170.888108  L 368.7606 167.385405  L 380.1897 163.882703  L 391.6188 160.38  L 403.0479 156.877297  L 414.477 153.374595  L 425.9061 149.871892  L 437.3352 146.369189  L 448.7643 142.866486  L 460.1934 139.363784  L 471.6225 135.861081  L 483.0516 132.358378  L 494.4807 128.855676  L 505.9098 125.352973  L 517.3389 121.85027  L 528.768 118.347568  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke-dasharray: 11.5,4.6; stroke-dashoffset: 0; stroke: #93521d; stroke-width: 2.3" />
+   </ns0:g>
+   <ns0:g id="line2d_18">
+    <ns0:path d="M 71.604 118.347568  L 83.0331 118.347568  L 94.4622 118.347568  L 105.8913 118.347568  L 117.3204 118.347568  L 128.7495 118.347568  L 140.1786 118.347568  L 151.6077 118.347568  L 163.0368 118.347568  L 174.4659 118.347568  L 185.895 118.347568  L 197.3241 118.347568  L 208.7532 118.347568  L 220.1823 118.347568  L 231.6114 118.347568  L 243.0405 118.347568  L 254.4696 118.347568  L 265.8987 118.347568  L 277.3278 118.347568  L 288.7569 118.347568  L 300.186 118.347568  L 311.6151 118.347568  L 323.0442 118.347568  L 334.4733 118.347568  L 345.9024 118.347568  L 357.3315 118.347568  L 368.7606 118.347568  L 380.1897 118.347568  L 391.6188 118.347568  L 403.0479 118.347568  L 414.477 118.347568  L 425.9061 118.347568  L 437.3352 118.347568  L 448.7643 118.347568  L 460.1934 118.347568  L 471.6225 118.347568  L 483.0516 118.347568  L 494.4807 118.347568  L 505.9098 118.347568  L 517.3389 118.347568  L 528.768 118.347568  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke-dasharray: 1.92,2.88; stroke-dashoffset: 0; stroke: #526674; stroke-width: 1.6" />
+   </ns0:g>
+   <ns0:g id="line2d_19">
+    <ns0:path d="M 300.186 188.401622  " clip-path="url(#p5fdb29ecfc)" style="fill: none; stroke: #172f39; stroke-width: 1.5; stroke-linecap: square" />
+    <ns0:defs>
+     <ns0:path id="m2787b07ca3" d="M 0 3  C 0.795609 3 1.55874 2.683901 2.12132 2.12132  C 2.683901 1.55874 3 0.795609 3 0  C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132  C 1.55874 -2.683901 0.795609 -3 0 -3  C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132  C -2.683901 -1.55874 -3 -0.795609 -3 0  C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132  C -1.55874 2.683901 -0.795609 3 0 3  z " style="stroke: #172f39" />
+    </ns0:defs>
+    <ns0:g clip-path="url(#p5fdb29ecfc)">
+     <ns0:use ns1:href="#m2787b07ca3" x="300.186" y="188.401622" style="fill: #172f39; stroke: #172f39" />
+    </ns0:g>
+   </ns0:g>
+   <ns0:g id="patch_3">
+    <ns0:path d="M 71.604 264.06  L 71.604 108.54  " style="fill: none; stroke: #acbabd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="patch_4">
+    <ns0:path d="M 71.604 264.06  L 528.768 264.06  " style="fill: none; stroke: #acbabd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+   </ns0:g>
+   <ns0:g id="patch_5">
+    <ns0:path d="M 300.186 153.966162  Q 300.186 170.185549 300.186 186.404937  " style="fill: none; stroke: #172f39; stroke-width: 0.8; stroke-linecap: round" />
+   </ns0:g>
+   <ns0:g id="text_13">
+    <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #172f39" x="300.186" y="147.566155" transform="rotate(-0 300.186 147.566155)">Equal risk ¼</ns0:text>
+   </ns0:g>
+   <ns0:g id="legend_1">
+    <ns0:g id="line2d_20">
+     <ns0:path d="M 71.46072 90.527256  L 84.46072 90.527256  L 97.46072 90.527256  " style="fill: none; stroke: #086454; stroke-width: 2.5; stroke-linecap: square" />
+    </ns0:g>
+    <ns0:g id="text_14">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="105.46072" y="94.027256" transform="rotate(-0 105.46072 94.027256)">Sense first bit</ns0:text>
+    </ns0:g>
+    <ns0:g id="line2d_21">
+     <ns0:path d="M 194.60447 90.527256  L 207.60447 90.527256  L 220.60447 90.527256  " style="fill: none; stroke-dasharray: 11.5,4.6; stroke-dashoffset: 0; stroke: #93521d; stroke-width: 2.3" />
+    </ns0:g>
+    <ns0:g id="text_15">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="228.60447" y="94.027256" transform="rotate(-0 228.60447 94.027256)">Sense second bit</ns0:text>
+    </ns0:g>
+    <ns0:g id="line2d_22">
+     <ns0:path d="M 333.874783 90.527256  L 346.874783 90.527256  L 359.874783 90.527256  " style="fill: none; stroke-dasharray: 1.92,2.88; stroke-dashoffset: 0; stroke: #526674; stroke-width: 1.6" />
+    </ns0:g>
+    <ns0:g id="text_16">
+     <ns0:text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="367.874783" y="94.027256" transform="rotate(-0 367.874783 94.027256)">No sensor</ns0:text>
+    </ns0:g>
+   </ns0:g>
+  </ns0:g>
+  <ns0:g id="text_17">
+   <ns0:text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #172f39" x="30.294" y="25.92" transform="rotate(-0 30.294 25.92)">Which bit should the sensor reveal?</ns0:text>
+  </ns0:g>
+  <ns0:g id="text_18">
+   <ns0:text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #172f39" x="30.294" y="51.84" transform="rotate(-0 30.294 51.84)">Four equally likely pairs. Bit errors cost λ and 1−λ, respectively.</ns0:text>
+  </ns0:g>
+ </ns0:g>
+ <ns0:defs>
+  <ns0:clipPath id="p5fdb29ecfc">
+   <ns0:rect x="71.604" y="108.54" width="457.164" height="155.52" />
+  </ns0:clipPath>
+ </ns0:defs>
+</ns0:svg>

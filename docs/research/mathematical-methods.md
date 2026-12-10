@@ -138,11 +138,24 @@ strings are rejected. The scalar helpers use accepted masses literally.
 Diagnostics instead normalize by the exact binary rational sums and expose
 `input_mass_sums`, `input_mass_residuals` and `normalization_convention`. This
 prevents a tolerated mass residual from becoming a large artificial gap under
-a large constant potential shift. Existing `finite_kl_totalized` and
-`extended_kl` retain their earlier conventions.
+a large constant potential shift.
 The displayed sums and residuals use float summation; the internal
 normalization retains smaller exact mass tails even when that displayed sum
 rounds to one.
+
+The two scalar KL helpers also use the supplied masses. `extended_kl(p, q)`
+sums `pᵢ log(pᵢ/qᵢ)` over positive candidate masses and returns infinity when
+a positive candidate mass falls on a reference zero. `finite_kl_totalized`
+sums `pᵢ log(pᵢ/qᵢ) - pᵢ + qᵢ` over positive reference masses, taking the
+logarithmic term as zero at a candidate zero. Near equal masses, a power
+series evaluates this quadratic difference directly. Both helpers scale the
+terms by an exact power of two before summation so that tiny terms can
+contribute to the result. The extended form also accounts for any difference
+in the supplied total masses and uses higher precision if that correction
+nearly cancels the divergence. For example, comparing `(0.5, 0.5)` with
+`(0.5 - δ, 0.5 + δ)` at `δ = 2**-52` yields a divergence of about
+`9.86e-32` under either convention. The first-order terms cancel exactly in
+the mathematical expression `-0.5 log(1 - 4δ²)`.
 
 `reference_zero_indices` records true support zeros.
 `candidate_outside_reference_indices` identifies an extended-KL support failure;
