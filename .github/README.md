@@ -94,9 +94,10 @@ Choose the interface that matches the work:
   Gibbs diagnostics. Numerical agreement is explanatory evidence.
 - **Calculate the value of an observation.** Compare the best action with an
   exact row, a group label, or a noisy signal. Trace a ten-case table from
-  fixed-action loss to rowwise optimal risk. Use the channel comparison
-  explorer to test whether a proposed randomized postprocessor reproduces
-  a second sensor, entry by entry.
+  fixed-action loss to rowwise optimal risk. Reconstruct the same joint law
+  by drawing the truth first, including a class with no observations. Use
+  `methods find-garbling` to find a simulation between two sensors or a
+  decision problem that certifies why the simulation is impossible.
   [Finite decision guide](../specs/finite-map-information/README.md)
 
 From outside the checkout, place `--project-root /path/to/fep_formal` before the

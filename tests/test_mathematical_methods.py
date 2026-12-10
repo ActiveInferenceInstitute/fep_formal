@@ -1120,6 +1120,7 @@ import json, pathlib, sys, fep_formal
 from fep_formal.methods import build_mathematical_positioning, inspect_topic, export_mathematical_positioning, mathematical_positioning_drift
 from fep_formal.methods import finite_expectation, log_partition, exponential_tilt, gibbs_duality_diagnostics
 from fep_formal.methods import check_channel_garbling, finite_channel_decision_value, finite_decision_value, finite_grouped_decision_value, finite_map_value, load_packaged_formalism_query
+from fep_formal.methods import check_channel_separation, find_channel_garbling
 assert pathlib.Path(fep_formal.__file__).resolve().is_relative_to(pathlib.Path({str(environment)!r}).resolve())
 assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r})) for p in sys.path)
 model = build_mathematical_positioning()
@@ -1138,6 +1139,11 @@ assert grouped.group_gain + grouped.refinement_gain == grouped.gain
 channel = finite_channel_decision_value([[4,1],[1,4]], [[0,1],[1,0]], [[3,1],[1,3]])
 assert channel.channel_risk.as_integer_ratio() == (7, 20)
 assert check_channel_garbling([[1,0],[0,1]], [[3,1],[1,3]], [[6,2],[2,6]]).matches
+source, target = [[3,1],[1,3]], [[5,3],[3,5]]
+witness = find_channel_garbling(source, target).postprocessor
+assert check_channel_garbling(source, target, witness).matches
+certificate = find_channel_garbling(target, source).separation
+assert check_channel_separation(target, source, certificate.payoffs).separates
 diagnostic = gibbs_duality_diagnostics((0.25, 0.75), (0.25, 0.75), (0.0, 0.0))
 assert abs(diagnostic['duality_gap']) < 1e-14
 assert diagnostic['identity_within_roundoff'] is True
@@ -1178,6 +1184,23 @@ print(json.dumps({{'topics':len(model.metadata.topic_ids), 'artifacts':len(paths
         text=True,
     )
     assert json.loads(result.stdout)["source_origin"] == "installed_package"
+    found = subprocess.run(
+        [
+            str(console),
+            "methods",
+            "find-garbling",
+            "--source",
+            "[[1],[1]]",
+            "--target",
+            "[[1,0],[0,1]]",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(found.stdout)["result"]["separation"]["separates"] is True
     gibbs_result = subprocess.run(
         [
             str(console),

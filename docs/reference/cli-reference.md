@@ -332,3 +332,27 @@ Another postprocessor can still succeed, as the original matrix demonstrates.
 Both comparison outcomes return status 0. Malformed JSON, incompatible
 dimensions, and invalid ticket weights produce an error and status 1.
 [Worked comparison](../../specs/finite-map-information/README.md)
+
+### Find a channel postprocessor or a separation certificate
+
+Use `methods find-garbling` when only the source and target channels are
+known. The command works offline on the two supplied ticket matrices.
+
+```bash
+fep-formal methods find-garbling \
+  --source '[[3,1],[1,3]]' --target '[[5,3],[3,5]]'
+```
+
+The result has `feasible: true` and a `postprocessor` matrix, here
+`[[3,1],[1,3]]`. Pass that matrix to `methods check-garbling` to verify
+the simulation. Swapping these source and target arguments returns
+`feasible: false` and a `separation` object. Its `payoffs` matrix
+describes a decision problem where the target achieves `target_score`
+and even the best source decision attains only `source_bound`. Scores
+are reduced numerator/denominator pairs under a uniform input prior.
+
+Both decisions return status 0. The optional `--max-pivots N` bounds
+simplex pivots. An exhausted budget returns status 1 and an undetermined
+feasibility message. Malformed matrices also return an error. The Python
+reference gives the certificate checks and cost of the search.
+[Python examples and certificate formulas](python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)

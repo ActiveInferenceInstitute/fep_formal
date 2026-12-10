@@ -223,6 +223,44 @@ action list. Its comparison with other deterministic rules assumes they
 take values in the same list. The worked specialization is
 `FourByThree.worked_avgRisks`.
 
+#### Drawing the class before the observation {#sec:empirical_class_conditional}
+
+The same experiment can be described with the hidden class as its
+parameter. First draw the class, then draw an observation from its
+class-conditional law. Write $n_{\cdot c}=\sum_o n_{oc}$ for the number
+of cases in class $c$. Its prior probability is
+$\pi_c=n_{\cdot c}/N$. For a class with positive count, set
+$K(o\mid c)=n_{oc}/n_{\cdot c}$. If its count is zero, choose any
+probability distribution on the observation rows for that column. In both
+cases the joint mass is
+
+$$
+\pi_c K(o\mid c)=\frac{n_{oc}}{N}.
+$$ {#eq:empirical_class_conditional}
+
+In the ten-case example the class priors are $(1/2,1/2,0)$. Given class A,
+the four row probabilities are $(3,1,1,0)/5$. Given B they are
+$(1,3,1,0)/5$. For class C, one kernel can always return the first row
+and another can always return the fourth. These are different conditional
+laws. Multiplication by C's zero prior makes both columns of joint masses
+zero ([@eq:empirical_class_conditional], [@fig:empirical_class_conditional]).
+
+![Conditional probabilities for the four observations and their corresponding joint masses. The two rightmost columns of the conditional panel are alternate choices for class C. Both give the single zero C column in the joint panel because the class prior assigns it mass zero.](../../output/figures/class-conditional.png){#fig:empirical_class_conditional width=100%}
+
+For the rule that reports A, B, A, A across the four rows, an error given
+A occurs only on the second row and has probability $1/5$. An error
+given B occurs on the first or third row, with probability $2/5$.
+Averaging the two class risks gives $(1/2)(1/5)+(1/2)(2/5)=3/10$.
+More generally, a rule that randomizes its action after observing the row
+has the same expected loss under both descriptions. The theorem
+`classConditional_compProd` identifies the joint measure with the original
+empirical prior after swapping the class and observation coordinates.
+`classConditional_avgRisk` then equates the risks of every Markov decision
+kernel for nonnegative extended-real loss measurable in the action for
+each class. Taking infima gives `classConditional_bayesRisk`. The worked
+theorem `FourByThree.worked_classConditional` gives Bayes risk $3/10$
+under any choice of observation law for the absent class.
+
 #### Optimal risk with randomized decisions {#sec:empirical_randomized_rules}
 
 Mathlib's `bayesRisk` takes the infimum over randomized Markov decision

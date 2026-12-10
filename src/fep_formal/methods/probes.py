@@ -379,11 +379,10 @@ def check_channel_garbling(
     with its own common positive row sum. The postprocessor maps source outputs
     to target outputs. A failed check identifies a mismatch for this witness.
     """
-    source_rows, source_denominator = _channel_tickets(source, "source")
-    target_rows, target_denominator = _channel_tickets(target, "target")
+    source_rows, source_denominator, target_rows, target_denominator = (
+        _comparison_channels(source, target)
+    )
     post_rows, post_denominator = _channel_tickets(postprocessor, "postprocessor")
-    if len(source_rows) != len(target_rows):
-        raise BoundaryProbeError("source and target must have the same input rows")
     if len(post_rows) != len(source_rows[0]):
         raise BoundaryProbeError("postprocessor needs one row per source output")
     if len(post_rows[0]) != len(target_rows[0]):
@@ -418,6 +417,236 @@ def check_channel_garbling(
         target_denominator=target_denominator,
         first_mismatch=mismatch,
     )
+
+
+_Tickets = Sequence[Sequence[int]]
+_IntegerMatrix = tuple[tuple[int, ...], ...]
+_SimplexRow = dict[int, Fraction]
+# The right-hand side is stored with a key distinct from all variable indices.
+_RHS = -1
+_ZERO = Fraction(0)
+_ONE = Fraction(1)
+
+
+class ChannelSearchLimit(BoundaryProbeError):
+    """The requested pivot budget expired before feasibility was determined."""
+
+
+@dataclass(frozen=True)
+class ChannelSeparation:
+    """Uniform-prior payoff of reporting the target versus the best source policy."""
+
+    payoffs: _IntegerMatrix
+    target_score: Fraction
+    source_bound: Fraction
+
+    @property
+    def separates(self) -> bool:
+        """A strict advantage for the target rules out every postprocessor."""
+        return self.target_score > self.source_bound
+
+
+@dataclass(frozen=True)
+class ChannelGarblingSearch:
+    """A replayable stochastic witness or a separating decision problem."""
+
+    feasible: bool
+    postprocessor: _IntegerMatrix | None
+    separation: ChannelSeparation | None
+    pivots: int
+
+
+def _comparison_channels(
+    source: _Tickets, target: _Tickets
+) -> tuple[tuple[Sequence[int], ...], int, tuple[Sequence[int], ...], int]:
+    source_rows, source_denominator = _channel_tickets(source, "source")
+    target_rows, target_denominator = _channel_tickets(target, "target")
+    if len(source_rows) != len(target_rows):
+        raise BoundaryProbeError("source and target must have the same input rows")
+    return source_rows, source_denominator, target_rows, target_denominator
+
+
+def check_channel_separation(
+    source: _Tickets, target: _Tickets, payoffs: _Tickets
+) -> ChannelSeparation:
+    """Score an input-by-target-output integer payoff table under a uniform prior.
+
+    A source policy can randomize its report for each output. Its expected
+    payoff is linear in each such distribution, so a best deterministic
+    report per output attains the bound over all policies.
+    """
+    source_rows, source_denominator, target_rows, target_denominator = (
+        _comparison_channels(source, target)
+    )
+    scores = tuple(tuple(row) for row in _integer_rows(payoffs, "payoffs"))
+    if len(scores) != len(target_rows) or len(scores[0]) != len(target_rows[0]):
+        raise BoundaryProbeError("payoffs must have the same dimensions as the target")
+    earned = sum(
+        weight * score
+        for row, payoff in zip(target_rows, scores, strict=True)
+        for weight, score in zip(row, payoff, strict=True)
+    )
+    actions = tuple(zip(*scores, strict=True))
+    best = sum(
+        max(
+            sum(w * p for w, p in zip(signal, action, strict=True))
+            for action in actions
+        )
+        for signal in zip(*source_rows, strict=True)
+    )
+    inputs = len(target_rows)
+    return ChannelSeparation(
+        scores,
+        Fraction(earned, inputs * target_denominator),
+        Fraction(best, inputs * source_denominator),
+    )
+
+
+def _subtract_multiple(
+    row: _SimplexRow, multiple: Fraction, other: _SimplexRow
+) -> None:
+    """Subtract a scaled sparse row in place and discard exact zeros."""
+    for column, value in other.items():
+        updated = row.get(column, _ZERO) - multiple * value
+        if updated:
+            row[column] = updated
+        else:
+            row.pop(column, None)
+
+
+def _garbling_constraints(
+    source: _Tickets, source_denominator: int, target: _Tickets, target_denominator: int
+) -> list[_SimplexRow]:
+    """Stochastic row sums and source-weighted target marginals, with RHS ≥ 0."""
+    signals, reports = len(source[0]), len(target[0])
+    rows: list[_SimplexRow] = []
+    for signal in range(signals):
+        row = {signal * reports + report: _ONE for report in range(reports)}
+        row[_RHS] = _ONE
+        rows.append(row)
+    # The final marginal follows from each channel and postprocessor row summing to one.
+    for observed, desired in zip(source, target, strict=True):
+        weights = [
+            (j * reports, Fraction(w, source_denominator))
+            for j, w in enumerate(observed)
+            if w
+        ]
+        for report in range(reports - 1):
+            row = {start + report: weight for start, weight in weights}
+            if desired[report]:
+                row[_RHS] = Fraction(desired[report], target_denominator)
+            rows.append(row)
+    return rows
+
+
+def _garbling_phase_one(
+    rows: list[_SimplexRow], variables: int, max_pivots: int | None
+) -> tuple[list[int], _SimplexRow, int]:
+    """Minimize total artificial mass; objective stores reduced costs and minus the value."""
+    basis = []
+    objective: _SimplexRow = {}
+    for index, row in enumerate(rows):
+        artificial = variables + index
+        basis.append(artificial)
+        _subtract_multiple(objective, _ONE, row)
+        row[artificial] = _ONE
+    pivots = 0
+    while objective.get(_RHS, _ZERO) < 0:
+        # Bland's smallest-index entering and minimum-ratio leaving rules
+        # give finite termination even for linearly dependent constraints.
+        entering = min(
+            (j for j, v in objective.items() if j >= 0 and v < 0), default=None
+        )
+        if entering is None:
+            break
+        if max_pivots is not None and pivots >= max_pivots:
+            raise ChannelSearchLimit(
+                f"pivot limit {max_pivots} reached; feasibility is undetermined"
+            )
+        candidates = (
+            (row.get(_RHS, _ZERO) / row[entering], basis[i], i)
+            for i, row in enumerate(rows)
+            if row.get(entering, _ZERO) > 0
+        )
+        # The nonnegative Phase I objective is bounded below by zero.
+        _, _, leaving = min(candidates)
+        divisor = rows[leaving][entering]
+        pivot = {j: value / divisor for j, value in rows[leaving].items()}
+        rows[leaving] = pivot
+        for i, row in enumerate(rows):
+            if i != leaving and entering in row:
+                _subtract_multiple(row, row[entering], pivot)
+        _subtract_multiple(objective, objective[entering], pivot)
+        basis[leaving] = entering
+        pivots += 1
+    return basis, objective, pivots
+
+
+def _primitive_integer_scale(values: list[Fraction]) -> list[int]:
+    denominator = math.lcm(*(value.denominator for value in values))
+    integers = [
+        value.numerator * (denominator // value.denominator) for value in values
+    ]
+    common = math.gcd(*integers) or 1
+    return [value // common for value in integers]
+
+
+def _ticket_matrix(values: list[int], width: int) -> _IntegerMatrix:
+    return tuple(tuple(values[i : i + width]) for i in range(0, len(values), width))
+
+
+def find_channel_garbling(
+    source: _Tickets, target: _Tickets, *, max_pivots: int | None = None
+) -> ChannelGarblingSearch:
+    """Decide exactly whether a rational row-stochastic G satisfies source @ G = target.
+
+    Both inputs use the integer ticket convention of check_channel_garbling.
+    Without a pivot budget, rational Phase I simplex with Bland's rule is
+    complete in exact arithmetic. With a budget, ChannelSearchLimit reports
+    an undetermined result if another pivot is needed.
+    """
+    if max_pivots is not None and (type(max_pivots) is not int or max_pivots < 0):
+        raise BoundaryProbeError("max_pivots must be a nonnegative integer or None")
+    source_rows, source_denominator, target_rows, target_denominator = (
+        _comparison_channels(source, target)
+    )
+    signals, reports = len(source_rows[0]), len(target_rows[0])
+    variables = signals * reports
+    rows = _garbling_constraints(
+        source_rows, source_denominator, target_rows, target_denominator
+    )
+    basis, objective, pivots = _garbling_phase_one(rows, variables, max_pivots)
+    if objective.get(_RHS, _ZERO) == 0:
+        solution = [_ZERO] * variables
+        for basic, row in zip(basis, rows, strict=True):
+            if basic < variables:
+                solution[basic] = row.get(_RHS, _ZERO)
+        witness = _ticket_matrix(_primitive_integer_scale(solution), reports)
+        if not check_channel_garbling(source_rows, target_rows, witness).matches:
+            raise ArithmeticError("constructed postprocessor failed exact verification")
+        return ChannelGarblingSearch(True, witness, None, pivots)
+
+    # Each artificial column began as e_i, so its reduced cost is 1 - dual_i.
+    # The marginal duals price input/report outcomes. The omitted last report
+    # has price zero. Translating each input's prices leaves the advantage
+    # unchanged, since every input has the same mass under both experiments.
+    prices: list[Fraction] = []
+    for i in range(len(target_rows)):
+        start = variables + signals + i * (reports - 1)
+        row_prices = [
+            _ONE - objective.get(start + k, _ZERO) for k in range(reports - 1)
+        ]
+        row_prices.append(_ZERO)
+        lowest = min(row_prices)
+        prices.extend(price - lowest for price in row_prices)
+    separation = check_channel_separation(
+        source_rows,
+        target_rows,
+        _ticket_matrix(_primitive_integer_scale(prices), reports),
+    )
+    if not separation.separates:
+        raise ArithmeticError("constructed payoff table failed exact separation")
+    return ChannelGarblingSearch(False, None, separation, pivots)
 
 
 def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:

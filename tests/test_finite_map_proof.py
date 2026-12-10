@@ -123,6 +123,14 @@ AUDITED_MODULES = (
         ),
     ),
     (
+        "ChannelSeparation",
+        (
+            "FEP.FiniteMAP.FiniteChannel.postprocessing_identityPayoff_le",
+            "FEP.FiniteMAP.FiniteChannel.not_postprocessing_of_payoff_separation",
+            "FEP.FiniteMAP.FiniteChannel.three_eighths_to_quarter_certificate",
+        ),
+    ),
+    (
         "BinaryChannelOrder",
         (
             "FEP.FiniteMAP.BinaryChannelOrder.witness_denominator",

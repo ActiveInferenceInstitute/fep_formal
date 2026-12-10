@@ -7,15 +7,14 @@ from fractions import Fraction
 from pathlib import Path
 
 import matplotlib
+from empirical_example import CLASSES, COUNTS
 from matplotlib.figure import Figure
 
 from fep_formal.methods import finite_channel_decision_value, finite_decision_value
 from fep_formal.methods.visualization import svg_bytes
 
 HERE = Path(__file__).resolve().parent
-COUNTS = ((3, 1, 0), (1, 3, 0), (1, 1, 0), (0, 0, 0))
 LOSSES = ((0, 1), (1, 0), (1, 1))
-CLASSES = ("A", "B", "C")
 POLICIES = ((0, 0, 0, 0), (0, 1, 0, 0))
 
 

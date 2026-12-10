@@ -33,7 +33,10 @@ Changing any `methods/*.py` file changes the owner hashes it validates against.
 from fep_formal.methods import (
     BoundaryProbeError,
     ChannelGarblingCheck,
+    ChannelGarblingSearch,
     ChannelProbabilityMismatch,
+    ChannelSearchLimit,
+    ChannelSeparation,
     FiniteChannelDecisionValue,
     FiniteDecisionValue,
     FiniteGroupedDecisionValue,
@@ -45,12 +48,14 @@ from fep_formal.methods import (
     bernoulli_fisher,
     build_mathematical_positioning,
     check_channel_garbling,
+    check_channel_separation,
     classical_mds,
     cross_corpus_embedding,
     evaluate_boundary_probes,
     exponential_tilt,
     export_mathematical_positioning,
     extended_kl,
+    find_channel_garbling,
     finite_channel_decision_value,
     finite_decision_value,
     finite_expectation,
@@ -70,7 +75,7 @@ from fep_formal.methods import (
 )
 ```
 
-The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,map-value,decision-value,analyze,theorem,embedding,export,check}`.
+The CLI branch is `fep-formal methods {inspect,neighbors,probe,gibbs,map-value,decision-value,check-garbling,find-garbling,analyze,theorem,embedding,export,check}`.
 It needs no checkout (installed data is used); `export` writes only under
 `--output-root`, and `check` is read-only. Test in
 `tests/test_mathematical_methods.py` (import surface also in
@@ -114,6 +119,12 @@ source–postprocessor product with the target after accounting for each
 matrix's denominator. Preserve raw product tickets, compare probabilities
 by exact cross-multiplication, and report the first row-major mismatch.
 The decision is specific to the supplied postprocessor.
+
+`find_channel_garbling(source, target)` searches the full rational
+postprocessor polytope. Keep pivot arithmetic exact and use Bland’s rule
+for both entering and leaving variables. Verify positive results through
+`check_channel_garbling` and negative results through `check_channel_separation`.
+A caller’s pivot limit reports undetermined feasibility via `ChannelSearchLimit`.
 
 See [README.md](README.md), [../AGENTS.md](../AGENTS.md),
 [../../../docs/mathematical-methods.md](../../../docs/mathematical-methods.md),

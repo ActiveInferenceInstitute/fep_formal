@@ -229,6 +229,16 @@ above, `FourByThree.worked_bayesRisks` gives 3/10 with the row and 1/2
 after erasure.
 [Deterministic risks](MathlibDecisionRisk.lean) · [Bayes risks](MathlibBayesRisk.lean)
 
+Alternatively, draw the truth first. Its prior is the vector of column
+totals divided by ten, or `(1/2, 1/2, 0)`. Given A, the four observation
+probabilities are `(3,1,1,0)/5`. Given B, they are `(1,3,1,0)/5`.
+For C one can choose any probability vector, even one concentrated on the
+empty fourth row. Multiplication by C's zero prior makes its contribution
+to every joint atom zero. Summing over observations and truths recovers
+the same expected loss for any randomized rule and hence the same Bayes
+risk. The Lean theorem allows extended nonnegative losses measurable in the
+action at each truth. [Class-conditional proof](MathlibClassConditional.lean) · [Two completions of the empty column](class-conditional.svg)
+
 ## Choosing between two sensors
 
 Suppose two independent fair bits describe the truth. One sensor reports the
@@ -282,6 +292,29 @@ prior measure on the inputs and every extended nonnegative loss on a
 measurable action space. The action space may be infinite.
 [Ticket experiments in Mathlib](MathlibChannelComparison.lean)
 
+### Finding a simulator or proving it impossible
+
+With only a source and a target, use `find-garbling` to search over all
+stochastic postprocessors. For the rectangular example above, the returned
+matrix can be replayed with `check-garbling`. Multiple postprocessors can
+induce the same target. In the opposite extreme, let the source output a
+fair coin for either hidden bit and let the target reveal the bit exactly.
+
+```sh
+uv run --locked fep-formal methods find-garbling \
+  --source '[[1,1],[1,1]]' --target '[[1,0],[0,1]]'
+```
+
+The returned payoff table awards one point for a correct report and zero
+for an error. Give the two hidden bits equal prior probability. The target
+earns 1 by reporting its output. After either source output the hidden bit
+is still fair, so even its best reporting rule earns only 1/2. If the source
+could simulate this target, it could also earn 1. This strict payoff gap
+therefore rules out every postprocessor. The Python checker can replay the
+payoff certificate directly on the original matrices. Reaching a configured
+pivot limit leaves the question undecided.
+[Search API, payoff formulas and limits](../../docs/reference/python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)
+
 ### When does a binary symmetric witness exist?
 
 A binary symmetric sensor with crossover probability `p` flips either
@@ -299,6 +332,25 @@ witness. A fair source produces precisely the fair target within this
 family, while a perfectly inverted source can recover the input with a
 deterministic label swap. [Binary comparison theorem and witnesses](BinaryChannelOrder.lean)
 
+To see every target that the three-eighths-flip source can simulate, plot
+the probability of reporting 1 at each of the two inputs as a point
+`(u,v)`. A randomized postprocessor chooses its reporting probabilities
+`q₀,q₁` in the unit square. The resulting pair is
+`((5q₀+3q₁)/8, (3q₀+5q₁)/8)`, so the four deterministic rules form the
+corners of a parallelogram containing all simulations. Its largest
+`v−u` is 1/4. The quarter-flip target has `v−u = 1/2`, outside that
+region. Under a fair prior the accuracy of reporting the output bit is
+`(1−u+v)/2`, giving the target's 3/4 and the source bound of 5/8.
+[Achievable binary channels and the separating line](channel-region.svg)
+
+## Worked examples in companion projects
+
+| Question | What to reproduce |
+| --- | --- |
+| How does a GNN reporting channel change prediction error? | A three-outcome sensor makes 3 errors in 16 cases. Merging two outcomes raises the count to 4. A constant report gives 8. The example reads the declared likelihood and reporting matrices from the model. [GNN model and checker](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/8888f4f1bc73b2ace8aed6c24378734b854665eb/examples/finite_decisions) |
+| What does pooling geographic observations cost? | Four fictional gauge cells share 40 cases. With a missed flood costing four times a false alarm, expected loss rises from 13/40 with cell and reading to 22/40 with zone and reading. Reading alone gives 24/40 and one fixed action gives 28/40. [GEO-INFER-WATER worked map](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/3b4189666f3b343deafa7c0174daebb0df7fe466/docs/guides/flood-warning-zones.md) |
+| Which parts of a decision table have ontology IDs? | Join hidden truth, sensor observation, prior, likelihood, and action to the published vocabulary. An exact calculation shows how the model's counts and loss function give the 3/10 observed risk. [Ontology annotation example](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/15ed003ce5c2be694f7a8ad35ee3ce0379413057/docs/integration/finite-decision-annotations.md) |
+
 ## Proofs and executable checks
 
 | Lean module | Results to inspect |
@@ -313,11 +365,13 @@ deterministic label swap. [Binary comparison theorem and witnesses](BinaryChanne
 | [EmpiricalRisk.lean](EmpiricalRisk.lean) | `atomWeights_sum_one` normalizes the joint table. `expectedRisk_eq_countRisk` identifies rational expectation with count loss divided by total mass, and `optimal_expectedRisk_le_policy` proves rowwise optimality on that distribution. |
 | [ComplementarySensors.lean](ComplementarySensors.lean) | `optimalLosses` gives both sensor risks at all integer weights, `ranking_reverses` supplies the opposite loss rankings, and `noPostprocessing` rules out a rational channel between these sensors in either direction. |
 | [ChannelComparison.lean](ChannelComparison.lean) | `postprocessing_loss_le` and `mutual_postprocessing_loss_eq` compare optimal losses after clearing the denominators. `postprocessing_trans` composes witnesses. |
+| [ChannelSeparation.lean](ChannelSeparation.lean) | `postprocessing_identityPayoff_le` bounds the payoff of any simulated target by the best source reporting rule. `not_postprocessing_of_payoff_separation` proves that a strict gap certifies infeasibility. |
 | [BinaryChannelOrder.lean](BinaryChannelOrder.lean) | `symmetric_witness` constructs the extra relay for an informative source after orienting its labels. `postprocessing_iff_min_crossover` decides the order for all positive binary symmetric ticket totals. |
 | [MathlibEmpiricalLaw.lean](MathlibEmpiricalLaw.lean) | `jointLaw_apply` gives the real weight of an observation–truth pair. `real_expectedRisk` identifies the finite real sum with the rational expected loss. |
 | [MathlibTicketKernel.lean](MathlibTicketKernel.lean) | `equivalent_finiteKernel` identifies normalized ticket representations. `finiteKernel_compose` gives exact agreement with the project's finite real kernel composition. |
 | [MathlibDecisionRisk.lean](MathlibDecisionRisk.lean) | `prior_singleton` identifies each atom's mass. `avgRisk_eq_expectedRisk` compares the native integral with the rational expectation of the same rule. `FourByThree.worked_avgRisks` specializes both decisions above. |
 | [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
+| [MathlibClassConditional.lean](MathlibClassConditional.lean) | `classConditional_compProd` reconstructs the whole joint measure in truth-first order. `classConditional_avgRisk` and `classConditional_bayesRisk` identify the risks for every choice of law on a null column. |
 | [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |
 
 The count identities allow empty or zero-mass blocks. Probability and
@@ -337,13 +391,13 @@ the first disagreement in row-major order. [Getting started](../../docs/guides/g
 uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_finite_map_value.py tests/test_finite_decision_value.py \
   tests/test_finite_grouped_decision_value.py tests/test_finite_channel_decision_value.py \
-  tests/test_channel_comparison.py
+  tests/test_channel_comparison.py tests/test_channel_feasibility.py
 ```
 
-Two native modules use the finite probability foundation. Three more
+Two native modules use the finite probability foundation. Four more
 connect those results to the repository's measure-theoretic decision-risk
-foundation. The full checker compiles all five in temporary storage and
-checks 19 named axiom reports. The native acceptance suite runs the same
+foundation. The full checker compiles all six in temporary storage and
+checks 28 named axiom reports. The native acceptance suite runs the same
 check. Pass `--finite` to check just the finite laws and kernels, including
 five named results on normalization, expectation, equivalence and
 composition. The checker accepts a matching prebuilt workspace at
@@ -357,14 +411,14 @@ uv run --locked python specs/finite-map-information/check_mathlib_bridge.py --fi
 uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
 ```
 
-The six chart generators also reproduce the three offline explorers.
+The seven chart generators also reproduce the three offline explorers.
 Render into an output directory, then check each tracked asset for drift.
 Omitting `--output-dir` on a render writes the assets beside the script.
 
 ```sh
 proofs=specs/finite-map-information
 figures=output/finite-map-information
-for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk
+for chart in grouped_decision crossover_error relay_risk sensor_tradeoff channel_witness empirical_risk class_conditional
 do
   uv run --locked python "$proofs/render_${chart}.py" --output-dir "$figures"
   uv run --locked python "$proofs/render_${chart}.py" --check
@@ -378,7 +432,8 @@ browser. Set `CHROME_BIN` to the browser executable if needed.
 ```sh
 uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_figure.py \
   specs/finite-map-information/test_relay_risk.py \
-  specs/finite-map-information/test_channel_witness_figure.py
+  specs/finite-map-information/test_channel_witness_figure.py \
+  specs/finite-map-information/test_class_conditional_figure.py
 ```
 
 ### Build the illustrated manuscript excerpt

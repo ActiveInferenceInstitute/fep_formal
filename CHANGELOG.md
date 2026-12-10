@@ -1,5 +1,16 @@
 ## Unreleased
 
+- Find exact simulations between finite rational channels with
+  `fep-formal methods find-garbling`. The result supplies either integer
+  postprocessor tickets or a decision payoff whose target score exceeds
+  the best source score. Both certificates can be replayed independently.
+  [Channel comparison examples](specs/finite-map-information/README.md#finding-a-simulator-or-proving-it-impossible)
+- Factor the empirical joint law into a truth prior and an observation
+  kernel in Mathlib. Every kernel completion on an impossible truth
+  reconstructs the same joint law and preserves each rule's average risk
+  and the Bayes risk. A worked figure traces the four-by-three example.
+  [Proof](specs/finite-map-information/MathlibClassConditional.lean) · [Figure](specs/finite-map-information/class-conditional.svg)
+
 - Compare observation channels with `fep-formal methods check-garbling`.
   The checker accepts different ticket denominators and reports the first
   unequal pair of probabilities as exact fractions. The Lean development

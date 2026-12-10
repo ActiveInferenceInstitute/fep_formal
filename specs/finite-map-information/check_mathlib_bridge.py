@@ -59,6 +59,17 @@ BRIDGES = {
         "FEP.EmpiricalDecision.bayesRisk_erased_eq_countRisk",
         "FEP.EmpiricalDecision.FourByThree.worked_bayesRisks",
     ),
+    "MathlibClassConditional": (
+        "FEP.EmpiricalDecision.classConditional_of_pos",
+        "FEP.EmpiricalDecision.classConditional_of_zero",
+        "FEP.EmpiricalDecision.truth_mul_classConditional",
+        "FEP.EmpiricalDecision.classConditional_reconstructs_atom",
+        "FEP.EmpiricalDecision.classConditional_compProd",
+        "FEP.EmpiricalDecision.classConditional_avgRisk",
+        "FEP.EmpiricalDecision.classConditional_bayesRisk",
+        "FEP.EmpiricalDecision.classConditional_policyRisk",
+        "FEP.EmpiricalDecision.FourByThree.worked_classConditional",
+    ),
     "MathlibChannelComparison": (
         "FEP.TicketExperiment.nativeKernel_compose",
         "FEP.TicketExperiment.equivalent_nativeKernel",

@@ -16,12 +16,20 @@ def test_witness_assets_reproduce_and_detect_drift(tmp_path):
     generator = [sys.executable, str(HERE / "render_channel_witness.py")]
     subprocess.run([*generator, "--check"], check=True)
     subprocess.run([*generator, "--output-dir", str(tmp_path)], check=True)
-    for filename in ("channel-witness.html", "channel-witness.svg"):
+    for filename in (
+        "channel-witness.html",
+        "channel-witness.svg",
+        "channel-region.svg",
+    ):
         assert (tmp_path / filename).read_bytes() == (HERE / filename).read_bytes()
     svg = ElementTree.parse(tmp_path / "channel-witness.svg").getroot()
     assert svg.get("role") == "img"
     assert svg.findtext("{http://www.w3.org/2000/svg}title")
     assert "7/12" in svg.findtext("{http://www.w3.org/2000/svg}desc")
+    region = ElementTree.parse(tmp_path / "channel-region.svg").getroot()
+    assert region.get("role") == "img"
+    description = region.findtext("{http://www.w3.org/2000/svg}desc")
+    assert all(value in description for value in ("(7/16,9/16)", "3/4", "5/8"))
     (tmp_path / "channel-witness.svg").write_text("stale")
     result = subprocess.run(
         [*generator, "--output-dir", str(tmp_path), "--check"],

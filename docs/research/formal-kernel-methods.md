@@ -216,6 +216,21 @@ competing policies may randomize. Complete erasure raises the optimum to
 [Deterministic average risk](../../specs/finite-map-information/MathlibDecisionRisk.lean) ·
 [Bayes risk with randomized decisions](../../specs/finite-map-information/MathlibBayesRisk.lean)
 
+The same table defines an experiment that first samples the hidden class.
+Sum each column and divide by ten to get priors `(1/2, 1/2, 0)`.
+Normalize A's and B's positive columns separately to obtain the
+observation probabilities conditional on the class. C's column has no
+counts to normalize. Give C any probability distribution over the four
+rows, for example one concentrated on the first row or one concentrated
+on the fourth. Multiplying either by C's prior restores the zero column
+of the joint table. This choice specifies a full probability kernel while
+preserving the risk of every randomized rule from observations to actions.
+The native equivalence assumes nonnegative extended-real loss measurable
+in the action for each class. The worked theorem allows any observation
+law at C and yields Bayes risk `3/10` under this prior.
+[Class-conditional decomposition of the ten cases](../../specs/finite-map-information/class-conditional.svg) ·
+[Class-conditional Mathlib experiment](../../specs/finite-map-information/MathlibClassConditional.lean)
+
 ### Checking a proposed simulation
 
 Given a source experiment and a target experiment on the same inputs,
@@ -260,6 +275,46 @@ space and nonnegative extended-real loss. The same certificate works for
 all these choices.
 [Normalized finite ticket kernels](../../specs/finite-map-information/MathlibTicketKernel.lean) ·
 [Postprocessing and Mathlib Bayes risk](../../specs/finite-map-information/MathlibChannelComparison.lean)
+
+When the simulator is unknown, `find_channel_garbling` searches for it
+with exact rational arithmetic. A feasible result supplies a ticket
+matrix to replay. An infeasible result supplies a payoff table on inputs
+and reports. Under a uniform input prior, reporting the target output
+as observed must earn strictly more than the best source decision for
+that table. The best source decision may choose its report separately
+for each output. Randomly choosing among reports cannot increase this
+maximum. Verify either result independently with the corresponding
+checker. If an optional pivot budget expires, the feasibility question
+remains open for that run.
+
+```python
+from fractions import Fraction
+from fep_formal.methods import (
+    check_channel_garbling,
+    check_channel_separation,
+    find_channel_garbling,
+)
+
+quarter = [[3, 1], [1, 3]]
+three_eighths = [[5, 3], [3, 5]]
+forward = find_channel_garbling(quarter, three_eighths)
+assert forward.feasible and forward.postprocessor is not None
+assert check_channel_garbling(quarter, three_eighths, forward.postprocessor).matches
+
+reverse = find_channel_garbling(three_eighths, quarter)
+assert not reverse.feasible and reverse.separation is not None
+assert check_channel_separation(
+    three_eighths, quarter, reverse.separation.payoffs
+).separates
+guess = check_channel_separation(three_eighths, quarter, [[1, 0], [0, 1]])
+assert (guess.target_score, guess.source_bound) == (Fraction(3, 4), Fraction(5, 8))
+```
+
+For a three-eighths-flip source, the four deterministic reporting rules
+give the corners of a parallelogram. Every randomized reporting rule lands
+inside or on the boundary. The quarter-flip target lies outside it. The same
+payoff gap rules out a simulator in Lean for arbitrary finite ticket tables.
+[Geometric construction](../../specs/finite-map-information/channel-region.svg) · [Payoff certificate theorem](../../specs/finite-map-information/ChannelSeparation.lean)
 
 For two oriented binary symmetric channels with rational crossovers
 `p ≤ q ≤ 1/2` and `p < 1/2`, a relay of crossover

@@ -307,3 +307,76 @@ input-row, then output-column order. A match supplies an explicit way to
 simulate the target from the source for every input. A mismatch rules out
 that particular postprocessor. In this example the identity fails while the
 quarter-flip succeeds.
+
+### Finding a postprocessor or a separating decision problem
+
+`find_channel_garbling(source, target)` decides whether *any* stochastic
+postprocessor sends one finite channel to the other. Supply the two ticket
+matrices in the same input order. The numbers of source and target output
+columns may differ.
+
+```python
+from fractions import Fraction
+
+from fep_formal.methods import (
+    check_channel_garbling,
+    check_channel_separation,
+    find_channel_garbling,
+)
+
+source = [[3, 1], [1, 3]]
+target = [[5, 3], [3, 5]]
+forward = find_channel_garbling(source, target)
+assert forward.feasible and forward.postprocessor is not None
+assert check_channel_garbling(source, target, forward.postprocessor).matches
+
+reverse = find_channel_garbling(target, source)
+assert not reverse.feasible and reverse.separation is not None
+verified = check_channel_separation(target, source, reverse.separation.payoffs)
+assert verified.separates and verified.target_score > verified.source_bound
+
+# This simpler certificate independently establishes the same reverse impossibility.
+guess_bit = check_channel_separation(target, source, [[1, 0], [0, 1]])
+assert (guess_bit.target_score, guess_bit.source_bound) == (
+    Fraction(3, 4),
+    Fraction(5, 8),
+)
+```
+
+`ChannelGarblingSearch` contains exactly one of `postprocessor` and
+`separation`. A feasible witness has one row per source output and one
+column per target output. An infeasible result supplies a nonnegative
+integer payoff table with one row per input and one column per target
+report. Witnesses and payoff tables need not be unique.
+
+To verify a payoff table $H$, normalize the source and target ticket rows
+to probabilities $S$ and $T$. With $n$ equally likely inputs, the score
+for directly reporting the target output is
+$\sum_{i,k} T_{ik} H_{ik}/n$. The best score available from the source is
+$\sum_j \max_k \sum_i S_{ij} H_{ik}/n$. A randomized report after observing
+$j$ averages the available actions’ scores, so it cannot improve this bound.
+A strict target advantage rules out every stochastic postprocessor.
+`check_channel_separation` returns both exact fractions and the comparison
+for any nonnegative integer payoff matrix of the required shape.
+
+The search uses standard-library rational arithmetic. For $s$ source
+outputs and $t$ target outputs it imposes $s+n(t-1)$ equalities on $st$
+nonnegative probabilities. The omitted marginal follows from row normalization.
+Phase I simplex starts with artificial variables and minimizes their sum.
+Any feasible real postprocessor makes this optimum zero. Exact rational
+pivots then yield a rational witness. At a positive optimum the dual assigns
+weights $a_j$ to stochastic row sums and $H_{ik}$ to target marginals, with
+zero weight for the omitted report. Dual feasibility gives
+$a_j+\sum_i S_{ij}H_{ik}\leq 0$ for every source-output and report pair.
+Positive dual value gives $\sum_{i,k}T_{ik}H_{ik}>-\sum_j a_j$. Together
+the inequalities place the direct target payoff strictly above the best
+source payoff. Subtracting each input row’s minimum and scaling to integers
+preserves that strict inequality. The function checks each witness or
+payoff table against the original channels before returning it.
+
+Bland’s pivot rule terminates in exact arithmetic. Large tables can require
+many pivots and large integers. `pivots` records the work performed.
+Set `max_pivots` to a nonnegative integer to bound pivot steps. If more are
+needed, the search raises `ChannelSearchLimit`, leaving feasibility
+undetermined. The default has no pivot limit. Invalid matrices and budgets
+raise `BoundaryProbeError`.

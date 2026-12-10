@@ -92,6 +92,11 @@ matrix, use `check_channel_garbling(source, target, postprocessor)`. The
 result compares every target probability with the source followed by the
 supplied postprocessor. See the [worked comparison](../../../docs/reference/python/methods.md#checking-a-proposed-channel-postprocessor).
 
+Use `find_channel_garbling(source, target)` when the postprocessor is
+unknown. It returns a stochastic ticket matrix or a payoff table that
+separates the two experiments under a uniform input prior.
+[Exact feasibility and certificate verification](../../../docs/reference/python/methods.md#finding-a-postprocessor-or-a-separating-decision-problem)
+
 Everything here is explanatory context, not proof. Source validation is text
 analysis, not Lean elaboration; family domains are editorial unions; feature
 distance and MDS coordinates compare authored assignments and create no

@@ -230,11 +230,24 @@ def build_parser() -> argparse.ArgumentParser:
         "check-garbling",
         help="check whether a supplied postprocessor reproduces a target channel",
     )
-    garbling.add_argument(
-        "--source", required=True, help="input by source-output ticket matrix as JSON"
+    search = methods_sub.add_parser(
+        "find-garbling", help="find an exact postprocessor or a separating payoff table"
     )
-    garbling.add_argument(
-        "--target", required=True, help="input by target-output ticket matrix as JSON"
+    for command in (garbling, search):
+        command.add_argument(
+            "--source",
+            required=True,
+            help="input by source-output ticket matrix as JSON",
+        )
+        command.add_argument(
+            "--target",
+            required=True,
+            help="input by target-output ticket matrix as JSON",
+        )
+    search.add_argument(
+        "--max-pivots",
+        type=int,
+        help="optional simplex pivot limit (default: unlimited)",
     )
     garbling.add_argument(
         "--postprocessor",
@@ -410,6 +423,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
         cross_corpus_embedding,
         evaluate_boundary_probes,
         export_mathematical_positioning,
+        find_channel_garbling,
         gibbs_duality_diagnostics,
         inspect_family,
         inspect_theorem,
@@ -431,6 +445,27 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
                 "numerical-input",
                 diagnostic["evidence_boundary"],
                 diagnostic,
+            )
+        if args.methods_operation == "find-garbling":
+            search = find_channel_garbling(
+                json.loads(args.source),
+                json.loads(args.target),
+                max_pivots=args.max_pivots,
+            )
+            report = asdict(search)
+            separation = search.separation
+            if separation is not None:
+                report["separation"] = {
+                    "payoffs": separation.payoffs,
+                    "target_score": _fraction_result(separation.target_score),
+                    "source_bound": _fraction_result(separation.source_bound),
+                    "separates": separation.separates,
+                }
+            return _print_methods_result(
+                __version__,
+                "numerical-input",
+                "Exact postprocessing feasibility for these two finite channels.",
+                report,
             )
         if args.methods_operation == "check-garbling":
             witness = check_channel_garbling(

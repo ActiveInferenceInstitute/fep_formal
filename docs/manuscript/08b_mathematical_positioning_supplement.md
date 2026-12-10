@@ -2399,6 +2399,17 @@ a three-eighths-flip target. Their optimal errors on the four-to-one task
 are $7/20$ and $17/40$ respectively. A reverse simulator would require
 $17/40\le 7/20$, contrary to the three additional errors per forty cases.
 
+There is also a certificate one can check directly on the two channel
+matrices. Give the inputs equal probability, award one point for correctly
+reporting the input, and award zero otherwise. Reporting the output of the
+quarter-flip channel earns $3/4$ point on average. With the
+three-eighths-flip channel, following the output is optimal and earns
+only $5/8$. If a reverse simulator existed, it could reproduce the
+quarter-flip report and earn $3/4$ from the noisier signal. The strict
+gap $1/8$ rules that out. This certificate uses the input itself as the
+prediction target. The preceding $3/40$ gap used the four-to-one table
+and its hidden classes.
+
 A strict order can also arise when noise affects only one input.
 Consider a perfect binary sensor and add noise only on input one, reporting
 zero half the time on that input. With equally likely inputs and unit loss
