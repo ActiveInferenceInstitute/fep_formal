@@ -54,7 +54,7 @@ theorem bayesRisk_eq_rowOptimal (joint : Joint n m) (loss : Fin m → Action →
   apply le_antisymm (bayesRisk_le_avgRisk _ _ _ _)
   unfold bayesRisk
   refine le_iInf₂ fun κ hκ => ?_
-  letI : IsMarkovKernel κ := hκ
+  let : IsMarkovKernel κ := hκ
   have best (x : Fin n) : ∃ a : Action, ∀ b, rowScore joint loss x a ≤ rowScore joint loss x b := by
     obtain ⟨a, _, ha⟩ := Finset.univ.exists_min_image (rowScore joint loss x) ⟨first, Finset.mem_univ _⟩
     exact ⟨a, fun b => ha b (Finset.mem_univ b)⟩
@@ -82,7 +82,7 @@ private theorem priorRisk_eq_fixed (joint : Joint n m) (loss : Fin m → Action 
       ENNReal.ofReal (((FiniteMAP.fixedLoss (costs joint loss) (List.finRange n) a : ℚ) /
         mass joint.counts : ℚ) : ℝ) := by
   rw [← fixed_avgRisk joint loss a, avgRisk, observation, decision, Kernel.deterministic_comp_deterministic]
-  simp only [Kernel.lintegral_deterministic]
+  simp only [Kernel.lintegral_deterministic, Function.comp_apply]
 
 /-- An experiment reporting only the unit value has Bayes risk equal to the
 optimal fixed-action loss divided by total count. -/
