@@ -117,30 +117,66 @@ two rows each admit a zero-loss decision and the third still costs 4.
 ![Minimum loss on the same 14 cases when the decision maker sees no row label, a group label, or the exact row. Deferring costs one unit per case. Group labels reduce total loss from 14 to 12, and fine labels reduce it to 4.](../../output/figures/grouped-decision.png){#fig:grouped_decision_risk width=100%}
 
 The gain from observing the group is $(14-12)/14=1/7$ loss units per case.
-Seeing the row within its group saves a further $(12-4)/14=4/7$
-([@fig:grouped_decision_risk]). The same figure also shows a group label
-with zero refinement gain. Pooling the second and third rows preserves the
-fine loss of 4 because reporting B minimizes the loss in both rows.
-These are empirical risks for the supplied
-counts and loss matrix. Predicting performance on new cases requires a
-sampling model or separate observations.
+It comes entirely from the third row, where reporting B costs 4 instead of
+the fixed action's 6. To locate the further gain from seeing the fine row,
+subtract each row's minimum from the loss of the group action. The first
+row contributes $5-0=5$, the second $3-0=3$, and the third $4-4=0$.
+The sum accounts for all $(5+3+0)/14=4/7$ units per case saved by refinement.
+Pooling the second and third rows instead leaves the fine loss at 4 because
+reporting B minimizes loss in both ([@fig:grouped_decision_risk]). These
+risks use the supplied counts and loss matrix. Predicting performance on
+new cases requires a sampling model or separate observations.
 
-A noisy signal allows a row to contribute to several possible outputs.
-Suppose the signal depends only on $o$, so its conditional distribution
-$K(s\mid o)$ is the same for every hidden class at that row and sums to one
-over $s$. Minimizing loss at each output gives risk
-$N^{-1}\sum_s\min_a\sum_o K(s\mid o)d_o(a)$. This equals the fine risk
-exactly when, for each signal, the rows with $K(s\mid o)>0$ admit a common
-minimizing action. Deterministic grouping is the special case $K(g(o)\mid o)=1$. A signal that also reads the hidden class
-has access to extra information and falls outside this comparison.
+A noisy signal allows a row to contribute to several outputs. Let
+$K(s\mid o)$ be its distribution given row $o$, independent of the hidden
+class conditional on that row. For each output $s$, choose an action $a_s$
+minimizing $\sum_o K(s\mid o)d_o(a)$ over $a$. Write $m_o=\min_a d_o(a)$.
+The identity $\sum_s K(s\mid o)=1$ lets us subtract the fine optimum row by
+row. The resulting excess risk is
 
-The finite count proofs use natural-number losses and unnormalized sums.
-The noisy-channel proof represents each row by integer weights with a common
-positive denominator, covering finite rational channels.
-The kernel Bayes-risk formalism in [@sec:h2_composed] gives a separate
-measure-theoretic garbling inequality. Identifying a normalized count table
-and its decision rules with that kernel representation remains a separate
-proof obligation.
+$$
+R_{K}-R_{\mathrm{fine}}
+ = \frac{1}{N}\sum_s\sum_o K(s\mid o)\bigl[d_o(a_s)-m_o\bigr].
+$$ {#eq:finite_channel_excess_risk}
+
+Each term is nonnegative. The penalty for using an output's action on a
+particular row is weighted by the probability that the row produces that
+output. Deterministic grouping sets $K(g(o)\mid o)=1$ and recovers the
+three contributions above. For a noisy signal, equality holds precisely
+when the rows reaching each output with positive probability share a
+minimizing action. An impossible output contributes zero. Ties can change
+which rows contribute how much under a chosen minimizing action, while
+leaving the total excess unchanged. A signal that also reads the hidden
+class can access extra information and falls outside this comparison.
+
+What if the signal must preserve the optimum for *every* decision about the
+input row? For finite nonnegative integer costs depending on the input and
+action, the theorem `preserves_all_iff_separates` gives an exact test.
+Every reachable output must identify a single input label. A decoder can
+then recover the input and use its best action. Conversely, ask the decision
+maker to guess the input itself, with unit loss for a wrong guess. Seeing the
+input allows zero loss, and any output shared by two distinct inputs forces
+an error on at least one of them. A fair coin illustrates the difference in
+scope. Suppose the two inputs are equally likely, one action costs 1 and 2
+on the respective inputs, and another costs 4 on both. The shared best action
+retains its mean loss of $3/2$ after a fair coin replaces the input label.
+Guessing the input from that coin, however, incurs error $1/2$.
+
+The finite rational-channel result `optimalLossGap_eq_totalRegret` uses
+nonnegative integer loss totals and channel weights with a common positive
+row sum $D$. The decomposition also holds for any admissible output rule
+when its incurred loss replaces the output optimum. On the count scale the fine
+optimum is multiplied by $D$. Dividing the output excess by $ND$ gives
+[@eq:finite_channel_excess_risk] in expected loss units per case.
+The finite empirical joint assigns mass $n_{oc}/N$ to each observation and
+class pair, including zero-count pairs. These rational masses sum to one.
+For any observation rule $h$, `EmpiricalRisk.expectedRisk_eq_countRisk`
+proves that its expectation under this joint equals $N^{-1}\sum_o d_o(h(o))$.
+Pushing the joint through the channel preserves each fixed action's expected
+loss and can only increase the minimum expected loss. The kernel Bayes-risk
+formalism in [@sec:h2_composed] gives a measure-theoretic garbling inequality.
+Identifying this rational finite joint and its rules with that kernel
+representation remains a separate proof obligation.
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 

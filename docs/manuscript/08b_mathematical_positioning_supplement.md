@@ -2227,14 +2227,89 @@ recovers the fine error $1/5$ ([@fig:binary_crossover_error]). This symmetry
 requires the decision maker to know the channel and be free to exchange
 the two actions.
 
-Two successive channels model an observation relayed twice. For independent
-flips with probability $1/4$ at each relay, exactly one flip changes the
-original label. This has probability $2(1/4)(3/4)=3/8$. Substitution into
-[@eq:binary_crossover_error] gives minimum error $17/40$, up from $7/20$
-after the first relay. For arbitrary finite rational channels, composing
-the ticket matrices multiplies their denominators. The per-action losses
-at the final output agree with applying each channel in turn, so the
-minimum expected loss can only increase at the second relay.
+The quarter-flip case also illustrates [@eq:finite_channel_excess_risk].
+Represent each input case by four tickets, three that keep its label and
+one that flips it. On each row, a decision based on a flipped label makes
+four errors among the five class counts, while the fine decision makes
+one. Each of the two outputs therefore contributes three extra errors per
+40 tickets. The total penalty is $6/40=3/20$, accounting for the increase
+from $1/5$ to $7/20$.
+
+Now suppose the original observation passes through $n$ independent binary
+relays, each flipping its input with the same probability $p$. The decision
+maker knows the channel and sees only the last output. Let $q_n$ be the
+probability that this output differs from the original observation, with
+$q_0=0$. An odd number of flips after the next relay requires an even number
+followed by a flip, or an odd number followed by a transmission without a
+flip. Consequently
+
+$$
+q_{n+1}=p(1-q_n)+(1-p)q_n,\qquad
+1-2q_{n+1}=(1-2p)(1-2q_n).
+$$ {#eq:binary_relay_recursion}
+
+For rational $p$, write $a$ for the number of keep tickets, $b$ for the
+flip tickets, and $D=a+b>0$, so $p=b/D$. The finite proof counts paths
+ending in the original and opposite labels. After $n$ relays their counts
+sum to $D^n$, and their signed difference is $(a-b)^n$
+(`RepeatedChannel.ticketContrast`). Normalizing yields
+$q_n=(1-(1-2p)^n)/2$, the solution of [@eq:binary_relay_recursion].
+The count identity `RepeatedChannel.advantageOverChance` gives the
+advantage over a fixed prediction. Dividing it by the total output mass
+$10D^n$, or substituting $q_n$ into [@eq:binary_crossover_error], yields
+the minimum error for these four-to-one counts. For $n\ge1$ it is
+
+$$
+e_n = \frac12-\frac{3}{10}\lvert 1-2p\rvert^n .
+$$ {#eq:binary_relay_error}
+
+| Relays | Effective flip at $p=1/4$ | Effective flip at $p=3/4$ | Minimum error in either case |
+| ---: | ---: | ---: | ---: |
+| 0 | $0$ | $0$ | $1/5$ |
+| 1 | $1/4$ | $3/4$ | $7/20$ |
+| 2 | $3/8$ | $3/8$ | $17/40$ |
+| 3 | $7/16$ | $9/16$ | $37/80$ |
+
+![Minimum classification error by relay depth for the four-to-one binary class counts. Flip probabilities of one quarter and three quarters give equal errors at each depth. With the three-quarter channel the best prediction inverts the received label at odd depths.](../../output/figures/relay-risk.png){#fig:binary_relay_risk width=100%}
+
+For example, after two quarter-flip relays, exactly one flip changes the
+original label, with probability $2(1/4)(3/4)=3/8$. At three relays, the
+optimal error is $37/80$ for both channels in the table, although their
+optimal decisions differ. With $p=1/4$ one should predict the received
+label. With $p=3/4$ one should predict its opposite. The absolute value in
+[@eq:binary_relay_error] preserves the optimal risk while discarding this
+sign change ([@fig:binary_relay_risk]). For $0<p<1$ the error approaches
+$1/2$ with depth. At $p=0$ or $p=1$ every transmission can be undone
+exactly, so the error stays at $1/5$.
+
+Two sensors can also support different decisions. Suppose the truth is a
+pair of independent fair bits. One sensor reveals the first bit, the other
+reveals the second, and the decision maker must predict both. Charge
+$\lambda$ for a mistake on the first bit and $1-\lambda$ for a mistake on
+the second, with $0\le\lambda\le1$. Either sensor reveals its reported bit
+exactly. Conditional on that report the other bit is still fair, so any
+guess for it has error probability $1/2$. The minimum expected losses are
+
+$$
+R_{\mathrm{first}}(\lambda)=\frac{1-\lambda}{2},\qquad
+R_{\mathrm{second}}(\lambda)=\frac{\lambda}{2}.
+$$ {#eq:complementary_sensor_risk}
+
+For integer penalties $a,b$ with $a+b>0$, the finite theorem
+`ComplementarySensors.optimalLosses` gives total losses $2b$ and $2a$ over
+the four pairs. Dividing by $4(a+b)$ gives [@eq:complementary_sensor_risk]
+with $\lambda=a/(a+b)$.
+
+![Minimum expected loss for two sensors on four equally likely bit pairs. As the penalty for a first-bit error increases from zero to one, risk falls for the sensor that reports the first bit and rises for the sensor that reports the second. Ignoring both bits costs one half throughout.](../../output/figures/sensor-tradeoff.png){#fig:complementary_sensor_risk width=100%}
+
+At equal penalties the sensors tie at $1/4$. At $\lambda=0$ the second
+sensor attains zero loss while the first incurs $1/2$. At $\lambda=1$ the
+ranking reverses ([@fig:complementary_sensor_risk]). These two finite tasks
+witness that neither sensor dominates the other over all decision costs.
+Obtaining either sensor by processing the other report alone would violate
+one of those risk comparisons. The finite theorem
+`ComplementarySensors.noPostprocessing` rules out both simulations by a
+rational channel on the report.
 
 A policy comparison additionally fixes the information budget and admissible
 class. The finite open-loop embedding and H3 measurable two-step comparison

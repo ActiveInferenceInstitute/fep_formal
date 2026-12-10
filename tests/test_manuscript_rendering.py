@@ -218,6 +218,8 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
     decision_figures = {
         "grouped-decision": "04g_finite_active_inference_kernel.md",
         "crossover-error": "08b_mathematical_positioning_supplement.md",
+        "relay-risk": "08b_mathematical_positioning_supplement.md",
+        "sensor-tradeoff": "08b_mathematical_positioning_supplement.md",
     }
     slice_dir = Path("specs/finite-map-information")
     (catalogue_project / slice_dir).mkdir(parents=True, exist_ok=True)

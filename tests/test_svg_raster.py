@@ -39,7 +39,13 @@ FAKE_PNG = b"\x89PNG\r\n\x1a\nfake-png-bytes"
 
 
 @pytest.mark.parametrize(
-    "generator", ["render_grouped_decision", "render_crossover_error"]
+    "generator",
+    [
+        "render_grouped_decision",
+        "render_crossover_error",
+        "render_relay_risk",
+        "render_sensor_tradeoff",
+    ],
 )
 def test_decision_figures_match_their_source_tables(generator: str) -> None:
     root = Path(__file__).resolve().parents[1]

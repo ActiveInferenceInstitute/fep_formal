@@ -143,24 +143,52 @@ The decision maker can still attain the fine-label optimum. More generally,
 any group whose rows admit a common minimizing action can be merged without
 increasing loss, even when the rows have different counts or tied optima.
 
-In the finite [rational-channel formalism](../../specs/finite-map-information/RandomizedDecision.lean),
-one input row can contribute positive weight to several output labels.
-For each output, inspect all fine rows that can reach it. Their minimizing
-actions must have a nonempty intersection for observation through the channel
-to preserve the fine risk. This comparison assumes the channel reads the fine
-observation alone. To see why the output labels matter, start with two equally frequent rows
-whose respective MAP classes are correct four times out of five. Pass the
-row label through a binary channel that flips it with probability $t$.
-When $t=1/4$, reading the output label directly makes an error with probability
-$(3/4)(1/5)+(1/4)(4/5)=7/20$. At $t=1/2$ the output is independent of the
-input and the minimum error is $1/2$. At $t=1$ the decision maker can undo
-the certain flip and recover the original $1/5$ error. The [crossover error
-figure](../../specs/finite-map-information/crossover-error.svg) shows the optimal
-choice on both sides of the tie.
+For a noisy signal, a single fine row can reach multiple outputs. To
+attribute lost accuracy or increased cost, first choose a minimum-loss
+action at each output. For each fine row, subtract its minimum loss from
+the loss of that assigned action. Multiply by the probability of the output
+given that row, sum the terms, and divide by the total count. Each term
+measures the cost of acting on the signal in that row. For deterministic
+grouping, the merged first and second rows of the example contribute five
+and three units. The third contributes zero, accounting for the entire
+eight-unit difference between grouped and fine decisions. With ties, keep
+the chosen minimizing action fixed when comparing individual contributions.
 
-The [decision-risk foundation](../../src/fep_formal/formal/decision_risk.lean)
-states garbling monotonicity for measure-theoretic kernels. Identifying the
-normalized count calculation with that kernel risk is an open bridge.
+In the finite [rational-channel formalism](../../specs/finite-map-information/RandomizedDecision.lean),
+the channel reads the fine observation and uses the same output distribution
+for every true class in that row. The fine and signal risks agree when every
+output's positive-weight rows share a minimizing action. An impossible output
+adds no loss.
+
+To test whether the same channel preserves *all* finite decision problems
+with costs on input labels, use the input itself as the prediction target.
+With zero-one loss the fine optimum is zero. Each reachable output must come
+from a single input for the output optimum to remain zero. Its decoder then
+recovers the input for any other choice of costs. A fair coin independent of
+the input can preserve a particular task whose rows share a best action,
+even though it loses this guessing game on two equally frequent inputs.
+[Finite recoverability proof](../../specs/finite-map-information/RecoverableChannel.lean)
+
+The [crossover error figure](../../specs/finite-map-information/crossover-error.svg)
+shows the minimum error obtainable with either direct or inverted decoding
+for a single symmetric binary channel.
+For a quarter-flip channel acting on two equally frequent rows with class
+counts `(4,1)` and `(1,4)`, the optimal error is `7/20`. Relay the result
+through a second independent copy of the channel, keeping only the last
+output, and the error rises to `17/40`. In the [relay explorer](../../specs/finite-map-information/relay-risk.html),
+compare flip probabilities of one quarter and three quarters at three relays.
+Both produce error `37/80`, but only the three-quarter channel requires
+inverting the final label. The [mathematical supplement](../manuscript/08b_mathematical_positioning_supplement.md)
+derives the error from the probabilities of an even or odd number of flips.
+
+The finite joint assigns rational mass `count / total_count` to every
+observation and class pair. Its rules have expected losses equal to their
+count losses divided by the total. Passing the joint through a rational
+channel preserves each fixed action's expected loss and weakly increases
+the optimum. The identification of this finite expectation with the
+measure-theoretic kernel risk remains open.
+[Finite empirical expectation](../../specs/finite-map-information/EmpiricalRisk.lean) ·
+[Kernel Bayes risk](../../src/fep_formal/formal/decision_risk.lean)
 
 ### Finite Markov blankets
 

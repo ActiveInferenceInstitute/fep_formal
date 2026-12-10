@@ -92,7 +92,8 @@ Choose the interface that matches the work:
   Gibbs diagnostics. Numerical agreement is explanatory evidence.
 - **Calculate the value of an observation.** Compare the best action with an
   exact row, a group label, or a noisy signal. The finite decision guide pairs
-  the Lean proofs with a 14-case example and an interactive partition chart.
+  the Lean proofs with a 14-case pooling example and interactive charts for
+  partitions and noisy relays.
   [Finite decision guide](specs/finite-map-information/README.md)
 
 From outside the checkout, place `--project-root /path/to/fep_formal` before the

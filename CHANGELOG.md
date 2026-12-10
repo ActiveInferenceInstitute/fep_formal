@@ -1,5 +1,13 @@
 ## Unreleased
 
+- Add an exact rational-channel calculator to the public decision API and CLI.
+  The new Lean proofs identify expected loss with a normalized finite sum, attribute
+  the loss from a noisy observation to individual inputs, and characterize when
+  a deterministic decoder preserves every input-dependent decision. A closed
+  formula for repeated binary relays powers the new [offline explorer](specs/finite-map-information/relay-risk.html).
+  A second figure compares two sensors whose ranking reverses when the two
+  errors change in relative cost. [Sensor comparison](specs/finite-map-information/sensor-tradeoff.svg)
+
 - Add exact finite MAP classification from joint counts in the Python API and
   `fep-formal methods map-value`. A standalone Lean development proves that
   revealing an observation can only improve optimal zero-one accuracy and

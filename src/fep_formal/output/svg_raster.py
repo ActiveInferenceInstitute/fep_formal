@@ -67,6 +67,8 @@ MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
     "formal-kernel-dashboard.png": "docs/formal-kernel-dashboard.svg",
     "grouped-decision.png": "specs/finite-map-information/grouped-decision.svg",
     "crossover-error.png": "specs/finite-map-information/crossover-error.svg",
+    "relay-risk.png": "specs/finite-map-information/relay-risk.svg",
+    "sensor-tradeoff.png": "specs/finite-map-information/sensor-tradeoff.svg",
     **MATHEMATICAL_POSITIONING_SVG_FIGURES,
 }
 # Authored image assets a chapter cites that must also be published under

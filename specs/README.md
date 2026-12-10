@@ -49,7 +49,9 @@ scientific evidence separate.
 loss with full, grouped, randomized or erased observations. The Lean modules
 characterize equality for deterministic groups and rational channels. An
 [interactive example](finite-map-information/grouped-decision.html) computes
-how much each partition reveals under two loss matrices.
+how much each partition reveals under two loss matrices. A second
+[explorer](finite-map-information/relay-risk.html) traces exact classification
+error through repeated independent binary relays.
 
 Future spec acceptance artifacts MUST use bundle-backed durable copies and/or
 the `local_gitignored_path` field naming. Pointing a curated spec asset at a
