@@ -2197,6 +2197,12 @@ term is a selected surrogate, not a restatement of every EFE objective.
 
 ![Prediction and preference optimize different declared functions. For Bernoulli truth $0.7$, expected scalar Brier loss is minimized at report $0.7$. The selected preference surrogate $\mathrm{KL}(\operatorname{Bern}(q)\Vert\operatorname{Bern}(0.2))$ is minimized at $0.2$. This formula comparison distinguishes calibration from preference fulfillment; it is not a generic EFE identity or a simulated policy experiment.](../../output/figures/mathematical-risk-preference.png){#fig:math_risk_preference width=100%}
 
+<!-- decision-excerpt:begin -->
+
+<!-- decision-excerpt:continue -->
+
+#### Classification through a binary channel {#sec:finite_binary_classification}
+
 Section [@sec:finite_decision_value] holds one loss matrix fixed and computes
 the risk of acting with no observation, a group label, or a fine observation.
 Its equality criterion admits ties in the minimizing actions.
@@ -2234,6 +2240,8 @@ four errors among the five class counts, while the fine decision makes
 one. Each of the two outputs therefore contributes three extra errors per
 40 tickets. The total penalty is $6/40=3/20$, accounting for the increase
 from $1/5$ to $7/20$.
+
+#### Repeated independent relays {#sec:finite_repeated_relays}
 
 Now suppose the original observation passes through $n$ independent binary
 relays, each flipping its input with the same probability $p$. The decision
@@ -2282,6 +2290,8 @@ sign change ([@fig:binary_relay_risk]). For $0<p<1$ the error approaches
 $1/2$ with depth. At $p=0$ or $p=1$ every transmission can be undone
 exactly, so the error stays at $1/5$.
 
+#### When the loss changes the better sensor {#sec:finite_complementary_sensors}
+
 Two sensors can also support different decisions. Suppose the truth is a
 pair of independent fair bits. One sensor reveals the first bit, the other
 reveals the second, and the decision maker must predict both. Charge
@@ -2311,6 +2321,8 @@ one of those risk comparisons. The finite theorem
 `ComplementarySensors.noPostprocessing` rules out both simulations by a
 rational channel on the report.
 
+#### Checking a proposed simulation {#sec:finite_check_simulation}
+
 How can a decision maker establish the opposite conclusion for a pair of
 sensors? Let $A$ and $B$ be conditional probability matrices with the
 same input rows, and suppose a proposed channel $G$ reads only the output
@@ -2334,6 +2346,17 @@ action lists and nonnegative integer input-action cost totals. Its comparison
 cross-multiplies by the denominators, so duplicating tickets cannot alter
 the risk order.
 
+The same witness supplies a comparison for Mathlib's statistical experiments.
+Index each input and output exactly once. Dividing each ticket by its row
+denominator assigns probability to the corresponding output atom. In this
+embedding, applying $A$ and then $G$ gives the same Markov kernel as $B$,
+even when their integer denominators differ.
+`TicketExperiment.bayesRisk_le_of_postprocessing` states that the source's
+Bayes risk is at most the target's for any prior measure on the finite
+inputs, any measurable action space, and any nonnegative extended-real
+loss on inputs and actions. Here the prior is supplied by the decision
+problem. The native qualification of this bridge is pending.
+
 ![A proposed output channel either reproduces both target probability rows or fails at a specific entry. Moving one ticket in its first row changes the probability of target report zero on input zero from seven twelfths to one third. The valid channel still simulates the same target.](../../output/figures/channel-witness.png){#fig:finite_garbling_witness width=100%}
 
 To see what a failed check establishes, change the first row of $G$ to
@@ -2343,6 +2366,8 @@ required $7/12$ by $1/4$ ([@fig:finite_garbling_witness]). This calculation
 rejects that particular simulator. The original $G$ still works.
 Proving that no simulator exists requires an argument covering every
 candidate, as the two complementary sensor tasks above illustrate.
+
+#### Ordering binary sensors {#sec:finite_order_binary_sensors}
 
 For symmetric binary channels an exact comparison is possible without
 searching over candidate matrices. Orient each report to make its
@@ -2382,6 +2407,8 @@ would improve this risk, which rules out a reverse channel. By contrast, a
 binary channel that flips with probability $1/4$ and one that flips with
 probability $3/4$ can each simulate the other by inverting the report.
 They have the same optimum for every decision cost covered by the comparison.
+
+<!-- decision-excerpt:end -->
 
 A policy comparison additionally fixes the information budget and admissible
 class. The finite open-loop embedding and H3 measurable two-step comparison

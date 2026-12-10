@@ -66,6 +66,8 @@ The law in [@eq:kernel_boltzmann_policy] has a strictly positive partition and a
 
 For temporal depth, a list of policies composes the transition kernels chronologically. Empty plans preserve the initial law; concatenated plans obey prefix--suffix prediction; and a positive-mass terminal observation yields an exact planned posterior reconstruction. A second recursion updates the predicted state law after every stage and accumulates stage-dependent EFE. Its value decomposes exactly at every plan concatenation and is nonnegative under a recursive stagewise support contract. This carrier is finite-horizon and open-loop. The controlled-Markov foundation first adds an exact two-stage observation-dependent feedback witness. The later `FEP.PolicyTrees` foundation defines arbitrary finite-depth observation-contingent trees on finite carriers, proves recursive Bellman optimality and optimizer existence, embeds open-loop plans, proves closed-loop weak dominance, and lifts the EFE decomposition treewise. It does not supply an infinite-horizon partially observed stochastic game or learn a posterior over trees.
 
+<!-- decision-excerpt:begin -->
+
 ### What an observation is worth under a fixed loss {#sec:finite_decision_value}
 
 Suppose an agent sees a signal and then takes one action. Keep the true
@@ -114,8 +116,6 @@ In group 0, reporting A costs 18, reporting B costs 20, and deferring costs
 8. In group 1, reporting B costs 4. With the fine observation, the first
 two rows each admit a zero-loss decision and the third still costs 4.
 
-![Minimum loss on the same 14 cases when the decision maker sees no row label, a group label, or the exact row. Deferring costs one unit per case. Group labels reduce total loss from 14 to 12, and fine labels reduce it to 4.](../../output/figures/grouped-decision.png){#fig:grouped_decision_risk width=100%}
-
 The gain from observing the group is $(14-12)/14=1/7$ loss units per case.
 It comes entirely from the third row, where reporting B costs 4 instead of
 the fixed action's 6. To locate the further gain from seeing the fine row,
@@ -126,6 +126,10 @@ Pooling the second and third rows instead leaves the fine loss at 4 because
 reporting B minimizes loss in both ([@fig:grouped_decision_risk]). These
 risks use the supplied counts and loss matrix. Predicting performance on
 new cases requires a sampling model or separate observations.
+
+#### Loss from grouping and noise {#sec:finite_grouping_noise}
+
+![Minimum loss on the same 14 cases when the decision maker sees no row label, a group label, or the exact row. Deferring costs one unit per case. Group labels reduce total loss from 14 to 12, and fine labels reduce it to 4.](../../output/figures/grouped-decision.png){#fig:grouped_decision_risk width=100%}
 
 A noisy signal allows a row to contribute to several outputs. Let
 $K(s\mid o)$ be its distribution given row $o$, independent of the hidden
@@ -219,6 +223,8 @@ action list. Its comparison with other deterministic rules assumes they
 take values in the same list. The worked specialization is
 `FourByThree.worked_avgRisks`.
 
+#### Optimal risk with randomized decisions {#sec:empirical_randomized_rules}
+
 Mathlib's `bayesRisk` takes the infimum over randomized Markov decision
 kernels. Suppose now that the action space is finite and the list contains
 every action. At a given row, any randomized rule averages the listed
@@ -231,6 +237,8 @@ two finite cases, specialized to this table in
 `FourByThree.worked_bayesRisks`. The garbling inequality in
 [@sec:h2_composed] also applies to this prior. The bridge modules' native
 qualification against the pinned Mathlib build is pending.
+
+<!-- decision-excerpt:end -->
 
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 

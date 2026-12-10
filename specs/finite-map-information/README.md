@@ -267,6 +267,17 @@ still witnesses the same source-to-target simulation.
 [Witness chart](channel-witness.svg) · [Offline ticket explorer](channel-witness.html) ·
 [Python checker](../../docs/reference/python/methods.md#checking-a-proposed-channel-postprocessor)
 
+The same witness has a measure-theoretic interpretation. Number all inputs
+and outputs consecutively, and divide each ticket count by its matrix's row
+sum. These probabilities define a native Markov kernel on the finite slots.
+Normalizing the composed counts gives the same kernel as composing the
+normalized source and postprocessor. In the example this is precisely the
+equality between the denominator-12 and denominator-24 matrices. The native
+comparison declaration applies Mathlib's Bayes-risk inequality for every
+prior measure on the inputs and every extended nonnegative loss on a
+measurable action space. Its pinned compilation is pending.
+[Ticket experiments in Mathlib](MathlibChannelComparison.lean)
+
 ### When does a binary symmetric witness exist?
 
 A binary symmetric sensor with crossover probability `p` flips either
@@ -301,6 +312,7 @@ deterministic label swap. [Binary comparison theorem and witnesses](BinaryChanne
 | [BinaryChannelOrder.lean](BinaryChannelOrder.lean) | `symmetric_witness` constructs the extra relay for an informative source after orienting its labels. `postprocessing_iff_min_crossover` decides the order for all positive binary symmetric ticket totals. |
 | [MathlibDecisionRisk.lean](MathlibDecisionRisk.lean) | `prior_singleton` identifies each atom's mass. `avgRisk_eq_expectedRisk` compares the native integral with the rational expectation of the same rule. `FourByThree.worked_avgRisks` specializes both decisions above. |
 | [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
+| [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |
 
 The count identities allow empty or zero-mass blocks. Probability and
 expected loss require positive total mass.
@@ -322,11 +334,12 @@ uv run --locked pytest -q -n 0 --no-cov tests/test_finite_map_proof.py \
   tests/test_channel_comparison.py
 ```
 
-The two Mathlib bridges import the repository's decision-risk foundation.
+The three Mathlib bridges import the repository's decision-risk foundation.
 Prepare the pinned workspace and build the required imports before running
-the standalone checker. It compiles the two bridges in temporary storage
-and checks their named axiom reports. The checker accepts an already-built
-matching workspace at `FEP_FORMAL_DIR`. [Bridge check](check_mathlib_bridge.py)
+the standalone checker. It compiles the bridges in temporary storage and
+checks 17 named axiom reports. The native acceptance suite runs the same
+check, and the checker accepts a matching prebuilt workspace at
+`FEP_FORMAL_DIR`. [Bridge check](check_mathlib_bridge.py)
 
 ```sh
 uv run --locked fep-formal setup
@@ -356,4 +369,18 @@ browser. Set `CHROME_BIN` to the browser executable if needed.
 uv run --locked pytest -q specs/finite-map-information/test_grouped_decision_figure.py \
   specs/finite-map-information/test_relay_risk.py \
   specs/finite-map-information/test_channel_witness_figure.py
+```
+
+### Build the illustrated manuscript excerpt
+
+From the repository root, run the command below to create
+`output/finite-map-information/decision-risk-excerpt.pdf`. It selects the
+worked examples directly from the two authored chapters and renders the
+figures from the tracked SVGs. Install the project's Pandoc and
+pandoc-crossref versions, XeLaTeX with Pandoc's standard template packages
+and `titlesec`, and `rsvg-convert`. Use `--output PATH.pdf` for another
+destination. [Excerpt builder](render_decision_excerpt.py)
+
+```sh
+uv run --locked python specs/finite-map-information/render_decision_excerpt.py
 ```

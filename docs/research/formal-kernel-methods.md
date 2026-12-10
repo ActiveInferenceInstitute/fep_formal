@@ -247,6 +247,17 @@ complementary sensor example instead gives two loss functions that rank
 the experiments in opposite orders.
 [Try the offline witness explorer](../../specs/finite-map-information/channel-witness.html)
 
+To use that certificate in Mathlib, enumerate all input and output slots
+once and divide each ticket count by its channel's denominator. Each
+normalized row gives a Markov kernel's distribution on outputs. The
+declaration `FEP.TicketExperiment.nativeKernel_compose` identifies ticket
+matrix multiplication with applying the source kernel and then the
+postprocessor. A matching target therefore has Bayes risk at least as
+large for every prior measure on the finite inputs, measurable action
+space and nonnegative extended-real loss. Only the supplied certificate
+is needed for this implication. Native qualification is pending.
+[Finite ticket certificates as Mathlib experiments](../../specs/finite-map-information/MathlibChannelComparison.lean)
+
 For two oriented binary symmetric channels with rational crossovers
 `p ≤ q ≤ 1/2` and `p < 1/2`, a relay of crossover
 `(q − p) / (1 − 2p)` produces the target. For example, a quarter-flip
