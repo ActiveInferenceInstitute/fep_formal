@@ -2351,11 +2351,12 @@ Index each input and output exactly once. Divide each output's ticket
 count by the common positive row total to get its probability. In this
 embedding, applying $A$ and then $G$ gives the same Markov kernel as $B$,
 even when their integer denominators differ.
-`TicketExperiment.bayesRisk_le_of_postprocessing` states that the source's
-Bayes risk is at most the target's for any prior measure on the finite
-inputs, any measurable action space, and any nonnegative extended-real
-loss on inputs and actions. Here the prior is supplied by the decision
-problem. The native qualification of this bridge is pending.
+The theorem `TicketExperiment.bayesRisk_le_of_postprocessing` therefore
+orders the Mathlib Bayes risks for any prior measure on the finite inputs,
+any measurable action space, and any nonnegative extended-real loss on
+inputs and actions. Composing a target decision rule with the simulator
+reproduces its risk at the source. Taking the infimum over rules gives
+the inequality for the prior supplied by the decision problem.
 
 ![A proposed output channel either reproduces both target probability rows or fails at a specific entry. Moving one ticket in its first row changes the probability of target report zero on input zero from seven twelfths to one third. The valid channel still simulates the same target.](../../output/figures/channel-witness.png){#fig:finite_garbling_witness width=100%}
 

@@ -214,9 +214,9 @@ on the fourth row has no effect on its expected loss. Constructing the
 joint prior requires only $N>0$, so these null events require no choice of
 a conditional distribution.
 
-The bridge declaration `FEP.EmpiricalDecision.avgRisk_eq_expectedRisk`
-states [@eq:empirical_native_expected_risk] using Mathlib's nonnegative
-extended-real risk and the embedding of the exact rational expectation.
+The theorem `FEP.EmpiricalDecision.avgRisk_eq_expectedRisk` identifies
+Mathlib's nonnegative extended-real average risk with the embedded
+rational expectation in [@eq:empirical_native_expected_risk].
 Its action space has measurable singletons and its losses are nonnegative
 integers. The row-minimizing rule is chosen from a supplied nonempty finite
 action list. Its comparison with other deterministic rules assumes they
@@ -231,12 +231,12 @@ every action. At a given row, any randomized rule averages the listed
 actions' losses, so it cannot improve on their minimum. Applying this
 bound row by row gives $3/10$ for the example, even with randomization.
 If the experiment always reports the same single output, averaging whole-table
-losses gives the fixed optimum $1/2$. The declarations
-`bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` express these
-two finite cases, specialized to this table in
-`FourByThree.worked_bayesRisks`. The garbling inequality in
-[@sec:h2_composed] also applies to this prior. The bridge modules' native
-qualification against the pinned Mathlib build is pending.
+losses gives the fixed optimum $1/2$. The theorems `bayesRisk_eq_countRisk`
+and `bayesRisk_erased_eq_countRisk` identify the two Bayes risks with the
+corresponding minimum loss counts divided by $N$. Their specialization
+`FourByThree.worked_bayesRisks` gives both values for this table. For a
+general Markov garbling of the row, the inequality in [@sec:h2_composed]
+also applies to this empirical prior.
 
 <!-- decision-excerpt:end -->
 

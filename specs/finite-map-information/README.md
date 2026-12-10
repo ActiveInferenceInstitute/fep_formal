@@ -226,8 +226,7 @@ declarations identify Mathlib's `bayesRisk` with the optimal row loss
 divided by `N`. When the experiment always reports the single unit value,
 they identify it with the best fixed loss divided by `N`. For the table
 above, `FourByThree.worked_bayesRisks` gives 3/10 with the row and 1/2
-after erasure. The pinned Mathlib compilation of these two bridge modules
-is pending.
+after erasure.
 [Deterministic risks](MathlibDecisionRisk.lean) · [Bayes risks](MathlibBayesRisk.lean)
 
 ## Choosing between two sensors
@@ -280,7 +279,7 @@ normalized source and postprocessor. In the example this is precisely the
 equality between the denominator-12 and denominator-24 matrices. The native
 comparison declaration applies Mathlib's Bayes-risk inequality for every
 prior measure on the inputs and every extended nonnegative loss on a
-measurable action space. Its pinned compilation is pending.
+measurable action space. The action space may be infinite.
 [Ticket experiments in Mathlib](MathlibChannelComparison.lean)
 
 ### When does a binary symmetric witness exist?

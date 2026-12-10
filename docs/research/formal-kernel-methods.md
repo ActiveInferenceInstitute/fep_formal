@@ -207,12 +207,14 @@ using the listed actions. For the separate `bayesRisk` statement, the
 action type is finite, all singletons are measurable, and the nonempty
 action list exhausts that type. A randomized rule takes an average of the
 row's action losses, bounded below by its minimum. After complete erasure
-the same argument uses the whole table. The native declarations for the
-two cases target the finite count optima divided by total mass. Their
-pinned Mathlib qualification is pending.
-[Native-risk bridge declarations](../../specs/finite-map-information/MathlibDecisionRisk.lean) ·
-[Randomized-rule Bayes-risk declarations](../../specs/finite-map-information/MathlibBayesRisk.lean) ·
-[Rational finite expectation](../../specs/finite-map-information/EmpiricalRisk.lean)
+the same argument uses the whole table. Dividing the respective minimum
+loss counts by total mass gives the two Mathlib Bayes risks. On the table
+above, the row-minimizing deterministic policy attains `3/10` even when
+competing policies may randomize. Complete erasure raises the optimum to
+`1/2`.
+[Empirical joint law](../../specs/finite-map-information/MathlibEmpiricalLaw.lean) ·
+[Deterministic average risk](../../specs/finite-map-information/MathlibDecisionRisk.lean) ·
+[Bayes risk with randomized decisions](../../specs/finite-map-information/MathlibBayesRisk.lean)
 
 ### Checking a proposed simulation
 
@@ -250,13 +252,14 @@ the experiments in opposite orders.
 To use that certificate in Mathlib, enumerate all input and output slots
 once and divide each ticket count by its channel's denominator. Each
 normalized row gives a Markov kernel's distribution on outputs. The
-declaration `FEP.TicketExperiment.nativeKernel_compose` identifies ticket
+theorem `FEP.TicketExperiment.nativeKernel_compose` identifies ticket
 matrix multiplication with applying the source kernel and then the
 postprocessor. A matching target therefore has Bayes risk at least as
 large for every prior measure on the finite inputs, measurable action
-space and nonnegative extended-real loss. Only the supplied certificate
-is needed for this implication. Native qualification is pending.
-[Finite ticket certificates as Mathlib experiments](../../specs/finite-map-information/MathlibChannelComparison.lean)
+space and nonnegative extended-real loss. The same certificate works for
+all these choices.
+[Normalized finite ticket kernels](../../specs/finite-map-information/MathlibTicketKernel.lean) ·
+[Postprocessing and Mathlib Bayes risk](../../specs/finite-map-information/MathlibChannelComparison.lean)
 
 For two oriented binary symmetric channels with rational crossovers
 `p ≤ q ≤ 1/2` and `p < 1/2`, a relay of crossover
