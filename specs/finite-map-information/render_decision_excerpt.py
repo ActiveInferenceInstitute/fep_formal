@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -68,17 +70,21 @@ def render(destination: Path) -> None:
         if shutil.which(program) is None:
             raise RuntimeError(f"{program} must be on PATH")
     body = excerpt_source(ROOT / "docs/manuscript")
+    identity = hashlib.sha256(body.encode("utf-8"))
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
         work = Path(directory)
         for name in sorted(set(FIGURE.findall(body))):
             rasterize_svg(ROOT / MANUSCRIPT_SVG_FIGURES[name], work / name)
+            identity.update(hashlib.sha256((work / name).read_bytes()).digest())
         body = FIGURE.sub(r"\1", body)
         source = work / "excerpt.md"
         source.write_text(body, encoding="utf-8")
         header = work / "reading-copy.tex"
         header.write_text(
-            r"""\usepackage{titlesec}
+            f"\\def\\excerptidentifier{{{identity.hexdigest()[:32]}}}\n"
+            r"""\AtBeginDocument{\special{pdf:trailerid [<\excerptidentifier> <\excerptidentifier>]}}
+\usepackage{titlesec}
 \titleformat{\section}{\normalfont\Large\sffamily\bfseries}{}{0pt}{}
 \titleformat{\subsection}{\normalfont\large\sffamily\bfseries}{}{0pt}{}
 \titlespacing*{\section}{0pt}{0pt}{4pt}
@@ -105,6 +111,12 @@ def render(destination: Path) -> None:
             ],
             cwd=work,
             check=True,
+            env={
+                **os.environ,
+                "SOURCE_DATE_EPOCH": os.environ.get("SOURCE_DATE_EPOCH", "0"),
+                "FORCE_SOURCE_DATE": "1",
+                "TZ": "UTC",
+            },
         )
         pdf.replace(destination)
 

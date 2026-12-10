@@ -384,3 +384,9 @@ destination. [Excerpt builder](render_decision_excerpt.py)
 ```sh
 uv run --locked python specs/finite-map-information/render_decision_excerpt.py
 ```
+
+With the same manuscript and figures, rendering tools, fonts, and
+`SOURCE_DATE_EPOCH`, independent builds produce identical PDF bytes. The
+builder defaults `SOURCE_DATE_EPOCH` to zero for the creation timestamp
+and derives the PDF trailer ID from the selected text and rendered images.
+Run `sha256sum` on the two output files to compare them.

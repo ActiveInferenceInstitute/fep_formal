@@ -82,7 +82,7 @@ private theorem priorRisk_eq_fixed (joint : Joint n m) (loss : Fin m → Action 
       ENNReal.ofReal (((FiniteMAP.fixedLoss (costs joint loss) (List.finRange n) a : ℚ) /
         mass joint.counts : ℚ) : ℝ) := by
   rw [← fixed_avgRisk joint loss a, avgRisk, observation, decision, Kernel.deterministic_comp_deterministic]
-  simp only [Kernel.lintegral_deterministic, Function.comp_apply]
+  simp only [Kernel.lintegral_deterministic]
 
 /-- An experiment reporting only the unit value has Bayes risk equal to the
 optimal fixed-action loss divided by total count. -/
