@@ -45,6 +45,10 @@ extends existing Gibbs and finite-path proof owners alongside reusable numerical
 methods. Its work-package matrix keeps native, numerical, publication and
 scientific evidence separate.
 
+[Mathematical foundations](mathematical-foundations/README.md) links each
+proposed proof to its Lean owner, first lemma and mathematical controls.
+The [open backlog](../TODO.md) records prerequisites and priorities.
+
 [Finite decision theory](finite-map-information/README.md) compares minimum
 loss with full, grouped, randomized or erased observations. The Lean modules
 characterize equality for deterministic groups and rational channels. An

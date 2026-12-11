@@ -25,6 +25,34 @@ size and predecessors are carried in the columns below.
 | DEP-1 | Adopt a released `pytest-xdist` version that restores `--dist loadgroup` with pytest 9.2, then lift the lock and Dependabot hold together. | The grouped dependency update passes `gate.sh remainder` without hand edits to the lock. | Upstream `pytest-xdist` release | P2 | [Issue #282](https://github.com/ActiveInferenceInstitute/fep_formal/issues/282) · [Upstream release tracker](https://github.com/pytest-dev/pytest-xdist/issues/1407) |
 | FORM-S16 | Qualify exact likelihood factor-axis order and resolve the remaining factorized conformance design questions. | Native Lean accepts the valid order, rejects duplicate and missing factors, and passes fresh W2 source custody. | Choice of ontology terms, absent habits, log preferences and partial likelihood representation | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
 | REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
+| MATH | Track the five pure mathematics workstreams and their exact proof boundaries. | Reconcile all child decisions and link accepted proofs, counterexamples and retained evidence. | Child issues listed in the roadmap | P1 | [Issue #338](https://github.com/ActiveInferenceInstitute/fep_formal/issues/338) |
+| FEP-1 | Derive the EFE identity with only predictive support in the preference law. | Check sparse equality, nonnegativity, zero characterization and native infinity. | Independent | P1 | [Issue #318](https://github.com/ActiveInferenceInstitute/fep_formal/issues/318) |
+| FEP-2 | Relate cumulative Bayesian EFE to the joint information in an adaptive transcript. | Show the transcript identity and the exact repeated-bit overcount. | FEP-1 | P1 | [Issue #319](https://github.com/ActiveInferenceInstitute/fep_formal/issues/319) |
+| ENT-1 | Recover exactly the information lost under a finite channel. | Prove the posterior KL gap, recovery bound and equivalences with unused outputs. | Independent | P1 | [Issue #317](https://github.com/ActiveInferenceInstitute/fep_formal/issues/317) |
+| ENT-2 | Derive the unique affine information projection and its Gibbs multipliers on feasible support. | Construct the optimizer from feasibility and prove the exact KL split on its face. | Independent | P1 | [Issue #320](https://github.com/ActiveInferenceInstitute/fep_formal/issues/320) |
+| ENT-3 | Represent native extended KL by bounded measurable tests. | Prove the supremum for finite, singular and infinite absolutely continuous cases. | Independent | P2 | [Issue #321](https://github.com/ActiveInferenceInstitute/fep_formal/issues/321) |
+| GEO-1 | Derive the Fisher metric and its inverse for all interior categorical laws. | Recover the existing two-atom example and a nonuniform three-atom lowering map. | Independent | P1 | [Issue #322](https://github.com/ActiveInferenceInstitute/fep_formal/issues/322) |
+| GEO-2 | Classify continuous simplex metrics invariant under sufficient refinements. | Prove a single positive Fisher scale across dimensions, from rational splits to real laws. | GEO-1 | P2 | [Issue #323](https://github.com/ActiveInferenceInstitute/fep_formal/issues/323) |
+| GEO-3 | Connect local Fisher equality, global KL equality and one reverse kernel. | Prove the equivalences for scalar exponential families and refute them for general smooth curves. | ENT-1 | P1 | [Issue #324](https://github.com/ActiveInferenceInstitute/fep_formal/issues/324) |
+| PATH-1 | Factor a weighted finite path law by backward messages for all finite horizons. | Prove equality of whole path laws and fallback independence at every depth. | Independent | P1 | [Issue #325](https://github.com/ActiveInferenceInstitute/fep_formal/issues/325) |
+| PATH-2 | Derive desirability, the optimal controller and the exact path objective gap. | Prove the fixed-initial optimum over all supported path laws and exhibit global-tilt failure. | PATH-1 | P1 | [Issue #326](https://github.com/ActiveInferenceInstitute/fep_formal/issues/326) |
+| PATH-3 | Lift the optimal endpoint coupling to the unique minimizing path law. | Derive the static and dynamic minima, common bridge conditionals and Markov optimizer. | ENT-1, ENT-2, PATH-1 | P1 | [Issue #327](https://github.com/ActiveInferenceInstitute/fep_formal/issues/327) |
+| PATH-4 | Prove convergence of finite Sinkhorn iterates and their conditional path lifts. | Show vanishing marginal defects and convergence of both parity subsequences to the same law. | PATH-3 | P2 | [Issue #328](https://github.com/ActiveInferenceInstitute/fep_formal/issues/328) |
+| DYN-1 | Relate a finite generator to support and balance of all its exponential slices. | Prove both balance equivalences and positive-time reachability including a directed cycle. | Independent | P1 | [Issue #329](https://github.com/ActiveInferenceInstitute/fep_formal/issues/329) |
+| DYN-2 | Differentiate relative entropy along a finite nonreversible Markov semigroup. | Prove dissipation and the strictness criterion including reducible and boundary laws. | DYN-1 | P1 | [Issue #330](https://github.com/ActiveInferenceInstitute/fep_formal/issues/330) |
+| DYN-3 | Separate the KL drop from the contribution of broken detailed balance. | Prove the path decomposition and strict positive checks off stationarity and at stationarity. | Independent | P1 | [Issue #331](https://github.com/ActiveInferenceInstitute/fep_formal/issues/331) |
+| DYN-4 | Pass from positive transition slices to a finite or divergent entropy-production rate. | Prove the support dichotomy and fixed-duration stationary grid limit. | DYN-1, DYN-2, DYN-3 | P2 | [Issue #332](https://github.com/ActiveInferenceInstitute/fep_formal/issues/332) |
+| EXP-1 | Compose certified simulation upper bounds and prove the deficiency triangle inequality. | Replay a rectangular chain, strict slack and a counterexample to combining lower bounds. | Independent | P1 | [Issue #333](https://github.com/ActiveInferenceInstitute/fep_formal/issues/333) |
+| EXP-2 | Construct a real dual reward attaining the optimal simulation error. | Prove the minimax identity and recover the 3/8 rectangular certificate and zero case. | Independent | P1 | [Issue #334](https://github.com/ActiveInferenceInstitute/fep_formal/issues/334) |
+| EXP-3 | Derive the quantitative Blackwell comparison theorem for finite experiments. | Exhibit an attaining prior and loss and prove the all-decision-problems equivalence. | EXP-2 | P1 | [Issue #335](https://github.com/ActiveInferenceInstitute/fep_formal/issues/335) |
+| EXP-4 | Optimize adaptive purchases over finite menus and prove the geometry of the value function. | Recover the fixed schedule and prove the 3/16 adaptive versus 5/16 preselected optimum. | Independent | P1 | [Issue #336](https://github.com/ActiveInferenceInstitute/fep_formal/issues/336) |
+| EXP-5 | Characterize simulation by posterior convex order under a single full-support prior. | Prove both implications, a coupling construction and the equal-information counterexample. | EXP-3 | P2 | [Issue #337](https://github.com/ActiveInferenceInstitute/fep_formal/issues/337) |
+
+The [mathematical work packages](specs/mathematical-foundations/README.md)
+describe the first lemma and boundary case for each proposed proof. Start
+with FEP-1 for sparse observations, ENT-1 for information recovery or PATH-1
+for path laws. The [roadmap](https://github.com/ActiveInferenceInstitute/fep_formal/issues/338)
+connects the issues through their prerequisites.
 
 The current `pytest` and `pytest-xdist` lock and the Dependabot ignore rule
 keep the supported grouping behavior while the upstream fix awaits a release.
@@ -88,8 +116,9 @@ roster refresh; new topics are not implicitly reserved by this plan.
 
 The [count-table API](docs/reference/python/methods.md#value-of-information-under-a-loss-matrix)
 and [finite decision theory slice](specs/finite-map-information/README.md)
-supply starting points for two prospective work packages. Each can be filed
-independently after selecting a reviewer.
+supply starting points for [Issue #333](https://github.com/ActiveInferenceInstitute/fep_formal/issues/333)
+and [Issue #336](https://github.com/ActiveInferenceInstitute/fep_formal/issues/336).
+Select a reviewer for each before starting its implementation.
 
 | Proposed work | Starting point | Closure probe |
 | --- | --- | --- |
