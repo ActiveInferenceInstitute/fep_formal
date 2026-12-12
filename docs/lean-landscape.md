@@ -45,24 +45,22 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `ness_flow` | foundation | `FEP.NessFlow` | geometric_mechanics |
 | `smooth_information_geometry` | foundation | `FEP.SmoothInformationGeometry` | gaussian_information_geometry |
 
-## Layer 2 (6 modules)
+## Layer 2 (5 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `active_inference` | foundation | `FEP.ActiveInference` | finite_information |
 | `collective_inference` | foundation | `FEP.CollectiveInference` | finite_information |
-| `exponential_family` | foundation | `FEP.ExponentialFamily` | finite_information |
 | `geometric_optimization` | foundation | `FEP.GeometricOptimization` | information_geometry |
 | `markov_blanket` | foundation | `FEP.MarkovBlanket` | finite_information |
 | `variational_duality` | foundation | `FEP.VariationalDuality` | finite_information |
 
-## Layer 3 (9 modules)
+## Layer 3 (8 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `bayesian_model_reduction` | foundation | `FEP.BayesianModelReduction` | variational_duality, gaussian_information_geometry |
 | `causal_dynamics` | foundation | `FEP.CausalDynamics` | markov_blanket |
-| `compositions.exponential_family` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.exponential_family_geometry, families.geometric_optimization, exponential_family |
 | `compositions.measure_variational` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.measure_bayesian_inversion, families.variational_duality, measure_bayes, variational_duality |
 | `controlled_markov` | foundation | `FEP.ControlledMarkov` | active_inference |
 | `gnn_denotation` | foundation | `FEP.GnnDenotation` | gnn_document, active_inference |
@@ -70,7 +68,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `native_blanket` | foundation | `FEP.NativeBlanket` | markov_blanket |
 | `path_thermodynamics` | foundation | `FEP.PathThermodynamics` | finite_markov_dynamics, variational_duality |
 
-## Layer 4 (11 modules)
+## Layer 4 (10 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -84,26 +82,28 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `gnn_denotation_factorized` | foundation | `FEP.GnnFactorized` | gnn_denotation |
 | `gnn_render_statements` | foundation | `FEP.GnnRenderStatements` | gnn_document, gnn_denotation, active_inference, finite_probability, finite_markov_dynamics |
 | `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov |
-| `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov |
 
 ## Layer 5 (7 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
-| `compositions.control_temporal` | composition | `FEPComposed` | families.controlled_markov, families.core_active_inference, families.core_bayesian_mechanics, families.core_thermodynamics, families.temporal_inference, controlled_markov, temporal_inference |
-| `compositions.core` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, active_inference, information_geometry, markov_blanket, statistical_convergence, controlled_markov, temporal_inference, path_thermodynamics, geometric_optimization, variational_duality |
 | `compositions.policy_trees` | composition | `FEPComposed` | families.closed_loop_policy_trees, families.controlled_markov, families.core_active_inference, policy_tree |
 | `compositions.risk_calibration` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.finite_sample_risk_calibration, families.learning_theory, empirical_risk |
 | `continuous_time_markov` | foundation | `FEP.ContinuousTimeMarkov` | finite_markov_dynamics, active_inference, decision_risk, markov_blanket |
 | `efe_policy_selection` | foundation | `FEP.EFEPolicy` | controlled_markov, policy_tree, variational_duality |
+| `exponential_family` | foundation | `FEP.ExponentialFamily` | decision_risk, information_geometry, finite_information |
 | `finite_posterior_learning` | foundation | `FEP.FinitePosteriorLearning` | learning_theory, statistical_convergence, native_blanket, decision_risk |
+| `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov, variational_duality, decision_risk |
 
-## Layer 6 (8 modules)
+## Layer 6 (11 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
-| `compositions.continuous_time` | composition | `FEPComposed` | families.continuous_time_thermodynamics, families.core_bayesian_mechanics, families.core_free_energy, continuous_time_markov |
+| `compositions.continuous_time` | composition | `FEPComposed` | families.continuous_time_thermodynamics, families.core_bayesian_mechanics, families.core_free_energy, continuous_time_markov, path_thermodynamics |
+| `compositions.control_temporal` | composition | `FEPComposed` | families.controlled_markov, families.core_active_inference, families.core_bayesian_mechanics, families.core_thermodynamics, families.temporal_inference, controlled_markov, temporal_inference |
+| `compositions.core` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, active_inference, information_geometry, markov_blanket, statistical_convergence, controlled_markov, temporal_inference, path_thermodynamics, geometric_optimization, variational_duality |
 | `compositions.efe_policy_selection` | composition | `FEPComposed` | families.core_active_inference, families.standalone_efe_formalizations, efe_policy_selection |
+| `compositions.exponential_family` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.exponential_family_geometry, families.geometric_optimization, exponential_family |
 | `compositions.finite_policy_action` | composition | `FEPComposed.FinitePolicyAction` | policy_tree, active_inference, controlled_markov, decision_risk, finite_posterior_learning |
 | `efe_time_scale_separation` | foundation | `FEP.TimeScaleEFE` | continuous_time_markov, path_thermodynamics, active_inference, ness_flow |
 | `helmholtz_ao_ness` | foundation | `FEP.HelmholtzAoNess` | continuous_time_markov, geometric_mechanics |

@@ -42,8 +42,26 @@ entire path law for arbitrary middle and terminal fallbacks, including reachable
 null intermediate rows. Positive initial endpoint evidence is required;
 `terminalTiltKernel_comp_of_pos` separately requires a positive backward source
 row. The Boolean witnesses exhibit a positive surviving path and a reachable
-null path with distinct fallback laws. These results cover two heterogeneous
-steps; arbitrary finite-horizon recursion is not asserted.
+null path with distinct fallback laws.
+
+For time-dependent kernels on one finite state type,
+`FEP.TemporalInference.WeightedPath` extends this argument to horizon
+zero and every finite horizon. Its division-free `factor` identity yields
+the partition function even when all paths have weight zero. A positive
+partition is required by `smooth`. The fixed-initial controller instead
+retains the initial law and uses only the tilted transitions. Its
+`path_gap` applies to all relatively supported competitors with that
+initial law. The Bellman lemma identifies the minimizing row.
+
+`FEP.TemporalInference.Bridge` disintegrates over endpoint pairs and
+mixes the conditional bridges using a new table. The endpoint table of
+the passive law and both prescribed marginals must be strictly positive.
+Intermediate transitions can vanish. The endpoint potentials are unique
+up to reciprocal rescaling, and the minimizing path law is unique.
+`FEP.VariationalDuality.Sinkhorn` treats positive rectangular tables.
+`Bridge.lift_tv` transfers convergence to paths by an exact isometry.
+The [proof guide](../../../specs/mathematical-foundations/README.md)
+locates the corresponding modules, witnesses and boundary cases.
 
 ## Deterministic readouts and smoothing
 
@@ -90,6 +108,61 @@ movement preserve total event evidence and positive-evidence conditional
 readouts. `bool_conditional_equal_evidence_differs` exhibits hidden substates
 with survival weights 4/5 and 2/5 and identical conditional coarse readouts;
 conditional agreement alone does not certify event evidence.
+
+## Categorical Fisher geometry
+
+For any strictly positive law on `Fin d`,
+`FEP.GeometricOptimization.categoricalFisherCarrier` constructs the centered
+score model and proves its metric and lowering formulas. On zero-sum
+tangents the pairing is `Σᵢ uᵢ vᵢ / pᵢ`. For example, at
+`p = (1/2, 1/3, 1/6)`, lowering `v = (1, −1, 0)` gives `(2, −3, 0)` and
+the Fisher energy is 5.
+
+The existing `replicatorVector` raises covectors. Raising after lowering
+recovers the tangent. In reverse order it subtracts the mean fitness under
+the law. Fitness vectors give the same tangent exactly when their difference
+is constant. The ambient score annihilates the mass vector itself, so
+positive definiteness holds on the zero-sum subspace. A zero atom excludes
+this interior construction.
+
+## Rigidity under probabilistic refinement
+
+`FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher` classifies
+continuous positive bilinear forms on zero-sum tangents in every finite
+dimension of at least two outcomes. If splitting atoms into disjoint groups
+of subatoms preserves the pairing, a single positive multiple of the Fisher
+formula works in every dimension. The converse also holds. The proof derives
+symmetry on tangents from relabeling at uniform laws, compares rational laws
+with a fair bit through a common uniform refinement and approximates positive
+real masses by normalized counts. Only the tangent restrictions of the
+ambient bilinear representatives enter the theorem.
+
+For example, split the second atom of `(1/3, 2/3)` equally. The vector
+`(1, −1)` becomes `(1, −1/2, −1/2)`. Both have Fisher energy `9/2`,
+while the squared Euclidean norm drops from 2 to `3/2`. The refinement
+must admit a deterministic left inverse and have interior output. Complete
+erasure fails the inverse condition.
+
+## Convergence of alternating marginal rescaling
+
+`FEP.VariationalDuality.Sinkhorn.law` starts from a positive finite joint
+law. Odd steps set the first marginal and positive even steps set the
+second. Each correction preserves positivity and normalization. For every
+feasible competitor, its KL divergence to the reference equals its KL
+divergence to the current iterate plus the sum of the successive KL costs.
+
+Given a positive scaling with the prescribed marginals,
+`Sinkhorn.scaling_minimizes` identifies it as the unique KL projection.
+`Sinkhorn.tendsto_tv` proves that both parities converge to it. Relative to
+the solution, each row correction computes a weighted arithmetic mean.
+The column correction uses harmonic means in the resulting interval.
+The rows give a fixed positive weight to a common column, so those intervals
+shrink to zero width. This proof does not require a chosen normalization
+of the limiting potentials.
+
+A positive diagonal reference with unequal positive target marginals gives
+a two-cycle. Every update has positive denominators, yet the two marginals
+are incompatible on that support.
 
 ## Changing a resource
 
