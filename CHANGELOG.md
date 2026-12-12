@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Refresh the [GNN source pair](.github/GNN.md) for the finite and continuous
+  models. Reproduce the scalar Ornstein–Uhlenbeck scaffold on four Python
+  versions and recheck all 12 Q7 theorems against the current FEP sources.
+
 - Prove a [finite feedback balance](specs/mathematical-foundations/feedback.md)
   for two Bayesian observers, including the expected terminal variational
   free energy, the condition for lossless prediction and a strict reset
