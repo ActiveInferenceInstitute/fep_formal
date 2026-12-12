@@ -443,4 +443,190 @@ theorem boolFeedbackTree_strictlyBetter (action : Bool) :
   rw [boolFeedbackTree_value_zero, boolOpenLoop_value_half]
   norm_num
 
+/-! ## Static hidden state, adaptive sensing, and complete observation transcripts
+
+The policy chooses the next channel from earlier observations. Conditional
+on the hidden state and those choices, its next observation is a new draw.
+Histories are stored most recent first. No distribution over all beliefs
+and no finite enumeration of the belief simplex enter the construction.
+-/
+
+section AdaptiveSensing
+omit [Fintype Action]
+
+variable {n : ℕ}
+
+/-- Split an ordered transcript into one observation and the contingent suffix. -/
+theorem sum_transcript_succ (f : (Fin (n+1) → Observation) → ℝ) :
+    ∑ w, f w = ∑ y : Observation, ∑ v : Fin n → Observation, f (Fin.cons y v) := by
+  rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n+1) => Observation)) f,
+    Fintype.sum_prod_type]
+  rfl
+
+/-- Ordered-history likelihood given the same latent state at all stages. -/
+noncomputable def transcriptKernel (K : Action → FiniteKernel State Observation) :
+    (n : ℕ) → PolicyTree Action Observation n → FiniteKernel State (Fin n → Observation)
+  | 0, _ => ⟨fun _ _ => 1, fun _ _ => zero_le_one, fun _ => by simp⟩
+  | n+1, t =>
+    ⟨fun x w => K t.1 x (w 0) * transcriptKernel K n (t.2 (w 0)) x (Fin.tail w),
+     fun x w => mul_nonneg ((K t.1).nonneg x (w 0))
+       ((transcriptKernel K n (t.2 (w 0))).nonneg x (Fin.tail w)),
+     fun x => by
+       rw [sum_transcript_succ]
+       simp only [Fin.cons_zero, Fin.tail_cons, ← Finset.mul_sum, FiniteKernel.sum_one, mul_one]⟩
+
+/-- Bayes on occupied observations, an arbitrary specified law otherwise. -/
+noncomputable def sensedBelief (p : FiniteLaw State) (L : FiniteKernel State Observation)
+    (y : Observation) (fallback : FiniteLaw State) : FiniteLaw State :=
+  if h : 0 < L.predictive p y then L.posterior p y h else fallback
+
+/-- Reconstruct the joint atom even on null branches. -/
+theorem sensedBelief_reconstruction (p : FiniteLaw State) (L : FiniteKernel State Observation)
+    (y : Observation) (fallback : FiniteLaw State) (x : State) :
+    L.predictive p y * sensedBelief p L y fallback x = p x * L x y := by
+  rcases (L.predictive p).nonneg y |>.eq_or_lt with h | h
+  · rw [← h, zero_mul]
+    exact le_antisymm (mul_nonneg (p.nonneg x) (L.nonneg x y))
+      ((Finset.single_le_sum (fun z _ => mul_nonneg (p.nonneg z) (L.nonneg z y))
+        (Finset.mem_univ x)).trans_eq h.symm)
+  · rw [sensedBelief, dite_eq_left h, mul_comm, FiniteKernel.posterior_mul_predictive]
+
+/-- Predicting the transcript factors through the posterior of the first reading. -/
+theorem transcript_predictive_step (K : Action → FiniteKernel State Observation)
+    (t : PolicyTree Action Observation (n+1)) (p fallback : FiniteLaw State)
+    (w : Fin (n+1) → Observation) :
+    (transcriptKernel K (n+1) t).predictive p w =
+      (K t.1).predictive p (w 0) *
+        (transcriptKernel K n (t.2 (w 0))).predictive
+          (sensedBelief p (K t.1) (w 0) fallback) (Fin.tail w) := by
+  rw [FiniteKernel.predictive_mass, FiniteKernel.predictive_mass
+    (sensedBelief _ _ _ _), Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [← mul_assoc _ (sensedBelief _ _ _ _ x), sensedBelief_reconstruction,
+    mul_assoc, transcriptKernel]
+
+/-- Sequential Bayes posterior along a transcript, including configurable
+fallbacks indexed by the entire history on zero-probability branches. -/
+noncomputable def leafBelief (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State) :
+    (n : ℕ) → PolicyTree Action Observation n → List Observation →
+      FiniteLaw State → (Fin n → Observation) → FiniteLaw State
+  | 0, _, _, p, _ => p
+  | n+1, t, h, p, w =>
+    leafBelief K f n (t.2 (w 0)) (w 0 :: h)
+      (sensedBelief p (K t.1) (w 0) (f (w 0 :: h))) (Fin.tail w)
+
+/-- The sequential posterior reconstructs the joint of the hidden state and
+the complete transcript. Apply at any depth to obtain prefix reconstruction. -/
+theorem leafBelief_reconstruction (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)
+    (w : Fin n → Observation) (x : State) :
+    (transcriptKernel K n t).predictive p w * leafBelief K f n t h p w x =
+      p x * transcriptKernel K n t x w := by
+  induction n generalizing p h with
+  | zero =>
+    simp [transcriptKernel, FiniteKernel.predictive_mass, leafBelief, p.sum_one]
+  | succ n ih =>
+    rw [transcript_predictive_step K t p (f (w 0 :: h)), leafBelief,
+      mul_assoc, ih, ← mul_assoc, sensedBelief_reconstruction, mul_assoc, transcriptKernel]
+
+/-- The posterior on each occupied transcript is independent of every fallback. -/
+theorem leafBelief_fallback_independent (K : Action → FiniteKernel State Observation)
+    (f g : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)
+    (w : Fin n → Observation) (hw : 0 < (transcriptKernel K n t).predictive p w) :
+    leafBelief K f n t h p w = leafBelief K g n t h p w := by
+  apply FiniteLaw.ext_mass
+  funext x
+  apply mul_left_cancel₀ hw.ne'
+  rw [leafBelief_reconstruction, leafBelief_reconstruction]
+
+/-- Each node contributes its stage value times the probability of reaching
+that history. Recurse at the updated posterior, with the actual branch action. -/
+noncomputable def historySum (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (stage : List Observation → FiniteLaw State → FiniteKernel State Observation → ℝ) :
+    (n : ℕ) → PolicyTree Action Observation n → List Observation → FiniteLaw State → ℝ
+  | 0, _, _, _ => 0
+  | n+1, t, h, p =>
+    stage h p (K t.1) + ∑ y, (K t.1).predictive p y *
+      historySum K f stage n (t.2 y) (y :: h) (sensedBelief p (K t.1) y (f (y :: h)))
+
+/-- Any real stage score has the same history-weighted sum for all null-row choices. -/
+theorem historySum_fallback_independent (K : Action → FiniteKernel State Observation)
+    (f g : List Observation → FiniteLaw State)
+    (stage : List Observation → FiniteLaw State → FiniteKernel State Observation → ℝ)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f stage n t h p = historySum K g stage n t h p := by
+  induction n generalizing p h with
+  | zero => rfl
+  | succ n ih =>
+    rw [historySum, historySum]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro y _
+    by_cases hy : 0 < (K t.1).predictive p y
+    · simp only [sensedBelief, dite_eq_left hy]
+      rw [ih]
+    · have hz := le_antisymm (le_of_not_gt hy) (((K t.1).predictive p).nonneg y)
+      rw [hz, zero_mul, zero_mul]
+
+/-- Integrate a function of the first output and the remaining transcript. -/
+theorem transcript_expectation_step (K : Action → FiniteKernel State Observation)
+    (f : Observation → FiniteLaw State) (t : PolicyTree Action Observation (n+1))
+    (p : FiniteLaw State) (g : (Fin (n+1) → Observation) → ℝ) :
+    ∑ w, (transcriptKernel K (n+1) t).predictive p w * g w =
+      ∑ y, (K t.1).predictive p y *
+        ∑ v, (transcriptKernel K n (t.2 y)).predictive
+          (sensedBelief p (K t.1) y (f y)) v * g (Fin.cons y v) := by
+  rw [sum_transcript_succ]
+  apply Finset.sum_congr rfl
+  intro y _
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro v _
+  rw [transcript_predictive_step K t p (f y), Fin.cons_zero, Fin.tail_cons, mul_assoc]
+
+/-- The preference cost of a transcript uses the preference at each actual history. -/
+noncomputable def transcriptSurprisal (c : List Observation → FiniteLaw Observation) :
+    (n : ℕ) → List Observation → (Fin n → Observation) → ℝ
+  | 0, _, _ => 0
+  | n+1, h, w => -Real.log (c h (w 0)) + transcriptSurprisal c n (w 0 :: h) (Fin.tail w)
+
+/-- Averaging the pathwise preference cost equals averaging the one-step
+cross-entropies over histories. Real logs here use the totalized convention. -/
+theorem transcript_expected_surprisal (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State) (c : List Observation → FiniteLaw Observation)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    ∑ w, (transcriptKernel K n t).predictive p w * transcriptSurprisal c n h w =
+      historySum K f (fun u q L => FiniteInformation.crossEntropy (L.predictive q) (c u))
+        n t h p := by
+  induction n generalizing p h with
+  | zero => simp [transcriptSurprisal, historySum]
+  | succ n ih =>
+    rw [transcript_expectation_step K (fun y => f (y :: h)), historySum,
+      FiniteInformation.crossEntropy, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro y _
+    simp only [transcriptSurprisal, Fin.cons_zero, Fin.tail_cons, mul_add,
+      Finset.sum_add_distrib, ← Finset.sum_mul, FiniteLaw.sum_one, one_mul, ih]
+    ring
+
+/-- Linearity of history averaging for differences of one-step scores. -/
+theorem historySum_sub (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (u v : List Observation → FiniteLaw State → FiniteKernel State Observation → ℝ)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f (fun s q L => u s q L - v s q L) n t h p =
+      historySum K f u n t h p - historySum K f v n t h p := by
+  induction n generalizing h p with
+  | zero => simp [historySum]
+  | succ n ih =>
+    simp only [historySum, ih, mul_sub, Finset.sum_sub_distrib]
+    ring
+
+end AdaptiveSensing
+
 end FEP.PolicyTrees
