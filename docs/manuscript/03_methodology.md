@@ -57,9 +57,11 @@ test attains it [@sec:bounded_kl_tests].
 
 The companion *Information, decisions and paths* pairs five adjustable
 figures with their assumptions and a calculation that can be done by
-hand. For example, at blank probability $1/2$, enumerate the eight
-equally probable success patterns of three independent attempts.
-One pattern leaves both states possible, so the expected conditional
+hand. Return to the fair hidden bit. Each report reveals it exactly
+or returns a blank. The three erasure indicators are independent of
+one another and of the bit, each with probability $1/2$ of erasure.
+Of the eight equally likely patterns, only three consecutive blanks
+leave the bit uncertain. The expected conditional
 entropy is $(\log 2)/8$. The figure reports the complementary gain in
 bits, $7/8$. A copy of the first report leaves the blank probability
 at $1/2$ regardless of the number of copies.

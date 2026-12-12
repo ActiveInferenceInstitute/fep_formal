@@ -44,9 +44,12 @@ $$ {#eq:eq_3}
 In [@eq:eq_1] the second term is **negative** log evidence.
 In [@eq:eq_3] the energy is the mean negative log joint density and
 the entropy is $-\E_q[\log q]$ with respect to the same base measure.
-For a finite alphabet this is Shannon entropy. For a density against
-volume it is differential entropy. Changing the base measure can change
-both terms while leaving the KL in [@eq:eq_1] unchanged.
+With counting measure on a finite alphabet this is Shannon entropy.
+With Lebesgue measure it is differential entropy. For example, a fair
+bit has entropy $\log 2$ relative to counting measure. Relative to its
+own law its density is one, so the same expression gives zero.
+Changing the latent base measure can change both terms while leaving
+the KL in [@eq:eq_1] unchanged.
 
 #### Three Equivalent Decompositions of Variational Free Energy {#sec:three_equivalent_decompositions}
 
