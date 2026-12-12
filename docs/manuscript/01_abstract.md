@@ -1,19 +1,36 @@
 # Abstract: Auditing Free Energy Principle Formalisms in Lean 4 {#sec:abstract}
 
-The Free Energy Principle (FEP) connects variational inference, active inference, information geometry, Bayesian mechanics, and thermodynamics, but informal presentations often leave types, finiteness conditions, and the distance between a motivating concept and its proved surrogate implicit. We present an open, version-pinned Lean 4 package for auditing that distance. Its catalog contains **{{total_topics}} stable topics** across {{total_areas}} areas, generated from a single typed join of maintained metadata, semantic review records, and canonical Lean bodies. Every topic exposes a primary theorem, its assumptions, a non-vacuity review, an acceptance probe, and a semantic disposition. Compilation maturity and scientific adequacy are therefore reported as different axes.
+When an agent reads the same hidden bit twice, how much information has it
+gained? A calculation that reuses the prior credits two bits. Conditioning
+on the first exact reading of a fair bit credits one bit in total. This
+difference affects expected free energy even when the sensor and preferences
+stay fixed.
 
-The formal kernel uses Lean **`{{lean_version}}`** on **`{{lean_toolchain}}`** with Mathlib **`{{mathlib_tag}}`**. In particular, the variational-bound and KL rows use Mathlib's native `InformationTheory.klDiv` definition and chain rule, and the fixed-point row assumes a globally quantified contraction and includes a concrete halving-map witness. The current semantic audit classifies **{{semantic_dispositions.formalized}} of {{total_topics}}** rows as directly formalized at their deliberately narrowed scopes. The schema still distinguishes proxy and gap dispositions, so a later weaker row cannot be promoted by compilation alone. The generated coverage audit records theorem, definition, import, assumption, and non-vacuity coverage for every topic.
+We use Lean 4 to study which assumptions justify inference, control and
+irreversibility claims associated with the Free Energy Principle (FEP).
+For a fixed finite latent state and a finite adaptive policy tree, the sum
+of conditional information gains equals the mutual information of the
+complete observation sequence. It reaches the prior entropy exactly when
+every leaf of positive probability identifies the state. In a separate
+decision problem, choosing a sensor after a free observation reduces
+optimal expected cost from $5/16$ to $3/16$. For finite Markov chains, a
+stationary distribution can coexist with nonzero currents. The relative
+entropy between forward and reversed samples per unit time can even diverge
+as the sampling interval shrinks.
 
-Verification evidence is fail-closed. Native compilation claims are populated only from a source-digest-bound receipt covering all {{total_topics}} topics with zero warnings and zero `sorry`; the rendered native rate is **`{{compile_rate.total}}`** and the evidence kind is **`{{verify.evidence_kind}}`**. Hermes/OpenGauss results are a separate, optional full-run contract and enter the manuscript only when an independently validated full receipt is claim-ready (`{{full.claim_ready}}`). Catalog generation by itself cannot satisfy either evidence contract. Manuscript rendering likewise validates every variable before writing to a separate build directory, so unknown placeholders and stale theorem identifiers block publication.
+FEP_Formal records the statement, hypotheses and scope of each of
+**{{total_topics}} topics** across {{total_areas}} areas.
+Review classifies **{{semantic_dispositions.formalized}}** as directly
+formalized at their stated scopes. The accompanying proofs and
+counterexamples address specified models. Applying them to a biological
+system still requires an observation model and evidence for its assumptions.
 
-This work does not prove the empirical FEP, the existence of Markov blankets for generic dynamics, or the equivalence of the catalog's many motivating formalisms. It contributes a reproducible formal-review substrate with **{{semantic_dispositions.formalized}}** directly formalized rows and explicit conditional/structural proxies; a manifested kernel spanning Bayesian inversion, variational and active inference, finite policy trees, temporal and causal structure, native finite blankets, path and exact two-state continuous-time thermodynamics, categorical and scalar exponential-family geometry, collective inference, finite risk, and learning; **{{formalism.metrics.theorem_witnessed_relations}}** checked cross-topic witnesses, separated into **{{formalism.metrics.formal_relation_witnesses}}** derivational relations and **{{formalism.metrics.formal_pairing_witnesses}}** non-implicational pairings; a warning-free acceptance target; and an explicit separation between locally satisfied capability contracts and stronger empirical or system-level claims.
+The pinned workspace uses Lean `{{lean_version}}` (`{{lean_toolchain}}`)
+and Mathlib `{{mathlib_tag}}`. The native compilation rate is
+**`{{compile_rate.total}}`** from evidence kind `{{verify.evidence_kind}}`.
+Only a validated receipt for the complete roster with zero warnings and
+zero `sorry` supports that rate. Optional Hermes/OpenGauss execution has
+a separate claim-readiness check (`{{full.claim_ready}}`). Catalog generation
+alone establishes neither result.
 
-An extended mathematical supplement organizes the formal results by carrier,
-topology, representation and evidence, following the result-family discipline
-of a pinned mathematics research corpus. Portable methods expose the exact
-contracts and authored associations; offline visualizations make support,
-identifiability and decision-alignment obstructions inspectable. These additions
-provide a mathematical transfer methodology without promoting semantic
-classifications or treating numerical illustrations as proof.
-
-**Keywords:** Free Energy Principle; Active Inference; Lean 4; Mathlib4; formal verification; variational inference; Bayesian mechanics; information geometry; theorem maturity; reproducible research.
+**Keywords:** Free Energy Principle, active inference, Lean 4, Mathlib, variational inference, Bayesian mechanics, information geometry, experiment comparison, entropy production.

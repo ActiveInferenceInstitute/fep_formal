@@ -1,15 +1,18 @@
 ## Comparative Analysis with Existing LLM-ITP Systems {#sec:comparative_analysis_with_existing_llm_itp_systems}
 
-FEP Lean is best understood as a domain catalog and evidence pipeline, not as a new automated prover. Its canonical Lean bodies are researcher-curated; the optional model reviews those bodies; the kernel checks the resulting term; and a semantic audit separately asks whether the compiled statement captures the advertised concept. Comparing only “proof success” would therefore misstate the system's task.
+FEP_Formal starts from a mathematical claim whose scope may be disputed.
+Researchers choose the formal statement and curate its proof. An optional
+model can review a proposed body. Comparing generated proofs with curated
+ones would require fixing the task at the same stage of this process.
 
-| System family | Primary task | Starting point | Typical success evidence | Relation to FEP Lean |
+| System family | Primary task | Starting point | Typical success evidence | Relation to FEP_Formal |
 |---|---|---|---|---|
 | LeanDojo / LEGO-Prover [@yang2024leandojo; @xin2024lego] | tactic/proof search | formal theorem | closed proof and benchmark result | possible downstream proof-search layer |
 | DeepSeek-Prover [@deepseek2024prover; @deepseek2025proverv2] | formal proof generation | formal or translated problems | benchmark proof acceptance | complementary to statement curation |
 | Draft, Sketch, Prove [@jiang2023draft] | autoformalization plus proof | informal proof/problem | formal statement and discharged obligations | related translation workflow at theorem scale |
 | PhysLean [@toobysmith2024] | human-led physics library | domain mathematics | reviewed definitions/theorems in Lean | closest library-building analogue |
-| FEP Lean | catalog curation, semantic audit, and evidence separation | contested domain claims | source parity + native receipt + semantic disposition | formalization-surface map for FEP |
-: LLM-ITP system families compared with FEP Lean by primary task, starting point and the evidence each typically reports.
+| FEP_Formal | catalog curation, semantic audit, and evidence separation | contested domain claims | source parity + native receipt + semantic disposition | formalization-surface map for FEP |
+: LLM-ITP system families compared with FEP_Formal by primary task, starting point and the evidence each typically reports.
 
 The distinctive contribution is the coupling of breadth with claim calibration: every row has an exact source, declaration inventory, primary theorem, assumption review, non-vacuity note, and disposition. This is not evidence that the approach outperforms proof-search systems on their benchmarks.
 
@@ -30,17 +33,40 @@ This allocation is intentionally conservative. Uniform model commentary can redu
 
 ### Comparison to Similar Projects {#sec:comparison_similar_projects}
 
-PhysLean demonstrates the value of a human-reviewed, domain-specific Lean library. FEP Lean shares the commitment to a pinned formal substrate but pursues a different shape: {{total_topics}} deliberately bounded domain instances, {{formalism.metrics.theorem_witnessed_relations}} checked cross-topic witnesses with derivational and non-implicational pairing kinds kept distinct, a reusable formal kernel, and a machine-readable capability/blocker graph rather than a single mature mathematical hierarchy. Its deepest strands include native Bayesian kernels; posterior VFE and EFE on shared finite carriers; finite-dimensional Fisher geometry; concrete blanket factorization and dynamics; path-space thermodynamics; collective inference; and asymptotic and finite-sample learning laws. Its breadth still contains intentionally small topic-scoped results. LeanDojo, LEGO-Prover, DeepSeek-Prover, Lean Copilot [@song2025copilot], and Draft, Sketch, Prove address premise selection, tactic generation, proof completion, or autoformalization. Those capabilities could assist further strengthening, but they do not decide which formal statement resolves a contested FEP interpretation.
-
-The repository makes no priority claim about being the first FEP formalization or the largest thermodynamics corpus. Such claims require a systematic, dated literature review and can become stale. Its inspectable claim is narrower: this release contains the exact catalog and formalism coverage recorded by its generated reports and bound native receipt.
+Like a domain library such as PhysLean, FEP_Formal makes definitions
+available for reuse. Its {{total_topics}} topic records add a review of
+how closely the selected theorem matches its scientific motivation.
+Proof assistants and tools such as Lean Copilot [@song2025copilot]
+can help discharge a chosen obligation. A domain reviewer must still
+judge whether the chosen statement expresses the intended claim.
 
 ### State-Space Models, Domain-Specific Languages, and Generalized Notation {#sec:gnn_dsl_complementarity}
 
-Executable Active-Inference tools and notations such as pymdp [@heins2022pymdp] or GNN [@smekal2023gnn] occupy a different layer. They specify and run model instances; Lean states and proves invariants. This package implements one such bridge from GNN. Four maintained modules carry it. `FEP.GnnDocument` (`lean/FepSketches/gnn_document.lean`) fixes the GNN abstract syntax and a `WellFormed` predicate that is decidable, so document validity is discharged by `decide` rather than asserted. `FEP.GnnDenotation` supplies `denoteDiscrete`, which sends a discrete-family document together with a conforming numeric payload to a `GenerativeModel` of `active_inference.lean` -- the same carrier the catalog's finite active-inference rows use -- and `symBoolDoc_denotation` proves that the exemplar document's denotation is definitionally the hand-written `symmetricBoolModel trueBiasedPolicyPrior`, which is exactly the executable-refines-formal statement the next paragraph names as a requirement. `FEP.GnnContinuous` does the same for a linear-Gaussian family. `FEP.GnnRenderStatements` states, and proves for the exemplar, that the pymdp, ActiveInference.jl and JAX renderings of a document agree with its denotation, and that a policy rollout equals the corresponding kernel power. Provenance runs through `fep-formal bridge`, whose certificates are pinned to source digests in `specs/gnn-bridge-w2-source-custody/source-pin.json`.
+Tools such as pymdp [@heins2022pymdp] and Generalized Notation
+Notation (GNN) [@smekal2023gnn] describe or run particular models.
+The GNN interface provides an example of the steps needed to connect
+such a model to a formal result.
 
-The obligations the bridge discharges are the normalization ones: `DiscreteConforms` requires every row of the payload to be a probability vector, and the denotation cannot be formed without those proofs. Conditional-independence obligations are not generated -- no module in the bridge states one -- and the denotation is defined for the discrete and linear-Gaussian families rather than for arbitrary GNN documents. The specification slices are `specs/gnn-bridge-*`.
+1. `FEP.GnnDocument` defines the document structure and a decidable
+   validity predicate. `FEP.GnnDenotation` interprets a discrete
+   document with a conforming numerical payload as a finite generative
+   model. Its Boolean example gives the same model as a hand-written
+   Lean definition. `FEP.GnnContinuous` treats a selected linear Gaussian
+   family.
+2. `FEP.GnnRenderStatements` compares matrix layouts for discrete
+   targets. If a target faithfully emits the payload in the specified
+   layout, its tables agree with the probabilities of the denoted
+   model. This leaves the faithfulness of an actual renderer as a
+   separate obligation.
+3. A rollout with the prescribed initial law and transition update
+   agrees with the corresponding kernel power. Applying this result
+   to an executable requires evidence that each implementation step
+   satisfies that update.
 
-This distinction matters for validation. A numerical implementation can be tested on data while a theorem can be checked for deductive correctness; neither subsumes the other. End-to-end assurance needs both, plus a proof that the executable representation refines the formal one.
+The `fep-formal bridge` commands record source identities. Numerical
+comparisons [@sec:gnn_semantic_audits] test selected examples. The
+conditional Lean statements concern the encoded tables and dynamics.
+They do not certify arbitrary generated programs.
 
 ### Our Approach vs GPT-4-Class Direct Lean Generation {#sec:gpt4_direct_comparison}
 
@@ -78,6 +104,10 @@ Native duration is measured by the receipt (`{{verify.duration_seconds}}` second
 
 ### Implications for Active Inference Practitioners {#sec:implications_for_active_inference_practitioners}
 
-The catalog and finite kernel already provide invariants that executable systems can use as specifications: support-aware policy normalization, exact transition--observation posterior reconstruction, Bellman recursion, matrix--vector message propagation, finite policy minimizers, chronological rollout, action-law pushforward, and both EFE decompositions. They do not prove that pymdp, SPM, or another implementation satisfies those statements, because no refinement mapping from implementation state to Lean objects has been supplied.
-
-The practical next step is therefore not to label the implementation “verified,” but to define that mapping and prove focused conformance lemmas. This would connect formal breadth to software behavior while preserving the manuscript's central distinction among a compiling theorem, a semantically adequate model, and an empirically validated system.
+One practical check is to run the repeated-bit experiment and inspect
+the belief entering the second reading. If an implementation returns
+two bits of gain, first check whether it reports the sum of marginal
+gains or the gain conditioned on the observed history. The expected
+values for both calculations are available in [@sec:adaptive_transcript].
+A discrepancy can identify a change in the objective as readily as
+an implementation error.
