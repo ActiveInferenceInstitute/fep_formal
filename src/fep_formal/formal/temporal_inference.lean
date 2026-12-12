@@ -1,5 +1,7 @@
 module
 public import FepSketches.controlled_markov
+public import FepSketches.variational_duality
+public import FepSketches.decision_risk
 
 @[expose] public section
 
@@ -1246,5 +1248,963 @@ theorem localUpdate_eq_oneEdge_exactMarginal {S : Type uS} [Fintype S] [Decidabl
       PTree.exactMarginal (oneEdgeTree ψ incoming neighbors i) j := by
   rw [localUpdate_eq_oneEdge_rootBelief, PTree.rootBelief_eq_exactMarginal]
 
+
+/-! ### Inhomogeneous finite paths and division-free smoothing -/
+
+namespace WeightedPath
+
+variable {S : Type*} [Fintype S] {n : ℕ}
+
+/-- Passive mass on the entire trajectory, including the initial state. -/
+noncomputable def mass (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    (ω : Fin (n + 1) → S) : ℝ :=
+  μ (ω 0) * ∏ t, K t (ω t.castSucc) (ω t.succ)
+
+/-- Integrating a function of the first state recovers the initial law. -/
+theorem initial_sum (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S) (f : S → ℝ) :
+    ∑ ω, mass μ K ω * f (ω 0) = ∑ x, μ x * f x := by
+  induction n generalizing μ f with
+  | zero =>
+    rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) S) _ (fun x => μ x * f x)
+      (fun ω => by simp [mass])]
+  | succ n ih =>
+    rw [← (Fin.consEquiv fun _ : Fin (n + 2) => S).sum_comp, Fintype.sum_prod_type]
+    apply sum_congr rfl
+    intro x _
+    let T := fun i : Fin n => K i.succ
+    have split (ω : Fin (n + 1) → S) :
+        mass μ K ((Fin.consEquiv fun _ : Fin (n + 2) => S) (x, ω)) *
+          f (((Fin.consEquiv fun _ : Fin (n + 2) => S) (x, ω)) 0) =
+          μ x * f x * (mass ((K 0).row x) T ω * 1) := by
+      change mass μ K (Fin.cons (α := fun _ => S) x ω) * f x = _
+      unfold mass
+      rw [Fin.prod_univ_succ]
+      simp only [← Fin.succ_castSucc, Fin.cons_succ, Fin.castSucc_zero, Fin.cons_zero,
+        FiniteKernel.row, T]
+      ring
+    simp_rw [split]
+    rw [← Finset.mul_sum, ih ((K 0).row x) T (fun _ => 1)]
+    simp [FiniteLaw.sum_one]
+
+/-- The normalized inhomogeneous law includes the horizon-zero experiment. -/
+noncomputable def law (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S) :
+    FiniteLaw (Fin (n + 1) → S) where
+  mass := mass μ K
+  nonneg ω := mul_nonneg (μ.nonneg _) (prod_nonneg fun t _ => (K t).nonneg _ _)
+  sum_one := by simpa [μ.sum_one] using initial_sum μ K (fun _ => 1)
+
+theorem initial_map [DecidableEq S] (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S) :
+    FiniteLaw.map (fun ω => ω 0) (law μ K) = μ := by
+  apply FiniteLaw.ext_mass
+  funext x
+  rw [FiniteLaw.map_mass]
+  simpa [mul_ite, law] using initial_sum μ K (fun y => if y = x then 1 else 0)
+
+/-- Each message includes its own site potential. -/
+noncomputable def message (K : Fin n → FiniteKernel S S) (g : Fin (n + 1) → S → ℝ) :
+    Fin (n + 1) → S → ℝ :=
+  Fin.reverseInduction (motive := fun _ => S → ℝ) (g (Fin.last n))
+    (fun t h x => g t.castSucc x * smoothingNormalizer ((K t).row x) h)
+
+theorem message_last (K : Fin n → FiniteKernel S S) (g : Fin (n + 1) → S → ℝ) :
+    message K g (Fin.last n) = g (Fin.last n) := Fin.reverseInduction_last
+
+theorem message_step (K : Fin n → FiniteKernel S S) (g : Fin (n + 1) → S → ℝ)
+    (t : Fin n) (x : S) :
+    message K g t.castSucc x =
+      g t.castSucc x * smoothingNormalizer ((K t).row x) (message K g t.succ) := by
+  unfold message
+  rw [Fin.reverseInduction_castSucc]
+
+theorem message_nonneg (K : Fin n → FiniteKernel S S) {g : Fin (n + 1) → S → ℝ}
+    (hg : ∀ i x, 0 ≤ g i x) (i : Fin (n + 1)) (x : S) : 0 ≤ message K g i x := by
+  induction i using Fin.reverseInduction generalizing x with
+  | last => rw [message_last]; exact hg _ _
+  | cast t ih =>
+    rw [message_step]
+    exact mul_nonneg (hg _ _) (terminalBackwardWeight_nonneg _ _ ih _)
+
+/-- A local change of measure telescopes without division, including null rows. -/
+private theorem telescope {a b : Fin n → ℝ} {h g : Fin (n + 1) → ℝ}
+    (last : h (Fin.last n) = g (Fin.last n))
+    (step : ∀ t : Fin n, h t.castSucc * a t = g t.castSucc * b t * h t.succ) :
+    h 0 * ∏ t, a t = (∏ t, b t) * ∏ t, g t := by
+  induction n with
+  | zero => simpa using last
+  | succ n ih =>
+    have tail := ih (a := fun i => a i.succ) (b := fun i => b i.succ)
+      (h := fun i => h i.succ) (g := fun i => g i.succ) last (fun i => step i.succ)
+    rw [Fin.prod_univ_succ a, Fin.prod_univ_succ b, Fin.prod_univ_succ g, ← mul_assoc]
+    rw [show h 0 * a 0 = g 0 * b 0 * h (0 : Fin (n + 1)).succ from step 0,
+      mul_assoc, tail]
+    ring
+
+/-- Arbitrary stochastic rows are used only when the local denominator vanishes. -/
+noncomputable def tilt (K : Fin n → FiniteKernel S S) {g : Fin (n + 1) → S → ℝ}
+    (hg : ∀ i x, 0 ≤ g i x) (fallback : Fin n → FiniteLaw S) (t : Fin n) :
+    FiniteKernel S S :=
+  terminalTiltKernel (K t) (message K g t.succ) (message_nonneg K hg _) (fallback t)
+
+theorem factor (K : Fin n → FiniteKernel S S) {g : Fin (n + 1) → S → ℝ}
+    (hg : ∀ i x, 0 ≤ g i x) (fallback : Fin n → FiniteLaw S) (ω : Fin (n + 1) → S) :
+    message K g 0 (ω 0) * ∏ t, tilt K hg fallback t (ω t.castSucc) (ω t.succ) =
+      (∏ t, K t (ω t.castSucc) (ω t.succ)) * ∏ i, g i (ω i) := by
+  apply telescope (h := fun i => message K g i (ω i)) (g := fun i => g i (ω i))
+  · rw [message_last]
+  intro t
+  rw [message_step, mul_assoc, mul_comm (smoothingNormalizer ..)]
+  unfold tilt
+  rw [terminalTiltKernel_factorization, mul_assoc]
+
+/-- Total evidence, including the case of a completely null observation. -/
+theorem partition (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x) :
+    smoothingNormalizer μ (message K g 0) =
+      ∑ ω, law μ K ω * ∏ i, g i (ω i) := by
+  let F : Fin n → FiniteLaw S := fun _ => μ
+  rw [smoothingNormalizer, ← initial_sum μ (tilt K hg F)]
+  apply sum_congr rfl
+  intro ω _
+  change _ = mass μ K ω * _
+  unfold mass
+  rw [mul_assoc, mul_comm _ (message ..), factor, mul_assoc]
+
+/-- Tilt both the initial distribution and the transition kernels. -/
+noncomputable def smooth (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x)
+    (hz : 0 < smoothingNormalizer μ (message K g 0)) (F : Fin n → FiniteLaw S) :=
+  law (forwardBackwardSmoothing μ _ (message_nonneg K hg 0) hz) (tilt K hg F)
+
+theorem smooth_mass (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x)
+    (hz : 0 < smoothingNormalizer μ (message K g 0)) (F : Fin n → FiniteLaw S)
+    (ω : Fin (n + 1) → S) :
+    smooth μ K hg hz F ω =
+      (law μ K ω * ∏ i, g i (ω i)) / smoothingNormalizer μ (message K g 0) := by
+  unfold smooth law mass forwardBackwardSmoothing
+  dsimp only
+  rw [div_mul_eq_mul_div, mul_assoc, factor, mul_assoc]
+
+theorem fallback_invariant (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x)
+    (hz : 0 < smoothingNormalizer μ (message K g 0)) (F G : Fin n → FiniteLaw S) :
+    smooth μ K hg hz F = smooth μ K hg hz G := by
+  apply FiniteLaw.ext_mass
+  funext ω
+  rw [smooth_mass, smooth_mass]
+
+/-- A different fallback may be chosen for every pair of time and source state. -/
+noncomputable def rowTilt (K : Fin n → FiniteKernel S S) {g : Fin (n + 1) → S → ℝ}
+    (hg : ∀ i x, 0 ≤ g i x) (F : Fin n → S → FiniteLaw S) (t : Fin n) :
+    FiniteKernel S S where
+  mass x := (tilt K hg (fun s => F s x) t).mass x
+  nonneg x := (tilt K hg (fun s => F s x) t).nonneg x
+  sum_one x := (tilt K hg (fun s => F s x) t).sum_one x
+
+/-- Each path uses one row per transition time. Specializing the time-only
+formula on that path gives the same law for every row assignment. -/
+theorem row_fallback_invariant (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x)
+    (hz : 0 < smoothingNormalizer μ (message K g 0)) (F : Fin n → S → FiniteLaw S)
+    (G : Fin n → FiniteLaw S) :
+    law (forwardBackwardSmoothing μ _ (message_nonneg K hg 0) hz) (rowTilt K hg F) =
+      smooth μ K hg hz G := by
+  apply FiniteLaw.ext_mass
+  funext ω
+  let H := fun t : Fin n => F t (ω t.castSucc)
+  rw [← fallback_invariant μ K hg hz H G]
+  rfl
+
+theorem zero_terminal (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {g : Fin (n + 1) → S → ℝ} (hg : ∀ i x, 0 ≤ g i x)
+    (hzero : ∀ x, g (Fin.last n) x = 0) : smoothingNormalizer μ (message K g 0) = 0 := by
+  rw [partition μ K hg]
+  apply sum_eq_zero
+  intro ω _
+  rw [prod_eq_zero (mem_univ (Fin.last n)) (hzero _), mul_zero]
+
+theorem horizon_zero (μ : FiniteLaw S) (K : Fin 0 → FiniteKernel S S)
+    (g : Fin 1 → S → ℝ) :
+    smoothingNormalizer μ (message K g 0) = ∑ x, μ x * g 0 x := by
+  rw [show message K g 0 = g 0 from message_last K g]
+  rfl
+
+/-- Terminal-only weighting gives the older same-state two-step smoother. -/
+theorem two_steps (μ : FiniteLaw S) (A B : FiniteKernel S S)
+    (w : S → ℝ) (hw : ∀ x, 0 ≤ w x)
+    (hz : 0 < smoothingNormalizer μ (terminalBackwardWeight A (terminalBackwardWeight B w)))
+    (g : Fin 3 → S → ℝ) (hg : ∀ i x, 0 ≤ g i x)
+    (h₀ : g 0 = fun _ => 1) (h₁ : g 1 = fun _ => 1) (h₂ : g 2 = w)
+    (F : Fin 2 → FiniteLaw S) (ω : Fin 3 → S) :
+    ∃ hp : 0 < smoothingNormalizer μ (message ![A,B] g 0),
+      smooth μ ![A,B] hg hp F ω =
+        terminalTiltTwoStepPath μ A B w hw hz (F 0) (F 1) (ω 0, ω 1, ω 2) := by
+  have m₂ : message ![A,B] g 2 = w := (message_last ![A,B] g).trans h₂
+  have m₁ : message ![A,B] g 1 = terminalBackwardWeight B w := by
+    funext x
+    exact (message_step ![A,B] g 1 x).trans (by
+      change g 1 x * smoothingNormalizer (B.row x) (message ![A,B] g 2) = _
+      rw [h₁, m₂, one_mul]; rfl)
+  have m₀ : message ![A,B] g 0 = terminalBackwardWeight A (terminalBackwardWeight B w) := by
+    funext x
+    exact (message_step ![A,B] g 0 x).trans (by
+      change g 0 x * smoothingNormalizer (A.row x) (message ![A,B] g 1) = _
+      rw [h₀, m₁, one_mul]; rfl)
+  refine ⟨by rwa [m₀], ?_⟩
+  rw [smooth_mass, terminalTiltTwoStepPath_mass, m₀]
+  simp [law, mass, Fin.prod_univ_two, Fin.prod_univ_three, h₀, h₁, h₂, mul_assoc]
+
+/-- Draw a fair bit once and then copy twice. -/
+noncomputable def drawCopy : Fin 3 → FiniteKernel Bool Bool :=
+  ![⟨fun _ => FiniteLaw.uniform.mass, fun _ => FiniteLaw.uniform.nonneg,
+    fun _ => FiniteLaw.uniform.sum_one⟩, FiniteKernel.identity, FiniteKernel.identity]
+
+def finalTrue : Fin 4 → Bool → ℝ := ![fun _ => 1, fun _ => 1, fun _ => 1, boolTerminalEvent]
+
+theorem finalTrue_nonneg (t : Fin 4) (x : Bool) : 0 ≤ finalTrue t x := by
+  fin_cases t <;> cases x <;> norm_num [finalTrue, boolTerminalEvent]
+
+theorem drawCopy_evidence :
+    smoothingNormalizer (FiniteLaw.pointMass false) (message drawCopy finalTrue 0) = 1 / 2 ∧
+    message drawCopy finalTrue 1 false = 0 := by
+  have h₃ : message drawCopy finalTrue 3 = boolTerminalEvent := message_last _ _
+  have h₂ : message drawCopy finalTrue 2 = boolTerminalEvent := by
+    funext x
+    refine (message_step drawCopy finalTrue 2 x).trans ?_
+    change 1 * smoothingNormalizer (FiniteKernel.identity.row x)
+      (message drawCopy finalTrue 3) = _
+    rw [h₃]
+    simp [smoothingNormalizer, FiniteKernel.row, FiniteKernel.identity, FiniteKernel.deterministic]
+  have h₁ : message drawCopy finalTrue 1 = boolTerminalEvent := by
+    funext x
+    refine (message_step drawCopy finalTrue 1 x).trans ?_
+    change 1 * smoothingNormalizer (FiniteKernel.identity.row x)
+      (message drawCopy finalTrue 2) = _
+    rw [h₂]
+    simp [smoothingNormalizer, FiniteKernel.row, FiniteKernel.identity, FiniteKernel.deterministic]
+  have h₀ : message drawCopy finalTrue 0 false = 1 / 2 := by
+    refine (message_step drawCopy finalTrue 0 false).trans ?_
+    change 1 * smoothingNormalizer FiniteLaw.uniform (message drawCopy finalTrue 1) = _
+    rw [h₁]
+    norm_num [smoothingNormalizer, FiniteLaw.uniform, Fintype.sum_bool, boolTerminalEvent]
+  refine ⟨?_, by rw [h₁]; rfl⟩
+  simpa [smoothingNormalizer, FiniteLaw.pointMass] using h₀
+
+theorem drawCopy_null :
+    let μ := FiniteLaw.pointMass false
+    let h : 0 < smoothingNormalizer μ (message drawCopy finalTrue 0) :=
+      drawCopy_evidence.1.symm ▸ (by norm_num : (0 : ℝ) < 1 / 2)
+    let Q := fun b => smooth μ drawCopy finalTrue_nonneg h (fun _ => FiniteLaw.pointMass b)
+    law μ drawCopy (fun _ => false) = 1 / 2 ∧
+    Q false (fun _ => false) = 0 ∧ Q false = Q true := by
+  dsimp only
+  refine ⟨?_, ?_, fallback_invariant ..⟩
+  · norm_num [law, mass, drawCopy, Fin.prod_univ_three, FiniteLaw.pointMass,
+      FiniteLaw.uniform, FiniteKernel.identity, FiniteKernel.deterministic]
+  · rw [smooth_mass, prod_eq_zero (mem_univ 3) (by rfl), mul_zero, zero_div]
+
+end WeightedPath
+
+/-! ### Path-space control with a fixed initial distribution -/
+
+namespace WeightedPath
+
+open FEP.VariationalDuality FEP.FiniteInformation
+
+variable {S A : Type*} [Fintype S] [Fintype A] {n : ℕ}
+
+theorem normalizer_pos (p : FiniteLaw A) {f : A → ℝ} (hf : ∀ x, 0 < f x) :
+    0 < smoothingNormalizer p f := by
+  obtain ⟨x, hx⟩ : ∃ x, 0 < p x := by
+    by_contra! hn
+    have : (∑ x, p x) ≤ 0 := Finset.sum_nonpos fun x _ => hn x
+    rw [p.sum_one] at this
+    norm_num at this
+  exact Finset.sum_pos' (fun y _ => mul_nonneg (p.nonneg _) (hf _).le)
+    ⟨x, mem_univ x, mul_pos hx (hf x)⟩
+
+theorem message_pos (K : Fin n → FiniteKernel S S) {g : Fin (n + 1) → S → ℝ}
+    (hg : ∀ i x, 0 < g i x) (i : Fin (n + 1)) (x : S) : 0 < message K g i x := by
+  induction i using Fin.reverseInduction generalizing x with
+  | last => rw [message_last]; exact hg _ _
+  | cast t ih =>
+    rw [message_step]
+    exact mul_pos (hg _ _) (normalizer_pos _ ih)
+
+/-- Log ratio on occupied atoms suffices. Costs and offsets may be signed. -/
+theorem objective_gap (Q R P : FiniteLaw A) (τ : ℝ) (C V : A → ℝ)
+    (hR : ∀ x, Q x ≠ 0 → 0 < R x) (hP : ∀ x, Q x ≠ 0 → 0 < P x)
+    (h : ∀ x, Q x ≠ 0 → τ * (Real.log (P x) - Real.log (R x)) = V x - C x) :
+    expectation Q C + τ * finiteKL Q R - expectation Q V = τ * finiteKL Q P := by
+  rw [finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport _ _ hR,
+    finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport _ _ hP]
+  suffices expectation Q C - expectation Q V =
+      τ * (crossEntropy Q P - crossEntropy Q R) by linarith
+  unfold expectation crossEntropy
+  rw [← sum_sub_distrib, ← sum_sub_distrib, mul_sum]
+  apply sum_congr rfl
+  intro x _
+  by_cases hx : Q x = 0
+  · simp [hx]
+  linear_combination Q x * h x hx
+
+/-- Exponential site weights, including the cost at the terminal time. -/
+noncomputable def weight (τ : ℝ) (c : Fin (n + 1) → S → ℝ) (i : Fin (n + 1)) (x : S) :=
+  Real.exp (-(c i x / τ))
+
+omit [Fintype S] in
+theorem weight_pos (τ : ℝ) (c : Fin (n + 1) → S → ℝ) (i : Fin (n + 1)) (x : S) :
+    0 < weight τ c i x := Real.exp_pos _
+
+noncomputable def value (τ : ℝ) (K : Fin n → FiniteKernel S S)
+    (c : Fin (n + 1) → S → ℝ) (i : Fin (n + 1)) (x : S) :=
+  -τ * Real.log (message K (weight τ c) i x)
+
+theorem backup (τ : ℝ) (K : Fin n → FiniteKernel S S) (c : Fin (n + 1) → S → ℝ)
+    (t : Fin n) :
+    message K (weight τ c) t.castSucc =
+      desirabilityStep (K t) (fun x => c t.castSucc x / τ) (message K (weight τ c) t.succ) ∧
+    ∀ x, 0 < smoothingNormalizer ((K t).row x) (message K (weight τ c) t.succ) := by
+  exact ⟨funext (message_step _ _ _), fun _ => normalizer_pos _ (message_pos K (weight_pos τ c) _)⟩
+
+/-- Passive and optimal path laws start from exactly the same law. -/
+noncomputable def optimal (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    (τ : ℝ) (c : Fin (n + 1) → S → ℝ) :=
+  law μ (tilt K (fun i x => (weight_pos τ c i x).le) (fun _ => μ))
+
+theorem conditional_factor (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    (τ : ℝ) (c : Fin (n + 1) → S → ℝ) (ω : Fin (n + 1) → S) :
+    optimal μ K τ c ω * message K (weight τ c) 0 (ω 0) =
+      law μ K ω * Real.exp (-(∑ i, c i (ω i)) / τ) := by
+  unfold optimal law mass
+  dsimp only
+  rw [mul_assoc, mul_comm _ (message ..), factor, mul_assoc]
+  simp_rw [weight, ← Real.exp_sum, sum_neg_distrib, ← Finset.sum_div, neg_div]
+
+theorem optimal_support (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    (τ : ℝ) (c : Fin (n + 1) → S → ℝ) (ω : Fin (n + 1) → S) :
+    0 < optimal μ K τ c ω ↔ 0 < law μ K ω := by
+  rw [← mul_pos_iff_of_pos_right (message_pos K (weight_pos τ c) 0 (ω 0)),
+    conditional_factor, mul_pos_iff_of_pos_right (Real.exp_pos _)]
+
+/-- Every competitor with the right initial law is allowed, including non-Markov laws. -/
+theorem path_gap [DecidableEq S] (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {τ : ℝ} (hτ : 0 < τ) (c : Fin (n + 1) → S → ℝ) (Q : FiniteLaw (Fin (n + 1) → S))
+    (hμ : FiniteLaw.map (fun ω => ω 0) Q = μ) (hs : ∀ ω, Q ω ≠ 0 → 0 < law μ K ω) :
+    expectation Q (fun ω => ∑ i, c i (ω i)) + τ * finiteKL Q (law μ K) -
+      expectation μ (value τ K c 0) = τ * finiteKL Q (optimal μ K τ c) := by
+  have hc : expectation μ (value τ K c 0) = expectation Q (fun ω => value τ K c 0 (ω 0)) := by
+    rw [← hμ]
+    exact smoothingNormalizer_map Q _ _
+  rw [hc]
+  have hp := fun ω h => (optimal_support μ K τ c ω).mpr (hs ω h)
+  apply objective_gap _ _ _ _ _ _ hs hp
+  intro ω hω
+  have e := congrArg Real.log (conditional_factor μ K τ c ω)
+  rw [Real.log_mul (hp ω hω).ne' (message_pos K (weight_pos τ c) _ _).ne',
+    Real.log_mul (hs ω hω).ne' (Real.exp_pos _).ne', Real.log_exp] at e
+  unfold value
+  rw [show Real.log (optimal μ K τ c ω) - Real.log (law μ K ω) =
+    -(∑ i, c i (ω i)) / τ - Real.log (message K (weight τ c) 0 (ω 0)) by linarith]
+  field_simp
+  ring
+
+theorem unique_optimum [DecidableEq S] (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S)
+    {τ : ℝ} (hτ : 0 < τ) (c : Fin (n + 1) → S → ℝ) :
+    let P := optimal μ K τ c
+    FiniteLaw.map (fun ω => ω 0) P = μ ∧ (∀ ω, P ω ≠ 0 → 0 < law μ K ω) ∧
+    ∀ Q : FiniteLaw (Fin (n + 1) → S), FiniteLaw.map (fun ω => ω 0) Q = μ →
+      (∀ ω, Q ω ≠ 0 → 0 < law μ K ω) →
+      let J := expectation Q (fun ω => ∑ i, c i (ω i)) + τ * finiteKL Q (law μ K)
+      expectation μ (value τ K c 0) ≤ J ∧ (J = expectation μ (value τ K c 0) ↔ Q = P) := by
+  refine ⟨initial_map .., fun ω h => (optimal_support ..).mp
+    (lt_of_le_of_ne ((optimal μ K τ c).nonneg ω) (Ne.symm h)), ?_⟩
+  intro Q hμ hs
+  dsimp only
+  rw [← sub_nonneg, path_gap μ K hτ c Q hμ hs, ← sub_eq_zero, path_gap μ K hτ c Q hμ hs]
+  exact ⟨mul_nonneg hτ.le (finiteKL_nonneg _ _), by
+    rw [mul_eq_zero, or_iff_right hτ.ne', finiteKL_eq_zero_iff]⟩
+
+/-- A tilted row is feasible, attains the Bellman bound, and is its unique minimizer. -/
+theorem bellman (K : Fin n → FiniteKernel S S) {τ : ℝ} (hτ : 0 < τ)
+    (c : Fin (n + 1) → S → ℝ) (F : Fin n → FiniteLaw S) (t : Fin n) (x : S) :
+    let R := (K t).row x
+    let P := (tilt K (fun i y => (weight_pos τ c i y).le) F t).row x
+    (∀ y, P y ≠ 0 → 0 < R y) ∧
+    ∀ q : FiniteLaw S, (∀ y, q y ≠ 0 → 0 < R y) →
+      let J := c t.castSucc x + expectation q (value τ K c t.succ) + τ * finiteKL q R
+      J - value τ K c t.castSucc x = τ * finiteKL q P ∧
+      value τ K c t.castSucc x ≤ J ∧ (J = value τ K c t.castSucc x ↔ q = P) := by
+  intro R P
+  let z := message K (weight τ c)
+  have hz := message_pos K (weight_pos τ c)
+  have hb := (backup τ K c t).2 x
+  have fact (y : S) : P y * smoothingNormalizer R (z t.succ) = R y * z t.succ y :=
+    terminalTiltKernel_factorization _ _ (message_nonneg K (fun i y =>
+      (weight_pos τ c i y).le) _) (F t) x y
+  have sup (y : S) : 0 < P y ↔ 0 < R y := by
+    rw [← mul_pos_iff_of_pos_right (show 0 < smoothingNormalizer R (z t.succ) from hb),
+      fact, mul_pos_iff_of_pos_right (show 0 < z t.succ y from hz _ _)]
+  refine ⟨fun y h => (sup y).mp (lt_of_le_of_ne (P.nonneg y) (Ne.symm h)), ?_⟩
+  intro q hq J
+  have hp := fun y h => (sup y).mpr (hq y h)
+  have gap : J - value τ K c t.castSucc x = τ * finiteKL q P := by
+    have h := objective_gap q R P τ (value τ K c t.succ)
+      (fun _ => value τ K c t.castSucc x - c t.castSucc x) hq hp
+    have eq : (∀ y, q y ≠ 0 → τ * (Real.log (P y) - Real.log (R y)) =
+        value τ K c t.castSucc x - c t.castSucc x - value τ K c t.succ y) := by
+      intro y hy
+      have e := congrArg Real.log (fact y)
+      rw [Real.log_mul (hp y hy).ne' hb.ne', Real.log_mul (hq y hy).ne' (hz _ _).ne'] at e
+      unfold value
+      rw [message_step, Real.log_mul (weight_pos ..).ne' hb.ne', weight, Real.log_exp]
+      change Real.log (P y) + Real.log (smoothingNormalizer ((K t).row x)
+        (message K (weight τ c) t.succ)) =
+        Real.log (R y) + Real.log (message K (weight τ c) t.succ y) at e
+      rw [show Real.log (P y) - Real.log (R y) = Real.log (message K (weight τ c) t.succ y) -
+        Real.log (smoothingNormalizer ((K t).row x) (message K (weight τ c) t.succ)) by linarith]
+      field_simp
+      ring
+    specialize h eq
+    rw [show expectation q (fun _ => value τ K c t.castSucc x - c t.castSucc x) =
+      value τ K c t.castSucc x - c t.castSucc x by
+        unfold expectation; rw [← sum_mul, q.sum_one, one_mul]] at h
+    unfold J
+    linarith
+  refine ⟨gap, sub_nonneg.mp (gap.symm ▸ mul_nonneg hτ.le (finiteKL_nonneg q P)), ?_⟩
+  rw [← sub_eq_zero, gap, mul_eq_zero, or_iff_right hτ.ne', finiteKL_eq_zero_iff]
+
+/-! #### A fair passive row and the cost of preserving the initial marginal -/
+
+noncomputable def logCost : Fin 2 → Bool → ℝ :=
+  ![fun _ => 0, fun b => if b then Real.log 3 else 0]
+
+noncomputable def fairRow : Fin 1 → FiniteKernel Bool Bool := fun _ => drawCopy 0
+
+private theorem low_high :
+    weight 1 logCost 1 false = 1 ∧ weight 1 logCost 1 true = 1 / 3 := by
+  norm_num [weight, logCost, Real.exp_neg, Real.exp_log]
+
+private theorem one_step (K : Fin 1 → FiniteKernel Bool Bool) (x : Bool) :
+    message K (weight 1 logCost) 0 x = K 0 x false + K 0 x true / 3 := by
+  have ht : message K (weight 1 logCost) 1 = weight 1 logCost 1 := message_last _ _
+  refine (message_step K (weight 1 logCost) 0 x).trans ?_
+  change weight 1 logCost 0 x * smoothingNormalizer ((K 0).row x)
+    (message K (weight 1 logCost) 1) = _
+  rw [ht, smoothingNormalizer, Fintype.sum_bool, low_high.1, low_high.2]
+  norm_num [weight, logCost, FiniteKernel.row]
+  ring
+
+theorem fair_control :
+    let P := optimal (FiniteLaw.pointMass false) fairRow 1 logCost
+    P ![false,false] = 3 / 4 ∧ P ![false,true] = 1 / 4 ∧
+      value 1 fairRow logCost 0 false = Real.log (3 / 2) := by
+  have hz : message fairRow (weight 1 logCost) 0 false = 2/3 := by
+    rw [one_step]; norm_num [fairRow, drawCopy, FiniteLaw.uniform]
+  refine ⟨?_, ?_, ?_⟩
+  · apply mul_right_cancel₀ (show message fairRow (weight 1 logCost) 0 false ≠ 0 by rw [hz]; norm_num)
+    erw [conditional_factor, hz, Fin.sum_univ_succ]
+    norm_num [law, mass, fairRow, drawCopy, FiniteLaw.uniform, FiniteLaw.pointMass, logCost]
+  · apply mul_right_cancel₀ (show message fairRow (weight 1 logCost) 0 false ≠ 0 by rw [hz]; norm_num)
+    erw [conditional_factor, hz, Fin.sum_univ_succ]
+    norm_num [law, mass, fairRow, drawCopy, FiniteLaw.uniform, FiniteLaw.pointMass,
+      logCost, Real.exp_neg, Real.exp_log]
+  · rw [value, hz, neg_one_mul, ← Real.log_inv]
+    norm_num
+
+noncomputable def copyBit : Fin 1 → FiniteKernel Bool Bool := fun _ => FiniteKernel.identity
+
+/-- The global tilt puts 3/4 mass on an initial false. The fixed-initial law stays fair. -/
+theorem fixed_initial_witness :
+    let μ : FiniteLaw Bool := FiniteLaw.uniform
+    let g := weight 1 logCost
+    let hp : 0 < smoothingNormalizer μ (message copyBit g 0) :=
+      normalizer_pos μ (message_pos copyBit (weight_pos 1 logCost) 0)
+    let G := smooth μ copyBit (fun i x => (weight_pos 1 logCost i x).le) hp (fun _ => μ)
+    let P := optimal μ copyBit 1 logCost
+    FiniteLaw.map (fun ω => ω 0) P = μ ∧
+      expectation μ (value 1 copyBit logCost 0) = Real.log 3 / 2 ∧
+      FiniteLaw.map (fun ω => ω 0) G false = 3 / 4 ∧
+      FiniteLaw.map (fun ω => ω 0) G true = 1 / 4 := by
+  intro μ g hp G P
+  refine ⟨initial_map .., ?_, ?_⟩
+  · norm_num [expectation, Fintype.sum_bool, μ, FiniteLaw.uniform, value, one_step,
+      copyBit, FiniteKernel.identity, FiniteKernel.deterministic, one_div, Real.log_inv]
+    rw [one_div (3 : ℝ), Real.log_inv]
+    ring
+  · unfold G smooth
+    rw [initial_map]
+    norm_num [forwardBackwardSmoothing, smoothingNormalizer, Fintype.sum_bool,
+      μ, FiniteLaw.uniform, g, one_step, copyBit, FiniteKernel.identity,
+      FiniteKernel.deterministic]
+
+theorem unreachable_controllers :
+    let K : Fin 1 → FiniteKernel Bool Bool := fun _ => FiniteKernel.deterministic (fun _ => false)
+    K ≠ copyBit ∧ law (FiniteLaw.pointMass false) K = law (FiniteLaw.pointMass false) copyBit := by
+  intro K
+  constructor
+  · intro h
+    have he := congrArg (fun k : Fin 1 → FiniteKernel Bool Bool => k 0 true true) h
+    norm_num [K, copyBit, FiniteKernel.identity, FiniteKernel.deterministic] at he
+  · apply FiniteLaw.ext_mass
+    funext ω
+    cases h : ω 0 <;> simp [law, mass, K, copyBit, FiniteKernel.identity,
+      FiniteKernel.deterministic, FiniteLaw.pointMass, h]
+
+end WeightedPath
+
+/-! ### Finite Schrödinger bridges
+
+The endpoint projection works for rectangular tables. The lift needs positivity
+only on the readout space, so passive paths may have zero probability.
+-/
+
+namespace Bridge
+
+open FEP.VariationalDuality FEP.FiniteInformation FEP.DecisionRisk
+
+variable {X Y Ω : Type*} [Fintype X] [Fintype Y] [Fintype Ω]
+
+def Coupling (p : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y) : Prop :=
+  p.fstMarginal = a ∧ p.sndMarginal = b
+
+/-- A multiplicative representation includes strict positivity of both potentials. -/
+def Scaling (r p : FiniteLaw (X × Y)) (u : X → ℝ) (v : Y → ℝ) : Prop :=
+  (∀ i, 0 < u i) ∧ (∀ j, 0 < v j) ∧ ∀ i j, p (i,j) = u i * r (i,j) * v j
+
+theorem scaling_exists (r : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y)
+    (hr : ∀ z, 0 < r z) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j) :
+    ∃ p : FiniteLaw (X × Y), Coupling p a b ∧ ∃ u v, Scaling r p u v := by
+  classical
+  let T : X ⊕ Y → X × Y → ℝ := Sum.elim
+    (fun i z => if z.1 = i then 1 else 0) (fun j z => if z.2 = j then 1 else 0)
+  let d : X ⊕ Y → ℝ := Sum.elim a.mass b.mass
+  have left (p : FiniteLaw (X × Y)) (i : X) : expectation p (T (.inl i)) = p.fstMarginal i := by
+    simp [expectation, T, Fintype.sum_prod_type, mul_ite, FiniteLaw.fstMarginal]
+    rw [Finset.sum_comm]
+    simp
+  have right (p : FiniteLaw (X × Y)) (j : Y) : expectation p (T (.inr j)) = p.sndMarginal j := by
+    simp [expectation, T, Fintype.sum_prod_type, mul_ite, FiniteLaw.sndMarginal]
+  have feasible (k : X ⊕ Y) : expectation (a.product b) (T k) = d k := by
+    cases k with
+    | inl i => exact (left _ i).trans (FiniteLaw.product_fstMarginal_mass a b i)
+    | inr j => exact (right _ j).trans (FiniteLaw.product_sndMarginal_mass a b j)
+  obtain ⟨p, hp, hm, c, l, he⟩ := interior_moment_projection r hr T d (a.product b)
+    (fun z => mul_pos (ha z.1) (hb z.2)) feasible
+  let k := c - ∑ j, l j * d j
+  refine ⟨p, ⟨FiniteLaw.ext_mass (funext fun i => (left p i).symm.trans (hm (.inl i))),
+    FiniteLaw.ext_mass (funext fun j => (right p j).symm.trans (hm (.inr j)))⟩,
+    fun i => Real.exp (k + l (.inl i)), fun j => Real.exp (l (.inr j)),
+    fun _ => Real.exp_pos _, fun _ => Real.exp_pos _, ?_⟩
+  intro i j
+  have eq := he (i,j)
+  simp_rw [mul_sub] at eq
+  rw [sum_sub_distrib, Fintype.sum_sum_type] at eq
+  have e : Real.log (p (i,j) / r (i,j)) = k + l (.inl i) + l (.inr j) := by
+    simp only [T, Sum.elim_inl, Sum.elim_inr, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, mem_univ, ite_true] at eq
+    unfold k
+    linarith
+  have m := congrArg Real.exp e
+  rw [Real.exp_log (div_pos (hp _) (hr _)), Real.exp_add, div_eq_iff (hr _).ne'] at m
+  rw [m]; ring
+
+/-- Full endpoint support leaves exactly one reciprocal scalar freedom. -/
+theorem potentials_unique {r p : FiniteLaw (X × Y)} {u u' : X → ℝ} {v v' : Y → ℝ}
+    (hr : ∀ z, 0 < r z) (h : Scaling r p u v) (h' : Scaling r p u' v') :
+    ∃ c : ℝ, 0 < c ∧ (∀ i, u' i = c * u i) ∧ (∀ j, v' j = v j / c) := by
+  obtain ⟨⟨i₀,j₀⟩, _⟩ : ∃ z, 0 < r z := by
+    by_contra! hn
+    have hi := Finset.sum_nonpos (s := Finset.univ) (fun z _ => hn z)
+    rw [r.sum_one] at hi
+    norm_num at hi
+  have eq (i : X) (j : Y) : u i * v j = u' i * v' j := by
+    apply mul_right_cancel₀ (hr (i,j)).ne'
+    rw [mul_right_comm, ← h.2.2, h'.2.2, mul_right_comm]
+  refine ⟨v j₀ / v' j₀, div_pos (h.2.1 _) (h'.2.1 _), ?_, ?_⟩
+  · intro i
+    field_simp [(h'.2.1 j₀).ne']
+    linarith [eq i j₀]
+  · intro j
+    field_simp [(h.2.1 j₀).ne', (h'.2.1 j₀).ne']
+    apply mul_left_cancel₀ (h.1 i₀).ne'
+    linear_combination v' j * eq i₀ j₀ - v' j₀ * eq i₀ j
+
+variable [DecidableEq X] [DecidableEq Y]
+
+/-- The passive conditional bridge, mixed with an arbitrary endpoint table. -/
+noncomputable def lift (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p : FiniteLaw (X × Y)) : FiniteLaw Ω where
+  mass ω := R ω * (p (f ω) / R.map f (f ω))
+  nonneg ω := mul_nonneg (R.nonneg _) (div_nonneg (p.nonneg _) (hr _).le)
+  sum_one := by
+    change smoothingNormalizer R (fun ω => p (f ω) / R.map f (f ω)) = 1
+    rw [← smoothingNormalizer_map R f (fun z => p z / R.map f z)]
+    unfold smoothingNormalizer
+    rw [← p.sum_one]
+    apply sum_congr rfl
+    exact fun z _ => mul_div_cancel₀ _ (hr z).ne'
+
+theorem lift_map (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p : FiniteLaw (X × Y)) : (lift R f hr p).map f = p := by
+  apply FiniteLaw.ext_mass
+  funext z
+  calc
+    _ = R.map f z * (p z / R.map f z) := by
+      rw [FiniteLaw.map_mass, FiniteLaw.map_mass f R z, sum_mul]
+      apply sum_congr rfl
+      intro ω _
+      by_cases h : f ω = z <;> simp [lift, h]
+    _ = p z := mul_div_cancel₀ _ (hr z).ne'
+
+theorem lift_supported (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p : FiniteLaw (X × Y)) (ω : Ω)
+    (h : lift R f hr p ω ≠ 0) : 0 < R ω :=
+  lt_of_le_of_ne (R.nonneg _) (Ne.symm (mul_ne_zero_iff.mp h).1)
+
+theorem det_map (Q : FiniteLaw Ω) (f : Ω → X × Y) :
+    (FiniteKernel.deterministic f).predictive Q = Q.map f := by
+  apply FiniteLaw.ext_mass
+  funext z
+  simp [FiniteKernel.predictive_mass, FiniteKernel.deterministic,
+    FiniteLaw.map_mass, eq_comm, mul_ite]
+
+/-- Conditioning on any occupied endpoint pair gives the passive conditional path law. -/
+theorem conditional_lift (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p : FiniteLaw (X × Y)) (z : X × Y) (hz : p z ≠ 0) :
+    (bayesReverse (lift R f hr p) (FiniteKernel.deterministic f) (fun _ => R)).row z =
+    (bayesReverse R (FiniteKernel.deterministic f) (fun _ => R)).row z := by
+  apply FiniteLaw.ext_mass
+  funext ω
+  let K := FiniteKernel.deterministic f
+  change bayesReverse (lift R f hr p) K (fun _ => R) z ω = bayesReverse R K (fun _ => R) z ω
+  have left := bayesReverse_joint (lift R f hr p) K (fun _ => R) z ω
+  have right := bayesReverse_joint R K (fun _ => R) z ω
+  rw [show K.predictive _ = _ from det_map (lift R f hr p) f, lift_map] at left
+  rw [show K.predictive _ = _ from det_map R f] at right
+  apply mul_left_cancel₀ hz
+  rw [left]
+  by_cases h : f ω = z
+  · change R ω * (p (f ω) / R.map f (f ω)) * K ω z = _
+    rw [h]
+    rw [mul_right_comm, ← right, mul_right_comm, mul_div_cancel₀ _ (hr z).ne']
+  · have hk : K ω z = 0 := ite_eq_right (Ne.symm h)
+    rw [hk, mul_zero] at right
+    rw [hk, mul_zero, (mul_eq_zero.mp right).resolve_left (hr z).ne', mul_zero]
+
+theorem endpoint_chain (Q R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hs : ∀ ω, Q ω ≠ 0 → 0 < R ω) :
+    finiteKL Q R - finiteKL (Q.map f) (R.map f) =
+      conditionalKL (Q.map f)
+        (bayesReverse Q (FiniteKernel.deterministic f) (fun _ => R))
+        (bayesReverse R (FiniteKernel.deterministic f) (fun _ => R)) := by
+  simpa only [det_map] using finiteKL_gap_eq_posterior Q R
+    (FiniteKernel.deterministic f) hs (fun _ => R) (fun _ => R)
+
+theorem lift_kl (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p : FiniteLaw (X × Y)) :
+    finiteKL (lift R f hr p) R = finiteKL p (R.map f) := by
+  have e := endpoint_chain (lift R f hr p) R f (lift_supported R f hr p)
+  rw [lift_map] at e
+  rw [← sub_eq_zero, e, conditionalKL]
+  apply sum_eq_zero
+  intro z _
+  by_cases hz : p z = 0
+  · exact mul_eq_zero_of_left hz _
+  rw [conditional_lift R f hr p z hz, finiteKL_self, mul_zero]
+
+end Bridge
+
+namespace Bridge
+
+open FEP.VariationalDuality FEP.FiniteInformation
+
+variable {X Y Ω : Type*} [Fintype X] [Fintype Y] [Fintype Ω]
+  [DecidableEq X] [DecidableEq Y]
+
+theorem scaled_mass (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) {p : FiniteLaw (X × Y)}
+    {u : X → ℝ} {v : Y → ℝ} (h : Scaling (R.map f) p u v) (ω : Ω) :
+    lift R f hr p ω = u (f ω).1 * R ω * v (f ω).2 := by
+  change R ω * (p (f ω) / R.map f (f ω)) = _
+  rw [show p (f ω) = _ from h.2.2 (f ω).1 (f ω).2, mul_right_comm, mul_div_cancel_right₀ _ (hr _).ne']
+  ring
+
+private theorem expected_log (Q : FiniteLaw Ω) (f : Ω → X × Y)
+    {a : FiniteLaw X} {b : FiniteLaw Y} (h : Coupling (Q.map f) a b)
+    (u : X → ℝ) (v : Y → ℝ) :
+    expectation Q (fun ω => Real.log (u (f ω).1) + Real.log (v (f ω).2)) =
+      expectation a (fun i => Real.log (u i)) + expectation b (fun j => Real.log (v j)) := by
+  rw [← h.1, ← h.2]
+  change smoothingNormalizer Q (fun ω => Real.log (u (f ω).1) + Real.log (v (f ω).2)) = _
+  rw [← smoothingNormalizer_map Q f (fun z => Real.log (u z.1) + Real.log (v z.2))]
+  unfold smoothingNormalizer expectation FiniteLaw.fstMarginal FiniteLaw.sndMarginal
+  dsimp only
+  rw [Fintype.sum_prod_type]
+  simp_rw [mul_add, sum_add_distrib, sum_mul]
+  congr 1
+  rw [sum_comm]
+
+/-- All competitors with the prescribed marginals have the same log-density integral. -/
+private theorem constant_gap (R Q : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) {a : FiniteLaw X} {b : FiniteLaw Y}
+    {p : FiniteLaw (X × Y)} {u : X → ℝ} {v : Y → ℝ}
+    (h : Scaling (R.map f) p u v) (hQ : Coupling (Q.map f) a b)
+    (hs : ∀ ω, Q ω ≠ 0 → 0 < R ω) :
+    finiteKL Q R - finiteKL Q (lift R f hr p) =
+      expectation a (fun i => Real.log (u i)) + expectation b (fun j => Real.log (v j)) := by
+  have hp (ω : Ω) (hω : Q ω ≠ 0) : 0 < lift R f hr p ω := by
+    rw [scaled_mass R f hr h]
+    exact mul_pos (mul_pos (h.1 _) (hs _ hω)) (h.2.1 _)
+  have e := WeightedPath.objective_gap Q R _ 1 (fun _ => 0)
+    (fun ω => Real.log (u (f ω).1) + Real.log (v (f ω).2)) hs hp (by
+      intro ω hω
+      rw [scaled_mass R f hr h, Real.log_mul (mul_pos (h.1 _) (hs ω hω)).ne' (h.2.1 _).ne',
+        Real.log_mul (h.1 _).ne' (hs ω hω).ne']
+      ring)
+  rw [expected_log Q f hQ u v, show expectation Q (fun _ => 0) = 0 by simp [expectation]] at e
+  linarith
+
+theorem path_pythagoras (R Q : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) {a : FiniteLaw X} {b : FiniteLaw Y}
+    {p : FiniteLaw (X × Y)} {u : X → ℝ} {v : Y → ℝ}
+    (hp : Coupling p a b) (h : Scaling (R.map f) p u v) (hQ : Coupling (Q.map f) a b)
+    (hs : ∀ ω, Q ω ≠ 0 → 0 < R ω) :
+    finiteKL Q R = finiteKL Q (lift R f hr p) + finiteKL (lift R f hr p) R := by
+  have c : Coupling ((lift R f hr p).map f) a b := by rwa [lift_map]
+  have he := (constant_gap R Q f hr h hQ hs).trans
+    (constant_gap R _ f hr h c (lift_supported R f hr p)).symm
+  rw [finiteKL_self] at he
+  linarith
+
+/-- Static and dynamic minima agree. Both are attained uniquely, as laws. -/
+theorem bridge_minimum (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) {a : FiniteLaw X} {b : FiniteLaw Y}
+    {p : FiniteLaw (X × Y)} {u : X → ℝ} {v : Y → ℝ}
+    (hp : Coupling p a b) (h : Scaling (R.map f) p u v) :
+    let P := lift R f hr p
+    P.map f = p ∧ finiteKL P R = finiteKL p (R.map f) ∧
+    (∀ Q : FiniteLaw Ω, Coupling (Q.map f) a b → (∀ ω, Q ω ≠ 0 → 0 < R ω) →
+      finiteKL P R ≤ finiteKL Q R ∧ (finiteKL Q R = finiteKL P R ↔ Q = P)) ∧
+    (∀ q, Coupling q a b → finiteKL p (R.map f) ≤ finiteKL q (R.map f) ∧
+      (finiteKL q (R.map f) = finiteKL p (R.map f) ↔ q = p)) := by
+  intro P
+  have opt (Q : FiniteLaw Ω) (hq : Coupling (Q.map f) a b)
+      (hs : ∀ ω, Q ω ≠ 0 → 0 < R ω) :
+      finiteKL P R ≤ finiteKL Q R ∧ (finiteKL Q R = finiteKL P R ↔ Q = P) := by
+    rw [path_pythagoras R Q f hr hp h hq hs]
+    exact ⟨le_add_of_nonneg_left (finiteKL_nonneg _ _),
+      by rw [add_eq_right, finiteKL_eq_zero_iff]⟩
+  refine ⟨lift_map .., lift_kl .., opt, ?_⟩
+  intro q hq
+  have e := opt (lift R f hr q) (by rwa [lift_map]) (lift_supported R f hr q)
+  unfold P at e
+  rw [lift_kl, lift_kl] at e
+  refine ⟨e.1, e.2.trans ⟨?_, by rintro rfl; rfl⟩⟩
+  intro H
+  simpa only [lift_map] using congrArg (FiniteLaw.map f) H
+
+end Bridge
+
+namespace Bridge
+
+open WeightedPath
+
+variable {S : Type*} [Fintype S] [DecidableEq S] {n : ℕ}
+
+/-- Read the first and last coordinates of a path with at least one transition. -/
+def endpoints (ω : Fin (n + 2) → S) := (ω 0, ω (Fin.last (n + 1)))
+
+/-- The initial and terminal potentials are separated by unit site weights. -/
+noncomputable def sites (u v : S → ℝ) : Fin (n + 2) → S → ℝ :=
+  Fin.cons u (Fin.snoc (α := fun _ => S → ℝ) (fun _ : Fin n => fun _ => 1) v)
+
+omit [Fintype S] [DecidableEq S] in
+theorem endpoint_product (u v : S → ℝ) (ω : Fin (n + 2) → S) :
+    (∏ i, sites u v i (ω i)) = u (endpoints ω).1 * v (endpoints ω).2 := by
+  rw [Fin.prod_univ_succ, Fin.prod_univ_castSucc]
+  simp [sites, endpoints, Fin.succ_last]
+
+theorem markov_realization (μ : FiniteLaw S) (K : Fin (n + 1) → FiniteKernel S S)
+    (hr : ∀ z, 0 < (law μ K).map endpoints z)
+    {p : FiniteLaw (S × S)} {u v : S → ℝ}
+    (h : Scaling ((law μ K).map endpoints) p u v) (F : Fin (n + 1) → FiniteLaw S) :
+    ∃ hg : ∀ i x, 0 ≤ sites (n := n) u v i x,
+      smoothingNormalizer μ (message K (sites u v) 0) = 1 ∧
+      lift (law μ K) endpoints hr p =
+        law p.fstMarginal (tilt K hg F) := by
+  let R := law μ K
+  let P := lift R endpoints hr p
+  have hg : ∀ i x, 0 ≤ sites (n := n) u v i x := by
+    intro i x
+    cases i using Fin.cases with
+    | zero => exact (h.1 x).le
+    | succ i =>
+      cases i using Fin.lastCases with
+      | last => simpa [sites] using (h.2.1 x).le
+      | cast i => simp [sites]
+  have eq (ω : Fin (n + 2) → S) : R ω * (∏ i, sites u v i (ω i)) = P ω := by
+    unfold P
+    rw [endpoint_product, scaled_mass R endpoints hr h]
+    ring
+  have norm : smoothingNormalizer μ (message K (sites u v) 0) = 1 := by
+    rw [partition μ K hg]
+    exact (sum_congr rfl (fun ω _ => eq ω)).trans P.sum_one
+  refine ⟨hg, norm, ?_⟩
+  let α := forwardBackwardSmoothing μ _ (message_nonneg K hg 0) (show 0 < _ by rw [norm]; norm_num)
+  have hs : P = law α (tilt K hg F) := by
+    apply FiniteLaw.ext_mass
+    funext ω
+    change P ω = smooth μ K hg (by rw [norm]; norm_num) F ω
+    rw [smooth_mass, norm, div_one]
+    exact (eq ω).symm
+  have first : p.fstMarginal = α := by
+    have proj : p.map Prod.fst = p.fstMarginal := by
+      apply FiniteLaw.ext_mass
+      funext i
+      rw [FiniteLaw.map_mass, Fintype.sum_prod_type, sum_comm]
+      simp [FiniteLaw.fstMarginal]
+    rw [← proj, ← lift_map R endpoints hr p, FiniteLaw.map_comp]
+    change P.map (fun ω => ω 0) = α
+    rw [hs, initial_map]
+  rw [first]
+  exact hs
+
+end Bridge
+
+namespace Bridge
+
+open WeightedPath FEP.DecisionRisk
+
+/-- A Boolean channel with symmetric error probability. -/
+def flipKernel (ε : ℝ) (h : 0 ≤ ε) (h' : ε ≤ 1) : FiniteKernel Bool Bool where
+  mass i j := if i = j then 1 - ε else ε
+  nonneg i j := by split <;> linarith
+  sum_one i := by cases i <;> simp
+
+noncomputable def bitReference : FiniteLaw (Fin 3 → Bool) :=
+  law FiniteLaw.uniform ![flipKernel (1/6) (by norm_num) (by norm_num),
+    flipKernel (1/4) (by norm_num) (by norm_num)]
+
+noncomputable def bitCoupling : FiniteLaw (Bool × Bool) where
+  mass z := if z.1 = false ∧ z.2 = true then 1 / 13 else 4 / 13
+  nonneg z := by split <;> norm_num
+  sum_one := by norm_num [Fintype.sum_prod_type, Fintype.sum_bool]
+
+theorem bit_endpoints (z : Bool × Bool) :
+    bitReference.map endpoints z = if z.1 = z.2 then 2 / 6 else 1 / 6 := by
+  rw [FiniteLaw.map_mass, ← (Fin.consEquiv fun _ : Fin 3 => Bool).sum_comp,
+    Fintype.sum_prod_type]
+  simp_rw [← (Fin.consEquiv fun _ : Fin 2 => Bool).sum_comp, Fintype.sum_prod_type,
+    ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
+  rcases z with ⟨i,j⟩
+  cases i <;> cases j <;> norm_num [Fintype.sum_bool, Fin.consEquiv, endpoints,
+    bitReference, law, mass, FiniteLaw.uniform, Fin.prod_univ_two, flipKernel, Equiv.funUnique]
+
+theorem bit_reference_pos (z : Bool × Bool) : 0 < bitReference.map endpoints z := by
+  rw [bit_endpoints]; split <;> norm_num
+
+theorem bit_scaling :
+    Scaling (bitReference.map endpoints) bitCoupling
+      (fun i => if i then 12 / 13 else 6 / 13) (fun j => if j then 1 else 2) ∧
+    (bitCoupling.fstMarginal false, bitCoupling.fstMarginal true) = (5/13, 8/13) ∧
+    (bitCoupling.sndMarginal false, bitCoupling.sndMarginal true) = (8/13, 5/13) := by
+  refine ⟨⟨fun i => by cases i <;> norm_num, fun j => by cases j <;> norm_num, ?_⟩, ?_⟩
+  · intro i j
+    rw [bit_endpoints]
+    cases i <;> cases j <;> norm_num [bitCoupling]
+  · norm_num [FiniteLaw.fstMarginal, FiniteLaw.sndMarginal, Fintype.sum_bool, bitCoupling]
+
+theorem middle_given_ends :
+    let P := lift bitReference endpoints bit_reference_pos bitCoupling
+    let B := fun Q => (bayesReverse Q (FiniteKernel.deterministic endpoints)
+      (fun _ => bitReference)).row (false,false)
+    let mid := fun ω : Fin 3 → Bool => ω 1
+    (B bitReference).map mid true = 1/16 ∧ (B P).map mid true = 1/16 := by
+  intro P B mid
+  have he : B P = B bitReference :=
+    conditional_lift bitReference endpoints bit_reference_pos bitCoupling _ (by norm_num [bitCoupling])
+  rw [he, and_self, FiniteLaw.map_mass,
+    ← (Fin.consEquiv fun _ : Fin 3 => Bool).sum_comp, Fintype.sum_prod_type]
+  simp_rw [← (Fin.consEquiv fun _ : Fin 2 => Bool).sum_comp, Fintype.sum_prod_type,
+    ← (Equiv.funUnique (Fin 1) Bool).symm.sum_comp]
+  have hK := det_map bitReference endpoints
+  have h : 0 < (FiniteKernel.deterministic endpoints).predictive bitReference (false,false) := by
+    rw [hK]; exact bit_reference_pos _
+  simp only [B, FiniteKernel.row, bayesReverse, dite_eq_left h, FiniteKernel.posterior]
+  simp_rw [hK, bit_endpoints]
+  norm_num [Fintype.sum_bool, Fin.consEquiv, endpoints, mid, FiniteKernel.deterministic,
+    bitReference, law, mass, FiniteLaw.uniform, Fin.prod_univ_two, flipKernel, Equiv.funUnique]
+
+theorem identity_infeasible {S : Type*} [Fintype S] [DecidableEq S]
+    (μ a b : FiniteLaw S) (hne : a ≠ b) (Q : FiniteLaw (Fin 2 → S))
+    (hs : ∀ ω, Q ω ≠ 0 → 0 < law μ (fun _ : Fin 1 => FiniteKernel.identity) ω) :
+    ¬ Coupling (Q.map endpoints) a b := by
+  intro hc
+  have off (x y : S) (h : x ≠ y) : Q.map endpoints (x,y) = 0 := by
+    rw [FiniteLaw.map_mass]
+    apply sum_eq_zero
+    intro ω _
+    split
+    · next he =>
+        by_contra hn
+        have hxy : ω 1 ≠ ω 0 := by
+          change (ω 0, ω 1) = (x,y) at he
+          exact fun e => h ((congrArg Prod.fst he).symm.trans
+            (e.symm.trans (congrArg Prod.snd he)))
+        have hi := hs ω hn
+        simp [law, mass, FiniteKernel.identity, FiniteKernel.deterministic, hxy] at hi
+    · rfl
+  apply hne
+  rw [← hc.1, ← hc.2]
+  apply FiniteLaw.ext_mass
+  funext i
+  change (∑ j, Q.map endpoints (i,j)) = ∑ j, Q.map endpoints (j,i)
+  apply sum_congr rfl
+  intro j _
+  by_cases h : i = j
+  · rw [h]
+  rw [off _ _ h, off _ _ (Ne.symm h)]
+
+end Bridge
+
+namespace Bridge
+
+open FEP.VariationalDuality Filter Topology
+
+variable {X Y Ω : Type*} [Fintype X] [Fintype Y] [Fintype Ω]
+  [DecidableEq X] [DecidableEq Y]
+
+/-- Mixing the same family of conditional bridges preserves TV exactly, because
+different endpoint pairs have disjoint fibers. -/
+theorem lift_tv (R : FiniteLaw Ω) (f : Ω → X × Y)
+    (hr : ∀ z, 0 < R.map f z) (p q : FiniteLaw (X × Y)) :
+    Sinkhorn.tv (lift R f hr p) (lift R f hr q) = Sinkhorn.tv p q := by
+  let d := fun z => |p z - q z| / R.map f z
+  have e (ω : Ω) : |lift R f hr p ω - lift R f hr q ω| = R ω * d (f ω) := by
+    unfold lift d
+    dsimp only
+    rw [← mul_sub, ← sub_div, abs_mul, abs_of_nonneg (R.nonneg _), abs_div, abs_of_pos (hr _)]
+  unfold Sinkhorn.tv
+  simp_rw [e]
+  congr 1
+  change smoothingNormalizer R (fun ω => d (f ω)) = _
+  rw [← smoothingNormalizer_map R f d]
+  apply sum_congr rfl
+  intro z _
+  exact mul_div_cancel₀ _ (hr z).ne'
+
+/-- The entire sequence of lifted tables converges to the unique path optimizer. -/
+theorem lift_converges [Nonempty X] [Nonempty Y]
+    (R : FiniteLaw Ω) (f : Ω → X × Y) (hr : ∀ z, 0 < R.map f z)
+    {a : FiniteLaw X} {b : FiniteLaw Y} (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+    {p : FiniteLaw (X × Y)} {u : X → ℝ} {v : Y → ℝ}
+    (hp : Coupling p a b) (h : Scaling (R.map f) p u v) :
+    Tendsto (fun k => Sinkhorn.tv (lift R f hr (Sinkhorn.law (R.map f) a b hr ha hb k))
+      (lift R f hr p)) atTop (𝓝 0) := by
+  simp_rw [lift_tv]
+  exact Sinkhorn.tendsto_tv _ _ _ _ hr ha hb hp.1 hp.2 u v h.1 h.2.1 h.2.2
+
+end Bridge
 
 end FEP.TemporalInference
