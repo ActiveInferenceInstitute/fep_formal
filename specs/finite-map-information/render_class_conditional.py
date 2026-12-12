@@ -92,13 +92,20 @@ def render() -> bytes:
             ax = fig.add_axes((left, 0.17, width, 0.51))
             ax.set_title(heading, loc="left", color=ink, pad=12, fontsize=13)
             values = tuple(zip(*columns, strict=True))
-            ax.imshow(
+            # Half-integer bounds keep the text centered in each vector cell.
+            x_edges = [i - 0.5 for i in range(len(labels) + 1)]
+            y_edges = [i - 0.5 for i in range(len(ROWS) + 1)]
+            ax.pcolormesh(
+                x_edges,
+                y_edges,
                 [[float(cell) for cell in row] for row in values],
                 vmin=0,
                 vmax=1,
                 cmap=palette,
-                aspect="auto",
+                shading="flat",
             )
+            ax.set_xlim(x_edges[0], x_edges[-1])
+            ax.set_ylim(y_edges[-1], y_edges[0])
             ax.set_xticks(range(len(labels)), labels=labels)
             ax.set_yticks(range(len(ROWS)), labels=ROWS if index == 0 else ())
             ax.tick_params(length=0, pad=5, colors=muted)
