@@ -517,11 +517,13 @@ def reverse_information_entries(
 
 def restore_information_owner(source: str, owner: str, project_root: Path) -> str:
     """Require every current byte, remove approved additions, and hash its preimage."""
+    from tests._support.finite_math_review import prior_duality_source
     from tests._support.landauer_epoch import source_before
 
     source = source_before(source, owner)
     owner = current_source_owner(owner)
     if owner == "src/fep_formal/formal/variational_duality.lean":
+        source = prior_duality_source(source)
         source = restore_finite_rate_distortion_owner(source, project_root)
     if owner == "src/fep_formal/formal/compositions/core.lean":
         source = restore_obligation_core(source, project_root)

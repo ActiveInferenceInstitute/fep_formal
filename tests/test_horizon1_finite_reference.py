@@ -15,6 +15,7 @@ from fep_formal.formal import (
     render_formal_aggregate,
 )
 from fep_formal.formal.declarations import composed_theorem_declarations
+from tests._support.finite_math_review import NEW_THEOREMS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -243,7 +244,13 @@ def test_h12_public_theorem_owner_boundary_is_exact() -> None:
         "embeddedJoint_klDiv_eq_mutualInformation",
         "finiteMutualInformation_mono_under_observationGarbling",
     }
-    assert declarations == H12_THEOREMS | relative_support_extension
+    recovery_extension = {
+        name.removeprefix(prefix)
+        for name in NEW_THEOREMS["src/fep_formal/formal/decision_risk.lean"]
+    }
+    assert (
+        declarations == H12_THEOREMS | relative_support_extension | recovery_extension
+    )
 
 
 def test_h13_foundation_projection_and_import_order_are_exact() -> None:

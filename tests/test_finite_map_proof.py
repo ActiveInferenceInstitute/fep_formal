@@ -234,3 +234,15 @@ def test_finite_map_laws_compile(
             if theorem in RATIONAL_RESULTS or theorem in PAID_RATIONAL_RESULTS:
                 allowed.add("Classical.choice")
             assert set(deps) <= allowed, (theorem, deps)
+
+
+def test_paid_ticket_policy_remains_a_separate_integer_replay() -> None:
+    modules = dict(AUDITED_MODULES)
+    assert "FEP.FiniteMAP.PaidReading.optimal_attains" in modules["PaidReading"]
+    assert "FEP.FiniteMAP.PaidReading.scale_pos" in modules["PaidReading"]
+    assert "MathlibReadingHorizon" not in modules
+    assert (
+        (SOURCE_DIR / "PaidReading.lean")
+        .read_text()
+        .startswith("import ReadingSchedule\n")
+    )
