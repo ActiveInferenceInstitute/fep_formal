@@ -8,7 +8,7 @@ public import FepSketches.variational_duality
 /-!
 # Planning as inference: the EFE policy-selection bridge
 
-Three finite-carrier results connect expected-free-energy (EFE) policy
+Finite-carrier results connect expected-free-energy (EFE) policy
 selection to the risk-plus-ambiguity decomposition and to
 control-as-inference:
 
@@ -24,13 +24,16 @@ control-as-inference:
    selected by the existing `finiteArgmin` owner.
 3. On depth-indexed policy trees, the backward-inducted EFE-argmin tree
    attains exactly the optimal risk-plus-ambiguity value, and dually.
+4. With hard preference zeros, the masked posterior uniquely minimizes
+   the native extended objective at positive precision whenever an
+   allowed policy has positive prior. Otherwise every law costs infinity.
 
 The scaled Gibbs gap holds for every real precision. The divided objective
 has a unique maximum at negative precision, while zero precision removes its
 KL penalty. Explicit countermodels show why candidate support and the sign of
 precision matter under finite totalized real KL. All proofs reuse the shared
-`FiniteLaw`/`FiniteKernel` substrate; the risk-plus-ambiguity bridge retains
-the one-step full-support EFE identity. No new axioms are introduced.
+`FiniteLaw`/`FiniteKernel` substrate; the one-step risk-plus-ambiguity identity
+needs preference support only at predicted outcomes.
 -/
 
 namespace FEP.EFEPolicy
@@ -763,20 +766,8 @@ theorem information_eq_entropy_sub_posterior_mean
     (b : Observation → FiniteLaw State)
     (hb : ∀ y x, L.predictive p y * b y x = p x * L x y) :
     mutualInformation (L.joint p) =
-      entropy p - ∑ y, L.predictive p y * entropy (b y) := by
-  let R : FiniteKernel Observation State :=
-    ⟨fun y => (b y).mass, fun y => (b y).nonneg, fun y => (b y).sum_one⟩
-  have hfirst : (L.joint p).fstMarginal = p :=
-    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
-  have hswap : entropy (L.joint p) = entropy (R.joint (L.predictive p)) := by
-    rw [entropy, entropy, Fintype.sum_prod_type, Fintype.sum_prod_type, Finset.sum_comm]
-    exact Finset.sum_congr rfl fun y _ =>
-      Finset.sum_congr rfl fun x _ => congrArg Real.negMulLog (hb y x).symm
-  rw [mutualInformation_eq_entropy_marginals_without_support, hfirst, hswap,
-    entropy_joint_eq_add_conditional]
-  change entropy p + entropy (L.predictive p) -
-    (entropy (L.predictive p) + ∑ y, L.predictive p y * entropy (b y)) = _
-  ring
+      entropy p - ∑ y, L.predictive p y * entropy (b y) :=
+  information_eq_entropy_sub_sensed_mean p L b hb
 
 /-- Conditional one-step information, using the belief at the current history. -/
 noncomputable def adaptiveInformation (_ : List Observation) (p : FiniteLaw State)
@@ -1024,5 +1015,501 @@ theorem switchBit_information :
   ring
 
 end AdaptiveBudget
+
+/-! ## Policy selection with hard outcome preferences
+
+A zero preference excludes every policy predicting that outcome with positive mass.
+The KL term retains the original prior. Masking its weights changes the normalizer
+and can make normalization impossible. -/
+
+section HardPreferences
+
+open MeasureTheory Filter Topology
+open scoped Classical ENNReal MeasureTheory
+
+/-- An allowed policy predicts only outcomes with positive preference. -/
+def policyAllowed (M : GenerativeModel Policy State Outcome) (a : Policy) : Prop :=
+  ∀ y, 0 < predictedOutcome M a y → 0 < M.preferences y
+
+/-- At least one policy survives both the prior and the outcome constraints. -/
+def policyFeasible (M : GenerativeModel Policy State Outcome) : Prop :=
+  ∃ a, 0 < M.policyPrior a ∧ policyAllowed M a
+
+/-- A law may charge only allowed policies of positive prior mass. -/
+def supportedPolicyLaw (M : GenerativeModel Policy State Outcome) (Q : FiniteLaw Policy) : Prop :=
+  ∀ a, Q a ≠ 0 → 0 < M.policyPrior a ∧ policyAllowed M a
+
+/-- Mask the finite Gibbs weights before summing them. -/
+noncomputable def hardPolicyWeight (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (a : Policy) : ℝ :=
+  if policyAllowed M a then policyWeight γ M a else 0
+
+/-- The sum uses the original prior, including the loss of mass from excluding policies. -/
+noncomputable def hardPolicyPartition (M : GenerativeModel Policy State Outcome) (γ : ℝ) : ℝ :=
+  ∑ a, hardPolicyWeight M γ a
+
+theorem hardPolicyWeight_nonneg (M : GenerativeModel Policy State Outcome) (γ : ℝ) (a : Policy) :
+    0 ≤ hardPolicyWeight M γ a := by
+  unfold hardPolicyWeight
+  split
+  · exact mul_nonneg (M.policyPrior.nonneg a) (Real.exp_pos _).le
+  · exact le_rfl
+
+theorem hardPolicyWeight_pos_iff (M : GenerativeModel Policy State Outcome) (γ : ℝ) (a : Policy) :
+    0 < hardPolicyWeight M γ a ↔ 0 < M.policyPrior a ∧ policyAllowed M a := by
+  by_cases ha : policyAllowed M a
+  · simp [hardPolicyWeight, ha, policyWeight, mul_pos_iff_of_pos_right (Real.exp_pos _)]
+  · simp [hardPolicyWeight, ha]
+
+theorem hardPolicyPartition_pos_iff (M : GenerativeModel Policy State Outcome) (γ : ℝ) :
+    0 < hardPolicyPartition M γ ↔ policyFeasible M := by
+  rw [hardPolicyPartition, Finset.sum_pos_iff_of_nonneg (fun a _ => hardPolicyWeight_nonneg M γ a)]
+  simp [policyFeasible, hardPolicyWeight_pos_iff]
+
+/-- Feasibility prevents constructing a normalized law on an empty support. -/
+noncomputable def hardPolicyPosterior (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (h : policyFeasible M) : FiniteLaw Policy where
+  mass a := hardPolicyWeight M γ a / hardPolicyPartition M γ
+  nonneg a := div_nonneg (hardPolicyWeight_nonneg M γ a) ((hardPolicyPartition_pos_iff M γ).mpr h).le
+  sum_one := by
+    rw [← Finset.sum_div]
+    exact div_self ((hardPolicyPartition_pos_iff M γ).mpr h).ne'
+
+theorem hardPolicyPosterior_pos_iff (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (h : policyFeasible M) (a : Policy) :
+    0 < hardPolicyPosterior M γ h a ↔ 0 < M.policyPrior a ∧ policyAllowed M a := by
+  change 0 < hardPolicyWeight M γ a / hardPolicyPartition M γ ↔ _
+  rw [div_pos_iff_of_pos_right ((hardPolicyPartition_pos_iff M γ).mpr h),
+    hardPolicyWeight_pos_iff]
+
+theorem hardPolicyPosterior_supported (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (h : policyFeasible M) :
+    supportedPolicyLaw M (hardPolicyPosterior M γ h) :=
+  fun a ha => (hardPolicyPosterior_pos_iff M γ h a).mp
+    (lt_of_le_of_ne ((hardPolicyPosterior M γ h).nonneg a) ha.symm)
+
+/-- Conditioning the policy prior on predictive support uses the zero-precision
+partition, the total prior mass of the allowed policies. -/
+theorem hardPolicyPartition_zero (M : GenerativeModel Policy State Outcome) :
+    hardPolicyPartition M 0 = ∑ a, if policyAllowed M a then M.policyPrior a else 0 := by
+  simp [hardPolicyPartition, hardPolicyWeight, policyWeight]
+
+/-- The zero-precision posterior is the normalized masked prior. Tilting that
+law gives the same optimizer, but the original partition must retain its mass. -/
+theorem hardPolicyPosterior_masked_prior (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (h : policyFeasible M) :
+    let prior := hardPolicyPosterior M 0 h
+    hardPolicyPartition M γ = hardPolicyPartition M 0 *
+        efeControlPartition prior γ (expectedFreeEnergy M) ∧
+      hardPolicyPosterior M γ h = controlPosterior prior γ (expectedFreeEnergy M) := by
+  let prior := hardPolicyPosterior M 0 h
+  have hz := ((hardPolicyPartition_pos_iff M 0).mpr h).ne'
+  have hw (a : Policy) :
+      boltzmannWeight prior (fun b => γ * expectedFreeEnergy M b) a =
+        hardPolicyWeight M γ a / hardPolicyPartition M 0 := by
+    change (hardPolicyWeight M 0 a / hardPolicyPartition M 0) * _ = _
+    by_cases ha : policyAllowed M a <;>
+      simp [hardPolicyWeight, ha, policyWeight, neg_mul, div_mul_eq_mul_div]
+  have he : efeControlPartition prior γ (expectedFreeEnergy M) =
+      hardPolicyPartition M γ / hardPolicyPartition M 0 := by
+    simp only [efeControlPartition, boltzmannPartition, hw, ← Finset.sum_div, hardPolicyPartition]
+  refine ⟨?_, FiniteLaw.ext_mass (funext fun a => ?_)⟩
+  · rw [he, mul_div_cancel₀ _ hz]
+  · change hardPolicyWeight M γ a / hardPolicyPartition M γ =
+      boltzmannWeight prior (fun b => γ * expectedFreeEnergy M b) a /
+        efeControlPartition prior γ (expectedFreeEnergy M)
+    rw [hw, he, div_div_div_cancel_right₀ hz]
+
+theorem policyAllowed_iff_ne_top [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (a : Policy) :
+    policyAllowed M a ↔ extendedExpectedFreeEnergy M a ≠ ∞ := by
+  constructor
+  · intro ha
+    rw [extendedExpectedFreeEnergy_eq_of_relativeSupport M a ha]
+    exact ENNReal.ofReal_ne_top
+  · intro hn y hy
+    exact lt_of_le_of_ne (M.preferences.nonneg y) fun he =>
+      hn ((extendedExpectedFreeEnergy_eq_top_iff M a).mpr ⟨y, hy, he.symm⟩)
+private theorem nativeKL_forbidden [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    (Q P : FiniteLaw Policy) (a : Policy) (ha : Q a ≠ 0) (hp : ¬ 0 < P a) :
+    InformationTheory.klDiv (finiteWeightMeasure Q) (finiteWeightMeasure P) = ∞ := by
+  apply InformationTheory.klDiv_of_not_ac
+  intro hac
+  have hz : finiteWeightMeasure P {a} = 0 := by
+    rw [finiteWeightMeasure_singleton, ENNReal.ofReal_eq_zero]
+    exact not_lt.mp hp
+  have h := hac hz
+  rw [finiteWeightMeasure_singleton] at h
+  exact (ENNReal.ofReal_pos.mpr (lt_of_le_of_ne (Q.nonneg a) ha.symm)).ne' h
+
+/-- Assign finite cost t to each policy excluded by a preference zero. -/
+noncomputable def penalizedEFE (M : GenerativeModel Policy State Outcome)
+    (t : ℝ) (a : Policy) : ℝ :=
+  if policyAllowed M a then expectedFreeEnergy M a else t
+
+private theorem tendsto_penalizedWeight (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) (a : Policy) :
+    Tendsto (fun t => boltzmannWeight M.policyPrior (fun b => γ * penalizedEFE M t b) a)
+      atTop (𝓝 (hardPolicyWeight M γ a)) := by
+  by_cases ha : policyAllowed M a
+  · simp only [boltzmannWeight, hardPolicyWeight, penalizedEFE, ha, ite_true, policyWeight, neg_mul]
+    exact tendsto_const_nhds
+  · have ht : Tendsto (fun t : ℝ => γ * t) atTop atTop := tendsto_id.const_mul_atTop hγ
+    simpa [boltzmannWeight, hardPolicyWeight, penalizedEFE, ha, Function.comp_def] using
+      (Real.tendsto_exp_neg_atTop_nhds_zero.comp ht).const_mul (M.policyPrior a)
+
+/-- The penalized normalizer tends to the surviving partition, possibly zero. -/
+theorem tendsto_penalizedPartition (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) :
+    Tendsto (fun t => efeControlPartition M.policyPrior γ (penalizedEFE M t))
+      atTop (𝓝 (hardPolicyPartition M γ)) := by
+  unfold efeControlPartition boltzmannPartition hardPolicyPartition
+  exact tendsto_finsetSum Finset.univ (fun a _ => tendsto_penalizedWeight M γ hγ a)
+
+/-- At fixed positive precision, sending the forbidden cost to infinity yields
+the constrained policy law coordinatewise, provided the constraint is feasible. -/
+theorem tendsto_hardPolicyPosterior (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) (h : policyFeasible M) (a : Policy) :
+    Tendsto (fun t => controlPosterior M.policyPrior γ (penalizedEFE M t) a)
+      atTop (𝓝 (hardPolicyPosterior M γ h a)) :=
+  (tendsto_penalizedWeight M γ hγ a).div (tendsto_penalizedPartition M γ hγ)
+    ((hardPolicyPartition_pos_iff M γ).mpr h).ne'
+
+/-- At positive precision, expected extended EFE plus inverse precision times native KL to the original prior.
+A zero candidate mass makes even an infinite cost contribute zero. -/
+noncomputable def extendedControlObjective [MeasurableSpace Policy] [MeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (Q : FiniteLaw Policy) : ℝ≥0∞ :=
+  (∑ a, ENNReal.ofReal (Q a) * extendedExpectedFreeEnergy M a) +
+    ENNReal.ofReal γ⁻¹ * InformationTheory.klDiv (finiteWeightMeasure Q)
+      (finiteWeightMeasure M.policyPrior)
+
+private theorem weightedCost_nonneg (M : GenerativeModel Policy State Outcome)
+    (Q : FiniteLaw Policy) (hQ : supportedPolicyLaw M Q) (a : Policy) :
+    0 ≤ Q a * expectedFreeEnergy M a := by
+  by_cases ha : Q a = 0
+  · simp [ha]
+  · exact mul_nonneg (Q.nonneg a)
+      (expectedFreeEnergy_nonneg_of_relativeSupport M a (hQ a ha).2)
+
+private theorem supportedObjective_nonneg (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) (Q : FiniteLaw Policy) (hQ : supportedPolicyLaw M Q) :
+    0 ≤ efeControlObjective M.policyPrior γ (expectedFreeEnergy M) Q :=
+  add_nonneg (Finset.sum_nonneg (fun a _ => weightedCost_nonneg M Q hQ a))
+    (mul_nonneg (inv_nonneg.mpr hγ.le) (finiteKL_nonneg _ _))
+
+/-- The real objective with the unconditioned prior has an exact logarithmic
+normalizer correction. The KL term uses the masked posterior. -/
+theorem hardPolicyObjective_eq (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) (h : policyFeasible M)
+    (Q : FiniteLaw Policy) (hQ : supportedPolicyLaw M Q) :
+    efeControlObjective M.policyPrior γ (expectedFreeEnergy M) Q =
+      -(γ⁻¹ * Real.log (hardPolicyPartition M γ)) +
+        γ⁻¹ * finiteKL Q (hardPolicyPosterior M γ h) := by
+  have hz := (hardPolicyPartition_pos_iff M γ).mpr h
+  have hs (a : Policy) (ha : Q a ≠ 0) : 0 < hardPolicyPosterior M γ h a :=
+    (hardPolicyPosterior_pos_iff M γ h a).mpr (hQ a ha)
+  have hcross : crossEntropy Q (hardPolicyPosterior M γ h) =
+      crossEntropy Q M.policyPrior + γ * expectation Q (expectedFreeEnergy M) +
+        Real.log (hardPolicyPartition M γ) := by
+    have hterm (a : Policy) :
+        -Q a * Real.log (hardPolicyPosterior M γ h a) =
+          -Q a * Real.log (M.policyPrior a) +
+            γ * (Q a * expectedFreeEnergy M a) + Q a * Real.log (hardPolicyPartition M γ) := by
+      by_cases ha : Q a = 0
+      · simp [ha]
+      obtain ⟨hp, hok⟩ := hQ a ha
+      change -Q a * Real.log (hardPolicyWeight M γ a / hardPolicyPartition M γ) = _
+      rw [hardPolicyWeight, ite_eq_left hok, policyWeight,
+        Real.log_div (mul_pos hp (Real.exp_pos _)).ne' hz.ne',
+        Real.log_mul hp.ne' (Real.exp_pos _).ne', Real.log_exp]
+      ring
+    unfold crossEntropy expectation
+    simp_rw [hterm]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Finset.sum_mul, Q.sum_one, one_mul]
+  rw [efeControlObjective,
+    finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport Q M.policyPrior
+      (fun a ha => (hQ a ha).1),
+    finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport Q _ hs, hcross]
+  field_simp
+  ring
+
+theorem hardPolicyObjective_value (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hγ : 0 < γ) (h : policyFeasible M) :
+    efeControlObjective M.policyPrior γ (expectedFreeEnergy M) (hardPolicyPosterior M γ h) =
+      -(γ⁻¹ * Real.log (hardPolicyPartition M γ)) := by
+  rw [hardPolicyObjective_eq M γ hγ h _ (hardPolicyPosterior_supported M γ h),
+    finiteKL_self, mul_zero, add_zero]
+
+/-- On a supported policy law the finite objective embeds without clipping. -/
+theorem extendedControlObjective_eq_of_supported
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ)
+    (Q : FiniteLaw Policy) (hQ : supportedPolicyLaw M Q) :
+    extendedControlObjective M γ Q =
+      ENNReal.ofReal (efeControlObjective M.policyPrior γ (expectedFreeEnergy M) Q) := by
+  have hE : 0 ≤ expectation Q (expectedFreeEnergy M) :=
+    Finset.sum_nonneg (fun a _ => weightedCost_nonneg M Q hQ a)
+  rw [extendedControlObjective, efeControlObjective,
+    ENNReal.ofReal_add hE (mul_nonneg (inv_nonneg.mpr hγ.le) (finiteKL_nonneg _ _)),
+    ENNReal.ofReal_mul (inv_nonneg.mpr hγ.le),
+    klDiv_finiteWeightMeasure _ _ Q.nonneg M.policyPrior.nonneg (fun a ha => (hQ a ha).1)]
+  congr 1
+  rw [expectation, ENNReal.ofReal_sum_of_nonneg (fun a _ => weightedCost_nonneg M Q hQ a)]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  by_cases ha : Q a = 0
+  · simp [ha]
+  · rw [extendedExpectedFreeEnergy_eq_of_relativeSupport M a (hQ a ha).2,
+      ENNReal.ofReal_mul (Q.nonneg a)]
+
+/-- Finite cost requires both prior support and coverage of all predicted outcomes. -/
+theorem extendedControlObjective_ne_top_iff
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ) (Q : FiniteLaw Policy) :
+    extendedControlObjective M γ Q ≠ ∞ ↔ supportedPolicyLaw M Q := by
+  constructor
+  · intro hn a ha
+    constructor
+    · by_contra hp
+      apply hn
+      rw [extendedControlObjective, nativeKL_forbidden Q M.policyPrior a ha hp,
+        ENNReal.mul_top (ENNReal.ofReal_pos.mpr (inv_pos.mpr hγ)).ne', add_top]
+    · intro y hy
+      by_contra hbad
+      have hinf := (extendedExpectedFreeEnergy_eq_top_iff M a).mpr
+        ⟨y, hy, le_antisymm (not_lt.mp hbad) (M.preferences.nonneg y)⟩
+      apply hn
+      rw [extendedControlObjective, ENNReal.add_eq_top]
+      exact Or.inl (ENNReal.sum_eq_top.mpr ⟨a, Finset.mem_univ a,
+        ENNReal.mul_eq_top.mpr (Or.inl
+          ⟨(ENNReal.ofReal_pos.mpr (lt_of_le_of_ne (Q.nonneg a) ha.symm)).ne', hinf⟩)⟩)
+  · intro hQ
+    rw [extendedControlObjective_eq_of_supported M γ hγ Q hQ]
+    exact ENNReal.ofReal_ne_top
+
+/-- A finite candidate exists exactly when an allowed policy has positive prior. -/
+theorem policyFeasible_iff_finite
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ) :
+    policyFeasible M ↔ ∃ Q : FiniteLaw Policy, extendedControlObjective M γ Q ≠ ∞ := by
+  constructor
+  · intro h
+    exact ⟨_, (extendedControlObjective_ne_top_iff M γ hγ _).mpr
+      (hardPolicyPosterior_supported M γ h)⟩
+  · rintro ⟨Q, hQ⟩
+    obtain ⟨a, _, ha⟩ := (Finset.sum_pos_iff_of_nonneg
+      (fun a _ => Q.nonneg a)).mp (show 0 < ∑ a, Q a by rw [Q.sum_one]; exact one_pos)
+    exact ⟨a, (extendedControlObjective_ne_top_iff M γ hγ Q).mp hQ a ha.ne'⟩
+
+theorem hardPolicy_infeasible
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ) (h : ¬ policyFeasible M) :
+    hardPolicyPartition M γ = 0 ∧ ∀ Q, extendedControlObjective M γ Q = ∞ := by
+  refine ⟨le_antisymm (not_lt.mp (mt (hardPolicyPartition_pos_iff M γ).mp h))
+    (Finset.sum_nonneg (fun a _ => hardPolicyWeight_nonneg M γ a)), ?_⟩
+  intro Q
+  by_contra hQ
+  exact h ((policyFeasible_iff_finite M γ hγ).mpr ⟨Q, hQ⟩)
+
+/-- The additive Gibbs identity also holds when the candidate has infinite cost.
+Its second term detects both failures of absolute continuity. -/
+theorem extendedControlObjective_gap
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ)
+    (h : policyFeasible M) (Q : FiniteLaw Policy) :
+    extendedControlObjective M γ Q =
+      ENNReal.ofReal (-(γ⁻¹ * Real.log (hardPolicyPartition M γ))) +
+        ENNReal.ofReal γ⁻¹ * InformationTheory.klDiv (finiteWeightMeasure Q)
+          (finiteWeightMeasure (hardPolicyPosterior M γ h)) := by
+  by_cases hQ : supportedPolicyLaw M Q
+  · have hn := supportedObjective_nonneg M γ hγ _ (hardPolicyPosterior_supported M γ h)
+    rw [hardPolicyObjective_value M γ hγ h] at hn
+    rw [extendedControlObjective_eq_of_supported M γ hγ Q hQ,
+      hardPolicyObjective_eq M γ hγ h Q hQ,
+      ENNReal.ofReal_add hn (mul_nonneg (inv_nonneg.mpr hγ.le) (finiteKL_nonneg _ _)),
+      ENNReal.ofReal_mul (inv_nonneg.mpr hγ.le),
+      klDiv_finiteWeightMeasure _ _ Q.nonneg (hardPolicyPosterior M γ h).nonneg
+        (fun a ha => (hardPolicyPosterior_pos_iff M γ h a).mpr (hQ a ha))]
+    rfl
+  · have ht : extendedControlObjective M γ Q = ∞ :=
+      not_ne_iff.mp (mt (extendedControlObjective_ne_top_iff M γ hγ Q).mp hQ)
+    have hbad : ∃ a, Q a ≠ 0 ∧ ¬ 0 < hardPolicyPosterior M γ h a := by
+      by_contra! hall
+      exact hQ fun a ha => (hardPolicyPosterior_pos_iff M γ h a).mp (hall a ha)
+    obtain ⟨a, ha, hp⟩ := hbad
+    rw [ht, nativeKL_forbidden Q _ a ha hp,
+      ENNReal.mul_top (ENNReal.ofReal_pos.mpr (inv_pos.mpr hγ)).ne', add_top]
+
+/-- Every policy law competes. The optimizer is finite and unique even in the
+presence of prior zeros, forbidden predictions and unused outcomes. -/
+theorem hardPolicyPosterior_minimizes
+    [MeasurableSpace Policy] [DiscreteMeasurableSpace Policy]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (M : GenerativeModel Policy State Outcome) (γ : ℝ) (hγ : 0 < γ)
+    (h : policyFeasible M) :
+    let P := hardPolicyPosterior M γ h
+    extendedControlObjective M γ P =
+      ENNReal.ofReal (-(γ⁻¹ * Real.log (hardPolicyPartition M γ))) ∧
+    ∀ Q, extendedControlObjective M γ P ≤ extendedControlObjective M γ Q ∧
+      (extendedControlObjective M γ Q = extendedControlObjective M γ P ↔ Q = P) := by
+  let P := hardPolicyPosterior M γ h
+  have hP := hardPolicyPosterior_supported M γ h
+  have hv : extendedControlObjective M γ P =
+      ENNReal.ofReal (-(γ⁻¹ * Real.log (hardPolicyPartition M γ))) := by
+    rw [extendedControlObjective_eq_of_supported M γ hγ _ hP, hardPolicyObjective_value M γ hγ h]
+  refine ⟨hv, fun Q => ⟨?_, ?_⟩⟩
+  · rw [hv, extendedControlObjective_gap M γ hγ h Q]
+    exact le_self_add
+  · refine ⟨fun he => ?_, fun he => congrArg (extendedControlObjective M γ) he⟩
+    have hQ := (extendedControlObjective_ne_top_iff M γ hγ Q).mp
+      (he ▸ (extendedControlObjective_ne_top_iff M γ hγ P).mpr hP)
+    rw [extendedControlObjective_eq_of_supported M γ hγ _ hQ,
+      extendedControlObjective_eq_of_supported M γ hγ _ hP] at he
+    have he' := congrArg ENNReal.toReal he
+    rw [ENNReal.toReal_ofReal (supportedObjective_nonneg M γ hγ Q hQ),
+      ENNReal.toReal_ofReal (supportedObjective_nonneg M γ hγ P hP),
+      hardPolicyObjective_eq M γ hγ h Q hQ, hardPolicyObjective_value M γ hγ h] at he'
+    exact (finiteKL_eq_zero_iff _ _).mp
+      ((mul_eq_zero.mp (add_left_cancel (he'.trans (add_zero _).symm))).resolve_left
+        (inv_ne_zero hγ.ne'))
+
+/-- Under full support no mass is removed. The two posterior laws agree. -/
+theorem hardPolicyPosterior_eq_of_fullSupport (M : GenerativeModel Policy State Outcome)
+    (γ : ℝ) (hs : FullSupport M) :
+    ∃ h : policyFeasible M, hardPolicyPosterior M γ h = policyPosterior γ M hs := by
+  have hw (a : Policy) : hardPolicyWeight M γ a = policyWeight γ M a :=
+    ite_eq_left (show policyAllowed M a from fun y _ => hs.preference_pos y)
+  have hz : hardPolicyPartition M γ = policyPartition γ M := by
+    simp only [hardPolicyPartition, policyPartition, hw]
+  have h := (hardPolicyPartition_pos_iff M γ).mp (hz.symm ▸ policyPartition_pos γ M)
+  refine ⟨h, FiniteLaw.ext_mass (funext fun a => ?_)⟩
+  change hardPolicyWeight M γ a / hardPolicyPartition M γ =
+    policyWeight γ M a / policyPartition γ M
+  rw [hw, hz]
+
+/-- When no policy survives, a common finite penalty returns the prior for every
+penalty size. The limiting partition is zero and no finite objective is attained. -/
+theorem penalizedPolicy_of_infeasible (M : GenerativeModel Policy State Outcome)
+    (h : ¬ policyFeasible M) (γ t : ℝ) :
+    controlPosterior M.policyPrior γ (penalizedEFE M t) = M.policyPrior := by
+  have hw (a : Policy) : boltzmannWeight M.policyPrior (fun b => γ * penalizedEFE M t b) a =
+      M.policyPrior a * Real.exp (-(γ * t)) := by
+    by_cases hp : M.policyPrior a = 0
+    · simp [boltzmannWeight, hp]
+    · have hf : ¬ policyAllowed M a := fun ha =>
+        h ⟨a, lt_of_le_of_ne (M.policyPrior.nonneg a) (Ne.symm hp), ha⟩
+      simp [boltzmannWeight, penalizedEFE, hf]
+  apply FiniteLaw.ext_mass
+  funext a
+  simp only [controlPosterior, boltzmannPosterior, boltzmannPartition, hw, ← Finset.sum_mul,
+    M.policyPrior.sum_one, one_mul, mul_div_cancel_right₀ _ (Real.exp_pos _).ne']
+
+/-! ### A revealing policy can predict a forbidden outcome -/
+
+/-- False resets the state to false, true preserves a fair bit. Observation
+is exact and only the false outcome has positive preference. -/
+noncomputable def resetOrReveal (prior : FiniteLaw Bool) : GenerativeModel Bool Bool Bool where
+  initialState := fairBoolLaw
+  transition a := if a then FiniteKernel.identity else FiniteKernel.deterministic (fun _ => false)
+  likelihood := FiniteKernel.identity
+  preferences := FiniteLaw.pointMass false
+  policyPrior := prior
+
+theorem resetOrReveal_allowed (prior : FiniteLaw Bool) (a : Bool) :
+    policyAllowed (resetOrReveal prior) a ↔ a = false := by
+  cases a
+  · refine ⟨fun _ => rfl, fun _ => ?_⟩
+    intro y
+    cases y <;> norm_num [predictedOutcome, predictedState, resetOrReveal,
+      FiniteKernel.predictive_identity, FiniteKernel.predictive_mass, Fintype.sum_bool,
+      FiniteKernel.deterministic, FiniteLaw.pointMass]
+  · simp only [Bool.true_eq_false, iff_false]
+    intro ha
+    have ht := ha true (by
+      norm_num [predictedOutcome, predictedState, resetOrReveal,
+        FiniteKernel.predictive_identity, fairBoolLaw])
+    norm_num [resetOrReveal, FiniteLaw.pointMass] at ht
+
+theorem resetOrReveal_scores (prior : FiniteLaw Bool) :
+    expectedFreeEnergy (resetOrReveal prior) false = 0 ∧
+      expectedFreeEnergy (resetOrReveal prior) true = -Real.log 2 ∧
+      extendedExpectedFreeEnergy (resetOrReveal prior) true = ∞ := by
+  have ha (a : Bool) : ambiguity (resetOrReveal prior) a = 0 := by
+    apply (conditionalEntropy_eq_zero_iff_pointMass _ _).mpr
+    intro x _
+    exact ⟨x, rfl⟩
+  refine ⟨?_, ?_, (extendedExpectedFreeEnergy_eq_top_iff _ _).mpr ⟨true, ?_, rfl⟩⟩
+  · rw [expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport _ _
+        ((resetOrReveal_allowed prior false).mpr rfl), ha, add_zero, risk, finiteKL_eq_zero_iff]
+    apply FiniteLaw.ext_mass
+    funext y
+    cases y <;> norm_num [predictedOutcome, predictedState, resetOrReveal,
+      FiniteKernel.predictive_identity, FiniteKernel.predictive_mass, FiniteKernel.deterministic,
+      FiniteLaw.pointMass, fairBoolLaw, Fintype.sum_bool]
+  · rw [expectedFreeEnergy, epistemicValue_eq_entropy_sub_ambiguity_sparse, ha, pragmaticCost]
+    norm_num [predictedOutcome, predictedState, resetOrReveal, FiniteKernel.predictive_identity,
+      fairBoolLaw, entropy, crossEntropy, Fintype.sum_bool, FiniteLaw.pointMass,
+      Real.negMulLog_eq_neg, show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+    ring
+  · norm_num [predictedOutcome, predictedState, resetOrReveal,
+      FiniteKernel.predictive_identity, fairBoolLaw]
+
+/-- With a fair prior and unit precision the unmasked real tilt spends two thirds
+of its mass on the forbidden policy. The constrained optimizer pays log 2 for
+retaining only half the prior. -/
+theorem resetOrReveal_optimum :
+    let M := resetOrReveal fairBoolLaw
+    let Q := controlPosterior M.policyPrior 1 (expectedFreeEnergy M)
+    Q true = 2 / 3 ∧ extendedControlObjective M 1 Q = ∞ ∧
+      ∃ h : policyFeasible M, hardPolicyPosterior M 1 h = FiniteLaw.pointMass false ∧
+        extendedControlObjective M 1 (FiniteLaw.pointMass false) = ENNReal.ofReal (Real.log 2) := by
+  let M := resetOrReveal fairBoolLaw
+  let Q := controlPosterior M.policyPrior 1 (expectedFreeEnergy M)
+  have hp : M.policyPrior = fairBoolLaw := rfl
+  have he := resetOrReveal_scores fairBoolLaw
+  have hs : expectedFreeEnergy M false = 0 := he.1
+  have hr : expectedFreeEnergy M true = -Real.log 2 := he.2.1
+  have ho (a : Bool) : policyAllowed M a ↔ a = false := resetOrReveal_allowed _ a
+  have h : policyFeasible M := ⟨false, by norm_num [hp, fairBoolLaw], (ho false).mpr rfl⟩
+  have hq : Q true = 2 / 3 := by
+    norm_num [Q, controlPosterior, boltzmannPosterior, boltzmannPartition,
+      boltzmannWeight, Fintype.sum_bool, hp, fairBoolLaw, hs, hr,
+      Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+  have hz : hardPolicyPartition M 1 = 1 / 2 := by
+    norm_num [hardPolicyPartition, Fintype.sum_bool, hardPolicyWeight, ho,
+      policyWeight, hp, hs, fairBoolLaw]
+  have hopt : hardPolicyPosterior M 1 h = FiniteLaw.pointMass false := by
+    apply FiniteLaw.ext_mass
+    funext a
+    cases a <;> norm_num [hardPolicyPosterior, hz, hardPolicyWeight, ho, policyWeight, hp,
+      hs, fairBoolLaw, FiniteLaw.pointMass]
+  refine ⟨hq, ?_, h, hopt, ?_⟩
+  · by_contra hfin
+    have hbad := (extendedControlObjective_ne_top_iff M 1 one_pos Q).mp hfin true
+      (by rw [hq]; norm_num)
+    cases (ho true).mp hbad.2
+  · have hm := (hardPolicyPosterior_minimizes M 1 one_pos h).1
+    rw [hopt, hz, one_div, Real.log_inv, inv_one, one_mul, neg_neg] at hm
+    exact hm
+
+/-- An allowed policy still exists, but a prior concentrated
+on revelation excludes it. No normalized candidate has finite cost. -/
+theorem resetOrReveal_infeasible :
+    let M := resetOrReveal (FiniteLaw.pointMass true)
+    ¬ policyFeasible M ∧ hardPolicyPartition M 1 = 0 ∧
+      ∀ Q, extendedControlObjective M 1 Q = ∞ := by
+  let M := resetOrReveal (FiniteLaw.pointMass true)
+  have h : ¬ policyFeasible M := by
+    rintro ⟨a, ha, hb⟩
+    obtain rfl := (resetOrReveal_allowed _ _).mp hb
+    norm_num [M, resetOrReveal, FiniteLaw.pointMass] at ha
+  exact ⟨h, hardPolicy_infeasible M 1 one_pos h⟩
+
+end HardPreferences
 
 end FEP.EFEPolicy

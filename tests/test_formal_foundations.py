@@ -18,6 +18,7 @@ from fep_formal.formal.manifest import (
     formal_resource_paths,
 )
 from fep_formal.lean_source import lean_code_without_comments
+from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
 from tests._support.lean_module_contract import (
     OBSERVATION_TRANSPORT_THEOREM_OWNERS,
     PAIRED_READ_THEOREM_OWNERS,
@@ -166,12 +167,20 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
     assert {name: owners[name] for name in shared_action} == {
         name: "FepSketches.markov_semigroup" for name in shared_action
     }
+    # Verify each feedback declaration before comparing the earlier inventory.
+    feedback = {
+        name: f"FepSketches.{Path(owner).stem}"
+        for owner, names in FEEDBACK_THEOREMS.items()
+        for name in names
+    }
+    assert {name: owners[name] for name in feedback} == feedback
     assert Counter(
         owner
         for name, owner in historical_owners.items()
         if name not in TERMINAL_COARSE_THEOREM_OWNERS
         and name not in OBSERVATION_TRANSPORT_THEOREM_OWNERS
         and name not in PAIRED_READ_THEOREM_OWNERS
+        and name not in feedback
         and name not in shared_action
         and name not in scalar_bridges
         and name not in information_bridges

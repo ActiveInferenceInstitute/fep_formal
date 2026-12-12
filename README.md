@@ -30,7 +30,7 @@ witnesses and execution receipts make those boundaries inspectable.
 | [Documentation map](docs/README.md) | Operator guides, reference, development, integrations, research, publication and reviews |
 | [Formalism coverage](docs/formalism-coverage.md) | Generated topic, declaration, maturity and relationship inventory |
 | [Formalism atlas](docs/formalism-atlas.html) | Offline interactive exploration of the same reviewed graph; download and open the HTML locally |
-| [Interactive finite experiments](specs/mathematical-foundations/README.md#five-experiments) | Download one offline lab, vary the assumptions and print a five-page companion to the paper |
+| [Interactive finite experiments](specs/mathematical-foundations/README.md#six-experiments) | Download one offline lab, vary the assumptions and print a six-page companion to the paper |
 | [Mathematical methods](docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
 | [GNN interoperability](docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
 | [Manuscript sources](docs/manuscript/README.md) | Authored chapters and bibliographic inputs |
@@ -114,12 +114,17 @@ Three copies of the same report leave it unknown half the time. Both
 experiments produce three reports. What matters is how often a report
 changes the posterior.
 
-[![Information about a fair bit rises to 7/8 bit after three fresh attempts and stays at 1/2 bit with copies.](specs/mathematical-foundations/information.svg)](specs/mathematical-foundations/README.md#five-experiments)
+[![Information about a fair bit rises to 7/8 bit after three fresh attempts and stays at 1/2 bit with copies.](specs/mathematical-foundations/information.svg)](specs/mathematical-foundations/README.md#six-experiments)
 
 Download the [offline lab](specs/mathematical-foundations/finite-lab.html)
 and open it in a browser. Change the blank probability, choose a sensor
 after a free observation, split a probability mass, fit two endpoint laws
-or reverse a stationary chain. Follow the
+or reverse a stationary chain. In the sixth experiment, two observers
+agree on the actions and disagree on the probabilities. Only 18.2% of the
+default path divergence is visible in their reports. The
+[feedback derivation](specs/mathematical-foundations/feedback.md) accounts for
+the remainder and explains when a hard preference admits any finite-cost
+policy. Follow the
 [hand calculations](docs/research/formal-kernel-methods.md#reproduce-a-result)
 to the [manuscript passages](docs/manuscript/README.md#read-the-mathematical-argument)
 and [Lean declarations](docs/research/mathematical-methods.md#find-a-mathematical-result).

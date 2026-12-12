@@ -9,7 +9,11 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
-## Five experiments
+[Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
+
+<a id="five-experiments"></a>
+
+## Six experiments
 
 Download [Information, decisions and paths](finite-lab.html) using the
 **Download raw file** button on GitHub. Open the saved file in a browser.
@@ -18,7 +22,7 @@ the Lean sources open GitHub. Each panel has two controls, a reset button
 and a calculation to check by hand. Use the arrow keys on a focused slider.
 Print with A4 paper and browser headers disabled to keep one experiment per
 page. The printout preserves the selected values. Without JavaScript the file
-shows the five worked examples at their initial settings.
+shows the six worked examples at their initial settings.
 
 ![Fresh reports and copies agree after one reading. At three readings, independent attempts yield 7/8 bit and copies yield 1/2 bit.](information.svg)
 
@@ -29,7 +33,10 @@ shows the five worked examples at their initial settings.
 | Geometry | Vary the proportion assigned to each child | Fisher energy stays fixed while squared Euclidean length changes. The positive simplex excludes a zero child. |
 | Bridges | Replace the positive table with a diagonal one | The requested unequal endpoint laws are incompatible. A row fit and column fit undo each other. |
 | Currents | Raise the clockwise probability to 3/4 | A one-way edge yields infinite same-rule path KL at any positive horizon. At zero steps both comparisons cost zero. |
+| Observers | Switch to Sparse and change the action after report 1 while keeping action 0 at the root | The branch is impossible under the actual model. Its action changes neither side of the KL balance. |
 
+[Two observers under feedback](feedback.md#compare-two-observers) derives the
+sixth calculation, including the posterior for the report pair 10.
 The [calculation guide](../../docs/research/formal-kernel-methods.md#reproduce-a-result)
 derives the default values. The [manuscript map](../../docs/manuscript/README.md#read-the-mathematical-argument)
 gives the longer arguments. The figures use floating-point arithmetic and
@@ -55,7 +62,8 @@ Edit [calculations](lab/model.mjs), [SVG drawings](lab/figures.mjs),
 or [layout](lab/reader.css). The [builder](lab/build.mjs) generates the HTML
 and SVG, resolving each theorem name to a unique source line. Rebuild when
 a linked declaration moves. The [tests](lab/test.mjs) independently enumerate
-blank patterns, legal sensor menus and short reversed paths. They check
+blank patterns, legal sensor menus, short reversed paths and 32 joint
+state and report paths under each of 16 observer settings. They check
 mass conservation, tangency, the cross ratio, the incompatible support case
 and the rendering of every selectable pair of controls.
 
