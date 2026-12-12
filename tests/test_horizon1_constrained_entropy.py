@@ -190,3 +190,19 @@ def test_alternating_scaling_positive_rectangle_and_diagonal_obstruction() -> No
     ):
         assert block.count(f"theorem {name} ") == 1
     assert "Tendsto (fun n ↦ tv (law r a b hr ha hb n) p) atTop (𝓝 0)" in block
+
+
+def test_positive_reference_projection_derives_its_own_feasible_face() -> None:
+    source = lean_code_without_comments(FOUNDATION.read_text(encoding="utf-8"))
+    section = source.split("section MomentProjection", 1)[1].split(
+        "end MomentProjection", 1
+    )[0]
+    for name in (
+        "maximal_moment_support",
+        "supported_moment_tilt",
+        "moment_pythagorean",
+        "affine_moment_projection",
+        "constrainedKL_projection",
+        "bitFace_no_full_gibbs",
+    ):
+        assert section.count(f"theorem {name} ") == 1
