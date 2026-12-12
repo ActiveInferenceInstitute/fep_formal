@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Information, decisions and paths · FEP_Formal</title>
+<style>* { box-sizing: border-box }
+:root {
+  --ink: #172f41; --teal: #006e68; --rust: #a63d20; --line: #c6d5d5;
+  --mist: #edf5f4; --paper: #fff; --serif: Georgia, "Times New Roman", serif;
+  color: var(--ink); background: #f2f3ef; font: 17px/1.48 system-ui, sans-serif;
+}
+body { margin: auto; padding: 0 22px 2rem; max-width: 1100px }
+h1, h2, h3, p, dl, dd { margin: 0 }
+a { color: var(--teal); text-underline-offset: .18em }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--rust); outline-offset: 3px;
+}
+.brand, header, h3, aside {
+  font: 700 .79rem/1.4 system-ui, sans-serif; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--teal);
+}
+.intro { padding: 44px 0 30px }
+.intro p { max-width: 77ch }
+h1, h2 { font: 400 clamp(2.05rem, 5.1vw, 3.65rem)/1.08 var(--serif); letter-spacing: -.035em; margin: .8rem 0 }
+h2 { font-size: clamp(1.9rem, 4.3vw, 2.65rem) }
+nav { display: flex; align-items: center; gap: .55em 1.35em; flex-wrap: wrap;
+  border-top: 1px solid var(--ink); padding: .85rem 0; background: #f2f3ef;
+  font-size: .86rem; font-weight: 650; position: sticky; top: 0; z-index: 1 }
+nav a { text-decoration: none }
+a:hover { text-decoration: underline; color: var(--rust) }
+button, select { color: var(--teal); font: 600 .88rem system-ui, sans-serif; background: white;
+  border-radius: 5px; border: 1px solid var(--teal); cursor: pointer; padding: .45em .9em }
+button:hover { background: var(--teal); color: white }
+#print { margin-left: auto }
+article { background: var(--paper); padding: 34px 44px; margin-bottom: 32px;
+  border-top: 4px solid var(--teal); scroll-margin-top: 80px; box-shadow: 0 4px 10px #172f4108 }
+header, aside { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem }
+header span+span { text-transform: none; color: #546872; font-size: .74rem }
+.controls { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 34px;
+  margin-top: 1.2rem; background: var(--mist); padding: 16px 20px; font-size: .97rem; border-radius: 7px }
+.controls output { float: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--teal) }
+input, select { width: 100%; display: block; margin: 5px 0 0; accent-color: var(--teal); min-height: 31px }
+input[type=range] { cursor: pointer }
+.results { display: grid; grid-template-columns: 1.8fr 1fr; gap: 4%; align-items: center; margin: 1.25rem 0 }
+.plot svg { display: block; width: 100% }
+.details { font-size: .94rem }
+dl div { border-bottom: 1px solid var(--line); padding: .28rem 0; display: flex; gap: 4px;
+  align-items: baseline; justify-content: space-between; flex-wrap: wrap }
+dd { font: 600 1.38rem/1.25 var(--serif); font-variant-numeric: tabular-nums; color: var(--teal) }
+.details p { margin-top: .86em }
+.rule { background: #faf3ec; border-left: 4px solid var(--rust); color: #74321f;
+  padding: 12px 20px; font: 1.3rem/1.35 var(--serif) }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; margin: 1.35rem 0; font-size: .94rem }
+h3 { margin-bottom: .34rem }
+.notes div+div h3 { color: var(--rust) }
+.check { margin: 0 0 1.1rem; background: var(--mist); font-size: .94rem; padding: .9rem 1rem }
+footer { border-top: 1px solid var(--line); padding-top: .85rem; font-size: .82rem; line-height: 1.8 }
+footer a { margin-left: .7em; font: .91em ui-monospace, monospace; overflow-wrap: anywhere }
+aside, body:not(.interactive) :is(button, input, select) { display: none }
+@media screen and (max-width: 990px) {
+  nav { position: static }
+  article { scroll-margin-top: 10px; padding: 30px 25px }
+  .results { grid-template-columns: 1.5fr 1fr }
+}
+@media screen and (max-width: 760px) {
+  :root { font-size: 16px }
+  body { padding: 0 10px }
+  article { padding: 18px 14px }
+  .intro { padding: 25px 8px }
+  .controls, .notes, .results { grid-template-columns: 1fr; gap: 16px }
+  .controls { padding: 12px; gap: 8px }
+  input, select, button { min-height: 40px }
+  .plot { max-width: 550px; margin: auto; width: 100% }
+  header span { width: 100% }
+  .rule { font-size: 1.14rem; padding: 10px }
+  footer a { display: block; margin: .6em 0 }
+}
+@page { size: A4; margin: 15mm 15mm 13mm }
+@media print {
+  :root { background: white; font-size: 12pt; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  body { max-width: none; padding: 0 }
+  .intro, nav, button, input, select { display: none }
+  article { display: flex; flex-direction: column; padding: 6mm 0 0; margin: 0; min-height: 264mm;
+    box-shadow: none; break-after: page; break-inside: avoid }
+  article:last-child { break-after: auto }
+  h2 { font-size: 25pt; margin: 5mm 0 3mm }
+  .controls { padding: 3mm; gap: 8mm; grid-template-columns: 1fr 1fr }
+  .results { grid-template-columns: 1.6fr 1fr; gap: 4mm; margin: 5mm 0 }
+  .details { font-size: 10.5pt }
+  dd { font-size: 13pt }
+  .notes { gap: 6mm; margin: 5mm 0 }
+  .rule { padding: 3mm 4mm }
+  aside { display: flex; margin-top: auto; border-top: 1px solid var(--line); padding-top: 3mm; font-size: 8pt }
+}
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="brand">FEP_Formal &nbsp; / &nbsp; Mathematical methods</div>
+  <h1>Information, decisions and paths</h1>
+  <p>Five finite experiments. Move a slider, compare the cases, then follow the link to the corresponding Lean statement. Values are calculated locally and rounded for display. Each theorem has its own hypotheses.</p>
+  <noscript>Enable JavaScript to change the settings. The figures below show the worked examples.</noscript>
+</div>
+<nav aria-label="Experiments"><a href="#readings">01 Information</a><a href="#sensors">02 Decisions</a><a href="#geometry">03 Geometry</a><a href="#bridge">04 Bridges</a><a href="#current">05 Currents</a>
+<a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/README.md">Proof guide ↗</a><button id="print">Print</button></nav>
+<main><article id="readings" aria-labelledby="title-0">
+    <header><span>01 / Information</span><span>04i · Transcript information</span></header>
+    <h2 id="title-0">What does the next report add?</h2>
+    <p class="lead">A sensor reads a fair, fixed bit. It either tells the truth or returns a blank. Compare independent attempts with copies of the first report.</p>
+    <div class="controls"><div><label for="readings-0">Blank probability e</label><output for="readings-0">1/2</output><input id="readings-0" type="range" min="0" max="8" value="4"></div><div><label for="readings-1">Reports n</label><output for="readings-1">3</output><input id="readings-1" type="range" min="1" max="8" value="3"></div><button aria-label="Reset information">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="After 3 reports, 0.875 bits for fresh reads and 0.5 for copies.">
+  <title>After 3 reports, 0.875 bits for fresh reads and 0.5 for copies.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><text x="14" y="27" fill="#172f41" font-size="18" text-anchor="start" font-weight="700">Information about one bit</text><line x1="262" y1="21" x2="287" y2="21" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><text x="294" y="27" fill="#006e68" font-size="16" text-anchor="start" font-weight="500">Fresh reads</text><line x1="413" y1="21" x2="438" y2="21" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><text x="445" y="27" fill="#af4224" font-size="16" text-anchor="start" font-weight="500">Copies</text><line x1="63" y1="241" x2="527" y2="241" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="51" y="246" fill="#172f41" font-size="15" text-anchor="end" font-weight="500">0</text><line x1="63" y1="198" x2="527" y2="198" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="51" y="203" fill="#172f41" font-size="15" text-anchor="end" font-weight="500">0.25</text><line x1="63" y1="155" x2="527" y2="155" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="51" y="160" fill="#172f41" font-size="15" text-anchor="end" font-weight="500">0.5</text><line x1="63" y1="112" x2="527" y2="112" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="51" y="117" fill="#172f41" font-size="15" text-anchor="end" font-weight="500">0.75</text><line x1="63" y1="69" x2="527" y2="69" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="51" y="74" fill="#172f41" font-size="15" text-anchor="end" font-weight="500">1</text><line x1="237" y1="47" x2="237" y2="241" stroke="#172f41" stroke-width="1.4" stroke-dasharray="3 4"/><text x="63" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">0</text><text x="121" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">1</text><line x1="63" y1="241" x2="121" y2="155" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="63" y1="241" x2="121" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="121" cy="155" r="4" fill="#006e68"/><text x="179" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">2</text><line x1="121" y1="155" x2="179" y2="112" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="121" y1="155" x2="179" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="179" cy="112" r="4" fill="#006e68"/><text x="237" y="266" fill="#006e68" font-size="16" text-anchor="middle" font-weight="800">3</text><line x1="179" y1="112" x2="237" y2="90.5" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="179" y1="155" x2="237" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="237" cy="90.5" r="7" fill="#006e68"/><text x="295" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">4</text><line x1="237" y1="90.5" x2="295" y2="79.75" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="237" y1="155" x2="295" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="295" cy="79.75" r="4" fill="#006e68"/><text x="353" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">5</text><line x1="295" y1="79.75" x2="353" y2="74.375" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="295" y1="155" x2="353" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="353" cy="74.375" r="4" fill="#006e68"/><text x="411" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">6</text><line x1="353" y1="74.375" x2="411" y2="71.6875" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="353" y1="155" x2="411" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="411" cy="71.6875" r="4" fill="#006e68"/><text x="469" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">7</text><line x1="411" y1="71.6875" x2="469" y2="70.34375" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="411" y1="155" x2="469" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="469" cy="70.34375" r="4" fill="#006e68"/><text x="527" y="266" fill="#172f41" font-size="16" text-anchor="middle" font-weight="400">8</text><line x1="469" y1="70.34375" x2="527" y2="69.671875" stroke="#006e68" stroke-width="3" stroke-dasharray="none"/><line x1="469" y1="155" x2="527" y2="155" stroke="#af4224" stroke-width="3" stroke-dasharray="6 4"/><circle cx="527" cy="69.671875" r="4" fill="#006e68"/><rect x="233" y="151" width="8" height="8" rx="0" fill="#af4224"/><text x="295" y="298" fill="#172f41" font-size="16" text-anchor="middle" font-weight="500">Number of reports</text></svg></div>
+    <div class="details"><dl><div><dt>Fresh · bits</dt><dd>0.875</dd></div><div><dt>Copies · bits</dt><dd>0.5</dd></div><div><dt>Last gain · bits</dt><dd>0.125</dd></div></dl>
+    <p>A fresh read helps only after an unbroken run of blanks. With fresh attempts the best guess is wrong with probability 0.0625.</p></div></div>
+    <div class="rule">I<sub>n</sub> = 1 − e<sup>n</sup> &nbsp; · &nbsp; ΔI<sub>n</sub> = e<sup>n−1</sup>(1 − e)</div>
+    <div class="notes"><div><h3>Derivation</h3><p>Only the all-blank transcript leaves one bit of entropy. Its probability is eⁿ. Copying keeps that probability at e for every positive n. Multiply bits by ln 2 for the natural-log convention in Lean.</p></div><div><h3>Try this</h3><p>Set e to 0 and ask for two reports. Scoring both at the prior gives two bits. The second conditional gain is zero. With e = 1/2, three fresh reports give 7/8 bit.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>Enumerate the eight equally likely patterns of blanks and successes at e = 1/2 and n = 3. Just one pattern requires a guess. Half of those guesses fail, giving an overall error probability of 1/16.</p></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L806">history_information_eq_transcript</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L960">repeatBit_second_information</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 01 / 05</span></aside>
+  </article>
+<article id="sensors" aria-labelledby="title-1">
+    <header><span>02 / Decisions</span><span>04g · Adaptive prices</span></header>
+    <h2 id="title-1">When is a choice of sensors valuable?</h2>
+    <p class="lead">A free report reveals group A or B. Group and target are independent fair bits. Each sensor reveals the target in its group and gives a blank in the other. An error costs one.</p>
+    <div class="controls"><div><label for="sensors-0">Price of A</label><output for="sensors-0">1/8</output><input id="sensors-0" type="range" min="0" max="12" value="2"></div><div><label for="sensors-1">Price of B</label><output for="sensors-1">1/4</output><input id="sensors-1" type="range" min="0" max="12" value="4"></div><button aria-label="Reset decisions">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="Adaptive loss 0.1875. Saving 0.125 against the better single sensor.">
+  <title>Adaptive loss 0.1875. Saving 0.125 against the better single sensor.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><text x="14" y="29" fill="#172f41" font-size="18" text-anchor="start" font-weight="700">Expected total loss</text><line x1="125" y1="57" x2="125" y2="247" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="125" y="273" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0</text><line x1="213" y1="57" x2="213" y2="247" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="213" y="273" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0.125</text><line x1="301" y1="57" x2="301" y2="247" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="301" y="273" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0.25</text><line x1="389" y1="57" x2="389" y2="247" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="389" y="273" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0.375</text><line x1="477" y1="57" x2="477" y2="247" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="477" y="273" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0.5</text><text x="112" y="89" fill="#006e68" font-size="16" text-anchor="end" font-weight="600">Adaptive</text><rect x="125" y="71" width="132" height="25" rx="3" fill="#006e68"/><text x="267" y="89" fill="#172f41" font-size="15" text-anchor="start" font-weight="500">0.1875</text><text x="112" y="135" fill="#af4224" font-size="16" text-anchor="end" font-weight="600">A only</text><rect x="125" y="117" width="220" height="25" rx="3" fill="#af4224"/><text x="355" y="135" fill="#172f41" font-size="15" text-anchor="start" font-weight="500">0.3125</text><text x="112" y="181" fill="#af4224" font-size="16" text-anchor="end" font-weight="600">B only</text><rect x="125" y="163" width="264" height="25" rx="3" fill="#af4224"/><text x="399" y="181" fill="#172f41" font-size="15" text-anchor="start" font-weight="500">0.375</text><text x="112" y="227" fill="#536777" font-size="16" text-anchor="end" font-weight="600">Stop</text><rect x="125" y="209" width="352" height="25" rx="3" fill="#536777"/><text x="487" y="227" fill="#172f41" font-size="15" text-anchor="start" font-weight="500">0.5</text><text x="300" y="302" fill="#172f41" font-size="16" text-anchor="middle" font-weight="500">Fees + probability of error</text></svg></div>
+    <div class="details"><dl><div><dt>Adaptive</dt><dd>3/16</dd></div><div><dt>Best fixed menu</dt><dd>5/16</dd></div><div><dt>Saving</dt><dd>1/8</dd></div></dl>
+    <p>In group A, buy. In group B, buy. Each group benefits from its own sensor.</p></div></div>
+    <div class="rule">u = min(a, ½) &nbsp; · &nbsp; v = min(b, ½) &nbsp; · &nbsp; L = (u + v) / 2</div>
+    <div class="notes"><div><h3>Derivation</h3><p>Stopping costs 1/2 in either group. Choosing one available sensor in advance still allows stopping after the free report. The better fixed menu therefore costs (min(u, v) + 1/2) / 2.</p></div><div><h3>Try this</h3><p>At prices 1/8 and 1/4, A alone costs 5/16 and B alone costs 3/8. Choosing after the report costs 3/16. Raise B to 1/2 to find the tie with stopping.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>Evaluate each policy on sixteen equally weighted trials, eight per group. A alone pays one unit in fees and makes four expected errors. The adaptive rule pays one unit in A, two in B and makes no errors. The difference is two units in sixteen.</p></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/finite-map-information/MathlibReadingHorizon.lean#L665">adaptivity_gap</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/finite-map-information/MathlibReadingHorizon.lean#L673">price_tie</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 02 / 05</span></aside>
+  </article>
+<article id="geometry" aria-labelledby="title-2">
+    <header><span>03 / Geometry</span><span>08b · Categorical refinement</span></header>
+    <h2 id="title-2">Does a split change local length?</h2>
+    <p class="lead">Start from masses (p, 1 − p). Keep the first label and give the second two distinguishable sublabels in proportions s and 1 − s. Merging those labels always recovers the original outcome.</p>
+    <div class="controls"><div><label for="geometry-0">First mass p</label><output for="geometry-0">1/3</output><input id="geometry-0" type="range" min="2" max="10" value="4"></div><div><label for="geometry-1">Split share s</label><output for="geometry-1">1/2</output><input id="geometry-1" type="range" min="2" max="6" value="4"></div><button aria-label="Reset geometry">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="Split the second atom. Fisher energy stays 4.5, squared Euclidean length falls to 1.5.">
+  <title>Split the second atom. Fisher energy stays 4.5, squared Euclidean length falls to 1.5.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><text x="80" y="29" fill="#172f41" font-size="18" text-anchor="middle" font-weight="700">Two atoms</text><text x="477" y="29" fill="#172f41" font-size="18" text-anchor="middle" font-weight="700">Three atoms</text><path d="M118 59 C235 59 325 50 442 50 v71.66666666666666 C325 121.66666666666666 235 130.66666666666666 118 130.66666666666666 Z" fill="#c7eae3"/><rect x="440" y="50" width="16" height="71.66666666666666" rx="0" fill="#006e68"/><text x="467" y="90.83333333333333" fill="#006e68" font-size="16" text-anchor="start" font-weight="600">33.3%</text><path d="M118 130.66666666666666 C235 130.66666666666666 325 130.66666666666666 442 130.66666666666666 v71.66666666666667 C325 202.33333333333331 235 202.33333333333331 118 202.33333333333331 Z" fill="#f9e1ce"/><rect x="440" y="130.66666666666666" width="16" height="71.66666666666667" rx="0" fill="#af4224"/><text x="467" y="171.5" fill="#af4224" font-size="16" text-anchor="start" font-weight="600">33.3%</text><path d="M118 202.33333333333334 C235 202.33333333333334 325 211.33333333333334 442 211.33333333333334 v71.66666666666667 C325 283 235 274 118 274 Z" fill="#e7c5b7"/><rect x="440" y="211.33333333333334" width="16" height="71.66666666666667" rx="0" fill="#774835"/><text x="467" y="252.16666666666669" fill="#774835" font-size="16" text-anchor="start" font-weight="600">33.3%</text><rect x="104" y="59" width="15" height="71.66666666666666" rx="0" fill="#006e68"/><rect x="104" y="130.66666666666666" width="15" height="143.33333333333334" rx="0" fill="#af4224"/><text x="91" y="99.83333333333333" fill="#006e68" font-size="16" text-anchor="end" font-weight="600">33.3%</text><text x="91" y="207.33333333333331" fill="#af4224" font-size="16" text-anchor="end" font-weight="600">66.7%</text></svg></div>
+    <div class="details"><dl><div><dt>Fisher before</dt><dd>4.5</dd></div><div><dt>Fisher after</dt><dd>4.5</dd></div><div><dt>Euclidean² after</dt><dd>1.5</dd></div></dl>
+    <p>The direction (1, −1) becomes (1, −1/2, −1/2). Its squared Euclidean length starts at 2. The bands show probability mass.</p></div></div>
+    <div class="rule">g(v,v) = Σ vᵢ² / pᵢ = 1/p + 1/(1 − p)</div>
+    <div class="notes"><div><h3>Derivation</h3><p>The split terms in the Fisher sum are s/(1 − p) and (1 − s)/(1 − p). Their sum restores the parent term. This is a local metric on zero-sum directions at a strictly positive law.</p></div><div><h3>Try this</h3><p>Choose p = 1/3 and s = 1/2. Three equal masses give Fisher energy 9/2 and squared Euclidean length 3/2. A zero child would leave the positive simplex, so the controls exclude it.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>For three equal masses and direction (1, −1/2, −1/2), add the squares to obtain 1 + 1/4 + 1/4 = 3/2. Dividing each square by its mass multiplies this by three. At the source, 1/(1/3) + 1/(2/3) gives the same 9/2.</p></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/geometric_optimization.lean#L1138">splitTwoThree_energies</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/geometric_optimization.lean#L1063">invariant_iff_scaled_fisher</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 03 / 05</span></aside>
+  </article>
+<article id="bridge" aria-labelledby="title-3">
+    <header><span>04 / Bridges</span><span>04h · Endpoint scaling</span></header>
+    <h2 id="title-3">Can both endpoint laws be fitted?</h2>
+    <p class="lead">Request start masses (5, 8)/13 and end masses (8, 5)/13. Rescale rows, then columns, and repeat. Each step fits one margin exactly. The trace shows the larger of the two total variation errors.</p>
+    <div class="controls"><div><label for="bridge-0">Rescalings</label><output for="bridge-0">1</output><input id="bridge-0" type="range" min="0" max="12" value="1"></div><div><label for="bridge-1">Reference</label><output for="bridge-1">Positive</output><select id="bridge-1"><option value="0" selected>Positive</option><option value="1">Diagonal</option></select></div><button aria-label="Reset bridges">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="Step 1. Row-major cells 0.2564, 0.1282, 0.2051, 0.4103. Maximum TV error 0.15384615.">
+  <title>Step 1. Row-major cells 0.2564, 0.1282, 0.2051, 0.4103. Maximum TV error 0.15384615.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><text x="12" y="29" fill="#172f41" font-size="18" text-anchor="start" font-weight="700">Endpoint law</text><text x="277" y="29" fill="#172f41" font-size="18" text-anchor="start" font-weight="700">Larger marginal TV error</text><text x="90" y="76" fill="#172f41" font-size="16" text-anchor="middle" font-weight="500">End 0</text><text x="41" y="126" fill="#172f41" font-size="13" text-anchor="end" font-weight="500">Start 0</text><text x="186" y="76" fill="#172f41" font-size="16" text-anchor="middle" font-weight="500">End 1</text><text x="41" y="205" fill="#172f41" font-size="13" text-anchor="end" font-weight="500">Start 1</text><rect x="44" y="88" width="92" height="75" rx="5" fill="#006e68"/><text x="90" y="132" fill="white" font-size="17" text-anchor="middle" font-weight="600">0.2564</text><rect x="140" y="88" width="92" height="75" rx="5" fill="#c7eae3"/><text x="186" y="132" fill="#172f41" font-size="17" text-anchor="middle" font-weight="600">0.1282</text><rect x="44" y="167" width="92" height="75" rx="5" fill="#006e68"/><text x="90" y="211" fill="white" font-size="17" text-anchor="middle" font-weight="600">0.2051</text><rect x="140" y="167" width="92" height="75" rx="5" fill="#172f41"/><text x="186" y="211" fill="white" font-size="17" text-anchor="middle" font-weight="600">0.4103</text><line x1="311" y1="243" x2="536" y2="243" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="304" y="248" fill="#172f41" font-size="14" text-anchor="end" font-weight="500">0</text><line x1="311" y1="165.5" x2="536" y2="165.5" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="304" y="170.5" fill="#172f41" font-size="14" text-anchor="end" font-weight="500">0.125</text><line x1="311" y1="88" x2="536" y2="88" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="304" y="93" fill="#172f41" font-size="14" text-anchor="end" font-weight="500">0.25</text><circle cx="311" cy="171.46153846153845" r="3" fill="#af4224"/><text x="311" y="265" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">0</text><line x1="311" y1="171.46153846153845" x2="329.75" y2="147.61538461538458" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="329.75" cy="147.61538461538458" r="6" fill="#af4224"/><line x1="329.75" y1="147.61538461538458" x2="348.5" y2="212.7191697191697" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="348.5" cy="212.7191697191697" r="3" fill="#af4224"/><line x1="348.5" y1="212.7191697191697" x2="367.25" y2="233.73486008891547" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="367.25" cy="233.73486008891547" r="3" fill="#af4224"/><text x="367.25" y="265" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">3</text><line x1="367.25" y1="233.73486008891547" x2="386" y2="240.2032209571976" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="386" cy="240.2032209571976" r="3" fill="#af4224"/><line x1="386" y1="240.2032209571976" x2="404.75" y2="242.15938797524169" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="404.75" cy="242.15938797524169" r="3" fill="#af4224"/><line x1="404.75" y1="242.15938797524169" x2="423.5" y2="242.74767360645083" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="423.5" cy="242.74767360645083" r="3" fill="#af4224"/><text x="423.5" y="265" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">6</text><line x1="423.5" y1="242.74767360645083" x2="442.25" y2="242.92428921117713" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="442.25" cy="242.92428921117713" r="3" fill="#af4224"/><line x1="442.25" y1="242.92428921117713" x2="461" y2="242.9772856044441" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="461" cy="242.9772856044441" r="3" fill="#af4224"/><line x1="461" y1="242.9772856044441" x2="479.75" y2="242.9931855770168" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="479.75" cy="242.9931855770168" r="3" fill="#af4224"/><text x="479.75" y="265" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">9</text><line x1="479.75" y1="242.9931855770168" x2="498.5" y2="242.99795566371617" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="498.5" cy="242.99795566371617" r="3" fill="#af4224"/><line x1="498.5" y1="242.99795566371617" x2="517.25" y2="242.99938669826977" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="517.25" cy="242.99938669826977" r="3" fill="#af4224"/><line x1="517.25" y1="242.99938669826977" x2="536" y2="242.99981600940487" stroke="#af4224" stroke-width="2.5" stroke-dasharray="none"/><circle cx="536" cy="242.99981600940487" r="3" fill="#af4224"/><text x="536" y="265" fill="#172f41" font-size="15" text-anchor="middle" font-weight="500">12</text><line x1="329.75" y1="62" x2="329.75" y2="243" stroke="#172f41" stroke-width="1.3" stroke-dasharray="3 4"/><text x="424" y="296" fill="#172f41" font-size="16" text-anchor="middle" font-weight="500">Rescalings</text></svg></div>
+    <div class="details"><dl><div><dt>Last fit</dt><dd>Rows</dd></div><div><dt>Start TV</dt><dd>0</dd></div><div><dt>End TV</dt><dd>0.153846</dd></div></dl>
+    <p>The limiting cells are (4, 1, 4, 4)/13 in row order. Each pair of endpoints keeps its original conditional law for the path between them.</p></div></div>
+    <div class="rule">P′ᵢⱼ = Pᵢⱼ aᵢ / Σₖ Pᵢₖ &nbsp; · &nbsp; TV = ½ Σ |μᵢ − νᵢ|</div>
+    <div class="notes"><div><h3>Derivation</h3><p>The positive reference has rows (2, 1)/6 and (1, 2)/6. The first row fit gives (10, 5, 8, 16)/39. The first end mass is 6/13, so end TV is 2/13. The column fit uses the same formula with indices exchanged.</p></div><div><h3>Try this</h3><p>Advance to step 6, then restrict the reference to equal diagonal entries. Zeros stay zero. Return to the positive table to see convergence under the strict support hypothesis.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>For the positive reference, each fit preserves the cross ratio P₀₀P₁₁ / (P₀₁P₁₀). Check that both the reference and the proposed limit give 4. Then add the rows and columns of the limit to recover the requested laws.</p></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/variational_duality.lean#L4042">tendsto_tv</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/variational_duality.lean#L4188">diagonal_cycle</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/temporal_inference.lean#L2118">middle_given_ends</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 04 / 05</span></aside>
+  </article>
+<article id="current" aria-labelledby="title-4">
+    <header><span>05 / Currents</span><span>04i · Path reversal</span></header>
+    <h2 id="title-4">Can a stationary chain have a current?</h2>
+    <p class="lead">Start uniformly on a three-state ring. Each step stays put with probability 1/4, moves clockwise with probability p, or moves counterclockwise with probability q = 3/4 − p.</p>
+    <div class="controls"><div><label for="current-0">Clockwise p</label><output for="current-0">1/2</output><input id="current-0" type="range" min="0" max="12" value="8"></div><div><label for="current-1">Steps n</label><output for="current-1">4</output><input id="current-1" type="range" min="0" max="12" value="4"></div><button aria-label="Reset currents">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="Uniform state masses. Clockwise current 0.083 per edge.">
+  <title>Uniform state masses. Clockwise current 0.083 per edge.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><text x="12" y="28" fill="#172f41" font-size="18" text-anchor="start" font-weight="700">One step on the cycle</text><g transform="translate(154,77) rotate(57.61362745401875) "><line x1="29" y1="-10" x2="163.23416706711276" y2="-10" stroke="#006e68" stroke-width="7" stroke-dasharray="none"/><path d="M178.23416706711276 -10 l-18 -9 v18 Z" fill="#006e68"/></g><g transform="translate(154,77) rotate(57.61362745401875) translate(207.23416706711276,0) rotate(180)"><line x1="29" y1="-10" x2="163.23416706711276" y2="-10" stroke="#af4224" stroke-width="4.5" stroke-dasharray="none"/><path d="M178.23416706711276 -10 l-18 -9 v18 Z" fill="#af4224"/></g><circle cx="154" cy="77" r="27" fill="#172f41"/><text x="154" y="84" fill="white" font-size="20" text-anchor="middle" font-weight="600">0</text><g transform="translate(265,252) rotate(180) "><line x1="29" y1="-10" x2="178" y2="-10" stroke="#006e68" stroke-width="7" stroke-dasharray="none"/><path d="M193 -10 l-18 -9 v18 Z" fill="#006e68"/></g><g transform="translate(265,252) rotate(180) translate(222,0) rotate(180)"><line x1="29" y1="-10" x2="178" y2="-10" stroke="#af4224" stroke-width="4.5" stroke-dasharray="none"/><path d="M193 -10 l-18 -9 v18 Z" fill="#af4224"/></g><circle cx="265" cy="252" r="27" fill="#172f41"/><text x="265" y="259" fill="white" font-size="20" text-anchor="middle" font-weight="600">1</text><g transform="translate(43,252) rotate(-57.61362745401875) "><line x1="29" y1="-10" x2="163.23416706711276" y2="-10" stroke="#006e68" stroke-width="7" stroke-dasharray="none"/><path d="M178.23416706711276 -10 l-18 -9 v18 Z" fill="#006e68"/></g><g transform="translate(43,252) rotate(-57.61362745401875) translate(207.23416706711276,0) rotate(180)"><line x1="29" y1="-10" x2="163.23416706711276" y2="-10" stroke="#af4224" stroke-width="4.5" stroke-dasharray="none"/><path d="M178.23416706711276 -10 l-18 -9 v18 Z" fill="#af4224"/></g><circle cx="43" cy="252" r="27" fill="#172f41"/><text x="43" y="259" fill="white" font-size="20" text-anchor="middle" font-weight="600">2</text><text x="154" y="185" fill="#172f41" font-size="19" text-anchor="middle" font-weight="600">⅓ each</text><rect x="316" y="69" width="6" height="50" rx="1" fill="#006e68"/><text x="335" y="85" fill="#006e68" font-size="17" text-anchor="start" font-weight="500">Clockwise</text><text x="335" y="116" fill="#006e68" font-size="25" text-anchor="start" font-weight="600">50%</text><rect x="316" y="147" width="6" height="50" rx="1" fill="#af4224"/><text x="335" y="163" fill="#af4224" font-size="17" text-anchor="start" font-weight="500">Counterclockwise</text><text x="335" y="194" fill="#af4224" font-size="25" text-anchor="start" font-weight="600">25%</text><rect x="316" y="225" width="6" height="50" rx="1" fill="#172f41"/><text x="335" y="241" fill="#172f41" font-size="17" text-anchor="start" font-weight="500">Stay in place</text><text x="335" y="272" fill="#172f41" font-size="25" text-anchor="start" font-weight="600">25%</text></svg></div>
+    <div class="details"><dl><div><dt>Current per edge</dt><dd>0.0833</dd></div><div><dt>Same rule · nats</dt><dd>0.6931</dd></div><div><dt>Adjoint · nats</dt><dd>0</dd></div></dl>
+    <p>The state probabilities stay uniform. Reversing time with the same rule still detects the directed flow.</p></div></div>
+    <div class="rule">J = (p − q) / 3 &nbsp; · &nbsp; D = n(p − q) ln(p/q) &nbsp; (p, q &gt; 0)</div>
+    <div class="notes"><div><h3>Derivation</h3><p>For positive p and q, clockwise and counterclockwise edges contribute opposite log ratios. Holding contributes zero. The stationary adjoint swaps p and q, so reversing its paths recovers the original path law.</p></div><div><h3>Try this</h3><p>With p = 1/2 the cost per step is ln(2)/4. Set p to 3/8 for balance, then to 3/4 for missing reverse support. These are discrete steps. A continuous-time rate requires a separate sampling limit.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>At p = 1/2, four steps give two clockwise moves and one counterclockwise move in expectation. Each forward move contributes ln 2 and each backward move contributes −ln 2. The remaining move has zero cost, giving ln 2 in total.</p></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/path_thermodynamics.lean#L1263">biasedCycle_entropyProduction_horizon</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/path_thermodynamics.lean#L1338">entropyProduction_markov_adjoint_split</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 05 / 05</span></aside>
+  </article></main>
+<script type="module">
+// Pure calculations for the finite examples. A step of scaling adjusts one margin.
+export function readings(e, n) {
+  const blank = e ** n;
+  return {
+    bits: 1 - blank,
+    copied: n === 0 ? 0 : 1 - e,
+    gain: n === 0 ? 0 : e ** (n - 1) * (1 - e),
+    risk: blank / 2,
+  };
+}
+
+export function sensors(a, b) {
+  const branches = [a, b].map(price => Math.min(price, 1 / 2));
+  const committed = branches.map(cost => (cost + 1 / 2) / 2);
+  const adaptive = (branches[0] + branches[1]) / 2;
+  return { branches, committed, adaptive, saving: Math.min(...committed) - adaptive };
+}
+
+export function refinement(p, share) {
+  const law = [p, (1 - p) * share, (1 - p) * (1 - share)];
+  const tangent = [1, -share, -(1 - share)];
+  return {
+    law, tangent,
+    before: 1 / p + 1 / (1 - p),
+    after: tangent.reduce((s, v, i) => s + v * v / law[i], 0),
+    squared: tangent.reduce((s, v) => s + v * v, 0),
+  };
+}
+
+export function scaling(steps, diagonal) {
+  // Row-major joint masses. For two atoms, TV is the absolute first-coordinate error.
+  const target = [5 / 13, 8 / 13];
+  const groups = [[[0, 1], [2, 3]], [[0, 2], [1, 3]]];
+  const x = diagonal ? [1 / 2, 0, 0, 1 / 2] : [2 / 6, 1 / 6, 1 / 6, 2 / 6];
+  const trace = [];
+  for (let k = 0; k <= steps; k++) {
+    const errors = groups.map(([[i, j]], axis) => Math.abs(x[i] + x[j] - target[axis]));
+    trace.push({ mass: x.slice(), errors, residual: Math.max(...errors) });
+    if (k === steps) break;
+    const t = target[k % 2];
+    groups[k % 2].forEach(([i, j], index) => {
+      const factor = (index === 0 ? t : 1 - t) / (x[i] + x[j]);
+      x[i] *= factor;
+      x[j] *= factor;
+    });
+  }
+  return trace;
+}
+
+export function cycle(p, n) {
+  const q = 3 / 4 - p;
+  // Compute extended KL before taking a log. The zero-step path has no edges.
+  const cost = n === 0 ? 0 : p === 0 || q === 0 ? Infinity : n * (p - q) * Math.log(p / q);
+  return { p, q, cost, current: (p - q) / 3 };
+}
+
+// SVG primitives. The palette and labels also travel with the standalone figure.
+const ink = "#172f41", teal = "#006e68", rust = "#af4224", grid = "#cfdedc";
+const light = "#c7eae3", sand = "#f9e1ce";
+const num = (v, digits = 3) => v === Infinity ? "∞" : Number(v.toFixed(digits)).toString();
+const percent = p => num(100 * p, 1) + "%";
+const line = (x, y, u, v, color = grid, w = 1, dash = "") =>
+  `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash || "none"}"/>`;
+const box = (x, y, w, h, fill, r = 5) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+const word = (x, y, s, color = ink, size = 16, align = "middle", weight = 500) =>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${align}" font-weight="${weight}">${s}</text>`;
+const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const svg = (title, body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="${title}">
+  <title>${title}</title>${box(0, 0, 560, 312, "#ffffff", 0)}${body}</svg>`;
+
+export function informationPlot(series, n) {
+  const x = k => 63 + 58 * k, y = v => 241 - 172 * v;
+  const current = series[n];
+  let g = word(14, 27, "Information about one bit", ink, 18, "start", 700);
+  for (const [u, label, c, dash] of [[262, "Fresh reads", teal, ""], [413, "Copies", rust, "6 4"]]) {
+    g += line(u, 21, u + 25, 21, c, 3, dash) + word(u + 32, 27, label, c, 16, "start");
+  }
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    g += line(x(0), y(v), x(8), y(v)) + word(51, y(v) + 5, v, ink, 15, "end");
+  }
+  g += line(x(n), 47, x(n), 241, ink, 1.4, "3 4");
+  for (const [i, v] of series.entries()) {
+    g += word(x(i), 266, i, i === n ? teal : ink, 16, "middle", i === n ? 800 : 400);
+    if (i === 0) continue;
+    for (const [key, c, dash] of [["bits", teal, ""], ["copied", rust, "6 4"]]) {
+      g += line(x(i - 1), y(series[i - 1][key]), x(i), y(v[key]), c, 3, dash);
+    }
+    g += dot(x(i), y(v.bits), i === n ? 7 : 4, teal);
+  }
+  g += box(x(n) - 4, y(current.copied) - 4, 8, 8, rust, 0);
+  g += word(295, 298, "Number of reports", ink, 16);
+  return svg(`After ${n} reports, ${num(current.bits)} bits for fresh reads and ${num(current.copied)} for copies.`, g);
+}
+
+export function pricePlot({ adaptive, committed, saving }) {
+  let g = word(14, 29, "Expected total loss", ink, 18, "start", 700);
+  for (const t of [0, 1/8, 1/4, 3/8, 1/2]) {
+    const x = 125 + 704 * t;
+    g += line(x, 57, x, 247) + word(x, 273, num(t), ink, 15);
+  }
+  [adaptive, ...committed, 1/2].forEach((cost, i) => {
+    const y = 71 + 46 * i, c = i === 0 ? teal : i === 3 ? "#536777" : rust;
+    g += word(112, y + 18, ["Adaptive", "A only", "B only", "Stop"][i], c, 16, "end", 600);
+    g += box(125, y, cost * 704, 25, c, 3) + word(135 + cost * 704, y + 18, num(cost, 5), ink, 15, "start");
+  });
+  g += word(300, 302, "Fees + probability of error", ink, 16);
+  return svg(`Adaptive loss ${num(adaptive, 5)}. Saving ${num(saving, 5)} against the better single sensor.`, g);
+}
+
+export function splitPlot({ law, before, squared }) {
+  const y = x => 59 + 215 * x;
+  let g = word(80, 29, "Two atoms", ink, 18, "middle", 700)
+    + word(477, 29, "Three atoms", ink, 18, "middle", 700);
+  let t = 0;
+  law.forEach((mass, i) => {
+    const left = y(t), right = left + (i - 1) * 9, h = mass * 215;
+    const c = [teal, rust, "#774835"][i];
+    g += `<path d="M118 ${left} C235 ${left} 325 ${right} 442 ${right} v${h} C325 ${right+h} 235 ${left+h} 118 ${left+h} Z" fill="${[light, sand, "#e7c5b7"][i]}"/>`;
+    g += box(440, right, 16, h, c, 0) + word(467, right + h/2 + 5, percent(mass), c, 16, "start", 600);
+    t += mass;
+  });
+  const p = law[0];
+  g += box(104, y(0), 15, 215*p, teal, 0) + box(104, y(p), 15, 215*(1-p), rust, 0)
+    + word(91, y(p/2)+5, percent(p), teal, 16, "end", 600)
+    + word(91, y((1+p)/2)+5, percent(1-p), rust, 16, "end", 600);
+  return svg(`Split the second atom. Fisher energy stays ${num(before)}, squared Euclidean length falls to ${num(squared)}.`, g);
+}
+
+export function scalingPlot(trace, step) {
+  const { mass, residual } = trace[step];
+  let g = word(12, 29, "Endpoint law", ink, 18, "start", 700)
+    + word(277, 29, "Larger marginal TV error", ink, 18, "start", 700);
+  for (const k of [0, 1]) {
+    g += word(90 + k*96, 76, "End " + k) + word(41, 126 + k*79, "Start " + k, ink, 13, "end");
+  }
+  mass.forEach((m, i) => {
+    const x = 44 + i%2 * 96, y = 88 + Math.floor(i/2) * 79;
+    g += box(x, y, 92, 75, m === 0 ? "#f2f1ed" : m < 0.2 ? light : m < 0.32 ? teal : ink);
+    g += word(x + 46, y + 44, num(m, 4), m < 0.2 ? ink : "white", 17, "middle", 600);
+  });
+  const x = k => 311 + k*18.75, y = e => 243 - 620*e;
+  for (const e of [0, 0.125, 0.25]) {
+    g += line(x(0), y(e), x(12), y(e)) + word(304, y(e)+5, e, ink, 14, "end");
+  }
+  for (const [i, t] of trace.entries()) {
+    if (i) g += line(x(i-1), y(trace[i-1].residual), x(i), y(t.residual), rust, 2.5);
+    g += dot(x(i), y(t.residual), i === step ? 6 : 3, rust);
+    if (i%3 === 0) g += word(x(i), 265, i, ink, 15);
+  }
+  g += line(x(step), 62, x(step), 243, ink, 1.3, "3 4") + word(424, 296, "Rescalings");
+  return svg(`Step ${step}. Row-major cells ${mass.map(v => num(v, 4)).join(", ")}. Maximum TV error ${num(residual, 8)}.`, g);
+}
+
+export function cyclePlot({ p, q, current }) {
+  let g = word(12, 28, "One step on the cycle", ink, 18, "start", 700);
+  // Draw along each directed segment in its own local coordinate system.
+  const points = [[154, 77], [265, 252], [43, 252]];
+  for (const [i, [x, y]] of points.entries()) {
+    const [u, v] = points[(i+1)%3];
+    const d = Math.hypot(u-x,v-y), angle = Math.atan2(v-y,u-x)*180/Math.PI;
+    for (const [prob, c, reverse] of [[p, teal, false], [q, rust, true]]) {
+      if (prob === 0) continue;
+      const transform = reverse ? `translate(${d},0) rotate(180)` : "";
+      g += `<g transform="translate(${x},${y}) rotate(${angle}) ${transform}">`
+        + line(29, -10, d-44, -10, c, 2+10*prob)
+        + `<path d="M${d-29} -10 l-18 -9 v18 Z" fill="${c}"/></g>`;
+    }
+    g += dot(x, y, 27, ink) + word(x, y+7, i, "white", 20, "middle", 600);
+  }
+  g += word(154, 185, "⅓ each", ink, 19, "middle", 600);
+  [[teal, "Clockwise", p], [rust, "Counterclockwise", q], [ink, "Stay in place", 1/4]].forEach(([c, s, value], i) => {
+    g += box(316, 69+78*i, 6, 50, c, 1) + word(335, 85+78*i, s, c, 17, "start")
+      + word(335, 116+78*i, percent(value), c, 25, "start", 600);
+  });
+  return svg(`Uniform state masses. Clockwise current ${num(current)} per edge.`, g);
+}
+
+// Text, controls and worked examples share the same descriptors in print and on screen.
+// The views receive their dependencies explicitly so the builder can pre-render every plate.
+const formal = "src/fep_formal/formal/";
+const reading = "specs/finite-map-information/MathlibReadingHorizon.lean";
+const ticks = (n, f) => Array.from({length: n + 1}, (_, i) => f(i));
+const asNumber = x => String(x);
+const decimal = (v, d = 4) => !Number.isFinite(v) ? "∞" :
+  v === 0 ? "0" : Math.abs(v) < 10 ** -d ? v.toExponential(2) : String(Number(v.toFixed(d)));
+const fraction = (k, d) => {
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+  const g = gcd(k, d);
+  return g === d ? String(k / d) : (k / g) + "/" + (d / g);
+};
+const range = (label, min, max, value, show = asNumber) => ({ label, min, max, value, show });
+const choice = price => price < 0.5 ? "buy" : price > 0.5 ? "stop" : "buy or stop";
+const eighths = v => fraction(v, 8);
+const sixteenths = v => fraction(v, 16);
+const loss = v => fraction(v*32, 32);
+
+export function lessons(model, figures) {
+  return [
+    {
+      id: "readings", label: "Information", chapter: "04i · Transcript information",
+      question: "What does the next report add?",
+      lead: "A sensor reads a fair, fixed bit. It either tells the truth or returns a blank. Compare independent attempts with copies of the first report.",
+      controls: [range("Blank probability e", 0, 8, 4, eighths), range("Reports n", 1, 8, 3)],
+      view([k, n]) {
+        const e = k/8, series = ticks(8, i => model.readings(e, i)), s = series[n];
+        return {
+          figure: figures.informationPlot(series, n),
+          metrics: [["Fresh · bits", decimal(s.bits, 6)], ["Copies · bits", decimal(s.copied)], ["Last gain · bits", decimal(s.gain, 6)]],
+          observation: (k === 8 ? "All reports are blank." : k === 0 ? "One perfect report resolves the bit." : "A fresh read helps only after an unbroken run of blanks.") +
+            " With fresh attempts the best guess is wrong with probability " + decimal(s.risk, 6) + ".",
+        };
+      },
+      rule: "I<sub>n</sub> = 1 − e<sup>n</sup> &nbsp; · &nbsp; ΔI<sub>n</sub> = e<sup>n−1</sup>(1 − e)",
+      why: "Only the all-blank transcript leaves one bit of entropy. Its probability is eⁿ. Copying keeps that probability at e for every positive n. Multiply bits by ln 2 for the natural-log convention in Lean.",
+      try: "Set e to 0 and ask for two reports. Scoring both at the prior gives two bits. The second conditional gain is zero. With e = 1/2, three fresh reports give 7/8 bit.",
+      check: "Enumerate the eight equally likely patterns of blanks and successes at e = 1/2 and n = 3. Just one pattern requires a guess. Half of those guesses fail, giving an overall error probability of 1/16.",
+    owners: [[formal+"efe_policy_selection.lean", "history_information_eq_transcript", "repeatBit_second_information"]],
+    },
+    {
+      id: "sensors", label: "Decisions", chapter: "04g · Adaptive prices",
+      question: "When is a choice of sensors valuable?",
+      lead: "A free report reveals group A or B. Group and target are independent fair bits. Each sensor reveals the target in its group and gives a blank in the other. An error costs one.",
+      controls: [range("Price of A", 0, 12, 2, sixteenths), range("Price of B", 0, 12, 4, sixteenths)],
+      view([i, j]) {
+        const a = i/16, b = j/16, s = model.sensors(a, b);
+        return {
+          figure: figures.pricePlot(s),
+          metrics: [["Adaptive", loss(s.adaptive)], ["Best fixed menu", loss(Math.min(...s.committed))], ["Saving", loss(s.saving)]],
+          observation: "In group A, " + choice(a) + ". In group B, " + choice(b) + ". " +
+            (s.saving > 0 ? "Each group benefits from its own sensor." : "One fixed menu attains the adaptive value.") +
+            (i === 8 || j === 8 ? " Either action is optimal at a price of 1/2." : ""),
+        };
+      },
+      rule: "u = min(a, ½) &nbsp; · &nbsp; v = min(b, ½) &nbsp; · &nbsp; L = (u + v) / 2",
+      why: "Stopping costs 1/2 in either group. Choosing one available sensor in advance still allows stopping after the free report. The better fixed menu therefore costs (min(u, v) + 1/2) / 2.",
+      try: "At prices 1/8 and 1/4, A alone costs 5/16 and B alone costs 3/8. Choosing after the report costs 3/16. Raise B to 1/2 to find the tie with stopping.",
+      check: "Evaluate each policy on sixteen equally weighted trials, eight per group. A alone pays one unit in fees and makes four expected errors. The adaptive rule pays one unit in A, two in B and makes no errors. The difference is two units in sixteen.",
+    owners: [[reading, "adaptivity_gap", "price_tie"]],
+    },
+    {
+      id: "geometry", label: "Geometry", chapter: "08b · Categorical refinement",
+      question: "Does a split change local length?",
+      lead: "Start from masses (p, 1 − p). Keep the first label and give the second two distinguishable sublabels in proportions s and 1 − s. Merging those labels always recovers the original outcome.",
+      controls: [range("First mass p", 2, 10, 4, v => fraction(v, 12)), range("Split share s", 2, 6, 4, eighths)],
+      view([i, j]) {
+        const p = i/12, s = j/8, m = model.refinement(p, s);
+        return {
+          figure: figures.splitPlot(m),
+          metrics: [["Fisher before", decimal(m.before)], ["Fisher after", decimal(m.after)], ["Euclidean² after", decimal(m.squared, 5)]],
+          observation: "The direction (1, −1) becomes (1, −" + eighths(j) + ", −" + eighths(8-j) + "). Its squared Euclidean length starts at 2. The bands show probability mass.",
+        };
+      },
+      rule: "g(v,v) = Σ vᵢ² / pᵢ = 1/p + 1/(1 − p)",
+      why: "The split terms in the Fisher sum are s/(1 − p) and (1 − s)/(1 − p). Their sum restores the parent term. This is a local metric on zero-sum directions at a strictly positive law.",
+      try: "Choose p = 1/3 and s = 1/2. Three equal masses give Fisher energy 9/2 and squared Euclidean length 3/2. A zero child would leave the positive simplex, so the controls exclude it.",
+      check: "For three equal masses and direction (1, −1/2, −1/2), add the squares to obtain 1 + 1/4 + 1/4 = 3/2. Dividing each square by its mass multiplies this by three. At the source, 1/(1/3) + 1/(2/3) gives the same 9/2.",
+    owners: [[formal+"geometric_optimization.lean", "splitTwoThree_energies", "invariant_iff_scaled_fisher"]],
+    },
+    {
+      id: "bridge", label: "Bridges", chapter: "04h · Endpoint scaling",
+      question: "Can both endpoint laws be fitted?",
+      lead: "Request start masses (5, 8)/13 and end masses (8, 5)/13. Rescale rows, then columns, and repeat. Each step fits one margin exactly. The trace shows the larger of the two total variation errors.",
+      controls: [range("Rescalings", 0, 12, 1), {...range("Reference", 0, 1, 0), options: ["Positive", "Diagonal"]}],
+      view([n, diagonal]) {
+        const trace = model.scaling(12, diagonal), m = trace[n];
+        const fmt = x => x < 1e-14 ? "0" : decimal(x, 6);
+        return {
+          figure: figures.scalingPlot(trace, n),
+          metrics: [["Last fit", n === 0 ? "None" : n%2 ? "Rows" : "Columns"], ["Start TV", fmt(m.errors[0])], ["End TV", fmt(m.errors[1])]],
+          observation: diagonal ?
+            "The support forces equal endpoint laws. Each adjustment undoes the previous fit. The larger error stays at 3/13 after the first step." :
+            "The limiting cells are (4, 1, 4, 4)/13 in row order. Each pair of endpoints keeps its original conditional law for the path between them.",
+        };
+      },
+      rule: "P′ᵢⱼ = Pᵢⱼ aᵢ / Σₖ Pᵢₖ &nbsp; · &nbsp; TV = ½ Σ |μᵢ − νᵢ|",
+      why: "The positive reference has rows (2, 1)/6 and (1, 2)/6. The first row fit gives (10, 5, 8, 16)/39. The first end mass is 6/13, so end TV is 2/13. The column fit uses the same formula with indices exchanged.",
+      try: "Advance to step 6, then restrict the reference to equal diagonal entries. Zeros stay zero. Return to the positive table to see convergence under the strict support hypothesis.",
+      check: "For the positive reference, each fit preserves the cross ratio P₀₀P₁₁ / (P₀₁P₁₀). Check that both the reference and the proposed limit give 4. Then add the rows and columns of the limit to recover the requested laws.",
+    owners: [[formal+"variational_duality.lean", "tendsto_tv", "diagonal_cycle"], [formal+"temporal_inference.lean", "middle_given_ends"]],
+    },
+    {
+      id: "current", label: "Currents", chapter: "04i · Path reversal",
+      question: "Can a stationary chain have a current?",
+      lead: "Start uniformly on a three-state ring. Each step stays put with probability 1/4, moves clockwise with probability p, or moves counterclockwise with probability q = 3/4 − p.",
+      controls: [range("Clockwise p", 0, 12, 8, sixteenths), range("Steps n", 0, 12, 4)],
+      view([k, n]) {
+        const m = model.cycle(k/16, n);
+        return {
+          figure: figures.cyclePlot(m),
+          metrics: [["Current per edge", decimal(m.current)], ["Same rule · nats", decimal(m.cost)], ["Adjoint · nats", "0"]],
+          observation: n === 0 ? "At zero steps the two path laws share the same initial draw. Current refers to the kernel." :
+            !Number.isFinite(m.cost) ? "A forward path has no reverse under the same rule. Extended path KL is infinite." :
+            m.current === 0 ? "Detailed balance holds. The two reverse experiments agree." :
+            "The state probabilities stay uniform. Reversing time with the same rule still detects the directed flow.",
+        };
+      },
+      rule: "J = (p − q) / 3 &nbsp; · &nbsp; D = n(p − q) ln(p/q) &nbsp; (p, q &gt; 0)",
+      why: "For positive p and q, clockwise and counterclockwise edges contribute opposite log ratios. Holding contributes zero. The stationary adjoint swaps p and q, so reversing its paths recovers the original path law.",
+      try: "With p = 1/2 the cost per step is ln(2)/4. Set p to 3/8 for balance, then to 3/4 for missing reverse support. These are discrete steps. A continuous-time rate requires a separate sampling limit.",
+      check: "At p = 1/2, four steps give two clockwise moves and one counterclockwise move in expectation. Each forward move contributes ln 2 and each backward move contributes −ln 2. The remaining move has zero cost, giving ln 2 in total.",
+    owners: [[formal+"path_thermodynamics.lean", "biasedCycle_entropyProduction_horizon", "entropyProduction_markov_adjoint_split"]],
+    },
+  ];
+}
+
+export function results({figure, metrics, observation}) {
+  return `<div class="plot">${figure}</div>
+    <div class="details"><dl>${metrics.map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+    <p>${observation}</p></div>`;
+}
+
+export function activate(pages) {
+  document.querySelectorAll("article").forEach((article, i) => {
+    const inputs = Array.from(article.querySelectorAll("input,select"));
+    const {controls, view} = pages[i];
+    const update = () => {
+      const values = inputs.map((input, j) => {
+        const c = controls[j], value = Number(input.value);
+        const text = c.options ? c.options[value] : c.show(value);
+        article.querySelectorAll("output")[j].textContent = text;
+        if (!c.options) input.setAttribute("aria-valuetext", text);
+        return value;
+      });
+      article.querySelector(".results").innerHTML = results(view(values));
+    };
+    article.addEventListener("input", update);
+    article.querySelector("button").addEventListener("click", () => {
+      inputs.forEach((input, j) => { input.value = controls[j].value; });
+      update();
+    });
+    update();
+  });
+  document.querySelector("#print").addEventListener("click", () => window.print());
+  document.body.classList.add("interactive");
+}
+
+activate(lessons({cycle,readings,refinement,scaling,sensors}, {cyclePlot,informationPlot,pricePlot,scalingPlot,splitPlot}));
+</script>
+</body>
+</html>

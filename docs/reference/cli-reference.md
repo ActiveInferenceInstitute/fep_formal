@@ -198,7 +198,32 @@ repair; generation and probes establish neither native proof nor scientific
 acceptance. [The guide](../research/mathematical-methods.md) explains the interfaces and
 mathematical transfer rules.
 
-The development checkout also provides arbitrary-input Gibbs diagnostics:
+### Locate a theorem in a checkout
+
+Use `methods inspect --topic` for a catalog entry. Use `methods theorem`
+for a particular declaration, including shared results without a topic
+ID. Put the global checkout option before `methods`. This example looks
+up the equality case of KL data processing.
+
+```sh
+uv run --locked fep-formal --project-root . methods theorem \
+  FEP.DecisionRisk.finiteKL_eq_iff_common_reverse
+```
+
+| JSON field | How to use it |
+| --- | --- |
+| `source_origin` | Expect `checkout` here. Without the explicit root, check which copy the command read. |
+| `result.source_owner`, `result.source_line` | Open the declaration in `src/fep_formal/formal/decision_risk.lean`. |
+| `result.namespace_variable_context`, `result.statement` | Read the ambient finite types and the relative support condition `hpq` along with the conclusion. |
+| `result.statement_sha256` | Compare the extracted statement across revisions. A matching digest allows different proof bodies. |
+
+Supply the full qualified name, including case. For the separate Lean
+modules under `specs/finite-map-information`, use the
+[decision project checker](../research/mathematical-methods.md#comparing-experiments-and-choosing-readings).
+
+### Evaluate numerical inputs
+
+Use `methods gibbs` to evaluate the duality gap for supplied finite laws.
 
 ```bash
 fep-formal methods gibbs \
@@ -390,7 +415,43 @@ budgets return status 1 in either mode. A missing required option or a
 nonnumeric `--max-pivots` is a usage error and exits with status 2.
 [Replay both bounds in Python](python/methods.md#how-closely-can-one-channel-simulate-another)
 
-#### Save a certificate and replay it in Lean
+### Connect simulation error to decision risk
+
+Two sensors read different coordinates of two fair independent bits.
+Keep the input order `00, 01, 10, 11`. First ask how closely the first
+sensor can simulate the second. Then use each sensor to predict the
+**second** bit under zero-one loss.
+
+```sh
+first='[[1,0],[1,0],[0,1],[0,1]]'
+second='[[1,0],[0,1],[1,0],[0,1]]'
+uv run --locked fep-formal methods channel-deficiency \
+  --source "$first" --target "$second"
+for sensor in "$first" "$second"
+do
+  uv run --locked fep-formal methods decision-value \
+    --counts "$second" --losses '[[0,1],[1,0]]' --channel "$sensor"
+done
+```
+
+Here `--counts "$second"` gives one case per state in the column of the
+true second bit. The same numbers serve as the second sensor's channel
+because it reports that bit deterministically. In general the joint counts
+and the channel describe different quantities.
+
+| Command | Expected field under `result` | Interpretation |
+| --- | --- | --- |
+| `channel-deficiency` | `distance = {"numerator": 1, "denominator": 2}` | The least worst-input error is 1/2. |
+| First `decision-value` | `output_counts = [[1,1],[1,1]]` | Both guesses tie at each output. The risk is 1/2. |
+| Second `decision-value` | `output_counts = [[2,0],[0,2]]` | The correct action is certain. The risk is zero. |
+
+Subtract the two `channel_risk` fractions in that order. The difference
+attains the simulation distance. The `gain` field compares observing
+the full input with a fixed action and equals 1/2 for **both** sensors.
+The [Python version](python/methods.md#compare-two-equally-informative-sensors)
+reverses the task and checks both directions exactly.
+
+### Save a certificate and replay it in Lean
 
 Add `--certificate` to print the standalone v1 document. From the FEP_Formal
 checkout, the second command reads it, checks its two bounds and compiles
@@ -411,7 +472,7 @@ the checked declaration for inspection. The arithmetic decoder in the
 installed Python package can also replay the file independently.
 [Portable format and worked arithmetic](python/methods.md#serializing-a-channel-deficiency-certificate)
 
-#### Save bounds under a pivot budget
+### Save bounds under a pivot budget
 
 Add `--bounds` to request certified endpoints when a pivot limit is reached.
 With `--certificate` the standalone interval document goes to standard
