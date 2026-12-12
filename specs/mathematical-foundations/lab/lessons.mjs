@@ -123,5 +123,58 @@ export function lessons(model, figures) {
       check: "At p = 1/2, four steps give two clockwise moves and one counterclockwise move in expectation. Each forward move contributes ln 2 and each backward move contributes −ln 2. The remaining move has zero cost, giving ln 2 in total.",
     owners: [[formal+"path_thermodynamics.lean", "biasedCycle_entropyProduction_horizon", "entropyProduction_markov_adjoint_split"]],
     },
+    observerLesson(model, figures),
   ];
+}
+
+function observerLesson(model, figures) {
+  const support = ["Positive", "Sparse"];
+  const policies = model.observerPolicies.map(([a,b,c]) => a + " → " + b + ", " + c);
+  const exact = v => fraction(Math.round(120*v), 120);
+  const pair = row => row.map(exact).join(", ");
+  const inputs = model.observerModels.flatMap((models, k) => models.map((m, i) =>
+    `<tr><th scope="row">${support[k]} ${i ? "Q" : "P"}</th><td>${exact(m.prior)}</td>` +
+    [...m.move, ...m.read].map(row => `<td>${pair(row)}</td>`).join("") + "</tr>"
+  )).join("");
+  return {
+    id: "observers", label: "Observers", chapter: "Two observers under feedback",
+    question: "How much disagreement do the reports reveal?",
+    lead: "Models P and Q move a hidden bit before each reading. Both follow the same policy. In 0 → 0, 1 the first action is 0. After report 0 take action 0, after report 1 take action 1.",
+    controls: [
+      {...range("Policy", 0, policies.length-1, 1), options: policies},
+      {...range("Support", 0, 1, 0), options: support},
+    ],
+    view([policy, k]) {
+      const data = model.observers(policy, k);
+      const {initial, transition, sensor, reports, terminal, reverse, branches} = data;
+      const total = initial + transition + sensor;
+      const cell = value => value === null ?
+        '<td aria-label="Zero probability branch">—</td>' : `<td>${decimal(value, 3)}</td>`;
+      const rows = branches.map(b =>
+        `<tr><th scope="row">${b.history}</th>` +
+        [b.weight, b.referenceWeight, b.prior, b.reference].map(cell).join("") + "</tr>"
+      ).join("");
+      return {
+        figure: figures.observerPlot(data),
+        metrics: [["Path KL · nats", decimal(total, 5)], ["Share in reports", decimal(100*reports/total, 1) + "%"], ["Hidden · nats", decimal(terminal+reverse, 5)]],
+        table: `<table><caption>Final bit given each pair of reports</caption>
+          <thead><tr><th rowspan="2" scope="col">Pair</th><th colspan="2" scope="colgroup">Pair mass</th>
+          <th colspan="2" scope="colgroup">Pr(bit = 1)</th></tr>
+          <tr><th scope="col">P</th><th scope="col">Q</th><th scope="col">P</th><th scope="col">Q</th></tr></thead>
+          <tbody>${rows}</tbody></table>`,
+        observation: k ? "A dash marks an impossible pair under P. It contributes zero, even if Q expects it." :
+          "Each model updates on the same pair. The last two columns give its posterior probability of state 1.",
+      };
+    },
+    rule: "Prior + transitions + sensors = reports + final belief + reverse steps",
+    why: "Both bars split the same path KL from P to Q. The reverse steps compare beliefs about the previous state given the next state and earlier reports. All conditional costs use weights from P.",
+    try: "Select Sparse and compare 0 → 0, 1 with 0 → 0, 0. P always reports 0 first. Changing the unused action leaves both totals fixed, even though Q changes its predictions.",
+    check: "With the default settings, pair 10 has probabilities 917/6000 under P and 113/500 under Q. Divide the mass of that pair ending in state 1 by its pair mass. The two answers are 335/917 and 236/339.",
+    sourceTable: `<details><summary>Exact model probabilities</summary>
+      <p>Entries give the probability of one. Each pair lists inputs 0 and 1 in order. The transition takes the previous state as input and the sensor takes the new state.</p>
+      <table><thead><tr><th scope="col">Model</th><th scope="col">Prior</th>
+      <th scope="col">Move 0</th><th scope="col">Move 1</th><th scope="col">Read 0</th><th scope="col">Read 1</th></tr></thead>
+      <tbody>${inputs}</tbody></table></details>`,
+    owners: [[formal+"perception_action_loop.lean", "pathLaw_KL", "pathLaw_KL_balance", "transcript_KL_eq_iff"]],
+  };
 }

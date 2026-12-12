@@ -1,5 +1,6 @@
 module
 public import FepSketches.controlled_markov
+public import FepSketches.variational_duality
 
 @[expose] public section
 
@@ -628,5 +629,327 @@ theorem historySum_sub (K : Action → FiniteKernel State Observation)
     ring
 
 end AdaptiveSensing
+
+/-! ## Information about an evolving hidden state
+
+At each node the action chooses a transition and a sensor. The state changes
+before the reading. All expectations use the posterior for that branch.
+Information here compares the next state and its reading conditional on the
+past. It need not be information about the initial state.
+-/
+
+section EvolvingState
+omit [Fintype Action]
+open FiniteInformation VariationalDuality
+
+variable {n : ℕ}
+
+/-- Read the joint in the reverse order using any reconstructed posterior.
+The weighted entropies at unused observations vanish. -/
+theorem information_eq_entropy_sub_sensed_mean
+    (p : FiniteLaw State) (L : FiniteKernel State Observation)
+    (b : Observation → FiniteLaw State)
+    (hb : ∀ y x, L.predictive p y * b y x = p x * L x y) :
+    mutualInformation (L.joint p) =
+      entropy p - ∑ y, L.predictive p y * entropy (b y) := by
+  let R : FiniteKernel Observation State :=
+    ⟨fun y => (b y).mass, fun y => (b y).nonneg, fun y => (b y).sum_one⟩
+  have hfirst : (L.joint p).fstMarginal = p :=
+    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
+  have hswap : entropy (L.joint p) = entropy (R.joint (L.predictive p)) := by
+    rw [entropy, entropy, Fintype.sum_prod_type, Fintype.sum_prod_type, Finset.sum_comm]
+    exact Finset.sum_congr rfl fun y _ =>
+      Finset.sum_congr rfl fun x _ => congrArg Real.negMulLog (hb y x).symm
+  rw [mutualInformation_eq_entropy_marginals_without_support, hfirst, hswap,
+    entropy_joint_eq_add_conditional]
+  change entropy p + entropy (L.predictive p) -
+    (entropy (L.predictive p) + ∑ y, L.predictive p y * entropy (b y)) = _
+  ring
+
+/-- The expected sum of stage values and a terminal value under the actual
+observation history. The newest reading is first in the history list. The
+fallback at a zero-mass reading may depend on the entire history. -/
+noncomputable def filterValue
+    (T : Action → FiniteKernel State State) (L : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (stage : List Observation → FiniteLaw State → Action → ℝ)
+    (terminal : List Observation → FiniteLaw State → ℝ) :
+    (n : ℕ) → PolicyTree Action Observation n → List Observation → FiniteLaw State → ℝ
+  | 0, _, h, p => terminal h p
+  | n+1, t, h, p =>
+    stage h p t.1 + ∑ y, (L t.1).predictive ((T t.1).predictive p) y *
+      filterValue T L f stage terminal n (t.2 y) (y :: h)
+        (sensedBelief ((T t.1).predictive p) (L t.1) y (f (y :: h)))
+
+/-- Transition uncertainty left in the old state after seeing the new state.
+This reverse experiment conditions on the next state before any sensor noise. -/
+noncomputable def forgottenEntropy (p : FiniteLaw State) (K : FiniteKernel State State) : ℝ :=
+  ∑ x, K.predictive p x * entropy (sensedBelief p K x p)
+
+/-- A prediction adds forward conditional entropy and loses the reverse
+conditional entropy. This holds even for unused rows or columns. -/
+theorem predictive_entropy_change (p : FiniteLaw State) (K : FiniteKernel State State) :
+    entropy (K.predictive p) - entropy p = conditionalEntropy p K - forgottenEntropy p K := by
+  have h := information_eq_entropy_sub_sensed_mean p K (fun x => sensedBelief p K x p)
+    (fun x => sensedBelief_reconstruction _ _ x _)
+  have hfirst : (K.joint p).fstMarginal = p :=
+    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
+  rw [mutualInformation_eq_entropy_marginals_without_support, hfirst,
+    entropy_joint_eq_add_conditional] at h
+  change entropy p + entropy (K.predictive p) - (entropy p + conditionalEntropy p K) =
+    entropy p - forgottenEntropy p K at h
+  linarith
+
+variable (T : Action → FiniteKernel State State)
+  (L : Action → FiniteKernel State Observation)
+  (f : List Observation → FiniteLaw State)
+
+/-- The expected sum of stage and terminal values is independent of fallback
+choices at null histories. -/
+theorem filterValue_fallback_independent (g : List Observation → FiniteLaw State)
+    (stage : List Observation → FiniteLaw State → Action → ℝ)
+    (terminal : List Observation → FiniteLaw State → ℝ)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    filterValue T L f stage terminal n t h p = filterValue T L g stage terminal n t h p := by
+  induction n generalizing h p with
+  | zero => rfl
+  | succ n ih =>
+    rw [filterValue, filterValue]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro y _
+    rcases ((L t.1).predictive ((T t.1).predictive p)).nonneg y |>.eq_or_lt with hy | hy
+    · rw [← hy, zero_mul, zero_mul]
+    · simp only [sensedBelief, dite_eq_left hy, ih]
+
+/-- An expectation of nonnegative stage and terminal values is nonnegative. -/
+theorem filterValue_nonneg
+    (stage : List Observation → FiniteLaw State → Action → ℝ)
+    (terminal : List Observation → FiniteLaw State → ℝ)
+    (hs : ∀ h p a, 0 ≤ stage h p a) (ht : ∀ h p, 0 ≤ terminal h p)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    0 ≤ filterValue T L f stage terminal n t h p := by
+  induction n generalizing h p with
+  | zero => exact ht h p
+  | succ n ih =>
+    rw [filterValue]
+    exact add_nonneg (hs _ _ _) (Finset.sum_nonneg fun y _ =>
+      mul_nonneg (((L t.1).predictive _).nonneg y) (ih _ _ _))
+
+/-- Integrate a stage score over all histories, without a terminal payment. -/
+noncomputable def filterSum
+    (stage : List Observation → FiniteLaw State → Action → ℝ) :=
+  filterValue T L f stage (fun _ _ => 0)
+
+/-- Linearity holds with the same action and Bayes update in both summands. -/
+theorem filterSum_sub (u v : List Observation → FiniteLaw State → Action → ℝ)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    filterSum T L f (fun s q a => u s q a - v s q a) n t h p =
+      filterSum T L f u n t h p - filterSum T L f v n t h p := by
+  unfold filterSum
+  induction n generalizing h p with
+  | zero => simp [filterValue]
+  | succ n ih =>
+    simp only [filterValue, ih, mul_sub, Finset.sum_sub_distrib]
+    ring
+
+/-- Information between the new state and its reading, given the history
+and its chosen action. The prior here describes the state before transition. -/
+noncomputable def sensingInformation (_ : List Observation) (p : FiniteLaw State) (a : Action) :
+    ℝ :=
+  mutualInformation ((L a).joint ((T a).predictive p))
+
+/-- Expected posterior entropy at the leaves, integrated once along every branch. -/
+noncomputable def terminalEntropy :=
+  filterValue T L f (fun _ _ _ => 0) (fun _ p => entropy p)
+
+/-- Each prediction changes the entropy available to the next reading.
+Intermediate posterior entropies cancel with the actual branch probabilities. -/
+theorem filter_information_telescope
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    filterSum T L f (sensingInformation T L) n t h p =
+      entropy p - terminalEntropy T L f n t h p +
+        filterSum T L f (fun _ q a => entropy ((T a).predictive q) - entropy q) n t h p := by
+  unfold filterSum terminalEntropy
+  induction n generalizing h p with
+  | zero => simp [filterValue]
+  | succ n ih =>
+    rw [filterValue, filterValue, filterValue, sensingInformation,
+      information_eq_entropy_sub_sensed_mean _ _
+        (fun y => sensedBelief ((T t.1).predictive p) (L t.1) y (f (y :: h)))
+        (fun y => sensedBelief_reconstruction _ _ y _)]
+    simp only [ih, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    ring
+
+/-- The sum of conditional sensing information plus the two losses equals
+the initial entropy plus the fresh uncertainty generated by transitions. -/
+theorem filter_information_balance
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    filterSum T L f (sensingInformation T L) n t h p + terminalEntropy T L f n t h p +
+      filterSum T L f (fun _ q a => forgottenEntropy q (T a)) n t h p =
+      entropy p + filterSum T L f (fun _ q a => conditionalEntropy q (T a)) n t h p := by
+  rw [filter_information_telescope]
+  simp_rw [predictive_entropy_change]
+  rw [filterSum_sub T L f (fun _ q a => conditionalEntropy q (T a))
+    (fun _ q a => forgottenEntropy q (T a))]
+  ring
+
+/-- Forward transition uncertainty bounds how much information can be
+gained beyond the initial entropy. -/
+theorem filter_information_bounds
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    0 ≤ filterSum T L f (sensingInformation T L) n t h p ∧
+    filterSum T L f (sensingInformation T L) n t h p ≤
+      entropy p + filterSum T L f (fun _ q a => conditionalEntropy q (T a)) n t h p := by
+  constructor
+  · exact filterValue_nonneg T L f _ _ (fun _ _ _ => mutualInformation_nonneg _)
+      (fun _ _ => le_rfl) t h p
+  · rw [← filter_information_balance]
+    refine le_trans (le_add_of_nonneg_right ?_) (le_add_of_nonneg_right ?_)
+    · exact filterValue_nonneg T L f _ _ (fun _ _ _ => le_rfl)
+        (fun _ _ => entropy_nonneg _) t h p
+    · exact filterValue_nonneg T L f _ _ (fun _ q a => Finset.sum_nonneg fun x _ =>
+        mul_nonneg (((T a).predictive q).nonneg x) (entropy_nonneg _))
+        (fun _ _ => le_rfl) t h p
+
+/-- Identity transitions recover the original static sensing experiment on
+every policy tree, including trees with unreachable observations. -/
+theorem filter_information_static [DecidableEq State]
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    filterSum (fun _ => FiniteKernel.identity) L f
+        (sensingInformation (fun _ => FiniteKernel.identity) L) n t h p =
+      historySum L f (fun _ q K => mutualInformation (K.joint q)) n t h p := by
+  unfold filterSum
+  induction n generalizing h p with
+  | zero => rfl
+  | succ n ih =>
+    simp only [filterValue, historySum, FiniteKernel.predictive_identity, ih]
+    simp only [sensingInformation, FiniteKernel.predictive_identity]
+
+private theorem deterministic_conditional_entropy [DecidableEq State]
+    (p : FiniteLaw State) (d : State → State) :
+    conditionalEntropy p (FiniteKernel.deterministic d) = 0 := by
+  apply Finset.sum_eq_zero
+  intro x _
+  apply mul_eq_zero_of_right
+  apply Finset.sum_eq_zero
+  intro y _
+  by_cases hy : y = d x <;> simp [FiniteKernel.row, FiniteKernel.deterministic, hy]
+
+/-- Deterministic controlled transitions, even noninvertible ones, cannot
+raise the sensing budget above the initial entropy. -/
+theorem filter_information_deterministic_le_entropy [DecidableEq State]
+    (d : Action → State → State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    let D := fun a => FiniteKernel.deterministic (d a)
+    filterSum D L f (sensingInformation D L) n t h p ≤ entropy p := by
+  let D := fun a => FiniteKernel.deterministic (d a)
+  have hz : filterSum D L f (fun _ q a => conditionalEntropy q (D a)) n t h p = 0 := by
+    unfold filterSum
+    induction n generalizing h p with
+    | zero => rfl
+    | succ n ih =>
+      simp only [filterValue, ih, mul_zero, Finset.sum_const_zero, add_zero]
+      exact deterministic_conditional_entropy _ _
+  simpa only [hz, add_zero] using (filter_information_bounds D L f t h p).2
+
+/-! ### Fresh state uncertainty and feedback from the sensor -/
+
+/-- A fresh fair bit, independent of the input. -/
+noncomputable def freshBitKernel : FiniteKernel Bool Bool :=
+  ⟨fun _ => fairBoolLaw.mass, fun _ => fairBoolLaw.nonneg, fun _ => fairBoolLaw.sum_one⟩
+
+/-- Keep the old bit on false, replace it by an independent fair bit on true. -/
+noncomputable def resetOnTrue (a : Bool) : FiniteKernel Bool Bool :=
+  if a then freshBitKernel else FiniteKernel.identity
+
+private theorem identity_information [DecidableEq State] (p : FiniteLaw State) :
+    mutualInformation (FiniteKernel.identity.joint p) = entropy p := by
+  have hfirst : (FiniteKernel.identity.joint p).fstMarginal = p :=
+    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
+  rw [mutualInformation_eq_entropy_marginals_without_support, hfirst,
+    entropy_joint_eq_add_conditional, FiniteKernel.identity,
+    deterministic_conditional_entropy]
+  change entropy p + entropy (FiniteKernel.identity.predictive p) - (entropy p + 0) = _
+  rw [FiniteKernel.predictive_identity]
+  ring
+
+/-- Reveal a fair bit and reset it only if the first report is true. That
+branch contributes half a bit to the average beyond the full initial bit. -/
+theorem resetOnTrue_information :
+    let L := fun _ : Bool => (FiniteKernel.identity : FiniteKernel Bool Bool)
+    let I := filterSum resetOnTrue L (fun _ => fairBoolLaw)
+      (sensingInformation resetOnTrue L) 2 boolFeedbackTree [] fairBoolLaw
+    entropy fairBoolLaw = Real.log 2 ∧ I = 3 * Real.log 2 / 2 ∧ entropy fairBoolLaw < I := by
+  dsimp only
+  have hf : entropy fairBoolLaw = Real.log 2 := by
+    norm_num [entropy, fairBoolLaw, Fintype.sum_bool, Real.negMulLog_eq_neg,
+      show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+    ring
+  refine ⟨hf, ?_⟩
+  suffices hs : filterSum resetOnTrue (fun _ => FiniteKernel.identity) (fun _ => fairBoolLaw)
+      (sensingInformation resetOnTrue (fun _ => FiniteKernel.identity))
+      2 boolFeedbackTree [] fairBoolLaw = 3 * Real.log 2 / 2 from
+    ⟨hs, by rw [hf, hs]; linarith [Real.log_pos (show (1 : ℝ) < 2 by norm_num)]⟩
+  have hr (q : FiniteLaw Bool) : freshBitKernel.predictive q = fairBoolLaw := by
+    apply FiniteLaw.ext_mass
+    funext x
+    simp only [FiniteKernel.predictive_mass, freshBitKernel, ← Finset.sum_mul, q.sum_one, one_mul]
+  simp only [filterSum, filterValue, sensingInformation, boolFeedbackTree, identity_information,
+    Fintype.sum_bool, mul_zero, add_zero, resetOnTrue, Bool.false_eq_true, ↓reduceIte,
+    FiniteKernel.predictive_identity, hr, hf]
+  norm_num [sensedBelief, FiniteKernel.posterior, FiniteKernel.predictive_mass,
+    FiniteKernel.identity, FiniteKernel.deterministic, fairBoolLaw, Fintype.sum_bool,
+    entropy, Real.negMulLog_eq_neg]
+  ring
+
+/-- Joint law of the two post-transition states and both reports. The first
+report selects the second action before the second state is sampled. -/
+noncomputable def twoStepPathJoint (t : PolicyTree Action Observation 2) (p : FiniteLaw State) :
+    FiniteLaw ((State × State) × (Observation × Observation)) where
+  mass := fun ((x, z), (y, w)) =>
+    (T t.1).predictive p x * L t.1 x y * T (t.2 y).1 x z * L (t.2 y).1 z w
+  nonneg xy := mul_nonneg (mul_nonneg
+    (mul_nonneg (((T t.1).predictive p).nonneg _) ((L t.1).nonneg _ _))
+    ((T _).nonneg _ _)) ((L _).nonneg _ _)
+  sum_one := by
+    simp only [Fintype.sum_prod_type, ← Finset.mul_sum, FiniteKernel.sum_one, mul_one]
+    refine Eq.trans (Finset.sum_congr rfl fun x _ => ?_) ((T t.1).predictive p).sum_one
+    rw [Finset.sum_comm]
+    simp only [← Finset.mul_sum, FiniteKernel.sum_one, mul_one]
+
+/-- Both readings are independent of the state they sense. The first is
+then copied into the second state by feedback, so ordinary path mutual
+information counts one bit although the sensing information is zero. -/
+theorem feedback_path_information :
+    let L := fun _ : Bool => freshBitKernel
+    let I := filterSum boolActionTransition L (fun _ => fairBoolLaw)
+      (sensingInformation boolActionTransition L) 2 boolFeedbackTree [] fairBoolLaw
+    let J := twoStepPathJoint boolActionTransition L boolFeedbackTree fairBoolLaw
+    I = 0 ∧ mutualInformation J = Real.log 2 ∧ I < mutualInformation J := by
+  have hi (q : FiniteLaw Bool) : mutualInformation (freshBitKernel.joint q) = 0 :=
+    mutualInformation_product_eq_zero q fairBoolLaw
+  dsimp only
+  have hz : filterSum boolActionTransition (fun _ => freshBitKernel) (fun _ => fairBoolLaw)
+      (sensingInformation boolActionTransition (fun _ => freshBitKernel))
+      2 boolFeedbackTree [] fairBoolLaw = 0 := by
+    simp only [filterSum, filterValue, sensingInformation, hi, mul_zero, Finset.sum_const_zero,
+      add_zero]
+  rw [hz]
+  suffices hj : mutualInformation (twoStepPathJoint boolActionTransition
+      (fun _ => freshBitKernel) boolFeedbackTree fairBoolLaw) = Real.log 2 from
+    ⟨rfl, hj, hj.symm ▸ Real.log_pos (by norm_num)⟩
+  rw [mutualInformation_eq_entropy_marginals_without_support]
+  have h2 : Real.log (1 / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
+  have h4 : Real.log (1 / 4) = -(2 * Real.log 2) := by
+    rw [one_div, Real.log_inv, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  norm_num [entropy, FiniteLaw.fstMarginal, FiniteLaw.sndMarginal, twoStepPathJoint,
+    boolActionTransition, boolFeedbackTree, freshBitKernel, fairBoolLaw,
+    FiniteKernel.predictive_mass, FiniteKernel.deterministic, Fintype.sum_prod_type,
+    Fintype.sum_bool, Real.negMulLog_eq_neg, h2, h4]
+  ring
+
+end EvolvingState
 
 end FEP.PolicyTrees

@@ -1,7 +1,7 @@
-export function results({figure, metrics, observation}) {
+export function results({figure, metrics, observation, table = ""}) {
   return `<div class="plot">${figure}</div>
     <div class="details"><dl>${metrics.map(([label, value]) =>
-      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>${table}
     <p>${observation}</p></div>`;
 }
 

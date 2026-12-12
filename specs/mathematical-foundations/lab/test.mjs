@@ -4,6 +4,7 @@ import {cycle, readings, refinement, scaling, sensors} from "./model.mjs";
 import * as model from "./model.mjs";
 import * as figures from "./figures.mjs";
 import {lessons} from "./lessons.mjs";
+import {results} from "./reader.mjs";
 
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-12, x + " differs from " + y);
 
@@ -96,5 +97,66 @@ test("all selectable settings render complete figures with finite coordinates", 
       count++;
     }
   }
-  assert.equal(count, 481);
+  assert.equal(count, 497);
+});
+
+test("two observers agree with direct enumeration of the 32 paths for every policy and support", () => {
+  const mass = (p, x) => x ? p : 1-p;
+  for (const [i, [a,b,c]] of model.observerPolicies.entries()) {
+    for (const [k, pair] of model.observerModels.entries()) {
+      const data = model.observers(i, k);
+      let total = 0;
+      for (const {history, weight, referenceWeight, prior, reference} of data.branches) {
+        const [y,z] = Array.from(history, Number), action = y ? c : b;
+        const probabilities = [0,0], ones = [0,0];
+        for (const x of [0,1]) for (const u of [0,1]) for (const v of [0,1]) {
+          const [p,q] = pair.map((m, j) => {
+            const path = mass(m.prior, x) * mass(m.move[a][x], u) * mass(m.read[a][u], y)
+              * mass(m.move[action][u], v) * mass(m.read[action][v], z);
+            probabilities[j] += path;
+            ones[j] += v*path;
+            return path;
+          });
+          if (p > 0) total += p * Math.log(p/q);
+        }
+        near(weight, probabilities[0]);
+        near(referenceWeight, probabilities[1]);
+        if (weight === 0) assert.equal(prior, null);
+        else near(prior, ones[0]/weight);
+        near(reference, ones[1]/referenceWeight);
+      }
+      near(data.initial + data.transition + data.sensor, total);
+      near(data.reports + data.terminal + data.reverse, total);
+    }
+  }
+});
+
+test("the switching observer example matches the independent rational filters and all six KL terms", () => {
+  const m = model.observers(1, 0);
+  assert.deepEqual(model.observerPolicies[1], [0,0,1]);
+  const branch = m.branches.find(b => b.history === "10");
+  near(branch.weight, 917/6000);
+  near(branch.referenceWeight, 113/500);
+  near(branch.prior, 335/917);
+  near(branch.reference, 236/339);
+  near(m.initial, 0.08109302162163282);
+  near(m.transition, 0.12850940733615687);
+  near(m.sensor, 0.08823612188524044);
+  near(m.reports, 0.054224400865771225);
+  near(m.terminal, 0.07801082920591487);
+  near(m.reverse, 0.16560332077134415);
+});
+
+test("sparse observers leave null posteriors blank and ignore the unused continuation", () => {
+  const page = lessons(model, figures).find(p => p.id === "observers");
+  const active = model.observers(1, 1), other = model.observers(0, 1);
+  assert.deepEqual(active.branches.map(b => b.weight), [1,0,0,0]);
+  assert.notEqual(active.branches[2].referenceWeight, other.branches[2].referenceWeight);
+  for (const key of ["initial","transition","sensor","reports","terminal","reverse"]) {
+    near(active[key], other[key]);
+  }
+  const html = results(page.view([1,1]));
+  assert.match(html, /<caption>Final bit/);
+  assert.equal(html.match(/Zero probability branch/g).length, 3);
+  assert.match(results(page.view([1,0])), /<th scope="row">10<\/th><td>0.153<\/td><td>0.226<\/td><td>0.365<\/td><td>0.696<\/td>/);
 });

@@ -16,6 +16,15 @@ their copies under `lean/FepSketches/` are generated Lake inputs. The
 [formalism coverage report](../formalism-coverage.md) is the generated declaration
 inventory, not an authoring surface.
 
+## Changing state under a feedback policy
+
+The [two-observer derivation](../../specs/mathematical-foundations/feedback.md)
+compares models with different transition and sensing errors on the same
+ordered reports. The sixth [offline experiment](../../specs/mathematical-foundations/README.md#six-experiments)
+shows which part of the discrepancy is still visible after filtering.
+A second calculation demonstrates how a support restriction reverses a
+policy ranking when an outcome is forbidden.
+
 ## Reproduce a result
 
 Use the [theorem guide](mathematical-methods.md#find-a-mathematical-result)
