@@ -290,6 +290,15 @@ example : let m := sparseEFEModel false (FiniteLaw.pointMass 0)
     expectedFreeEnergy m () < 0 ∧ extendedExpectedFreeEnergy m () = ∞ :=
   sparseEFE_forbidden
 
+-- Compare posterior updates with the existing repeated open-loop score.
+example :
+    cumulativeExpectedFreeEnergy
+      (sensingModel fairBoolLaw FiniteKernel.identity fairBoolLaw) [(), ()] = 0 ∧
+    FEP.PolicyTrees.historySum (fun _ : Unit => FiniteKernel.identity)
+      (fun _ => fairBoolLaw) (adaptiveEFE (fun _ => fairBoolLaw))
+      2 repeatBitTree [] fairBoolLaw = Real.log 2 :=
+  ⟨repeatBit_information_and_efe.2.2.2, repeatBit_information_and_efe.2.2.1⟩
+
 #print axioms FEP.EFEPolicy.entropy_eq_zero_iff_pointMass
 #print axioms FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass
 #print axioms FEP.EFEPolicy.epistemicValue_eq_entropy_sub_ambiguity_sparse
@@ -340,6 +349,10 @@ example (F : Fin 2 → FiniteLaw Bool) :=
   markov_realization (FiniteLaw.uniform : FiniteLaw Bool)
     ![flipKernel (1/6) (by norm_num) (by norm_num), flipKernel (1/4) (by norm_num) (by norm_num)]
     bit_reference_pos bit_scaling.1 F
+
+#check FEP.TemporalInference.WeightedPath.row_fallback_invariant
+#check FEP.TemporalInference.WeightedPath.unique_optimum
+#check FEP.TemporalInference.WeightedPath.bellman
 
 #print axioms FEP.TemporalInference.Bridge.scaling_exists
 #print axioms FEP.TemporalInference.Bridge.potentials_unique

@@ -443,6 +443,10 @@ def test_sparse_recovery_imported_consumer(tmp_path: Path) -> None:
     consumer = tmp_path / "Recovery.lean"
     consumer.write_text(
         """import FepSketches.decision_risk
+import FepSketches.exponential_family
+
+#check FEP.ExponentialFamily.ScalarExponentialFamily.fiber_reverse
+#check FEP.ExponentialFamily.ScalarExponentialFamily.fiber_iff_kl
 
 open FEP FEP.DecisionRisk FEP.FiniteInformation
 variable {X Y : Type*} [Fintype X] [Fintype Y]

@@ -595,6 +595,12 @@ def test_fisher_channel_sufficiency_consumer(tmp_path: Path) -> None:
     source = tmp_path / "FisherChannelConsumer.lean"
     source.write_text(
         """import FepSketches.exponential_family
+import FepSketches.geometric_optimization
+
+#check FEP.GeometricOptimization.categorical_metric_on_tangents
+#check FEP.GeometricOptimization.categorical_replicator_lower
+#check FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher
+#check FEP.GeometricOptimization.Refinement.erasure_control
 
 open FEP FEP.InformationGeometry FEP.ExponentialFamily
 open FEP.ExponentialFamily.ScalarExponentialFamily
