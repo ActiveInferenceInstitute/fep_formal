@@ -27,6 +27,12 @@ reviewed synthetic refusal controls and a maintained offline validator. Its T=1
 Gaussian update does not exercise OU prediction or dynamics, and its historical
 source bindings do not establish current-source execution.
 
+[Scalar filtering](ou-filter/README.md) exercises prediction after the first
+observation. It pairs a Lean contraction and perturbation proof with four
+six-observation examples, direct Gaussian conditioning and a reference
+observer that omits motion. The study checks the local variance residuals
+on those records independently of the historical Q7 evidence.
+
 ## Acceptance-artifact conventions
 
 [`comprehensive-next-steps`](comprehensive-next-steps/README.md) owns the active
