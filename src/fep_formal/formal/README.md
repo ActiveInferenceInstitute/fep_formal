@@ -6,6 +6,15 @@ roles and declaration namespaces. The generated
 [`lean/FepSketches/`](../../../lean/FepSketches/) tree is a projection of those
 owners, not a second authoring location.
 
+## Feedback and information
+
+The [feedback guide](../../../specs/mathematical-foundations/feedback.md)
+connects [posterior risk](decision_risk.lean), [evolving beliefs](policy_tree.lean),
+[paired observers](perception_action_loop.lean) and [constrained expected
+free energy](efe_policy_selection.lean). The [imported examples](../../../specs/mathematical-foundations/Feedback.lean)
+exercise the shared public declarations. Keep the distinction between
+support-restricted real identities and extended loss at impossible events.
+
 ## Proof ownership
 
 Foundations own reusable finite and measure-theoretic carriers and laws.

@@ -93,16 +93,35 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
   .rule { padding: 3mm 4mm }
   aside { display: flex; margin-top: auto; border-top: 1px solid var(--line); padding-top: 3mm; font-size: 8pt }
 }
+#observers table { border-collapse: collapse; width: 100%; margin-top: .7rem; text-align: center;
+  font-size: .85rem; font-variant-numeric: tabular-nums }
+#observers th, #observers td { padding: .14rem .12rem; border-bottom: 1px solid var(--line) }
+#observers caption { text-align: left; font-weight: 650; margin-bottom: .2rem }
+#observers thead, #observers .details td:nth-child(n+4) { background: var(--mist) }
+#observers details { margin-top: .65rem; overflow-wrap: anywhere }
+#observers summary { color: var(--teal); cursor: pointer; font-weight: 650 }
+#observers summary:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px }
+#observers details p { margin-top: .5rem }
+@media screen and (max-width: 540px) {
+  #observers details table { font-size: .8rem; table-layout: fixed }
+}
+@media print {
+  #observers details { display: none }
+  #observers .results { margin: 3mm 0; grid-template-columns: 1.5fr 1fr }
+  #observers table { font-size: 9pt }
+  #observers th, #observers td { padding: .08rem }
+  #observers .details p { margin-top: .5rem }
+}
 </style>
 </head>
 <body>
 <div class="intro">
   <div class="brand">FEP_Formal &nbsp; / &nbsp; Mathematical methods</div>
   <h1>Information, decisions and paths</h1>
-  <p>Five finite experiments. Move a slider, compare the cases, then follow the link to the corresponding Lean statement. Values are calculated locally and rounded for display. Each theorem has its own hypotheses.</p>
+  <p>Six finite experiments. Change the settings, compare the cases, then follow the link to the corresponding Lean statement. Values are calculated locally and rounded for display. Each theorem has its own hypotheses.</p>
   <noscript>Enable JavaScript to change the settings. The figures below show the worked examples.</noscript>
 </div>
-<nav aria-label="Experiments"><a href="#readings">01 Information</a><a href="#sensors">02 Decisions</a><a href="#geometry">03 Geometry</a><a href="#bridge">04 Bridges</a><a href="#current">05 Currents</a>
+<nav aria-label="Experiments"><a href="#readings">01 Information</a><a href="#sensors">02 Decisions</a><a href="#geometry">03 Geometry</a><a href="#bridge">04 Bridges</a><a href="#current">05 Currents</a><a href="#observers">06 Observers</a>
 <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/README.md">Proof guide ↗</a><button id="print">Print</button></nav>
 <main><article id="readings" aria-labelledby="title-0">
     <header><span>01 / Information</span><span>04i · Transcript information</span></header>
@@ -116,8 +135,8 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
     <div class="rule">I<sub>n</sub> = 1 − e<sup>n</sup> &nbsp; · &nbsp; ΔI<sub>n</sub> = e<sup>n−1</sup>(1 − e)</div>
     <div class="notes"><div><h3>Derivation</h3><p>Only the all-blank transcript leaves one bit of entropy. Its probability is eⁿ. Copying keeps that probability at e for every positive n. Multiply bits by ln 2 for the natural-log convention in Lean.</p></div><div><h3>Try this</h3><p>Set e to 0 and ask for two reports. Scoring both at the prior gives two bits. The second conditional gain is zero. With e = 1/2, three fresh reports give 7/8 bit.</p></div></div>
     <div class="check"><h3>Check by hand</h3><p>Enumerate the eight equally likely patterns of blanks and successes at e = 1/2 and n = 3. Just one pattern requires a guess. Half of those guesses fail, giving an overall error probability of 1/16.</p></div>
-    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L806">history_information_eq_transcript</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L960">repeatBit_second_information</a></footer>
-    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 01 / 05</span></aside>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L797">history_information_eq_transcript</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/efe_policy_selection.lean#L951">repeatBit_second_information</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 01 / 06</span></aside>
   </article>
 <article id="sensors" aria-labelledby="title-1">
     <header><span>02 / Decisions</span><span>04g · Adaptive prices</span></header>
@@ -132,7 +151,7 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
     <div class="notes"><div><h3>Derivation</h3><p>Stopping costs 1/2 in either group. Choosing one available sensor in advance still allows stopping after the free report. The better fixed menu therefore costs (min(u, v) + 1/2) / 2.</p></div><div><h3>Try this</h3><p>At prices 1/8 and 1/4, A alone costs 5/16 and B alone costs 3/8. Choosing after the report costs 3/16. Raise B to 1/2 to find the tie with stopping.</p></div></div>
     <div class="check"><h3>Check by hand</h3><p>Evaluate each policy on sixteen equally weighted trials, eight per group. A alone pays one unit in fees and makes four expected errors. The adaptive rule pays one unit in A, two in B and makes no errors. The difference is two units in sixteen.</p></div>
     <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/finite-map-information/MathlibReadingHorizon.lean#L665">adaptivity_gap</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/finite-map-information/MathlibReadingHorizon.lean#L673">price_tie</a></footer>
-    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 02 / 05</span></aside>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 02 / 06</span></aside>
   </article>
 <article id="geometry" aria-labelledby="title-2">
     <header><span>03 / Geometry</span><span>08b · Categorical refinement</span></header>
@@ -147,7 +166,7 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
     <div class="notes"><div><h3>Derivation</h3><p>The split terms in the Fisher sum are s/(1 − p) and (1 − s)/(1 − p). Their sum restores the parent term. This is a local metric on zero-sum directions at a strictly positive law.</p></div><div><h3>Try this</h3><p>Choose p = 1/3 and s = 1/2. Three equal masses give Fisher energy 9/2 and squared Euclidean length 3/2. A zero child would leave the positive simplex, so the controls exclude it.</p></div></div>
     <div class="check"><h3>Check by hand</h3><p>For three equal masses and direction (1, −1/2, −1/2), add the squares to obtain 1 + 1/4 + 1/4 = 3/2. Dividing each square by its mass multiplies this by three. At the source, 1/(1/3) + 1/(2/3) gives the same 9/2.</p></div>
     <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/geometric_optimization.lean#L1138">splitTwoThree_energies</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/geometric_optimization.lean#L1063">invariant_iff_scaled_fisher</a></footer>
-    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 03 / 05</span></aside>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 03 / 06</span></aside>
   </article>
 <article id="bridge" aria-labelledby="title-3">
     <header><span>04 / Bridges</span><span>04h · Endpoint scaling</span></header>
@@ -162,7 +181,7 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
     <div class="notes"><div><h3>Derivation</h3><p>The positive reference has rows (2, 1)/6 and (1, 2)/6. The first row fit gives (10, 5, 8, 16)/39. The first end mass is 6/13, so end TV is 2/13. The column fit uses the same formula with indices exchanged.</p></div><div><h3>Try this</h3><p>Advance to step 6, then restrict the reference to equal diagonal entries. Zeros stay zero. Return to the positive table to see convergence under the strict support hypothesis.</p></div></div>
     <div class="check"><h3>Check by hand</h3><p>For the positive reference, each fit preserves the cross ratio P₀₀P₁₁ / (P₀₁P₁₀). Check that both the reference and the proposed limit give 4. Then add the rows and columns of the limit to recover the requested laws.</p></div>
     <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/variational_duality.lean#L4042">tendsto_tv</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/variational_duality.lean#L4188">diagonal_cycle</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/temporal_inference.lean#L2118">middle_given_ends</a></footer>
-    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 04 / 05</span></aside>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 04 / 06</span></aside>
   </article>
 <article id="current" aria-labelledby="title-4">
     <header><span>05 / Currents</span><span>04i · Path reversal</span></header>
@@ -177,7 +196,30 @@ aside, body:not(.interactive) :is(button, input, select) { display: none }
     <div class="notes"><div><h3>Derivation</h3><p>For positive p and q, clockwise and counterclockwise edges contribute opposite log ratios. Holding contributes zero. The stationary adjoint swaps p and q, so reversing its paths recovers the original path law.</p></div><div><h3>Try this</h3><p>With p = 1/2 the cost per step is ln(2)/4. Set p to 3/8 for balance, then to 3/4 for missing reverse support. These are discrete steps. A continuous-time rate requires a separate sampling limit.</p></div></div>
     <div class="check"><h3>Check by hand</h3><p>At p = 1/2, four steps give two clockwise moves and one counterclockwise move in expectation. Each forward move contributes ln 2 and each backward move contributes −ln 2. The remaining move has zero cost, giving ln 2 in total.</p></div>
     <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/path_thermodynamics.lean#L1263">biasedCycle_entropyProduction_horizon</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/path_thermodynamics.lean#L1338">entropyProduction_markov_adjoint_split</a></footer>
-    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 05 / 05</span></aside>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 05 / 06</span></aside>
+  </article>
+<article id="observers" aria-labelledby="title-5">
+    <header><span>06 / Observers</span><span>Two observers under feedback</span></header>
+    <h2 id="title-5">How much disagreement do the reports reveal?</h2>
+    <p class="lead">Models P and Q move a hidden bit before each reading. Both follow the same policy. In 0 → 0, 1 the first action is 0. After report 0 take action 0, after report 1 take action 1.</p>
+    <div class="controls"><div><label for="observers-0">Policy</label><output for="observers-0">0 → 0, 1</output><select id="observers-0"><option value="0">0 → 0, 0</option><option value="1" selected>0 → 0, 1</option><option value="2">0 → 1, 0</option><option value="3">0 → 1, 1</option><option value="4">1 → 0, 0</option><option value="5">1 → 0, 1</option><option value="6">1 → 1, 0</option><option value="7">1 → 1, 1</option></select></div><div><label for="observers-1">Support</label><output for="observers-1">Positive</output><select id="observers-1"><option value="0" selected>Positive</option><option value="1">Sparse</option></select></div><button aria-label="Reset observers">Reset</button></div>
+    <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" font-family="Arial, sans-serif" role="img" aria-label="By model component. Total 0.29784 nats. Prior 0.08109. Transitions 0.12851. Sensors 0.08824. By what the reports retain. Total 0.29784 nats. Reports 0.05422. Final belief 0.07801. Reverse steps 0.1656.">
+  <title>By model component. Total 0.29784 nats. Prior 0.08109. Transitions 0.12851. Sensors 0.08824. By what the reports retain. Total 0.29784 nats. Reports 0.05422. Final belief 0.07801. Reverse steps 0.1656.</title><rect x="0" y="0" width="560" height="312" rx="0" fill="#ffffff"/><line x1="14" y1="154" x2="546" y2="154" stroke="#cfdedc" stroke-width="1" stroke-dasharray="none"/><text x="14" y="26" fill="#172f41" font-size="19" text-anchor="start" font-weight="700">By model component</text><text x="546" y="26" fill="#172f41" font-size="18" text-anchor="end" font-weight="600">0.29784 nats</text><rect x="14" y="42" width="144.84856772434915" height="30" rx="0" fill="#006e68"/><rect x="14" y="89" width="5" height="48" rx="0" fill="#006e68"/><text x="29" y="105" fill="#006e68" font-size="18" text-anchor="start" font-weight="600">Prior</text><text x="29" y="134" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.08109</text><rect x="158.84856772434915" y="42" width="229.5438401419933" height="30" rx="0" fill="#af4224"/><rect x="194" y="89" width="5" height="48" rx="0" fill="#af4224"/><text x="209" y="105" fill="#af4224" font-size="18" text-anchor="start" font-weight="600">Transitions</text><text x="209" y="134" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.12851</text><rect x="388.3924078663424" y="42" width="157.60759213365765" height="30" rx="0" fill="#172f41"/><rect x="374" y="89" width="5" height="48" rx="0" fill="#172f41"/><text x="389" y="105" fill="#172f41" font-size="18" text-anchor="start" font-weight="600">Sensors</text><text x="389" y="134" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.08824</text><text x="14" y="182" fill="#172f41" font-size="19" text-anchor="start" font-weight="700">By what the reports retain</text><text x="546" y="182" fill="#172f41" font-size="18" text-anchor="end" font-weight="600">0.29784 nats</text><rect x="14" y="198" width="96.85576692116575" height="30" rx="0" fill="#006e68"/><rect x="14" y="245" width="5" height="48" rx="0" fill="#006e68"/><text x="29" y="261" fill="#006e68" font-size="18" text-anchor="start" font-weight="600">Reports</text><text x="29" y="290" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.05422</text><rect x="110.85576692116575" y="198" width="139.34314755452678" height="30" rx="0" fill="#af4224"/><rect x="194" y="245" width="5" height="48" rx="0" fill="#af4224"/><text x="209" y="261" fill="#af4224" font-size="18" text-anchor="start" font-weight="600">Final belief</text><text x="209" y="290" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.07801</text><rect x="250.19891447569253" y="198" width="295.8010855243077" height="30" rx="0" fill="#172f41"/><rect x="374" y="245" width="5" height="48" rx="0" fill="#172f41"/><text x="389" y="261" fill="#172f41" font-size="18" text-anchor="start" font-weight="600">Reverse steps</text><text x="389" y="290" fill="#172f41" font-size="22" text-anchor="start" font-weight="600">0.1656</text></svg></div>
+    <div class="details"><dl><div><dt>Path KL · nats</dt><dd>0.29784</dd></div><div><dt>Share in reports</dt><dd>18.2%</dd></div><div><dt>Hidden · nats</dt><dd>0.24361</dd></div></dl><table><caption>Final bit given each pair of reports</caption>
+          <thead><tr><th rowspan="2" scope="col">Pair</th><th colspan="2" scope="colgroup">Pair mass</th>
+          <th colspan="2" scope="colgroup">Pr(bit = 1)</th></tr>
+          <tr><th scope="col">P</th><th scope="col">Q</th><th scope="col">P</th><th scope="col">Q</th></tr></thead>
+          <tbody><tr><th scope="row">00</th><td>0.347</td><td>0.211</td><td>0.147</td><td>0.163</td></tr><tr><th scope="row">01</th><td>0.212</td><td>0.226</td><td>0.722</td><td>0.609</td></tr><tr><th scope="row">10</th><td>0.153</td><td>0.226</td><td>0.365</td><td>0.696</td></tr><tr><th scope="row">11</th><td>0.288</td><td>0.338</td><td>0.775</td><td>0.932</td></tr></tbody></table>
+    <p>Each model updates on the same pair. The last two columns give its posterior probability of state 1.</p></div></div>
+    <div class="rule">Prior + transitions + sensors = reports + final belief + reverse steps</div>
+    <div class="notes"><div><h3>Derivation</h3><p>Both bars split the same path KL from P to Q. The reverse steps compare beliefs about the previous state given the next state and earlier reports. All conditional costs use weights from P.</p></div><div><h3>Try this</h3><p>Select Sparse and compare 0 → 0, 1 with 0 → 0, 0. P always reports 0 first. Changing the unused action leaves both totals fixed, even though Q changes its predictions.</p></div></div>
+    <div class="check"><h3>Check by hand</h3><p>With the default settings, pair 10 has probabilities 917/6000 under P and 113/500 under Q. Divide the mass of that pair ending in state 1 by its pair mass. The two answers are 335/917 and 236/339.</p><details><summary>Exact model probabilities</summary>
+      <p>Entries give the probability of one. Each pair lists inputs 0 and 1 in order. The transition takes the previous state as input and the sensor takes the new state.</p>
+      <table><thead><tr><th scope="col">Model</th><th scope="col">Prior</th>
+      <th scope="col">Move 0</th><th scope="col">Move 1</th><th scope="col">Read 0</th><th scope="col">Read 1</th></tr></thead>
+      <tbody><tr><th scope="row">Positive P</th><td>2/5</td><td>1/4, 4/5</td><td>1/2, 2/3</td><td>1/6, 3/4</td><td>2/5, 4/5</td></tr><tr><th scope="row">Positive Q</th><td>3/5</td><td>1/3, 3/5</td><td>3/4, 7/8</td><td>1/3, 4/5</td><td>1/4, 2/3</td></tr><tr><th scope="row">Sparse P</th><td>0</td><td>0, 0</td><td>1/2, 0</td><td>0, 1</td><td>1/4, 1</td></tr><tr><th scope="row">Sparse Q</th><td>1/3</td><td>1/4, 2/5</td><td>2/3, 1/3</td><td>1/3, 0</td><td>1/2, 1</td></tr></tbody></table></details></div>
+    <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/perception_action_loop.lean#L1619">pathLaw_KL</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/perception_action_loop.lean#L1628">pathLaw_KL_balance</a> <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/src/fep_formal/formal/perception_action_loop.lean#L1350">transcript_KL_eq_iff</a></footer>
+    <aside>FEP_Formal &nbsp; / &nbsp; Information, decisions and paths <span>Finite examples &nbsp; · &nbsp; 06 / 06</span></aside>
   </article></main>
 <script type="module">
 // Pure calculations for the finite examples. A step of scaling adjusts one margin.
@@ -234,6 +276,76 @@ export function cycle(p, n) {
   // Compute extended KL before taking a log. The zero-step path has no edges.
   const cost = n === 0 ? 0 : p === 0 || q === 0 ? Infinity : n * (p - q) * Math.log(p / q);
   return { p, q, cost, current: (p - q) / 3 };
+}
+
+// Prior probability of one, then transition and sensor probabilities of one.
+// Rows select an action, columns select the binary input to that kernel.
+export const observerModels = [
+  [
+    {prior: 2/5, move: [[1/4, 4/5], [1/2, 2/3]], read: [[1/6, 3/4], [2/5, 4/5]]},
+    {prior: 3/5, move: [[1/3, 3/5], [3/4, 7/8]], read: [[1/3, 4/5], [1/4, 2/3]]},
+  ],
+  [
+    {prior: 0, move: [[0, 0], [1/2, 0]], read: [[0, 1], [1/4, 1]]},
+    {prior: 1/3, move: [[1/4, 2/5], [2/3, 1/3]], read: [[1/3, 0], [1/2, 1]]},
+  ],
+];
+
+export const observerPolicies = Array.from({length: 8}, (_, k) => [k >> 2, (k >> 1) & 1, k & 1]);
+
+// Predict the output and reconstruct the input given either output.
+function binaryStep(p, kernel) {
+  const one = (1-p)*kernel[0] + p*kernel[1];
+  return {
+    mass: [1-one, one],
+    posterior: [one === 1 ? null : p*(1-kernel[1])/(1-one), one === 0 ? null : p*kernel[1]/one],
+  };
+}
+
+function logTerm(p, q) {
+  if (p === 0) return 0;
+  if (!(q > 0)) throw RangeError("The reference misses an occupied atom");
+  return p * Math.log(p/q);
+}
+
+function meanRowKL(weights, p, q) {
+  return weights.reduce((s, w, i) => w === 0 ? s : s + w * (
+    logTerm(p[i], q[i]) + logTerm(1-p[i], 1-q[i])
+  ), 0);
+}
+
+export function observers(policy, support) {
+  const [p, q] = observerModels[support], actions = observerPolicies[policy];
+  const initial = logTerm(p.prior, q.prior) + logTerm(1-p.prior, 1-q.prior);
+  const branches = [];
+  let transition = 0, sensor = 0, reverse = 0;
+  function visit(history, weight, referenceWeight, prior, reference) {
+    if (history.length === 2) {
+      branches.push({history, weight, referenceWeight, prior, reference});
+      return;
+    }
+    const a = actions[history === "" ? 0 : 1 + Number(history)];
+    // A missing branch has no posterior. Propagate its zero weight separately.
+    const next = prior === null ? null : binaryStep(prior, p.move[a]);
+    const other = binaryStep(reference, q.move[a]);
+    if (weight > 0) {
+      transition += weight * meanRowKL([1-prior, prior], p.move[a], q.move[a]);
+      sensor += weight * meanRowKL(next.mass, p.read[a], q.read[a]);
+      reverse += weight * meanRowKL(next.mass, next.posterior, other.posterior);
+    }
+    const report = next && binaryStep(next.mass[1], p.read[a]);
+    const alternative = binaryStep(other.mass[1], q.read[a]);
+    for (const y of [0, 1]) {
+      visit(history + y, report ? weight * report.mass[y] : 0,
+        referenceWeight * alternative.mass[y], report ? report.posterior[y] : null,
+        alternative.posterior[y]);
+    }
+  }
+  visit("", 1, 1, p.prior, q.prior);
+  const reports = branches.reduce((s, b) => s + logTerm(b.weight, b.referenceWeight), 0);
+  const terminal = meanRowKL(branches.map(b => b.weight),
+    branches.map(b => b.prior), branches.map(b => b.reference));
+  return {initial, transition, sensor, reports, terminal, reverse, branches};
 }
 
 // SVG primitives. The palette and labels also travel with the standalone figure.
@@ -357,6 +469,33 @@ export function cyclePlot({ p, q, current }) {
       + word(335, 116+78*i, percent(value), c, 25, "start", 600);
   });
   return svg(`Uniform state masses. Clockwise current ${num(current)} per edge.`, g);
+}
+
+// The segments and the labels below each bar have the same left-to-right order.
+export function observerPlot({initial, transition, sensor, reports, terminal, reverse}) {
+  const total = initial + transition + sensor;
+  const colors = [teal, rust, ink];
+  const rows = [
+    ["By model component", ["Prior", "Transitions", "Sensors"], [initial, transition, sensor]],
+    ["By what the reports retain", ["Reports", "Final belief", "Reverse steps"], [reports, terminal, reverse]],
+  ];
+  let g = line(14, 154, 546, 154), description = "";
+  for (const [i, [heading, labels, costs]] of rows.entries()) {
+    const y = 26 + 156*i, sum = costs.reduce((a, b) => a + b);
+    g += word(14, y, heading, ink, 19, "start", 700)
+      + word(546, y, num(sum, 5) + " nats", ink, 18, "end", 600);
+    description += heading + ". Total " + num(sum, 5) + " nats. ";
+    let x = 14;
+    costs.forEach((cost, j) => {
+      const w = 532*cost/total, u = 14 + 180*j;
+      g += box(x, y+16, w, 30, colors[j], 0) + box(u, y+63, 5, 48, colors[j], 0)
+        + word(u+15, y+79, labels[j], colors[j], 18, "start", 600)
+        + word(u+15, y+108, num(cost, 5), ink, 22, "start", 600);
+      description += labels[j] + " " + num(cost, 5) + ". ";
+      x += w;
+    });
+  }
+  return svg(description.trim(), g);
 }
 
 // Text, controls and worked examples share the same descriptors in print and on screen.
@@ -484,13 +623,66 @@ export function lessons(model, figures) {
       check: "At p = 1/2, four steps give two clockwise moves and one counterclockwise move in expectation. Each forward move contributes ln 2 and each backward move contributes −ln 2. The remaining move has zero cost, giving ln 2 in total.",
     owners: [[formal+"path_thermodynamics.lean", "biasedCycle_entropyProduction_horizon", "entropyProduction_markov_adjoint_split"]],
     },
+    observerLesson(model, figures),
   ];
 }
 
-export function results({figure, metrics, observation}) {
+function observerLesson(model, figures) {
+  const support = ["Positive", "Sparse"];
+  const policies = model.observerPolicies.map(([a,b,c]) => a + " → " + b + ", " + c);
+  const exact = v => fraction(Math.round(120*v), 120);
+  const pair = row => row.map(exact).join(", ");
+  const inputs = model.observerModels.flatMap((models, k) => models.map((m, i) =>
+    `<tr><th scope="row">${support[k]} ${i ? "Q" : "P"}</th><td>${exact(m.prior)}</td>` +
+    [...m.move, ...m.read].map(row => `<td>${pair(row)}</td>`).join("") + "</tr>"
+  )).join("");
+  return {
+    id: "observers", label: "Observers", chapter: "Two observers under feedback",
+    question: "How much disagreement do the reports reveal?",
+    lead: "Models P and Q move a hidden bit before each reading. Both follow the same policy. In 0 → 0, 1 the first action is 0. After report 0 take action 0, after report 1 take action 1.",
+    controls: [
+      {...range("Policy", 0, policies.length-1, 1), options: policies},
+      {...range("Support", 0, 1, 0), options: support},
+    ],
+    view([policy, k]) {
+      const data = model.observers(policy, k);
+      const {initial, transition, sensor, reports, terminal, reverse, branches} = data;
+      const total = initial + transition + sensor;
+      const cell = value => value === null ?
+        '<td aria-label="Zero probability branch">—</td>' : `<td>${decimal(value, 3)}</td>`;
+      const rows = branches.map(b =>
+        `<tr><th scope="row">${b.history}</th>` +
+        [b.weight, b.referenceWeight, b.prior, b.reference].map(cell).join("") + "</tr>"
+      ).join("");
+      return {
+        figure: figures.observerPlot(data),
+        metrics: [["Path KL · nats", decimal(total, 5)], ["Share in reports", decimal(100*reports/total, 1) + "%"], ["Hidden · nats", decimal(terminal+reverse, 5)]],
+        table: `<table><caption>Final bit given each pair of reports</caption>
+          <thead><tr><th rowspan="2" scope="col">Pair</th><th colspan="2" scope="colgroup">Pair mass</th>
+          <th colspan="2" scope="colgroup">Pr(bit = 1)</th></tr>
+          <tr><th scope="col">P</th><th scope="col">Q</th><th scope="col">P</th><th scope="col">Q</th></tr></thead>
+          <tbody>${rows}</tbody></table>`,
+        observation: k ? "A dash marks an impossible pair under P. It contributes zero, even if Q expects it." :
+          "Each model updates on the same pair. The last two columns give its posterior probability of state 1.",
+      };
+    },
+    rule: "Prior + transitions + sensors = reports + final belief + reverse steps",
+    why: "Both bars split the same path KL from P to Q. The reverse steps compare beliefs about the previous state given the next state and earlier reports. All conditional costs use weights from P.",
+    try: "Select Sparse and compare 0 → 0, 1 with 0 → 0, 0. P always reports 0 first. Changing the unused action leaves both totals fixed, even though Q changes its predictions.",
+    check: "With the default settings, pair 10 has probabilities 917/6000 under P and 113/500 under Q. Divide the mass of that pair ending in state 1 by its pair mass. The two answers are 335/917 and 236/339.",
+    sourceTable: `<details><summary>Exact model probabilities</summary>
+      <p>Entries give the probability of one. Each pair lists inputs 0 and 1 in order. The transition takes the previous state as input and the sensor takes the new state.</p>
+      <table><thead><tr><th scope="col">Model</th><th scope="col">Prior</th>
+      <th scope="col">Move 0</th><th scope="col">Move 1</th><th scope="col">Read 0</th><th scope="col">Read 1</th></tr></thead>
+      <tbody>${inputs}</tbody></table></details>`,
+    owners: [[formal+"perception_action_loop.lean", "pathLaw_KL", "pathLaw_KL_balance", "transcript_KL_eq_iff"]],
+  };
+}
+
+export function results({figure, metrics, observation, table = ""}) {
   return `<div class="plot">${figure}</div>
     <div class="details"><dl>${metrics.map(([label, value]) =>
-      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+      `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>${table}
     <p>${observation}</p></div>`;
 }
 
@@ -519,7 +711,7 @@ export function activate(pages) {
   document.body.classList.add("interactive");
 }
 
-activate(lessons({cycle,readings,refinement,scaling,sensors}, {cyclePlot,informationPlot,pricePlot,scalingPlot,splitPlot}));
+activate(lessons({cycle,observerModels,observerPolicies,observers,readings,refinement,scaling,sensors}, {cyclePlot,informationPlot,observerPlot,pricePlot,scalingPlot,splitPlot}));
 </script>
 </body>
 </html>

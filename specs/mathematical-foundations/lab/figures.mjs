@@ -120,3 +120,30 @@ export function cyclePlot({ p, q, current }) {
   });
   return svg(`Uniform state masses. Clockwise current ${num(current)} per edge.`, g);
 }
+
+// The segments and the labels below each bar have the same left-to-right order.
+export function observerPlot({initial, transition, sensor, reports, terminal, reverse}) {
+  const total = initial + transition + sensor;
+  const colors = [teal, rust, ink];
+  const rows = [
+    ["By model component", ["Prior", "Transitions", "Sensors"], [initial, transition, sensor]],
+    ["By what the reports retain", ["Reports", "Final belief", "Reverse steps"], [reports, terminal, reverse]],
+  ];
+  let g = line(14, 154, 546, 154), description = "";
+  for (const [i, [heading, labels, costs]] of rows.entries()) {
+    const y = 26 + 156*i, sum = costs.reduce((a, b) => a + b);
+    g += word(14, y, heading, ink, 19, "start", 700)
+      + word(546, y, num(sum, 5) + " nats", ink, 18, "end", 600);
+    description += heading + ". Total " + num(sum, 5) + " nats. ";
+    let x = 14;
+    costs.forEach((cost, j) => {
+      const w = 532*cost/total, u = 14 + 180*j;
+      g += box(x, y+16, w, 30, colors[j], 0) + box(u, y+63, 5, 48, colors[j], 0)
+        + word(u+15, y+79, labels[j], colors[j], 18, "start", 600)
+        + word(u+15, y+108, num(cost, 5), ink, 22, "start", 600);
+      description += labels[j] + " " + num(cost, 5) + ". ";
+      x += w;
+    });
+  }
+  return svg(description.trim(), g);
+}

@@ -20119,9 +20119,9 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/thermo_geometry.lean` | `a08d505814b95a1109db7de96a8c74fb7252a3dfeebc16ad15d7467ec04e9ed5` |
 | `formal/continuous_time_markov.lean` | `778fa045dacc5d60140560042fe71b422b4ab122e3cf99c57b82b9bb63e45a5b` |
 | `formal/controlled_markov.lean` | `6cf6aa0a04704074d38dba03663349833544ef24fda92e7ad0c6ae6e77eb659a` |
-| `formal/decision_risk.lean` | `6ea9747998d4d717dc77a0c42332e93b72cb73a9e800ccd176fb4d7c437ba183` |
+| `formal/decision_risk.lean` | `58c619fadf757916b0f9998072cbfdb6c7394214ee4341ab66a89391e3a60961` |
 | `formal/declarations.py` | `f06d0f2d10edca4b4ef6eb8c96a924b0c6c1b8251055e1d40fa18fe278b774c6` |
-| `formal/efe_policy_selection.lean` | `2065762592272a4e2a96cef8e4b161efbbb1f343d7e31516e9f34c4760d6838e` |
+| `formal/efe_policy_selection.lean` | `66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f` |
 | `formal/efe_time_scale_separation.lean` | `d0ff527a45a6d74cad08b128b9c480a76d6e7dcafbb1cffdf86d5dc854a33b1c` |
 | `formal/empirical_risk.lean` | `550e5d03e56a8cd0b6712f508670677e8f1f29f88385ec16967efeb9aa04980e` |
 | `formal/exponential_family.lean` | `be3d117b16d1e7cdf390910fae8dddb46b409bf2fb326897fdd751f2709ed759` |
@@ -20152,8 +20152,8 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/native_blanket.lean` | `75390e5966d433782ef1e6dd150a7079bcefac7208f0c0003dcc172a2ecc8860` |
 | `formal/ness_flow.lean` | `d09408edccda4103d6da2b8680c2c4dfcab9ead185983efa5fe25110a462fb38` |
 | `formal/path_thermodynamics.lean` | `701a47a603767a4a31d56f5eb64beb45447496acdde4234f1871a0035debb673` |
-| `formal/perception_action_loop.lean` | `f465ed42337d950ee8beead385447ca4471da000935bf1de23095d7694db4e8a` |
-| `formal/policy_tree.lean` | `90c036c0edae2db0970860769450031509fb79725e2f6bc3d4f70f3d3b81202f` |
+| `formal/perception_action_loop.lean` | `671af9c3966259aab59b71356449d39fd4cfbf712d5efb31e346fbba09dd7149` |
+| `formal/policy_tree.lean` | `a7070ae5e01cb2773478eeeb4bfa06feae562112b8be1d68626e235058235c8d` |
 | `formal/posterior_convergence.lean` | `21c78105a1c318a717fd67e0c6f0df28cbdc458e4b6a3b3e6b422be19149dd6f` |
 | `formal/predictive_coding.lean` | `ef30d3fbe10511613f48bf6ec165d03c1ba89c356deaa47d61ed285ee4f814d0` |
 | `formal/scalar_gaussian_semigroup.lean` | `cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff` |
