@@ -108,6 +108,12 @@ def test_slice05_bodies_are_standalone_scoped_sources(topic_id: str, body: str) 
                 "localDetailedBalance_current_zero",
                 "isInvariant_of_isReversible",
                 "reversibleKL_oneStep_dissipation",
+                "entropyProduction_markov_adjoint_KL_drop",
+                "entropyProduction_markov_adjoint_split",
+                "entropyProduction_markov_costs_nonneg",
+                "entropyProduction_markov_eq_adjoint_iff",
+                "entropyProduction_markov_adjoint_zero_iff",
+                "biasedCycle_transient_costs_pos",
                 "identityKernel_KL_equality",
                 "irreversibleBool_entropyProduction_pos",
             ),
@@ -158,7 +164,10 @@ def test_path_thermodynamics_keeps_support_and_rate_boundaries_visible() -> None
 
 def test_geometric_optimization_extends_the_existing_fisher_carrier() -> None:
     source = (FORMAL_ROOT / "geometric_optimization.lean").read_text(encoding="utf-8")
-    assert_exposed_module_header(source, ("FepSketches.information_geometry",))
+    assert_exposed_module_header(
+        source,
+        ("FepSketches.information_geometry", "Mathlib.Analysis.SpecificLimits.Basic"),
+    )
     assert "model : ScoreModel (Fin d) d" in source
     assert "fisherMetric model tangent tangent" in source
     assert "lowerTangent model tangent" in source
@@ -244,3 +253,95 @@ def test_slice05_topic_bodies_compile_warning_free(
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "warning:" not in output.lower()
+
+
+@pytest.mark.serial_lean
+def test_categorical_fisher_interior_consumer(tmp_path: Path) -> None:
+    """Exercise the projected public carrier without supplying metric equations."""
+    source = tmp_path / "CategoricalFisherConsumer.lean"
+    source.write_text(
+        """import FepSketches.geometric_optimization
+
+open FEP FEP.GeometricOptimization FEP.InformationGeometry
+
+variable {d : ℕ} (p : FiniteLaw (Fin d)) (hp : ∀ i, 0 < p i)
+include hp
+
+example (u v : Fin d → ℝ) (hu : IsSimplexTangent u) (hv : IsSimplexTangent v) :
+    fisherMetric (categoricalFisherCarrier p hp).model u v = ∑ i, u i * v i / p i :=
+  categorical_metric_on_tangents p hp u v hu hv
+
+example (v : Fin d → ℝ) (hv : IsSimplexTangent v) (hne : v ≠ 0) :
+    0 < fisherMetric (categoricalScoreModel p hp) v v :=
+  categorical_metric_pos p hp v hv hne
+
+example (v : Fin d → ℝ) (hv : IsSimplexTangent v) :
+    replicatorVector p (lowerTangent (categoricalScoreModel p hp) v) = v :=
+  categorical_replicator_lower p hp v hv
+
+example (f : Fin d → ℝ) :
+    IsNaturalGradient (categoricalScoreModel p hp)
+      (fun i ↦ f i - meanFitness p f) (replicatorVector p f) :=
+  categorical_lower_replicator p hp f
+
+example (f g : Fin d → ℝ) :
+    replicatorVector p f = replicatorVector p g ↔ ∃ c : ℝ, ∀ i, f i - g i = c :=
+  categorical_replicator_eq_iff p hp f g
+
+omit hp in
+example : ¬ ∃ carrier : CategoricalFisherCarrier 2,
+    carrier.law = FiniteLaw.pointMass 0 :=
+  categorical_boundary_excludes_carrier _ 1 (by norm_num [FiniteLaw.pointMass])
+
+#print axioms FEP.GeometricOptimization.categoricalFisherCarrier
+#print axioms FEP.GeometricOptimization.categorical_metric_on_tangents
+#print axioms FEP.GeometricOptimization.categorical_metric_pos
+#print axioms FEP.GeometricOptimization.categorical_replicator_lower
+#print axioms FEP.GeometricOptimization.categorical_lower_replicator
+#print axioms FEP.GeometricOptimization.categorical_replicator_eq_iff
+#print axioms FEP.GeometricOptimization.categorical_mass_null_direction
+#print axioms FEP.GeometricOptimization.singleton_tangent_eq_zero
+#print axioms FEP.GeometricOptimization.categorical_boundary_excludes_carrier
+#print axioms FEP.GeometricOptimization.categorical_fair_two_agreement
+#print axioms FEP.GeometricOptimization.categorical_three_lower_and_energy
+""",
+        encoding="utf-8",
+    )
+    result = _compile(source)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    assert "sorryAx" not in output
+
+
+@pytest.mark.serial_lean
+def test_categorical_refinement_consumer(tmp_path: Path) -> None:
+    """Check the dimension-independent characterization on the imported API."""
+    source = tmp_path / "CategoricalRefinementConsumer.lean"
+    source.write_text(
+        """import FepSketches.geometric_optimization
+
+open FEP FEP.GeometricOptimization FEP.GeometricOptimization.Refinement
+
+example (g : Family) (hp : Positive g) (hc : InteriorContinuous g)
+    (hg : Invariant g) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ}, 2 ≤ d → ∀ (p : FiniteLaw (Fin d)),
+      (∀ i, 0 < p i) → ∀ u v, IsSimplexTangent u → IsSimplexTangent v →
+        g d p u v = c * ∑ i, u i * v i / p i :=
+  (invariant_iff_scaled_fisher g hp hc).mp hg
+
+example : Invariant fisherFamily := fisherFamily_invariant
+
+#print axioms FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher
+#print axioms FEP.GeometricOptimization.Refinement.fisherFamily_invariant
+#print axioms FEP.GeometricOptimization.Refinement.splitTwoThree_energies
+#print axioms FEP.GeometricOptimization.Refinement.erasure_control
+#print axioms FEP.GeometricOptimization.Refinement.euclidean_relabeling
+""",
+        encoding="utf-8",
+    )
+    result = _compile(source)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    assert "sorryAx" not in output

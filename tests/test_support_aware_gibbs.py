@@ -20,6 +20,32 @@ CONTROLLED_NEW = {
     "log_boltzmannPosterior",
 }
 EFE_NEW = {
+    "information_eq_entropy_sub_posterior_mean",
+    "history_information_telescope",
+    "history_information_eq_transcript",
+    "history_information_le_entropy",
+    "history_information_eq_entropy_iff",
+    "historyPreferenceSupport_fallback_independent",
+    "adaptiveEFE_eq",
+    "history_efe_nonneg",
+    "history_efe_budget",
+    "adaptiveInformation_deterministic",
+    "repeatBit_first_information",
+    "repeatBit_second_information",
+    "repeatBit_information_and_efe",
+    "switchBit_information",
+    "entropy_eq_zero_iff_pointMass",
+    "conditionalEntropy_eq_zero_iff_pointMass",
+    "epistemicValue_eq_entropy_sub_ambiguity_sparse",
+    "expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport",
+    "expectedFreeEnergy_nonneg_of_relativeSupport",
+    "expectedFreeEnergy_eq_zero_iff_of_relativeSupport",
+    "extendedExpectedFreeEnergy_eq_of_relativeSupport",
+    "extendedExpectedFreeEnergy_eq_top_iff",
+    "sparseEFE_prediction",
+    "sparseEFE_ambiguity",
+    "sparseEFE_supported",
+    "sparseEFE_forbidden",
     "controlPosterior_relativeSupport",
     "efeControl_scaled_objective_eq_kl_sub_logPartition",
     "efeControlObjective_eq_kl_sub_logPartition_of_relativeSupport",
@@ -289,3 +315,60 @@ example :
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "warning:" not in (result.stdout + result.stderr).lower()
+
+
+@pytest.mark.serial_lean
+def test_fixed_initial_control(tmp_path: Path) -> None:
+    probe = tmp_path / "fixed_initial_control.lean"
+    probe.write_text(
+        """import FepSketches.temporal_inference
+
+open FEP FEP.TemporalInference.WeightedPath FEP.VariationalDuality FEP.FiniteInformation
+
+example {S : Type*} [Fintype S] [DecidableEq S] {n : ℕ}
+    (μ : FiniteLaw S) (K : Fin n → FiniteKernel S S) (c : Fin (n + 1) → S → ℝ)
+    {τ : ℝ} (hτ : 0 < τ) :
+    let Q := optimal μ K τ c
+    expectation Q (fun ω => ∑ i, c i (ω i)) + τ * finiteKL Q (law μ K) =
+      expectation μ (value τ K c 0) := by
+  intro Q
+  obtain ⟨hm, hs, ho⟩ := unique_optimum μ K hτ c
+  exact (ho Q hm hs).2.mpr rfl
+
+#print axioms FEP.TemporalInference.WeightedPath.normalizer_pos
+#print axioms FEP.TemporalInference.WeightedPath.message_pos
+#print axioms FEP.TemporalInference.WeightedPath.objective_gap
+#print axioms FEP.TemporalInference.WeightedPath.weight_pos
+#print axioms FEP.TemporalInference.WeightedPath.backup
+#print axioms FEP.TemporalInference.WeightedPath.conditional_factor
+#print axioms FEP.TemporalInference.WeightedPath.optimal_support
+#print axioms FEP.TemporalInference.WeightedPath.path_gap
+#print axioms FEP.TemporalInference.WeightedPath.unique_optimum
+#print axioms FEP.TemporalInference.WeightedPath.bellman
+#print axioms FEP.TemporalInference.WeightedPath.fair_control
+#print axioms FEP.TemporalInference.WeightedPath.fixed_initial_witness
+#print axioms FEP.TemporalInference.WeightedPath.unreachable_controllers
+""",
+        encoding="utf-8",
+    )
+    result = run_lean_compile_probe(
+        probe,
+        cwd=Path(__file__).resolve().parents[1] / "lean",
+        executable=lake_executable(),
+        timeout_s=300,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    names = re.findall(r"(?m)^#print axioms (.+)$", probe.read_text(encoding="utf-8"))
+    assert len(names) == 13
+    for name in names:
+        match = re.search(
+            rf"'{re.escape(name)}' depends on axioms:\s*\[([^\]]*)\]", output
+        )
+        assert match, output
+        assert {a.strip() for a in match[1].split(",")} <= {
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+        }

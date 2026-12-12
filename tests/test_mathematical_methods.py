@@ -42,6 +42,7 @@ from fep_formal.methods import (
 )
 from fep_formal.methods import model as model_module
 from tests._support.fast_relaxation_review import fast_relaxation_theorem_extension
+from tests._support.finite_math_review import finite_math_extension
 from tests._support.lean_module_contract import (
     exact_information_review,
     finite_rate_distortion_theorem_extension,
@@ -209,6 +210,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
 
     from tests._support.landauer_epoch import theorem_extension
 
+    math_extension = finite_math_extension(declarations)
     landauer_extension = theorem_extension(declarations)
     kernel_action_extension = gaussian_kernel_action_theorem_extension(declarations)
     for selected in sorted(kernel_action_extension):
@@ -296,6 +298,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - proof_performance_extension
             - kernel_action_extension
             - landauer_extension
+            - math_extension
             - {factorized_vector_law}
         )
         == 2196
@@ -343,6 +346,26 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
         inspect_theorem(packaged, "fep038_fisherInformation_eq")
     with pytest.raises(PositioningError, match="unknown topic"):
         analyze_topic(packaged, "fep-999")
+
+
+def test_finite_math_extension_rejects_missing_moved_or_changed_types(packaged):
+    declarations = packaged.as_dict()["theorem_analysis"]["declarations"]
+    name = "FEP.DecisionRisk.finiteKL_eq_iff_common_reverse"
+    row = declarations[name]
+    changed = dict(declarations)
+    del changed[name]
+    with pytest.raises(AssertionError):
+        finite_math_extension(changed)
+    changed[name] = {**row, "source_owner": "unapproved.lean"}
+    with pytest.raises(AssertionError):
+        finite_math_extension(changed)
+    changed[name] = {
+        **row,
+        "statement": "unapproved type",
+        "statement_sha256": hashlib.sha256(b"unapproved type").hexdigest(),
+    }
+    with pytest.raises(AssertionError):
+        finite_math_extension(changed)
 
 
 def test_theorem_import_context_retains_meta_imports_and_ignores_comments():

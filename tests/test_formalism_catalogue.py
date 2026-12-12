@@ -946,10 +946,28 @@ def test_exact_information_review_preserves_complete_prior_model_and_owner_bytes
 
 @pytest.mark.parametrize(
     "mutation",
-    ["old_proof", "new_proof", "witness", "rationale", "capability", "other_edge"],
+    [
+        "old_proof",
+        "new_proof",
+        "dual_proof",
+        "witness",
+        "rationale",
+        "capability",
+        "other_edge",
+    ],
 )
 def test_exact_information_review_rejects_unapproved_changes(mutation):
     review = exact_information_review(PROJECT_ROOT)
+    if mutation == "dual_proof":
+        owner = "src/fep_formal/formal/variational_duality.lean"
+        source = (PROJECT_ROOT / owner).read_text()
+        marker = "theorem affine_moment_projection"
+        assert marker in source
+        with pytest.raises(AssertionError):
+            restore_information_owner(
+                source.replace(marker, "unreviewed", 1), owner, PROJECT_ROOT
+            )
+        return
     if mutation in {"old_proof", "new_proof"}:
         owner = "src/fep_formal/formal/compositions/core.lean"
         source = (PROJECT_ROOT / current_source_owner(owner)).read_text()
