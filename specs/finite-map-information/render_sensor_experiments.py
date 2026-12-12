@@ -78,13 +78,19 @@ def repeat_figure() -> bytes:
         joint, error = paired_reports(independent=independent)
         ax = fig.add_axes((left, 0.27, 0.32, 0.45))
         ax.set_title(heading, fontsize=12, color=INK, pad=11)
-        ax.imshow(
+        # Draw vector cells with report zero at the top left.
+        edges = [j - 0.5 for j in range(len(REPORTS) + 1)]
+        ax.pcolormesh(
+            edges,
+            edges,
             [[float(x) for x in row] for row in joint],
             cmap=palette,
             vmin=0,
             vmax=0.5,
-            aspect="auto",
+            shading="flat",
         )
+        ax.set_xlim(edges[0], edges[-1])
+        ax.set_ylim(edges[-1], edges[0])
         ax.set_xticks(range(3), labels=tick_labels)
         ax.set_yticks(range(3), labels=tick_labels)
         ax.set_xlabel("Second report", color=INK)
