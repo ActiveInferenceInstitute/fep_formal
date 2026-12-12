@@ -33,6 +33,10 @@ six-observation examples, direct Gaussian conditioning and a reference
 observer that omits motion. The study checks the local variance residuals
 on those records independently of the historical Q7 evidence.
 
+[Probability columns](column-correction/README.md) proves the smallest
+possible maximum entry change that restores unit mass while preserving
+specified zeros. Two sums decide whether a proposed tolerance is feasible.
+
 [Choice and conditioning](choice-conditioning/README.md) bounds the effect
 of observing a choice on the expected score. A binary example proves that
 a payoff can win strictly between two ties while losing at both endpoints.
