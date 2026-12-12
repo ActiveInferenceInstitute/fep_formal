@@ -46,9 +46,8 @@ allowed.
 A is strictly better for every law in the ball exactly when the minimum
 is positive. A zero minimum means the ball contains a tie. For a finite
 menu, repeat the comparison against each competing policy. Every policy
-comparison here uses the same candidate belief. A score that changes
-its information-gain term when the belief changes needs an additional
-argument. This result alone does not establish robustness of general
+comparison here uses the same candidate belief. The [one-step extension](#when-information-gain-changes)
+below recomputes information gain at the perturbed belief. This result alone does not establish robustness of general
 expected free energy or of an adaptive policy search.
 
 ## A three-state calculation
@@ -99,8 +98,87 @@ lake env lean -DwarningAsError=true ../specs/robust-policy-margins/PolicyMargins
   diff -u ../specs/robust-policy-margins/axioms.txt -
 ```
 
-The [axiom transcript](axioms.txt) covers every public theorem here.
+The [axiom transcript](axioms.txt) covers the public fixed-loss theorems.
 The [numerical check](test.mjs) compares the lab against all 5,151
 beliefs on the hundredth grid at each of 101 radii for both starting
 laws. It also checks the clipped polygon vertices. This is an independent
 check of the illustration. The general result rests on the Lean proof.
+
+## When information gain changes
+
+[InformationMargins.lean](InformationMargins.lean) treats one-step
+expected free energy (EFE) as defined by the catalogue. Both policies
+use the same initial law. Fix the transition $T_a$, likelihood $L$,
+and preferences $C$. Require strictly positive preferences and positive
+baseline outcome marginals for the two policies. Individual rows and
+the perturbed prediction may contain zeros.
+
+Use row-vector order, write $K_a=T_a L$, $m_a=pK_a$, and let $H(v,w)$
+denote cross-entropy in nats. Define
+
+$$
+t_a(s)=H(K_a(s),C)-H(K_a(s),m_a)+\sum_x T_a(s,x) H(L(x)).
+$$
+
+The last term averages the entropy of the likelihood at the *next*
+state. Taking the entropy of the composed channel row there would
+count randomness in the transition as sensory ambiguity. Applying
+the risk-plus-ambiguity decomposition at the perturbed belief gives
+
+$$
+G_a(q)=\mathbb E_q t_a+D_{\rm KL}(qK_a\Vert m_a).
+$$
+
+This is an equality. For $G_b-G_a$ we can discard the nonnegative
+divergence of $b$ when deriving a lower bound. The divergence of $a$
+enters with a minus sign. If $w_y$ bounds the range of column $y$
+of $K_a$, the range inequality gives
+$|(qK_a)_y-m_a(y)|\le w_y r$ throughout the TV ball. The inequality
+$\log x\le x-1$ and a separate zero-mass case therefore give
+
+$$
+D_{\rm KL}(qK_a\Vert m_a)\le r^2\sum_y w_y^2/m_a(y).
+$$
+
+Take $d=t_b-t_a$ in the clipped formula above. Subtract the displayed
+penalty from its value. A strictly positive result certifies that $a$
+wins on the ball. The certificate is sufficient and can be conservative.
+The proof makes no assertion for adaptive sensing or a changing preference law.
+
+### A ranking reversal
+
+Let $p=C=(1/2,1/2)$ and let the sensor reveal the next state exactly.
+Policy $a$ preserves the initial state and $b$ resets it to a draw from
+$v=(3/4,1/4)$. The exact gap is $D_{\rm KL}(v\Vert p)-D_{\rm KL}(q\Vert p)$.
+The linearized gap is constant at about 0.130812 nats. With column widths
+one, the penalty is $4r^2$, which certifies the winner at $r=0.18$.
+At $r=0.19$ the certificate becomes inconclusive. The first tie is at
+$r=0.25$. Binary entropy decreases strictly with distance from the
+uniform law, so a more concentrated initial belief favors the reset.
+At $q=(1,0)$ the first policy gains no information at all.
+
+### Replay
+
+The [eight axiom reports](information-axioms.txt) and the
+[finite numerical checks](check_information.py) are supplemental.
+The numerical checks evaluate information from the next-state/outcome
+joint directly and include both directions of a comparison, stochastic
+transitions, constant channels, support refusals and zero probabilities.
+
+From the repository root, after building the Lean project as above,
+use an empty temporary directory for the imported study module.
+
+```bash
+set -eu -o pipefail
+python3 specs/robust-policy-margins/check_information.py
+cd lean
+study=../specs/robust-policy-margins
+build=$(mktemp -d)
+lake env lean --root="$study" -DwarningAsError=true \
+  -o "$build/PolicyMargins.olean" "$study/PolicyMargins.lean" |
+  diff -u "$study/axioms.txt" -
+lake env env STUDY_BUILD="$build" bash -c \
+  'LEAN_PATH="$STUDY_BUILD:$LEAN_PATH" lean -DwarningAsError=true "$1"' \
+  bash "$study/InformationMargins.lean" |
+  diff -u "$study/information-axioms.txt" -
+```
