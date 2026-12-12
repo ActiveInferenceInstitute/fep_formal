@@ -15,7 +15,11 @@ from fep_formal.formal.manifest import FORMAL_MODULES, FormalModuleRole
 from fep_formal.lean_source import lean_code_without_comments
 from tests._support.lake import lake_executable
 from tests._support.lean_module_contract import assert_exposed_module_header
-from tests._support.lean_runner import run_lean_compile_probe, run_lean_probe
+from tests._support.lean_runner import (
+    run_lake_lean_probe,
+    run_lean_compile_probe,
+    run_lean_probe,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LEAN_ROOT = PROJECT_ROOT / "lean"
@@ -273,25 +277,32 @@ def test_h2_5d_is_one_manifested_projected_foundation_not_an_aggregate_leaf() ->
 def test_h2_5d_projected_module_imports_with_native_instances_and_boundary(
     tmp_path: Path,
 ) -> None:
-    olean = (
-        LEAN_ROOT
-        / ".lake"
-        / "build"
-        / "lib"
-        / "lean"
-        / "FepSketches"
-        / "gaussian_precision_conditioning.olean"
+    # The Q7 receipt authenticates Lake's compiled module. A standalone
+    # lean -o at that path changes the bytes without updating Lake's trace.
+    lake = lake_executable(missing="raise", context="H2.5d native validation")
+    build = run_lake_lean_probe(
+        ["build", "FepSketches.gaussian_precision_conditioning"],
+        cwd=LEAN_ROOT,
+        timeout_s=300,
+        executable=lake,
     )
-    olean.parent.mkdir(parents=True, exist_ok=True)
+    assert build.returncode == 0, build.stdout + build.stderr
+    module = (
+        LEAN_ROOT
+        / ".lake/build/lib/lean/FepSketches"
+        / PROJECTION.with_suffix(".olean").name
+    )
+    before = hashlib.sha256(module.read_bytes()).digest()
+
+    # Still check a fresh compilation for warnings. Only Lake writes the
+    # import used by the separate consumer below.
+    olean = tmp_path / module.name
     emit = run_lean_compile_probe(
         PROJECTION,
         cwd=LEAN_ROOT,
         output_path=olean,
         timeout_s=300,
-        executable=lake_executable(
-            missing="raise",
-            context="H2.5d native validation",
-        ),
+        executable=lake,
     )
     emit_output = emit.stdout + emit.stderr
     assert emit.returncode == 0, emit_output
@@ -330,6 +341,7 @@ example : ¬ IndepFun perturbedExternal perturbedInternal perturbedEndpointLaw :
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "warning:" not in output.lower()
+    assert hashlib.sha256(module.read_bytes()).digest() == before
 
 
 def test_h2_5d_public_source_roster_and_fixed_formulas_are_exact() -> None:
