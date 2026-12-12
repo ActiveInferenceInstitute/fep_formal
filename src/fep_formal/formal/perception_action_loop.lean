@@ -1117,4 +1117,521 @@ theorem boolKeepPrior_agreement_fails :
 
 end BooleanBayesianWitness
 
+/-! ## Comparing observers under a common feedback policy
+
+Predict the next state, observe it, then choose the next action from the
+report. Every expectation below uses the actual observer's history law.
+Both observers update on that same history with their own kernels.
+-/
+
+namespace Forecast
+open FEP.DecisionRisk
+noncomputable section
+
+/-- A controlled transition followed by a sensor. Fallback beliefs determine
+a version of Bayes' rule on null reports. -/
+structure Observer (X A Y : Type*) [Fintype X] [Fintype Y] where
+  transition : A → FiniteKernel X X
+  sensor : A → FiniteKernel X Y
+  fallback : Y → FiniteLaw X
+
+variable {X A Y : Type*} [Fintype X] [Fintype Y] (M N : Observer X A Y)
+
+/-- Predicted state before observing the report. -/
+def Observer.predict (p : FiniteLaw X) (a : A) := (M.transition a).predictive p
+
+/-- Predictive distribution of the next report. -/
+def Observer.forecast (p : FiniteLaw X) (a : A) := (M.sensor a).predictive (M.predict p a)
+
+/-- Updated state conditional on the new report. -/
+def Observer.update (p : FiniteLaw X) (a : A) (y : Y) :=
+  (bayesReverse (M.predict p a) (M.sensor a) M.fallback).row y
+
+/-- Conditional law of the previous state given its successor. -/
+def Observer.reverse (p : FiniteLaw X) (a : A) :=
+  bayesReverse p (M.transition a) (fun _ => p)
+
+/-- Discrepancy discarded by retaining only the predicted state. -/
+def predictionLoss (p q : FiniteLaw X) (a : A) :=
+  conditionalKL (M.predict p a) (M.reverse p a) (N.reverse q a)
+
+/-- New divergence from changing the transition and the sensor. Its
+expectation depends only on the actual filter, so the second belief is unused. -/
+def mismatch (p _q : FiniteLaw X) (a : A) :=
+  conditionalKL p (M.transition a) (N.transition a) +
+    conditionalKL (M.predict p a) (M.sensor a) (N.sensor a)
+
+/-- Relative support on the two sets of occupied input rows. -/
+structure SupportedStep (p : FiniteLaw X) (a : A) : Prop where
+  transition : ∀ x, p x ≠ 0 → ∀ z, M.transition a x z ≠ 0 → 0 < N.transition a x z
+  sensor : ∀ z, M.predict p a z ≠ 0 → ∀ y, M.sensor a z y ≠ 0 → 0 < N.sensor a z y
+
+/-- Reachable reports remain reachable under the comparison model. -/
+theorem forecast_support (p q : FiniteLaw X) (a : A)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : SupportedStep M N p a) :
+    ∀ y, M.forecast p a y ≠ 0 → 0 < N.forecast q a y :=
+  predictive_support_pair _ _ _ _
+    (predictive_support_pair _ _ _ _ hpq h.transition) h.sensor
+
+/-- The two updated beliefs still satisfy relative support. -/
+theorem update_support (p q : FiniteLaw X) (a : A)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : SupportedStep M N p a)
+    (y : Y) (hy : M.forecast p a y ≠ 0) :
+    ∀ z, M.update p a y z ≠ 0 → 0 < N.update q a y z :=
+  reverse_support_pair _ _ _ _
+    (predictive_support_pair _ _ _ _ hpq h.transition) h.sensor M.fallback N.fallback y hy
+
+/-- Applying the joint KL factorization twice separates the old-state loss
+from the discrepancy remaining after the report. -/
+theorem step_balance (p q : FiniteLaw X) (a : A)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : SupportedStep M N p a) :
+    finiteKL (M.forecast p a) (N.forecast q a) +
+      (∑ y, M.forecast p a y * finiteKL (M.update p a y) (N.update q a y)) +
+      predictionLoss M N p q a = finiteKL p q + mismatch M N p q a := by
+  have ht := finiteKL_kernel_balance _ _ _ _ hpq h.transition (fun _ => p) (fun _ => q)
+  have hs := finiteKL_kernel_balance (M.predict p a) (N.predict q a) _ _
+    (predictive_support_pair _ _ _ _ hpq h.transition) h.sensor M.fallback N.fallback
+  unfold predictionLoss mismatch Observer.reverse Observer.forecast Observer.update
+  unfold Observer.predict at *
+  unfold conditionalKL at *
+  linarith
+
+/-- Relative support is imposed recursively only on reached branches. -/
+def Supported : (n : ℕ) → PolicyTree A Y n → FiniteLaw X → Prop
+  | 0, _, _ => True
+  | n+1, t, p => SupportedStep M N p t.1 ∧ ∀ y, M.forecast p t.1 y ≠ 0 →
+      Supported n (t.2 y) (M.update p t.1 y)
+
+/-- The law of the ordered reports includes the dependence on past actions. -/
+def Observer.reports : (n : ℕ) → PolicyTree A Y n → FiniteLaw X → FiniteLaw (Fin n → Y)
+  | 0, _, _ => ⟨fun _ => 1, fun _ => zero_le_one, by simp⟩
+  | n+1, t, p =>
+    ⟨fun w => M.forecast p t.1 (w 0) *
+       reports n (t.2 (w 0)) (M.update p t.1 (w 0)) (Fin.tail w),
+     fun w => mul_nonneg ((M.forecast p t.1).nonneg _)
+       ((reports n (t.2 (w 0)) (M.update p t.1 (w 0))).nonneg _),
+     by
+       rw [sum_transcript_succ]
+       simp only [Fin.cons_zero, Fin.tail_cons, ← Finset.mul_sum, FiniteLaw.sum_one, mul_one]⟩
+
+variable {n : ℕ}
+
+/-- Domination of full transcript laws follows from the local hypotheses. -/
+theorem reports_support (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    ∀ w, M.reports n t p w ≠ 0 → 0 < N.reports n t q w := by
+  induction n generalizing p q with
+  | zero => simp [Observer.reports]
+  | succ n ih =>
+    rw [Supported] at h
+    intro w hw
+    simp only [Observer.reports] at hw ⊢
+    obtain ⟨hy, hv⟩ := mul_ne_zero_iff.mp hw
+    exact mul_pos (forecast_support M N p q t.1 hpq h.1 _ hy)
+      (ih _ _ _ (update_support M N p q t.1 hpq h.1 _ hy) (h.2 _ hy) _ hv)
+
+private def suffixLaw (t : PolicyTree A Y (n+1)) (p : FiniteLaw X) :
+    FiniteKernel Y (Fin n → Y) :=
+  ⟨fun y => (M.reports n (t.2 y) (M.update p t.1 y)).mass,
+   fun y => (M.reports n (t.2 y) (M.update p t.1 y)).nonneg,
+   fun y => (M.reports n (t.2 y) (M.update p t.1 y)).sum_one⟩
+
+/-- The report cost is a divergence of ordered laws, including the
+dependence between reports induced by feedback. -/
+theorem reports_KL_step (t : PolicyTree A Y (n+1)) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N (n+1) t p) :
+    finiteKL (M.reports (n+1) t p) (N.reports (n+1) t q) =
+      finiteKL (M.forecast p t.1) (N.forecast q t.1) +
+      ∑ y, M.forecast p t.1 y *
+        finiteKL (M.reports n (t.2 y) (M.update p t.1 y))
+          (N.reports n (t.2 y) (N.update q t.1 y)) := by
+  rw [Supported] at h
+  have he : finiteKL (M.reports (n+1) t p) (N.reports (n+1) t q) =
+      finiteKL ((suffixLaw M t p).joint (M.forecast p t.1))
+        ((suffixLaw N t q).joint (N.forecast q t.1)) := by
+    rw [finiteKL, finiteKL, sum_transcript_succ, Fintype.sum_prod_type]
+    simp only [Observer.reports, Fin.cons_zero, Fin.tail_cons, suffixLaw, FiniteKernel.joint]
+  rw [he, finiteKL_joint_chain_of_relativeSupport _ _ _ _
+    (forecast_support M N p q t.1 hpq h.1)
+    (fun y hy => reports_support M N (t.2 y) _ _
+      (update_support M N p q t.1 hpq h.1 y hy) (h.2 y hy))]
+  rfl
+
+/-- Integrate a stage cost and a terminal cost along paired filters. Each
+branch is weighted once, by the probability under the actual observer. -/
+def total (stage : FiniteLaw X → FiniteLaw X → A → ℝ)
+    (terminal : FiniteLaw X → FiniteLaw X → ℝ) :
+    (n : ℕ) → PolicyTree A Y n → FiniteLaw X → FiniteLaw X → ℝ
+  | 0, _, p, q => terminal p q
+  | n+1, t, p, q => stage p q t.1 + ∑ y, M.forecast p t.1 y *
+      total stage terminal n (t.2 y) (M.update p t.1 y) (N.update q t.1 y)
+
+private theorem mean_congr (r : FiniteLaw Y) {u v : Y → ℝ}
+    (h : ∀ y, r y ≠ 0 → u y = v y) :
+    (∑ y, r y * u y) = ∑ y, r y * v y := by
+  apply Finset.sum_congr rfl
+  intro y _
+  by_cases hy : r y = 0
+  · rw [hy, zero_mul, zero_mul]
+  rw [h y hy]
+
+/-- The initial discrepancy and all new model discrepancies split into
+report evidence, the terminal filtering error and discarded distinctions
+between previous states. -/
+theorem transcript_KL_balance (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    finiteKL (M.reports n t p) (N.reports n t q) +
+      total M N 0 finiteKL n t p q + total M N (predictionLoss M N) 0 n t p q =
+    finiteKL p q + total M N (mismatch M N) 0 n t p q := by
+  induction n generalizing p q with
+  | zero => simp [total, Observer.reports, finiteKL_self]
+  | succ n ih =>
+    rw [reports_KL_step M N t p q hpq h]
+    rw [Supported] at h
+    simp only [total, Pi.zero_apply, zero_add]
+    have child := fun y hy => ih (t.2 y) _ _
+      (update_support M N p q t.1 hpq h.1 y hy) (h.2 y hy)
+    have hs := mean_congr (M.forecast p t.1) child
+    simp only [mul_add, Finset.sum_add_distrib] at hs
+    linarith [step_balance M N p q t.1 hpq h.1]
+/-- Losslessness compares previous-state posteriors only at reached
+histories and predicted states of positive probability. -/
+def Lossless : (n : ℕ) → PolicyTree A Y n → FiniteLaw X → FiniteLaw X → Prop
+  | 0, _, _, _ => True
+  | n+1, t, p, q =>
+      (∀ z, 0 < M.predict p t.1 z → (M.reverse p t.1).row z = (N.reverse q t.1).row z) ∧
+      ∀ y, M.forecast p t.1 y ≠ 0 →
+        Lossless n (t.2 y) (M.update p t.1 y) (N.update q t.1 y)
+
+/-- Expected divergence lost to prediction is nonnegative. -/
+theorem predictionLoss_total_nonneg (t : PolicyTree A Y n) (p q : FiniteLaw X) :
+    0 ≤ total M N (predictionLoss M N) 0 n t p q := by
+  induction n generalizing p q with
+  | zero => simp [total]
+  | succ n ih =>
+    rw [total]
+    exact add_nonneg (conditionalKL_nonneg _ _ _)
+      (Finset.sum_nonneg fun y _ => mul_nonneg ((M.forecast p t.1).nonneg y) (ih _ _ _))
+
+/-- A zero cumulative loss is equivalent to agreement of the reverse
+transition laws at every occupied node. -/
+theorem predictionLoss_total_zero_iff (t : PolicyTree A Y n) (p q : FiniteLaw X) :
+    total M N (predictionLoss M N) 0 n t p q = 0 ↔ Lossless M N n t p q := by
+  induction n generalizing p q with
+  | zero => simp [total, Lossless]
+  | succ n ih =>
+    have hterm (y : Y) (_ : y ∈ Finset.univ) :=
+      mul_nonneg ((M.forecast p t.1).nonneg y) (predictionLoss_total_nonneg M N
+        (t.2 y) (M.update p t.1 y) (N.update q t.1 y))
+    have hnow : 0 ≤ predictionLoss M N p q t.1 := conditionalKL_nonneg _ _ _
+    rw [total, Lossless, add_eq_zero_iff_of_nonneg hnow
+      (Finset.sum_nonneg hterm), Finset.sum_eq_zero_iff_of_nonneg hterm, predictionLoss,
+      conditionalKL_zero_iff_on_support]
+    apply and_congr_right
+    intro _
+    constructor
+    · exact fun h y hy => (ih _ _ _).mp
+        ((mul_eq_zero.mp (h y (Finset.mem_univ y))).resolve_left hy)
+    · intro h y _
+      by_cases hy : M.forecast p t.1 y = 0
+      · rw [hy, zero_mul]
+      rw [(ih _ _ _).mpr (h y hy), mul_zero]
+
+/-- The report and terminal errors are jointly bounded by the initial
+error plus new model mismatch. -/
+theorem transcript_KL_le (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    finiteKL (M.reports n t p) (N.reports n t q) + total M N 0 finiteKL n t p q ≤
+      finiteKL p q + total M N (mismatch M N) 0 n t p q := by
+  rw [← transcript_KL_balance M N t p q hpq h]
+  exact le_add_of_nonneg_right (predictionLoss_total_nonneg M N t p q)
+
+/-- Equality in the feedback bound holds precisely for lossless prediction. -/
+theorem transcript_KL_eq_iff (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    finiteKL (M.reports n t p) (N.reports n t q) + total M N 0 finiteKL n t p q =
+      finiteKL p q + total M N (mismatch M N) 0 n t p q ↔ Lossless M N n t p q := by
+  rw [← transcript_KL_balance M N t p q hpq h, eq_comm, add_eq_left,
+    predictionLoss_total_zero_iff]
+
+/-- Predictive excess log loss for the full transcript uses truth first.
+The support premise makes the real-valued log score meaningful. -/
+theorem transcript_logScore_balance (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    crossEntropy (M.reports n t p) (N.reports n t q) - entropy (M.reports n t p) +
+      total M N 0 finiteKL n t p q + total M N (predictionLoss M N) 0 n t p q =
+    finiteKL p q + total M N (mismatch M N) 0 n t p q := by
+  rw [← VariationalDuality.finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport _ _
+    (reports_support M N t p q hpq h)]
+  exact transcript_KL_balance M N t p q hpq h
+/-- A common reset to any fixed law discards the entire input divergence.
+Even perfect subsequent measurement cannot recover these distinctions. -/
+theorem predictionLoss_of_reset (p q r : FiniteLaw X) (a : A)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (hr : ∀ x z, M.transition a x z = r z) :
+    predictionLoss M M p q a = finiteKL p q := by
+  have reset (s : FiniteLaw X) : (M.transition a).predictive s = r := by
+    apply FiniteLaw.ext_mass
+    funext z
+    rw [FiniteKernel.predictive_mass]
+    simp_rw [hr]
+    rw [← Finset.sum_mul, s.sum_one, one_mul]
+  unfold predictionLoss Observer.predict Observer.reverse
+  rw [← finiteKL_gap_eq_posterior p q (M.transition a) hpq, reset p, reset q,
+    finiteKL_self, sub_zero]
+
+/-- A fresh fair bit with a noiseless readout. -/
+def resetObserver : Observer Bool Unit Bool where
+  transition _ := ⟨fun _ => FiniteLaw.uniform.mass, fun _ => FiniteLaw.uniform.nonneg,
+    fun _ => FiniteLaw.uniform.sum_one⟩
+  sensor _ := FiniteKernel.identity
+  fallback _ := FiniteLaw.uniform
+
+/-- A point prior versus a uniform prior loses one bit under the very same
+transition and sensor. -/
+theorem resetObserver_loss :
+    predictionLoss resetObserver resetObserver (FiniteLaw.pointMass false)
+      FiniteLaw.uniform () = Real.log 2 := by
+  rw [predictionLoss_of_reset _ _ _ FiniteLaw.uniform ()
+    (by intro x _; norm_num [FiniteLaw.uniform]) (fun _ _ => rfl)]
+  norm_num [finiteKL, Fintype.sum_bool, FiniteLaw.pointMass, FiniteLaw.uniform,
+    InformationTheory.klFun]
+  ring
+/-- Final filter indexed by the complete ordered report. -/
+def Observer.finalBelief : (k : ℕ) → PolicyTree A Y k → FiniteLaw X →
+    (Fin k → Y) → FiniteLaw X
+  | 0, _, p, _ => p
+  | k+1, t, p, w => finalBelief k (t.2 (w 0)) (M.update p t.1 (w 0)) (Fin.tail w)
+
+/-- The recursive terminal term is an expectation over actual transcripts. -/
+theorem total_terminal_eq_mean (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (cost : FiniteLaw X → FiniteLaw X → ℝ) :
+    total M N 0 cost n t p q =
+      ∑ w, M.reports n t p w * cost (M.finalBelief n t p w) (N.finalBelief n t q w) := by
+  induction n generalizing p q with
+  | zero => simp [total, Observer.reports, Observer.finalBelief]
+  | succ n ih =>
+    rw [total, sum_transcript_succ (n := n)]
+    simp only [Pi.zero_apply, zero_add, ih, Observer.reports, Observer.finalBelief,
+      Fin.cons_zero, Fin.tail_cons, Finset.mul_sum, mul_assoc]
+
+/-- Posterior-form VFE of a transcript under the reference observer, with
+an arbitrary terminal recognition law. Use on positive evidence with
+recognition dominated by the reference posterior. -/
+def Observer.transcriptVFE (t : PolicyTree A Y n) (q : FiniteLaw X)
+    (w : Fin n → Y) (recognition : FiniteLaw X) : ℝ :=
+  finiteKL recognition (M.finalBelief n t q w) - Real.log (M.reports n t q w)
+
+/-- The actual terminal filter supplies the recognition law. Its expected
+VFE under the reference model exceeds the actual report entropy by exactly
+the initial KL plus new mismatch less the information lost to prediction. -/
+theorem mean_transcriptVFE_balance (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    (∑ w, M.reports n t p w * N.transcriptVFE t q w (M.finalBelief n t p w)) +
+      total M N (predictionLoss M N) 0 n t p q =
+    entropy (M.reports n t p) + finiteKL p q + total M N (mismatch M N) 0 n t p q := by
+  have hb := transcript_logScore_balance M N t p q hpq h
+  rw [total_terminal_eq_mean, crossEntropy] at hb
+  simp only [Observer.transcriptVFE, mul_sub, Finset.sum_sub_distrib, neg_mul,
+    Finset.sum_neg_distrib] at hb ⊢
+  linarith
+/-- The actual final posterior is a supported recognition law whenever
+the report has positive actual mass. -/
+theorem finalBelief_support (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p)
+    (w : Fin n → Y) (hw : M.reports n t p w ≠ 0) :
+    ∀ z, M.finalBelief n t p w z ≠ 0 → 0 < N.finalBelief n t q w z := by
+  induction n generalizing p q with
+  | zero => exact hpq
+  | succ n ih =>
+    rw [Supported] at h
+    simp only [Observer.reports] at hw
+    obtain ⟨hy, hv⟩ := mul_ne_zero_iff.mp hw
+    exact ih (t.2 (w 0)) _ _ (update_support M N p q t.1 hpq h.1 _ hy)
+      (h.2 _ hy) (Fin.tail w) hv
+
+/-- The excess above actual report entropy has two nonnegative terms. -/
+theorem mean_transcriptVFE_gap (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    (∑ w, M.reports n t p w * N.transcriptVFE t q w (M.finalBelief n t p w)) -
+      entropy (M.reports n t p) =
+    finiteKL (M.reports n t p) (N.reports n t q) + total M N 0 finiteKL n t p q := by
+  linarith [transcript_KL_balance M N t p q hpq h,
+    mean_transcriptVFE_balance M N t p q hpq h]
+
+/-- An optimal mean score requires both a correct report law and agreement
+of the terminal filters on actual reports. It need not identify the hidden
+transition kernels. -/
+theorem mean_transcriptVFE_eq_iff (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    (∑ w, M.reports n t p w * N.transcriptVFE t q w (M.finalBelief n t p w)) =
+      entropy (M.reports n t p) ↔
+    M.reports n t p = N.reports n t q ∧
+      ∀ w, 0 < M.reports n t p w → M.finalBelief n t p w = N.finalBelief n t q w := by
+  let kernel (O : Observer X A Y) (s : FiniteLaw X) : FiniteKernel (Fin n → Y) X :=
+    ⟨fun w => (O.finalBelief n t s w).mass, fun w => (O.finalBelief n t s w).nonneg,
+      fun w => (O.finalBelief n t s w).sum_one⟩
+  have he : total M N 0 finiteKL n t p q =
+      conditionalKL (M.reports n t p) (kernel M p) (kernel N q) :=
+    total_terminal_eq_mean M N t p q finiteKL
+  rw [← sub_eq_zero, mean_transcriptVFE_gap M N t p q hpq h, he,
+    add_eq_zero_iff_of_nonneg (finiteKL_nonneg _ _) (conditionalKL_nonneg _ _ _),
+    finiteKL_eq_zero_iff, conditionalKL_zero_iff_on_support]
+  rfl
+/-- Conditional path law given the initial state. Each ordered pair records
+the new state and its report before the next action is selected. -/
+def Observer.pathKernel :
+    (n : ℕ) → PolicyTree A Y n → FiniteKernel X (Fin n → X × Y)
+  | 0, _ => ⟨fun _ _ => 1, fun _ _ => zero_le_one, fun _ => by simp⟩
+  | n+1, t =>
+    ⟨fun x w => (M.sensor t.1).joint ((M.transition t.1).row x) (w 0) *
+       pathKernel n (t.2 (w 0).2) (w 0).1 (Fin.tail w),
+     fun x w => mul_nonneg (((M.sensor t.1).joint _).nonneg _)
+       ((pathKernel n (t.2 (w 0).2)).nonneg _ _),
+     fun x => by
+       rw [sum_transcript_succ]
+       simp only [Fin.cons_zero, Fin.tail_cons, ← Finset.mul_sum,
+         FiniteKernel.sum_one, mul_one, FiniteLaw.sum_one]⟩
+
+/-- Joint law of the initial state and the complete state-report path. -/
+def Observer.pathLaw (t : PolicyTree A Y n) (p : FiniteLaw X) :=
+  (M.pathKernel n t).joint p
+
+private theorem occupied_state (p : FiniteLaw X) (a : A) (x : X) (hx : p x ≠ 0)
+    (z : X) (ht : M.transition a x z ≠ 0) : M.predict p a z ≠ 0 := by
+  intro h
+  have he := bayesReverse_joint p (M.transition a) (fun _ => p) z x
+  rw [show (M.transition a).predictive p z = 0 from h, zero_mul] at he
+  exact mul_ne_zero hx ht he.symm
+
+private theorem occupied_pair (p : FiniteLaw X) (a : A) (x : X) (hx : p x ≠ 0)
+    (b : X × Y) (hb : (M.sensor a).joint ((M.transition a).row x) b ≠ 0) :
+    M.predict p a b.1 ≠ 0 ∧ M.forecast p a b.2 ≠ 0 ∧ M.update p a b.2 b.1 ≠ 0 := by
+  obtain ⟨ht, hs⟩ := mul_ne_zero_iff.mp hb
+  have hpred := occupied_state M p a x hx b.1 ht
+  have h := mul_ne_zero hpred hs
+  rw [← bayesReverse_joint (M.predict p a) (M.sensor a) M.fallback] at h
+  exact ⟨hpred, mul_ne_zero_iff.mp h⟩
+
+/-- On an occupied initial state every possible path remains possible
+under the comparison kernels. -/
+theorem pathKernel_support (t : PolicyTree A Y n) (p : FiniteLaw X)
+    (h : Supported M N n t p) :
+    ∀ x, p x ≠ 0 → ∀ w, M.pathKernel n t x w ≠ 0 → 0 < N.pathKernel n t x w := by
+  induction n generalizing p with
+  | zero => simp [Observer.pathKernel]
+  | succ n ih =>
+    rw [Supported] at h
+    intro x hx w hw
+    simp only [Observer.pathKernel] at hw ⊢
+    obtain ⟨hb, hv⟩ := mul_ne_zero_iff.mp hw
+    obtain ⟨hz, hy, hu⟩ := occupied_pair M p t.1 x hx (w 0) hb
+    obtain ⟨ht, hs⟩ := mul_ne_zero_iff.mp hb
+    exact mul_pos (mul_pos (h.1.transition x hx _ ht) (h.1.sensor _ hz _ hs))
+      (ih _ _ (h.2 _ hy) _ hu _ hv)
+
+private def continuationKernel (t : PolicyTree A Y (n+1)) :
+    FiniteKernel (X × Y) (Fin n → X × Y) :=
+  ⟨fun b => M.pathKernel n (t.2 b.2) b.1,
+   fun b => (M.pathKernel n (t.2 b.2)).nonneg b.1,
+   fun b => (M.pathKernel n (t.2 b.2)).sum_one b.1⟩
+
+private theorem path_row_KL (t : PolicyTree A Y (n+1)) (p : FiniteLaw X)
+    (h : Supported M N (n+1) t p) (x : X) (hx : p x ≠ 0) :
+    finiteKL ((M.pathKernel (n+1) t).row x) ((N.pathKernel (n+1) t).row x) =
+      finiteKL ((M.transition t.1).row x) ((N.transition t.1).row x) +
+      conditionalKL ((M.transition t.1).row x) (M.sensor t.1) (N.sensor t.1) +
+      conditionalKL ((M.sensor t.1).joint ((M.transition t.1).row x))
+        (continuationKernel M t) (continuationKernel N t) := by
+  rw [Supported] at h
+  let B (O : Observer X A Y) := (O.sensor t.1).joint ((O.transition t.1).row x)
+  have he : finiteKL ((M.pathKernel (n+1) t).row x) ((N.pathKernel (n+1) t).row x) =
+      finiteKL ((continuationKernel M t).joint (B M))
+        ((continuationKernel N t).joint (B N)) := by
+    rw [finiteKL, finiteKL, Fintype.sum_prod_type, sum_transcript_succ]
+    simp only [FiniteKernel.row, Observer.pathKernel, Fin.cons_zero, Fin.tail_cons,
+      continuationKernel, FiniteKernel.joint, B]
+  have hs (z : X) (ht : (M.transition t.1).row x z ≠ 0) :=
+    h.1.sensor z (occupied_state M p t.1 x hx z ht)
+  have hb (b : X × Y) (h₀ : B M b ≠ 0) : 0 < B N b := by
+    obtain ⟨ht, hl⟩ := mul_ne_zero_iff.mp h₀
+    exact mul_pos (h.1.transition x hx _ ht) (hs _ ht _ hl)
+  have hc (b : X × Y) (h₀ : B M b ≠ 0) := by
+    obtain ⟨_, hy, hu⟩ := occupied_pair M p t.1 x hx b h₀
+    exact pathKernel_support M N _ _ (h.2 _ hy) _ hu
+  rw [he, finiteKL_joint_chain_of_relativeSupport _ _ _ _ hb hc]
+  exact congrArg (· + conditionalKL (B M) (continuationKernel M t) (continuationKernel N t))
+    (finiteKL_joint_chain_of_relativeSupport _ _ _ _ (h.1.transition x hx) hs)
+
+private theorem mean_move (p : FiniteLaw X) (a : A) (f : X → ℝ) :
+    (∑ x, p x * ∑ z, M.transition a x z * f z) =
+      ∑ z, M.predict p a z * f z := by
+  simp only [Observer.predict, FiniteKernel.predictive_mass, Finset.mul_sum,
+    Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm]
+
+private theorem mean_move_read (p : FiniteLaw X) (a : A) (f : X × Y → ℝ) :
+    (∑ x, p x * ∑ b, (M.sensor a).joint ((M.transition a).row x) b * f b) =
+      ∑ y, M.forecast p a y * ∑ z, M.update p a y z * f (z, y) := by
+  simp only [Fintype.sum_prod_type, FiniteKernel.joint, FiniteKernel.row, mul_assoc,
+    ← Finset.mul_sum]
+  rw [mean_move M p a (fun z => ∑ y, M.sensor a z y * f (z, y))]
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm (f := fun y z => M.forecast p a y * (M.update p a y z * f (z, y)))]
+  simp only [Observer.forecast, Observer.update, FiniteKernel.row,
+    ← mul_assoc, bayesReverse_joint]
+
+private theorem path_kernel_KL (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (h : Supported M N n t p) :
+    conditionalKL p (M.pathKernel n t) (N.pathKernel n t) =
+      total M N (mismatch M N) 0 n t p q := by
+  induction n generalizing p q with
+  | zero => simp [conditionalKL, Observer.pathKernel, total, finiteKL_self]
+  | succ n ih =>
+    rw [total]
+    let R := continuationKernel M t
+    let S := continuationKernel N t
+    let F := fun b => finiteKL (R.row b) (S.row b)
+    have he : conditionalKL p (M.pathKernel (n+1) t) (N.pathKernel (n+1) t) =
+        ∑ x, p x * (finiteKL ((M.transition t.1).row x) ((N.transition t.1).row x) +
+        conditionalKL ((M.transition t.1).row x) (M.sensor t.1) (N.sensor t.1) +
+        conditionalKL ((M.sensor t.1).joint ((M.transition t.1).row x)) R S) := by
+      apply Finset.sum_congr rfl
+      intro x _
+      by_cases hx : p x = 0
+      · rw [hx, zero_mul, zero_mul]
+      rw [path_row_KL M N t p h x hx]
+    rw [he]
+    simp only [mul_add, Finset.sum_add_distrib]
+    refine congrArg₂ (· + ·) ?_ ?_
+    · exact congrArg (conditionalKL p (M.transition t.1) (N.transition t.1) + ·)
+        (mean_move M p t.1 (fun z => finiteKL ((M.sensor t.1).row z) ((N.sensor t.1).row z)))
+    refine (mean_move_read M p t.1 F).trans ?_
+    apply Finset.sum_congr rfl
+    intro y _
+    by_cases hy : M.forecast p t.1 y = 0
+    · rw [hy, zero_mul, zero_mul]
+    rw [Supported] at h
+    rw [← ih _ _ _ (h.2 y hy)]
+    rfl
+
+/-- The complete path divergence is the initial KL plus the expected
+transition and sensor discrepancies along actual histories. -/
+theorem pathLaw_KL (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    finiteKL (M.pathLaw t p) (N.pathLaw t q) =
+      finiteKL p q + total M N (mismatch M N) 0 n t p q := by
+  rw [Observer.pathLaw, Observer.pathLaw, finiteKL_joint_chain_of_relativeSupport _ _ _ _
+    hpq (pathKernel_support M N t p h), path_kernel_KL M N t p q h]
+
+/-- Factoring the same path cost in the opposite direction separates the
+observed reports, the final filter and earlier states lost in prediction. -/
+theorem pathLaw_KL_balance (t : PolicyTree A Y n) (p q : FiniteLaw X)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (h : Supported M N n t p) :
+    finiteKL (M.pathLaw t p) (N.pathLaw t q) =
+      finiteKL (M.reports n t p) (N.reports n t q) +
+        total M N 0 finiteKL n t p q + total M N (predictionLoss M N) 0 n t p q :=
+  (pathLaw_KL M N t p q hpq h).trans (transcript_KL_balance M N t p q hpq h).symm
+
+end
+end Forecast
 end FEP.PerceptionActionLoop

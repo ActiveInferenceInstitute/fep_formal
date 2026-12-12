@@ -32,6 +32,7 @@ witnesses and execution receipts make those boundaries inspectable.
 | [Documentation map](../docs/README.md) | Operator guides, reference, development, integrations, research, publication and reviews |
 | [Formalism coverage](../docs/formalism-coverage.md) | Generated topic, declaration, maturity and relationship inventory |
 | [Formalism atlas](../docs/formalism-atlas.html) | Offline interactive exploration of the same reviewed graph; download and open the HTML locally |
+| [Interactive finite experiments](../specs/mathematical-foundations/README.md#six-experiments) | Download one offline lab, vary the assumptions and print a six-page companion to the paper |
 | [Mathematical methods](../docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
 | [GNN interoperability](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
 | [Manuscript sources](../docs/manuscript/README.md) | Authored chapters and bibliographic inputs |
@@ -106,6 +107,29 @@ Choose the interface that matches the work:
 From outside the checkout, place `--project-root /path/to/fep_formal` before the
 subcommand. [The command quick reference](../docs/guides/quickref.md) and
 `uv run fep-formal --help` describe the available workflows.
+
+## Try a calculation from the paper
+
+A sensor reports a fair bit or returns a blank, each with probability 1/2.
+Three independent attempts leave the bit unknown only one time in eight.
+Three copies of the same report leave it unknown half the time. Both
+experiments produce three reports. What matters is how often a report
+changes the posterior.
+
+[![Information about a fair bit rises to 7/8 bit after three fresh attempts and stays at 1/2 bit with copies.](../specs/mathematical-foundations/information.svg)](../specs/mathematical-foundations/README.md#six-experiments)
+
+Download the [offline lab](../specs/mathematical-foundations/finite-lab.html)
+and open it in a browser. Change the blank probability, choose a sensor
+after a free observation, split a probability mass, fit two endpoint laws
+or reverse a stationary chain. In the sixth experiment, two observers
+agree on the actions and disagree on the probabilities. Only 18.2% of the
+default path divergence is visible in their reports. The
+[feedback derivation](../specs/mathematical-foundations/feedback.md) accounts for
+the remainder and explains when a hard preference admits any finite-cost
+policy. Follow the
+[hand calculations](../docs/research/formal-kernel-methods.md#reproduce-a-result)
+to the [manuscript passages](../docs/manuscript/README.md#read-the-mathematical-argument)
+and [Lean declarations](../docs/research/mathematical-methods.md#find-a-mathematical-result).
 
 ## Formal depth
 

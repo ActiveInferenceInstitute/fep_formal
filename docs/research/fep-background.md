@@ -68,6 +68,16 @@ Bellman minima and optimizer existence, embeds open-loop plans, and proves
 closed-loop weak dominance plus a treewise EFE decomposition. It is not an
 infinite-horizon, continuous-belief, or universal EFE-equivalence theorem.
 
+For a fixed hidden state, each fresh reading updates the belief used by
+the next action. Two noiseless readings of the same fair bit yield one bit
+in total. The second reading has zero conditional information. With uniform
+preferences it still incurs a cost of `log 2` nats. The
+[transcript identity](formal-kernel-methods.md#information-from-an-adaptive-sequence-of-readings)
+adds the conditional gains along the actual observation tree. Its EFE
+interpretation assumes preferences cover all reachable outcomes. Giving a
+reachable outcome zero preference can produce a negative totalized real
+score and an infinite [extended score](formal-kernel-methods.md#model-derived-active-inference).
+
 The H1 terminal composition closes one deliberately smaller chain through
 shared values. In the selected Boolean sampling model, two `true` observations
 give posterior masses `1/10` and `9/10`; one further `true` update is lifted to
@@ -168,6 +178,17 @@ mean-coordinate injection on intervals of positive variance. These remain
 finite chart-level results, not a general smooth statistical manifold with
 dual connections, curvature, or geodesic existence.
 
+On the interior of a finite simplex, splitting one outcome into several
+distinguishable labels preserves the Fisher metric when a deterministic
+decoder recovers the original outcome. Requiring invariance across all such
+splittings fixes a continuous positive tangent metric up to one global
+factor. [The categorical construction](../../src/fep_formal/formal/README.md#rigidity-under-probabilistic-refinement)
+explains why the ambient Euclidean metric fails this test.
+[Preserving Fisher information at one parameter](formal-kernel-methods.md#when-does-a-channel-preserve-fisher-information)
+has a stronger consequence for positive-base scalar exponential families.
+A single channel can then recover every member. The quadratic example
+shows why that conclusion needs a family hypothesis.
+
 ## Thermodynamic analogies
 
 Helmholtz free energy \(U-TS\), variational free energy, and a negative log
@@ -183,10 +204,15 @@ weights have a positive partition sum on nonempty support, and division by
 that sum yields nonnegative weights summing to one. fep-030 proves Mathlib's
 binary entropy is at most `log 2`, with equality exactly at one half, and also
 retains the explicit uniform finite entropy calculation. A composed theorem
-shows that a two-state Gibbs law at zero inverse temperature—therefore the
-infinite-temperature limit—attains that binary maximum. The project still
-does not derive the general constrained Gibbs form from maximum entropy or
-prove arbitrary finite-simplex maximality.
+shows that a two-state Gibbs law at zero inverse temperature attains
+that binary maximum. The separate
+[affine projection theorem](formal-kernel-methods.md#affine-information-projection)
+handles any feasible finite list of moment constraints under a strictly
+positive finite reference law. A uniform reference turns KL minimization
+into entropy maximization. The optimizer has an exponential representation
+on the union of feasible supports. For example, fixing a bit's mean at
+zero removes every state in which that bit is one. A full-support Gibbs
+law with finite multipliers cannot represent this optimum.
 
 The finite thermodynamic layer is also direct at its stated scope. fep-037
 proves two-state autocorrelation and response decay; fep-049 proves nonnegative
@@ -203,9 +229,13 @@ Boolean jump rates determine a normalized transition kernel for nonnegative
 time, the kernels form a Chapman--Kolmogorov semigroup, every entry solves both
 master equations, the explicit stationary law is reversible, and arbitrary
 initial true-state mass relaxes exponentially with an exact quadratic Lyapunov
-derivative. This is a genuine continuous-time Markov example, not a general
-CTMC constructor, a driven nonequilibrium steady state, or a continuous-state
-SDE/Fokker--Planck theory.
+derivative. The [finite generator construction](formal-kernel-methods.md#from-generator-edges-to-transition-support)
+also covers directed chains. At positive times the support of the transition
+matrix is exactly graph reachability, including paths of length zero.
+A biased cycle illustrates why one must specify the reverse experiment.
+At stationarity the law is constant while the [path comparison](formal-kernel-methods.md#relaxation-and-persistent-currents)
+with the same dynamics in reverse can give positive KL. A continuous-state
+diffusion would require additional structure.
 
 The H1 refresh semigroup is another finite continuous-time instance. For the
 same lifted posterior produced by the further `true` update, its selected

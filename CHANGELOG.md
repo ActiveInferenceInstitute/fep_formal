@@ -1,5 +1,20 @@
 ## Unreleased
 
+- Prove a [finite feedback balance](specs/mathematical-foundations/feedback.md)
+  for two Bayesian observers, including the expected terminal variational
+  free energy, the condition for lossless prediction and a strict reset
+  example. Separate transition noise from sensing gain, garbling from
+  decoder error, and feasible hard preferences from infinite control costs.
+  Compare both sides in the sixth offline experiment.
+
+- Rework the [manuscript](docs/manuscript/README.md#read-the-mathematical-argument)
+  around conditional information, adaptive decisions, geometry, constrained
+  path laws and irreversibility. Include a priced decision tree and explicit
+  assumptions for each counterexample.
+- Add a [printable offline lab](specs/mathematical-foundations/README.md#six-experiments)
+  with six adjustable figures, independent numerical checks and links to
+  Lean. The [methods index](docs/research/mathematical-methods.md#find-a-mathematical-result)
+  connects the proof modules, worked CLI examples and manuscript passages.
 - Add [finite and measure-level information proofs](specs/mathematical-foundations/README.md).
   Recover equality in channel KL by a Bayesian reverse, construct affine
   projections on the feasible face and derive bounded-test duality for

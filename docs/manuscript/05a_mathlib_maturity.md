@@ -1,48 +1,149 @@
-# Discussion: Ecosystem Maturity and Formalization Impacts {#sec:discussion}
+# Discussion {#sec:discussion}
 
-The central finding is not a binary judgment that Mathlib either does or does not support the FEP. Support is layered. At the pinned revision, the library supports direct native implementations of posterior kernels, KL divergence and data processing, Gaussian laws, conditional independence, Markov-kernel invariance, differentiation, finite information geometry, and convergence arguments. Project-authored definitions and composition theorems turn those primitives into {{semantic_dispositions.formalized}} directly formalized topic scopes. The package now includes one exact finite-state continuous-time chain and one model-specific H1 certificate connecting posterior learning, decision, action, a factorized invariant blanket law, and strict finite/native KL decrease; general continuous-state stochastic dynamics and system-level FEP claims still require new domain interfaces.
+## What survives observation? {#sec:observation_limits_discussion}
 
-## Maturity Assessment of the Mathlib Ecosystem {#sec:maturity_assessment_of_the_mathlib_ecosystem}
+A sensor can preserve one measure of information and still lose a
+distinction needed for a decision. Consider two independent fair bits.
+One sensor reveals the first and the other reveals the second.
+Each observation removes one bit of uncertainty about the pair.
+If the task is to report the first bit under zero-one loss, the first
+sensor permits zero error and the second leaves error $1/2$. Changing
+the task to the other bit reverses the ranking. Neither sensor can
+simulate the other [@sec:experiment_risk_order].
 
-Two maturity axes must remain separate. `mathlib_status` records whether a catalog body targets available pinned infrastructure. Semantic disposition records whether its primary theorem matches the reviewed topic claim. All {{total_topics}} rows currently have `mathlib_status: real`, while {{semantic_dispositions.formalized}} are classified as directly formalized and the remainder retain explicit conditional or structural scopes. The fep-036 topic uses Mathlib's finite binomial PMF and sequence-limit APIs to prove an outcome-indexed Laplace prior, exact shrinkage, consistency transfer, and normalized posterior closure. The convergence module generates the empirical-frequency premise and whole-law limits; the learning module separately proves sub-Gaussian and finite-alphabet concentration, PAC-Bayes, posterior-gap, regret, and Bayes-factor laws; and fep-121--127 prove finite-law squared/Brier-risk and bad-event transfer for the same estimator. H1 separately proves finite-sample and almost-sure posterior bad-mass contraction for its selected identifiable Boolean model and reuses the exact two-`true` posterior in the terminal certificate. Posterior contraction for the empirical-Bayes Laplace estimator or generic model classes, minimax or empirical-calibration guarantees, and a marginal-likelihood optimum remain absent.
+This example helps distinguish three questions about a channel.
 
-### Coverage by Area {#sec:coverage_by_area}
+- **Can it preserve a particular comparison?** For two finite input
+  laws $p\ll q$, preservation of KL is equivalent to the existence of a
+  common reverse channel recovering both. The posterior discrepancy in
+  [@sec:gap_analysis] also quantifies the loss when exact recovery fails.
+- **Can it preserve all members of a family?** In a finite scalar
+  exponential family with positive base weights and a fixed channel,
+  preservation of Fisher information at one parameter suffices. The
+  statistic must be constant among inputs that can produce the same
+  output. This makes one reverse channel valid for the entire family.
+  A smooth curve outside that class can preserve the score at one
+  point while hiding a second-order change [@sec:fisher_after_observation].
+- **Can it replace a different sensor in every decision?** Directed
+  deficiency minimizes the largest total variation error across truths
+  when postprocessing the first experiment to simulate the second.
+  For finite experiments this minimum equals the maximum excess Bayes
+  risk over priors and losses in $[0,1]$. A single prior suffices for an
+  exact order test if it charges every truth and we compare **all**
+  convex functions of the posterior [@sec:experiment_risk_order].
 
-The generated coverage report computes area counts, semantic disposition totals, declarations, imports, capability states, and authored relation witnesses from canonical sources. It should be consulted instead of a hand-maintained roster. Shared library coverage is strongest for finite sums, real analysis, measures, probability kernels, logarithms, exponentials, differentiation, matrices, and strong laws. The project now exercises all of these surfaces directly. Coverage remains narrower for smooth statistical manifolds, continuous stochastic processes, and generic blanket-existence claims.
+The quantifiers explain why equal mutual information could not settle
+the two-bit comparison. It gives one averaged number for one prior.
+An experiment that can replace another must also work for the loss
+that distinguishes them.
 
-### Module-Level Maturity and Compilation Outcomes {#sec:module_level_maturity}
+## What changes with the decision rule? {#sec:decision_limits_discussion}
 
-The module-to-topic incidence table in `docs/formalism-coverage.md` is derived from actual `import` commands. An import is evidence that a topic uses a library surface; it is not evidence that two topics depend logically on each other, nor that a named scientific construct has been formalized. Compilation outcomes come only from the selected receipt (`{{verify.evidence_kind}}`, rate `{{compile_rate.total}}`).
+In the repeated-bit model the sensor is fixed and the agent's
+information changes. With uniform preferences the second exact reading
+has a pragmatic cost of $\log 2$ and no additional information value.
+Reusing the original prior instead credits another $\log 2$ of
+information. Only the first calculation conditions on what the agent
+has already seen [@sec:adaptive_transcript].
 
-### The Mathlib Frontier for Deeper Formalization {#sec:mathlib_frontier_20_percent}
+In the sensor-purchase problem the first reading changes what the agent
+can do. A free observation reveals which of two paid sensors will
+identify the target. The cheaper sensor works in group zero and costs
+$1/8$. The other works in group one and costs $1/4$. Because both
+groups have probability $1/2$, buying the appropriate sensor after
+observing the group costs $3/16$. Committing in advance to the cheaper
+sensor and stopping in the other group costs $1/16+1/4=5/16$.
+The Bellman proof establishes optimality in the two policy classes
+[@sec:finite_adaptive_prices]. These values use purchase prices and
+zero-one report loss. They are distinct from the EFE calculation.
 
-The pinned Mathlib revision already provides `InformationTheory.klDiv` in `ℝ≥0∞`, self-divergence, zero characterization for finite measures, Gibbs' inequality, composition-product chain rules, the channel data-processing theorem `InformationTheory.klDiv_comp_right_le`, native posterior kernels, and a real strong law. Rows fep-002, fep-014, fep-017, fep-034, and fep-041 use those measure APIs directly, while the maintained finite kernel supplies a real KL carrier, posterior VFE, mutual-information EFE decomposition, and exact policy model. H1 uses both layers on one shared finite model: two `true` observations give posterior masses $1/10$ and $9/10$, one further `true` update is lifted to the sixteen-state Boolean blanket carrier, and the selected positive-time refresh kernel strictly lowers both repository-real finite KL and Mathlib-native KL to the same full-support invariant uniform law. The frontier is therefore no longer “define KL, Bayes, data processing, or EFE somehow”; it is comparison across alternative EFE conventions and broader measure-valued identities under explicit finiteness, support, and absolute-continuity conditions.
+There is a related choice in path optimization. Weighting a passive
+path law by an exponential of its total cost and normalizing globally
+can change the initial marginal. If an experimenter fixes that marginal,
+the optimization must respect it [@sec:path_control_initial]. If the
+experimenter also prescribes the final law, the endpoint coupling
+becomes part of the solution [@sec:finite_bridge_scaling]. The admissible
+laws determine the comparison.
 
-### Identified Mathlib Gaps {#sec:identified_mathlib_gaps}
+## What does relaxation measure? {#sec:relaxation_limits_discussion}
 
-The remaining high-leverage obligations are:
+When a chain starts at its invariant law, KL to that law stays zero.
+The ordered sequence of states can still provide information about the
+direction of time. On a stationary biased three-cycle, comparing the
+forward law to a reverse experiment using the same transition matrix
+costs $n\log(2)/4$ in KL over $n$ transitions. Using the stationary
+adjoint instead gives zero [@sec:sampled_currents]. For a one-way cycle
+in continuous time, every positive sampling interval gives a finite
+comparison, but dividing by the interval and sending it to zero gives
+an infinite rate. Thus the choice of reverse experiment and the
+sampling interval both matter even when all one-time marginals agree.
 
-1. **Stronger empirical-Bayes statistical guarantees.** The finite strong-law layer supplies almost-sure atomwise, whole-law, and finite-observable expectation consistency; the learning layer supplies scoped concentration and model-evidence bounds; and the risk family supplies finite-law Laplace squared/Brier-risk transfer. H1's selected Boolean model now has posterior bad-mass contraction, but contraction for the Laplace empirical-Bayes estimator or a generic model class, minimax or empirical-calibration guarantees, and a named empirical marginal-likelihood optimum remain distinct extensions.
-2. **Measure-valued conditional information and EFE comparison.** The finite carrier proves mutual-information and risk--ambiguity decompositions, while H1 connects one posterior-risk action to a native-KL-contracting kernel. Native random-variable or kernel statements are still needed to compare broader EFE formulations and continuous models; H1's decision is not EFE-optimal control.
-3. **Continuous-state stochastic dynamics.** Langevin, Itô, Fokker--Planck, invariant-measure, and continuous path-space results require substantially more structure than the exact discrete semigroups, finite path laws, two-state continuous-time chain, and descent systems now present.
-4. **Smooth statistical-manifold geometry.** The finite score carrier has matrix-valued metrics, categorical tangent positivity, pullbacks, scalar Cramér--Rao, invertible-chart natural gradients, mirror/Bregman identities, and replicator equivalence; the finite scalar exponential family adds log-partition differentiation, Fisher--variance, KL--Bregman, and local mean-coordinate duality. Multidimensional smooth atlases, dual connections, curvature, geodesics, and general optimizer convergence remain to be developed.
-5. **Generic dynamical Markov blankets.** A concrete finite joint and typed transition now exist, and the weighted-Dirac embedding proves one native measure-theoretic `CondIndepFun` bridge plus rowwise closure. H1 further proves that one full-support uniform $P(S,A)P(I\mid S,A)P(E\mid S,A)$ law is invariant under its selected refresh kernel. A generic invariant-blanket interface, closure under arbitrary current-state mixtures, causal identification, and a blanket-existence theorem remain open.
+## Maturity assessment of the Mathlib ecosystem {#sec:maturity_assessment_of_the_mathlib_ecosystem}
 
-Most are project-level model and theorem choices rather than confirmed Mathlib absences. The capability graph distinguishes a blocked project obligation from an upstream-library gap so responsibility is not displaced automatically onto Mathlib.
+The distinction between built-in results and mathematical work in the
+project is clearest in these examples. Mathlib provides measure KL,
+conditional probability, matrix exponentials and differentiation. The
+proofs in FEP_Formal specify the experiment, show which events have
+positive mass and identify equality cases. The semantic review classifies
+{{semantic_dispositions.formalized}} of {{total_topics}} topics as directly
+formalized at their stated scopes. The `mathlib_status` field separately
+records the intended compilation status of each canonical body.
 
-### A 6–12 Month Maturity Roadmap {#sec:maturity_roadmap}
+### Coverage by area {#sec:coverage_by_area}
 
-The heading is retained for continuity, but the roadmap is dependency-ordered rather than calendar-promised:
+The generated coverage report lists the distribution of topics,
+definitions and declarations by area. Some mathematical developments
+span several areas. For instance, posterior reconstruction appears in
+both an information inequality and a decision problem. Sharing that
+construction warrants comparing the statements. Establishing an
+implication between them requires a proof.
 
-1. connect the finite Laplace risk-transfer and learning-family concentration results to posterior contraction for that empirical-Bayes estimator, minimax or empirical calibration, or a named empirical marginal-likelihood theorem on one sampling model, without generalizing from H1's selected Boolean contraction witness;
-2. add probability laws or learning over the finite policy-tree carrier, compare alternative EFE formulations there, and then lift successful equivalences to native measure-valued conditional information;
-3. generalize H1's selected factorized invariant blanket to an explicit reusable invariant predicate, arbitrary-mixture closure, and one blanket-existence theorem for a specified dynamics;
-4. generalize the exact two-state continuous-time chain to a finite CTMC construction, then choose one continuous-state diffusion, state existence and regularity assumptions, and prove its invariant law before attempting continuous path measures or Fokker--Planck equations;
-5. lift the finite scalar exponential family to a multidimensional smooth family with dual connections, curvature, and coordinate-change theorems;
-6. lift finite stick conservation and finite NESS currents to countable/probabilistic limit theorems only after their convergence contracts are explicit.
+### Module-level maturity and compilation outcomes {#sec:module_level_maturity}
 
-A row changes semantic disposition only after exact theorem review, native acceptance, assumption analysis, and a non-vacuity check. A new Mathlib release alone is not a promotion event.
+The module table in `docs/formalism-coverage.md` records actual Lean
+imports. It cannot establish that one scientific conclusion follows
+from another. The rendered topic compilation rate is
+`{{compile_rate.total}}` from evidence kind `{{verify.evidence_kind}}`.
 
-### Comparison to Other Mathlib4 Formalization Projects {#sec:comparison_other_formalisation_projects}
+### Where the proof needs more than a library lemma {#sec:mathlib_frontier_20_percent}
 
-Large Lean projects demonstrate that difficult mathematics can be organized into reviewable, kernel-checked libraries [@pfr2023lean; @scholze2022liquid]. The present catalog is smaller and has a different purpose: it maps a heterogeneous scientific theory into explicit proof obligations and records semantic distance. It should not be compared by theorem count or compilation rate alone; the relevant measure is whether each mechanized statement captures the intended scientific claim under defensible assumptions.
+For arbitrary probability measures, the variational representation in
+[@sec:bounded_kl_tests] expresses KL as a supremum over bounded
+measurable tests. A finite value alone does not provide a maximizing
+test. A point mass relative to a fair bit has divergence $\log 2$,
+yet no bounded test attains it. A bounded maximizer of the real
+objective requires a density ratio bounded above and bounded away
+from zero almost everywhere under the reference law. The proof of the
+supremum and the proof of attainment therefore have different domains.
+
+### Remaining mathematical obligations {#sec:identified_mathlib_gaps}
+
+For a time-homogeneous finite rate generator $Q$, the matrix $e^{tQ}$
+gives transition probabilities for $t\geq 0$. To realize this semigroup
+as a jump process, one needs a probability law on right-continuous
+paths with left limits. Its finite-dimensional distributions must agree
+with the initial law and transition kernels. A diffusion would need a
+different construction.
+The selected Gaussian transition families [@sec:h2_semigroups] supply
+additional examples at the kernel level. These are questions about the
+scope of the constructions in this paper. A missing proof here supplies
+no evidence that a lemma is absent from Mathlib.
+
+### A test for extending a result {#sec:maturity_roadmap}
+
+An extension should identify which feature of the existing argument
+survives a change of model. For example, a finite partition can refine
+an observation while leaving the underlying state unchanged. Before
+using a sequence of such partitions to approximate a continuous
+observation, one needs a convergence theorem for the quantity being
+studied. The sampled path example shows why convergence of each
+probability separately can be insufficient for an expression involving
+logarithms.
+
+### Comparison to other Mathlib formalization projects {#sec:comparison_other_formalisation_projects}
+
+The projects in [@pfr2023lean; @scholze2022liquid] illustrate the use
+of reusable, kernel-checked mathematical libraries. Here the question
+for a reviewer is often whether a theorem can be applied across two
+model descriptions. Equality conditions and explicit failure cases give
+a way to assess that transfer alongside the proof itself.

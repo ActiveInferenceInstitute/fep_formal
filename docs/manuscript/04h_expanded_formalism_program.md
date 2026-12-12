@@ -50,6 +50,35 @@ fixes a positive sample count and proves the Jensen lower bound for the product
 proposal law; it does not inherit neural-network or estimator-quality claims
 from the IWAE application [@burda2016importance].
 
+### What feasibility determines {#sec:affine_information_projection}
+
+Suppose a positive reference law $r$ on a finite set must be adjusted
+to match moments $\mathbb E_p T_j=b_j$. Let $S$ contain every atom
+that receives positive mass under **some** feasible law. Averages
+preserve the moments, so averaging one witness per atom of $S$ gives
+a feasible law positive throughout $S$. This identifies the face on
+which finite multipliers can work.
+
+Given feasibility, `FEP.VariationalDuality.affine_moment_projection`
+constructs a law $p^\star$ with support exactly $S$. On $S$ it satisfies
+$\log(p^\star/r)=a+\sum_j c_j(T_j-b_j)$. The expectation of this
+expression is $a$ under every feasible law $p$, including $p^\star$.
+Splitting the log ratio therefore gives
+
+$$
+D(p\Vert r)=D(p\Vert p^\star)+D(p^\star\Vert r).
+$$ {#eq:affine_face_projection}
+
+This proves uniqueness of the minimizing law even when the multipliers
+are ambiguous. For a uniform reference on $00,01,10,11$, impose bit
+means $1/3$ and $1/4$. The independent product has masses
+$(1/2,1/6,1/4,1/12)$ and its log ratio is affine in the two bits.
+Repeating the first constraint allows its coefficient to be shared
+between two multipliers. Setting the first mean to zero instead forces
+$(3/4,1/4,0,0)$. No finite exponential tilt of the original positive
+reference can remove those last two atoms. The restriction to $S$
+in [@eq:affine_face_projection] accommodates this case.
+
 ## Control, planning, and temporal inference
 
 The controlled-kernel family distinguishes a normalized action-conditioned
@@ -71,6 +100,118 @@ formal statements concern exact finite recursions rather than parameter
 learning or asymptotic identification. A one-step normalized variational
 update, a two-level predictive factorization, and model-averaged prediction
 complete the family.
+
+### Why the initial law matters in path control {#sec:path_control_initial}
+
+Let $R$ start from $\mu$ and follow finite transition matrices
+$K_0,\ldots,K_{n-1}$. To weight each path by $\prod_{t=0}^n g_t(X_t)$
+with $g_t\geq0$, set $h_n=g_n$ and compute backwards
+
+$$
+b_t(x)=\sum_y K_t(x,y)h_{t+1}(y),\qquad
+h_t(x)=g_t(x)b_t(x),\qquad Z=\mathbb E_\mu h_0.
+$$ {#eq:path_backward_messages}
+
+For $b_t(x)>0$, use the new transition
+$K_t^\star(x,y)=K_t(x,y)h_{t+1}(y)/b_t(x)$. When the denominator
+vanishes, any stochastic row works. In both cases
+$b_t(x)K_t^\star(x,y)=K_t(x,y)h_{t+1}(y)$, since the nonnegative
+terms on the right sum to $b_t(x)$. Multiplication along the path now
+telescopes without canceling zeros. For $Z>0$, starting at $\mu h_0/Z$
+gives the weighted path law, independently of the choices on null rows
+(`WeightedPath.smooth_mass` and `row_fallback_invariant` in
+`FEP.TemporalInference`).
+
+For example, start at zero, draw a fair bit, copy it twice and require
+the last bit to be one. Then $Z=1/2$. The all-zero path once had mass
+$1/2$ and now has mass zero, regardless of the fallback. An
+identically zero terminal weight makes $Z=0$ and precludes
+normalization.
+
+For control, take finite costs $c_t$, temperature $\tau>0$ and
+$g_t=\exp(-c_t/\tau)$. All messages are positive. Keep the initial law
+$\mu$ and use the new rows to define $Q^\star$. Write
+$C=\sum_{t=0}^n c_t(X_t)$ and $V_t=-\tau\log h_t$. The path likelihood
+ratio is $e^{-C/\tau}/h_0(X_0)$ on the support of $R$. Taking logs
+and averaging under any $Q\ll R$ with initial law $\mu$ gives
+
+$$
+\mathbb E_Q C+\tau D(Q\Vert R)-\mathbb E_\mu V_0
+  =\tau D(Q\Vert Q^\star).
+$$ {#eq:fixed_initial_path_gap}
+
+The competitor can depend on its whole past. Equality in the lower
+bound singles out a path law, while controllers can still disagree on
+unreachable rows. The one-step version, `WeightedPath.bellman`, gives
+the row optimizer with residual $\tau D(q\Vert K_t^\star(x,\cdot))$
+for each admissible next-state law $q$.
+
+Set $\tau=1$, charge zero initially and assign terminal costs
+$(0,\log 3)$. A fair transition becomes $(3/4,1/4)$ at value
+$\log(3/2)$. With a fair initial bit and identity dynamics the path is
+fixed once the bit is drawn. The optimum is then $(\log 3)/2$.
+Global normalization would reweight the initial bit to $(3/4,1/4)$,
+violating the constraint in [@eq:fixed_initial_path_gap].
+
+### Prescribing both endpoints {#sec:finite_bridge_scaling}
+
+Now prescribe positive marginal laws $a,b$ for the endpoints of a
+path of at least one step. Its reference endpoint table
+$r_{ij}=R(X_0=i,X_n=j)$ must be strictly positive here. Individual
+intermediate transitions may vanish. For a coupling $\gamma$ of $a,b$,
+define the lift
+
+$$
+Q_\gamma(\omega)=R(\omega)\frac{\gamma_{ij}}{r_{ij}},
+\qquad (i,j)=(\omega_0,\omega_n).
+$$ {#eq:conditional_bridge_lift}
+
+The lift retains the reference conditional law given each occupied
+endpoint pair. Apply [@eq:finite_recovery_gap] to the endpoint map.
+Any other supported path law with the same coupling pays the additional
+mean conditional KL. Hence the path problem reduces to minimizing
+$D(\gamma\Vert r)$. The product $a\otimes b$ is a positive feasible
+witness. Using row and column indicators in [@eq:affine_face_projection]
+gives $\gamma^\star_{ij}=u_i r_{ij}v_j$ with positive factors, unique
+up to $u\mapsto cu,\ v\mapsto v/c$ for $c>0$. By
+[@eq:path_backward_messages] the optimal lift $Q_{\gamma^\star}$ is
+Markov, with initial law $a$ and terminal weight $v$. The theorems `Bridge.bridge_minimum` and
+`Bridge.markov_realization` thus connect minimization over all supported
+laws to one explicit Markov realization.
+
+Start a fair bit and flip it with successive probabilities $1/6$ and
+$1/4$. Take $a=(5,8)/13$ and $b=(8,5)/13$. The reference, the first
+row adjustment and the minimizing coupling are
+
+$$
+r=\frac16\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
+\gamma_1=\frac1{39}\begin{pmatrix}10&5\\8&16\end{pmatrix},\qquad
+\gamma^\star=\frac1{13}\begin{pmatrix}4&1\\4&4\end{pmatrix}.
+$$ {#eq:bridge_bit_tables}
+
+In [@eq:bridge_bit_tables] the first column of $\gamma_1$ sums to
+$6/13$, still short of $8/13$.
+For the last matrix one can check $u=(6,12)/13$ and $v=(2,1)$
+directly. Given two zero endpoints, the middle bit equals one with
+probability $\bigl((1/2)(1/6)(1/4)\bigr)/(2/6)=1/16$. The factor in
+[@eq:conditional_bridge_lift] cancels on this event, preserving the
+same conditional probability.
+
+Alternately multiply each row by its target-to-current mass ratio,
+then do the same for columns. Each step removes exactly
+$D(\gamma_{k+1}\Vert\gamma_k)$ from the divergence of any feasible
+coupling to the iterate. To prove convergence, write an iterate relative
+to $\gamma^\star$ as an entrywise ratio of column and row factors.
+The row update averages column factors under the conditional rows of
+$\gamma^\star$. Each row gives a fixed column at least some common
+weight $\delta>0$, so these averages span at most $1-\delta$ times
+the previous range. The column update takes weighted harmonic means
+inside the new range. Both half-steps therefore approach the same table
+(`Sinkhorn.tendsto_tv`). Lifting preserves total variation exactly,
+since the endpoint classes are disjoint (`Bridge.lift_tv`). On a
+positive diagonal with all other entries zero, unequal positive targets
+instead force a cycle between the two target diagonals. Every divisor
+is positive, yet no supported coupling exists.
 
 ## Causal blankets and predictive coding
 
@@ -100,9 +241,10 @@ laws before defining entropy production as their KL divergence. Detailed and
 integral fluctuation identities are then consequences of an explicit path-law
 ratio, while the Jarzynski [@jarzynski1997nonequilibrium] and Crooks
 [@crooks1999entropy] rows state the work, inverse-temperature, and normalization
-assumptions needed for their finite forms. A reversible-chain one-step KL
-dissipation theorem is deliberately narrower than a generic housekeeping--
-excess decomposition for time-dependent nonequilibrium processes.
+assumptions needed for their finite forms. The one-step reversible-chain identity has a finite extension
+that separates relaxation from persistent stationary currents
+[@sec:sampled_currents]. Both comparisons require an explicit choice
+of reverse experiment.
 
 The geometric family moves from one-dimensional Bernoulli witnesses to a
 finite categorical score model. Fisher positivity is restricted to simplex
@@ -157,6 +299,7 @@ normalization failure, rank boundary, or unstable parameter region. It cannot
 upgrade a scoped finite theorem into a physical law, and it is never counted as
 proof evidence.
 
-The {{expansion_second_families}} families that extend this program from {{topics_before_second_expansion}} to {{total_topics}} topics are treated
-in [@sec:formalism_catalogue_155]; their local evidence does not
-retroactively change the receipts for this first expansion.
+The {{expansion_second_families}} families in [@sec:formalism_catalogue_155]
+extend the program from {{topics_before_second_expansion}} to
+{{topics_before_third_expansion}} topics. The historical receipts for the first
+expansion retain their original scope.

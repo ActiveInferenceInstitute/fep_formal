@@ -15,6 +15,7 @@ from fep_formal.formal import (
     render_formal_aggregate,
 )
 from fep_formal.formal.declarations import composed_theorem_declarations
+from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
 from tests._support.finite_math_review import NEW_THEOREMS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -248,8 +249,16 @@ def test_h12_public_theorem_owner_boundary_is_exact() -> None:
         name.removeprefix(prefix)
         for name in NEW_THEOREMS["src/fep_formal/formal/decision_risk.lean"]
     }
+    feedback_extension = {
+        name.removeprefix(prefix)
+        for name in FEEDBACK_THEOREMS["src/fep_formal/formal/decision_risk.lean"]
+    }
     assert (
-        declarations == H12_THEOREMS | relative_support_extension | recovery_extension
+        declarations
+        == H12_THEOREMS
+        | relative_support_extension
+        | recovery_extension
+        | feedback_extension
     )
 
 

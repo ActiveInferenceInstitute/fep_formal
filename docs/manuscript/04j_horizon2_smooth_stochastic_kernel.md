@@ -1,8 +1,51 @@
 # The Horizon-2 Smooth and Stochastic Foundations {#sec:horizon2_smooth_stochastic}
 
-The kernel described so far is finite. H1 closed on a shared sixteen-state Boolean carrier, and every result quoted for it is a statement about finite laws, finite kernels, and finite sums. Horizon 2 is the continuation of that program onto smooth and stochastic carriers, and its foundations are inside the same maintained manifest — they are counted in the {{formalism.metrics.formal_modules}} modules and {{formalism.metrics.formal_resource_theorems}} declarations reported above, so the reader who has been tracking those numbers has already been reading H2 modules without seeing them named. This section names them and states what each proves.
+Horizon 1 closed on a shared sixteen-state Boolean carrier. Horizon 2
+uses probability measures, measurable kernels and differentiable
+parameterizations. Its foundations are included in the
+{{formalism.metrics.formal_modules}} maintained modules and
+{{formalism.metrics.formal_resource_theorems}} declarations reported
+above. A first question is how much of the finite variational argument
+survives on an arbitrary measurable space.
 
-The pattern is the one used throughout: a carrier is selected narrowly enough that the theorem is exact, and the boundary is stated in the same breath as the result.
+## What bounded tests can detect {#sec:bounded_kl_tests}
+
+For probability measures $\mu,\nu$ on the same measurable space and
+a bounded measurable $f$, define
+$J(f)=\int f\,\mathrm d\mu-\log\int e^f\,\mathrm d\nu$. The native
+KL divergence takes values in the nonnegative extended reals.
+`FEP.VariationalDuality.klDiv_eq_iSup_boundedTest` gives
+
+$$
+D(\mu\Vert\nu)=\sup_{f\ \mathrm{bounded,\ measurable}}\max\{0,J(f)\}.
+$$ {#eq:bounded_test_kl}
+
+The bound on $f$ may vary between tests. If $\nu(A)=0$ and $\mu(A)>0$,
+then $f=n\mathbf 1_A$ gives $J(f)=n\mu(A)$, so the supremum is
+infinite. For $\mu\ll\nu$, let $r=\mathrm d\mu/\mathrm d\nu$.
+At each point, maximize $rt+1-e^t$ over $[-n,n]$ by clipping $\log r$
+to that interval and choosing $-n$ at $r=0$. These nonnegative maxima
+increase to $r\log r-r+1$. Since $\log u\leq u-1$ for $u>0$, we have
+$J(f)\geq\int(rf+1-e^f)\,\mathrm d\nu$.
+Monotone convergence therefore supplies the lower bound even for
+infinite KL.
+
+For finite KL the gap $D(\mu\Vert\nu)-J(f)$ equals KL from $\mu$
+to the normalized tilt $e^f\nu/\int e^f\,\mathrm d\nu$. Thus a bounded
+test attains the **real** objective exactly when the tilt equals $\mu$.
+Such a test exists precisely when the density lies between two finite
+strictly positive constants $\nu$-almost everywhere
+(`boundedTest_maximizer_iff`).
+
+Take $\nu$ fair on a bit and $\mu$ concentrated at one.
+The test $f(1)=0,\ f(0)=-n$ gives
+$\log 2-\log(1+e^{-n})$. Its limit is $\log 2$, yet no bounded test
+removes the unwanted atom. Conversely, when $\mu=\nu$ is fair, the
+nonconstant test $f(1)=\log 3,\ f(0)=0$ gives
+$J(f)=(\log 3)/2-\log 2<0$. Clipping yields zero, tying the optimum
+in [@eq:bounded_test_kl] even though the real equality fails.
+`boundedTest_point_against_fair` and `boundedTest_biased_and_clipped`
+separate these two effects.
 
 ## Posterior convergence {#sec:h2_posterior_convergence}
 
@@ -26,7 +69,14 @@ Every one of these is a statement about a selected Gaussian family. None of them
 
 `FEP.GaussianInformationGeometry` builds the fixed-variance Gaussian family as a genuine statistical manifold: the law is `gaussianReal` (`law_eq_gaussianReal`), it has a density against volume, laws at different means are mutually absolutely continuous (`law_mutuallyAbsolutelyContinuous`), the KL between two laws is the scaled squared mean difference (`klDiv_law_eq_meanSquare`), and the Fisher information in the mean coordinate is the inverse variance (`meanFisher_eq_inv_variance`). Dual coordinates are then real: `klDiv_law_eq_naturalBregman` identifies the KL with the Bregman divergence of the natural potential, and `meanFisher_eq_naturalFisher_pullback` relates the two metrics.
 
-`FEP.SmoothInformationGeometry` carries the local, coordinate-level statements and one deliberate no-go: a duplicated mean parameterization has a null tangent direction (`duplicatedNullTangent_ne_zero`, `duplicatedMeanPullbackMetric_null`) and its pullback metric is therefore not positive definite (`duplicatedMeanPullback_not_positiveDefinite`). Multidimensional smooth exponential-family geometry with dual connections is out of scope, and that no-go is the reason it is stated as out of scope rather than assumed to follow.
+A duplicated mean parameterization in `FEP.SmoothInformationGeometry`
+has a nonzero null direction (`duplicatedNullTangent_ne_zero` and
+`duplicatedMeanPullbackMetric_null`). Its pullback fails positive
+definiteness (`duplicatedMeanPullback_not_positiveDefinite`).
+In [@sec:fisher_after_observation] a channel can instead lose
+information by merging outcomes with different scores. The first
+degeneracy occurs in parameter space, the second in observation space.
+Neither is resolved by inverting a singular matrix.
 
 ## Composed smooth agents {#sec:h2_composed}
 
