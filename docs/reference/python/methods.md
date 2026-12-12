@@ -536,9 +536,11 @@ counts = [[int(x == y) for y in states] for x in states]
 A = [[1, 0], [1, 0], [0, 1], [0, 1]]
 B = [[1, 0], [0, 1], [1, 0], [0, 1]]
 
+
 def risk(channel, bit):
     losses = [[int(x[bit] != guess) for guess in (0, 1)] for x in states]
     return finite_channel_decision_value(counts, losses, channel).channel_risk
+
 
 half = Fraction(1, 2)
 assert (risk(A, 0), risk(B, 0)) == (0, half)
