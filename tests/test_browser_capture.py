@@ -468,22 +468,23 @@ def test_live_chrome_grouping_requires_xdist_and_exact_node_ids(
     assert groups == expected
 
 
-@pytest.mark.parametrize("remove_tryfirst", [False, True])
+@pytest.mark.parametrize("omit_groups", [False, True])
 def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
-    tmp_path: Path, remove_tryfirst: bool
+    tmp_path: Path, omit_groups: bool
 ) -> None:
-    """Real workers accept the hook and reject its ordering mutation.
+    """Check scheduler membership and real placement, including a missing-mark control.
 
-    Collection alone sees marks even when xdist has already consumed them.
-    These controls assert worker node IDs and placement under loadgroup.
+    Keep both node IDs in the publication acceptance inventory. Since xdist 3.9
+    groups are computed after collection, removing tryfirst need not break them.
+    Mutate the marking hook itself in the isolated child suite instead.
     """
     tests = tmp_path / "tests"
     tests.mkdir()
     hook = Path(__file__).with_name("conftest.py").read_text(encoding="utf-8")
-    if remove_tryfirst:
-        decorator = "@pytest.hookimpl(tryfirst=True)\n"
-        assert hook.count(decorator) == 1
-        hook = hook.replace(decorator, "")
+    if omit_groups:
+        guard = 'config.pluginmanager.hasplugin("xdist")'
+        assert hook.count(guard) == 1
+        hook = hook.replace(guard, "False")
     (tests / "conftest.py").write_text(hook, encoding="utf-8")
     names = (
         "test_live_chrome_blocks_and_records_a_delayed_outbound_request",
@@ -504,10 +505,11 @@ def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
             expected[node_id] = group
             if group == "lean":
                 cases += "@pytest.mark.serial_lean\n"
-            runtime_id = node_id + (f"@{group}" if group else "")
+            groups = [group] if group else []
             cases += (
                 f"def {name}(request):\n"
-                f"    assert request.node.nodeid == {runtime_id!r}\n"
+                "    groups = [m.args[0] for m in request.node.iter_markers('xdist_group')]\n"
+                f"    assert groups == {groups!r}\n"
             )
         (tests / filename).write_text(cases, encoding="utf-8")
     (tmp_path / "pytest.ini").write_text(
@@ -517,6 +519,10 @@ def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
     (tmp_path / "conftest.py").write_text(
         "import json\n"
         "from pathlib import Path\n"
+        "def pytest_sessionfinish(session):\n"
+        "    controller = session.config.pluginmanager.get_plugin('dsession')\n"
+        "    if controller is not None:\n"
+        "        Path('scheduled.json').write_text(json.dumps(controller.sched.collection))\n"
         "def pytest_runtest_logreport(report):\n"
         "    if report.when == 'call' and hasattr(report, 'worker_id'):\n"
         "        with Path('workers.jsonl').open('a') as stream:\n"
@@ -551,7 +557,7 @@ def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
         timeout=60,
         check=False,
     )
-    assert result.returncode == int(remove_tryfirst), result.stdout + result.stderr
+    assert result.returncode == int(omit_groups), result.stdout + result.stderr
     rows = [
         json.loads(line)
         for line in (tmp_path / "workers.jsonl")
@@ -560,14 +566,26 @@ def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
     ]
     assert len(rows) == len(expected) == 8
     actual = {row["nodeid"]: row for row in rows}
+    # xdist 3.9 sends raw pytest IDs and separate group names to the scheduler.
+    # Older working releases also appended the group to the worker's report.
+    scheduled = json.loads((tmp_path / "scheduled.json").read_text(encoding="utf-8"))
+    scheduler_ids = {
+        node_id: f"{node_id}@{group}" if group and not omit_groups else node_id
+        for node_id, group in expected.items()
+    }
+    assert sorted(scheduled) == sorted(scheduler_ids.values())
+    assert set(actual) in (set(expected), set(scheduler_ids.values()))
+    by_test = {
+        node_id: actual[node_id] if node_id in actual else actual[scheduler_id]
+        for node_id, scheduler_id in scheduler_ids.items()
+    }
     for node_id, group in expected.items():
-        runtime_id = node_id + (f"@{group}" if group and not remove_tryfirst else "")
-        assert actual[runtime_id]["outcome"] == (
-            "failed" if group and remove_tryfirst else "passed"
+        assert by_test[node_id]["outcome"] == (
+            "failed" if group and omit_groups else "passed"
         )
-    if not remove_tryfirst:
+    if not omit_groups:
         for group in ("live_chrome", "lean"):
-            grouped = [row for row in rows if row["nodeid"].endswith(f"@{group}")]
+            grouped = [by_test[node] for node, tag in expected.items() if tag == group]
             assert len(grouped) == 2
             assert len({row["worker"] for row in grouped}) == 1
 
