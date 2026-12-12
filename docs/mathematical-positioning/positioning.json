@@ -9039,7 +9039,7 @@
     "formal/compositions/thermo_geometry.lean": "a08d505814b95a1109db7de96a8c74fb7252a3dfeebc16ad15d7467ec04e9ed5",
     "formal/continuous_time_markov.lean": "778fa045dacc5d60140560042fe71b422b4ab122e3cf99c57b82b9bb63e45a5b",
     "formal/controlled_markov.lean": "6cf6aa0a04704074d38dba03663349833544ef24fda92e7ad0c6ae6e77eb659a",
-    "formal/decision_risk.lean": "58c619fadf757916b0f9998072cbfdb6c7394214ee4341ab66a89391e3a60961",
+    "formal/decision_risk.lean": "0e7d1b306be7328b90245cabf0ce273b7a4208128ac81a61d1146b9ee3841530",
     "formal/declarations.py": "f06d0f2d10edca4b4ef6eb8c96a924b0c6c1b8251055e1d40fa18fe278b774c6",
     "formal/efe_policy_selection.lean": "66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f",
     "formal/efe_time_scale_separation.lean": "d0ff527a45a6d74cad08b128b9c480a76d6e7dcafbb1cffdf86d5dc854a33b1c",

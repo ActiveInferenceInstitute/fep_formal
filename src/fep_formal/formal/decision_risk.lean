@@ -946,7 +946,7 @@ private theorem mutualInformation_garbling_rows (p : FiniteLaw X)
 
 /-- Information lost by garbling equals the mean disagreement between the
 posterior of the fine signal with and without knowing the true state.
-Both versions admit arbitrary choices on null observations. -/
+Either version may use arbitrary rows on null observations. -/
 theorem mutualInformation_garbling_gap (p : FiniteLaw X)
     (K : FiniteKernel X Y) (G : FiniteKernel Y Z)
     (f : X → Z → FiniteLaw Y) (g : Z → FiniteLaw Y) :
