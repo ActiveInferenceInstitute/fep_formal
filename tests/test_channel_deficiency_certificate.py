@@ -124,3 +124,15 @@ def test_portable_bytes_use_utf8():
     for encoding in ("utf-16", "utf-32", "utf-8-sig"):
         with pytest.raises(ValueError):
             ChannelDeficiencyCertificate.from_json(document.encode(encoding))
+
+
+def test_constant_rewards_cannot_certify_the_rectangular_optimum():
+    from fep_formal.methods import check_channel_deficiency
+
+    p = [[1, 1], [1, 1]]
+    q = [[3, 1, 0], [0, 1, 3]]
+    k = [[3, 2, 3], [3, 2, 3]]
+    zero = check_channel_deficiency(p, q, k, [[2, 2, 2], [5, 5, 5]])
+    sharp = check_channel_deficiency(p, q, k, [[1, 1, 0], [0, 0, 1]])
+    assert zero.lower_bound == 0
+    assert zero.upper_bound == sharp.upper_bound == sharp.lower_bound == Fraction(3, 8)

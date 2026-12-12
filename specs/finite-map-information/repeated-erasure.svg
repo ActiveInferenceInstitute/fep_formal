@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="604.8pt" height="327.6pt" viewBox="0 0 604.8 327.6" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" width="604.8pt" height="327.6pt" viewBox="0 0 604.8 327.6" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
  <ns0:title id="panel-title">How often do both readings erase the bit?</ns0:title><ns0:desc id="panel-desc">The first and second reports each take values 0, erase or 1. Only the outlined double-erasure cell leaves the bit unknown. Independent erasures give that cell probability 1/4 and minimum error 1/8. Copying one reading gives it probability 1/2 and minimum error 1/4.</ns0:desc><ns0:defs>
   <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
  </ns0:defs>
@@ -11,8 +11,16 @@
    <ns0:g id="patch_2">
     <ns0:path d="M 84.672 239.148  L 278.208 239.148  L 278.208 91.728  L 84.672 91.728  z " style="fill: #ffffff" />
    </ns0:g>
-   <ns0:g clip-path="url(#p4eab628bd2)">
-    <ns0:image ns1:href="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAQwAAADNCAYAAABNT042AAACvElEQVR4nO3WsREBUQBFUYwGNqEB+i+IBkg2MYS0cAPmj91zKnjRnbd9vJ7vDT91mW+jJ8BX7EYPAP6HYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYACZYADZ/jLfRm9YvOt8Hz1hFU7TYfSExfMwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgEwwgGw/esAanKbD6AmrcJ6OoycsnocBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZIIBZB/dvQ58VsgNagAAAABJRU5ErkJggg==" id="image80ede9ffa8" transform="scale(1 -1) translate(0 -147.6)" x="84.96" y="-91.44" width="192.96" height="147.6" />
+   <ns0:g id="QuadMesh_1">
+    <ns0:path d="M 84.672 91.728  L 149.184 91.728  L 149.184 140.868  L 84.672 140.868  L 84.672 91.728  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
+    <ns0:path d="M 149.184 91.728  L 213.696 91.728  L 213.696 140.868  L 149.184 140.868  L 149.184 91.728  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
+    <ns0:path d="M 213.696 91.728  L 278.208 91.728  L 278.208 140.868  L 213.696 140.868  L 213.696 91.728  " clip-path="url(#p4eab628bd2)" style="fill: #f4f7f6" />
+    <ns0:path d="M 84.672 140.868  L 149.184 140.868  L 149.184 190.008  L 84.672 190.008  L 84.672 140.868  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
+    <ns0:path d="M 149.184 140.868  L 213.696 140.868  L 213.696 190.008  L 149.184 190.008  L 149.184 140.868  " clip-path="url(#p4eab628bd2)" style="fill: #abd6ca" />
+    <ns0:path d="M 213.696 140.868  L 278.208 140.868  L 278.208 190.008  L 213.696 190.008  L 213.696 140.868  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
+    <ns0:path d="M 84.672 190.008  L 149.184 190.008  L 149.184 239.148  L 84.672 239.148  L 84.672 190.008  " clip-path="url(#p4eab628bd2)" style="fill: #f4f7f6" />
+    <ns0:path d="M 149.184 190.008  L 213.696 190.008  L 213.696 239.148  L 149.184 239.148  L 149.184 190.008  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
+    <ns0:path d="M 213.696 190.008  L 278.208 190.008  L 278.208 239.148  L 213.696 239.148  L 213.696 190.008  " clip-path="url(#p4eab628bd2)" style="fill: #d0e6e0" />
    </ns0:g>
    <ns0:g id="matplotlib.axis_1">
     <ns0:g id="xtick_1">
@@ -110,8 +118,16 @@
    <ns0:g id="patch_4">
     <ns0:path d="M 353.808 239.148  L 547.344 239.148  L 547.344 91.728  L 353.808 91.728  z " style="fill: #ffffff" />
    </ns0:g>
-   <ns0:g clip-path="url(#pfcf59053d0)">
-    <ns0:image ns1:href="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAQ0AAADNCAYAAACijSUIAAACwUlEQVR4nO3WMY0CUQBF0WVDiQp6hGCFEiGUmFgBaKAmtKiYQAkabkLyszPnKHjVzVtNr+f7B2bi8riNnjB7v6MHAP+LaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaACJaADJevSApdgcD6MnLMJ0Oo+eMHueBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCIBpCs/u7X9+gRS7Df7kZPgK/wNIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIBENIDkA69QDsO6BtflAAAAAElFTkSuQmCC" id="image517995dceb" transform="scale(1 -1) translate(0 -147.6)" x="353.52" y="-91.44" width="193.68" height="147.6" />
+   <ns0:g id="QuadMesh_2">
+    <ns0:path d="M 353.808 91.728  L 418.32 91.728  L 418.32 140.868  L 353.808 140.868  L 353.808 91.728  " clip-path="url(#pfcf59053d0)" style="fill: #abd6ca" />
+    <ns0:path d="M 418.32 91.728  L 482.832 91.728  L 482.832 140.868  L 418.32 140.868  L 418.32 91.728  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 482.832 91.728  L 547.344 91.728  L 547.344 140.868  L 482.832 140.868  L 482.832 91.728  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 353.808 140.868  L 418.32 140.868  L 418.32 190.008  L 353.808 190.008  L 353.808 140.868  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 418.32 140.868  L 482.832 140.868  L 482.832 190.008  L 418.32 190.008  L 418.32 140.868  " clip-path="url(#pfcf59053d0)" style="fill: #006960" />
+    <ns0:path d="M 482.832 140.868  L 547.344 140.868  L 547.344 190.008  L 482.832 190.008  L 482.832 140.868  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 353.808 190.008  L 418.32 190.008  L 418.32 239.148  L 353.808 239.148  L 353.808 190.008  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 418.32 190.008  L 482.832 190.008  L 482.832 239.148  L 418.32 239.148  L 418.32 190.008  " clip-path="url(#pfcf59053d0)" style="fill: #f4f7f6" />
+    <ns0:path d="M 482.832 190.008  L 547.344 190.008  L 547.344 239.148  L 482.832 239.148  L 482.832 190.008  " clip-path="url(#pfcf59053d0)" style="fill: #abd6ca" />
    </ns0:g>
    <ns0:g id="matplotlib.axis_3">
     <ns0:g id="xtick_4">

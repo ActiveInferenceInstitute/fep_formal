@@ -27,6 +27,15 @@ GEOMETRY_IDS = tuple(f"fep-{number:03d}" for number in range(142, 149))
 CONTINUOUS_TIME_IDS = tuple(f"fep-{number:03d}" for number in range(149, 156))
 RUN_NATIVE = os.environ.get("FEP_FORMAL_SLICE04_COMPILE_TEST") == "1"
 
+SAMPLED_PRODUCTION_THEOREMS = (
+    "transition_div_tendsto_rate",
+    "fluxRate_eq_loss_add_excess",
+    "sampledProduction_tendsto_fluxRate",
+    "sampledProduction_tendsto_atTop",
+    "stationaryGridProduction_tendsto",
+    "stationaryGridProduction_tendsto_atTop",
+)
+
 COMPOSITION_BRIDGES = {
     "exponential_family.lean": (
         (
@@ -241,6 +250,27 @@ def test_slice04_bodies_are_standalone_scoped_sources(topic_id: str, body: str) 
                 "lyapunov_hasDerivAt",
                 "benchmarkInitial_nonstationary",
                 "benchmarkLyapunov_deriv_zero_neg",
+                "transition_hasDerivAt_zero",
+                "isStationary_iff_semigroup",
+                "isDetailedBalanced_iff_semigroup",
+                "exists_pos_power_of_reachable",
+                "transition_walk_lower_bound",
+                "transition_pos_iff_reachable",
+                "threeCycle_semigroup_witness",
+                "klDissipation_nonneg",
+                "klDissipation_zero_iff",
+                "klDissipation_zero_iff_eq",
+                "klDissipation_of_detailedBalance",
+                "neg_klDissipation_eq_sum",
+                "evolvedMass_eq",
+                "evolvedMass_hasDerivAt",
+                "entropyProfile_eq",
+                "entropyProfile_zero",
+                "entropyProfile_continuous",
+                "entropyProfile_hasDerivAt",
+                "entropyProfile_hasDerivWithinAt_zero",
+                "predictive_pos_of_reachable",
+                "entropyProfile_strictAntiOn",
             ),
         ),
     ),
@@ -557,3 +587,56 @@ def test_slice04_topic_bodies_compile_warning_free(
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "warning:" not in output.lower()
+
+
+@pytest.mark.serial_lean
+def test_fisher_channel_sufficiency_consumer(tmp_path: Path) -> None:
+    """Use one Fisher equality to recover every parameter with a single reverse."""
+    source = tmp_path / "FisherChannelConsumer.lean"
+    source.write_text(
+        """import FepSketches.exponential_family
+import FepSketches.geometric_optimization
+
+#check FEP.GeometricOptimization.categorical_metric_on_tangents
+#check FEP.GeometricOptimization.categorical_replicator_lower
+#check FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher
+#check FEP.GeometricOptimization.Refinement.erasure_control
+
+open FEP FEP.InformationGeometry FEP.ExponentialFamily
+open FEP.ExponentialFamily.ScalarExponentialFamily
+
+example {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y]
+    (F : ScalarExponentialFamily X) (K : FiniteKernel X Y)
+    (t : ℝ) (h : F.fisher t = F.observedFisher K t) :
+    ∃ R : FiniteKernel Y X, ∀ s, R.predictive (K.predictive (F.law s)) = F.law s :=
+  (F.fisher_sufficiency K).2.1.mp ((F.fisher_eq_iff_fiber K t).mp h)
+
+#print axioms FEP.InformationGeometry.fisher_channel_gap
+#print axioms FEP.InformationGeometry.fisher_channel_eq_iff
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.observed_log_deriv
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.fisher_sufficiency
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.repeatedStatistic_comparison
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.curve_log_deriv
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.curve_fisher_preserved
+#print axioms FEP.ExponentialFamily.ScalarExponentialFamily.curve_no_common_reverse
+""",
+        encoding="utf-8",
+    )
+    result = _compile(source)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    assert "sorryAx" not in output
+
+
+def test_sampled_production_keeps_path_and_rate_boundaries() -> None:
+    source = (COMPOSITIONS_ROOT / "continuous_time.lean").read_text(encoding="utf-8")
+    for name in SAMPLED_PRODUCTION_THEOREMS:
+        assert source.count(f"theorem {name} ") == 1
+    assert "entropyProduction_markov_adjoint_split" in source
+    assert "entropyProfile_hasDerivWithinAt_zero" in source
+    assert "transition_walk_lower_bound" in source
+    assert "entropyProduction_markov_stationary_horizon" in source
+    assert "markovPathProtocol K p K (K.predictive p) 1" in source
+    assert "0 < g i j ↔ 0 < g j i" in source
+    assert "Tendsto (fun t => sampledProduction g p t / t) (𝓝[>] 0) atTop" in source

@@ -2914,4 +2914,1320 @@ theorem rateDistortion_exists_minimizer_and_dual_supremum (p : FiniteLaw α) (d 
       sSup {v : ℝ | ∃ t : ℝ, 0 ≤ t ∧ v = rateDistortionDualValue p d D t} =
         FEP.FiniteInformation.mutualInformation J :=
   RateDistortionGeometry.exists_all_feasible_dual_supremum p d D hd hfeasible
+/-! ## Finite information projection on an affine face -/
+
+section MomentProjection
+
+open FEP FEP.FiniteInformation Finset InformationTheory
+open scoped BigOperators
+
+variable {X J : Type*} [Fintype X] [Fintype J]
+
+/-- Work in the image of the multiplier map. Redundant statistics do not
+give a compact sublevel in multiplier coordinates. -/
+private noncomputable def momentRows (w : J → X → ℝ) :
+    (J → ℝ) →ₗ[ℝ] (X → ℝ) where
+  toFun c x := ∑ j, c j * w j x
+  map_add' c d := by
+    funext x
+    simp [add_mul, Finset.sum_add_distrib]
+  map_smul' a c := by
+    funext x
+    simp [Finset.mul_sum, mul_assoc]
+
+private noncomputable def momentPartition (r : FiniteLaw X) (v : X → ℝ) : ℝ :=
+  ∑ x, r x * Real.exp (v x)
+
+/-- The upper bound follows atom by atom. The zero q-mean converts the
+expected slack in these inequalities into a lower bound on each occupied atom.
+Masked coordinates are identically zero. -/
+private theorem momentPartition_attains (r : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (q : FiniteLaw X) (w : J → X → ℝ) (hw : ∀ j, expectation q (w j) = 0)
+    (hz : ∀ j x, q x = 0 → w j x = 0) :
+    ∃ v ∈ LinearMap.range (momentRows w), IsMinOn (momentPartition r)
+      (LinearMap.range (momentRows w) : Set (X → ℝ)) v := by
+  let V := LinearMap.range (momentRows w)
+  let S : Set (X → ℝ) := (V : Set (X → ℝ)) ∩ {v | momentPartition r v ≤ 1}
+  have hcont : Continuous (momentPartition r) := by
+    unfold momentPartition
+    fun_prop
+  have hclosed : IsClosed S :=
+    V.isClosed_of_finiteDimensional.inter (isClosed_le hcont continuous_const)
+  have hs : (0 : X → ℝ) ∈ S := by
+    refine ⟨V.zero_mem, ?_⟩
+    change momentPartition r 0 ≤ 1
+    simp [momentPartition, r.sum_one]
+  let U := fun x ↦ Real.log (1 / r x)
+  let B := expectation q U
+  let L := fun x ↦ if q x = 0 then 0 else U x - B / q x
+  have hbox : S ⊆ Set.Icc L U := by
+    intro v hv
+    have hpart : momentPartition r v ≤ 1 := hv.2
+    have hu (x) : v x ≤ U x := by
+      apply (Real.le_log_iff_exp_le (one_div_pos.mpr (hr x))).mpr
+      rw [le_div_iff₀ (hr x), mul_comm]
+      exact (Finset.single_le_sum
+        (fun a _ ↦ mul_nonneg (r.nonneg a) (Real.exp_pos (v a)).le)
+        (mem_univ x)).trans hpart
+    refine ⟨?_, hu⟩
+    obtain ⟨c, hc⟩ := hv.1
+    have hmean : ∑ x, q x * v x = 0 := by
+      rw [← hc]
+      simp only [momentRows, LinearMap.coe_mk, AddHom.coe_mk, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_eq_zero
+      intro j _
+      calc
+        _ = c j * expectation q (w j) := by
+          rw [expectation, Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro x _
+          ring
+        _ = 0 := by rw [hw, mul_zero]
+    intro x
+    by_cases hx : q x = 0
+    · have hvx : v x = 0 := by
+        rw [← hc]
+        simp [momentRows, fun j ↦ hz j x hx]
+      simp [L, hx, hvx]
+    · have hslack := Finset.single_le_sum
+        (fun a _ ↦ mul_nonneg (q.nonneg a) (sub_nonneg.mpr (hu a))) (mem_univ x)
+      have hval : ∑ y, q y * (U y - v y) = B := by
+        simp only [mul_sub, Finset.sum_sub_distrib, hmean, sub_zero]
+        rfl
+      rw [hval] at hslack
+      have hpos := lt_of_le_of_ne (q.nonneg x) (Ne.symm hx)
+      simp only [L, hx, ↓reduceIte]
+      rw [sub_le_comm, le_div_iff₀ hpos, mul_comm]
+      exact hslack
+  obtain ⟨v, hv, hmin⟩ :=
+    (isCompact_Icc.of_isClosed_subset hclosed hbox).exists_isMinOn ⟨0, hs⟩ hcont.continuousOn
+  refine ⟨v, hv.1, ?_⟩
+  intro u hu
+  by_cases h : momentPartition r u ≤ 1
+  · exact hmin ⟨hu, h⟩
+  · exact le_trans hv.2 (le_of_not_ge h)
+
+private theorem momentPartition_stationary (r : FiniteLaw X) (w : J → X → ℝ)
+    (v : X → ℝ) (hv : v ∈ LinearMap.range (momentRows w))
+    (hmin : IsMinOn (momentPartition r) (LinearMap.range (momentRows w) : Set (X → ℝ)) v)
+    (j : J) :
+    ∑ x, r x * Real.exp (v x) * w j x = 0 := by
+  classical
+  have hw : w j ∈ LinearMap.range (momentRows w) := by
+    refine ⟨fun i ↦ if i = j then 1 else 0, ?_⟩
+    funext x
+    simp [momentRows, ite_mul]
+  let f : ℝ → ℝ := fun t ↦ momentPartition r (v + t • w j)
+  have hloc : IsLocalMin f 0 := by
+    apply Filter.Eventually.of_forall
+    intro t
+    have h : momentPartition r v ≤ momentPartition r (v + t • w j) := hmin ((LinearMap.range (momentRows w)).add_mem hv
+      ((LinearMap.range (momentRows w)).smul_mem t hw))
+    simpa only [f, zero_smul, add_zero] using h
+  apply hloc.hasDerivAt_eq_zero
+  unfold f momentPartition
+  apply HasDerivAt.fun_sum
+  intro x _
+  simpa [Function.id_def, mul_assoc] using
+    ((((hasDerivAt_id (0 : ℝ)).mul_const (w j x)).const_add (v x)).exp.const_mul (r x))
+
+/-- Derive a normalized tilt on the support of any feasible law q.
+Taking q with maximal support gives the projection onto the whole feasible set. -/
+theorem supported_moment_tilt (r : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (T : J → X → ℝ) (b : J → ℝ)
+    (q : FiniteLaw X) (hqb : ∀ j, expectation q (T j) = b j) :
+    ∃ p : FiniteLaw X, (∀ x, 0 < p x ↔ 0 < q x) ∧ (∀ j, expectation p (T j) = b j) ∧
+      ∃ (a : ℝ) (c : J → ℝ), ∀ x, 0 < p x →
+        Real.log (p x / r x) = a + ∑ j, c j * (T j x - b j) := by
+  let w := fun j x ↦ if q x = 0 then 0 else T j x - b j
+  have hw (j) : expectation q (w j) = 0 := by
+    calc
+      _ = ∑ x, (q x * T j x - q x * b j) := by
+        apply Finset.sum_congr rfl
+        intro x _
+        by_cases hx : q x = 0 <;> simp [w, hx, mul_sub]
+      _ = 0 := by
+        rw [Finset.sum_sub_distrib, ← Finset.sum_mul, q.sum_one, one_mul]
+        exact sub_eq_zero.mpr (hqb j)
+  have hz (j x) (hx : q x = 0) : w j x = 0 := by simp [w, hx]
+  obtain ⟨v, hv, hmin⟩ := momentPartition_attains r hr q w hw hz
+  let u := fun x ↦ if q x = 0 then 0 else r x * Real.exp (v x)
+  have hu (x) : 0 ≤ u x := by
+    unfold u
+    split
+    · exact le_rfl
+    · exact mul_nonneg (r.nonneg x) (Real.exp_pos _).le
+  let Z := ∑ x, u x
+  have hZ : 0 < Z := by
+    obtain ⟨x, hx, hpx⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+      (show ∑ x, q x ≠ 0 by rw [q.sum_one]; exact one_ne_zero)
+    apply Finset.sum_pos' (fun i _ ↦ hu i)
+    exact ⟨x, hx, by simpa [u, hpx] using mul_pos (hr x) (Real.exp_pos (v x))⟩
+  let p : FiniteLaw X := {
+    mass := fun x ↦ u x / Z
+    nonneg := fun x ↦ div_nonneg (hu x) hZ.le
+    sum_one := by rw [← Finset.sum_div]; exact div_self hZ.ne'
+  }
+  have hp (x : X) : 0 < p x ↔ 0 < q x := by
+    by_cases hx : q x = 0
+    · simp [p, u, hx]
+    have hx' := lt_of_le_of_ne (q.nonneg x) (Ne.symm hx)
+    apply iff_of_true _ hx'
+    simpa only [p, u, hx, ↓reduceIte] using div_pos (mul_pos (hr x) (Real.exp_pos (v x))) hZ
+  refine ⟨p, hp, ?_, ?_⟩
+  · intro j
+    have hsum : ∑ x, p x * (T j x - b j) = 0 := by
+      calc
+        _ = (∑ x, r x * Real.exp (v x) * w j x) / Z := by
+          rw [Finset.sum_div]
+          apply Finset.sum_congr rfl
+          intro x _
+          by_cases hx : q x = 0
+          · simp [p, u, w, hx]
+          · simp only [p, u, w, hx, ↓reduceIte]
+            ring
+        _ = 0 := by rw [momentPartition_stationary r w v hv hmin j, zero_div]
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, p.sum_one, one_mul]
+      at hsum
+    exact sub_eq_zero.mp hsum
+  · obtain ⟨c, hc⟩ := hv
+    refine ⟨-Real.log Z, c, ?_⟩
+    intro x hx
+    have hqx := ((hp x).mp hx).ne'
+    have hlog : p x / r x = Real.exp (v x) / Z := by
+      simp only [p, u, hqx, ↓reduceIte]
+      field_simp [ne_of_gt (hr x)]
+    have hvx : v x = ∑ j, c j * (T j x - b j) := by
+      rw [← hc]
+      simp [momentRows, w, hqx]
+    rw [hlog, Real.log_div (Real.exp_ne_zero _) hZ.ne', Real.log_exp, hvx]
+    ring
+
+theorem interior_moment_projection (r : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (T : J → X → ℝ) (b : J → ℝ) (q : FiniteLaw X) (hq : ∀ x, 0 < q x)
+    (hqb : ∀ j, expectation q (T j) = b j) :
+    ∃ p : FiniteLaw X, (∀ x, 0 < p x) ∧ (∀ j, expectation p (T j) = b j) ∧
+      ∃ (a : ℝ) (c : J → ℝ), ∀ x,
+        Real.log (p x / r x) = a + ∑ j, c j * (T j x - b j) := by
+  obtain ⟨p, hs, hpb, a, c, h⟩ := supported_moment_tilt r hr T b q hqb
+  have hp x := (hs x).mpr (hq x)
+  exact ⟨p, hp, hpb, a, c, fun x ↦ h x (hp x)⟩
+
+omit [Fintype J] in
+/-- Every feasible support contributes to one feasible law. -/
+theorem maximal_moment_support [Nonempty X] (T : J → X → ℝ) (b : J → ℝ)
+    (hex : ∃ q : FiniteLaw X, ∀ j, expectation q (T j) = b j) :
+    ∃ q : FiniteLaw X, (∀ j, expectation q (T j) = b j) ∧ ∀ x, 0 < q x ↔
+      ∃ z : FiniteLaw X, (∀ j, expectation z (T j) = b j) ∧ 0 < z x := by
+  classical
+  obtain ⟨q₀, h₀⟩ := hex
+  let feasible := fun q : FiniteLaw X ↦ ∀ j, expectation q (T j) = b j
+  have hs (x : X) : ∃ z : FiniteLaw X, feasible z ∧
+      ((∃ q : FiniteLaw X, feasible q ∧ 0 < q x) → 0 < z x) := by
+    by_cases h : ∃ q : FiniteLaw X, feasible q ∧ 0 < q x
+    · obtain ⟨z, hz, hzx⟩ := h
+      exact ⟨z, hz, fun _ ↦ hzx⟩
+    · exact ⟨q₀, h₀, fun hx ↦ (h hx).elim⟩
+  choose z hz hpos using hs
+  let K : FiniteKernel X X := {
+    mass := fun x ↦ (z x).mass
+    nonneg := fun x ↦ (z x).nonneg
+    sum_one := fun x ↦ (z x).sum_one
+  }
+  let q := K.predictive FiniteLaw.uniform
+  have hq (j : J) : expectation q (T j) = b j := by
+    simp only [q, expectation, FiniteKernel.predictive_mass, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    calc
+      _ = ∑ x, (FiniteLaw.uniform : FiniteLaw X) x * b j := by
+        apply Finset.sum_congr rfl
+        intro x _
+        rw [← hz x j, expectation, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro y _
+        exact mul_assoc _ _ _
+      _ = _ := by rw [← Finset.sum_mul, FiniteLaw.sum_one, one_mul]
+  refine ⟨q, hq, fun x ↦ ⟨fun hx ↦ ⟨q, hq, hx⟩, ?_⟩⟩
+  intro hx
+  have hux : 0 < (FiniteLaw.uniform : FiniteLaw X) x :=
+    inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
+  exact lt_of_lt_of_le (mul_pos hux (hpos x hx))
+    (Finset.single_le_sum (fun i _ ↦ mul_nonneg
+      ((FiniteLaw.uniform : FiniteLaw X).nonneg i) (K.nonneg i x)) (mem_univ x))
+
+private theorem moment_cross_difference (r p : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (T : J → X → ℝ) (b : J → ℝ) (a : ℝ) (c : J → ℝ)
+    (hlog : ∀ x, 0 < p x → Real.log (p x / r x) = a + ∑ j, c j * (T j x - b j))
+    (z : FiniteLaw X) (hz : ∀ j, expectation z (T j) = b j)
+    (hs : ∀ x, z x ≠ 0 → 0 < p x) :
+    finiteKL z r = finiteKL z p + a := by
+  rw [finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport z r (fun x _ ↦ hr x),
+    finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport z p hs]
+  have hd : crossEntropy z r - crossEntropy z p = a := by
+    unfold crossEntropy
+    rw [← Finset.sum_sub_distrib]
+    calc
+      _ = ∑ x, (z x * a + ∑ j, c j * (z x * T j x - z x * b j)) := by
+        apply Finset.sum_congr rfl
+        intro x _
+        by_cases hx : z x = 0
+        · simp [hx]
+        have hl := hlog x (hs x hx)
+        rw [Real.log_div (hs x hx).ne' (hr x).ne'] at hl
+        calc
+          _ = z x * (Real.log (p x) - Real.log (r x)) := by ring
+          _ = _ := by
+            rw [hl, mul_add, Finset.mul_sum]
+            congr 1
+            apply Finset.sum_congr rfl
+            intro j _
+            ring
+      _ = a := by
+        rw [Finset.sum_add_distrib, ← Finset.sum_mul, z.sum_one, one_mul,
+          Finset.sum_comm, add_eq_left]
+        apply Finset.sum_eq_zero
+        intro j _
+        rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, z.sum_one,
+          one_mul, show ∑ x, z x * T j x = b j from hz j, sub_self, mul_zero]
+  linarith
+
+/-- Pythagoras on the active face yields an exact uniqueness test. -/
+theorem moment_pythagorean (r p : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (T : J → X → ℝ) (b : J → ℝ) (hp : ∀ j, expectation p (T j) = b j)
+    (a : ℝ) (c : J → ℝ)
+    (hlog : ∀ x, 0 < p x → Real.log (p x / r x) = a + ∑ j, c j * (T j x - b j))
+    (z : FiniteLaw X) (hz : ∀ j, expectation z (T j) = b j)
+    (hs : ∀ x, z x ≠ 0 → 0 < p x) :
+    finiteKL z r = finiteKL z p + finiteKL p r ∧
+      finiteKL p r ≤ finiteKL z r ∧ (finiteKL z r = finiteKL p r ↔ z = p) := by
+  have hself := moment_cross_difference r p hr T b a c hlog p hp
+    (fun x hx ↦ lt_of_le_of_ne (p.nonneg x) (Ne.symm hx))
+  rw [finiteKL_self, zero_add] at hself
+  have he := moment_cross_difference r p hr T b a c hlog z hz hs
+  rw [← hself] at he
+  exact ⟨he, by linarith [finiteKL_nonneg z p], by
+    rw [he, add_eq_right, finiteKL_eq_zero_iff]⟩
+
+/-- No strict feasibility or independence of the constraint rows is needed. -/
+theorem affine_moment_projection [Nonempty X] (r : FiniteLaw X) (hr : ∀ x, 0 < r x)
+    (T : J → X → ℝ) (b : J → ℝ)
+    (hex : ∃ q : FiniteLaw X, ∀ j, expectation q (T j) = b j) :
+    ∃ p : FiniteLaw X, (∀ j, expectation p (T j) = b j) ∧
+      (∀ x, 0 < p x ↔ ∃ q : FiniteLaw X, (∀ j, expectation q (T j) = b j) ∧ 0 < q x) ∧
+      (∃ (a : ℝ) (c : J → ℝ), ∀ x, 0 < p x →
+        Real.log (p x / r x) = a + ∑ j, c j * (T j x - b j)) ∧
+      ∀ z : FiniteLaw X, (∀ j, expectation z (T j) = b j) →
+        finiteKL z r = finiteKL z p + finiteKL p r ∧
+        finiteKL p r ≤ finiteKL z r ∧ (finiteKL z r = finiteKL p r ↔ z = p) := by
+  obtain ⟨q, hq, hqs⟩ := maximal_moment_support T b hex
+  obtain ⟨p, hs, hp, a, c, hlog⟩ := supported_moment_tilt r hr T b q hq
+  refine ⟨p, hp, fun x ↦ (hs x).trans (hqs x), ⟨a, c, hlog⟩, ?_⟩
+  intro z hz
+  apply moment_pythagorean r p hr T b hp a c hlog z hz
+  intro x hx
+  exact (hs x).mpr ((hqs x).mpr ⟨z, hz, lt_of_le_of_ne (z.nonneg x) (Ne.symm hx)⟩)
+
+theorem entropyCertificate_of_interior [Nonempty X]
+    (C : List (AffineMomentConstraint X)) (q : FiniteLaw X)
+    (hq : ∀ x, 0 < q x) (hc : SatisfiesMomentConstraints q C) :
+    ∃ cert : ConstrainedEntropyCertificate X, cert.constraints = C ∧ cert.temperature = 1 := by
+  let T := fun j : Fin C.length ↦ (C.get j).statistic
+  let b := fun j : Fin C.length ↦ (C.get j).target
+  have hu : ∀ x, 0 < (FiniteLaw.uniform : FiniteLaw X) x :=
+    fun _ ↦ inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
+  obtain ⟨p, hp, hpb, a, c, hlog⟩ := interior_moment_projection FiniteLaw.uniform hu T b q
+    hq (fun j ↦ hc _ (C.get_mem j))
+  have hfeas : SatisfiesMomentConstraints p C := by
+    intro constraint h
+    obtain ⟨j, rfl⟩ := List.mem_iff_get.mp h
+    exact hpb j
+  let gibbs : GibbsCertificate X := {
+    reference := FiniteLaw.uniform
+    optimizer := p
+    potential := constraintPotential C c
+    logPartition := -a
+    reference_pos := hu
+    optimizer_pos := hp
+    log_optimizer := by
+      intro x
+      have h := hlog x
+      rw [Real.log_div (hp x).ne' (hu x).ne'] at h
+      change Real.log (p x) = Real.log ((FiniteLaw.uniform : FiniteLaw X) x) +
+        (∑ j, c j * (T j x - b j)) - -a
+      linarith
+  }
+  exact ⟨⟨C, c, 1, one_pos, gibbs, rfl, fun _ ↦ (div_one _).symm, hfeas⟩, rfl, rfl⟩
+
+theorem constrainedEntropy_existsUnique_of_interior [Nonempty X]
+    (C : List (AffineMomentConstraint X)) (q : FiniteLaw X)
+    (hq : ∀ x, 0 < q x) (hc : SatisfiesMomentConstraints q C) :
+    ∃ p : FiniteLaw X, SatisfiesMomentConstraints p C ∧
+      ∀ z, SatisfiesMomentConstraints z C →
+        entropy z ≤ entropy p ∧ (entropy z = entropy p ↔ z = p) := by
+  obtain ⟨cert, rfl, _⟩ := entropyCertificate_of_interior C q hq hc
+  exact ⟨_, constrainedEntropy_existsUnique_of_certificate cert⟩
+
+/-! ### A duplicated constraint on two bits, in order 00, 01, 10, 11 -/
+
+def bitMoments : Fin 3 → Fin 4 → ℝ :=
+  ![![0, 0, 1, 1], ![0, 1, 0, 1], ![0, 0, 1, 1]]
+
+noncomputable def bitMeans : Fin 3 → ℝ := ![1 / 3, 1 / 4, 1 / 3]
+
+noncomputable def bitProjection : FiniteLaw (Fin 4) where
+  mass := ![1 / 2, 1 / 6, 1 / 4, 1 / 12]
+  nonneg i := by fin_cases i <;> norm_num
+  sum_one := by norm_num [Fin.sum_univ_four]
+
+theorem bitProjection_feasible (j : Fin 3) :
+    expectation bitProjection (bitMoments j) = bitMeans j := by
+  fin_cases j <;> norm_num [expectation, bitProjection, bitMoments, bitMeans, Fin.sum_univ_four]
+
+noncomputable def bitIntercept : ℝ :=
+  Real.log 2 - Real.log 2 / 3 - Real.log 3 / 4
+
+def IsBitMultiplier (c : Fin 3 → ℝ) : Prop :=
+  ∀ x, Real.log (bitProjection x / (FiniteLaw.uniform : FiniteLaw (Fin 4)) x) =
+    bitIntercept + ∑ j, c j * (bitMoments j x - bitMeans j)
+
+theorem bitProjection_two_multipliers :
+    let c : Fin 3 → ℝ := ![-Real.log 2, -Real.log 3, 0]
+    let d : Fin 3 → ℝ := ![0, -Real.log 3, -Real.log 2]
+    c ≠ d ∧ IsBitMultiplier c ∧ IsBitMultiplier d := by
+  have h23 : Real.log ((2 : ℝ) / 3) = Real.log 2 - Real.log 3 :=
+    Real.log_div (by norm_num) (by norm_num)
+  have h13 : Real.log ((1 : ℝ) / 3) = -Real.log 3 := by
+    rw [one_div, Real.log_inv]
+  refine ⟨?_, ?_, ?_⟩
+  · intro heq
+    have hh := congrFun heq 0
+    have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    exact (neg_ne_zero.mpr hlog.ne') hh
+  all_goals
+    intro x
+    fin_cases x <;>
+      norm_num [bitProjection, FiniteLaw.uniform, bitIntercept, Fin.sum_univ_three,
+        bitMoments, bitMeans, h23, h13] <;> ring
+
+theorem bitProjection_minimizes (q : FiniteLaw (Fin 4))
+    (hq : ∀ j, expectation q (bitMoments j) = bitMeans j) :
+    finiteKL bitProjection FiniteLaw.uniform ≤ finiteKL q FiniteLaw.uniform ∧
+      (finiteKL q FiniteLaw.uniform = finiteKL bitProjection FiniteLaw.uniform ↔
+        q = bitProjection) := by
+  have hu : ∀ i, 0 < (FiniteLaw.uniform : FiniteLaw (Fin 4)) i := by
+    intro i
+    norm_num [FiniteLaw.uniform]
+  have hp : ∀ i, 0 < bitProjection i := by intro i; fin_cases i <;> norm_num [bitProjection]
+  exact (moment_pythagorean _ _ hu bitMoments bitMeans bitProjection_feasible
+    bitIntercept ![-Real.log 2, -Real.log 3, 0]
+    (fun x _ ↦ bitProjection_two_multipliers.2.1 x) q hq (fun x _ ↦ hp x)).2
+
+noncomputable def bitFaceLaw : FiniteLaw (Fin 4) where
+  mass := ![3 / 4, 1 / 4, 0, 0]
+  nonneg i := by fin_cases i <;> norm_num
+  sum_one := by norm_num [Fin.sum_univ_four]
+
+theorem bitFace_forced (q : FiniteLaw (Fin 4)) :
+    (∀ j, expectation q (bitMoments j) = ![(0 : ℝ), 1 / 4, 0] j) ↔ q = bitFaceLaw := by
+  constructor
+  · intro h
+    have h0 := h 0
+    have h1 := h 1
+    have hq := q.sum_one
+    norm_num [expectation, bitMoments, Fin.sum_univ_four] at h0 h1 hq
+    apply FiniteLaw.ext_mass
+    funext i
+    fin_cases i <;> norm_num [bitFaceLaw] <;> linarith [q.nonneg 2, q.nonneg 3]
+  · rintro rfl j
+    fin_cases j <;> norm_num [expectation, bitMoments, bitFaceLaw, Fin.sum_univ_four]
+
+theorem bitFace_no_full_gibbs (g : GibbsCertificate (Fin 4)) :
+    ¬ ∀ j, expectation g.optimizer (bitMoments j) = ![(0 : ℝ), 1 / 4, 0] j := by
+  intro h
+  have hp := g.optimizer_pos 2
+  rw [(bitFace_forced _).mp h] at hp
+  norm_num [bitFaceLaw] at hp
+
+theorem bitMoments_inconsistent (q : FiniteLaw (Fin 4)) (b : Fin 3 → ℝ)
+    (hb : b 0 ≠ b 2) : ¬ ∀ j, expectation q (bitMoments j) = b j := by
+  intro h
+  apply hb
+  rw [← h 0, ← h 2]
+  rfl
+
+theorem constrainedKL_projection [Nonempty X]
+    (r : FiniteLaw X) (hr : ∀ x, 0 < r x) (C : List (AffineMomentConstraint X))
+    (hex : ∃ z, SatisfiesMomentConstraints z C) :
+    ∃ p : FiniteLaw X, SatisfiesMomentConstraints p C ∧
+      (∀ x, 0 < p x ↔ ∃ q, SatisfiesMomentConstraints q C ∧ 0 < q x) ∧
+      (∃ (a : ℝ) (c : Fin C.length → ℝ), ∀ x, 0 < p x →
+        Real.log (p x / r x) = a + constraintPotential C c x) ∧
+      ∀ z, SatisfiesMomentConstraints z C →
+        finiteKL z r = finiteKL z p + finiteKL p r ∧
+        finiteKL p r ≤ finiteKL z r ∧ (finiteKL z r = finiteKL p r ↔ z = p) := by
+  let T := fun j : Fin C.length ↦ (C.get j).statistic
+  let b := fun j : Fin C.length ↦ (C.get j).target
+  have heq (q : FiniteLaw X) : SatisfiesMomentConstraints q C ↔
+      ∀ j, expectation q (T j) = b j := by
+    constructor
+    · exact fun h j ↦ h _ (C.get_mem j)
+    · intro h constraint hmem
+      obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hmem
+      exact h j
+  simp_rw [heq] at hex ⊢
+  exact affine_moment_projection r hr T b hex
+
+end MomentProjection
+
+/-! ## Donsker–Varadhan duality for arbitrary probability measures -/
+
+section NativeVariational
+
+open MeasureTheory InformationTheory Filter Topology
+open scoped ENNReal
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- A measurable real test with a bound allowed to depend on that test. -/
+def BoundedTest (f : Ω → ℝ) : Prop :=
+  Measurable f ∧ ∃ C : ℝ, ∀ x, |f x| ≤ C
+
+namespace BoundedTest
+
+theorem integrable {f : Ω → ℝ} (hf : BoundedTest f)
+    (μ : Measure Ω) [IsFiniteMeasure μ] : Integrable f μ := by
+  obtain ⟨hm, C, hb⟩ := hf
+  apply Integrable.of_bound hm.aestronglyMeasurable C
+  exact Filter.Eventually.of_forall fun x ↦ by simpa only [Real.norm_eq_abs] using hb x
+
+theorem exp_integrable {f : Ω → ℝ} (hf : BoundedTest f)
+    (μ : Measure Ω) [IsFiniteMeasure μ] : Integrable (fun x ↦ Real.exp (f x)) μ := by
+  obtain ⟨hm, C, hb⟩ := hf
+  apply Integrable.of_bound hm.exp.aestronglyMeasurable (Real.exp C)
+  apply Filter.Eventually.of_forall
+  intro x
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_exp.mpr ((le_abs_self _).trans (hb x))
+
+end BoundedTest
+
+/-- Clip the log density, assigning the lower endpoint to zero density. -/
+private noncomputable def logTest (n : ℕ) (r : ℝ) : ℝ :=
+  if r = 0 then -(n : ℝ) else max (-(n : ℝ)) (min n (Real.log r))
+
+private theorem logTest_bounds (n : ℕ) (r : ℝ) : |logTest n r| ≤ n := by
+  rw [abs_le, logTest]
+  have hn : -(n : ℝ) ≤ n := by linarith [(Nat.cast_nonneg (α := ℝ) n)]
+  split
+  · exact ⟨le_rfl, hn⟩
+  · exact ⟨le_max_left _ _, max_le hn (min_le_left _ _)⟩
+
+private theorem logTest_bounded (μ ν : Measure Ω) (n : ℕ) :
+    BoundedTest (fun x ↦ logTest n (μ.rnDeriv ν x).toReal) := by
+  refine ⟨?_, n, fun x ↦ logTest_bounds n _⟩
+  have hm := (μ.measurable_rnDeriv ν).ennreal_toReal
+  exact Measurable.ite (measurableSet_eq_fun hm measurable_const)
+    measurable_const (measurable_const.max (measurable_const.min hm.log))
+
+/-- The Fenchel integrand has its maximum over [-n,n] at the clipped log.
+Using the unnormalized exponential avoids subtracting infinite integrals. -/
+private theorem logTest_max {r : ℝ} (hr : 0 ≤ r) (n : ℕ) (t : ℝ) (ht : |t| ≤ n) :
+    r * t + 1 - Real.exp t ≤ r * logTest n r + 1 - Real.exp (logTest n r) := by
+  let u := logTest n r
+  obtain ⟨htl, htu⟩ := abs_le.mp ht
+  have hsign : (t - u) * (r - Real.exp u) ≤ 0 := by
+    by_cases hz : r = 0
+    · have hu : u = -(n : ℝ) := by simp [u, logTest, hz]
+      rw [hu, hz]
+      exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr htl)
+        (sub_nonpos.mpr (Real.exp_pos _).le)
+    have hr' := lt_of_le_of_ne hr (Ne.symm hz)
+    have hn : -(n : ℝ) ≤ n := by linarith [(Nat.cast_nonneg (α := ℝ) n)]
+    unfold u logTest
+    simp only [hz, ↓reduceIte]
+    rcases le_total (Real.log r) (-(n : ℝ)) with h | h
+    · rw [min_eq_right (h.trans hn), max_eq_left h]
+      exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr htl)
+        (sub_nonpos.mpr ((Real.log_le_iff_le_exp hr').mp h))
+    · rw [max_eq_right (le_min hn h)]
+      rcases le_total (Real.log r) (n : ℝ) with hh | hh
+      · rw [min_eq_right hh, Real.exp_log hr', sub_self, mul_zero]
+      · rw [min_eq_left hh]
+        exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr htu)
+          (sub_nonneg.mpr ((Real.le_log_iff_exp_le hr').mp hh))
+  have hex := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (t - u)) (Real.exp_pos u).le
+  rw [← Real.exp_add, add_sub_cancel] at hex
+  change _ ≤ r * u + 1 - Real.exp u
+  linarith
+
+private noncomputable def klApprox (n : ℕ) (r : ℝ) : ℝ≥0∞ :=
+  ENNReal.ofReal (r * logTest n r + 1 - Real.exp (logTest n r))
+
+private theorem klApprox_mono {r : ℝ} (hr : 0 ≤ r) : Monotone fun n ↦ klApprox n r := by
+  intro m n h
+  exact ENNReal.ofReal_le_ofReal (logTest_max hr n _
+    ((logTest_bounds m r).trans (Nat.cast_le.mpr h)))
+
+private theorem klFun_le_approx {r : ℝ} (hr : 0 ≤ r) :
+    ENNReal.ofReal (klFun r) ≤ ⨆ n, klApprox n r := by
+  by_cases hz : r = 0
+  · subst r
+    have h := Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+    have hlim : Tendsto (fun n ↦ klApprox n 0) atTop (𝓝 (ENNReal.ofReal (klFun 0))) := by
+      simpa [klApprox, logTest, klFun, Function.comp_def] using
+        ENNReal.tendsto_ofReal ((tendsto_const_nhds (x := (1 : ℝ))).sub h)
+    exact le_of_tendsto' hlim fun n ↦ le_iSup (fun k ↦ klApprox k 0) n
+  · obtain ⟨n, hn⟩ := exists_nat_gt |Real.log r|
+    have hl := abs_le.mp hn.le
+    have he : logTest n r = Real.log r := by
+      simp [logTest, hz, min_eq_right hl.2, max_eq_right hl.1]
+    refine le_trans ?_ (le_iSup (fun k ↦ klApprox k r) n)
+    simp [klApprox, he, Real.exp_log (lt_of_le_of_ne hr (Ne.symm hz)), klFun]
+
+noncomputable def boundedTestValue (μ ν : Measure Ω) (f : Ω → ℝ) : ℝ :=
+  (∫ x, f x ∂μ) - Real.log (∫ x, Real.exp (f x) ∂ν)
+
+variable (μ ν : Measure Ω) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+private theorem approx_integral_le (hac : μ ≪ ν) (n : ℕ) :
+    (∫⁻ x, klApprox n (μ.rnDeriv ν x).toReal ∂ν) ≤
+      ENNReal.ofReal (boundedTestValue μ ν (fun x ↦ logTest n (μ.rnDeriv ν x).toReal)) := by
+  let f := fun x ↦ logTest n (μ.rnDeriv ν x).toReal
+  have hf := logTest_bounded μ ν n
+  have hr : Integrable (fun x ↦ (μ.rnDeriv ν x).toReal * f x) ν :=
+    (integrable_toReal_rnDeriv_mul_iff hac).mpr (hf.integrable μ)
+  have he : Integrable (fun x ↦ Real.exp (f x)) ν := hf.exp_integrable ν
+  have hnonneg : ∀ᵐ x ∂ν, 0 ≤ (μ.rnDeriv ν x).toReal * f x + 1 - Real.exp (f x) := by
+    apply Filter.Eventually.of_forall
+    intro x
+    simpa only [mul_zero, zero_add, Real.exp_zero, sub_self] using
+      logTest_max (ENNReal.toReal_nonneg (a := μ.rnDeriv ν x)) n 0 (by simp)
+  have hInt : Integrable (fun x ↦ (μ.rnDeriv ν x).toReal * f x + 1 - Real.exp (f x)) ν :=
+    (hr.add (integrable_const 1)).sub he
+  unfold klApprox
+  rw [← ofReal_integral_eq_lintegral_ofReal hInt hnonneg]
+  apply ENNReal.ofReal_le_ofReal
+  change _ ≤ boundedTestValue μ ν f
+  have hplus : Integrable (fun x ↦ (μ.rnDeriv ν x).toReal * f x + 1) ν := hr.add (integrable_const 1)
+  rw [integral_sub hplus he,
+    integral_add hr (integrable_const 1), integral_toReal_rnDeriv_mul hac,
+    integral_const, probReal_univ, one_smul]
+  unfold boundedTestValue
+  linarith [Real.log_le_sub_one_of_pos (integral_exp_pos he)]
+
+private theorem test_at_null_set (s : Set Ω) (hs : MeasurableSet s)
+    (hν : ν s = 0) (hμ : μ s ≠ 0) (A : ℝ) :
+    ∃ f : Ω → ℝ, BoundedTest f ∧ boundedTestValue μ ν f = A := by
+  let t := A / μ.real s
+  let f := s.indicator (fun _ ↦ t)
+  have hsμ : μ.real s ≠ 0 :=
+    (ENNReal.toReal_pos hμ (measure_ne_top μ s)).ne'
+  refine ⟨f, ⟨measurable_const.indicator hs, |t|, ?_⟩, ?_⟩
+  · intro x
+    by_cases h : x ∈ s <;> simp [f, h]
+  · have hexp : (∫ x, Real.exp (f x) ∂ν) = 1 := by
+      have he : (fun x ↦ Real.exp (f x)) =ᵐ[ν] fun _ ↦ (1 : ℝ) := by
+        filter_upwards [ae_iff.mpr (show ν {x | ¬ x ∉ s} = 0 by simpa using hν)] with x hx
+        simp [f, hx]
+      rw [integral_congr_ae he, integral_const, probReal_univ, one_smul]
+    rw [boundedTestValue, hexp, Real.log_one, sub_zero]
+    unfold f
+    rw [integral_indicator hs, setIntegral_const, smul_eq_mul]
+    exact mul_div_cancel₀ _ hsμ
+
+/-- Extended KL is the supremum over all individually bounded measurable
+tests. Infinite divergence under absolute continuity is included by
+monotone convergence of nonnegative integrands. -/
+theorem klDiv_eq_iSup_boundedTest :
+    klDiv μ ν = ⨆ f : {f : Ω → ℝ // BoundedTest f}, ENNReal.ofReal (boundedTestValue μ ν f) := by
+  let V := fun f : {f : Ω → ℝ // BoundedTest f} ↦ ENNReal.ofReal (boundedTestValue μ ν f)
+  apply le_antisymm
+  · by_cases hac : μ ≪ ν
+    · let g := fun (n : ℕ) x ↦ klApprox n (μ.rnDeriv ν x).toReal
+      have hgm (n) : Measurable (g n) := by
+        have hm := (μ.measurable_rnDeriv ν).ennreal_toReal
+        have hf := (logTest_bounded μ ν n).1
+        exact (((hm.mul hf).add measurable_const).sub hf.exp).ennreal_ofReal
+      have hmono : Monotone g := fun _ _ h x ↦ klApprox_mono ENNReal.toReal_nonneg h
+      rw [klDiv_eq_lintegral_klFun_of_ac hac]
+      calc
+        _ ≤ ∫⁻ x, ⨆ n, g n x ∂ν := lintegral_mono fun _ ↦ klFun_le_approx ENNReal.toReal_nonneg
+        _ = ⨆ n, ∫⁻ x, g n x ∂ν := lintegral_iSup hgm hmono
+        _ ≤ _ := iSup_le fun n ↦ (approx_integral_le μ ν hac n).trans
+          (le_iSup V ⟨_, logTest_bounded μ ν n⟩)
+    · have hnull : ∃ s : Set Ω, MeasurableSet s ∧ ν s = 0 ∧ μ s ≠ 0 := by
+        by_contra! h
+        exact hac (Measure.AbsolutelyContinuous.mk (fun _ hs hn ↦ h _ hs hn))
+      obtain ⟨s, hs, hν, hμ⟩ := hnull
+      change klDiv μ ν ≤ ⨆ f, V f
+      by_cases ht : (⨆ f, V f) = ∞
+      · rw [ht]; exact le_top
+      obtain ⟨f, hf, he⟩ := test_at_null_set μ ν s hs hν hμ ((⨆ f, V f).toReal + 1)
+      have hle : ENNReal.ofReal (boundedTestValue μ ν f) ≤ ⨆ z, V z := le_iSup V ⟨f, hf⟩
+      rw [he, ENNReal.ofReal_le_iff_le_toReal ht] at hle
+      linarith
+  · exact iSup_le fun f ↦ nativeEntropy_le_klDiv μ ν (f.property.integrable μ)
+      (f.property.exp_integrable ν)
+
+/-- The real objective, before clipping, detects equality of measures. -/
+theorem boundedTest_attains_iff (hfin : klDiv μ ν ≠ ∞) {f : Ω → ℝ} (hf : BoundedTest f) :
+    boundedTestValue μ ν f = (klDiv μ ν).toReal ↔ μ = ν.tilted f := by
+  obtain ⟨hac, hllr⟩ := klDiv_ne_top_iff.mp hfin
+  have hexp := hf.exp_integrable ν
+  let : IsProbabilityMeasure (ν.tilted f) := isProbabilityMeasure_tilted hexp
+  have ht := klDiv_ne_top (hac.trans (absolutelyContinuous_tilted hexp))
+    (integrable_llr_tilted_right hac (hf.integrable μ) hllr hexp)
+  have hgap := nativeKL_tilted_gap μ ν hac (hf.integrable μ) hexp hllr
+  have hzero : (klDiv μ (ν.tilted f)).toReal = 0 ↔ μ = ν.tilted f := by
+    rw [ENNReal.toReal_eq_zero_iff, or_iff_left ht, klDiv_eq_zero_iff]
+  rw [← hzero, boundedTestValue]
+  constructor <;> intro h <;> linarith
+
+/-- A bounded log-density tilt exists exactly under a two-sided essential
+bound on the likelihood ratio. The derivative is finite almost everywhere. -/
+theorem bounded_tilt_iff :
+    (∃ f, BoundedTest f ∧ μ = ν.tilted f) ↔
+      μ ≪ ν ∧ ∃ a b : ℝ, 0 < a ∧ a ≤ b ∧
+        ∀ᵐ x ∂ν, a ≤ (μ.rnDeriv ν x).toReal ∧ (μ.rnDeriv ν x).toReal ≤ b := by
+  constructor
+  · rintro ⟨f, hf, rfl⟩
+    let Z := ∫ x, Real.exp (f x) ∂ν
+    have hZ : 0 < Z := integral_exp_pos (hf.exp_integrable ν)
+    obtain ⟨hm, C, hb⟩ := hf
+    let D := |C|
+    refine ⟨tilted_absolutelyContinuous _ _, Real.exp (-D) / Z, Real.exp D / Z,
+      div_pos (Real.exp_pos _) hZ, div_le_div_of_nonneg_right
+        (Real.exp_le_exp.mpr (neg_le_self (abs_nonneg _))) hZ.le, ?_⟩
+    filter_upwards [rnDeriv_tilted_left_self (μ := ν) hm.aemeasurable] with x hx
+    rw [hx, ENNReal.toReal_ofReal (div_pos (Real.exp_pos _) hZ).le]
+    have h := abs_le.mp ((hb x).trans (le_abs_self C))
+    exact ⟨div_le_div_of_nonneg_right (Real.exp_le_exp.mpr h.1) hZ.le,
+      div_le_div_of_nonneg_right (Real.exp_le_exp.mpr h.2) hZ.le⟩
+  · rintro ⟨hac, a, b, ha, hab, hb⟩
+    let r := fun x ↦ (μ.rnDeriv ν x).toReal
+    let g := fun x ↦ max a (min b (r x))
+    let f := fun x ↦ Real.log (g x)
+    have hm : Measurable f :=
+      (measurable_const.max (measurable_const.min
+        (μ.measurable_rnDeriv ν).ennreal_toReal)).log
+    have hlo (x) : a ≤ g x := le_max_left _ _
+    have hhi (x) : g x ≤ b := max_le hab (min_le_left _ _)
+    have hf : BoundedTest f := by
+      refine ⟨hm, max (-Real.log a) (Real.log b), fun x ↦ abs_le.mpr ⟨?_, ?_⟩⟩
+      · exact le_trans (neg_le.mp (le_max_left (-Real.log a) (Real.log b)))
+          (Real.log_le_log ha (hlo x))
+      · exact (Real.log_le_log (ha.trans_le (hlo x)) (hhi x)).trans (le_max_right _ _)
+    have he : (fun x ↦ Real.exp (f x)) =ᵐ[ν] r := by
+      filter_upwards [hb] with x hx
+      change Real.exp (Real.log (max a (min b (r x)))) = r x
+      rw [min_eq_right hx.2, max_eq_right hx.1, Real.exp_log (ha.trans_le hx.1)]
+    have hn : (∫ x, Real.exp (f x) ∂ν) = 1 := by
+      rw [integral_congr_ae he]
+      exact (Measure.integral_toReal_rnDeriv hac).trans probReal_univ
+    refine ⟨f, hf, ?_⟩
+    calc
+      μ = ν.withDensity (μ.rnDeriv ν) := (Measure.withDensity_rnDeriv_eq μ ν hac).symm
+      _ = ν.tilted f := by
+        apply withDensity_congr_ae
+        filter_upwards [he, μ.rnDeriv_lt_top ν] with x hx htop
+        change μ.rnDeriv ν x = ENNReal.ofReal (Real.exp (f x) / ∫ y, Real.exp (f y) ∂ν)
+        rw [hn, div_one, hx, ENNReal.ofReal_toReal htop.ne]
+
+theorem boundedTest_maximizer_iff (hfin : klDiv μ ν ≠ ∞) :
+    (∃ f, BoundedTest f ∧ boundedTestValue μ ν f = (klDiv μ ν).toReal) ↔
+      μ ≪ ν ∧ ∃ a b : ℝ, 0 < a ∧ a ≤ b ∧
+        ∀ᵐ x ∂ν, a ≤ (μ.rnDeriv ν x).toReal ∧ (μ.rnDeriv ν x).toReal ≤ b := by
+  rw [← bounded_tilt_iff]
+  constructor
+  · rintro ⟨f, hf, he⟩
+    exact ⟨f, hf, (boundedTest_attains_iff μ ν hfin hf).mp he⟩
+  · rintro ⟨f, hf, he⟩
+    exact ⟨f, hf, (boundedTest_attains_iff μ ν hfin hf).mpr he⟩
+
+open FEP FEP.FiniteInformation
+
+/-- A proper support inclusion has finite value but no bounded maximizer.
+The one-sided density vanishes at the missing atom. -/
+theorem boundedTest_point_against_fair :
+    let p : FiniteLaw Bool := FiniteLaw.pointMass true
+    let q : FiniteLaw Bool := FiniteLaw.uniform
+    let actual := finiteWeightMeasure p.mass
+    let fair := finiteWeightMeasure q.mass
+    klDiv actual fair = ENNReal.ofReal (Real.log 2) ∧
+      ¬ ∃ f, BoundedTest f ∧ boundedTestValue actual fair f = Real.log 2 := by
+  let p : FiniteLaw Bool := FiniteLaw.pointMass true
+  let q : FiniteLaw Bool := FiniteLaw.uniform
+  let actual := finiteWeightMeasure p.mass
+  let fair := finiteWeightMeasure q.mass
+  let : IsProbabilityMeasure actual := finiteWeightMeasure_probability _ p.nonneg p.sum_one
+  let : IsProbabilityMeasure fair := finiteWeightMeasure_probability _ q.nonneg q.sum_one
+  have hkl : klDiv actual fair = ENNReal.ofReal (Real.log 2) := by
+    rw [klDiv_finiteWeightMeasure _ _ p.nonneg q.nonneg
+      (by intro x _; norm_num [q, FiniteLaw.uniform])]
+    congr 1
+    norm_num [Fintype.sum_bool, p, q, FiniteLaw.pointMass, FiniteLaw.uniform, klFun]
+    ring
+  refine ⟨hkl, ?_⟩
+  rintro ⟨f, hf, he⟩
+  have hfin : klDiv actual fair ≠ ∞ := hkl ▸ ENNReal.ofReal_ne_top
+  have htilt := (boundedTest_attains_iff actual fair hfin hf).mp (by
+    rw [hkl, ENNReal.toReal_ofReal (Real.log_pos (by norm_num : (1 : ℝ) < 2)).le]
+    exact he)
+  have himpossible : actual {false} = 0 := by
+    simp [actual, finiteWeightMeasure_singleton, p, FiniteLaw.pointMass]
+  rw [htilt] at himpossible
+  have hzero := absolutelyContinuous_tilted (hf.exp_integrable fair) himpossible
+  norm_num [fair, finiteWeightMeasure_singleton, q, FiniteLaw.uniform] at hzero
+
+/-- The unnormalized density of the biased bit is three at true and
+one at false. The same test gives a spurious clipped tie for equal laws. -/
+theorem boundedTest_biased_and_clipped :
+    let fair := ((1 / 2 : NNReal) • Measure.dirac true +
+      (1 / 2 : NNReal) • Measure.dirac false : Measure Bool)
+    let f := fun b : Bool ↦ if b then Real.log 3 else 0
+    BoundedTest f ∧
+      boundedTestValue (fair.tilted f) fair f = (klDiv (fair.tilted f) fair).toReal ∧
+      boundedTestValue fair fair f < 0 ∧
+      ENNReal.ofReal (boundedTestValue fair fair f) = klDiv fair fair := by
+  let fair := ((1 / 2 : NNReal) • Measure.dirac true +
+    (1 / 2 : NNReal) • Measure.dirac false : Measure Bool)
+  let f := fun b : Bool ↦ if b then Real.log 3 else 0
+  let : IsProbabilityMeasure fair := ⟨by
+    norm_num [fair]
+    exact ENNReal.inv_two_add_inv_two⟩
+  have hf : BoundedTest f := by
+    refine ⟨by fun_prop, |Real.log 3|, ?_⟩
+    intro b
+    cases b <;> simp [f]
+  let : IsProbabilityMeasure (fair.tilted f) := isProbabilityMeasure_tilted (hf.exp_integrable fair)
+  have hfin := klDiv_ne_top (tilted_absolutelyContinuous fair f) (Integrable.of_finite)
+  have hi (g : Bool → ℝ) : (∫ b, g b ∂fair) = (g true + g false) / 2 := by
+    unfold fair
+    rw [integral_add_measure (Integrable.of_finite) (Integrable.of_finite)]
+    norm_num [integral_smul_nnreal_measure, NNReal.smul_def, smul_eq_mul]
+    ring
+  have hneg : boundedTestValue fair fair f < 0 := by
+    have hl : Real.log 3 < Real.log (2 * 2) :=
+      Real.log_lt_log (by norm_num) (by norm_num)
+    rw [Real.log_mul (by norm_num) (by norm_num)] at hl
+    rw [boundedTestValue, hi, hi]
+    norm_num [f, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
+    linarith
+  exact ⟨hf, (boundedTest_attains_iff _ _ hfin hf).mpr rfl, hneg,
+    (ENNReal.ofReal_eq_zero.mpr hneg.le).trans (klDiv_self fair).symm⟩
+
+theorem singular_boundedTest_sup :
+    (⨆ f : {f : Bool → ℝ // BoundedTest f},
+      ENNReal.ofReal (boundedTestValue (Measure.dirac true) (Measure.dirac false) f)) = ∞ := by
+  rw [← klDiv_eq_iSup_boundedTest]
+  apply klDiv_of_not_ac
+  intro h
+  have hh := h (show (Measure.dirac false : Measure Bool) {true} = 0 by simp)
+  simp at hh
+
+end NativeVariational
+
+/-! ## Alternating marginal rescaling on a positive rectangle -/
+
+namespace Sinkhorn
+
+open FEP FEP.FiniteInformation Finset Filter Topology
+
+variable {X Y : Type*} [Fintype X] [Fintype Y]
+
+noncomputable def rowStep (a : FiniteLaw X) (g : X × Y → ℝ) (z : X × Y) : ℝ :=
+  g z * (a z.1 / ∑ j, g (z.1, j))
+
+noncomputable def colStep (b : FiniteLaw Y) (g : X × Y → ℝ) (z : X × Y) : ℝ :=
+  g z * (b z.2 / ∑ i, g (i, z.2))
+
+/-- Start from the reference. Odd indices follow a row update. -/
+noncomputable def iterate (r : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y) :
+    ℕ → X × Y → ℝ
+  | 0 => r.mass
+  | n + 1 => if n % 2 = 0 then rowStep a (iterate r a b n) else colStep b (iterate r a b n)
+
+theorem iterate_row (r : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y) (k : ℕ) :
+    iterate r a b (2 * k + 1) = rowStep a (iterate r a b (2 * k)) := by
+  rw [iterate]
+  simp
+
+theorem iterate_col (r : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y) (k : ℕ) :
+    iterate r a b (2 * k + 2) = colStep b (iterate r a b (2 * k + 1)) := by
+  rw [iterate]
+  simp [Nat.add_mod]
+
+theorem rowStep_sum (a : FiniteLaw X) (g : X × Y → ℝ)
+    (hg : ∀ i, 0 < ∑ j, g (i, j)) (i : X) :
+    ∑ j, rowStep a g (i, j) = a i := by
+  simp only [rowStep, ← Finset.sum_mul]
+  exact mul_div_cancel₀ _ (hg i).ne'
+
+theorem colStep_sum (b : FiniteLaw Y) (g : X × Y → ℝ)
+    (hg : ∀ j, 0 < ∑ i, g (i, j)) (j : Y) :
+    ∑ i, colStep b g (i, j) = b j := by
+  simp only [colStep, ← Finset.sum_mul]
+  exact mul_div_cancel₀ _ (hg j).ne'
+
+noncomputable def tv {Z : Type*} [Fintype Z] (p q : FiniteLaw Z) : ℝ :=
+  (∑ z, |p z - q z|) / 2
+
+variable [Nonempty X] [Nonempty Y]
+variable (r : FiniteLaw (X × Y)) (a : FiniteLaw X) (b : FiniteLaw Y)
+variable (hr : ∀ z, 0 < r z) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+
+include hr ha hb in
+theorem iterate_pos (n : ℕ) (z : X × Y) : 0 < iterate r a b n z := by
+  induction n generalizing z with
+  | zero => exact hr z
+  | succ n ih =>
+    rw [iterate]
+    split
+    · exact mul_pos (ih z) (div_pos (ha z.1)
+        (Finset.sum_pos (fun j _ ↦ ih (z.1, j)) Finset.univ_nonempty))
+    · exact mul_pos (ih z) (div_pos (hb z.2)
+        (Finset.sum_pos (fun i _ ↦ ih (i, z.2)) Finset.univ_nonempty))
+
+include hr ha hb in
+theorem iterate_sum (n : ℕ) : ∑ z, iterate r a b n z = 1 := by
+  cases n with
+  | zero => exact r.sum_one
+  | succ n =>
+    have h := iterate_pos r a b hr ha hb n
+    rw [iterate, Fintype.sum_prod_type]
+    split
+    · simp_rw [rowStep_sum a _ (fun i ↦ Finset.sum_pos
+        (fun j _ ↦ h (i, j)) Finset.univ_nonempty)]
+      exact a.sum_one
+    · rw [Finset.sum_comm]
+      simp_rw [colStep_sum b _ (fun j ↦ Finset.sum_pos
+        (fun i _ ↦ h (i, j)) Finset.univ_nonempty)]
+      exact b.sum_one
+
+/-- Positive inputs make each actual iterate a normalized finite law. -/
+noncomputable def law (hr : ∀ z, 0 < r z) (ha : ∀ i, 0 < a i)
+    (hb : ∀ j, 0 < b j) (n : ℕ) : FiniteLaw (X × Y) where
+  mass := iterate r a b n
+  nonneg z := (iterate_pos r a b hr ha hb n z).le
+  sum_one := iterate_sum r a b hr ha hb n
+
+theorem odd_marginal (k : ℕ) : (law r a b hr ha hb (2 * k + 1)).fstMarginal = a := by
+  apply FiniteLaw.ext_mass
+  funext i
+  change ∑ j, iterate r a b (2 * k + 1) (i, j) = a i
+  rw [iterate_row]
+  exact rowStep_sum a _ (fun x ↦ Finset.sum_pos (fun y _ ↦ iterate_pos r a b hr ha hb
+    (2 * k) (x, y)) Finset.univ_nonempty) i
+
+theorem even_marginal (k : ℕ) : (law r a b hr ha hb (2 * k + 2)).sndMarginal = b := by
+  apply FiniteLaw.ext_mass
+  funext j
+  change ∑ i, iterate r a b (2 * k + 2) (i, j) = b j
+  rw [iterate_col]
+  exact colStep_sum b _ (fun y ↦ Finset.sum_pos (fun x _ ↦ iterate_pos r a b hr ha hb
+    (2 * k + 1) (x, y)) Finset.univ_nonempty) j
+
+section Convergence
+
+variable (p : FiniteLaw (X × Y))
+
+private noncomputable def rowMean (a : FiniteLaw X) (p : FiniteLaw (X × Y))
+    (v : Y → ℝ) (i : X) : ℝ :=
+  (∑ j, p (i,j) * v j) / a i
+
+private noncomputable def colMean (b : FiniteLaw Y) (p : FiniteLaw (X × Y))
+    (d : X → ℝ) (j : Y) : ℝ :=
+  b j / ∑ i, p (i,j) / d i
+
+omit [Nonempty X] [Nonempty Y] in
+/-- Each row has at least δ weight at the same column j₀. Its conditional
+mean thus lies in an interval shorter by the factor 1 − δ. -/
+private theorem rowMean_bounds (ha : ∀ i, 0 < a i) (hrow : p.fstMarginal = a)
+    (δ : ℝ) (j₀ : Y) (hδ : ∀ i, δ ≤ p (i,j₀) / a i)
+    (v : Y → ℝ) (L H : ℝ) (hv : ∀ j, L ≤ v j ∧ v j ≤ H) (i : X) :
+    L + δ * (v j₀ - L) ≤ rowMean a p v i ∧
+      rowMean a p v i ≤ H - δ * (H - v j₀) := by
+  let w := fun j ↦ p (i,j) / a i
+  have hw (j) : 0 ≤ w j := div_nonneg (p.nonneg _) (ha i).le
+  have hsum : ∑ j, w j = 1 := by
+    unfold w
+    rw [← Finset.sum_div]
+    change p.fstMarginal i / a i = 1
+    rw [hrow, div_self (ha i).ne']
+  have he : rowMean a p v i = ∑ j, w j * v j := by
+    rw [rowMean, Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro j _
+    unfold w
+    ring
+  have lo : δ * (v j₀ - L) ≤ ∑ j, w j * (v j - L) :=
+    (mul_le_mul_of_nonneg_right (hδ i) (sub_nonneg.mpr (hv j₀).1)).trans
+      (Finset.single_le_sum (fun j _ ↦ mul_nonneg (hw j)
+        (sub_nonneg.mpr (hv j).1)) (mem_univ j₀))
+  have hi : δ * (H - v j₀) ≤ ∑ j, w j * (H - v j) :=
+    (mul_le_mul_of_nonneg_right (hδ i) (sub_nonneg.mpr (hv j₀).2)).trans
+      (Finset.single_le_sum (fun j _ ↦ mul_nonneg (hw j)
+        (sub_nonneg.mpr (hv j).2)) (mem_univ j₀))
+  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum, one_mul] at lo hi
+  rw [he]
+  constructor <;> linarith
+
+omit [Nonempty X] [Nonempty Y] in
+/-- The column correction is a weighted harmonic mean. -/
+private theorem colMean_bounds (hb : ∀ j, 0 < b j) (hcol : p.sndMarginal = b)
+    (d : X → ℝ) (L H : ℝ) (hL : 0 < L)
+    (hd : ∀ i, L ≤ d i ∧ d i ≤ H) (j : Y) :
+    L ≤ colMean b p d j ∧ colMean b p d j ≤ H := by
+  have hdpos (i) := hL.trans_le (hd i).1
+  have hsum : ∑ i, p (i,j) = b j := congrArg (fun q : FiniteLaw Y ↦ q j) hcol
+  have hz : 0 < ∑ i, p (i,j) / d i := by
+    obtain ⟨i, hi, hpi⟩ := (Finset.sum_pos_iff_of_nonneg
+      (fun i _ ↦ p.nonneg (i,j))).mp (hsum.symm ▸ hb j)
+    exact Finset.sum_pos' (fun i _ ↦ div_nonneg (p.nonneg _) (hdpos i).le)
+      ⟨i, hi, div_pos hpi (hdpos i)⟩
+  unfold colMean
+  rw [le_div_iff₀ hz, div_le_iff₀ hz, ← hsum, Finset.mul_sum, Finset.mul_sum]
+  constructor
+  · apply Finset.sum_le_sum
+    intro i _
+    exact (mul_le_mul_of_nonneg_right (hd i).1 (div_nonneg (p.nonneg _) (hdpos i).le)).trans
+      (mul_div_cancel₀ _ (hdpos i).ne').le
+  · apply Finset.sum_le_sum
+    intro i _
+    exact (mul_div_cancel₀ (p (i,j)) (hdpos i).ne').symm.le.trans
+      (mul_le_mul_of_nonneg_right (hd i).2 (div_nonneg (p.nonneg _) (hdpos i).le))
+
+omit [Nonempty X] [Nonempty Y] in
+private theorem step_form (g : X × Y → ℝ)
+    (u : X → ℝ) (v : Y → ℝ) (hu : ∀ i, 0 < u i) (hv : ∀ j, 0 < v j)
+    (hg : ∀ i j, g (i,j) = p (i,j) * v j / u i) :
+    (∀ i j, rowStep a g (i,j) = p (i,j) * v j / rowMean a p v i) ∧
+    (∀ i j, colStep b (rowStep a g) (i,j) =
+      p (i,j) * colMean b p (rowMean a p v) j / rowMean a p v i) := by
+  have he (i : X) (j : Y) :
+      rowStep a g (i,j) = p (i,j) * v j / rowMean a p v i := by
+    simp only [rowStep, hg, ← Finset.sum_div, rowMean]
+    rw [div_div_eq_mul_div, div_div_eq_mul_div]
+    simp only [div_eq_mul_inv]
+    rw [show p (i,j) * v j * (u i)⁻¹ *
+        (a i * u i * (∑ j, p (i,j) * v j)⁻¹) =
+        p (i,j) * v j * a i * (∑ j, p (i,j) * v j)⁻¹ * ((u i)⁻¹ * u i) by ring,
+      inv_mul_cancel₀ (hu i).ne', mul_one]
+  refine ⟨he, ?_⟩
+  intro i j
+  have hs : (∑ x, rowStep a g (x,j)) = (∑ x, p (x,j) / rowMean a p v x) * v j := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [he]
+    ring
+  change rowStep a g (i,j) * (b j / ∑ x, rowStep a g (x,j)) = _
+  rw [hs, he, colMean, ← div_div]
+  simp only [div_eq_mul_inv]
+  calc
+    _ = p (i,j) * (b j * (∑ x, p (x,j) * (rowMean a p v x)⁻¹)⁻¹) *
+        (rowMean a p v i)⁻¹ * (v j * (v j)⁻¹) := by ring
+    _ = _ := by rw [mul_inv_cancel₀ (hv j).ne', mul_one]
+
+omit [Nonempty X] [Nonempty Y] in
+private theorem ratio_bound (m L H : ℝ) (hm : 0 < m) (hl : m ≤ L)
+    (i : X) (j : Y) (s t : ℝ) (hs : L ≤ s ∧ s ≤ H) (ht : L ≤ t ∧ t ≤ H) :
+    |p (i,j) * s / t - p (i,j)| ≤ (H - L) / m := by
+  have ht' := (hm.trans_le hl).trans_le ht.1
+  have hdiff : |s - t| ≤ H - L :=
+    abs_sub_le_iff.mpr ⟨sub_le_sub hs.2 ht.1, sub_le_sub ht.2 hs.1⟩
+  have hrewrite : p (i,j) * s / t - p (i,j) = p (i,j) * (s - t) / t := by
+    field_simp
+  rw [hrewrite, abs_div, abs_of_pos ht', abs_mul, abs_of_nonneg (p.nonneg _)]
+  exact div_le_div₀ (sub_nonneg.mpr (hs.1.trans hs.2))
+    ((mul_le_of_le_one_left (abs_nonneg _) (p.mass_le_one (i,j))).trans hdiff) hm (hl.trans ht.1)
+
+omit [Nonempty X] [Nonempty Y] in
+include ha hb in
+/-- Shrinking intervals for the column factors control both half-steps.
+The absolute scale of the factors is never identified. -/
+private theorem sweep_bounds (hrow : p.fstMarginal = a) (hcol : p.sndMarginal = b)
+    (j₀ : Y) (δ m D : ℝ) (hδ : 0 < δ) (hm : 0 < m)
+    (hc : ∀ i, δ ≤ p (i,j₀) / a i)
+    (u₀ : X → ℝ) (v₀ : Y → ℝ) (hu₀ : ∀ i, 0 < u₀ i)
+    (hv₀ : ∀ j, m ≤ v₀ j ∧ v₀ j ≤ D)
+    (hinit : ∀ i j, r (i,j) = p (i,j) * v₀ j / u₀ i) (k : ℕ) :
+    ∀ z, |iterate r a b (2 * k + 1) z - p z| ≤ (1 - δ) ^ k * (D - m) / m ∧
+      |iterate r a b (2 * k + 2) z - p z| ≤ (1 - δ) ^ k * (D - m) / m := by
+  have hstep (v : Y → ℝ) (L H : ℝ) (hl : m ≤ L) (hv : ∀ j, L ≤ v j ∧ v j ≤ H) :
+      ∃ l h, L ≤ l ∧ h ≤ H ∧ h - l = (1 - δ) * (H - L) ∧
+        (∀ i, l ≤ rowMean a p v i ∧ rowMean a p v i ≤ h) ∧
+        (∀ j, l ≤ colMean b p (rowMean a p v) j ∧ colMean b p (rowMean a p v) j ≤ h) := by
+    have lo := le_add_of_nonneg_right (a := L) (mul_nonneg hδ.le (sub_nonneg.mpr (hv j₀).1))
+    have hi := sub_le_self H (mul_nonneg hδ.le (sub_nonneg.mpr (hv j₀).2))
+    have hrow' := rowMean_bounds a p ha hrow δ j₀ hc v L H hv
+    exact ⟨_, _, lo, hi, by ring, hrow',
+      colMean_bounds b p hb hcol _ _ _ ((hm.trans_le hl).trans_le lo) hrow'⟩
+  have hform (n : ℕ) :
+      ∃ (u : X → ℝ) (v : Y → ℝ) (L H : ℝ),
+        m ≤ L ∧ H - L = (1 - δ) ^ n * (D - m) ∧
+        (∀ i, 0 < u i) ∧ (∀ j, L ≤ v j ∧ v j ≤ H) ∧
+        ∀ i j, iterate r a b (2 * n) (i,j) = p (i,j) * v j / u i := by
+    induction n with
+    | zero => exact ⟨u₀, v₀, m, D, le_rfl, by simp, hu₀, hv₀, hinit⟩
+    | succ n ih =>
+      obtain ⟨u, v, L, H, hl, hgap, hu, hv, hg⟩ := ih
+      obtain ⟨l, h, hlo, _, hdiff, hd, hw⟩ := hstep v L H hl hv
+      have hs := step_form a b p _ u v hu (fun j ↦ (hm.trans_le hl).trans_le (hv j).1) hg
+      refine ⟨rowMean a p v, colMean b p (rowMean a p v), l, h, hl.trans hlo, ?_,
+        fun i ↦ ((hm.trans_le hl).trans_le hlo).trans_le (hd i).1, hw, ?_⟩
+      · rw [hdiff, hgap, pow_succ]
+        ring
+      · rw [show 2 * (n + 1) = 2 * n + 2 by omega, iterate_col, iterate_row]
+        exact hs.2
+  obtain ⟨u, v, L, H, hl, hgap, hu, hv, hg⟩ := hform k
+  obtain ⟨l, h, hlo, hhi, _, hd, hw⟩ := hstep v L H hl hv
+  have hs := step_form a b p _ u v hu (fun j ↦ (hm.trans_le hl).trans_le (hv j).1) hg
+  rintro ⟨i,j⟩
+  have hdi := And.intro (hlo.trans (hd i).1) ((hd i).2.trans hhi)
+  rw [iterate_col, iterate_row, hs.1 i j, hs.2 i j, ← hgap]
+  exact ⟨ratio_bound p m L H hm hl i j _ _ (hv j) hdi,
+    ratio_bound p m L H hm hl i j _ _
+      ⟨hlo.trans (hw j).1, (hw j).2.trans hhi⟩ hdi⟩
+
+/-- Every entry converges at both parities to the prescribed positive
+scaling. Existence of that scaling is a separate projection theorem. -/
+theorem tendsto_entry (hr : ∀ z, 0 < r z) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+    (hrow : p.fstMarginal = a) (hcol : p.sndMarginal = b)
+    (u : X → ℝ) (v : Y → ℝ) (hu : ∀ i, 0 < u i) (hv : ∀ j, 0 < v j)
+    (hscale : ∀ i j, p (i,j) = u i * r (i,j) * v j) (z : X × Y) :
+    Tendsto (fun n ↦ law r a b hr ha hb n z) atTop (𝓝 (p z)) := by
+  let j₀ := Classical.arbitrary Y
+  let d := fun i ↦ p (i,j₀) / a i
+  obtain ⟨i₀, _, hmin⟩ := Finset.exists_min_image Finset.univ d Finset.univ_nonempty
+  have hδ : 0 < d i₀ := by
+    unfold d
+    rw [hscale]
+    exact div_pos (mul_pos (mul_pos (hu _) (hr _)) (hv _)) (ha _)
+  have hd : d i₀ ≤ 1 := by
+    rw [show d i₀ = p (i₀,j₀) / a i₀ from rfl, div_le_iff₀ (ha _), one_mul, ← hrow]
+    exact Finset.single_le_sum (fun j _ ↦ p.nonneg (i₀,j)) (mem_univ j₀)
+  let w := fun j ↦ (v j)⁻¹
+  obtain ⟨j₁, _, hlo⟩ := Finset.exists_min_image Finset.univ w Finset.univ_nonempty
+  obtain ⟨j₂, _, hhi⟩ := Finset.exists_max_image Finset.univ w Finset.univ_nonempty
+  have hm : 0 < w j₁ := inv_pos.mpr (hv j₁)
+  have hinit (i j) : r (i,j) = p (i,j) * w j / u i := by
+    rw [hscale]
+    unfold w
+    field_simp [(hu i).ne', (hv j).ne']
+  have hbound := sweep_bounds r a b ha hb p hrow hcol j₀ (d i₀) (w j₁) (w j₂) hδ hm
+    (fun i ↦ hmin i (mem_univ _)) u w hu
+    (fun j ↦ ⟨hlo j (mem_univ _), hhi j (mem_univ _)⟩) hinit
+  have hzero : Tendsto (fun k : ℕ ↦ (1 - d i₀) ^ k * (w j₂ - w j₁) / w j₁)
+      atTop (𝓝 0) := by
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (sub_nonneg.mpr hd)
+      (sub_lt_self 1 hδ)).mul_const (w j₂ - w j₁)).div_const (w j₁)
+  apply Metric.tendsto_atTop.mpr
+  intro ε hε
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hzero.eventually (gt_mem_nhds hε))
+  refine ⟨2 * N + 1, fun n hn ↦ ?_⟩
+  rw [Real.dist_eq]
+  change |iterate r a b n z - p z| < ε
+  let k := (n - 1) / 2
+  have hk : N ≤ k := by unfold k; omega
+  have hcases : n = 2 * k + 1 ∨ n = 2 * k + 2 := by unfold k; omega
+  rcases hcases with h | h
+  · rw [h]
+    exact lt_of_le_of_lt (hbound k z).1 (hN k hk)
+  · rw [h]
+    exact lt_of_le_of_lt (hbound k z).2 (hN k hk)
+
+theorem tendsto_tv (hr : ∀ z, 0 < r z) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j)
+    (hrow : p.fstMarginal = a) (hcol : p.sndMarginal = b)
+    (u : X → ℝ) (v : Y → ℝ) (hu : ∀ i, 0 < u i) (hv : ∀ j, 0 < v j)
+    (hscale : ∀ i j, p (i,j) = u i * r (i,j) * v j) :
+    Tendsto (fun n ↦ tv (law r a b hr ha hb n) p) atTop (𝓝 0) := by
+  have h (z : X × Y) :
+      Tendsto (fun n ↦ |law r a b hr ha hb n z - p z|) atTop (𝓝 0) := by
+    simpa using ((tendsto_entry r a b p hr ha hb hrow hcol u v hu hv hscale z).sub_const (p z)).abs
+  simpa [tv] using (tendsto_finsetSum Finset.univ (fun z _ ↦ h z)).div_const 2
+
+end Convergence
+
+private theorem balance_gap {Z : Type*} [Fintype Z] (q p z : FiniteLaw Z)
+    (hq : ∀ x, 0 < q x) (hp : ∀ x, 0 < p x) (L : Z → ℝ)
+    (hlog : ∀ x, Real.log (p x / q x) = L x) (he : expectation z L = expectation p L) :
+    finiteKL z q = finiteKL z p + finiteKL p q := by
+  have hd (w : FiniteLaw Z) : finiteKL w q - finiteKL w p = expectation w L := by
+    rw [finiteKL_eq_crossEntropy_sub_entropy w q hq,
+      finiteKL_eq_crossEntropy_sub_entropy w p hp, sub_sub_sub_cancel_right]
+    unfold crossEntropy expectation
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [← hlog x, Real.log_div (hp x).ne' (hq x).ne']
+    ring
+  have hs := hd p
+  rw [finiteKL_self, sub_zero] at hs
+  exact sub_eq_iff_eq_add'.mp ((hd z).trans (he.trans hs.symm))
+
+omit [Nonempty X] [Nonempty Y] in
+private theorem row_expectation (q : FiniteLaw (X × Y)) (f : X → ℝ) :
+    expectation q (fun z ↦ f z.1) = expectation q.fstMarginal f := by
+  simp only [expectation, Fintype.sum_prod_type, FiniteLaw.fstMarginal, Finset.sum_mul]
+
+omit [Nonempty X] [Nonempty Y] in
+private theorem col_expectation (q : FiniteLaw (X × Y)) (f : Y → ℝ) :
+    expectation q (fun z ↦ f z.2) = expectation q.sndMarginal f := by
+  simp only [expectation, Fintype.sum_prod_type, FiniteLaw.sndMarginal, Finset.sum_mul]
+  rw [Finset.sum_comm]
+
+/-- The row and column corrections are actual KL projections. The competitor
+may have zeros and only needs the marginal chosen at that step. -/
+theorem row_pythagoras (z : FiniteLaw (X × Y)) (hz : z.fstMarginal = a) (k : ℕ) :
+    finiteKL z (law r a b hr ha hb (2 * k)) =
+      finiteKL z (law r a b hr ha hb (2 * k + 1)) +
+      finiteKL (law r a b hr ha hb (2 * k + 1)) (law r a b hr ha hb (2 * k)) := by
+  let f := fun i ↦ Real.log (a i / ∑ j, iterate r a b (2*k) (i,j))
+  apply balance_gap _ _ _ (iterate_pos r a b hr ha hb _) (iterate_pos r a b hr ha hb _)
+    (fun t ↦ f t.1)
+  · intro t
+    change Real.log (iterate r a b (2*k+1) t / iterate r a b (2*k) t) = _
+    rw [iterate_row, rowStep, mul_div_cancel_left₀ _ (iterate_pos r a b hr ha hb _ t).ne']
+  · rw [row_expectation, row_expectation, hz, odd_marginal]
+
+theorem col_pythagoras (z : FiniteLaw (X × Y)) (hz : z.sndMarginal = b) (k : ℕ) :
+    finiteKL z (law r a b hr ha hb (2 * k + 1)) =
+      finiteKL z (law r a b hr ha hb (2 * k + 2)) +
+      finiteKL (law r a b hr ha hb (2 * k + 2)) (law r a b hr ha hb (2 * k + 1)) := by
+  let f := fun j ↦ Real.log (b j / ∑ i, iterate r a b (2*k+1) (i,j))
+  apply balance_gap _ _ _ (iterate_pos r a b hr ha hb _) (iterate_pos r a b hr ha hb _)
+    (fun t ↦ f t.2)
+  · intro t
+    change Real.log (iterate r a b (2*k+2) t / iterate r a b (2*k+1) t) = _
+    rw [iterate_col, colStep, mul_div_cancel_left₀ _ (iterate_pos r a b hr ha hb _ t).ne']
+  · rw [col_expectation, col_expectation, hz, even_marginal]
+
+theorem telescope (z : FiniteLaw (X × Y)) (hrow : z.fstMarginal = a)
+    (hcol : z.sndMarginal = b) (n : ℕ) :
+    finiteKL z r = finiteKL z (law r a b hr ha hb n) +
+      ∑ k ∈ Finset.range n, finiteKL (law r a b hr ha hb (k+1)) (law r a b hr ha hb k) := by
+  induction n with
+  | zero => rw [Finset.range_zero, Finset.sum_empty, add_zero]; rfl
+  | succ n ih =>
+    have hstep : finiteKL z (law r a b hr ha hb n) =
+        finiteKL z (law r a b hr ha hb (n+1)) +
+          finiteKL (law r a b hr ha hb (n+1)) (law r a b hr ha hb n) := by
+      obtain ⟨k, hk⟩ : ∃ k, n = 2*k ∨ n = 2*k+1 := ⟨n/2, by omega⟩
+      rcases hk with rfl | rfl
+      · exact row_pythagoras r a b hr ha hb z hrow k
+      · exact col_pythagoras r a b hr ha hb z hcol k
+    rw [ih, hstep, Finset.sum_range_succ]
+    ring
+
+omit [Nonempty X] [Nonempty Y] in
+include hr in
+/-- Positive row and column potentials with the required marginals
+identify the unique KL projection targeted by the iteration. -/
+theorem scaling_minimizes (p : FiniteLaw (X × Y))
+    (hrow : p.fstMarginal = a) (hcol : p.sndMarginal = b)
+    (u : X → ℝ) (v : Y → ℝ) (hu : ∀ i, 0 < u i) (hv : ∀ j, 0 < v j)
+    (hscale : ∀ i j, p (i,j) = u i * r (i,j) * v j)
+    (z : FiniteLaw (X × Y)) (hzr : z.fstMarginal = a) (hzc : z.sndMarginal = b) :
+    finiteKL z r = finiteKL z p + finiteKL p r ∧
+      finiteKL p r ≤ finiteKL z r ∧ (finiteKL z r = finiteKL p r ↔ z = p) := by
+  have hp : ∀ x, 0 < p x := by
+    rintro ⟨i,j⟩
+    rw [hscale]
+    exact mul_pos (mul_pos (hu i) (hr _)) (hv j)
+  let L := fun x : X × Y ↦ Real.log (u x.1) + Real.log (v x.2)
+  have hl (x) : Real.log (p x / r x) = L x := by
+    obtain ⟨i,j⟩ := x
+    rw [hscale, show u i * r (i,j) * v j / r (i,j) = u i * v j by field_simp [(hr _).ne'],
+      Real.log_mul (hu i).ne' (hv j).ne']
+  have he (q : FiniteLaw (X × Y)) :
+      expectation q L = expectation q.fstMarginal (fun i ↦ Real.log (u i)) +
+        expectation q.sndMarginal (fun j ↦ Real.log (v j)) := by
+    rw [← row_expectation, ← col_expectation]
+    simp only [expectation, L, mul_add, Finset.sum_add_distrib]
+  have h := balance_gap r p z hr hp L hl (by rw [he, he, hrow, hcol, hzr, hzc])
+  exact ⟨h, by linarith [finiteKL_nonneg z p], by rw [h, add_eq_right, finiteKL_eq_zero_iff]⟩
+
+section Diagonal
+
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+def diagonal (q : FiniteLaw S) : FiniteLaw (S × S) where
+  mass z := if z.2 = z.1 then q z.1 else 0
+  nonneg z := by split; exact q.nonneg _; exact le_rfl
+  sum_one := by simp [Fintype.sum_prod_type, q.sum_one]
+
+theorem diagonal_rows (q : FiniteLaw S) (i : S) : ∑ j, diagonal q (i,j) = q i := by
+  simp [diagonal]
+
+theorem diagonal_cols (q : FiniteLaw S) (j : S) : ∑ i, diagonal q (i,j) = q j := by
+  simp [diagonal]
+
+theorem diagonal_rowStep (q a : FiniteLaw S) (hq : ∀ i, 0 < q i) :
+    rowStep a (diagonal q).mass = (diagonal a).mass := by
+  funext z
+  obtain ⟨i,j⟩ := z
+  simp only [rowStep, diagonal_rows]
+  by_cases h : j = i
+  · simpa only [diagonal, h, ↓reduceIte] using mul_div_cancel₀ (a i) (hq i).ne'
+  · simp [diagonal, h]
+
+theorem diagonal_colStep (q b : FiniteLaw S) (hq : ∀ i, 0 < q i) :
+    colStep b (diagonal q).mass = (diagonal b).mass := by
+  funext z
+  obtain ⟨i,j⟩ := z
+  simp only [colStep, diagonal_cols]
+  by_cases h : j = i
+  · simpa only [diagonal, h, ↓reduceIte] using mul_div_cancel₀ (b i) (hq i).ne'
+  · simp [diagonal, h]
+
+/-- All denominators remain positive. The two marginal constraints cannot
+both hold on this support when a and b differ. -/
+theorem diagonal_cycle (q a b : FiniteLaw S)
+    (hq : ∀ i, 0 < q i) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) (hne : a ≠ b) :
+    (diagonal a).mass ≠ (diagonal b).mass ∧
+      ∀ k, iterate (diagonal q) a b (2*k+1) = (diagonal a).mass ∧
+        iterate (diagonal q) a b (2*k+2) = (diagonal b).mass := by
+  constructor
+  · intro he
+    apply hne
+    apply FiniteLaw.ext_mass
+    funext i
+    simpa [diagonal] using congrFun he (i,i)
+  · intro k
+    induction k with
+    | zero =>
+      rw [iterate_col, iterate_row]
+      change rowStep a (diagonal q).mass = _ ∧ colStep b (rowStep a (diagonal q).mass) = _
+      rw [diagonal_rowStep _ _ hq, diagonal_colStep _ _ ha]
+      exact ⟨rfl, rfl⟩
+    | succ k ih =>
+      rw [iterate_col, iterate_row, show 2 * (k+1) = 2*k+2 by omega, ih.2,
+        diagonal_rowStep _ _ hb, diagonal_colStep _ _ ha]
+      exact ⟨rfl, rfl⟩
+
+theorem diagonal_infeasible (q a b : FiniteLaw S) (hne : a ≠ b)
+    (z : FiniteLaw (S × S)) (hs : ∀ x, z x ≠ 0 → 0 < diagonal q x) :
+    ¬ (z.fstMarginal = a ∧ z.sndMarginal = b) := by
+  rintro ⟨rfl, rfl⟩
+  apply hne
+  apply FiniteLaw.ext_mass
+  funext i
+  change (∑ j, z (i,j)) = ∑ j, z (j,i)
+  apply Finset.sum_congr rfl
+  intro j _
+  have off (s t : S) (h : t ≠ s) : z (s,t) = 0 := by
+    by_contra hh
+    have hc := hs (s,t) hh
+    simp [diagonal, h] at hc
+  by_cases he : i = j
+  · rw [he]
+  · rw [off _ _ (Ne.symm he), off _ _ he]
+
+end Diagonal
+
+end Sinkhorn
+
 end FEP.VariationalDuality

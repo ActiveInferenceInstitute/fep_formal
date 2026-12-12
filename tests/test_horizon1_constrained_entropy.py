@@ -161,3 +161,48 @@ def test_horizon15_public_theorem_roster_is_exact() -> None:
         "fin3Infeasible_no_feasibleLaw",
         "fin3Redundant_feasible_iff",
     )
+
+
+def test_endpoint_scaling_uses_feasibility_and_keeps_path_support() -> None:
+    source = lean_code_without_comments(
+        (FOUNDATION.parent / "temporal_inference.lean").read_text(encoding="utf-8")
+    )
+    assert "interior_moment_projection r hr T d (a.product b)" in source
+    assert "finiteKL_gap_eq_posterior Q R" in source
+    assert "theorem identity_infeasible" in source
+    assert "theorem potentials_unique" in source
+    assert "theorem middle_given_ends" in source
+    assert "theorem path_pythagoras" in source
+
+
+def test_alternating_scaling_positive_rectangle_and_diagonal_obstruction() -> None:
+    source = lean_code_without_comments(FOUNDATION.read_text(encoding="utf-8"))
+    block = source.split("namespace Sinkhorn", 1)[1].split("end Sinkhorn", 1)[0]
+    for name in (
+        "row_pythagoras",
+        "col_pythagoras",
+        "telescope",
+        "scaling_minimizes",
+        "tendsto_entry",
+        "tendsto_tv",
+        "diagonal_cycle",
+        "diagonal_infeasible",
+    ):
+        assert block.count(f"theorem {name} ") == 1
+    assert "Tendsto (fun n ↦ tv (law r a b hr ha hb n) p) atTop (𝓝 0)" in block
+
+
+def test_positive_reference_projection_derives_its_own_feasible_face() -> None:
+    source = lean_code_without_comments(FOUNDATION.read_text(encoding="utf-8"))
+    section = source.split("section MomentProjection", 1)[1].split(
+        "end MomentProjection", 1
+    )[0]
+    for name in (
+        "maximal_moment_support",
+        "supported_moment_tilt",
+        "moment_pythagorean",
+        "affine_moment_projection",
+        "constrainedKL_projection",
+        "bitFace_no_full_gibbs",
+    ):
+        assert section.count(f"theorem {name} ") == 1

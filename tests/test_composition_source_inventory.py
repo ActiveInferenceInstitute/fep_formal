@@ -44,7 +44,12 @@ def test_slice04_composition_leaves_pin_exact_bridges_and_endpoint_proofs(
     families = tuple(sorted({owners[namespace] for namespace in namespaces}))
     assert families
     assert "FepSketches.fep_all" not in code
-    assert_exposed_module_header(source, (*families, foundation))
+    extra_imports = (
+        ("FepSketches.path_thermodynamics",)
+        if resource == "continuous_time.lean"
+        else ()
+    )
+    assert_exposed_module_header(source, (*families, foundation, *extra_imports))
     assert "namespace FEPComposed\n" in source
     assert source.rstrip().endswith("end FEPComposed")
     assert len(bridges) == 7
@@ -58,6 +63,11 @@ def test_slice04_composition_leaves_pin_exact_bridges_and_endpoint_proofs(
                 "fep154_nonstationary_relaxation_supplies_fep155_strict_decay"
             ),
         }[resource],
+        *(
+            geometry.SAMPLED_PRODUCTION_THEOREMS
+            if resource == "continuous_time.lean"
+            else ()
+        ),
     )
 
     for name, new_ref, endpoint_ref in bridges:

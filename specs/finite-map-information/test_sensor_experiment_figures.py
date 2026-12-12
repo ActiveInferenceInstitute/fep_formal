@@ -72,5 +72,6 @@ def test_svg_descriptions_include_the_compared_quantities(filename, words):
     svg = ElementTree.parse(HERE / filename).getroot()
     ns = "{http://www.w3.org/2000/svg}"
     assert svg.get("role") == "img"
+    assert svg.find(".//" + ns + "image") is None
     assert svg.findtext(ns + "title", "")
     assert all(word in svg.findtext(ns + "desc", "") for word in words)

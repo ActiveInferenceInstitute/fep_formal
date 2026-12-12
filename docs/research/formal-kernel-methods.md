@@ -69,11 +69,67 @@ The layer relates entropy, cross-entropy, KL divergence, conditional entropy,
 conditional KL divergence, and mutual information. It proves chain rules for
 finite prior-kernel joints and additive laws for independent products. These
 are normalized finite identities; they do not erase the distinction between a
-real-valued totalization and Mathlib's extended-valued measure KL. Positive
-reference support remains necessary for the proved logarithmic cross-entropy
-identity and the chain laws derived through it. The boundary is executable:
-for disjoint Boolean point masses the totalized cross-entropy is zero and the
-totalized KL is one, rather than the positive infinity of extended-valued KL.
+real-valued totalization and Mathlib's extended-valued measure KL. A
+logarithmic expansion needs reference support on the occupied atoms.
+For disjoint Boolean point masses the totalized cross-entropy is zero,
+the totalized KL is one and the native extended KL is infinite.
+
+### When a finite channel preserves information
+
+Suppose every occupied atom of p has positive mass under q. For a channel K,
+let R be its Bayesian reverse under q. The
+[decision-risk proofs](../../src/fep_formal/formal/decision_risk.lean)
+identify the exact loss caused by observing only the channel output.
+
+```text
+D(p ‖ q) − D(pK ‖ qK) = Σ_y (pK)(y) D(p(·|y) ‖ q(·|y))
+                      ≥ D(p ‖ (pK)R).
+```
+
+The gap is zero exactly when a single stochastic reverse recovers both laws.
+Then the reference reverse itself works. Its choices on unused outputs have
+no effect. For q = (1/4, 1/4, 1/2), merge the first two inputs and leave the
+third distinct. The reverse splits the merged mass equally. It recovers
+(1/8, 1/8, 3/4) but loses (log 2)/4 nats for (1/4, 0, 3/4), even though
+both inputs give the same observations.
+
+### Affine information projection
+
+`FEP.VariationalDuality.constrainedKL_projection` takes a positive reference
+and a feasible list of moments. It produces a unique minimizing law with
+support exactly the union of feasible supports, finite multipliers on that
+face and the KL Pythagorean identity for every feasible competitor.
+
+The proof averages feasible witnesses and masks the statistics off their
+combined support. It minimizes the exponential partition sum in the linear
+span of centered statistics. An upper bound on the sum bounds each
+coordinate above. Zero mean under the averaged law then bounds each active
+coordinate below. These compact sublevels give a minimizer even for
+redundant statistics. Stationarity along each row supplies its moment.
+
+For two bits with means `1/3` and `1/4`, the uniform-reference projection is
+`(1/2, 1/6, 1/4, 1/12)` in order `00, 01, 10, 11`. Repeating the first
+constraint permits different multipliers for that same law. With means
+`0` and `1/4`, feasibility forces `(3/4, 1/4, 0, 0)`. The original
+full-support Gibbs certificate then cannot apply.
+
+### Measure-level variational characterization of KL
+
+`FEP.VariationalDuality.klDiv_eq_iSup_boundedTest` takes arbitrary probability
+measures on a common measurable space. The supremum of the bounded-test
+objectives, clipped into the nonnegative extended reals, is their native KL
+divergence. Under absolute continuity, clip the log likelihood ratio to
+`[−n,n]`, using `−n` at zero density. For density `r` these tests maximize
+`r t + 1 − exp(t)` over the interval. The nonnegative maxima increase to the
+KL integrand, so monotone convergence also covers infinite KL. When absolute
+continuity fails, a test supported on a reference-null set gives arbitrarily
+large values.
+
+For finite KL, equality in the real objective means that the test tilts
+the reference into the actual law. A bounded maximizer exists exactly
+when the likelihood ratio is essentially bounded above and away from zero.
+A point mass against a fair bit has finite value `log 2` and no bounded
+maximizer. Clipping a negative objective can give a tie at zero.
 
 ### Model-derived active inference
 
@@ -92,16 +148,38 @@ not a slogan imported from prose.
 
 Expected free energy is derived from the same predictive joint and preference
 law. Its pragmatic-minus-epistemic definition and its risk-plus-ambiguity
-decomposition agree under explicit full-support assumptions. Those assumptions
-also reject a preferred-outcome law that assigns zero mass to an outcome before
-the policy posterior is formed. Policy weights combine the prior with
-precision-scaled expected free energy; normalization produces a posterior
+decomposition agree for the full-support model. The one-policy result
+below weakens the support hypothesis. Policy weights combine the prior with
+precision-scaled expected free energy. Normalization produces a posterior
 policy law, finite minimizers and maximum-a-posteriori policies exist, and a
 policy-to-action map pushes that law forward to actions. An `ActionInterface`
 additionally requires the action-indexed transition to recover the selected
 policy transition. The resulting infer--select--act joint is normalized, has
 the policy posterior as its policy marginal, factors pointwise, and has exactly
 the advertised action law as its action marginal.
+
+For one policy, let \(p\) be its predicted state law, \(L\) its likelihood,
+\(q=pL\) its outcome law and \(c\) the preferences. The
+[policy-selection proofs](../../src/fep_formal/formal/efe_policy_selection.lean)
+only require \(c(y)>0\) when \(q(y)>0\). Under that condition,
+
+\[
+G=H(q,c)-I(X;Y)=D(q\Vert c)+\sum_x p(x)H(L_x)\ge 0.
+\]
+
+Equality holds precisely when \(q=c\) and every occupied state has a
+deterministic likelihood. For a fair bit revealed on two of three outputs,
+matching preferences give zero even with a noisy row on an unused state.
+Making every row a fair coin raises the score to \(\log 2\).
+
+The extended score adds ambiguity to Mathlib's outcome KL. It agrees with
+the real score under the support condition. It is infinite exactly when a
+predicted outcome has positive probability and zero preference. In the
+revealing example, changing the preferences to \((1,0,0)\) illustrates why
+the distinction matters. Lean assigns zero to the real logarithm at zero,
+so the existing pragmatic cost becomes zero and the real score becomes
+\(-\log 2\). The extended score supplies a separate diagnostic. The policy
+weights continue to use the existing real score.
 
 A two-policy, two-state, two-observation Boolean model makes these contracts
 non-vacuous. It has uniform predictions, zero preference risk, ambiguity and
@@ -473,6 +551,24 @@ Fisher--variance equality, KL--Bregman duality, and mean-coordinate injection
 on intervals of positive variance. It closes a concrete dual-geometric family,
 not the general manifold and connection theory.
 
+### When does a channel preserve Fisher information?
+
+`FEP.InformationGeometry.fisher_channel_gap` identifies the directional loss
+with the mean squared error of predicting the input score from the output.
+The channel may have zero entries. The conditional mean at an unused
+output is set to zero.
+
+For a finite scalar exponential family with positive base weights and a fixed
+channel, `ScalarExponentialFamily.fisher_sufficiency` connects preservation
+at a single parameter to three equivalent properties. The statistic is
+constant on each output fiber, one reverse channel recovers every law in
+the family, and every pairwise KL divergence is preserved.
+
+A general smooth curve can behave differently. Merge the first two states of
+`(1/3 + t + t², 1/3 + t − t², 1/3 − 2t)` for `|t| < 1/12`.
+The Fisher energy at zero stays 18. Every fixed reverse map applied to the
+merged law would be affine in `t`, so it cannot recover the quadratic terms.
+
 ### Strong-law consistency
 
 The convergence foundation instantiates Mathlib's almost-sure real strong law
@@ -498,6 +594,208 @@ Brier-risk transfer and containment of the smoothed bad event in a supplied raw
 event. Those results still do not turn the carrier into an empirical guarantee
 for a particular data set, a posterior-contraction theorem, or a calibration
 study.
+
+### Weighted paths and fixed initial laws
+
+Let R start at μ and use a kernel Kₜ at each step. For a path ω with
+nonnegative site weights gₜ, the backward message includes the cost or
+observation at its own site. At the last time it equals the terminal
+weight. Earlier messages satisfy
+
+```text
+bₜ(x) = Σᵧ Kₜ(x,y) hₜ₊₁(y)
+hₜ(x) = gₜ(x) bₜ(x)
+Z = Σₓ μ(x) h₀(x) = E_R[∏ₜ gₜ(Xₜ)].
+```
+
+In the [temporal foundation](../../src/fep_formal/formal/temporal_inference.lean),
+`WeightedPath.factor` multiplies each row by its denominator before
+telescoping. A zero row can take any fallback distribution. For Z positive,
+the initial law μh₀/Z and the new rows give mass R(ω)∏gₜ(ωₜ)/Z. Draw a
+fair bit, copy it twice and require true at the end. Z is 1/2. The false
+branch had positive probability, but its new probability is zero regardless
+of the fallback. A zero terminal function instead gives Z equal to zero.
+
+For finite state costs define gₜ = exp(−cₜ/τ) with τ positive, C the sum
+of all costs, and Vₜ = −τ log hₜ. Keeping μ unchanged gives the controller
+Q★ with transition probabilities Kₜ(x,y) hₜ₊₁(y)/bₜ(x). Every path law Q
+with the same initial marginal and support contained in R satisfies
+
+```text
+E_Q C + τ D(Q ‖ R) − E_μ V₀ = τ D(Q ‖ Q★).
+```
+
+Thus the optimum is unique as a law. Controllers can disagree on
+unreachable rows. With τ = 1 and terminal costs (0, log 3), a fair
+transition becomes (3/4, 1/4) with value log(3/2). Under identity
+dynamics a fair initial law stays fair and the expected value is
+(log 3)/2. Globally normalizing the weighted paths would change μ.
+
+### Endpoint constraints and iterative scaling
+
+The finite Schrödinger problem prescribes both endpoint marginals. Read
+the endpoints of a passive path to get a strictly positive joint law r.
+For any proposed coupling γ, `Bridge.lift` assigns a path with endpoints
+(i,j) mass R(ω) γ(i,j)/r(i,j). This keeps every occupied conditional
+bridge and attains the lower bound D(γ ‖ r). Positive target marginals
+provide an interior product witness for the affine projection. Its
+minimizer has the form γ★(i,j) = u(i) r(i,j) v(j). Lifting it gives a
+Markov law. For any supported competitor with the prescribed marginals,
+the excess path KL is exactly the KL to that lift.
+
+From a fair bit, use successive flip probabilities 1/6 and 1/4. The
+endpoint table is ((2,1),(1,2))/6. For row masses (5,8)/13 and column
+masses (8,5)/13 its minimizing coupling is ((4,1),(4,4))/13. Given two
+false endpoints, the intermediate bit is true with probability 1/16 in
+both laws. Alternating row and column updates converge on positive
+tables. The lift preserves total variation, so convergence holds for
+the entire path sequence. With a diagonal reference and unequal
+positive marginals the updates can cycle. Every denominator can then be
+positive even though there is no supported coupling.
+
+### From generator edges to transition support
+
+Let Q be a finite rate generator and P(t) = exp(tQ). A law π satisfies πQ = 0
+exactly when πP(t) = π for every t ≥ 0. Likewise, detailed balance for the
+generator is equivalent to detailed balance for the full semigroup. The proof
+propagates the weighted identities through matrix powers and recovers the
+generator identities by right differentiation at zero. Both arguments allow
+zero masses in π.
+
+At positive times, P(t)ᵢⱼ is positive exactly when a finite walk of positive
+off-diagonal rates connects i to j. The empty walk covers i = j. For the
+uniformization rate λ and B = Q + λI, each degree d in the exponential series
+gives the bound P(t)ᵢⱼ ≥ exp(−λt) tᵈ (Bᵈ)ᵢⱼ / d!. In the directed unit cycle
+0 → 1 → 2 → 0, the direct rate from 0 to 2 is zero, yet the probability is at
+least exp(−4t) t²/2. At time zero the transition matrix is the identity.
+
+See `FiniteRateGenerator.isStationary_iff_semigroup`,
+`FiniteRateGenerator.isDetailedBalanced_iff_semigroup`,
+`FiniteRateGenerator.transition_walk_lower_bound`,
+`FiniteRateGenerator.transition_pos_iff_reachable` and
+`threeCycle_semigroup_witness` in `FEP.ContinuousTimeMarkov`.
+
+### Relative entropy dissipation on directed chains
+
+For a finite rate generator Q, let μₜ = μ exp(tQ) and take a positive
+stationary reference π. Whenever the current law is positive, write
+rᵢ = μₜ(i)/πᵢ. Each positive edge contributes a nonnegative scalar remainder.
+
+```text
+−dD(μₜ ‖ π)/dt = Σ_{i≠j} πᵢ Qᵢⱼ [rᵢ log(rᵢ/rⱼ) − rᵢ + rⱼ].
+```
+
+The right derivative at zero uses a positive initial law. At all times
+the KL curve is continuous, including at a point-mass start. On a strongly
+connected graph every positive-time law has full support. The derivative is
+zero precisely when every positive edge joins equal ratios. Under strong
+connectivity that condition forces μₜ = π, so a nonstationary endpoint implies
+strict decrease throughout the interval. With detailed balance, pairing the
+two orientations gives the symmetric half-sum.
+
+A directed cycle can sustain a current at the uniform stationary law even
+when the derivative vanishes. Conversely, the zero generator keeps every
+distribution fixed. Both examples distinguish the equality criterion from
+reversibility.
+
+See `FiniteRateGenerator.entropyProfile_hasDerivAt`,
+`FiniteRateGenerator.entropyProfile_hasDerivWithinAt_zero`,
+`FiniteRateGenerator.klDissipation_zero_iff`,
+`FiniteRateGenerator.klDissipation_of_detailedBalance` and
+`FiniteRateGenerator.entropyProfile_strictAntiOn` in
+`FEP.ContinuousTimeMarkov`.
+
+### Relaxation and persistent currents
+
+Let K be a strictly positive transition matrix and π a positive invariant law.
+Start the forward experiment at μ with positive mass on every state. For a
+reverse experiment with transition R, start at the actual endpoint μₙ = μKⁿ
+and read its trajectory backwards. Write Eₙ(R) for KL from the forward path
+law to that aligned reverse law. The stationary adjoint has entries
+K†ᵢⱼ = πⱼ Kⱼᵢ / πᵢ. Two finite identities distinguish the experiments.
+
+```text
+Eₙ(K†) = D(μ ‖ π) − D(μₙ ‖ π)
+Eₙ(K)  = Eₙ(K†) + Σ_{t<n} Σᵢ μₜ(i) D(Kᵢ ‖ K†ᵢ)
+```
+
+Both costs are nonnegative. For a positive horizon, the first vanishes exactly
+when μ = π. The additional cost vanishes exactly under detailed balance. At
+horizon zero the two experiments always agree.
+
+The three-state biased cycle stays in place or steps back with probability
+1/4 each and steps forward with probability 1/2. At uniform stationarity its
+relaxation cost is zero, yet the additional cost is n log(2)/4. Starting
+instead at (1/2, 1/4, 1/4) gives two strictly positive costs after one step.
+These are comparisons of finite path laws. Interpreting either cost as
+physical heat would require further assumptions.
+
+The proofs in `FEP.PathThermodynamics` are
+`entropyProduction_markov_adjoint_KL_drop`,
+`entropyProduction_markov_adjoint_split`,
+`entropyProduction_markov_costs_nonneg`,
+`entropyProduction_markov_adjoint_zero_iff`,
+`entropyProduction_markov_eq_adjoint_iff` and
+`biasedCycle_transient_costs_pos`.
+
+### What finer sampling reveals about irreversibility
+
+Sample an irreducible finite generator Q every h > 0. Start the chain at a
+positive law μ and use the same transition matrix in reverse, initialized
+at the actual endpoint. Write E(h) for the resulting one-step path KL.
+When every positive jump has a positive reverse rate, the limiting rate is
+
+```text
+lim_{h↓0} E(h)/h = Σ_{Qᵢⱼ>0} μᵢ Qᵢⱼ log[(μᵢ Qᵢⱼ)/(μⱼ Qⱼᵢ)].
+```
+
+Relative to a positive stationary law π, this equals the initial KL loss
+rate plus the same flux sum with π replacing μ inside the logarithm.
+Pairs that have no direct jump in either direction give no limiting term.
+Their transition probabilities are at most quadratic for small h. A positive
+walk bounds the logarithm using a fixed power of h.
+
+If a positive edge has no reverse rate, the normalized KL diverges to +∞.
+A single nonnegative path contribution suffices to prove this even though
+every positive-time sample has finite KL. For a chain starting at π, n equal
+steps over a fixed interval T > 0 have limiting total T times the finite
+rate or diverge in the one-way case.
+
+A stationary reversible two-state chain gives zero. The biased cycle with
+generator K − I gives log(2)/4 per time unit. The directed unit cycle diverges.
+These statements concern limits of finite sampling experiments.
+
+See `FEPComposed.sampledProduction_tendsto_fluxRate`,
+`FEPComposed.fluxRate_eq_loss_add_excess`,
+`FEPComposed.sampledProduction_tendsto_atTop`,
+`FEPComposed.stationaryGridProduction_tendsto` and
+`FEPComposed.stationaryGridProduction_tendsto_atTop`.
+
+### Information from an adaptive sequence of readings
+
+The [policy-tree kernel](../../src/fep_formal/formal/policy_tree.lean)
+follows a fixed latent state through an observation-contingent tree.
+At each node the chosen channel produces a fresh reading conditional on
+that state. The child belief is the posterior for that reading. Each
+stage score contributes its value times the probability of reaching its
+history. Different fallback beliefs on unreachable histories give the
+same sum.
+
+The [information budget](../../src/fep_formal/formal/efe_policy_selection.lean)
+identifies the sum of the conditional information gains with the mutual
+information between the latent state and the complete transcript. It equals
+the prior entropy minus the mean posterior entropy at the leaves. It reaches
+the prior entropy exactly when every positive-probability leaf identifies
+one state. Under relative preference support at reachable histories,
+the cumulative expected free energy is the expected sum of the negative
+log preferences along the transcript minus this information gain.
+
+Two exact reads of a fair bit earn one bit of information in total. A second
+read after either first result earns zero. With uniform preferences, updated
+cumulative EFE is log 2 in nats. Reusing the unchanged belief instead credits
+two bits and yields zero EFE. For an adaptive example, take two independent
+fair bits. Read the first, then read the second only if the first was true.
+Otherwise reread the first. The total information is 1.5 bits.
 
 ### Expansion foundations and boundaries
 

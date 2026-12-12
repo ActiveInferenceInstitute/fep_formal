@@ -579,3 +579,118 @@ end RateDistortionConsumer
     output = result.stdout + result.stderr
     assert result.returncode == 0, output
     assert "warning:" not in output.lower()
+
+
+@pytest.mark.serial_lean
+def test_sparse_efe_native_outcome_divergence(tmp_path: Path) -> None:
+    probe = tmp_path / "measure318.lean"
+    probe.write_text(
+        """import FepSketches.efe_policy_selection
+import FepSketches.native_blanket
+import FepSketches.decision_risk
+
+open FEP FEP.ActiveInference FEP.EFEPolicy FEP.NativeBlanket
+open scoped ENNReal
+
+variable {P X Y : Type*} [Fintype P] [Fintype X] [Fintype Y]
+  [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
+
+example (m : GenerativeModel P X Y) (a : P) :
+    extendedExpectedFreeEnergy m a =
+      InformationTheory.klDiv (embeddedLaw (predictedOutcome m a))
+        (embeddedLaw m.preferences) + ENNReal.ofReal (ambiguity m a) := rfl
+
+example (m : GenerativeModel P X Y) (a : P)
+    (hs : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y) :
+    extendedExpectedFreeEnergy m a = ENNReal.ofReal (expectedFreeEnergy m a) :=
+  extendedExpectedFreeEnergy_eq_of_relativeSupport m a hs
+
+example (m : GenerativeModel P X Y) (a : P) :
+    extendedExpectedFreeEnergy m a = ∞ ↔
+      ∃ y, 0 < predictedOutcome m a y ∧ m.preferences y = 0 :=
+  extendedExpectedFreeEnergy_eq_top_iff m a
+
+example :
+    FEP.FiniteInformation.finiteKL (FiniteLaw.pointMass true) (FiniteLaw.pointMass false) = 1 ∧
+    InformationTheory.klDiv (embeddedLaw (FiniteLaw.pointMass true))
+      (embeddedLaw (FiniteLaw.pointMass false)) = ∞ :=
+  ⟨FEP.FiniteInformation.finiteKL_disjoint_pointMass_totalized,
+    FEP.DecisionRisk.boolPointMass_klDiv_eq_top⟩
+
+#check FEP.DecisionRisk.disjoint_contraction_fails
+""",
+        encoding="utf-8",
+    )
+    result = _compile(probe)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+
+
+@pytest.mark.serial_lean
+def test_affine_information_projection_consumer(tmp_path: Path) -> None:
+    """Derive Pythagoras from feasibility alone on the imported API."""
+    source = tmp_path / "AffineProjectionConsumer.lean"
+    source.write_text(
+        """import FepSketches.variational_duality
+
+open FEP FEP.FiniteInformation FEP.VariationalDuality
+
+example {X : Type*} [Fintype X] [Nonempty X] (r : FiniteLaw X) (hr : ∀ i, 0 < r i)
+    (C : List (AffineMomentConstraint X)) (h : ∃ q, SatisfiesMomentConstraints q C) :
+    ∃ p, SatisfiesMomentConstraints p C ∧ ∀ z, SatisfiesMomentConstraints z C →
+      finiteKL z r = finiteKL z p + finiteKL p r := by
+  obtain ⟨p, hp, _, _, hz⟩ := constrainedKL_projection r hr C h
+  exact ⟨p, hp, fun z hzc ↦ (hz z hzc).1⟩
+
+#print axioms FEP.VariationalDuality.interior_moment_projection
+#print axioms FEP.VariationalDuality.constrainedKL_projection
+#print axioms FEP.VariationalDuality.constrainedEntropy_existsUnique_of_interior
+#print axioms FEP.VariationalDuality.bitProjection_minimizes
+#print axioms FEP.VariationalDuality.bitProjection_two_multipliers
+#print axioms FEP.VariationalDuality.bitFace_forced
+#print axioms FEP.VariationalDuality.bitFace_no_full_gibbs
+#print axioms FEP.VariationalDuality.bitMoments_inconsistent
+""",
+        encoding="utf-8",
+    )
+    result = _compile(source)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    assert "sorryAx" not in output
+
+
+@pytest.mark.serial_lean
+def test_native_bounded_test_consumer(tmp_path: Path) -> None:
+    """Check the extended supremum when the log likelihood is nonintegrable."""
+    source = tmp_path / "BoundedTestConsumer.lean"
+    source.write_text(
+        """import FepSketches.variational_duality
+
+open FEP.VariationalDuality InformationTheory MeasureTheory
+open scoped ENNReal
+
+example {Ω : Type*} [MeasurableSpace Ω] (μ ν : Measure Ω)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (_hac : μ ≪ ν)
+    (h : ¬ Integrable (llr μ ν) μ) :
+    (⨆ f : {f : Ω → ℝ // BoundedTest f},
+      ENNReal.ofReal (boundedTestValue μ ν f)) = ∞ := by
+  rw [← klDiv_eq_iSup_boundedTest, klDiv_eq_top_iff]
+  intro _
+  exact h
+
+#print axioms FEP.VariationalDuality.klDiv_eq_iSup_boundedTest
+#print axioms FEP.VariationalDuality.boundedTest_attains_iff
+#print axioms FEP.VariationalDuality.boundedTest_maximizer_iff
+#print axioms FEP.VariationalDuality.boundedTest_point_against_fair
+#print axioms FEP.VariationalDuality.boundedTest_biased_and_clipped
+#print axioms FEP.VariationalDuality.singular_boundedTest_sup
+""",
+        encoding="utf-8",
+    )
+    result = _compile(source)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    assert "sorryAx" not in output

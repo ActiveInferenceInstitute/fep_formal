@@ -1,5 +1,24 @@
 ## Unreleased
 
+- Add [finite and measure-level information proofs](specs/mathematical-foundations/README.md).
+  Recover equality in channel KL by a Bayesian reverse, construct affine
+  projections on the feasible face and derive bounded-test duality for
+  extended KL. Track sparse preferences and adaptive EFE on actual histories.
+- Characterize the categorical Fisher metric under refinement, invert it
+  on tangent vectors and show when equality through an observation channel
+  gives sufficiency throughout a scalar exponential family.
+- Factor [weighted paths](docs/research/formal-kernel-methods.md#weighted-paths-and-fixed-initial-laws)
+  for every finite horizon, prove the fixed-initial KL control optimum
+  and solve the finite Schrödinger bridge. Alternating marginal scaling
+  converges in total variation under strict positivity.
+- Derive directed semigroup support, KL dissipation and path entropy
+  production. Positive reverse rates give a finite sampling limit.
+  One-way edges can force the rate to diverge.
+- Extend [finite decision theory](specs/finite-map-information/README.md#how-do-approximation-errors-compose)
+  with sharp simulation duality, a Bayes risk characterization, posterior
+  comparison and adaptive sensor selection. Draw probability tables as
+  vector cells so image compression cannot change their checked SVG bytes.
+
 - Replay lower and upper bounds from a pivot-limited channel comparison with
   `methods channel-deficiency --bounds --certificate`. At 12 pivots a
   three-input example certifies an interval of [1/3, 2/3]. A further

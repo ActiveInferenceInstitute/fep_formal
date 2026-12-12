@@ -15,6 +15,24 @@ CHECKER = (
 )
 
 
+def test_adaptive_menu_proofs_in_full_bridge() -> None:
+    checker = runpy.run_path(str(CHECKER))
+    core = checker["CORE_MODULES"]
+    assert core.index("ReadingSchedule") < core.index("PaidReading")
+    names = set(checker["BRIDGES"]["MathlibReadingHorizon"])
+    assert {
+        "FEP.ReadingHorizon.Menu.optimal_attains",
+        "FEP.ReadingHorizon.Menu.linear_envelope",
+        "FEP.ReadingHorizon.Menu.bellman",
+        "FEP.ReadingHorizon.Menu.value_concave",
+        "FEP.ReadingHorizon.Menu.value_homogeneous",
+        "FEP.ReadingHorizon.TicketMenu.score_scale",
+        "FEP.ReadingHorizon.TicketMenu.optimal_scaled",
+        "FEP.ReadingHorizon.GroupTarget.adaptivity_gap",
+        "FEP.ReadingHorizon.GroupTarget.price_tie",
+    } <= names
+
+
 @pytest.mark.serial_lean
 def test_native_empirical_decision_bridge() -> None:
     lake_executable(missing="raise", context="native empirical decision bridges")
@@ -125,3 +143,75 @@ def test_native_deficiency_interval(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(replay, "proof_source", lambda *_: forged)
         with pytest.raises(ValueError, match="[Dd]ecide"):
             compile_checked(strict, fake_bytes)
+
+
+def test_deficiency_minimum_uses_the_full_native_audit():
+    """Both primal transport and its failure controls belong to the full checker."""
+    checker = runpy.run_path(str(CHECKER))
+    module = "MathlibDeficiencyMinimum"
+    assert module not in checker["FINITE_BRIDGES"]
+    expected = set(checker["BRIDGES"][module])
+    assert {
+        f"FEP.DeficiencyCertificate.{name}"
+        for name in (
+            "compose_error",
+            "compose_intervals",
+            "deficiency_triangle",
+            "experimentDistance_eq_zero_iff",
+            "experimentDistance_triangle",
+            "split_merge_replay",
+            "crossed_bit_chain",
+        )
+    } <= expected
+
+
+def test_deficiency_duality_is_separate_from_ticket_replay():
+    checker = runpy.run_path(str(CHECKER))
+    module = "MathlibDeficiencyDuality"
+    assert module not in checker["FINITE_BRIDGES"]
+    assert {
+        f"FEP.DeficiencyCertificate.{name}"
+        for name in (
+            "deficiency_saddle",
+            "deficiency_max_min",
+            "payoff_duality",
+            "zero_width_payoff",
+            "rectangular_dual",
+            "blind_bit_dual",
+        )
+    } <= set(checker["BRIDGES"][module])
+
+
+def test_randomized_rule_risk_is_audited_on_the_full_path():
+    checker = runpy.run_path(str(CHECKER))
+    module = "MathlibRandomization"
+    assert module not in checker["FINITE_BRIDGES"]
+    assert {
+        f"FEP.DeficiencyCertificate.{name}"
+        for name in (
+            "native_risk_eq",
+            "native_risk_finite",
+            "native_randomization_value",
+            "randomization_criterion",
+            "blackwell_criterion",
+            "point_prior_is_insufficient",
+            "rectangular_risk_gap",
+        )
+    } <= set(checker["BRIDGES"][module])
+
+
+def test_posterior_order_uses_the_three_formal_comparison_controls():
+    checker = runpy.run_path(str(CHECKER))
+    module = "MathlibPosteriorOrder"
+    assert module not in checker["FINITE_BRIDGES"]
+    assert {
+        f"FEP.DeficiencyCertificate.{name}"
+        for name in (
+            "posterior_comparison",
+            "posterior_equivalence",
+            "split_bit_posterior_law",
+            "fair_bits_equal_information",
+            "fair_bits_incomparable",
+            "point_prior_obstruction",
+        )
+    } <= set(checker["BRIDGES"][module])

@@ -3,12 +3,13 @@
 [Roadmap #338](https://github.com/ActiveInferenceInstitute/fep_formal/issues/338)
 asks when a change of representation preserves information, how that information
 changes a decision, and how much relative entropy it costs to change the law of
-a process. The [open backlog](../../TODO.md) carries the prerequisites and
-priorities. The linked issues specify the quantified claims, test files and
-review questions. This matrix describes proposed work. A result enters the
-[change history](../../CHANGELOG.md) when its evidence has been checked.
+a process. The links below identify each issue, the source of its theorem,
+an intermediate proof and two ways to test the statement. The
+[kernel methods](../../docs/research/formal-kernel-methods.md) give the
+derivations. The [finite decision guide](../finite-map-information/README.md)
+describes the independent comparison modules and their checker.
 
-## Two distinctions to test first
+## Two distinctions to test
 
 A fair hidden bit has entropy log 2. A perfect observation reveals it. A second
 perfect observation has zero conditional information because the updated
@@ -25,58 +26,58 @@ directed currents. State both experiments and their starting laws.
 ## Implementation matrix
 
 The planning baseline is [2c013aaf87](https://github.com/ActiveInferenceInstitute/fep_formal/commit/2c013aaf8797791644d837c5d8396e446cf7b529).
-The initial pin audit selected Lean and Mathlib v4.36.0 at Mathlib revision
-`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Repeat that audit on the
-candidate and use the [research contract](../../docs/design/fep-research-program/research-contract.md)
-for each package. The first lemma must elaborate before depending on it. If it
-fails, retain the smallest failing example, block the affected conclusion and
-its dependent issues, and record any narrower result separately.
+The proof environment uses Lean and Mathlib v4.36.0 with Mathlib at
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The assertions below concern
+the finite or measure-theoretic laws stated in the linked code. Topic
+membership and scientific classifications remain unchanged. The associated
+pull request records the tested tree and the [research contract](../../docs/design/fep-research-program/research-contract.md)
+sets the review boundary for terminal claims.
 
 ### Bayesian information and expected free energy
 
-| Package | Proof owner | First lemma | Positive check | Boundary check |
+| Package | Proof owner | Proof step | Positive check | Boundary check |
 | --- | --- | --- | --- | --- |
-| [FEP-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/318) | [`active_inference.lean`](../../src/fep_formal/formal/active_inference.lean) | Rewrite sparse mutual information via entropy | One revealing bit and one unused output | Impossible preferences give infinite extended risk |
-| [FEP-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/319) | [`policy_tree.lean`](../../src/fep_formal/formal/policy_tree.lean) | Reconstruct prefix mass from the posterior | An adaptive read gives 3(log 2)/2 | Two exact reads reveal only one bit |
-| [ENT-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/317) | [`decision_risk.lean`](../../src/fep_formal/formal/decision_risk.lean) | Split joint KL with null rows | Loss (log 2)/4 after merging two atoms | Disjoint inputs invalidate real KL contraction |
-| [ENT-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/320) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) | Show kernel orthogonality yields multipliers | Construct the optimizer for two bit means | A forced zero needs a smaller face |
-| [ENT-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/321) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) | Control the clamped likelihood normalizer | Attainment for a positive biased bit | A point mass against a fair bit has no bounded maximizer |
+| [FEP-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/318) | [`efe_policy_selection.lean`](../../src/fep_formal/formal/efe_policy_selection.lean) · `extendedExpectedFreeEnergy_eq_top_iff` | Rewrite sparse mutual information via entropy | One revealing bit and one unused output | Impossible preferences give infinite extended risk |
+| [FEP-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/319) | [`policy_tree.lean`](../../src/fep_formal/formal/policy_tree.lean) and [`efe_policy_selection.lean`](../../src/fep_formal/formal/efe_policy_selection.lean) · `history_efe_budget` | Reconstruct prefix mass from the posterior | An adaptive read gives 3(log 2)/2 | Two exact reads reveal only one bit |
+| [ENT-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/317) | [`decision_risk.lean`](../../src/fep_formal/formal/decision_risk.lean) · `finiteKL_eq_iff_common_reverse` | Split joint KL with null rows | Loss (log 2)/4 after merging two atoms | Disjoint inputs invalidate real KL contraction |
+| [ENT-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/320) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) · `constrainedKL_projection` | Minimize a coercive exponential objective on the span of centered statistics | Construct the optimizer for two bit means | A forced zero needs a smaller face |
+| [ENT-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/321) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) · `klDiv_eq_iSup_boundedTest` | Apply monotone convergence to clipped Fenchel objectives | Attainment for a positive biased bit | A point mass against a fair bit has no bounded maximizer |
 
 ### Information geometry and sufficiency
 
-| Package | Proof owner | First lemma | Positive check | Boundary check |
+| Package | Proof owner | Proof step | Positive check | Boundary check |
 | --- | --- | --- | --- | --- |
-| [GEO-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/322) | [`geometric_optimization.lean`](../../src/fep_formal/formal/geometric_optimization.lean) | Expand the centered score pairing | Fisher energy 5 on a nonuniform triangle | The ambient score has a null direction |
-| [GEO-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/323) | [`geometric_optimization.lean`](../../src/fep_formal/formal/geometric_optimization.lean) | Classify the uniform tangent form | Preserve energy 9/2 under splitting | Euclidean energy changes under splitting |
-| [GEO-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/324) | [`information_geometry.lean`](../../src/fep_formal/formal/information_geometry.lean) | Compute the conditional mean score | Recover a three-atom exponential family | A quadratic curve defeats global recovery |
+| [GEO-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/322) | [`geometric_optimization.lean`](../../src/fep_formal/formal/geometric_optimization.lean) · `categorical_lower_replicator` | Expand the centered score pairing | Fisher energy 5 on a nonuniform triangle | The ambient score has a null direction |
+| [GEO-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/323) | [`geometric_optimization.lean`](../../src/fep_formal/formal/geometric_optimization.lean) · `invariant_iff_scaled_fisher` | Classify the uniform tangent form | Preserve energy 9/2 under splitting | Euclidean energy changes under splitting |
+| [GEO-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/324) | [`information_geometry.lean`](../../src/fep_formal/formal/information_geometry.lean) and [`exponential_family.lean`](../../src/fep_formal/formal/exponential_family.lean) · `fisher_sufficiency` | Compute the conditional mean score | Recover a three-atom exponential family | A quadratic curve defeats global recovery |
 
 ### Path laws, control and the Schrödinger bridge
 
-| Package | Proof owner | First lemma | Positive check | Boundary check |
+| Package | Proof owner | Proof step | Positive check | Boundary check |
 | --- | --- | --- | --- | --- |
-| [PATH-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/325) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) | Normalize one more time step | Condition a three-step path on its last bit | A reachable row can have zero backward weight |
-| [PATH-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/326) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) | Prove the conditional partition identity | Tilt a fair row to (3/4, 1/4) | Global normalization can change the initial marginal |
-| [PATH-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/327) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) | Lift a specified endpoint coupling | The intermediate conditional is 1/16 | Identity dynamics cannot join unequal marginals |
-| [PATH-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/328) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) | Telescope one rescaling step | Recover the endpoint coupling of PATH-3 | Incompatible diagonal marginals yield a cycle |
+| [PATH-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/325) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) · `smooth_mass` | Normalize one more time step | Condition a three-step path on its last bit | A reachable row can have zero backward weight |
+| [PATH-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/326) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) · `unique_optimum` | Prove the conditional partition identity | Tilt a fair row to (3/4, 1/4) | Global normalization can change the initial marginal |
+| [PATH-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/327) | [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) · `bridge_minimum` | Lift a specified endpoint coupling | The intermediate conditional is 1/16 | Identity dynamics cannot join unequal marginals |
+| [PATH-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/328) | [`variational_duality.lean`](../../src/fep_formal/formal/variational_duality.lean) and [`temporal_inference.lean`](../../src/fep_formal/formal/temporal_inference.lean) · `tendsto_tv` | Telescope one rescaling step | Recover the endpoint coupling of PATH-3 | Incompatible diagonal marginals yield a cycle |
 
 ### Markov evolution and entropy production
 
-| Package | Proof owner | First lemma | Positive check | Boundary check |
+| Package | Proof owner | Proof step | Positive check | Boundary check |
 | --- | --- | --- | --- | --- |
-| [DYN-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/329) | [`continuous_time_markov.lean`](../../src/fep_formal/formal/continuous_time_markov.lean) | Bound a transition by one series term | A directed cycle reaches its two-step neighbor | A disconnected block stays unreachable |
-| [DYN-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/330) | [`continuous_time_markov.lean`](../../src/fep_formal/formal/continuous_time_markov.lean) | Differentiate an occupied coordinate | Strict KL decrease on a directed cycle | Steady current can coexist with zero derivative |
-| [DYN-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/331) | [`path_thermodynamics.lean`](../../src/fep_formal/formal/path_thermodynamics.lean) | Expand the stationary adjoint at one step | The stationary biased cycle costs n(log 2)/4 | At zero horizon both terms vanish |
-| [DYN-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/332) | [`continuous_time.lean`](../../src/fep_formal/formal/compositions/continuous_time.lean) | Derive the small-time off-diagonal limit | Biased cycle rate (log 2)/4 | One-way edges give infinite limiting rate |
+| [DYN-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/329) | [`continuous_time_markov.lean`](../../src/fep_formal/formal/continuous_time_markov.lean) · `transition_pos_iff_reachable` | Bound a transition by one series term | A directed cycle reaches its two-step neighbor | A disconnected block stays unreachable |
+| [DYN-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/330) | [`continuous_time_markov.lean`](../../src/fep_formal/formal/continuous_time_markov.lean) · `entropyProfile_hasDerivAt` | Differentiate an occupied coordinate | Strict KL decrease on a directed cycle | Steady current can coexist with zero derivative |
+| [DYN-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/331) | [`path_thermodynamics.lean`](../../src/fep_formal/formal/path_thermodynamics.lean) · `entropyProduction_markov_adjoint_split` | Expand the stationary adjoint at one step | The stationary biased cycle costs n(log 2)/4 | At zero horizon both terms vanish |
+| [DYN-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/332) | [`continuous_time.lean`](../../src/fep_formal/formal/compositions/continuous_time.lean) · `sampledProduction_tendsto_atTop` | Derive the small-time off-diagonal limit | Biased cycle rate (log 2)/4 | One-way edges give infinite limiting rate |
 
 ### Comparison of experiments and adaptive decisions
 
-| Package | Proof owner | First lemma | Positive check | Boundary check |
+| Package | Proof owner | Proof step | Positive check | Boundary check |
 | --- | --- | --- | --- | --- |
-| [EXP-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/333) | [`MathlibDeficiencyMinimum.lean`](../../specs/finite-map-information/MathlibDeficiencyMinimum.lean) | Contract total variation under a rectangular kernel | Simulate a split report and recombine it | Lower bounds cannot be added |
-| [EXP-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/334) | [`MathlibDeficiencyMinimum.lean`](../../specs/finite-map-information/MathlibDeficiencyMinimum.lean) | Elaborate the finite bilinear minimax lemma | Rectangular deficiency 3/8 | A constant reward gives no positive certificate |
-| [EXP-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/335) | [`MathlibApproximateSimulation.lean`](../../specs/finite-map-information/MathlibApproximateSimulation.lean) | Identify finite Bayes risk with row minima | Blind versus perfect bit has gap 1/2 | A point prior can hide a positive defect |
-| [EXP-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/336) | [`MathlibReadingHorizon.lean`](../../specs/finite-map-information/MathlibReadingHorizon.lean) | Expand one unnormalized purchase score | Adaptive cost 3/16 versus 5/16 | Buying and stopping can tie |
-| [EXP-5](https://github.com/ActiveInferenceInstitute/fep_formal/issues/337) | [`MathlibApproximateSimulation.lean`](../../specs/finite-map-information/MathlibApproximateSimulation.lean) | Prove the posterior barycenter identity | Split signals preserve posterior laws | Equal information does not order experiments |
+| [EXP-1](https://github.com/ActiveInferenceInstitute/fep_formal/issues/333) | [`MathlibDeficiencyMinimum.lean`](../../specs/finite-map-information/MathlibDeficiencyMinimum.lean) · `deficiency_triangle` | Contract total variation under a rectangular kernel | Simulate a split report and recombine it | Lower bounds cannot be added |
+| [EXP-2](https://github.com/ActiveInferenceInstitute/fep_formal/issues/334) | [`MathlibDeficiencyDuality.lean`](../finite-map-information/MathlibDeficiencyDuality.lean) · `payoff_duality` | Elaborate the finite bilinear minimax lemma | Rectangular deficiency 3/8 | A constant reward gives no positive certificate |
+| [EXP-3](https://github.com/ActiveInferenceInstitute/fep_formal/issues/335) | [`MathlibRandomization.lean`](../finite-map-information/MathlibRandomization.lean) · `native_randomization_value` | Identify finite Bayes risk with row minima | Blind versus perfect bit has gap 1/2 | A point prior can hide a positive defect |
+| [EXP-4](https://github.com/ActiveInferenceInstitute/fep_formal/issues/336) | [`MathlibReadingHorizon.lean`](../../specs/finite-map-information/MathlibReadingHorizon.lean) · `adaptivity_gap` | Expand one unnormalized purchase score | Adaptive cost 3/16 versus 5/16 | Buying and stopping can tie |
+| [EXP-5](https://github.com/ActiveInferenceInstitute/fep_formal/issues/337) | [`MathlibPosteriorOrder.lean`](../finite-map-information/MathlibPosteriorOrder.lean) · `posterior_comparison` | Prove the posterior barycenter identity | Split signals preserve posterior laws | Equal information does not order experiments |
 
 ## Integration and review
 

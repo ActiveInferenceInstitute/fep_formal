@@ -34,6 +34,7 @@ def test_svg_exposes_the_two_completions_and_joint_rows_as_text():
     svg = ElementTree.parse(Path(__file__).with_name("class-conditional.svg")).getroot()
     ns = "{http://www.w3.org/2000/svg}"
     assert svg.get("role") == "img"
+    assert svg.find(".//" + ns + "image") is None
     assert "zero probability" in svg.findtext(ns + "title", "")
     description = svg.findtext(ns + "desc", "")
     assert "first or fourth observation" in description

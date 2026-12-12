@@ -116,11 +116,14 @@ support, regularity and carrier assumptions. The
 [support-aware variational guide](docs/research/support-aware-variational-methods.md)
 explains the sparse-prior and finite-path extensions.
 
-The [mathematics roadmap](specs/mathematical-foundations/README.md)
-starts with two questions. How much does a repeated observation teach us
-after the first update? How can a stationary system still have a preferred
-direction of time? The proposed proofs connect Bayesian recovery, simplex
-geometry, path control and comparison of experiments.
+The [mathematical proof guide](specs/mathematical-foundations/README.md)
+connects Bayesian recovery, Fisher geometry, path control and comparisons
+of experiments. Follow an exact example through each layer. Repeating a
+perfect bit observation gives zero additional information. A stationary
+biased cycle still produces positive path entropy. A finite Schrödinger
+bridge changes endpoint probabilities while preserving conditional paths.
+The [kernel methods](docs/research/formal-kernel-methods.md) explain the
+support conditions and counterexamples.
 
 The generated [coverage report](docs/formalism-coverage.md) owns current counts
 and the exact topic-to-declaration join. The [maturity audit](docs/theorem-maturity-audit.md)
