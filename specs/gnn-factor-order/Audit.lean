@@ -1,4 +1,4 @@
-import FactorAxes
+import Representations
 
 open FEP.GnnFactorized FEP.GnnFactorized.AxisExamples FEP.GnnDenotation
 
@@ -21,6 +21,37 @@ example : ¬Function.Bijective (collision.read (fun _ => Bool)) := by
   intro h
   exact equal_cardinality_collision.2
     ⟨equal_cardinality_collision.1, (Naming.full_iff_lossless_bool collision).mpr h⟩
+
+open FEP.GnnFactorized.Representation
+
+-- Restriction succeeds exactly when the selected factors suffice.
+example : ∃! b, LikelihoodPayload b ∧ expand (S := fun _ => Bool) {true} b = sensor := by
+  apply (unique_restriction {true} (fun _ => false) sensor).mp
+  refine ⟨sensor_law, ?_⟩
+  intro s t h o
+  have key : s true = t true := congrFun h ⟨true, rfl⟩
+  simp only [sensor, key]
+
+example : ¬ ∃! b, LikelihoodPayload b ∧ expand (S := fun _ => Bool) {false} b = sensor :=
+  fun h => sensor_needs_axis ((unique_restriction {false} (fun _ => false) sensor).mpr h).2
+
+example : VectorLaw (fun _ : Unit => (1 : ℝ)) := (unit_habit _).2 rfl
+
+example : ¬ VectorLaw (fun _ : Unit => (0 : ℝ)) := by
+  simp [VectorLaw]
+
+example : VectorLaw (preferences (fun _ : Bool => -1)) := preferences_law _
+
+example : ¬ VectorLaw (fun _ : Bool => (-1 : ℝ)) := by
+  simp [VectorLaw]
+
+example : Matches twoFactorDoc [("A_m0", "LikelihoodMatrix")] := by
+  rw [matches_single]
+  decide
+
+example : ¬ Matches twoFactorDoc [("A_m0", "TransitionMatrix")] := by
+  rw [matches_single]
+  decide
 
 #print axioms FEP.GnnFactorized.Naming.checkFullOrder_eq_true
 #print axioms FEP.GnnFactorized.Naming.full_iff_bijective
@@ -49,3 +80,12 @@ example : ¬Function.Bijective (collision.read (fun _ => Bool)) := by
 #print axioms FEP.GnnFactorized.AxisExamples.sensitive_lawful
 #print axioms FEP.GnnFactorized.AxisExamples.same_tuple
 #print axioms FEP.GnnFactorized.AxisExamples.raw_swap_changes_entries
+#print axioms FEP.GnnFactorized.Representation.restrict_complete
+#print axioms FEP.GnnFactorized.Representation.expand_lawful
+#print axioms FEP.GnnFactorized.Representation.unique_restriction
+#print axioms FEP.GnnFactorized.Representation.sensor_law
+#print axioms FEP.GnnFactorized.Representation.sensor_needs_axis
+#print axioms FEP.GnnFactorized.Representation.unit_habit
+#print axioms FEP.GnnFactorized.Representation.preferences_law
+#print axioms FEP.GnnFactorized.Representation.add_constant
+#print axioms FEP.GnnFactorized.Representation.matches_single
