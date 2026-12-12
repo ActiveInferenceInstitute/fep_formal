@@ -1,5 +1,31 @@
 # Manuscript sources
 
+## Read the mathematical argument
+
+Start with the [abstract](01_abstract.md) and the
+[research questions](02a_introduction.md). The [methodology](03_methodology.md)
+separates hypotheses, mathematical statements and evidence of execution.
+For a short reading group, open the [finite lab](../../specs/mathematical-foundations/README.md#five-experiments)
+and pair one of its figures with a passage below. The identifiers in the
+left column are stable chapter filenames, independent of page numbering.
+
+| Chapter | What to look for | Question to test |
+| --- | --- | --- |
+| [04g](04g_finite_active_inference_kernel.md) | A common reverse channel and a decision tree with a free group observation | Can the same sensor minimize every loss? What changes if the group arrives first? |
+| [04h](04h_expanded_formalism_program.md) | Moment constraints, fixed-initial path control and alternating endpoint fits | Which mass does a single global normalizer move? Which conditional law survives both endpoint fits? |
+| [04i](04i_formalism_catalogue_155.md) | Transcript information, Fisher preservation and stationary currents | Do equal one-time laws imply equal path laws? Which experiment reverses the transition rule? |
+| [04j](04j_horizon2_smooth_stochastic_kernel.md) | Relative entropy as a supremum over bounded tests | Can the supremum be finite when no bounded test attains it? |
+| [08b](08b_mathematical_positioning_supplement.md) | Refinement of a simplex, posterior order and decision loss | How does a single prior hide a worst-case simulation error? |
+
+Use the [theorem locator](../research/mathematical-methods.md#find-a-mathematical-result)
+to check the corresponding Lean statement. The [limitations](05e_broader_impact_limitations.md)
+and [conclusion](06_conclusion.md) specify what would still be needed for
+an application. The generated catalogue appendix is a reference for the
+reviewed topic bodies. The reusable kernel and separate finite-decision
+proofs have their own [source map](../../specs/mathematical-foundations/README.md#implementation-matrix).
+
+## Build and identify the manuscript
+
 The release identity these sources render is version `2.2.0`, dated
 `2026-12-01`, under the scholarly concept DOI `10.5281/zenodo.19699233`. The
 release gate checks the same version and date in the InstituteOS sidecar

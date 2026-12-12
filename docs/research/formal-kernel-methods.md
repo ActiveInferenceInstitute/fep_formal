@@ -16,6 +16,39 @@ their copies under `lean/FepSketches/` are generated Lake inputs. The
 [formalism coverage report](../formalism-coverage.md) is the generated declaration
 inventory, not an authoring surface.
 
+## Changing state under a feedback policy
+
+The [two-observer derivation](../../specs/mathematical-foundations/feedback.md)
+compares models with different transition and sensing errors on the same
+ordered reports. The sixth [offline experiment](../../specs/mathematical-foundations/README.md#six-experiments)
+shows which part of the discrepancy is still visible after filtering.
+A second calculation demonstrates how a support restriction reverses a
+policy ranking when an outcome is forbidden.
+
+## Reproduce a result
+
+Use the [theorem guide](mathematical-methods.md#find-a-mathematical-result)
+to find the hypotheses. Then choose a calculation you can repeat
+independently of the [interactive lab](../../specs/mathematical-foundations/README.md).
+The lab rounds displayed values. The checks below use exact probabilities
+or algebraic expressions. Lean uses natural logarithms, so one bit of
+information equals `log 2` nats.
+
+| Lab | Set the controls | Independent check |
+| --- | --- | --- |
+| Information | Blank probability 1/2, three fresh readings | Only three blanks leave the bit unknown. Their probability is 1/8. The mean information is 7/8 bit and guess error is 1/16. [Transcript argument](#information-from-an-adaptive-sequence-of-readings) |
+| Decisions | Prices 1/8 and 1/4 | Each group has probability 1/2. The adaptive cost is 3/16. The better fixed menu costs 5/16. [Decision tree](#when-the-sensor-itself-is-a-decision) |
+| Geometry | First mass 1/3, equal split | The Fisher sum changes from `3 + 3/2` to `3 + 3/4 + 3/4`. [Tangent calculation](#multidimensional-information-geometry) |
+| Bridges | Positive reference, one row correction | The resulting entries in row order are `(10,5,8,16)/39`. The first column is short by 2/13. [Exact limiting table](support-aware-variational-methods.md#reconstruct-a-bridge-by-hand) |
+| Currents | Clockwise probability 1/2, four steps | The current per edge is `(1/2 − 1/4)/3 = 1/12`. The same-rule reverse costs `log 2` nats over four steps. [Path calculation](#relaxation-and-persistent-currents) |
+
+To reproduce a discrepancy, record the revision, controls, quantity and
+units. Check the support assumptions before comparing rounded values.
+For instance, a directed edge with zero reverse probability requires
+extended KL for the discrete path comparison. An infinite small-time
+rate in a strongly connected continuous-time chain has a different
+[limiting argument](#what-finer-sampling-reveals-about-irreversibility).
+
 ## Two theorem planes
 
 The project intentionally has two related theorem planes:
@@ -92,6 +125,11 @@ no effect. For q = (1/4, 1/4, 1/2), merge the first two inputs and leave the
 third distinct. The reverse splits the merged mass equally. It recovers
 (1/8, 1/8, 3/4) but loses (log 2)/4 nats for (1/4, 0, 3/4), even though
 both inputs give the same observations.
+
+Drop relative support and take disjoint point masses. For the channel
+with rows `(1,0)` and `(1/4,3/4)` the output KL is `log 4`, larger
+than the totalized input value 1. [Evaluate both conventions](../reference/python/methods.md#compare-two-kl-conventions)
+to see why the native data-processing inequality remains valid.
 
 ### Affine information projection
 
@@ -458,6 +496,59 @@ table, `payoffLowerBound_le` also proves that the checker's normalized
 payoff gap is a lower bound on every simulator's worst-row error.
 [Directed distances in both orders](../../specs/finite-map-information/directed-deficiency.svg) · [Native risk bound](../../specs/finite-map-information/MathlibApproximateSimulation.lean) · [API with exact certificate replay](../reference/python/methods.md#how-closely-can-one-channel-simulate-another)
 
+### From simulation to a decision problem
+
+Let P and Q share their finite truth set. Write `R(P,ρ,L)` for the minimum
+expected loss under prior ρ after observing P. A simulator from P to Q
+with worst-row error ε lets us use any Q decision rule after observing
+P. For losses in the unit interval, the extra expected loss is at most ε.
+The [finite randomization theorem](../../specs/finite-map-information/MathlibRandomization.lean)
+also gives the reverse bound. Some prior and loss attain the full gap,
+using the reports of Q as actions.
+
+```text
+δ(P,Q) = max over ρ and 0 ≤ L ≤ 1 of R(P,ρ,L) − R(Q,ρ,L).
+```
+
+The order of subtraction matters. For a blind P and a perfect bit
+sensor Q, classification with a fair prior gives 1/2. At a point prior
+the same task gives zero. A single positive prior does suffice if we
+compare **all convex functions** of the posterior. Exact simulation is
+equivalent to each such function having at least as large a mean under P
+as under Q. A simulator makes the Q posterior the conditional mean of
+the P posterior, so this direction follows from Jensen's inequality.
+The [posterior proof](../../specs/finite-map-information/MathlibPosteriorOrder.lean)
+uses positivity of the prior in the converse.
+
+[Two coordinate sensors](../reference/python/methods.md#compare-two-equally-informative-sensors)
+illustrate the difference between a scalar information score and this
+order. They reveal equal information and have directed distance 1/2
+both ways. Going from one to the other and back gives endpoint distance
+zero. [Upper bounds compose](../../specs/finite-map-information/MathlibDeficiencyMinimum.lean)
+by the triangle inequality. Adding the two lower bounds would give the
+false endpoint bound 1.
+
+### When the sensor itself is a decision
+
+Suppose two independent fair bits specify a group and a target. A free
+reading reveals the group. Sensor A reveals the target in group A and
+returns a blank elsewhere. Sensor B works in group B. A wrong guess
+costs one. At most one paid reading remains. In either group, stopping
+costs 1/2 and a matching sensor removes all prediction error.
+
+| Menu available after the group report | Cost in group A | Cost in group B | Mean cost |
+| --- | --- | --- | --- |
+| Stop everywhere | 1/2 | 1/2 | 1/2 |
+| A or stop | 1/8 | 1/2 | 5/16 |
+| B or stop | 1/2 | 1/4 | 3/8 |
+| A, B or stop | 1/8 | 1/4 | 3/16 |
+
+The fixed menus still allow stopping. Choosing a sensor after learning
+the group saves `5/16 − 3/16 = 1/8`. At a price of 1/2 for B, buying
+and stopping tie in group B. The [finite-horizon proof](../../specs/finite-map-information/MathlibReadingHorizon.lean)
+weights each purchase by the mass reaching its branch. An impossible
+branch therefore contributes zero without dividing by a zero probability.
+
 ### Replaying a saved optimum
 
 The rectangular example has two fair-coin source reports and three target
@@ -517,6 +608,20 @@ definitionally identical or prove blanket existence for arbitrary dynamics.
 
 ### Multidimensional information geometry
 
+For an interior categorical law p and zero-sum tangent v, lowering gives
+the covector with entries `vᵢ/pᵢ`. Raising a fitness vector f gives
+`pᵢ(fᵢ − Σⱼ pⱼ fⱼ)`. The maps invert one another on tangents and
+mean-zero covectors. Adding a constant to f leaves the tangent unchanged.
+
+Split the second atom of `(p,1−p)` into shares s and `1−s`, both positive.
+The tangent `(1,−1)` becomes `(1,−s,−(1−s))`. Its last two Fisher terms
+sum to `s/(1−p) + (1−s)/(1−p) = 1/(1−p)`. Its squared Euclidean length
+drops by `2s(1−s)`. A deterministic decoder merges the labels. The
+[rigidity theorem](../../src/fep_formal/formal/README.md#rigidity-under-probabilistic-refinement)
+requires invariance under every such stochastic refinement across all
+finite alphabets of size at least two. Together with continuity and
+positivity on tangents, this fixes the metric up to one positive scale.
+
 A finite score model carries a normalized outcome law, a score field in any
 finite parameter dimension, and the centered-score identity. Its Fisher matrix
 and bilinear metric are derived from the probability-weighted score Gram form.
@@ -539,17 +644,14 @@ all-four Fisher matrix and an explicit nonzero tangent with zero score pairing
 and zero Fisher norm, so identifiability fails. Positive definiteness and
 invertibility are therefore witnessed hypotheses, not vacuous interfaces.
 
-This is multidimensional finite linear algebra. The later geometric-
-optimization foundation adds categorical simplex tangents, scalar
-Cramér--Rao, invertible-chart natural-gradient equivariance, mirror descent,
-affine Bregman projection, and replicator equivalence. Neither layer constructs
-arbitrary smooth connections, curvature, general geodesic existence, or an
-infinite-dimensional statistical manifold. A separate finite scalar
-exponential-family foundation now supplies a differentiable family with
-positive support, log-partition gradient and Hessian, centered score,
-Fisher--variance equality, KL--Bregman duality, and mean-coordinate injection
-on intervals of positive variance. It closes a concrete dual-geometric family,
-not the general manifold and connection theory.
+The geometric optimization module also treats the scalar Cramér–Rao
+bound, natural-gradient equivariance under invertible chart changes,
+mirror descent and affine Bregman projection. The scalar exponential
+family module supplies a differentiable finite family with positive
+support, log-partition gradient and Hessian, centered score,
+Fisher–variance equality, KL–Bregman duality and mean-coordinate
+injection on intervals of positive variance. These proofs concern finite
+models and leave general connections, curvature and geodesic existence open.
 
 ### When does a channel preserve Fisher information?
 
@@ -559,7 +661,7 @@ The channel may have zero entries. The conditional mean at an unused
 output is set to zero.
 
 For a finite scalar exponential family with positive base weights and a fixed
-channel, `ScalarExponentialFamily.fisher_sufficiency` connects preservation
+channel, [`ScalarExponentialFamily.fisher_sufficiency`](../../src/fep_formal/formal/exponential_family.lean) connects preservation
 at a single parameter to three equivalent properties. The statistic is
 constant on each output fiber, one reverse channel recovers every law in
 the family, and every pairwise KL divergence is preserved.

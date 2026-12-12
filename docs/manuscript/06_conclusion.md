@@ -1,75 +1,134 @@
-# Conclusion and Future Work {#sec:conclusion_and_future_work}
+# Conclusion and future work {#sec:conclusion_and_future_work}
 
-This work turns a broad FEP-facing catalog into an auditable Lean package with explicit semantic maturity, composition, provenance, and visual diagnostics. Its principal result is inspectable semantic reach: {{semantic_dispositions.formalized}} of {{total_topics}} rows directly formalize their deliberately bounded claims, while the remaining rows retain explicit conditional or structural classifications rather than inheriting strength from compilation. The {{formalism.metrics.theorem_witnessed_relations}} authored cross-topic theorems make reuse inspectable, while the graph distinguishes {{formalism.metrics.formal_relation_witnesses}} derivations or identifications from {{formalism.metrics.formal_pairing_witnesses}} checked pairings. Capability status totals remain visible in the same generated graph. A manifested reusable kernel spans normalized finite and measure-theoretic probability, Bayesian inversion, variational and expected free energy, controlled and temporal inference, finite policy trees, causal interventions, native finite blankets, predictive coding, finite path and finite-state continuous-time thermodynamics, categorical and scalar exponential-family geometry, collective inference, finite risk, and learning/model evidence. H1 composes one selected subset into a single model-specific theorem: an exact learned and further-updated posterior, an asymmetric one-step decision, its emitted action and refresh transition, a full-support factorized invariant blanket law, and strict repository-real and Mathlib-native KL decrease on the same lifted posterior. It still does not supply generic blanket existence, transition-aware or EFE-optimal planning on that carrier, causal identification, unrestricted continuous-state active inference, multidimensional smooth-manifold geometry with dual connections, physical thermodynamic dissipation, or empirical validation of a biological model. This is not a proof of a universal FEP; it is a deep, inspectable library of exact finite, measure-theoretic, geometric, dynamical, learning-theoretic, and thermodynamic instances.
+Two perfect readings of one fair bit remove one bit of uncertainty.
+Counting each reading against the original prior gives twice that
+number. The difference is a choice of conditioning, and it persists
+even when the rest of the model stays fixed. This example motivates
+the main conclusion of the paper. To reuse an inference result, a
+reader needs to know which probability law, which information and
+which admissible actions the proof used.
 
-The mathematical supplement (Section @sec:math_positioning_supplement) makes this library's
-location and transfer requirements explicit. Compact finite-law topology,
-positive statistical charts, native measurable kernels and projected process
-laws contribute different parts of the theory. Worked passports connect exact
-results to proof routes and obstruction examples; the portable methods and
-shared visual model preserve their canonical contracts. The next mathematical
-step is a reviewed commuting bridge or substantive theorem under declared
-conditions, with its failure cases retained, rather than a semantic promotion
-from vocabulary or proximity in a feature representation.
+## Answers to the research questions {#sec:theoretical_synthesis}
 
-## Theoretical Synthesis: What Machine-Checked FEP Establishes {#sec:theoretical_synthesis}
+### What survives observation? {#sec:formal_adequacy}
 
-### Formal Adequacy as a Distinct Dimension of Theory Evaluation {#sec:formal_adequacy}
+A finite channel preserves the KL between two laws under relative
+support exactly when a common reverse channel recovers them both.
+For an entire family the answer depends on its structure. A fixed
+channel that preserves Fisher information at one parameter of a
+positive-base finite scalar exponential family permits recovery of
+every member. A general smooth curve can lose information invisible
+to its first derivative. In decisions, even equality of mutual
+information for two experiments at a given prior can leave them
+incomparable.
 
-Formal adequacy asks whether a proposition is well-typed, proved, explicit about assumptions, and non-vacuous at the intended scope. It is distinct from empirical adequacy and explanatory value. Lean can establish the first for an exact statement; it cannot infer that the statement is the right model of a living system.
+### What changes with the decision rule? {#sec:typology_of_results}
 
-### Typology of Results: Definitional, Structural, Quantitative {#sec:typology_of_results}
+For a fixed finite hidden state, policy trees with posterior updates
+have an exact information budget. The accumulated gain is the mutual
+information of the whole transcript. In the separate purchase problem,
+the order in which observations and choices occur affects which trees
+are legal. The two-sensor example saves $1/8$ in expected cost by
+allowing selection after the free reading. The result compares the best
+policies in each class, including the option to stop.
 
-The catalog contains definitions, structural laws, and quantitative inequalities, but these categories do not form an automatic ladder of scientific strength. A scalar inequality may be mathematically complete and scientifically remote; a definition may expose the precise object needed for a later deep theorem. The per-topic semantic review is therefore more informative than classifying declarations by syntax alone.
+### What does a decrease in relative entropy measure? {#sec:definitional_commitment}
 
-### Definitional Commitment via the Type System {#sec:definitional_commitment}
+For a positive finite transition matrix and positive initial and
+invariant laws, the fall in KL to stationarity equals a path comparison
+against the stationary adjoint, started at the actual endpoint law.
+Using the forward transition matrix again for the reverse experiment
+adds an expected row divergence. That term detects irreversibility
+even when the marginal distribution stays fixed. At finer sampling
+intervals a one-way jump can force the rate to diverge. Interpreting
+either KL cost as heat requires additional physical assumptions.
 
-The fep-005 row illustrates both the value and limit of definitional commitment. `fep005_partitionCover`, `fep005_disjoint`, and `fep005_existsUnique_block` give an exact finite labeled partition with unique membership. Those row declarations do not establish conditional independence, stationarity, or a dynamical Markov blanket. The maintained blanket foundation then introduces the missing probabilistic objects explicitly and proves finite positive-mass factorization, zero conditional mutual information, and a typed nontrivial one-step dynamic; fep-135--141 embed that carrier into native measures and prove one `CondIndepFun` instance plus rowwise preservation. H1 further proves that one full-support uniform law on sixteen Boolean $(I,S,A,E)$ states has the $P(S,A)P(I\mid S,A)P(E\mid S,A)$ factorization and is invariant under its selected refresh kernel. The remaining boundary is therefore generic existence, arbitrary-mixture closure, causal identification, and biological interpretation—not the absence of a concrete factorized invariant blanket model or every native bridge.
+### Scope of the catalog {#sec:catalogue_as_infrastructure}
 
-### The Catalog as Formal Review Infrastructure {#sec:catalogue_as_infrastructure}
+FEP_Formal links each topic to a statement, an assumption review and a
+test of its scope. The current review classifies
+{{semantic_dispositions.formalized}} of {{total_topics}} topics as
+directly formalized under their stated assumptions. These counts describe
+a curated set of mathematical claims. They give no estimate of how
+often a biological system satisfies those assumptions.
 
-The catalog is most useful as review infrastructure. A proposed extension must identify its primary invariant, theorem statement, assumptions, non-vacuity evidence, and acceptance probe. Generated coverage and receipt checks then make it difficult for a narrow compiler success to acquire a stronger title through prose drift.
+## Summary of contributions {#sec:summary_of_contributions}
 
-## Summary of Contributions {#sec:summary_of_contributions}
+The proofs connect several questions that are usually asked separately.
+For example, an information projection under moment constraints yields
+a coupling with prescribed marginals. That coupling determines a
+minimum-KL path law by retaining the conditional paths given their
+endpoints. For positive endpoint tables and positive target marginals,
+alternating row and column rescalings converge in total variation.
+Lifting the iterates preserves their total variation distances, so the
+convergence extends to the full path laws [@sec:finite_bridge_scaling].
 
-The package contributes:
+The mathematical supplement [@sec:math_positioning_supplement] places
+such examples alongside their assumptions and failure cases.
+The coverage graph distinguishes {{formalism.metrics.formal_relation_witnesses}}
+derivations or identifications from
+{{formalism.metrics.formal_pairing_witnesses}} pairings, for a total of
+{{formalism.metrics.theorem_witnessed_relations}} relations with named
+Lean witnesses. A pairing records that two statements hold together.
+Any proposed implication still needs a proof.
 
-1. a real `fep_formal` import namespace and isolated-wheel contract;
-2. one typed generation graph for metadata, semantic review, Lean bodies, YAML, and package data;
-3. native Mathlib posterior, KL, Gaussian, conditional-independence, and Markov-kernel formalizations;
-4. a manifested reusable kernel of foundations and leaf compositions for probability, information, variational and expected free energy, finite policy trees, temporal and causal inference, native blanket transfer, predictive coding, stochastic thermodynamics, scalar exponential-family geometry, collective inference, finite risk, and learning;
-5. one H1 finite synthetic reference-agent certificate connecting the exact two-observation posterior, one further update, a four-to-one asymmetric report decision, the selected positive-time refresh kernel, stationary blanket factorization and invariance, and same-posterior strict finite/native KL decrease;
-6. exact Bernoulli Fisher--Rao, Hellinger, stochastic-dynamics, entropy-production, and Landauer surfaces in the topic catalog;
-7. manifested composition leaves with **{{formalism.metrics.theorem_witnessed_relations}}** declaration-witnessed cross-topic relations, typed as derivational edges or non-implicational formal pairings, and an import-only aggregate;
-8. a warning-free aggregate plus declaration-resolution and axiom-audit acceptance target;
-9. source-bound native and full-report evidence contracts;
-10. generated formalism coverage, an offline SVG/HTML atlas whose import dependencies remain distinct from scientific edges, and a deterministic numerical formal-kernel dashboard with typed per-check relations and tolerances, plus fail-closed manuscript and theorem-reference audits.
+## Implications for active inference research {#sec:implications_for_active_inference_community}
 
-## Implications for the Active Inference Community {#sec:implications_for_active_inference_community}
+When two objectives appear to disagree, first compare their information
+sets and support assumptions. When two sensors appear equivalent, try a
+loss that distinguishes the states one sensor merges. When a model is
+stationary, specify the reverse experiment before reporting a path cost.
+These checks can expose a difference in the scientific question even
+when both calculations are correct.
 
-The practical implication is a change in review questions. Instead of asking only whether an equation looks familiar, readers can ask: which Lean object represents it, which theorem is primary, what hypotheses are used, is the hypothesis inhabited, does the theorem match the title, and what receipt proves that the current bytes compiled? These questions sharpen rather than settle the ongoing scientific debate.
+## Engineering outcomes and lessons {#sec:engineering_outcomes_and_lessons}
 
-## Engineering Outcomes and Lessons {#sec:engineering_outcomes_and_lessons}
+### Compilation evidence
 
-### Compilation Headline
+The rendered native rate is **`{{compile_rate.total}}`** from evidence
+kind `{{verify.evidence_kind}}`. Claim readiness is `{{verify.claim_ready}}`,
+with {{verify.warning_count}} warnings and {{verify.sorry_occurrences}}
+admitted proofs. Only a validated receipt for the current source supports
+a compilation claim.
 
-The rendered native rate is **`{{compile_rate.total}}`** from evidence kind `{{verify.evidence_kind}}`. Claim readiness is `{{verify.claim_ready}}`, with {{verify.warning_count}} warnings and {{verify.sorry_occurrences}} admitted proofs. Catalog generation alone cannot populate this headline.
+### Using Mathlib
 
-### Mathlib Integration Lessons
+The native divergence `InformationTheory.klDiv` can represent infinity.
+Converting an infinite extended nonnegative real to a real with
+`.toReal` returns zero. A finiteness proof before conversion is therefore
+part of the mathematical argument. The same discipline applies when
+a numerical implementation replaces a singular input by a default value.
 
-The most important correction was source-grounded: the pinned Mathlib already has native KL definitions and chain rules, the general KL data-processing theorem `InformationTheory.klDiv_comp_right_le`, posterior kernels, Gaussian laws, conditional independence, kernel invariance, and a real strong law. Directly compiling minimal probes prevented the manuscript from repeating obsolete ecosystem claims and enabled stronger theorem-level constructions. H1 uses the native data-processing surface for nonincrease and proves strict native and repository-real KL decrease separately on its explicit refresh model. The maintained fep-063 primary covers the real-valued finite-channel inequality under relative support, including shared zero-mass atoms; the stricter full-support API is retained. H1 does not remove those explicit support conditions or identify the inequality with physical dissipation. Nor does the pin justify claiming multidimensional smooth statistical-manifold geometry, generic blanket existence, or continuous-state stochastic dynamics; the finite continuous-time witnesses are deliberately narrower than the last target.
+### Assisted drafting
 
-### LLM-ITP Synergy
+A proposed change to a theorem may change its meaning even if the
+revised proof compiles. Reviewers need both statements and the evidence
+for the source that the compiler checked. A live workflow and a native
+compilation have separate acceptance criteria [@sec:execution_integrity].
 
-LLMs can help translate, explain, and review candidate statements. Their output remains proposal material. Compiler acceptance, semantic adequacy, and publication provenance are independent gates, and a baseline fallback must not be presented as validation of an LLM-refined proof.
+## Future work {#sec:future_work}
 
-## Future Work {#sec:future_work}
+Three extensions would test how far the present arguments travel.
 
-Posterior contraction itself is already proved on the selected two-hypothesis Gaussian-mean carrier of `FEP.PosteriorConvergence`. The highest-value next step for the empirical-prior strand is therefore to carry it across carriers: to connect finite Laplace risk transfer and the concentration machinery to posterior contraction for that estimator, minimax or empirical calibration on one sampling model, and to formalize a named empirical marginal-likelihood objective without extrapolating from H1's selected Boolean witness. Beyond that, depth should proceed through probability laws or learning over finite policy trees and EFE equivalence conditions, generalization of H1's selected invariant blanket to blanket existence and arbitrary-mixture closure, multidimensional smooth exponential-family geometry with dual connections, a general constrained maximum-entropy theorem, generic finite CTMC infrastructure, and one continuous-state diffusion case study. Shared library extraction should follow demonstrated cross-topic proof reuse rather than precede it.
+1. **Observation.** For a continuous observation model, identify when
+   one measurable reverse kernel works across a parameter family.
+   Different parameter values can have different exceptional sets.
+2. **Decisions.** With an evolving hidden state, compare information
+   about the terminal state with information about its entire path.
+   Specify which of these quantities enters an adaptive controller
+   and under what conditions it agrees with a stagewise objective.
+3. **Dynamics.** Relate the sampled relative entropy of an irreducible
+   finite generator to relative entropy on a space of jump trajectories.
+   The comparison would have to handle trajectories that are possible
+   in only one direction and justify the passage from finite grids
+   to a path measure.
 
-## Reproducibility Statement {#sec:reproducibility_statement}
+## Reproducibility statement {#sec:reproducibility_statement}
 
-The Python environment is lockfile-controlled; Lean and Mathlib are pinned in the Lake workspace; generated artifacts have drift checks; and native evidence can be reproduced with the sequence below. `fep-formal catalogue` appears before the manuscript drift check because `manuscript/manuscript_vars.yaml` and the generated appendix are build products rather than tracked sources: on a fresh checkout they do not exist yet, and the check that compares them to canonical data has nothing to compare.
+The following commands check the canonical sources, compile the topics
+and check the separate finite decision results. Run them from the
+repository root. The catalog step generates the manuscript variables
+and unified appendix needed by the subsequent rendering check.
 
 ```bash
 uv sync --locked --extra dev
@@ -77,23 +136,37 @@ uv run fep-formal setup
 uv run python scripts/_maint_build_topics_catalogue.py --check
 uv run python scripts/_maint_build_fep_all_lean.py --check
 uv run python scripts/_maint_build_formal_modules.py --check
-uv run python scripts/theorem_maturity_audit.py
+uv run python scripts/theorem_maturity_audit.py --check
 uv run python scripts/build_formalism_coverage.py --check
 uv run fep-formal atlas --check
 uv run python scripts/build_formal_kernel_dashboard.py --check
 uv run python scripts/audit_formalisms.py --receipt output/formalism-audit.json
 uv run fep-formal verify --fail-on-warnings --receipt output/native-verification.json
+uv run python specs/finite-map-information/check_mathlib_bridge.py
 uv run fep-formal catalogue
 uv run python scripts/render_manuscript.py --check
 uv run python docs/theorem_ref_audit.py
 ```
 
-Full Hermes/OpenGauss reproduction additionally requires the declared external capabilities and a validated full report. It is not required to reproduce native Lean results.
+A live Hermes/OpenGauss run additionally needs configured external
+services and its own validated report. Neither service is needed for
+the native proof checks.
 
-## Data Availability {#sec:data_availability}
+## Data availability {#sec:data_availability}
 
-Canonical sources, generated catalog data, topic and maintained foundation/composition Lean modules, semantic review records, coverage/atlas projections, and validation scripts are distributed with the repository. Provider credentials, local caches, and transient receipts are not source artifacts.
+The repository contains the canonical Lean sources, review records,
+generation scripts, finite decision examples and validation tools.
+Open `finite-lab.html` under `specs/mathematical-foundations/` in a
+browser to reproduce the five figures in [@sec:finite_lab_methods].
+The companion includes its numerical methods and display code and
+runs offline. Each panel links to its Lean sources. Generated reports
+identify the source used for an execution.
+Credentials and local compiler caches remain outside the source tree.
 
-## Closing Remark {#sec:closing_remark}
+## Closing remark {#sec:closing_remark}
 
-Formalization is most valuable here not as a seal of approval but as a disciplined way to discover exactly what has and has not been proved. The strengthened catalog now makes that distinction visible at the level of theorem, package, receipt, and manuscript.
+An exact second reading can confirm a value an agent already knows.
+The proof that it contributes zero further information depends on
+carrying the first reading into the second calculation. That is the
+kind of assumption a reader can now trace from a model definition to
+a result and its counterexample.

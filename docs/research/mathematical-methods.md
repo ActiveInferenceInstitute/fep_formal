@@ -32,6 +32,112 @@ topic labels its domains as inherited family context and retains its exact
 review contract. A union of family features does not certify every member as
 a theorem in every listed domain.
 
+## Find a mathematical result
+
+Start with the quantity you want to compare. For example, a sensor may
+preserve KL between **two chosen laws**, preserve Fisher information **at
+one parameter**, or simulate another experiment **for every input**.
+Each statement needs different evidence. The issue numbers below identify
+the [mathematical foundations work](../../specs/mathematical-foundations/README.md)
+and its interactive examples. They are independent of catalog topic IDs.
+
+### Read a statement from the checkout
+
+From the repository root in the [prepared environment](../guides/getting-started.md),
+pass any qualified name in the first four tables to the public command.
+
+```sh
+uv run --locked fep-formal --project-root . methods theorem \
+  FEP.DecisionRisk.finiteKL_eq_iff_common_reverse
+```
+
+Check `source_origin` is `checkout`. Read `result.statement` together with
+`result.namespace_variable_context`. In this example `hpq` requires positive
+reference mass at every atom used by the first law. In the conclusion
+the same reverse kernel R recovers **both** laws. R can still lose
+information about a third law. The [three-atom example](formal-kernel-methods.md#when-a-finite-channel-preserves-information)
+exhibits exactly that failure. Follow `result.source_owner` and
+`result.source_line` to read the proof, or [inspect several statements in Python](../reference/python/methods.md#read-a-proof-and-its-boundary-case).
+This command reads source text. The [validation ladder](formal-kernel-methods.md#validation-ladder)
+explains how to check compilation and axioms separately.
+
+### Relative entropy and prediction
+
+| Issue and question | Qualified Lean name | What to check first |
+| --- | --- | --- |
+| 317 · Can the channel be reversed for this pair? | `FEP.DecisionRisk.finiteKL_eq_iff_common_reverse` | Relative support. The posterior comparison ignores unused outputs. |
+| 318 · When is a policy's score zero? | `FEP.EFEPolicy.expectedFreeEnergy_eq_zero_iff_of_relativeSupport` | Preferences cover the predicted outcomes. Only occupied states need deterministic rows. |
+| 319 · What did the full transcript teach us? | `FEP.EFEPolicy.history_efe_budget` | A fixed latent state, fresh conditional readings and Bayesian updates at each reachable history. |
+| 320 · Which law minimizes KL with fixed moments? | `FEP.VariationalDuality.constrainedKL_projection` | Feasibility and a positive reference. The exponential formula holds on the union of feasible supports. |
+| 321 · Can bounded tests recover infinite KL? | `FEP.VariationalDuality.klDiv_eq_iSup_boundedTest` | Each measurable test has its own bound. The supremum uses extended values. |
+
+Compare [finite and extended policy scores](formal-kernel-methods.md#model-derived-active-inference)
+with [real attainment versus clipping](formal-kernel-methods.md#measure-level-variational-characterization-of-kl).
+A zero after clipping need not witness equality of the original real objective.
+
+### Geometry of a finite family
+
+| Issue and question | Qualified Lean name | What to check first |
+| --- | --- | --- |
+| 322 · When do two fitness vectors give the same tangent? | `FEP.GeometricOptimization.categorical_replicator_eq_iff` | Every mass is positive. Adding a constant leaves the tangent unchanged. |
+| 323 · What fixes the metric across dimensions? | `FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher` | Continuous positive tangent forms, interior laws, stochastic refinements with deterministic left inverses. |
+| 324 · Does one Fisher equality imply global recovery? | `FEP.ExponentialFamily.ScalarExponentialFamily.fisher_sufficiency` | A positive-base scalar exponential family and a fixed channel. |
+
+Try the [split from two atoms to three](../../src/fep_formal/formal/README.md#rigidity-under-probabilistic-refinement)
+and the [quadratic counterexample](formal-kernel-methods.md#when-does-a-channel-preserve-fisher-information).
+The first varies the outcome alphabet, the second the statistical family.
+
+### Conditioning, control and prescribed endpoints
+
+| Issue and question | Qualified Lean name | What to check first |
+| --- | --- | --- |
+| 325 · What does reweighting do to the path law? | `FEP.TemporalInference.WeightedPath.smooth_mass` | Nonnegative weights and a positive global normalizer. The initial law can change. |
+| 326 · What if the initial law is fixed? | `FEP.TemporalInference.WeightedPath.unique_optimum` | Positive temperature and competitors supported by the passive path law. |
+| 327 · Can both endpoint laws be fixed? | `FEP.TemporalInference.Bridge.bridge_minimum` | A positive reference endpoint table and a coupling with the required scaling. |
+| 328 · Do alternating corrections converge? | `FEP.VariationalDuality.Sinkhorn.tendsto_tv` | Positive reference entries and marginals, and a positive scaling with those marginals. |
+
+Use `FEP.TemporalInference.Bridge.scaling_exists` to obtain the scaling
+from positive data. [Reconstruct the bridge by hand](support-aware-variational-methods.md#reconstruct-a-bridge-by-hand)
+to see what changes when the endpoint masses change.
+
+### Time evolution and reversal
+
+| Issue and question | Qualified Lean name | What to check first |
+| --- | --- | --- |
+| 329 · Which transitions can occur? | `FEP.ContinuousTimeMarkov.FiniteRateGenerator.transition_pos_iff_reachable` | Positive time. A finite walk may include several jumps. |
+| 330 · How fast does KL to equilibrium fall? | `FEP.ContinuousTimeMarkov.FiniteRateGenerator.entropyProfile_hasDerivAt` | Positive current law at a positive time and a positive stationary reference. |
+| 331 · Which cost survives at stationarity? | `FEP.PathThermodynamics.entropyProduction_markov_adjoint_split` | Positive kernel and laws. Start the reverse experiment at the actual endpoint. |
+| 332 · Can the small-time rate diverge? | `FEPComposed.sampledProduction_tendsto_atTop` | Strong connectivity, a positive starting law and a positive jump with no direct reverse rate. |
+
+In a directed cycle, a reverse **transition** can occur by two jumps even
+when the reverse **rate** is zero. This distinguishes
+[reachability](formal-kernel-methods.md#from-generator-edges-to-transition-support)
+from [finite entropy production per unit time](formal-kernel-methods.md#what-finer-sampling-reveals-about-irreversibility).
+
+### Comparing experiments and choosing readings
+
+These five results live in the [finite decision project](../../specs/finite-map-information/README.md#proofs-and-executable-checks).
+Open the linked source for each declaration. The package's `methods theorem`
+index covers the catalog and its maintained formal resources. The decision
+project has its own native checker.
+
+| Issue and question | Lean source and declaration | What to check first |
+| --- | --- | --- |
+| 333 · How do simulation errors compose? | [`deficiency_triangle`](../../specs/finite-map-information/MathlibDeficiencyMinimum.lean) | Keep source and target in order. Upper bounds compose by addition. |
+| 334 · Can a reward certify the best possible error? | [`payoff_duality`](../../specs/finite-map-information/MathlibDeficiencyDuality.lean) | Check the sum of row ranges before normalizing a payoff gap. |
+| 335 · Which risk gap witnesses that error? | [`native_randomization_value`](../../specs/finite-map-information/MathlibRandomization.lean) | Optimize over priors and losses in the unit interval. |
+| 336 · What is a contingent purchase worth? | [`GroupTarget.adaptivity_gap`](../../specs/finite-map-information/MathlibReadingHorizon.lean) | Include the price on every branch where a reading is purchased. |
+| 337 · Can one prior determine the order? | [`posterior_comparison`](../../specs/finite-map-information/MathlibPosteriorOrder.lean) | The prior covers every truth and the comparison uses every convex posterior test. |
+
+Run the [exact sensor comparison](../reference/python/methods.md#compare-two-equally-informative-sensors)
+without a compiler. For native evidence use the full checker below after
+the [pinned workspace setup](lean4.md#lock-preserving-setup). The shorter
+`--finite` mode skips these five results.
+
+```sh
+uv run --locked python specs/finite-map-information/check_mathlib_bridge.py
+```
+
 ## Portable API and CLI
 
 The default reads generated YAML resources and canonical Lean resources in the

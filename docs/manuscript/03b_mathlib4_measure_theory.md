@@ -20,7 +20,16 @@ The generated coverage report derives the exact import surface. Representative d
 
 The catalog wraps these declarations in topic-local theorems rather than copying their proofs.
 
-The project-local finite information layer goes further at its explicitly finite, full-support scope. It proves conditional entropy and conditional KL definitions, a joint/channel KL chain rule, the resulting prior-marginal KL bound, independent-product additivity, and the entropy identity and cardinality bound for mutual information. These are finite-sum theorems over the shared generative carrier; they are not presented as generic measure-theoretic data-processing or disintegration results.
+The finite information layer uses real sums. The bridge to native KL
+requires care at zero mass. For a finite law $p$ and reference $q$,
+let $p\ll q$ mean that $q(x)=0$ implies $p(x)=0$. The real sum and
+the native divergence of the corresponding discrete measures agree
+under this hypothesis, after embedding the real result into the
+extended nonnegative reals. If $p$ and $q$ are distinct point masses,
+the implemented real KL has value one, the totalized cross-entropy
+has value zero and the native KL is infinite. Consequently, rewriting
+the first quantity as cross-entropy minus entropy also needs a support
+check.
 
 ### Coverage Map and Dependency Graph {#sec:coverage_map_and_dependency_graph}
 
@@ -36,7 +45,14 @@ Finite-policy existence, nonnegative aggregation, and basic probability normaliz
 
 #### Geometry, Mechanics, and Thermodynamics ({{areas.InfoGeometry.count}} + {{areas.BayesianMechanics.count}} + {{areas.Thermodynamics.count}} topics) {#sec:geometry_mechanics_thermodynamics_coverage}
 
-Native KL and posterior laws are direct, and the Bernoulli family has an exact Fisher metric, natural gradient, Fisher--Rao distance, and Hellinger divergence. Finite categorical score geometry supplies tangent positivity, full-rank and null witnesses, pullback, scalar Cramér--Rao, chart-equivariant natural gradients, mirror descent, Bregman projection, and replicator equivalence. The later scalar exponential family adds full-support normalization, log-partition derivatives, Fisher--variance equality, KL--Bregman duality, and interval-local mean-coordinate injection. Finite NESS current, path-law fluctuation identities, Jarzynski normalization, reversible KL dissipation, and an exact two-state continuous-time semigroup/master equation are direct at their stated finite scopes. The remaining frontier is general smooth-manifold structure, generic CTMC and continuous stochastic path measures, and PDE-level stationarity.
+The geometry results cover the Bernoulli family, categorical tangent
+spaces and selected exponential and Gaussian families. They use
+positivity or explicit restrictions to the support wherever a score
+divides by probability. The dynamics results include finite generators,
+positive-time reachability, entropy dissipation and sampled path laws.
+We can compare these to the selected Gaussian transition families in
+[@sec:h2_semigroups] at the level of transition kernels. A law on
+continuous trajectories would require an additional construction.
 
 ### The Import Pattern Strategy {#sec:the_import_pattern_strategy}
 
@@ -58,6 +74,25 @@ $$ {#eq:mathlib_vfe_kl}
 
 fep-002 formalizes the algebraic KL remainder in the native extended codomain: surprisal plus `klDiv` is at least surprisal, and equality holds at the posterior under `SigmaFinite`. That row does not derive `p(o)` or the posterior from a joint measure. fep-014 separately proves KL nonnegativity, self-zero, zero characterization, and the composition-product chain rule. The maintained finite model closes the corresponding discrete bridge by constructing predicted evidence and a posterior from normalized kernels, then proving VFE attainment and a support-qualified equality characterization. This layered design avoids pretending that a library theorem alone supplies the generative-model interpretation or that the finite real-valued result automatically lifts to arbitrary measures.
 
-### Gap Analysis: What Mathlib4 Does Not Yet Provide {#sec:gap_analysis}
+### From a library inequality to an equality criterion {#sec:gap_analysis}
 
-At this pin, Mathlib exposes generic measure-KL data processing under a Markov kernel as `InformationTheory.klDiv_comp_right_le`. That upstream theorem is not part of fep-014's maintained theorem surface, and fep-063 remains the project's support-qualified, strictly positive finite-channel theorem over totalized real KL rather than an unconditional bridge to native extended KL. The project does provide native measure-KL information gain; finite entropy, KL, and mutual information; both EFE decompositions on a shared policy-conditioned carrier; a complete Bernoulli Fisher--Rao instance; arbitrary finite-dimensional Fisher score geometry; a scalar exponential family; and a normalized finite blanket factorization whose weighted-Dirac embedding satisfies native `CondIndepFun`. The remaining gaps are a general finite-to-measure conditional-information equivalence, smooth manifold and connection theory, generic blanket existence or invariance, and Itô/Langevin and Fokker--Planck developments beyond the exact Boolean continuous-time chain. The coverage audit distinguishes these project obligations from confirmed upstream-library limitations.
+Mathlib's `InformationTheory.klDiv_comp_right_le` states the
+data-processing inequality for measure KL under a Markov kernel.
+Topic fep-063 works with the finite real divergence and a relative
+support hypothesis. In the finite proof, a common channel $K$ sends
+$p,q$ to $pK,qK$. The output law $pK$ also satisfies $pK\ll qK$.
+For an occupied output $y$ we can therefore form both posteriors,
+and the gap in data processing is
+
+$$
+D(p\|q)-D(pK\|qK)
+   = \sum_{y:(pK)(y)>0}(pK)(y)\,
+       D\bigl(p(\cdot\mid y)\|q(\cdot\mid y)\bigr).
+$$
+
+Each summand is nonnegative. Equality forces agreement of the
+posteriors wherever $pK$ places mass. The Bayesian reverse under $q$
+then recovers both input laws [@sec:finite_channel_recovery]. The
+passage from this finite argument to general spaces would require
+suitable conditional laws, almost-everywhere statements and care
+with the difference of two potentially infinite divergences.

@@ -119,11 +119,25 @@ $$
 
 The ambient coordinate count is $n$, whereas the simplex dimension is $n-1$.
 A singular ambient representation can therefore coexist with a positive
-metric on the actual tangent space. The maintained geometric-optimization
-foundation supplies an exact two-outcome tangent-spanning and full-rank
-example. The diagonal weighted quadratic form of `fep-004` and the Bernoulli
-calculation of `fep-038` should be interpreted through their own assumptions
-and the reviewed specialization, rather than as a universal Fisher manifold.
+metric on the actual tangent space. The geometric-optimization foundation
+constructs this pairing for **every** positive finite categorical law
+(`categorical_metric_on_tangents`). Lowering a tangent $v$ produces
+the covector $v_i/p_i$. In the opposite direction, any covector $f$
+defines the tangent
+
+$$
+v_i=p_i\!\left(f_i-\sum_j p_j f_j\right).
+$$ {#eq:categorical_raising}
+
+The subtraction ensures $\sum_i v_i=0$. Evaluating the pairing on
+$v$ and another tangent $w$ gives $\sum_i f_iw_i$, since the constant
+term multiplies $\sum_i w_i=0$. Adding a constant to $f$ changes
+nothing, and this accounts for the entire ambiguity
+(`categorical_replicator_eq_iff`). At $p=(1/2,1/3,1/6)$,
+$v=(1,-1,0)$ lowers to $(2,-3,0)$ and has squared length $5$.
+Raising that covector by [@eq:categorical_raising] returns $v$.
+This inverse acts on the simplex tangent. The ambient score map
+annihilates the mass vector $p$ itself.
 
 More generally, for an identifiable smooth family $p_\theta$, the score
 Gram matrix is
@@ -155,6 +169,50 @@ explained in [@sec:h2_information_geometry].
 
 ![Fisher geometry of explicit formula examples. The Bernoulli interior information is $1/(p(1-p))$. For the independent duplicated-mean Gaussian example with variance two, the pullback matrix has eigenvalues zero and one, so the direction $(1,-1)$ is unidentifiable. This explanatory Gaussian example is distinct from the source's duplicated Bernoulli matrix, and the plotted values are numerical analysis rather than a proof receipt.](../../output/figures/mathematical-fisher-geometry.png){#fig:math_fisher_geometry width=100%}
 
+### What a lossless split requires of a metric {#sec:categorical_refinement}
+
+Suppose a label of mass $2/3$ is split into two labels with equal
+conditional probabilities. A deterministic reader can merge them
+back. The law $p=(1/3,2/3)$ becomes uniform on three labels and
+$v=(1,-1)$ becomes $w=(1,-1/2,-1/2)$. Should this extra random label
+change statistical length? The Fisher calculation gives
+
+$$
+g_p(v,v)=3+\frac32=\frac92,\qquad
+g_{pK}(w,w)=3\left(1+\frac14+\frac14\right)=\frac92.
+$$ {#eq:categorical_split_energy}
+
+For the same split in [@eq:categorical_split_energy], the Euclidean
+squared lengths are $2$ and $3/2$ respectively.
+Invariance under permutations alone would allow that discrepancy.
+Complete erasure goes further and sends the nonzero tangent to zero.
+The reader can undo the split, but cannot undo the erasure.
+
+The converse is `invariant_iff_scaled_fisher` in
+`FEP.GeometricOptimization.Refinement`. Consider a family of bilinear forms
+across all finite alphabet sizes at least two. Assume positivity on
+nonzero zero-sum tangents and continuity in the interior law at fixed
+tangents. Invariance under every stochastic split with a deterministic
+left inverse and positive output law holds exactly when there is a
+**single** $c>0$ such that
+
+$$
+g_p(u,v)=c\sum_i u_i v_i/p_i
+$$ {#eq:categorical_refinement_scale}
+
+on these tangents in every dimension.
+
+At a uniform law, permutations make the pairings of centered unit
+vectors depend only on whether the two indices agree. These vectors
+span the tangent space and sum to zero, leaving one scale. Refining
+two uniform laws to a common size relates their scales. If
+$p_i=k_i/N$ with positive integer $k_i$, split atom $i$ into $k_i$
+equiprobable labels. Each lifted tangent coordinate is $u_i/k_i$.
+The uniform calculation now contributes
+$cN k_i(u_i/k_i)(v_i/k_i)=cu_iv_i/p_i$ from that block. Continuity
+extends [@eq:categorical_refinement_scale] to real interior laws.
+The argument imposes no value on a boundary atom with $p_i=0$.
+
 ### Boundary topology and optimization
 
 The closed simplex includes lower-dimensional support faces. Compactness of
@@ -164,8 +222,10 @@ variational-duality foundation does exactly this for nonempty finite
 fixed-source rate-distortion problems:
 `FEP.VariationalDuality.isCompact_rateDistortionFeasibleMasses` and
 `FEP.VariationalDuality.rateDistortion_exists_minimizer`.
-This is substantive topology already present in FEP Formal. It is neither
-general strong duality nor a sharp closed-form distortion curve.
+The additional finite dual-supremum theorem and the exact
+Boolean curve have their own arguments in [@sec:math_packet_distortion].
+For affine equalities, [@sec:affine_information_projection] shows how
+the union of feasible supports determines where the multipliers apply.
 
 Boundary conventions matter independently of compactness. In the maintained
 finite information foundation, disjoint Boolean point masses have totalized
@@ -460,7 +520,9 @@ nonzero null tangent $(1,-1)$. Its failure of identifiability is proved by
 `duplicatedFairBernoulli_not_identifiable`, not merely observed in a numerical
 eigensolver.
 
-The categorical example explains an apparent discrepancy. Its ambient
+The refinement argument in [@sec:categorical_refinement] compares
+metrics across alphabet sizes. Even at a fixed size, the domain of the
+metric matters. Its ambient
 two-coordinate score representation is redundant, yet on the simplex tangent
 $\{(v_1,v_2):v_1+v_2=0\}$ the pairing is positive for every nonzero
 tangent. `FEP.GeometricOptimization.twoCategoricalTangent_spans` proves
@@ -2009,11 +2071,11 @@ conditioning guarantees.
 
 ## Next mathematical packets and precise proof obligations {#sec:math_research_packets}
 
-The strongest research program follows the seams already exposed by exact
-results. The packets below are proposed extensions. Each starts from a named
-source capability, identifies a specific new statement, and includes an
-obstruction that prevents an overly broad conclusion. None is counted as a
-new canonical theorem in this supplement.
+The following sections distinguish proved results from proposed
+extensions. The distinction matters when a construction for a specific
+carrier suggests an analogous theorem for a larger class. For example,
+[@eq:categorical_raising] solves the categorical tangent problem,
+while a redundant score model may have many independent null directions.
 
 ### Score rank, identifiable quotients, and natural gradients {#sec:math_packet_score_rank}
 
@@ -2048,13 +2110,13 @@ and compatibility with the intended parameter map.
 
 ### Support-safe information transfer and convergence {#sec:math_packet_support}
 
-The exact weighted-Dirac KL bridge supplies the representation step. A useful
-next theorem would package the relative-support premise and its behavior
-under mapping, joint construction, and kernel composition, rather than ask
-every application to rediscover it. The joint/product-marginal comparison is
-an attaining example because support inclusion follows from marginalization;
-a point mass compared with a reference assigning it zero mass is the refusal
-case.
+The weighted-Dirac KL identity in `FEP.DecisionRisk` uses relative
+support. `predictive_relativeSupport` propagates it through a channel,
+and `joint_relativeSupport_productMarginals` derives it directly for
+a joint law against the product of its marginals. These are the
+support facts behind finite information transfer. The loss formula
+[@eq:finite_recovery_gap] also specifies exactly what must be
+recovered for equality.
 
 For limits, the desired statement must choose the topology. On a finite
 alphabet with reference masses uniformly bounded below by $\delta>0$, the
@@ -2141,15 +2203,16 @@ should name a selected semigroup, an initial-law class with finite KL, and
 constants $C,\lambda$ before seeking a bound such as
 $D(\mu_t\Vert\rho)\leq C e^{-\lambda t}$.
 
-For an entropy-dissipation route, the added obligations include a generator,
-a density class preserved by the evolution, differentiation under the
-integral, integration by parts, and the functional inequality with its
-normalization. The upstream logarithmic-Sobolev family motivates this packet,
-but an inspected manuscript does not provide these obligations in the FEP
-namespace. Degenerate invariant laws and infinite initial KL are useful
-boundary controls. A selected Gaussian closed-form decay result would be a
-bounded first target; a general nonlinear theorem should not be inferred
-from it.
+The finite-generator calculation in [@eq:finite_generator_dissipation]
+already differentiates KL and determines when the derivative vanishes.
+To obtain a uniform exponential bound by this route one needs a further
+inequality. For example, bounding dissipation below by $\lambda$
+times KL at every positive time would make
+$e^{\lambda t}D(\mu_t\Vert\rho)$ nonincreasing. Strict decrease alone
+gives no such constant. For a diffusion one must also justify the
+generator domain, preservation of the density class, differentiation
+under the integral and any integration by parts. Degenerate invariant
+laws and infinite initial KL test these assumptions.
 
 ### Continuous paths, singular grids, and constitutive calibration {#sec:math_packet_paths}
 
@@ -2557,8 +2620,152 @@ above the eventual optimum.
 
 <!-- decision-excerpt:end -->
 
-A policy comparison additionally fixes the information budget and admissible
-class. The finite open-loop embedding and H3 measurable two-step comparison
+#### Which loss detects a simulation error? {#sec:experiment_risk_order}
+
+The rectangular example in [@sec:rectangular_deficiency_certificate]
+admits a decision interpretation. Replace each payoff by one minus
+that payoff. With equally likely inputs, every report after the
+uninformative source has risk $1/2$. After the target, A and C identify
+the input. Only B leaves a tie. It occurs with probability $1/4$ and
+its conditional error is $1/2$, so the optimal target risk is $1/8$.
+The disadvantage $1/2-1/8=3/8$ equals the **minimum** simulation
+error over all reporting matrices. The following argument explains
+why such an attaining decision problem always exists.
+
+Let $P,Q$ be real finite experiments with common truth set $\Theta$
+and report sets $X,Y$, all nonempty. For a prior $\pi$ and loss
+$0\leq\ell\leq1$ on a finite nonempty action set $A$, the optimal
+risk is
+
+$$
+R(P,\pi,\ell)=\sum_x\min_{a\in A}
+       \sum_\theta \pi_\theta P_{\theta x}\ell(\theta,a).
+$$ {#eq:experiment_finite_risk}
+
+A randomized decision takes a convex combination of the costs at
+each signal and cannot improve on their minimum. A minimizing action
+at each signal attains the sum, including on null signals where all
+costs vanish. In the separate finite decision study,
+`FEP.DeficiencyCertificate.native_risk_eq` identifies this expression
+with Mathlib's Bayes risk after embedding in the nonnegative extended
+reals. Finiteness permits subtraction in the reals.
+
+Take $A=Y$. For a stochastic matrix $K$ from $X$ to $Y$, allow a
+tester to choose a probability vector $\pi$ on $\Theta$ and numbers
+$0\leq W_{\theta y}\leq\pi_\theta$. Its payoff is
+
+$$
+L(K,\pi,W)=\sum_{\theta,y} W_{\theta y}
+          \bigl[Q_{\theta y}-(PK)_{\theta y}\bigr].
+$$ {#eq:experiment_test_payoff}
+
+For fixed $K$, put all prior mass on a worst row and select its
+positive differences. They sum to half the row's $\ell^1$ discrepancy
+because the row difference sums to zero. The maximum is therefore the
+worst-row total variation. The two strategy sets are compact and
+convex and the payoff is affine in each argument. The saddle point in
+`deficiency_game_value` gives
+
+$$
+\delta(P,Q)=\min_K\max_{\pi,W}L(K,\pi,W)
+           =\max_{\pi,W}\min_K L(K,\pi,W).
+$$ {#eq:experiment_deficiency_game}
+
+This saddle point also explains the payoff normalization in the
+certificate. Write $w$ for the sum of the ranges of the rows of $W$.
+For an admissible tester, $w\leq\sum_\theta\pi_\theta=1$.
+The target payoff minus the best simulated payoff is at most
+$w\delta(P,Q)$. If $\delta(P,Q)>0$, an attaining tester in
+[@eq:experiment_deficiency_game] therefore has $w=1$. The normalized
+payoff bound attains the same optimum (`payoff_duality`).
+A table with zero total range supplies the lower bound zero.
+
+For an attaining tester, set $\ell(\theta,y)=1-W_{\theta y}/\pi_\theta$
+when $\pi_\theta>0$ and choose any allowed loss otherwise. Minimizing
+[@eq:experiment_test_payoff] over $K$ now gives optimal source risk
+minus the risk of **reporting the target signal itself**. Optimizing
+the target decision can only increase this gap. Conversely, simulating
+the target and following its optimal rule bounds the gap by
+$\delta(P,Q)$. The bounds coincide, proving
+
+$$
+\delta(P,Q)=\max_{\pi,\,0\leq\ell\leq1}
+    \bigl[R(P,\pi,\ell)-R(Q,\pi,\ell)\bigr],\qquad A=Y.
+$$ {#eq:experiment_risk_equality}
+
+In [@eq:experiment_risk_equality] the target alphabet suffices to
+exhibit the worst disadvantage.
+The upper bound holds for **every** finite action set
+(`randomization_criterion`). At zero, exact simulation is equivalent
+to universal risk dominance. The real saddle point proves attainment.
+A finite search still needs its own witnesses to certify a reported
+interval [@sec:partial_deficiency_certificate].
+
+**What composes?** If two successive simulators have worst-row errors
+at most $u,v$, the composed simulator has error at most
+$\min(1,u+v)$. The second channel contracts the first discrepancy,
+then the triangle inequality adds the second. Minimizing gives
+the directed triangle inequality (`deficiency_triangle`). Taking
+the maximum of the two directions gives a pseudodistance whose zero
+classes consist of mutually simulable experiments. For example,
+splitting a binary label into two sublabels and then merging them
+recovers the original report exactly. The intermediate probabilities
+$(1,1,0)/2$ and $(5,5,0)/10$ agree despite different ticket scales
+(`split_merge_replay`).
+
+Lower bounds require separate evidence. Let $P$ reveal the first of
+two bits, $Q$ the second and $R$ the first again. Each adjacent deficiency is $1/2$. Indistinguishable
+truths require opposing reports, and a fair guess attains this bound.
+The endpoint deficiency is zero (`crossed_bit_chain`).
+
+#### How one prior can compare all decisions {#sec:posterior_convex_order}
+
+A fixed prior need not expose the largest risk gap. A point prior
+even makes a blind and a perfect bit equally useful for every loss.
+Nevertheless, fix any **positive** reference prior $\rho$. Under this
+prior denote the signal masses of $P,Q$ by $m_x,n_y$ and their
+posterior probability vectors by $p_x,q_y$. Simulation $Q=PK$
+produces a coupling $C_{xy}=m_xK_{xy}$ with
+
+$$
+\sum_x C_{xy}p_x=n_y q_y.
+$$ {#eq:posterior_barycenter}
+
+Thus the mean of the source posterior conditional on a target signal
+is the target posterior. Conversely, from a coupling satisfying
+[@eq:posterior_barycenter] take $K_{xy}=C_{xy}/m_x$ on occupied
+rows. Substitute the Bayes formulas and cancel $\rho_\theta>0$ in
+each coordinate to obtain $Q=PK$. Null rows are arbitrary and
+contribute zero to the sums.
+
+Jensen's inequality now gives
+$\sum_x m_x\phi(p_x)\geq\sum_y n_y\phi(q_y)$ for every real convex
+function on the probability simplex. For the converse, encode any
+decision problem with prior $\pi$ as the convex test
+
+$$
+\phi(r)=\max_a\left[-\sum_\theta
+             r_\theta\frac{\pi_\theta}{\rho_\theta}\ell(\theta,a)\right].
+$$ {#eq:posterior_reweighted_test}
+
+The source mean of [@eq:posterior_reweighted_test] is $-R(P,\pi,\ell)$ by
+[@eq:experiment_finite_risk], and similarly for the target. Hence
+the convex inequalities recover all decision comparisons. This
+proves the equivalence of simulation, coupling and convex order
+(`posterior_comparison`). Equality for every convex test characterizes
+mutual simulation (`posterior_equivalence`).
+
+Splitting each report of a perfect bit into two fair labels leaves
+the posterior distribution unchanged. By contrast, under a fair
+two-bit prior, revealing either coordinate yields $\log 2$ nats.
+The convex test $|r(X_1=1)-1/2|$ has mean $1/2$ for the first
+experiment and zero for the second. Interchanging the coordinates
+reverses the inequality. The experiments are incomparable despite
+equal mutual information (`fair_bits_incomparable`).
+
+In [@sec:posterior_convex_order] the observer receives one signal
+from either experiment. A policy comparison also fixes the information
+budget and admissible class. The finite open-loop embedding and H3 measurable two-step comparison
 provide exact containment witnesses. A new claim about the value of sensing,
 memory, or feedback should specify what is held fixed and prove either
 containment, a strict gap, or non-comparability. This makes memory-limited

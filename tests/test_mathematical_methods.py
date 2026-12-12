@@ -42,6 +42,8 @@ from fep_formal.methods import (
 )
 from fep_formal.methods import model as model_module
 from tests._support.fast_relaxation_review import fast_relaxation_theorem_extension
+from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
+from tests._support.feedback_review import feedback_extension
 from tests._support.finite_math_review import finite_math_extension
 from tests._support.lean_module_contract import (
     exact_information_review,
@@ -211,6 +213,8 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
     from tests._support.landauer_epoch import theorem_extension
 
     math_extension = finite_math_extension(declarations)
+    feedback = feedback_extension(declarations)
+    assert math_extension.isdisjoint(feedback)
     landauer_extension = theorem_extension(declarations)
     kernel_action_extension = gaussian_kernel_action_theorem_extension(declarations)
     for selected in sorted(kernel_action_extension):
@@ -299,6 +303,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - kernel_action_extension
             - landauer_extension
             - math_extension
+            - feedback
             - {factorized_vector_law}
         )
         == 2196
@@ -366,6 +371,45 @@ def test_finite_math_extension_rejects_missing_moved_or_changed_types(packaged):
     }
     with pytest.raises(AssertionError):
         finite_math_extension(changed)
+
+
+def test_feedback_review_rejects_owner_and_statement_drift(packaged):
+    declarations = packaged.as_dict()["theorem_analysis"]["declarations"]
+    feedback = feedback_extension(declarations)
+    assert len(feedback) == 84
+    for owner, names in FEEDBACK_THEOREMS.items():
+        earlier = next(
+            name
+            for name, row in declarations.items()
+            if row["source_owner"] == owner and name not in feedback
+        )
+        for name in (earlier, names[0]):
+            changed = dict(declarations)
+            original = changed.pop(name)
+            with pytest.raises(AssertionError):
+                feedback_extension(changed)
+            for substitution in (
+                {"source_owner": "moved.lean"},
+                {"statement_sha256": "0" * 64},
+                {
+                    "statement": "altered statement",
+                    "statement_sha256": hashlib.sha256(
+                        b"altered statement"
+                    ).hexdigest(),
+                },
+                {"namespace_variable_context": ["variable (extra : True)"]},
+            ):
+                changed[name] = {**original, **substitution}
+                with pytest.raises(AssertionError):
+                    feedback_extension(changed)
+        extra = names[0] + "_unreviewed"
+        with pytest.raises(AssertionError):
+            feedback_extension(
+                {
+                    **declarations,
+                    extra: {**declarations[names[0]], "qualified_name": extra},
+                }
+            )
 
 
 def test_theorem_import_context_retains_meta_imports_and_ignores_comments():

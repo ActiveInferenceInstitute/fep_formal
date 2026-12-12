@@ -9,6 +9,7 @@ import pytest
 
 from fep_formal.formal import formal_theorem_modules
 from fep_formal.lean_source import lean_code_without_comments
+from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
 from tests._support.lake import lake_executable
 from tests._support.lean_runner import run_lean_compile_probe
 
@@ -150,9 +151,14 @@ def test_support_extension_preserves_owners_imports_and_exact_public_rosters():
         assert tuple(re.findall(r"(?m)^public import (\S+)$", source)) == imports
         assert f"namespace {namespace}\n" in source
         assert source.rstrip().endswith(f"end {namespace}")
+        expected = {f"{namespace}.{name}" for name in released | added}
+        if module == "efe_policy_selection":
+            expected.update(
+                FEEDBACK_THEOREMS["src/fep_formal/formal/efe_policy_selection.lean"]
+            )
         assert {
             name for name, owner in owners.items() if owner == f"FepSketches.{module}"
-        } == {f"{namespace}.{name}" for name in released | added}
+        } == expected
         assert not re.search(r"\b(?:sorry|admit|axiom|opaque)\b", source)
         assert not re.search(
             r"(?m)^structure\s+(?:FiniteLaw|GibbsCertificate)\b", source

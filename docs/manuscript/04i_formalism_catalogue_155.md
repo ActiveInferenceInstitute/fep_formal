@@ -12,11 +12,12 @@ least one earlier topic through a named `FEPComposed` theorem. The result is a
 directed extension of the existing kernel rather than a second list of
 similarly named lemmas.
 
-The five carriers remain deliberately narrow. Sampling laws, action spaces,
-blanket coordinates, and exponential-family outcomes are finite. The
-continuous-time family is an exact Boolean chain rather than a generic
-continuous-state diffusion. These restrictions are theorem hypotheses and
-scope boundaries, not implementation accidents.
+The rows below use finite sampling laws, action spaces, blanket
+coordinates and exponential-family outcomes. The continuous-time rows
+use an exact Boolean chain. The worked extensions following the tables
+draw on reusable foundations. Their broader hypotheses and conclusions
+belong to the named declarations, leaving the scope of the numbered
+rows unchanged.
 
 ## Toolchain and evidence identity {#sec:catalogue_155_evidence_identity}
 
@@ -136,12 +137,44 @@ convention.
 | `fep-134` | `fep134_boolFeedback_strictlyBetter`; `fep134_feedback_continuation_changes` | A fair Boolean observation and mismatch terminal cost. Feedback has value $0$, each fixed second action has value $1/2$, and the continuation action differs across the two observations. |
 : Closed-loop policy-tree and expected-free-energy topics (fep-128 to fep-134), with each row's declarations and non-vacuity assumptions.
 
-The Boolean witness rules out a vocabulary-only notion of feedback: its two
-continuations are propositionally unequal and its value gap is exactly one
-half. The remaining planning frontier is not finite policy-tree existence. It
-is inference or learning over policy-tree distributions, infinite or
-continuous belief spaces, uncertain model parameters, alternative EFE
-equivalence conditions, and refinement to an executable online agent.
+### How much does a whole transcript reveal? {#sec:adaptive_transcript}
+
+In `fep-134` the first signal changes the best second action. To
+measure what is learned along a tree, fix a latent state $X$ drawn
+once, allow each action to select a fresh channel conditional on $X$,
+and update the belief by Bayes' rule at each reached history. Write
+$Y_{1:n}$ for the transcript. At history $h$ just before step $t$, the
+expected entropy reduction is $I(X;Y_t\mid Y_{1:t-1}=h)$. Weighting by
+the chance of reaching $h$ cancels the intermediate entropy terms.
+
+$$
+\sum_{t=1}^n I(X;Y_t\mid Y_{1:t-1})
+ =H(X)-H(X\mid Y_{1:n})=I(X;Y_{1:n}).
+$$ {#eq:transcript_information}
+
+The gain reaches $H(X)$ exactly when every occupied leaf has a
+point-mass posterior. Impossible histories can carry any fallback
+belief. Suppose the history-dependent preference $c_h$ gives positive
+mass to each possible next signal at every reached node. Then
+`FEP.EFEPolicy.history_efe_budget` gives
+
+$$
+\mathbb E\sum_{t=1}^n G_t
+ =\mathbb E\sum_{t=1}^n -\log c_{Y_{1:t-1}}(Y_t)
+   - I(X;Y_{1:n})\ \geq 0.
+$$ {#eq:transcript_efe}
+
+Read a fair bit perfectly twice with uniform preferences. The first
+read earns $\log 2$ nats, the second zero. The preference cost is
+$2\log 2$, so [@eq:transcript_efe] gives a cumulative score of $\log 2$. Reusing the initial
+belief at both steps credits the same bit twice and gives zero
+(`repeatBit_information_and_efe`). For two independent fair bits,
+read the first and switch to the second only if the first is one.
+Otherwise repeat the first. The second read adds information on half
+the histories, giving $3(\log 2)/2$ in [@eq:transcript_information]
+(`switchBit_information`). The priced decision in
+[@sec:finite_adaptive_prices] uses the same timing of observations,
+with a different objective.
 
 ## Finite-to-native blanket transfer (`fep-135`--`fep-141`) {#sec:catalogue_155_native_blankets}
 
@@ -221,9 +254,48 @@ described in the general theory.
 | `fep-148` | `fep148_meanParameter_strictMono`; `fep148_meanParameter_injective` | Variance is explicitly positive throughout a stated closed interval. The theorem is interval-local and does not infer positivity for degenerate statistics. |
 : Finite exponential-family dual-geometry topics (fep-142 to fep-148), with each row's declarations and non-vacuity assumptions.
 
-The three-state and constant-statistic witnesses make the rank premise visible:
-strict mean-coordinate monotonicity is supported by positive variance, while a
-constant statistic supplies an exact zero-information boundary.
+### When does a measurement preserve Fisher information? {#sec:fisher_after_observation}
+
+Observe $X$ through a fixed channel $K$. For a direction $v$, write
+$s_v(X)$ for the input score paired with $v$ and
+$\bar s_v(Y)=\mathbb E[s_v(X)\mid Y]$ for its conditional mean.
+The loss in Fisher energy is
+
+$$
+g_X(v,v)-g_Y(v,v)=\mathbb E\bigl[(s_v(X)-\bar s_v(Y))^2\bigr].
+$$ {#eq:fisher_conditional_loss}
+
+In [@eq:fisher_conditional_loss] the cross moment
+$\mathbb E[s_v\bar s_v]$ equals $\mathbb E[\bar s_v^2]$ by conditioning. Assigning zero to $\bar s_v$ at an unused
+output leaves the identity unchanged. Thus equality holds exactly
+when the directional score is constant among occupied inputs that can
+lead to the same output (`FEP.InformationGeometry.fisher_channel_gap`
+and `fisher_channel_eq_iff`).
+
+For [@eq:catalogue_155_exponential_family] the score is
+$T(x)-\mathbb E_\theta T$. If two inputs can produce the same
+output, the difference of their scores is independent of $\theta$.
+Consequently equality at one parameter forces $T$ to be constant
+on each output fiber. In the reverse probability of $x$ given $y$,
+the common exponential factor then cancels. One reverse channel works
+for every parameter, and [@eq:finite_recovery_gap] implies preservation
+of every pairwise KL. `ScalarExponentialFamily.fisher_sufficiency`
+proves the equivalences. For the statistic $(0,0,1)$, merging the first
+two outcomes preserves Fisher information, while merging the last
+two strictly decreases it.
+
+The exponential-family hypothesis does real work. For $|t|<1/12$,
+merge the first two outcomes in the curve
+
+$$
+p_t=(1/3+t+t^2,\ 1/3+t-t^2,\ 1/3-2t).
+$$ {#eq:curved_fisher_witness}
+
+At zero the scores are $(3,3,-6)$ and both Fisher energies are
+$(9+9+36)/3=18$. Yet the observed masses $2/3+2t$ and $1/3-2t$ are
+affine in $t$. A fixed reverse matrix would return only affine masses,
+which cannot reproduce the quadratic terms in [@eq:curved_fisher_witness]
+(`curve_fisher_preserved` and `curve_no_common_reverse`).
 
 ## Two-state continuous-time thermodynamics (`fep-149`--`fep-155`) {#sec:catalogue_155_continuous_time}
 
@@ -268,11 +340,100 @@ $$ {#eq:catalogue_155_relaxation}
 | `fep-155` | `fep155_twoStateLyapunov_exact`; `fep155_twoStateLyapunov_hasDerivAt`; `fep155_benchmarkLyapunov_strictlyDecreasing` | The scalar squared stationary deviation for the exact two-state chain. At the nonstationary benchmark, the derivative at time zero is strictly negative. |
 : Two-state continuous-time thermodynamics topics (fep-149 to fep-155), with each row's declarations and non-vacuity assumptions.
 
-This family adds genuine continuous time, a semigroup, and a master equation at
-one exact finite-state scope. It is not a Langevin SDE, a Fokker--Planck PDE, a
-generic finite-state CTMC construction, a nonequilibrium driven steady state,
-or an identification of the quadratic Lyapunov function with thermodynamic or
-variational free energy.
+### Relaxation, currents and sampling frequency {#sec:sampled_currents}
+
+The Boolean example has balanced stationary fluxes. To see what can
+change on a larger state space, take a finite rate generator $Q$ with
+nonnegative off-diagonal entries and zero row sums. Set $P_t=e^{tQ}$.
+For a probability law $\pi$, the equation $\pi Q=0$ is equivalent to
+$\pi P_t=\pi$ at all nonnegative times. Generator detailed balance
+$\pi_i Q_{ij}=\pi_j Q_{ji}$ is likewise equivalent to detailed
+balance for every $P_t$. One direction follows by propagating the
+identities through the exponential series. The converse follows by
+right differentiation at zero.
+
+For $t>0$, the entry $P_t(i,j)$ is positive exactly when a walk of
+positive rates leads from $i$ to $j$, including the empty walk for
+$i=j$. To see the support criterion, choose $\lambda$ so that
+$B=Q+\lambda I$ is entrywise nonnegative. Each term of
+$e^{-\lambda t}\sum_{d\geq0}t^d B^d/d!$ then contributes nonnegative
+mass. On the directed unit cycle $0\to1\to2\to0$, $Q_{02}=0$ but
+the two-step term gives $P_t(0,2)\geq e^{-4t}t^2/2$ with the
+choice $\lambda=4$ (`threeCycle_semigroup_witness` in
+`FEP.ContinuousTimeMarkov`).
+
+**Approach to stationarity.** Let $\pi>0$ be stationary
+and $\mu_t=\mu P_t$. Wherever $\mu_t$ is positive, put
+$r_i=\mu_t(i)/\pi_i$. Differentiating the finite KL sum and using
+stationarity gives
+
+$$
+-\frac{\mathrm d}{\mathrm dt}D(\mu_t\Vert\pi)
+=\sum_{i\ne j}\pi_i Q_{ij}
+ \left[r_i\log\frac{r_i}{r_j}-r_i+r_j\right].
+$$ {#eq:finite_generator_dissipation}
+
+Each bracket is nonnegative and vanishes exactly for equal ratios.
+On a strongly connected graph every positive-time law is positive,
+and equality propagates along walks, forcing $\mu_t=\pi$. The KL
+curve is continuous even from a point mass. It decreases strictly on
+an interval whose final law differs from $\pi$
+(`FiniteRateGenerator.entropyProfile_strictAntiOn`). The right
+derivative formula at zero assumes a positive start. With $Q=0$
+every law stays fixed, illustrating the role of connectivity.
+
+**Which reverse experiment?** For a strictly positive transition
+matrix $K$ with positive stationary law $\pi$, write
+$K^\dagger_{ij}=\pi_j K_{ji}/\pi_i$ and let $\mu_k=\mu K^k$
+with $\mu>0$. Define $E_n(L)$ to be KL from the forward path to
+the time reversal of a path started at the actual endpoint law
+$\mu_n$ and run with transition $L$. The two choices of $L$ yield
+
+$$
+\begin{aligned}
+E_n(K^\dagger)&=D(\mu\Vert\pi)-D(\mu_n\Vert\pi),\\
+E_n(K)-E_n(K^\dagger)
+ &=\sum_{k=0}^{n-1}\sum_i\mu_k(i)\,
+                D(K_{i\cdot}\Vert K^\dagger_{i\cdot}).
+\end{aligned}
+$$ {#eq:adjoint_path_costs}
+
+For $n>0$ the first cost vanishes exactly at stationarity. The
+additional cost vanishes exactly under detailed balance
+(`FEP.PathThermodynamics.entropyProduction_markov_adjoint_split`
+and the associated equality criteria). On a three-state cycle let
+the probabilities of moving forward, moving backward and staying put
+be $1/2,1/4,1/4$. The uniform law is stationary. The adjoint swaps
+the two moving probabilities, so the row divergence is
+$(1/2)\log 2+(1/4)\log(1/2)=(\log 2)/4$. The law stays uniform
+while the second cost grows linearly with $n$.
+
+**Refining the grid.** Sample a strongly connected generator at
+spacing $h>0$. Use $K=P_h$ in both directions and denote the
+one-step cost in [@eq:adjoint_path_costs] by $E(h)=E_1(P_h)$.
+For positive $\mu$, when every positive rate has a positive reverse
+rate,
+
+$$
+\lim_{h\downarrow0}\frac{E(h)}{h}
+ =\sum_{i,j:Q_{ij}>0}\mu_i Q_{ij}
+       \log\frac{\mu_i Q_{ij}}{\mu_j Q_{ji}}.
+$$ {#eq:sampled_flux_rate}
+
+Relative to a positive stationary $\pi$, splitting the logarithm
+gives the initial loss in [@eq:finite_generator_dissipation] plus
+the same sum with $\pi$ replacing $\mu$ **inside the logarithm**.
+For the biased cycle above, let $B$ be its discrete transition matrix.
+The generator $B-I$ gives $(\log 2)/4$ per unit time at stationarity. If any positive edge lacks its reverse,
+the forward transition is of order $h$ while the reverse is at most
+of order $h^2$. Then $E(h)/h$ diverges to infinity despite finite
+KL at every positive spacing. For a stationary start over fixed
+duration $T>0$, the total on $n$ equal intervals is $nE(T/n)$.
+It tends to $T$ times [@eq:sampled_flux_rate] or diverges in the
+one-way case (`FEPComposed.sampledProduction_tendsto_fluxRate`
+and `sampledProduction_tendsto_atTop`). The rate is in nats per unit
+time and its integral is in nats. An interpretation as heat requires
+a separate physical model.
 
 ## Composition ledger for the {{expansion_second_topics}} rows {#sec:catalogue_155_composition_ledger}
 
@@ -324,22 +485,17 @@ native receipt or declaration/axiom audit.
 
 ## Residual frontier after {{total_topics}} topics {#sec:catalogue_155_residual_frontier}
 
-The expansion changes the location of the open boundary. It is no longer
-accurate to say that the package has no finite-sample Laplace risk theorem, no
-finite policy-tree carrier, no native blanket conditional-independence bridge,
-no differentiable exponential family, or no continuous-time Markov example.
-The remaining claims are broader and materially harder:
+The numbered rows and their extensions leave different questions open.
+The finite-sample Laplace result concerns a particular estimator. The
+posterior consistency result in [@sec:h2_posterior_convergence] uses a
+separate sampling model. Neither yields a minimax theorem for that
+estimator. Likewise, a tree can select actions from observations without
+learning its channels or supplying an infinite-horizon solution.
 
-1. posterior contraction, minimax or calibration guarantees, and empirical
-   marginal-likelihood objectives on a shared sampling model;
-2. policy-tree distributions, parameter learning, alternative EFE equivalence,
-   continuous beliefs, infinite horizon, and executable-agent refinement;
-3. blanket existence, stationarity, and preservation under arbitrary prior
-   mixtures or general stochastic dynamics;
-4. multidimensional exponential families, dual affine connections, curvature,
-   geodesics, and general constrained maximum entropy; and
-5. generic CTMC construction, continuous-state SDE/PDE existence, driven
-   nonequilibrium steady states, and an explicit physical free-energy model.
-
-Progress on these targets requires new carriers and witnessed seams, not a
-stronger gloss on the {{expansion_second_families}} finite families above.
+The blanket transfer still requires explicit conditional independence.
+The categorical and scalar exponential-family results leave general
+smooth connections and curvature open. A finite generator admits the
+sampling analysis in [@sec:sampled_currents], while a continuous-state
+diffusion requires its own construction, regularity estimates and
+physical interpretation. These distinctions delimit the scope of the
+{{expansion_second_families}} families above.

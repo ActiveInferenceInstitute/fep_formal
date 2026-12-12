@@ -1,25 +1,108 @@
 # Methodology and System Architecture {#sec:methodology_and_system_architecture}
 
-The project is organized around one methodological rule: a claim is no stronger than the evidence object that supports it. Catalog generation, native Lean compilation, and a live Hermes/OpenGauss run are therefore separate modes with separate acceptance predicates. A deterministic catalog build can establish source consistency; a native receipt can establish warning-free, `sorry`-free typechecking against a pinned toolchain; only a validated full-run receipt can support claims about model output, provider latency, or persisted sessions.
+We compare statements by holding a model fixed and changing one mathematical
+choice at a time. A *carrier* specifies the objects on which the theorem
+acts, such as probability laws on a finite alphabet, kernels between
+measurable spaces or measures on a finite sequence of states. We record
+which hypotheses make each expression well defined, derive the claimed
+relation and check an example where a stronger reading would fail.
+Readers new to Lean can start at [@sec:lean_4_a_primer_for_active_inference_researchers].
 
-Readers new to Lean should begin with [@sec:lean_4_a_primer_for_active_inference_researchers]. The detailed components in [@sec:mathlib4_and_measure_theoretic_probability]--[@sec:pipeline_architecture_and_execution_profile] cover the library substrate, semantic maturity, optional LLM stage, native compiler bridge, and execution pipeline.
+## From a question to a proof {#sec:mathematical_review_method}
 
-## System Architecture Overview {#sec:system_architecture_overview}
+**Specify the experiment.** For the repeated reading in the introduction,
+choose a finite latent state $X$ with prior $p$. At a history $h$, the
+policy selects an action and hence a channel $L_h$. It draws a new report
+conditional on the same $X$. Let $p_h$ denote the distribution given
+that history. The joint probability of a state $x$ and report $y$,
+conditional on $h$, has two factorizations,
 
-The architecture has three source layers and three evidence layers.
+$$
+p_h(x)L_h(x,y) = q_h(y)p_{h,y}(x),
+\qquad q_h(y)=\sum_x p_h(x)L_h(x,y).
+$$
 
-| Layer | Canonical input | Derived output | What it can establish |
-|---|---|---|---|
-| Authorship | roster/family metadata, maturity and novelty review, authored relations, family-owned topic bodies, and manifested formal resources | checkout/wheel `topics.yaml`; topic aggregate; foundation, composition-leaf, and import-aggregate Lean; coverage, atlas, and numerical dashboard | roster, source parity, declared semantic scope, maintained dependency structure, and witnessed composition |
-| Native verification | exact topic roster plus generated catalogue/formal modules and pinned Lake workspace | native topic receipt plus formalism declaration/axiom receipt | compiler exit status, warnings, `sorry`/`sorryAx`, declaration resolution, toolchain and source digests |
-| Full pipeline | live credentials, Hermes result, OpenGauss session state, native verification | hashed report bundle and independently validated full receipt | only the observed LLM/session/run claims |
-: The three source layers and three evidence layers, with the canonical input, derived output and evidentiary reach of each.
+**Keep zero masses in the argument.** For $q_h(y)>0$ this equation
+determines the child posterior. For $q_h(y)=0$ it holds for any child
+law. The child's contribution to the expectation has factor $q_h(y)$,
+so that choice drops out of the sum. This is why we first prove a
+product identity and only divide on occupied branches. A forbidden
+preference has the opposite pattern, with $q_h(y)>0$ and $p_C(y)=0$.
+The positive weight then makes a logarithmic support condition essential.
 
-`FEPPipeline` itself has four stages: Load Catalog, Environment Validation, Gauss Sessions, and Manuscript Artifacts. In `catalogue` mode the Gauss stage is explicitly `not_run`. In `full` mode all selected topics must produce successful Hermes-backed results and clean Lean verification before the run is complete. `Reporter` executes only after a complete pipeline result; incomplete runs do not receive a successful report directory.
+**Test the proposed inference.** In [@sec:adaptive_transcript] we sum
+one-step conditional gains over the tree and cancel intermediate
+posterior entropies. The repeated-bit example checks that the second
+gain vanishes. An adaptive example changes the sensor on just one branch
+and checks that the gain there receives its actual probability weight.
+The same approach gives useful tests outside the inference problem.
+
+| Question | Quantity held fixed | Change that tests the conclusion |
+|---|---|---|
+| Can the input law be recovered? | Channel and reference law | Redistribute mass between merged inputs |
+| Which paths minimize expected cost plus KL? | Passive dynamics and state costs | Constrain the initial law before optimizing |
+| Does stationarity imply reversibility? | Stationary distribution | Change the directed rates around a cycle |
+| Is a sensor useful for every decision? | Truth space and experiments | Vary the prior and bounded loss |
+: Comparisons used to examine the hypotheses of the mathematical results.
+
+**Check the statement in use.** A downstream Lean file imports the
+declaration and applies it to a model with the intended hypotheses.
+The named axiom checks inspect what the result depends on. The review
+then asks whether the definitions used in that file capture the
+question. This last step matters even for a short proof. For example,
+an identity about the value of a supremum can hold when no admissible
+test attains it [@sec:bounded_kl_tests].
+
+## Reproducing the finite examples {#sec:finite_lab_methods}
+
+The companion *Information, decisions and paths* pairs five adjustable
+figures with their assumptions and a calculation that can be done by
+hand. Return to the fair hidden bit. Each report reveals it exactly
+or returns a blank. The three erasure indicators are independent of
+one another and of the bit, each with probability $1/2$ of erasure.
+Of the eight equally likely patterns, only three consecutive blanks
+leave the bit uncertain. The expected conditional
+entropy is $(\log 2)/8$. The figure reports the complementary gain in
+bits, $7/8$. A copy of the first report leaves the blank probability
+at $1/2$ regardless of the number of copies.
+
+The other figures compare legal sensor menus [@sec:finite_adaptive_prices],
+split a categorical mass [@sec:categorical_refinement], fit endpoint
+marginals [@sec:finite_bridge_scaling] and reverse a stationary chain
+[@sec:sampled_currents]. The numerical checks enumerate short paths
+or test identities on a finite grid. For the bridge they also check
+that fitting one margin preserves the cross ratio of a positive table.
+This separates a feature of each finite iterate from a statement about
+its limit. The latter uses the convergence proof.
+
+## System architecture overview {#sec:system_architecture_overview}
+
+We keep three kinds of evidence separate. The first describes the
+objects of study. The other two report executions.
+
+| Evidence | Input | Output and scope |
+|---|---|---|
+| Catalog | Topic definitions, Lean bodies and semantic reviews | Generated catalog, coverage and figures describing the source |
+| Native verification | Canonical bodies and pinned workspace | A compilation receipt for the selected topics and a separate declaration and axiom audit |
+| Full workflow | Configured Hermes and OpenGauss services, selected topics and compiler | Records of the observed responses, sessions and compilation of refined bodies |
+: Evidence required for source, proof and workflow claims.
+
+The catalog covers topic statements. The shared Lean modules also contain
+general theorems used by several topics. The decision experiments in
+`specs/finite-map-information/` have their own check of imported
+declarations and retain a separate replay of integer calculations.
+A topic compilation rate has the topic roster as its denominator.
+It does not measure coverage of these additional mathematical results.
+
+`FEPPipeline` loads the catalog, validates the environment, handles
+Gauss sessions and builds manuscript artifacts. Catalog mode records
+the session stage as `not_run`. Full mode requires a successful
+Hermes response and clean Lean verification for every selected topic
+before the reporter can publish a complete run.
 
 ## The Command-Line Toolchain {#sec:the_command_line_toolchain}
 
-The installed `fep-formal` command is the public interface:
+The installed `fep-formal` command provides the following operations. The final two commands concern the optional live workflow.
 
 ```bash
 uv run fep-formal catalogue
@@ -32,7 +115,7 @@ uv run fep-formal run
 
 The first two commands are deterministic and offline: catalog mode builds publication inputs, while the atlas command checks the coverage visualization. The native compiler command writes an atomic, source-bound topic receipt that records the actual compiler output and resolved Mathlib revision; the formalism audit separately resolves primary/evidence declarations, applies a versioned trusted-axiom policy, and inspects evidence axioms. `preflight` is a read-only capability check. `run` is the credentialed Hermes/OpenGauss path and fails closed when required capabilities are absent. Topic and area filters are useful during development, but a filtered native receipt is never publication-claim-ready for the full catalog.
 
-Maintenance scripts expose non-mutating drift checks:
+The following checks compare generated data with their sources.
 
 ```bash
 uv run python scripts/_maint_build_topics_catalogue.py --check
@@ -41,7 +124,7 @@ uv run python scripts/_maint_build_formal_modules.py --check
 uv run python scripts/build_formalism_coverage.py --check
 uv run fep-formal atlas --check
 uv run python scripts/build_formal_kernel_dashboard.py --check
-uv run python scripts/theorem_maturity_audit.py
+uv run python scripts/theorem_maturity_audit.py --check
 uv run python docs/theorem_ref_audit.py
 ```
 
@@ -79,7 +162,7 @@ This separation removes the former ambiguity in which a catalog-only `complete` 
 
 ## Standard Reproducibility Workflow {#sec:standard_reproducibility_workflow}
 
-For native formal results:
+To check native formal results in a prepared Lean workspace, run the commands below. The setup step for a fresh workspace is in [@sec:reproducibility_statement].
 
 ```bash
 uv sync --locked --extra dev
@@ -99,27 +182,63 @@ For a full live run, configure an accepted credential, run `uv run fep-formal pr
 
 ## Area-Specific Methodological Constraints {#sec:area_specific_methodological_constraints}
 
-The {{total_areas}} areas are organizational lenses, not five independent foundations. Each row declares its actual imports, primary theorem, assumptions, non-vacuity argument, acceptance probe, and semantic disposition in generated coverage. The following summaries state the present boundary rather than an aspirational one.
+The {{total_areas}} areas group related questions. Their proofs often
+share mathematical objects. We distinguish the claims made by individual
+catalog rows from results in the shared modules and decision experiments.
 
-### FEP Methodology ({{areas.FEP.count}} topics) {#sec:fep_methodology}
+### FEP methodology ({{areas.FEP.count}} topics) {#sec:fep_methodology}
 
-The FEP area combines measurable variational integrands, native extended-real KL divergence, exact scalar Laplace kernels, finite quadratic optimization dynamics, variational duality, generalized predictive-coding corrections, and finite learning/model-evidence bounds. fep-001 and fep-002 prove KL-remainder variational bounds; fep-015 supplies the measurable integrand contract; fep-016 exposes the exact Gaussian normalizer; and fep-032 compiles the closed-form gradient-descent iterate and its stable-step convergence. Later families add Gibbs duality, mean-field and importance-weighted bounds, precision-weighted prediction-error dynamics, PAC-Bayes, posterior-concentration, mixture-regret, Bayes-factor laws, and finite-law Laplace squared/Brier-risk transfer on explicit carriers. The reusable finite active-inference model additionally derives posterior-form VFE, its evidence lower bound, exact-posterior attainment, and uniqueness even for posteriors with zero-mass states. No theorem identifies all of these finite and measure-valued conventions without the bridges stated in their composition leaves.
+For variational inference we specify the reference law, the admissible
+approximations and the range of the objective. The finite model derives
+the posterior and evidence from one joint law. With affine moment
+constraints, feasibility can force the optimum onto a face of the
+simplex. We first identify which atoms can have positive mass under any
+feasible law. The logarithmic optimality conditions need only hold on
+that set. For arbitrary probability measures, [@sec:bounded_kl_tests]
+uses bounded measurable tests and retains infinite divergence.
 
-### Active Inference Methodology ({{areas.ActiveInference.count}} topics) {#sec:active_inference_methodology}
+### Active inference methodology ({{areas.ActiveInference.count}} topics) {#sec:active_inference_methodology}
 
-Active-Inference rows combine discounted pragmatic cost, an explicit `ENNReal` EFE sign convention, policy-indexed reachable laws, finite-horizon Bellman and desirability recursions, native measure-KL information gain, normalized sum-product messages, support-aware softmax policies, and collective product-agent and consensus laws. The maintained kernel proves pragmatic-minus-epistemic and risk-plus-ambiguity decompositions under explicit support, normalized prior-weighted policy selection, action pushforward, chronological state rollout, recursively accumulated stage-dependent EFE, and a concrete two-stage Boolean witness in which feedback strictly improves on open-loop control. The later policy-tree foundation proves arbitrary finite-depth observation-contingent recursion on finite carriers, Bellman optimizer existence, open-loop embedding and dominance, treewise EFE decomposition, and the same strict Boolean witness. No result claims infinite-horizon or continuous-belief optimality, equivalence with every EFE formulation, or emergent agency for a collective.
+In a policy tree we distinguish actions fixed before observation from
+actions that can depend on earlier reports. For one static hidden state
+we construct the joint law of the observation sequence and update the
+belief on each branch. The decision experiments in
+[@sec:finite_adaptive_prices] instead track unnormalized weights.
+Each price is charged once per unit of incoming mass. Multiplying the
+weights by the selected channel gives the weights on the next branch,
+including branches of mass zero. The two analyses answer different
+questions about the same timing of information.
 
-### Information Geometry Methodology ({{areas.InfoGeometry.count}} topics) {#sec:information_geometry_methodology}
+### Information geometry methodology ({{areas.InfoGeometry.count}} topics) {#sec:information_geometry_methodology}
 
-This area uses native `InformationTheory.klDiv`, including self-zero, finite-measure separation, and the composition-product chain rule. It contains a finite positive-definite weighted Fisher metric, the complete one-dimensional Bernoulli family, and a categorical score model with explicit full-rank and null-direction witnesses. The maintained geometry modules prove Fisher Gram PSD and conditional PD on simplex tangents, pullback laws, scalar Cramér--Rao under unbiasedness and score regularity, natural-gradient equivariance under an invertible chart, a mirror-descent three-point identity, an affine-projection Bregman Pythagorean law, and replicator--natural-gradient equivalence. The scalar exponential-family foundation adds normalization/full support, log-partition gradient and Hessian, centered score, Fisher--variance equality, KL--Bregman duality, and interval-local mean-coordinate injection. These sources do not define arbitrary smooth manifolds, affine connections, curvature, or general geodesic existence.
+On the interior of a finite simplex a tangent vector $u$ has zero
+coordinate sum. At law $p$ its score is $u_i/p_i$. We compare tangent
+vectors through their scores and check the effect of splitting a label
+into sublabels that can be merged back exactly. For a general noisy
+channel we instead compare each input score with the conditional mean
+given the output. A scalar exponential family provides a case where
+preserving Fisher information at one parameter implies recovery of
+every family member [@sec:fisher_after_observation].
 
-### Bayesian Mechanics Methodology ({{areas.BayesianMechanics.count}} topics) {#sec:bayesian_mechanics_methodology}
+### Bayesian mechanics methodology ({{areas.BayesianMechanics.count}} topics) {#sec:bayesian_mechanics_methodology}
 
-These rows include generic conditional-independence laws, reversible-kernel invariance, measure-theoretic and finite posterior reconstruction, transition--observation filtering and smoothing, hierarchical and posterior-predictive kernel composition, Bernoulli sufficient statistics and conjugate closure, finite causal interventions, and a nonzero stationary probability current. The maintained blanket and causal modules connect explicit finite carriers to exact conditional factorization, zero conditional mutual information, typed blanket-respecting dynamics, intervention normalization, descendant change, and named non-descendant invariance witnesses. The finite-to-native family further proves weighted-Dirac law/kernel embeddings, expectation and prediction transfer, native `CondIndepFun`, measurable endpoint coarsening, and rowwise factorized-transition closure. These sources do not prove blanket existence, mixture-level preservation, or causal identification for arbitrary systems, nor derive continuous Fokker--Planck dynamics.
+A partition, a conditional independence and an invariant probability law
+require different data. On a finite model we construct the joint law,
+prove its conditional factorization and test preservation by a specified
+transition. The Gaussian examples [@sec:h2_precision_conditioning] use
+a selected stationary joint and perturb its precision. Neither study
+infers a causal partition from the labels of the coordinates.
 
-### Thermodynamics Methodology ({{areas.Thermodynamics.count}} topics) {#sec:thermodynamics_methodology}
+### Thermodynamics methodology ({{areas.Thermodynamics.count}} topics) {#sec:thermodynamics_methodology}
 
-Thermodynamic rows cover the equilibrium Helmholtz derivative identity, finite conserved currents, binary entropy optimality, normalized Gibbs weights, Gaussian thermal entropy response and heat capacity, diagonal and edgewise entropy production, and a logical-erasure derivation of Landauer heat/work bounds from explicit second-law premises. The path-space family additionally normalizes forward and reverse finite path laws, proves reversal and fluctuation identities, states a finite Jarzynski equality with explicit work, inverse temperature, and normalization, and links reversible one-step dynamics to KL dissipation. The exact Boolean continuous-time family adds stochastic kernels, the Chapman--Kolmogorov semigroup, both master equations, stationarity, detailed balance, exponential relaxation, and quadratic Lyapunov decay for positive two-state rates. These finite laws do not constitute general constrained equilibrium statistical mechanics, SDE/PDE theory, or a microscopic thermodynamic derivation of the FEP.
+For path comparisons we specify a forward law and the initial law of
+the reverse experiment. We reverse the order of its coordinates before
+taking KL. Using the stationary adjoint as the reverse kernel isolates
+the fall in KL to stationarity. Reusing the forward kernel adds a term
+that can persist at stationarity. In continuous time we sample a finite
+generator over intervals of length $h$, divide the one-step path cost
+by $h$ and take a right limit. The existence of a reverse jump rate
+enters the limiting calculation [@sec:sampled_currents].
 
 ## Catalog Authorship Pipeline {#sec:catalogue_authorship_pipeline}
 
@@ -158,7 +277,7 @@ The project pins `{{lean_toolchain}}` and Mathlib `{{mathlib_tag}}`. `lake exe c
 
 `verify_batch` is deliberately serialized (`max_workers=1`) to avoid races over temporary files and build artifacts. Warm-cache duration is environmental and is therefore reported only from a receipt, never as a fixed value in prose. The aggregate/composed targets provide complementary whole-library checks that catch namespace collisions, broken seams, and warning-producing declarations. The declaration/axiom probe then confirms that names cited as evidence resolve through those exact modules.
 
-## execution-integrity Testing Policy {#sec:zero_direct_testing_policy}
+## Execution integrity and testing policy {#sec:zero_direct_testing_policy}
 
 Tests pin observable contracts rather than publication constants. Catalog tests exercise strict schema and source parity; native tests invoke the real Lean subprocess where marked; SQLite tests use isolated real databases; HTTP behavior is tested through controlled local servers or is guarded by explicit live credentials. Distribution tests build a wheel, install it into an isolated environment, import `fep_formal`, execute CLI help, load packaged data, and confirm that canonical `fep_formal` imports and deprecated `fep_lean` aliases share module and class identity.
 
