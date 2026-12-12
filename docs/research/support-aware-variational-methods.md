@@ -1,11 +1,89 @@
 # Support-aware Gibbs laws and finite Markov paths
 
 These extensions reuse the normalized `FEP.FiniteLaw` and `FEP.FiniteKernel`
-carriers. Canonical proofs live in the existing controlled-Markov, EFE-policy,
-path-thermodynamics and thermodynamic-composition modules. They add generic
+carriers. The path examples connect controlled Markov kernels, EFE policy
+selection, temporal inference, variational duality and path thermodynamics. They add generic
 foundation results while retaining the 168 topic IDs, primary statements and
 semantic dispositions. The [work package](../../specs/support-aware-variational-methods/README.md)
 records scope, acceptance and review.
+
+## Choose what stays fixed
+
+Start with a reference path law R. Even on two states, the choice of
+which marginals may move changes the answer.
+
+| Problem | Constraint | Normalization |
+| --- | --- | --- |
+| Smoothing | The evidence has positive total mass. | Divide the weighted paths by one global normalizer. |
+| KL-regularized control | Every candidate keeps the initial law and stays within the support of R. | For positive temperature, normalize the exponential of the negative cost divided by temperature separately at each occupied initial state. |
+| Schrödinger bridge | Both endpoint marginals are prescribed. | For a positive endpoint table and positive targets, scale its rows and columns. Keep the conditional path law given the endpoints. |
+
+For a quick check, start at a fair bit, copy it once, and apply terminal
+weights `(1, 1/3)`. Global normalization puts probabilities `(3/4, 1/4)`
+on paths `00, 11`. With the initial law fixed, each start admits only one
+path, so the probabilities stay `(1/2, 1/2)`. Prescribing a fair initial
+law and a biased final law is infeasible under these dynamics. Changing
+the flip probabilities makes a bridge possible in the next example.
+
+### Reconstruct a bridge by hand
+
+Start with a fair bit and use independent flips of probabilities `1/6`
+and `1/4` at the two steps. The probability of a final change is
+`(1/6)(3/4) + (5/6)(1/4) = 1/3`. Order both endpoints as `0, 1`.
+The reference joint table is therefore `r = [[2,1],[1,2]] / 6`.
+Ask for initial masses `(5,8)/13` and final masses `(8,5)/13`.
+
+1. The margins force any coupling to be `[[x,5−x],[8−x,x]] / 13`
+   with `0 ≤ x ≤ 5`.
+2. Positive row and column scaling preserves the odds ratio, the product
+   of the diagonal entries divided by the product of the other two.
+   Its value in r is 4. Solve `x² = 4(5−x)(8−x)`. Only `x = 4`
+   is feasible. The other root is `40/3`.
+3. Each path with endpoints i and j receives a multiplier
+   `γ(i,j)/r(i,j)`, where γ is that coupling. The multiplier is the
+   same for all paths sharing those endpoints, so conditioning on them
+   cancels it.
+
+Run this exact arithmetic check in Python. The first and last coordinates
+index the table. The middle coordinate is the unobserved state.
+
+```python
+from fractions import Fraction as F
+from itertools import product
+
+def step(x, y, flip):
+    return flip if x != y else 1 - flip
+
+paths = {
+    (i, k, j): F(1, 2) * step(i, k, F(1, 6)) * step(k, j, F(1, 4))
+    for i, k, j in product((0, 1), repeat=3)
+}
+r = {(i, j): sum(paths[i, k, j] for k in (0, 1)) for i, j in product((0, 1), repeat=2)}
+u, v = (F(6, 13), F(12, 13)), (2, 1)
+gamma = {(i, j): u[i] * r[i, j] * v[j] for i, j in r}
+assert sum(gamma.values()) == 1
+assert gamma[0, 0] + gamma[0, 1] == F(5, 13)
+assert gamma[0, 0] + gamma[1, 0] == F(8, 13)
+lift = {(i, k, j): mass * gamma[i, j] / r[i, j] for (i, k, j), mass in paths.items()}
+assert paths[0, 1, 0] / r[0, 0] == lift[0, 1, 0] / gamma[0, 0] == F(1, 16)
+```
+
+The path `010` changes mass from `1/48` to `1/52`. Given endpoints
+`00`, its conditional probability stays `1/16`. The computation verifies
+feasibility and this conditional probability. The
+[bridge proof](../../src/fep_formal/formal/temporal_inference.lean)
+supplies the optimality argument. For every supported candidate Q with
+the specified marginals, `Bridge.path_pythagoras` gives
+`D(Q ‖ R) = D(Q ‖ lift) + D(lift ‖ R)`. The first term is nonnegative
+and vanishes only at the lift.
+
+Try alternating row and column normalization in the
+[mathematical foundations lab](../../specs/mathematical-foundations/README.md).
+After correcting one margin, inspect the other. A single correction can
+disturb it. With positive data, [convergence in total variation](formal-kernel-methods.md#endpoint-constraints-and-iterative-scaling)
+also holds after lifting to paths. For a diagonal reference with unequal
+target marginals the updates can alternate forever, even with positive
+denominators throughout.
 
 ## Gibbs normalization and support
 

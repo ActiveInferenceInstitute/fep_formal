@@ -1,5 +1,13 @@
 ## Unreleased
 
+- Rework the [manuscript](docs/manuscript/README.md#read-the-mathematical-argument)
+  around conditional information, adaptive decisions, geometry, constrained
+  path laws and irreversibility. Include a priced decision tree and explicit
+  assumptions for each counterexample.
+- Add a [printable offline lab](specs/mathematical-foundations/README.md#five-experiments)
+  with five adjustable figures, independent numerical checks and links to
+  Lean. The [methods index](docs/research/mathematical-methods.md#find-a-mathematical-result)
+  connects the proof modules, worked CLI examples and manuscript passages.
 - Add [finite and measure-level information proofs](specs/mathematical-foundations/README.md).
   Recover equality in channel KL by a Bayesian reverse, construct affine
   projections on the feasible face and derive bounded-test duality for

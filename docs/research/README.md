@@ -2,6 +2,15 @@
 
 Mathematical context, Lean formalization, and the evidence that supports current claims.
 
+## Start with a question
+
+- **What can a sensor tell me?** [Compare two sensors on the same four states](../reference/python/methods.md#compare-two-equally-informative-sensors). Switch the loss and check both directions of simulation with exact fractions.
+- **Which distribution should change?** [Reconstruct a two-step bridge](support-aware-variational-methods.md#reconstruct-a-bridge-by-hand). Compare conditioning, control with a fixed initial law, and matching both endpoint marginals.
+- **Which proof supports this calculation?** [Find a mathematical result](mathematical-methods.md#find-a-mathematical-result) gives the qualified Lean names, assumptions and independent finite-decision checks.
+- **Can I vary the example?** Use the [mathematical foundations lab](../../specs/mathematical-foundations/README.md), then [check its five examples by hand](formal-kernel-methods.md#reproduce-a-result).
+
+## Reading guide
+
 | Document | Use |
 | --- | --- |
 | [FEP background and formalization boundary](fep-background.md) | Conceptual orientation to FEP with explicit formalization boundaries. |

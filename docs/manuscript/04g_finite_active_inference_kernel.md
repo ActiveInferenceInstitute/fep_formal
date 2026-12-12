@@ -26,6 +26,45 @@ $$ {#eq:kernel_mi_separation}
 
 Both directions in [@eq:kernel_mi_separation] hold when some marginal atoms have zero mass (`mutualInformation_eq_zero_iff`).
 
+### When can an observation be reversed? {#sec:finite_channel_recovery}
+
+Consider two input laws $p,q$ and one observation channel $K$. Assume
+$p\ll q$, meaning $q(x)>0$ whenever $p(x)>0$. A statistician who knows
+$q$ can construct the reverse channel
+$R_q(x\mid y)=q(x)K(y\mid x)/(qK)(y)$ at each occupied output. An
+arbitrary probability row completes it elsewhere. Applying $R_q$ to
+$qK$ always returns $q$. How well does the same rule recover $p$?
+
+Write $R_p$ for the reverse under $p$. Compute the KL divergence of the
+two input--output joint laws in both orders. Conditioning on the input
+cancels the common channel. Conditioning on the output gives
+
+$$
+\begin{aligned}
+D(p\Vert q)-D(pK\Vert qK)
+ &= \sum_{y:(pK)(y)>0}(pK)(y)\,
+       D(R_p(\cdot\mid y)\Vert R_q(\cdot\mid y))\\
+ &\ge D(p\Vert (pK)R_q).
+\end{aligned}
+$$ {#eq:finite_recovery_gap}
+
+The inequality follows by forgetting $y$ in two joint laws that have the
+same output marginal $pK$ and different reverse rows. Thus zero loss
+forces recovery. Conversely, if any channel recovers both inputs, data
+processing in each direction forces equality. These steps are
+`finiteKL_gap_eq_posterior`, `finiteKL_recovery_le_gap` and
+`finiteKL_eq_iff_common_reverse` in `FEP.DecisionRisk`.
+
+For $q=(1/4,1/4,1/2)$, merge the first two atoms. The reverse splits
+the merged mass equally. Both $(1/8,1/8,3/4)$ and $(1/4,0,3/4)$ give
+that output mass $1/4$. Only the first is recovered. In the second
+case the conditional loss is $\log 2$ on this output, hence
+$(\log 2)/4$ overall. The support assumption in [@eq:finite_recovery_gap]
+matters. Start instead from opposite point masses. Send the first to
+a fixed report and the second to that report with probability $1/4$.
+The totalized real KL increases from $1$ to $\log 4$
+(`disjoint_contraction_fails`). Native KL decreases from infinity.
+
 ### Variational inference and the evidence bound {#sec:finite_kernel_vfe}
 
 A single `GenerativeModel Policy State Outcome` owns the initial state law, policy-conditioned transition, likelihood, preferred-outcome law, and policy prior. From that carrier the library derives predicted states, predicted state--outcome joints, predicted outcomes, and exact posterior states. Bayes reconstruction is an equation, not a prose contract:
@@ -47,22 +86,46 @@ The checked theorems prove, from the definition in [@eq:kernel_vfe_posterior], $
 
 ### Expected free energy, policy selection, and planning {#sec:finite_kernel_efe}
 
-The same model defines preference risk, likelihood ambiguity, epistemic value as mutual information, pragmatic cost, and real-valued expected free energy. Under the explicit `FullSupport` contract it proves both central decompositions
+Fix a policy $\pi$. Let $m$ be its predicted outcome law, $c$ the
+preference law and $L$ the likelihood. The one-step decomposition needs
+only $m\ll c$. Indeed, the information gain is $H(m)-H(O\mid S)$
+even when some states or outcomes are impossible. Subtracting this gain
+from the expected negative log preference gives
 
 $$
 G(\pi)=\text{pragmaticCost}(\pi)-\text{epistemicValue}(\pi)
 =\text{risk}(\pi)+\text{ambiguity}(\pi),
 $$ {#eq:kernel_efe_decomposition}
 
-and hence nonnegativity in this finite convention. The literature contains several EFE formulations whose equivalence depends on modeling assumptions [@millidge2021whence; @champion2026reframing]; the theorem therefore fixes its sign and support conventions in the type-checked statement rather than relying on terminology.
+where risk is $D(m\Vert c)$ and ambiguity is the predicted-state
+average of the row entropies of $L$. Both are nonnegative. Their sum
+vanishes exactly when $m=c$ and each occupied state has a point-mass
+likelihood. This is `expectedFreeEnergy_eq_zero_iff_of_relativeSupport`
+in `FEP.EFEPolicy`. This is one choice of objective and sign convention
+[@millidge2021whence; @champion2026reframing].
 
-A prior-weighted Boltzmann law
+Take $m=c=(1/2,1/2,0)$. Revealing the state gives score zero. Replacing
+each occupied row by the same fair draw leaves the prediction unchanged
+and raises the score to $\log 2$. Now keep the revealing channel but
+forbid the second outcome by setting $c=(1,0,0)$. The totalized real
+logarithm assigns zero to $\log 0$, so the pragmatic cost is zero and
+the real score is $-\log 2$. The native extended score is infinite
+(`sparseEFE_forbidden`). Applying `ENNReal.ofReal` to that negative
+real score would instead give zero.
+
+A separate choice concerns how to weight policies. The prior-weighted
+Boltzmann law is
 
 $$
 Q(\pi)\propto P(\pi)\exp[-\gamma G(\pi)]
 $$ {#eq:kernel_boltzmann_policy}
 
-The law in [@eq:kernel_boltzmann_policy] has a strictly positive partition and a normalized posterior under full model support; a zero-mass preferred outcome is explicitly rejected before this surface is available. Equal-prior policies are ordered antitonically by EFE for nonnegative precision, a finite MAP policy exists, and an EFE minimizer exists. An action interface requires each emitted action to recover its policy's transition. The resulting infer--select--act joint is normalized, factors into posterior policy mass and action-state kernel mass, and has exactly the advertised policy and action marginals. A symmetric two-policy, two-state, two-observation model has uniform predictions, zero preference risk, and EFE equal to uniform Boolean entropy. Because both policies have equal EFE, changing the prior changes the posterior mass of `true` from $3/4$ to $1/4$ at every precision, pinning the prior term numerically.
+For finite real scores, every exponential factor in
+[@eq:kernel_boltzmann_policy] is strictly positive. A policy has positive
+posterior mass exactly when its prior mass is positive. This property
+concerns the policy prior. The predictive support condition in
+[@eq:kernel_efe_decomposition] concerns outcome preferences.
+Equal-prior policies are ordered antitonically by EFE for nonnegative precision, a finite MAP policy exists, and an EFE minimizer exists. An action interface requires each emitted action to recover its policy's transition. The resulting infer--select--act joint is normalized, factors into posterior policy mass and action-state kernel mass, and has exactly the advertised policy and action marginals. A symmetric two-policy, two-state, two-observation model has uniform predictions, zero preference risk, and EFE equal to uniform Boolean entropy. Because both policies have equal EFE, changing the prior changes the posterior mass of `true` from $3/4$ to $1/4$ at every precision, pinning the prior term numerically.
 
 For temporal depth, a list of policies composes the transition kernels chronologically. Empty plans preserve the initial law; concatenated plans obey prefix--suffix prediction; and a positive-mass terminal observation yields an exact planned posterior reconstruction. A second recursion updates the predicted state law after every stage and accumulates stage-dependent EFE. Its value decomposes exactly at every plan concatenation and is nonnegative under a recursive stagewise support contract. This carrier is finite-horizon and open-loop. The controlled-Markov foundation first adds an exact two-stage observation-dependent feedback witness. The later `FEP.PolicyTrees` foundation defines arbitrary finite-depth observation-contingent trees on finite carriers, proves recursive Bellman optimality and optimizer existence, embeds open-loop plans, proves closed-loop weak dominance, and lifts the EFE decomposition treewise. It does not supply an infinite-horizon partially observed stochastic game or learn a posterior over trees.
 
@@ -419,6 +482,70 @@ optimality over finite policy trees. The Std results `fair_eighth`,
 
 <!-- decision-excerpt:end -->
 
+#### Choosing an instrument after a reading {#sec:finite_adaptive_prices}
+
+In [@eq:paid_erasure_bellman] the next instrument is fixed. Suppose
+instead that history $h$ determines a finite menu $S(h)$. A purchase
+$s$ costs $c_s\geq 0$ and returns a fresh signal from $K_s$ conditional
+on the fixed truth $\theta$. Define the branch weights
+$w^y_\theta=w_\theta K_s(y\mid\theta)$. With a finite nonempty set of
+reports and nonnegative terminal loss $\ell$, the stopping cost is
+$V_0(h,w)=\min_a\sum_\theta w_\theta\ell(\theta,a)$. The alternatives
+with $n+1$ readings left are
+
+$$
+\begin{aligned}
+B_s(h,w)&=c_s\sum_\theta w_\theta+
+             \sum_y V_n(h\cdot(s,y),w^y),\\
+V_{n+1}(h,w)&=\min\bigl(\{V_0(h,w)\}\cup
+                  \{B_s(h,w):s\in S(h)\}\bigr).
+\end{aligned}
+$$ {#eq:finite_adaptive_menu}
+
+In [@eq:finite_adaptive_menu], an empty menu leaves only stopping.
+A zero-mass branch contributes zero without any division by its mass.
+For a fixed legal tree, the cost at each truth is a coefficient
+independent of $w$. The score is their weighted sum, so minimizing
+over the finite set of trees gives a concave, positively homogeneous
+function of $w$. A deterministic tree attains it. In the finite decision
+study, `Menu.bellman` and `Menu.linear_envelope` establish these facts
+in `FEP.ReadingHorizon`. For the prescribed erasure schedule,
+`TicketMenu.optimal_scaled` recovers the same mass units by dividing
+the integer optimum by the product of the ticket denominators.
+
+Let group and target be independent fair bits. A free signal reveals
+the group. The observer may then guess the target or buy one reading.
+Sensor A reveals the target in group zero for $1/8$. Sensor B does so
+in group one for $1/4$. Each returns a blank outside its own group.
+Under unit error loss, guessing costs $1/2$ conditionally in either
+group. The following tree lists the conditional costs of all three
+decisions once the free signal arrives.
+
+```mermaid
+flowchart LR
+    G{"Free group signal"} -->|"Probability 1/2"| Z["Group 0"]
+    G -->|"Probability 1/2"| O["Group 1"]
+    Z --> A["Buy A = 1/8"]
+    Z --> B["Buy B = 3/4"]
+    Z --> S["Stop = 1/2"]
+    O --> S
+    O --> C["Buy A = 5/8"]
+    O --> D["Buy B = 1/4"]
+    classDef best fill:#ddf3e8,stroke:#11634f,color:#123e35,stroke-width:2px
+    class A,D best
+```
+
+*Conditional cost after a free group signal. The cheapest decision is A
+in group zero and B in group one. A mismatched sensor incurs its fee
+plus the guessing loss.*
+
+Choosing the matching sensor costs $(1/8+1/4)/2=3/16$ in expectation.
+Committing to A in advance and stopping in group one costs
+$(1/8+1/2)/2=5/16$. Committing to B costs $3/8$. The option to select
+the instrument after the first signal saves $1/8$ against the best
+commitment. Raising B's price to $1/2$ makes buying and stopping equally
+good in group one (`GroupTarget.adaptivity_gap` and `GroupTarget.price_tie`).
+
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 
 The static blanket carrier constructs
@@ -441,4 +568,10 @@ For data, the topic-independent foundation instantiates Mathlib's almost-sure st
 
 The kernel makes several high-value seams executable in one carrier: Bayes reconstruction, the variational evidence bound, both EFE decompositions, policy normalization and action pushforward, horizon composition, blanket conditional information, Fisher raising/lowering, and strong-law consistency. The numerical dashboard above complements this deductive surface with one diagnostic for each later expansion family; it is not a sample-based proof of every seam in this chapter. The formalism atlas shows the generated module-dependency graph separately from authored scientific relations: purple import arrows describe code reuse, while teal edges require named theorem witnesses.
 
-The remaining boundary is deliberate. State spaces and policy-tree carriers are finite; logarithmic EFE identities and treewise decomposition require stated full support even though finite-KL and VFE separation do not; the real-to-`ENNReal` bridge truncates negative values through `ENNReal.ofReal`; native blanket transfer is rowwise rather than a generic existence theorem; Fisher inversion and mean-coordinate injection retain nondegeneracy premises; finite Laplace risk is not posterior contraction; and the exact continuous-time family is Boolean rather than an SDE/PDE model. These constraints are acceptance conditions for future extensions, not footnotes that disappear from the formal claims.
+The policy trees here have finite depth. Relative preference support
+suffices for the one-step score and for the adaptive information budget
+in [@sec:adaptive_transcript]. The original catalog theorem for treewise
+risk plus ambiguity retains its full-support hypothesis. Similarly, the
+Boolean continuous-time example has a separate extension to finite
+generators in [@sec:sampled_currents]. Neither result supplies a
+continuous-state control law or identifies a physical energy.

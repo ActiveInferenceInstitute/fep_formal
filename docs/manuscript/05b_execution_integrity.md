@@ -1,18 +1,18 @@
-# Execution integrity {#sec:execution_integrity}
+## What an execution record can establish {#sec:execution_integrity}
 
-Every success claim in this project is tied to a concrete artifact or an
-observable computation. Catalog mode validates and renders the {{total_topics}} source
-entries, but it makes no Lean or Hermes claim. Full mode first validates every
-required capability and then records the Hermes response, refined Lean source,
-compiler result, SQLite session, and report manifest for each selected topic.
+A reader checking the claims above encounters several kinds of evidence.
+The catalog describes {{total_topics}} source entries. A compilation
+receipt addresses a particular source and toolchain. A live run additionally
+records the Hermes response, proposed Lean source, compiler result, SQLite
+session and report manifest for each selected topic.
 
-## Evidence boundaries
+### Evidence boundaries
 
-The evidence boundary is deliberately explicit:
+The following checks identify what each record can support.
 
 1. YAML is loaded by the strict catalog schema and checked against the
    sealed family-body registry and generated aggregate.
-2. Lean evidence comes only from `lake env lean` using the pinned workspace.
+2. For native topic evidence the compiler checks the canonical source in the pinned workspace.
 3. Hermes evidence comes from an HTTP response accepted by the configured
    response parser; a missing credential or invalid response is an error.
 4. SQLite evidence is written transactionally and exported files are checked
@@ -22,10 +22,11 @@ The evidence boundary is deliberately explicit:
 
 An unavailable capability therefore ends a full run before a success report is
 created. The result is diagnostic JSON with `complete: false` and a structured
-`failure_reason`. Offline work is available only through the explicitly named
-`catalogue` mode, whose result always reports zero verified topics.
+`failure_reason`. The offline `catalogue` command reports zero verified topics. The
+`verify` command can run without live services once the pinned Lean
+workspace and its dependencies are available.
 
-## Lean verification
+### Lean verification
 
 `LeanVerifier` writes a temporary source file, invokes the real Lake command,
 captures diagnostics, removes the temporary file, and records the result. In
@@ -44,7 +45,7 @@ library against the exact pinned toolchain. The formalism audit then resolves
 reviewed declarations and checks their reported axioms; aggregate success alone
 does not supply that semantic evidence roster.
 
-## Source-bound GNN numerical audits {#sec:gnn_semantic_audits}
+### Source-bound GNN numerical audits {#sec:gnn_semantic_audits}
 
 The GNN semantic audit is a separate numerical evidence path. It reads retained
 authored source for a restricted stationary finite model or passive
@@ -64,7 +65,7 @@ matrix Gaussian conditional-kernel theorems and universal translation
 equivalence. Current pair custody, numerical replay, native algebraic evidence
 and full-provider execution therefore remain distinct claims.
 
-## HTTP and persistence
+### HTTP and persistence
 
 Hermes tests use a real loopback HTTP server and exercise response parsing,
 timeouts, retries, model-chain advancement, and review calls over sockets.
@@ -72,7 +73,7 @@ SQLite tests use temporary on-disk databases, concurrent writers, atomic file
 publication, restart recovery, and SHA-256 consistency checks. These boundaries
 make provider, compiler, and filesystem drift visible in test results.
 
-## Reproducibility
+### Reproducibility
 
 Use `uv.lock`, `fep-formal setup`, and the documented `fep-formal preflight` command
 to reproduce the pinned environment. A complete run produces

@@ -60,7 +60,65 @@ reads files without launching Lean, a provider, a subprocess or a network call.
 Its source-text model contains no live proof receipt; native and full-run
 acceptance retain their separate validators.
 
-The development checkout adds four reusable finite numerical methods:
+### Read a proof and its boundary case
+
+From the checkout root, build one model and look up both a theorem and
+the example showing why its support condition matters. Each record gives
+you the file and location where the proof begins.
+
+```python
+from pathlib import Path
+
+from fep_formal.methods import build_mathematical_positioning, inspect_theorem
+
+model = build_mathematical_positioning(Path.cwd())
+for name in (
+    "FEP.DecisionRisk.finiteKL_eq_iff_common_reverse",
+    "FEP.DecisionRisk.disjoint_contraction_fails",
+):
+    row = inspect_theorem(model, name)
+    print(row["source_owner"], row["source_line"])
+    print(row["namespace_variable_context"])
+    print(row["statement"])
+```
+
+The first statement includes `hpq`. It rules out positive mass under
+`p` where `q` vanishes. The second gives an increasing real KL under a
+channel when that premise fails. If you archive an excerpt, retain
+`row["qualified_name"]`, `row["statement_sha256"]` and the checkout
+revision. The digest identifies the statement text. Proof changes can
+leave the statement unchanged. See the
+[theorem guide](../../research/mathematical-methods.md#find-a-mathematical-result)
+for other queries and the separate finite-decision checker.
+
+### Compare two KL conventions
+
+The inputs below are disjoint point masses. Send them through a channel
+whose first row is deterministic and whose second row assigns probability
+1/4 to the first output. All these probabilities have exact binary
+representations. The logarithm is evaluated numerically.
+
+```python
+from math import inf, isclose, log
+
+from fep_formal.methods import extended_kl, finite_kl_totalized
+
+p, q = (1.0, 0.0), (0.0, 1.0)
+pk, qk = (1.0, 0.0), (0.25, 0.75)
+assert finite_kl_totalized(p, q) == 1.0
+assert extended_kl(p, q) == inf
+assert isclose(finite_kl_totalized(pk, qk), log(4))
+assert isclose(extended_kl(pk, qk), log(4))
+```
+
+The output has relative support. The two conventions agree there.
+The real value increased from 1 to `log(4)` while the extended value
+decreased from infinity. Inspect the input supports before using a
+data-processing bound on a real score.
+
+### Evaluate Gibbs diagnostics
+
+Four related helpers evaluate expectations, tilts and the gap to optimality.
 
 ```python
 from fep_formal.methods import (
@@ -459,6 +517,46 @@ to the sum of the ranges. Every returned pair of certificates is checked
 against the original tickets. Set `max_pivots` to
 bound simplex steps. If more are needed, `ChannelSearchLimit` reports
 that the optimum is undetermined.
+
+### Compare two equally informative sensors
+
+Order the four equally probable states as `00, 01, 10, 11`. Sensor A
+reveals the first bit and sensor B the second. Each reveals one bit
+exactly. To see which is useful, change the decision loss while keeping
+the states, sensors and prior fixed.
+
+```python
+from fractions import Fraction
+from itertools import product
+
+from fep_formal.methods import channel_deficiency, finite_channel_decision_value
+
+states = list(product((0, 1), repeat=2))
+counts = [[int(x == y) for y in states] for x in states]
+A = [[1, 0], [1, 0], [0, 1], [0, 1]]
+B = [[1, 0], [0, 1], [1, 0], [0, 1]]
+
+def risk(channel, bit):
+    losses = [[int(x[bit] != guess) for guess in (0, 1)] for x in states]
+    return finite_channel_decision_value(counts, losses, channel).channel_risk
+
+half = Fraction(1, 2)
+assert (risk(A, 0), risk(B, 0)) == (0, half)
+assert (risk(A, 1), risk(B, 1)) == (half, 0)
+assert channel_deficiency(A, B).distance == half
+assert channel_deficiency(B, A).distance == half
+```
+
+The identity count table puts one case on each matching input and class.
+Guessing the hidden coordinate costs 1/2 because both guesses tie after
+either signal. That risk gap forces simulation error at least 1/2. A
+simulator that always flips a fair coin attains the bound. Both directions
+fail exact simulation despite equal mutual information. If the prior
+concentrates on `00`, even a blind observer guesses both bits correctly.
+This is why the [posterior comparison](../../../specs/finite-map-information/README.md#can-a-single-prior-decide-the-order)
+uses a prior with positive mass on every state.
+
+[Repeat the second-bit calculation with JSON inputs](../cli-reference.md#connect-simulation-error-to-decision-risk).
 
 ### Serializing a channel deficiency certificate
 
