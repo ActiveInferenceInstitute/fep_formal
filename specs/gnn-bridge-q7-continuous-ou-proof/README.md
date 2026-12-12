@@ -418,3 +418,31 @@ receipt against the same source pair.
 This receipt was produced locally on workstation `institute` (macOS arm64),
 not by hosted Actions. Its scope remains the static binary64 coefficient and
 real-arithmetic prediction bounds above; `runtime_execution_verified` is false.
+
+## Calendar-version source candidate for GNN
+
+The current working projections bind the FEP source at
+`3ba0ed7f605b2de5878b66e9ddb38fc61057a882` to the GNN source and manuscript
+at `aaa19769b84a40b455e90c4f8796a10da1b05242`. The GNN syntax document now
+describes conflicting declaration attributes, explicitly declared transition
+tensor orders, and strict probability checks. The W1 syntax pin records the
+reviewed document and step registry. Both W2 model emissions pass their
+freshness checks. [GNN source and manuscript](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/aaa19769b84a40b455e90c4f8796a10da1b05242)
+
+The canonical render produced the same scalar JAX artifact. CPython 3.11,
+3.12, 3.13, and 3.14 independently serialized the same Q7 scaffold. The
+source hashes are recorded in the [render provenance](render_provenance.json)
+and the [generated manifest](generated/artifact_proof_manifest.json).
+
+Fresh native verification of this source pair is pending. In a provisioned
+Linux checkout with the pinned Lean and Mathlib tools, use a new receipt path
+and retain the successful compilation and independent check together.
+
+```sh
+slice=specs/gnn-bridge-q7-continuous-ou-proof
+receipt="$slice/native_receipt_20261212_gnnaaa19769.json"
+uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
+  --gnn-root ../gnn --receipt "$receipt"
+uv run --frozen --no-sync python "$slice/verify_native.py" --check \
+  --gnn-root ../gnn --receipt "$receipt"
+```
