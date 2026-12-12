@@ -33,6 +33,11 @@ six-observation examples, direct Gaussian conditioning and a reference
 observer that omits motion. The study checks the local variance residuals
 on those records independently of the historical Q7 evidence.
 
+[Robust policy margins](robust-policy-margins/README.md) gives the exact
+minimum expected loss gap throughout a total variation ball. A Lean proof
+and an [interactive example](robust-policy-margins/lab.html) show why two
+beliefs with the same initial gap can reach a tie at different radii.
+
 [Probability columns](column-correction/README.md) proves the smallest
 possible maximum entry change that restores unit mass while preserving
 specified zeros. Two sums decide whether a proposed tolerance is feasible.

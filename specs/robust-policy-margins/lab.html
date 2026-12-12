@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How far from a change of mind? · FEP Formal</title>
+<style>
+:root{--bg:#f8f7f1;--ink:#142f33;--muted:#465e60;--line:#c6d1ca;--a:#006854;--b:#ab431b;--law:#224bc0;--wash:#e7efe8;--soft:#f7e2d4;--paper:#fff;--tint:#e0e9ff}
+@media(prefers-color-scheme:dark){:root{--bg:#132023;--ink:#eef5f3;--muted:#b5c8c5;--line:#41595c;--a:#74dcca;--b:#ffad7e;--law:#9ebcff;--wash:#153735;--soft:#46291f;--paper:#1d2b31;--tint:#25314c}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:auto;max-width:1120px;padding:30px 4%;font-variant-numeric:tabular-nums}
+header,footer,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{border-bottom:1px solid var(--ink);padding-bottom:14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:650}
+header span:first-child{color:var(--a)}
+h1,h2,.big{font-family:Georgia,serif;letter-spacing:-.035em;font-weight:400;line-height:1.08}
+h1{font-size:clamp(35px,5.8vw,68px);margin:34px 0 12px}h2{font-size:26px;margin:0 0 10px}
+p{margin:8px 0 18px;max-width:80ch}.muted,figcaption,footer{color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.07fr 1fr;gap:5%;border-block:1px solid var(--line);padding:23px 0}
+figure{margin:0;min-width:0}svg{display:block;width:100%;max-height:460px;color:var(--ink);overflow:visible}
+svg text{fill:currentColor;font:16px system-ui}svg .small{font-size:15px}svg .heavy{font-weight:650}
+.legend{justify-content:center;font-size:14px;text-align:center;gap:16px}.legend b{font-size:18px;vertical-align:middle}
+.key{color:var(--law)}.worst{color:var(--b)}.safe{color:var(--a)}figcaption{margin-top:10px;font-size:14px}
+.controls{padding-top:6px;min-width:0}.choices{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 20px}
+label,.caption{font-weight:650;font-size:14px}
+button{color:inherit;font:inherit;font-size:14px;padding:8px 12px;background:none;border:1px solid var(--line);border-radius:7px;cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input{width:100%;accent-color:var(--law);margin:0;min-height:34px}
+output{font-size:23px;font-weight:650;color:var(--law)}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin:18px 0 12px;gap:12px}
+.stats>div{border-top:1px solid var(--line);padding:10px 0}.big{font-size:38px;display:block;margin-top:4px}
+#explain{border-left:3px solid var(--a);padding:12px 16px;background:var(--wash);font-size:15px}
+#explain p{margin:5px 0}#explain.flip{border-color:var(--b);background:var(--soft)}#explain.tie{border-color:var(--law);background:var(--tint)}
+table{border-collapse:collapse;width:100%;margin:15px 0 0;font-size:14px}th,td{text-align:right;border-bottom:1px solid var(--line);padding:7px 3px}th:first-child,td:first-child{text-align:left}
+details{margin:18px 0}summary{font-weight:650;cursor:pointer}.math{font-family:Georgia,serif;font-size:19px}
+footer{border:0;border-top:1px solid var(--line);padding-top:15px;font-size:11px}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:18px}body{padding:18px 4%}header{font-size:10px}h1{margin-top:20px}svg{max-height:365px}.choices{margin-bottom:10px}.stats{margin-top:10px}.legend{gap:10px}button{padding:7px 9px}figcaption{margin-top:5px}}
+@media print{body{padding:0;font-size:12px}p{margin:4px 0 8px}.layout{padding:12px 0}.stats{margin:10px 0}details{margin:8px 0}.math{font-size:16px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}h1{font-size:36px}.choices button[aria-pressed=false],input,#tieNow{display:none}details>*{display:block}svg{max-height:268px}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><span>FEP Formal &nbsp; / &nbsp; Decision theory</span><span>Finite beliefs · Interactive study</span></header>
+<main>
+<h1>How far from a change of mind?</h1>
+<p>Two policies face three possible states. A has lower expected loss at the starting belief. Move probability between states and find the smallest budget that lets B tie it.</p>
+<section class="layout">
+<figure>
+<svg viewBox="0 0 400 328" role="img" aria-labelledby="plotTitle plotDesc">
+<title id="plotTitle">Beliefs inside a total variation ball</title>
+<desc id="plotDesc">The triangle contains all three-state probability distributions. The vertical boundary is the set of ties.</desc>
+<polygon points="35,279 117.5,153 117.5,279" fill="var(--soft)"/>
+<polygon points="117.5,153 200,27 365,279 117.5,279" fill="var(--wash)"/>
+<g id="grid" stroke="var(--line)" fill="none" stroke-width=".85"/>
+<polygon points="35,279 200,27 365,279" stroke="currentColor" stroke-width="1.2" fill="none"/>
+<text x="200" y="17" text-anchor="middle">Middle · +1</text>
+<text x="12" y="306">Low · −1</text><text x="388" y="306" text-anchor="end">High · +3</text>
+<text x="244" y="154" text-anchor="middle" style="fill:var(--a)" class="heavy">A</text>
+<text x="82" y="261" text-anchor="middle" style="fill:var(--b)" class="heavy">B</text>
+<line x1="117.5" y1="130" x2="117.5" y2="279" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1.6"/>
+<text x="112" y="121" text-anchor="end" class="small">Tie</text>
+<polygon id="ball" fill="var(--law)" fill-opacity=".13" stroke="var(--law)" stroke-width="2"/>
+<line id="path" stroke="var(--b)" stroke-width="2.5" stroke-dasharray="3 3"/>
+<circle id="p" r="8" fill="var(--law)" stroke="var(--paper)" stroke-width="2"/>
+<rect id="q" width="11" height="11" stroke="var(--paper)" stroke-width="1.5" fill="var(--b)"/>
+</svg>
+<div class="legend"><span><b class="key">●</b> Start</span><span><b class="worst">◆</b> Worst for A</span><span><b class="key">⬡</b> Feasible set</span></div>
+<figcaption>Each corner puts all probability on one state. Its label gives B’s loss minus A’s. Moving left reduces A’s advantage. The dashed vertical line separates the policies.</figcaption>
+<table><thead><tr><th scope="col">State</th><th scope="col">Low</th><th scope="col">Middle</th><th scope="col">High</th></tr></thead>
+<tbody><tr><th scope="row">Loss of A</th><td>1</td><td>1</td><td>0</td></tr><tr><th scope="row">Loss of B</th><td>0</td><td>2</td><td>3</td></tr>
+<tr class="key"><th scope="row">Start</th><td></td><td></td><td></td></tr><tr class="worst"><th scope="row">Worst for A</th><td></td><td></td><td></td></tr></tbody></table>
+</figure>
+<div class="controls">
+<h2>How much mass is available?</h2>
+<div class="choices" role="group" aria-label="Starting belief">
+<button id="limited" aria-pressed="true">Limited high mass</button><button id="ample" aria-pressed="false">Ample high mass</button></div>
+<div class="row"><label for="radius">Total variation budget</label><output for="radius" id="r">0.20</output></div>
+<input type="range" id="radius" min="0" max="100" step="1" value="20">
+<div class="row"><span id="distance" class="muted"></span><button id="tieNow">Show first tie</button></div>
+<div class="stats"><div><span class="caption">Range bound</span><span class="big" id="bound"></span></div><div><span class="caption">Exact minimum gap</span><span class="big" id="gap"></span></div></div>
+<div id="explain" role="status" aria-live="polite" aria-atomic="true"><strong id="verdict"></strong><p id="story"></p></div>
+<p class="muted" id="route"></p>
+</div>
+</section>
+<details open>
+<summary>Why does the bound bend?</summary>
+<p>Let <i>g</i> be the starting gap and <i>h</i> the high-state probability. Moving a unit of mass from high to low costs A four units of advantage. After high runs out, moving from middle to low costs two. Once all mass is at low the gap stays at −1.</p>
+<p class="math">Minimum gap = max { <i>g</i> − 4<i>r</i>, <i>g</i> − 2<i>h</i> − 2<i>r</i>, −1 }.</p>
+<p>The first term follows from total variation and the range of the loss difference. The second follows from the maximum possible increase in the low-state probability. Moving high mass first, then middle mass, attains the largest of the three lower bounds. A positive minimum guarantees A for every feasible belief. At zero a tie is possible.</p>
+</details>
+</main>
+<footer><span>Fixed state losses · Lower is better</span><span>Belief-dependent information gain requires a separate bound</span></footer>
+<script id="model">
+"use strict";
+// Probabilities are counted in hundredths. Gap comparisons use integers.
+const beliefs = {limited: [20,70,10], ample: [45,20,35]};
+function solve(p,r) {
+  const [low,mid,high] = p;
+  const a = Math.min(r,high), b = Math.min(r-a,mid);
+  const q = [low+a+b,mid-b,high-a];
+  const g = 100-2*low+2*high;
+  return {q,g,a,b,used:a+b,margin:g-4*r,
+          gap:Math.max(g-4*r,g-2*high-2*r,-100),
+          tie:Math.max(g/4,g/2-high)};
+}
+// For three coordinates summing to zero, half the L1 norm equals the
+// largest absolute coordinate. Clip the simplex by the six half planes.
+function polygon(p,r) {
+  let poly = [[100,0,0],[0,100,0],[0,0,100]];
+  for (const i of [0,1,2]) for (const sign of [1,-1]) {
+    const inside = a => r-sign*(a[i]-p[i]);
+    const next = [];
+    poly.forEach((a,j)=>{
+      const b = poly[(j+1)%poly.length], u=inside(a), v=inside(b);
+      if (u>=0) next.push(a);
+      if ((u>=0)!=(v>=0))
+        next.push(a.map((x,k)=>x+(b[k]-x)*u/(u-v)));
+    });
+    poly=next;
+  }
+  return poly;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const fmt=n=>(n/100).toFixed(2).replace("-","−");
+const xy=([l,m,h])=>[35+1.65*m+3.30*h,279-2.52*m];
+const attr=(id,values)=>Object.entries(values).forEach(([k,v])=>el(id).setAttribute(k,v));
+let prior="limited";
+for(let i=0;i<3;i++) for(let v=20;v<100;v+=20){
+  const ends=[1,2].map(j=>{const t=[0,0,0];t[i]=v;t[(i+j)%3]=100-v;return xy(t)});
+  const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+  ends.forEach(([x,y],j)=>{line.setAttribute("x"+(j+1),x);line.setAttribute("y"+(j+1),y)});
+  el("grid").append(line);
+}
+function draw(){
+  const p=beliefs[prior],r=Number(el("radius").value);
+  const {q,g,a,b,used,gap,margin,tie}=solve(p,r);
+  const [x,y]=xy(p),[u,v]=xy(q);
+  for(const k of Object.keys(beliefs)) attr(k,{"aria-pressed":k===prior});
+  attr("ball",{points:polygon(p,r).map(t=>xy(t).join(",")).join(" ")});
+  attr("path",{x1:x,y1:y,x2:u,y2:v});
+  attr("p",{cx:x,cy:y});attr("q",{x:u-5.5,y:v-5.5,transform:"rotate(45 "+u+" "+v+")"});
+  [p,q].forEach((t,j)=>document.querySelectorAll(j?"tr.worst td":"tr.key td").forEach((c,i)=>c.textContent=fmt(t[i])));
+  el("gap").textContent=fmt(gap);el("bound").textContent=fmt(margin);
+  el("distance").textContent="First tie at "+fmt(tie);
+  el("r").textContent=fmt(r);
+  attr("radius",{"aria-valuetext":fmt(r)+" total variation"});
+  el("verdict").textContent=gap>0?"A wins throughout the ball":gap===0?"A tie is possible":"B can win";
+  el("explain").className=gap<0?"flip":gap===0?"tie":"";
+  el("story").textContent=gap>0&&margin<=0?"The range bound alone is inconclusive. The high state runs out before the gap closes.":gap>0?"Every allowed shift leaves a positive gap.":gap===0?"The feasible set just touches the tie line. No belief in it favors B strictly.":"The feasible set reaches both sides of the tie line. The starting belief still favors A.";
+  el("route").textContent="The initial gap is "+fmt(g)+". Move "+fmt(a)+" from high and "+fmt(b)+" from middle into low."+(used<r?" The remaining "+fmt(r-used)+" cannot lower the gap further.":"");
+  el("plotDesc").textContent="Starting belief "+p.map(fmt).join(", ")+". Worst belief "+q.map(fmt).join(", ")+". "+el("verdict").textContent+".";
+}
+for(const k of Object.keys(beliefs))el(k).onclick=()=>{prior=k;draw()};
+el("tieNow").onclick=()=>{el("radius").value=solve(beliefs[prior],0).tie;draw()};
+el("radius").oninput=draw;draw();
+</script>
+</body>
+</html>

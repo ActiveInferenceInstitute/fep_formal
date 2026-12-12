@@ -65,6 +65,60 @@ experimenter also prescribes the final law, the endpoint coupling
 becomes part of the solution [@sec:finite_bridge_scaling]. The admissible
 laws determine the comparison.
 
+## How much can a belief move before a choice changes? {#sec:policy_margin_discussion}
+
+A small change in a belief can reverse a close decision. To quantify
+"small", fix two policies with losses $L_A$ and $L_B$ on the same finite
+state space. Write $d=L_B-L_A$ and $g(p)=\sum_s p_s d_s$. Policy A has
+lower expected loss exactly when $g(p)>0$. If $\ell\le d_s\le u$, then
+
+$$
+|g(q)-g(p)|\le (u-\ell)\,\mathrm{TV}(p,q),
+\qquad \mathrm{TV}(p,q)=\tfrac12\sum_s|q_s-p_s|.
+$$
+
+To see why the **range of the difference** appears, subtract
+$(u+\ell)/2$ from every $d_s$. The change in score is unaltered
+because both laws have mass one. Each centered term has magnitude at
+most $(u-\ell)/2$. The triangle inequality gives the bound. Thus A
+remains strictly better throughout the closed ball of radius $r$ if
+$g(p)>(u-\ell)r$. Adding any common state-dependent cost to both
+policies leaves the test unchanged.
+
+When the extrema are distinct and an upper-end state holds at least
+$r$ mass, moving $r$ from it to a lower-end state attains the full
+drop. Equality in the margin test then permits a tie. With less mass
+available at the top, the test can be conservative.
+
+A sharper calculation accounts for the available mass. Let $\ell$
+be the minimum of $d$, and choose a threshold $c\ge\ell$ satisfying
+$p(d>c)\le r\le p(d\ge c)$. Then
+
+$$
+\min_{\mathrm{TV}(p,q)\le r} g(q)
+=\sum_s p_s\min(d_s,c)-(c-\ell)r.
+$$
+
+Indeed, the range bound applied to the capped score gives a lower
+bound on every feasible gap. To attain it, remove all mass above $c$,
+take the remaining amount from the states tied at $c$, and place the
+removed mass at a minimizer. When $c=\ell$, this construction can
+spend less than the allowed budget.
+
+For example, let $L_A=(1,1,0)$ and $L_B=(0,2,3)$, so that
+$d=(-1,1,3)$. Starting at $p=(0.20,0.70,0.10)$ gives $g(p)=0.80$.
+At $r=0.20$ the bound reaches zero. But only $0.10$ can move from
+the third state. Moving another $0.10$ from the second state gives
+$q=(0.40,0.60,0)$ and a gap of $0.20$. This is the minimum because
+$g(q)=1-2q_1+2q_3$ and $q_1\le 0.40$. The first tie occurs at
+$r=0.30$, at $(0.50,0.50,0)$.
+
+This comparison holds the losses fixed. If a policy score includes
+information gain that is recomputed from the belief, its change needs
+a separate bound. The supplemental Lean study in
+\texttt{specs/robust-policy-margins} treats the finite comparison
+separately from the main catalogue.
+
 ## What does relaxation measure? {#sec:relaxation_limits_discussion}
 
 When a chain starts at its invariant law, KL to that law stays zero.
