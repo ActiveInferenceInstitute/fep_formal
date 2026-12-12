@@ -22,8 +22,7 @@ size and predecessors are carried in the columns below.
 
 | ID | Outcome | Acceptance probe | Dependencies | Priority | Evidence source |
 | --- | --- | --- | --- | --- | --- |
-| DEP-1 | Adopt a released `pytest-xdist` version that restores `--dist loadgroup` with pytest 9.2, then lift the lock and Dependabot hold together. | The grouped dependency update passes `gate.sh remainder` without hand edits to the lock. | Upstream `pytest-xdist` release | P2 | [Issue #282](https://github.com/ActiveInferenceInstitute/fep_formal/issues/282) · [Upstream release tracker](https://github.com/pytest-dev/pytest-xdist/issues/1407) |
-| FORM-S16 | Qualify exact likelihood factor-axis order and resolve the remaining factorized conformance design questions. | Native Lean accepts the valid order, rejects duplicate and missing factors, and passes fresh W2 source custody. | Choice of ontology terms, absent habits, log preferences and partial likelihood representation | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
+| FORM-S16 | Decide how factorized models express optional habits, log preferences, ontology and partial likelihoods. | Preserve the [factor-order proof](specs/gnn-factor-order/README.md) and add positive and negative conformance examples for each representation. | Representation choices for missing controls and restricted state spaces | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
 | REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
 
 The [mathematical work packages](specs/mathematical-foundations/README.md)
@@ -32,8 +31,6 @@ with FEP-1 for sparse observations, ENT-1 for information recovery or PATH-1
 for path laws. The [roadmap](https://github.com/ActiveInferenceInstitute/fep_formal/issues/338)
 connects the issues through their prerequisites.
 
-The current `pytest` and `pytest-xdist` lock and the Dependabot ignore rule
-keep the supported grouping behavior while the upstream fix awaits a release.
 The factorized payload, lawful joint implication, bound conformance predicate,
 and Boolean exemplar landed in PR #284. Its native evidence records the
 scope compiled for that change. Issue #283 tracks the remaining conformance

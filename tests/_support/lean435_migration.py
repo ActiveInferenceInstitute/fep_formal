@@ -333,13 +333,15 @@ _FLOOR_LOCK_SHA256 = "5301956db0694e7fe19949769480a03bbe24a4fcdd76511b5449086710
 # advances only pytest-httpserver to 1.2.1, ruff to 0.17.4 and types-PyYAML
 # to 20261111. The third advances only ruff to 0.17.5 and types-PyYAML to
 # 20261113, with pytest still 9.1.1 for the same reason. The fourth advances
-# PyYAML to 6.0.4, ruff to 0.17.6 and types-PyYAML to 20261122. All four
-# profiles share the authenticated predecessor archive.
+# PyYAML to 6.0.4, ruff to 0.17.6 and types-PyYAML to 20261122. The fifth
+# advances only pytest to 9.2.0 and pytest-xdist to 3.9.0. These profiles
+# share the authenticated predecessor archive.
 _DEPENDENCY_UPGRADE_LOCK_SHA256S = (
     "ba277c91ae48671009f68b75a367ec93ce4a598cd678599c22f1534c5ecaae4b",
     "0dde7b33869c6508caa52c0d836b13e9908429d520a6eafc4f1387021215d918",
     "eac04aae6655702ca5d054b973162d4a9c4ec5f8a0e475a7341e0fb79592a1c5",
     "2e231ec0365d88cfcbbfa357861691855327fd0260a80f1398d6fdd1c1022316",
+    "872b75906164d707cc4aabbe92f67d28bf12a78c83ddf8d1525ed23effbba32d",
 )
 
 
