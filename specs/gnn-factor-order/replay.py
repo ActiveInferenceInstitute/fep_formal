@@ -34,15 +34,19 @@ def audit(report):
         controls == "[true, true, false, false, false]", "Unexpected axis decisions"
     )
     examples = re.findall(r"^example ", (KIT / "Audit.lean").read_text(), re.MULTILINE)
-    require(len(examples) == 5, "Missing consumer examples")
+    require(len(examples) == 13, "Missing consumer examples")
     names = re.findall(
         r"^#print axioms (\S+)$", (KIT / "Audit.lean").read_text(), re.MULTILINE
     )
     declared = re.findall(
-        r"^theorem (\S+)", (KIT / "FactorAxes.lean").read_text(), re.MULTILINE
+        r"^theorem (\S+)",
+        "\n".join(
+            (KIT / f).read_text() for f in ("FactorAxes.lean", "Representations.lean")
+        ),
+        re.MULTILINE,
     )
     require(
-        len(declared) == len(set(names)) == len(names) == 27, "Unexpected theorem count"
+        len(declared) == len(set(names)) == len(names) == 36, "Unexpected theorem count"
     )
     require(
         all(n.endswith("." + d) for n, d in zip(names, declared, strict=True)),
@@ -57,7 +61,7 @@ def audit(report):
         )
     print(report)
     print(
-        f"PASS  {len(names)} theorem audits, 5 executable decisions, 5 consumer examples"
+        f"PASS  {len(names)} theorem audits, 5 executable decisions, 13 consumer examples"
     )
 
 
@@ -97,6 +101,7 @@ def replay(repo):
         canonical,
         projection,
         KIT / "FactorAxes.lean",
+        KIT / "Representations.lean",
         KIT / "Audit.lean",
     ):
         print(
@@ -118,6 +123,7 @@ def replay(repo):
         for root, file in [
             (lib, projection),
             (KIT, KIT / "FactorAxes.lean"),
+            (KIT, KIT / "Representations.lean"),
             (KIT, KIT / "Audit.lean"),
         ]:
             artifact = file.relative_to(root).with_suffix(".olean")

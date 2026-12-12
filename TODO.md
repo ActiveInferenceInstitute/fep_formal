@@ -22,7 +22,6 @@ size and predecessors are carried in the columns below.
 
 | ID | Outcome | Acceptance probe | Dependencies | Priority | Evidence source |
 | --- | --- | --- | --- | --- | --- |
-| FORM-S16 | Decide how factorized models express optional habits, log preferences, ontology and partial likelihoods. | Preserve the [factor-order proof](specs/gnn-factor-order/README.md) and add positive and negative conformance examples for each representation. | Representation choices for missing controls and restricted state spaces | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
 | REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
 
 The [mathematical work packages](specs/mathematical-foundations/README.md)
@@ -30,11 +29,6 @@ describe the first lemma and boundary case for each proposed proof. Start
 with FEP-1 for sparse observations, ENT-1 for information recovery or PATH-1
 for path laws. The [roadmap](https://github.com/ActiveInferenceInstitute/fep_formal/issues/338)
 connects the issues through their prerequisites.
-
-The factorized payload, lawful joint implication, bound conformance predicate,
-and Boolean exemplar landed in PR #284. Its native evidence records the
-scope compiled for that change. Issue #283 tracks the remaining conformance
-checks and design questions. [Native evidence](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284#issuecomment-7259407138)
 
 Issue #97 (FORM-S14) closed as completed. Issues #50, #55, #56 and #57
 closed as not planned because their scope predates `v2.1.0`. The same scope
