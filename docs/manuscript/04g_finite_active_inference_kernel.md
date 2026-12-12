@@ -525,19 +525,17 @@ decisions once the free signal arrives.
 flowchart LR
     G{"Free group signal"} -->|"Probability 1/2"| Z["Group 0"]
     G -->|"Probability 1/2"| O["Group 1"]
-    Z --> A["Buy A = 1/8"]
+    Z --> A(["Buy A = 1/8"])
     Z --> B["Buy B = 3/4"]
     Z --> S["Stop = 1/2"]
     O --> S
     O --> C["Buy A = 5/8"]
-    O --> D["Buy B = 1/4"]
-    classDef best fill:#ddf3e8,stroke:#11634f,color:#123e35,stroke-width:2px
+    O --> D(["Buy B = 1/4"])
+    classDef best fill:#ddf3e8,stroke:#11634f,color:#123e35
     class A,D best
 ```
 
-*Conditional cost after a free group signal. The cheapest decision is A
-in group zero and B in group one. A mismatched sensor incurs its fee
-plus the guessing loss.*
+*Conditional cost after a free group signal. Rounded boxes mark the cheapest decision, A in group zero and B in group one. A mismatched sensor incurs its fee plus the guessing loss.*
 
 Choosing the matching sensor costs $(1/8+1/4)/2=3/16$ in expectation.
 Committing to A in advance and stopping in group one costs
