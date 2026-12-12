@@ -118,11 +118,12 @@ supremum and the proof of attainment therefore have different domains.
 
 ### Remaining mathematical obligations {#sec:identified_mathlib_gaps}
 
-In a finite-state Markov model, a matrix exponential supplies transition
-probabilities at all times. Passing to a continuous trajectory model
-would require a probability space of paths and a proof relating it to
-those transitions. For a jump process this includes the appropriate
-path regularity. A diffusion would need a different construction.
+For a time-homogeneous finite rate generator $Q$, the matrix $e^{tQ}$
+gives transition probabilities for $t\geq 0$. To realize this semigroup
+as a jump process, one needs a probability law on right-continuous
+paths with left limits. Its finite-dimensional distributions must agree
+with the initial law and transition kernels. A diffusion would need a
+different construction.
 The selected Gaussian transition families [@sec:h2_semigroups] supply
 additional examples at the kernel level. These are questions about the
 scope of the constructions in this paper. A missing proof here supplies
