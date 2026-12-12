@@ -278,6 +278,24 @@ theorem nativeChannelMutualInformation_eq_finite
 
 omit [MeasurableSpace α] [MeasurableSpace β]
   [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β] in
+/-- Absolute continuity propagates through different kernels. Only rows
+charged by the actual input need to be dominated. -/
+theorem predictive_support_pair (p q : FiniteLaw α) (K L : FiniteKernel α β)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x)
+    (hKL : ∀ x, p x ≠ 0 → ∀ y, K x y ≠ 0 → 0 < L x y)
+    (y : β) (hy : K.predictive p y ≠ 0) : 0 < L.predictive q y := by
+  classical
+  have hpos : 0 < ∑ x : α, p x * K x y :=
+    lt_of_le_of_ne ((K.predictive p).nonneg y) (Ne.symm hy)
+  obtain ⟨x, _, hterm⟩ := (Finset.sum_pos_iff_of_nonneg
+    (fun x _ => mul_nonneg (p.nonneg x) (K.nonneg x y))).mp hpos
+  obtain ⟨hx, hk⟩ := mul_ne_zero_iff.mp hterm.ne'
+  exact lt_of_lt_of_le (mul_pos (hpq x hx) (hKL x hx y hk))
+    (Finset.single_le_sum (fun z _ => mul_nonneg (q.nonneg z) (L.nonneg z y))
+      (Finset.mem_univ x))
+
+omit [MeasurableSpace α] [MeasurableSpace β]
+  [DiscreteMeasurableSpace α] [DiscreteMeasurableSpace β] in
 /-- A normalized channel preserves support containment.  Positive predictive
 mass has a positive input/channel summand, which also contributes positively
 under the relatively supporting reference law. -/
@@ -286,25 +304,8 @@ theorem predictive_relativeSupport (actual reference : FiniteLaw α)
     (hsupport : ∀ x, actual x ≠ 0 → 0 < reference x) :
     ∀ y, channel.predictive actual y ≠ 0 →
       0 < channel.predictive reference y := by
-  classical
-  intro y hmass
-  have hpos : 0 < ∑ x : α, actual x * channel x y :=
-    lt_of_le_of_ne ((channel.predictive actual).nonneg y) (Ne.symm hmass)
-  obtain ⟨x, _, hterm⟩ := (Finset.sum_pos_iff_of_nonneg
-    (fun x _ => mul_nonneg (actual.nonneg x) (channel.nonneg x y))).mp hpos
-  have hactual : actual x ≠ 0 := by
-    intro hzero
-    simp [hzero] at hterm
-  have hchannel : 0 < channel x y := by
-    have hne : channel x y ≠ 0 := by
-      intro hzero
-      simp [hzero] at hterm
-    exact lt_of_le_of_ne (channel.nonneg x y) (Ne.symm hne)
-  have hreference := mul_pos (hsupport x hactual) hchannel
-  exact lt_of_lt_of_le hreference
-    (Finset.single_le_sum
-      (fun z _ => mul_nonneg (reference.nonneg z) (channel.nonneg z y))
-      (Finset.mem_univ x))
+  exact predictive_support_pair actual reference channel channel hsupport
+    (fun x _ y h => lt_of_le_of_ne (channel.nonneg x y) (Ne.symm h))
 
 /-- Finite KL data processing under relative input support and arbitrary
 normalized channels, including deterministic and sparse rows. -/
@@ -428,36 +429,73 @@ theorem bayesReverse_recovers (p : FiniteLaw X) (K : FiniteKernel X Y)
   simp_rw [bayesReverse_joint]
   rw [← Finset.mul_sum, K.sum_one, mul_one]
 
+/-- Domination of posterior rows is required only at actual outputs. -/
+theorem reverse_support_pair (p q : FiniteLaw X) (K L : FiniteKernel X Y)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x)
+    (hKL : ∀ x, p x ≠ 0 → ∀ y, K x y ≠ 0 → 0 < L x y)
+    (f g : Y → FiniteLaw X)
+    (y : Y) (hy : K.predictive p y ≠ 0) (x : X)
+    (hx : bayesReverse p K f y x ≠ 0) : 0 < bayesReverse q L g y x := by
+  have h := mul_ne_zero hy hx
+  rw [bayesReverse_joint] at h
+  obtain ⟨hp, hk⟩ := mul_ne_zero_iff.mp h
+  apply lt_of_le_of_ne ((bayesReverse q L g).nonneg y x)
+  intro hz
+  have he := bayesReverse_joint q L g y x
+  rw [← hz, mul_zero] at he
+  exact mul_ne_zero (hpq x hp).ne' (hKL x hp y hk).ne' he.symm
+
+/-- Factor the same joint divergence first by inputs and then by outputs.
+The kernels, priors and fallback rows may all differ. -/
+theorem finiteKL_kernel_balance (p q : FiniteLaw X) (K L : FiniteKernel X Y)
+    (hpq : ∀ x, p x ≠ 0 → 0 < q x)
+    (hKL : ∀ x, p x ≠ 0 → ∀ y, K x y ≠ 0 → 0 < L x y)
+    (f g : Y → FiniteLaw X) :
+    finiteKL p q + conditionalKL p K L =
+      finiteKL (K.predictive p) (L.predictive q) +
+        conditionalKL (K.predictive p) (bayesReverse p K f) (bayesReverse q L g) := by
+  rw [← finiteKL_joint_chain_of_relativeSupport p q K L hpq hKL,
+    ← finiteKL_joint_chain_of_relativeSupport _ _ _ _
+      (predictive_support_pair p q K L hpq hKL)
+      (reverse_support_pair p q K L hpq hKL f g)]
+  simp only [finiteKL, Fintype.sum_prod_type, FiniteKernel.joint, bayesReverse_joint]
+  rw [Finset.sum_comm]
+
 private theorem reverse_support (p q : FiniteLaw X) (K : FiniteKernel X Y)
     (hpq : ∀ x, p x ≠ 0 → 0 < q x) (f g : Y → FiniteLaw X)
     (y : Y) (hy : K.predictive p y ≠ 0) (x : X)
     (hx : bayesReverse p K f y x ≠ 0) : 0 < bayesReverse q K g y x := by
-  have h := mul_ne_zero hy hx
-  rw [bayesReverse_joint] at h
-  obtain ⟨hp,hk⟩ := mul_ne_zero_iff.mp h
-  apply lt_of_le_of_ne ((bayesReverse q K g).nonneg y x)
-  intro hz
-  have he := bayesReverse_joint q K g y x
-  rw [← hz, mul_zero] at he
-  exact mul_ne_zero (hpq x hp).ne' hk he.symm
+  exact reverse_support_pair p q K K hpq
+    (fun z _ w h => lt_of_le_of_ne (K.nonneg z w) (Ne.symm h)) f g y hy x hx
 
 /-- Exact data-processing gap, independent of both sets of fallback rows. -/
 theorem finiteKL_gap_eq_posterior (p q : FiniteLaw X) (K : FiniteKernel X Y)
     (hpq : ∀ x, p x ≠ 0 → 0 < q x) (f g : Y → FiniteLaw X) :
     finiteKL p q - finiteKL (K.predictive p) (K.predictive q) =
       conditionalKL (K.predictive p) (bayesReverse p K f) (bayesReverse q K g) := by
-  have hswap :
-      finiteKL ((bayesReverse p K f).joint (K.predictive p))
-        ((bayesReverse q K g).joint (K.predictive q)) =
-      finiteKL (K.joint p) (K.joint q) := by
-    simp only [finiteKL, Fintype.sum_prod_type, FiniteKernel.joint, bayesReverse_joint]
-    rw [Finset.sum_comm]
-  rw [finiteKL_joint_chain_of_relativeSupport _ _ _ _ (predictive_relativeSupport p q K hpq)
-      (reverse_support p q K hpq f g),
-    finiteKL_joint_chain_of_relativeSupport p q K K hpq
-      (fun x _ y hy => lt_of_le_of_ne (K.nonneg x y) (Ne.symm hy))] at hswap
+  have h := finiteKL_kernel_balance p q K K hpq
+    (fun x _ y hy => lt_of_le_of_ne (K.nonneg x y) (Ne.symm hy)) f g
   have hz : conditionalKL p K K = 0 := by simp [conditionalKL, finiteKL_self]
   linarith
+
+/-- A null row imposes no equality constraint on conditional laws. -/
+theorem conditionalKL_zero_iff_on_support (a : FiniteLaw Y) (P Q : FiniteKernel Y X) :
+    conditionalKL a P Q = 0 ↔ ∀ y, 0 < a y → P.row y = Q.row y := by
+  unfold conditionalKL
+  constructor
+  · intro h y hy
+    have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun z _ =>
+      mul_nonneg (a.nonneg z)
+        (finiteKL_nonneg (P.row z)
+          (Q.row z)))).mp h y (Finset.mem_univ y)
+    exact (finiteKL_eq_zero_iff _ _).mp ((mul_eq_zero.mp hz).resolve_left hy.ne')
+  · intro h
+    apply Finset.sum_eq_zero
+    intro y _
+    by_cases hy : a y = 0
+    · rw [hy, zero_mul]
+    rw [h y (lt_of_le_of_ne (a.nonneg y) (Ne.symm hy)),
+      finiteKL_self, mul_zero]
 
 /-- Equality holds exactly when all actual observations give the same
 posterior under both priors. Unused outputs impose no constraint. -/
@@ -466,21 +504,8 @@ theorem finiteKL_eq_iff_posterior (p q : FiniteLaw X) (K : FiniteKernel X Y)
     finiteKL p q = finiteKL (K.predictive p) (K.predictive q) ↔
       ∀ y, 0 < K.predictive p y →
         (bayesReverse p K f).row y = (bayesReverse q K g).row y := by
-  rw [← sub_eq_zero, finiteKL_gap_eq_posterior p q K hpq f g, conditionalKL]
-  constructor
-  · intro h y hy
-    have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun z _ =>
-      mul_nonneg ((K.predictive p).nonneg z)
-        (finiteKL_nonneg ((bayesReverse p K f).row z)
-          ((bayesReverse q K g).row z)))).mp h y (Finset.mem_univ y)
-    exact (finiteKL_eq_zero_iff _ _).mp ((mul_eq_zero.mp hz).resolve_left hy.ne')
-  · intro h
-    apply Finset.sum_eq_zero
-    intro y _
-    by_cases hy : K.predictive p y = 0
-    · rw [hy, zero_mul]
-    rw [h y (lt_of_le_of_ne ((K.predictive p).nonneg y) (Ne.symm hy)),
-      finiteKL_self, mul_zero]
+  rw [← sub_eq_zero, finiteKL_gap_eq_posterior p q K hpq f g,
+    conditionalKL_zero_iff_on_support]
 
 private theorem finiteKL_contract (p q : FiniteLaw X) (K : FiniteKernel X Y)
     (hpq : ∀ x, p x ≠ 0 → 0 < q x) :
@@ -777,6 +802,501 @@ theorem revealingBool_bayesRisk_lt_garbled :
   norm_num
 
 end BayesRisk
+
+/-! ## Logarithmic decoding of an experiment
+
+An inference kernel reports a distribution over the hidden state after each
+observation. Its real logarithmic loss is proper on the joint support. We
+compare this loss with both the Bayesian decoder of the observed experiment
+and the Bayesian decoder before a further channel hides information.
+-/
+
+section Decoding
+
+variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
+
+/-- Only observations that can actually occur at a state constrain its report. -/
+def DecoderSupport (p : FiniteLaw X) (K : FiniteKernel X Y) (D : FiniteKernel Y X) : Prop :=
+  ∀ x y, p x * K x y ≠ 0 → 0 < D y x
+
+/-- Expected negative log probability assigned to the actual hidden state.
+The real logarithm is totalized, so properness requires `DecoderSupport`. -/
+def posteriorLogLoss (p : FiniteLaw X) (K : FiniteKernel X Y) (D : FiniteKernel Y X) : ℝ :=
+  ∑ x, ∑ y, p x * K x y * -Real.log (D y x)
+
+theorem bayesReverse_decoderSupport (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (f : Y → FiniteLaw X) :
+    DecoderSupport p K (bayesReverse p K f) := by
+  intro x y h
+  rw [← bayesReverse_joint p K f] at h
+  exact lt_of_le_of_ne ((bayesReverse p K f).nonneg y x) (mul_ne_zero_iff.mp h).2.symm
+
+/-- Reorder the true joint without dividing by any observation mass. -/
+theorem posteriorLogLoss_eq_conditionalCrossEntropy (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K D =
+      conditionalCrossEntropy (K.predictive p) (bayesReverse p K f) D := by
+  rw [posteriorLogLoss, Finset.sum_comm]
+  simp only [conditionalCrossEntropy, crossEntropy, Finset.mul_sum, FiniteKernel.row,
+    ← mul_assoc, mul_neg, bayesReverse_joint, neg_mul]
+
+/-- The optimal expected surprise is the conditional entropy of the state
+given its observation, with the chosen version of the posterior. -/
+theorem posteriorLogLoss_eq_conditionalEntropy (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K (bayesReverse p K f) =
+      conditionalEntropy (K.predictive p) (bayesReverse p K f) := by
+  rw [posteriorLogLoss_eq_conditionalCrossEntropy p K _ f]
+  simp only [conditionalCrossEntropy, conditionalEntropy, crossEntropy_self_eq_entropy]
+
+/-- The excess expected surprise is KL from the posterior to the report.
+The expectation weights each discrepancy by its actual evidence. -/
+theorem posteriorLogLoss_regret (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (hD : DecoderSupport p K D) (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K D - posteriorLogLoss p K (bayesReverse p K f) =
+      conditionalKL (K.predictive p) (bayesReverse p K f) D := by
+  rw [posteriorLogLoss_eq_conditionalCrossEntropy p K D f,
+    posteriorLogLoss_eq_conditionalCrossEntropy p K _ f, conditionalCrossEntropy,
+    conditionalCrossEntropy, conditionalKL, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  by_cases hy : K.predictive p y = 0
+  · simp only [hy, zero_mul, sub_zero]
+  rw [← mul_sub]
+  congr 1
+  apply properLogScore_excessRisk_eq_finiteKL_truth_report
+  intro x hx
+  apply hD
+  rw [← bayesReverse_joint p K f y x]
+  exact mul_ne_zero hy hx
+
+/-- The posterior minimizes real loss over all reports that cover the joint. -/
+theorem posteriorLogLoss_minimum (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (hD : DecoderSupport p K D) (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K (bayesReverse p K f) ≤ posteriorLogLoss p K D := by
+  rw [← sub_nonneg, posteriorLogLoss_regret p K D hD f]
+  exact conditionalKL_nonneg _ _ _
+
+/-- A minimizing decoder may disagree with Bayes on unused observations. -/
+theorem posteriorLogLoss_eq_minimum_iff (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (hD : DecoderSupport p K D) (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K D = posteriorLogLoss p K (bayesReverse p K f) ↔
+      ∀ y, 0 < K.predictive p y → D.row y = (bayesReverse p K f).row y := by
+  rw [← sub_eq_zero, posteriorLogLoss_regret p K D hD f, conditionalKL_zero_iff_on_support]
+  exact forall_congr' fun _ => forall_congr' fun _ => eq_comm
+
+private theorem experiment_row_support (p : FiniteLaw X) (K : FiniteKernel X Y) (x : X)
+    (hx : p x ≠ 0) (y : Y) (hy : K x y ≠ 0) : 0 < K.predictive p y :=
+  lt_of_lt_of_le
+    (lt_of_le_of_ne (mul_nonneg (p.nonneg x) (K.nonneg x y)) (mul_ne_zero hx hy).symm)
+    (Finset.single_le_sum (fun z _ => mul_nonneg (p.nonneg z) (K.nonneg z y)) (Finset.mem_univ x))
+
+/-- Mutual information is the mean distance of each experiment row from
+the output mixture, including for experiments with impossible signals. -/
+theorem mutualInformation_eq_mean_row_KL (p : FiniteLaw X) (K : FiniteKernel X Y) :
+    mutualInformation (K.joint p) = ∑ x, p x * finiteKL (K.row x) (K.predictive p) := by
+  let L : FiniteKernel X Y :=
+    ⟨fun _ => (K.predictive p).mass, fun _ => (K.predictive p).nonneg,
+      fun _ => (K.predictive p).sum_one⟩
+  rw [mutualInformation, channelJoint_fstMarginal]
+  change finiteKL (K.joint p) (L.joint p) = _
+  rw [finiteKL_joint_chain_of_relativeSupport p p K L
+    (fun x hx => lt_of_le_of_ne (p.nonneg x) hx.symm) (experiment_row_support p K),
+    finiteKL_self, zero_add]
+  rfl
+
+/-- Truthful posterior prediction reduces expected surprise from prior
+entropy by exactly the mutual information of the experiment. -/
+theorem posteriorLogLoss_bayesReverse (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (f : Y → FiniteLaw X) :
+    posteriorLogLoss p K (bayesReverse p K f) = entropy p - mutualInformation (K.joint p) := by
+  let D : FiniteKernel Y X := ⟨fun _ => p.mass, fun _ => p.nonneg, fun _ => p.sum_one⟩
+  have hs : DecoderSupport p K D := fun x _ h =>
+    lt_of_le_of_ne (p.nonneg x) (mul_ne_zero_iff.mp h).1.symm
+  have hD : posteriorLogLoss p K D = entropy p := by
+    rw [posteriorLogLoss, ← crossEntropy_self_eq_entropy]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    change ∑ y, p x * K x y * -Real.log (p x) = -p x * Real.log (p x)
+    rw [← Finset.sum_mul, ← Finset.mul_sum, K.sum_one, mul_one, mul_neg, neg_mul]
+  have hI : conditionalKL (K.predictive p) (bayesReverse p K f) D =
+      mutualInformation (K.joint p) := by
+    have h := mutualInformation_eq_mean_row_KL (K.predictive p) (bayesReverse p K f)
+    rw [bayesReverse_recovers] at h
+    change (∑ y, K.predictive p y * finiteKL ((bayesReverse p K f).row y) p) = _
+    rw [← h, mutualInformation, mutualInformation, channelJoint_fstMarginal,
+      channelJoint_fstMarginal]
+    change finiteKL ((bayesReverse p K f).joint (K.predictive p))
+      ((K.predictive p).product ((bayesReverse p K f).predictive (K.predictive p))) = _
+    rw [bayesReverse_recovers]
+    simp only [finiteKL, Fintype.sum_prod_type, FiniteKernel.joint, bayesReverse_joint,
+      FiniteLaw.product]
+    rw [Finset.sum_comm]
+    simp only [FiniteKernel.predictive, FiniteKernel.joint, mul_comm]
+  rw [← hI, ← posteriorLogLoss_regret p K D hs f, hD, sub_sub_cancel]
+
+
+private theorem mutualInformation_garbling_rows (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (G : FiniteKernel Y Z) :
+    mutualInformation (K.joint p) - mutualInformation ((G.comp K).joint p) =
+      ∑ x, p x * (finiteKL (K.row x) (K.predictive p) -
+        finiteKL (G.predictive (K.row x)) (G.predictive (K.predictive p))) := by
+  rw [mutualInformation_eq_mean_row_KL, mutualInformation_eq_mean_row_KL,
+    FiniteKernel.predictive_comp, ← Finset.sum_sub_distrib]
+  simp_rw [mul_sub]
+  rfl
+
+/-- Information lost by garbling equals the mean disagreement between the
+posterior of the fine signal with and without knowing the true state.
+Both versions admit arbitrary choices on null observations. -/
+theorem mutualInformation_garbling_gap (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (G : FiniteKernel Y Z)
+    (f : X → Z → FiniteLaw Y) (g : Z → FiniteLaw Y) :
+    mutualInformation (K.joint p) - mutualInformation ((G.comp K).joint p) =
+      ∑ x, p x * conditionalKL ((G.comp K).row x)
+        (bayesReverse (K.row x) G (f x)) (bayesReverse (K.predictive p) G g) := by
+  rw [mutualInformation_garbling_rows]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases hx : p x = 0
+  · rw [hx, zero_mul, zero_mul]
+  rw [finiteKL_gap_eq_posterior (K.row x) (K.predictive p) G
+    (experiment_row_support p K x hx) (f x) g]
+  rfl
+
+/-- One reverse channel, obtained by mixing under the prior, simultaneously
+approximates every occupied experiment row. The mean reconstruction error
+is bounded by the information lost in the garbling. -/
+theorem garbling_recovery_le_information_loss (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (G : FiniteKernel Y Z) (g : Z → FiniteLaw Y) :
+    conditionalKL p K ((bayesReverse (K.predictive p) G g).comp (G.comp K)) ≤
+      mutualInformation (K.joint p) - mutualInformation ((G.comp K).joint p) := by
+  rw [mutualInformation_garbling_rows]
+  refine Finset.sum_le_sum fun x _ => ?_
+  by_cases hx : p x = 0
+  · rw [hx, zero_mul, zero_mul]
+  exact mul_le_mul_of_nonneg_left
+    (finiteKL_recovery_le_gap (K.row x) _ G (experiment_row_support p K x hx) g) (p.nonneg x)
+
+/-- Exact recovery is required only on states of positive prior mass. -/
+def RecoversExperiment (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (G : FiniteKernel Y Z) (R : FiniteKernel Z Y) : Prop :=
+  ∀ x, 0 < p x → R.predictive ((G.comp K).row x) = K.row x
+
+/-- Preserving mutual information at a fixed prior is equivalent to the
+existence of a single reverse channel for the occupied experiment rows. -/
+theorem mutualInformation_eq_iff_recovery (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (G : FiniteKernel Y Z) :
+    mutualInformation (K.joint p) = mutualInformation ((G.comp K).joint p) ↔
+      ∃ R, RecoversExperiment p K G R := by
+  constructor
+  · intro h
+    let R := bayesReverse (K.predictive p) G (fun _ => K.predictive p)
+    have hle := garbling_recovery_le_information_loss p K G (fun _ => K.predictive p)
+    rw [h, sub_self] at hle
+    have hz : conditionalKL p K (R.comp (G.comp K)) = 0 :=
+      le_antisymm hle (conditionalKL_nonneg _ _ _)
+    exact ⟨R, fun x hx => ((conditionalKL_zero_iff_on_support _ _ _).mp hz x hx).symm⟩
+  · rintro ⟨R, hR⟩
+    have hm : R.predictive (G.predictive (K.predictive p)) = K.predictive p := by
+      rw [← FiniteKernel.predictive_comp p G K, ← FiniteKernel.predictive_comp p R (G.comp K)]
+      apply FiniteLaw.ext_mass
+      funext y
+      refine Finset.sum_congr rfl fun x _ => ?_
+      change p x * (R.comp (G.comp K)) x y = p x * K x y
+      rcases (p.nonneg x).eq_or_lt with hx | hx
+      · rw [← hx, zero_mul, zero_mul]
+      exact congrArg (p x * ·) (congrFun (congrArg FiniteLaw.mass (hR x hx)) y)
+    rw [← sub_eq_zero, mutualInformation_garbling_rows]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    rcases (p.nonneg x).eq_or_lt with hx | hx
+    · rw [← hx, zero_mul]
+    have h := (finiteKL_eq_iff_common_reverse (K.row x) _ G
+      (experiment_row_support p K x hx.ne')).mpr ⟨R, hR x hx, hm⟩
+    rw [h, sub_self, mul_zero]
+
+/-- Against optimal prediction from the fine experiment, the loss of a
+coarse decoder splits into information lost and its own posterior regret. -/
+theorem garbledLogLoss_gap (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (G : FiniteKernel Y Z) (D : FiniteKernel Z X) (hD : DecoderSupport p (G.comp K) D)
+    (f : Y → FiniteLaw X) (g : Z → FiniteLaw X) :
+    posteriorLogLoss p (G.comp K) D - posteriorLogLoss p K (bayesReverse p K f) =
+      (mutualInformation (K.joint p) - mutualInformation ((G.comp K).joint p)) +
+        conditionalKL ((G.comp K).predictive p) (bayesReverse p (G.comp K) g) D := by
+  rw [← posteriorLogLoss_regret p (G.comp K) D hD g, posteriorLogLoss_bayesReverse,
+    posteriorLogLoss_bayesReverse]
+  ring
+
+/-- Matching fine Bayes loss requires both recovery of the experiment and
+posterior-correct reporting on the occupied coarse signals. -/
+theorem garbledLogLoss_eq_iff (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (G : FiniteKernel Y Z) (D : FiniteKernel Z X) (hD : DecoderSupport p (G.comp K) D)
+    (f : Y → FiniteLaw X) (g : Z → FiniteLaw X) :
+    posteriorLogLoss p (G.comp K) D = posteriorLogLoss p K (bayesReverse p K f) ↔
+      (∃ R, RecoversExperiment p K G R) ∧
+      ∀ z, 0 < (G.comp K).predictive p z → D.row z = (bayesReverse p (G.comp K) g).row z := by
+  have hi := (conditionalKL_nonneg _ _ _).trans
+    (garbling_recovery_le_information_loss p K G (fun _ => K.predictive p))
+  rw [← sub_eq_zero, garbledLogLoss_gap p K G D hD f g,
+    add_eq_zero_iff_of_nonneg hi (conditionalKL_nonneg _ _ _), sub_eq_zero,
+    mutualInformation_eq_iff_recovery, conditionalKL_zero_iff_on_support]
+  exact and_congr_right fun _ => forall_congr' fun _ => forall_congr' fun _ => eq_comm
+
+
+/-! ### Honest scoring at zero reported probability -/
+
+/-- The penalty is infinite on a forbidden truth. An impossible joint
+atom still contributes zero by the extended-real product convention. -/
+def extendedPosteriorLogLoss (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) : ℝ≥0∞ :=
+  ∑ x, ∑ y, ENNReal.ofReal (p x * K x y) *
+    (if D y x = 0 then ∞ else ENNReal.ofReal (-Real.log (D y x)))
+
+private theorem decoder_term_nonneg (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (x : X) (y : Y) : 0 ≤ p x * K x y * -Real.log (D y x) :=
+  mul_nonneg (mul_nonneg (p.nonneg x) (K.nonneg x y))
+    (neg_nonneg.mpr (Real.log_nonpos (D.nonneg y x) ((D.row y).mass_le_one x)))
+
+private theorem posteriorLogLoss_nonneg (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) : 0 ≤ posteriorLogLoss p K D :=
+  Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => decoder_term_nonneg p K D x y
+
+private theorem decoder_failure (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (h : ¬ DecoderSupport p K D) :
+    ∃ x y, 0 < p x * K x y ∧ D y x = 0 := by
+  unfold DecoderSupport at h
+  push Not at h
+  obtain ⟨x, y, hxy, hd⟩ := h
+  exact ⟨x, y, lt_of_le_of_ne (mul_nonneg (p.nonneg x) (K.nonneg x y)) hxy.symm,
+    le_antisymm hd (D.nonneg y x)⟩
+
+theorem extendedPosteriorLogLoss_eq_of_support (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (D : FiniteKernel Y X) (hD : DecoderSupport p K D) :
+    extendedPosteriorLogLoss p K D = ENNReal.ofReal (posteriorLogLoss p K D) := by
+  rw [extendedPosteriorLogLoss, posteriorLogLoss, ENNReal.ofReal_sum_of_nonneg
+    (fun x _ => Finset.sum_nonneg fun y _ => decoder_term_nonneg p K D x y)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [ENNReal.ofReal_sum_of_nonneg (fun y _ => decoder_term_nonneg p K D x y)]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [ENNReal.ofReal_mul (mul_nonneg (p.nonneg x) (K.nonneg x y))]
+  by_cases h : p x * K x y = 0
+  · rw [h, ENNReal.ofReal_zero, zero_mul, zero_mul]
+  rw [ite_eq_right (hD x y h).ne']
+
+theorem extendedPosteriorLogLoss_eq_top_iff (p : FiniteLaw X)
+    (K : FiniteKernel X Y) (D : FiniteKernel Y X) :
+    extendedPosteriorLogLoss p K D = ∞ ↔ ¬ DecoderSupport p K D := by
+  constructor
+  · intro h hD
+    rw [extendedPosteriorLogLoss_eq_of_support p K D hD] at h
+    exact ENNReal.ofReal_ne_top h
+  · intro hD
+    obtain ⟨x, y, hxy, hd⟩ := decoder_failure p K D hD
+    refine ENNReal.sum_eq_top.mpr ⟨x, Finset.mem_univ _, ENNReal.sum_eq_top.mpr
+      ⟨y, Finset.mem_univ _, ?_⟩⟩
+    rw [ite_eq_left hd, ENNReal.mul_top (ENNReal.ofReal_ne_zero_iff.mpr hxy)]
+
+/-- For every decoder, including a singular report, the expected log loss
+equals the optimal loss plus native joint KL. Both joint laws start from
+the same observation law and run a decoder back to the hidden state. -/
+theorem extendedPosteriorLogLoss_decomposition [MeasurableSpace (Y × X)]
+    [DiscreteMeasurableSpace (Y × X)] (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (f : Y → FiniteLaw X) :
+    extendedPosteriorLogLoss p K D =
+      ENNReal.ofReal (posteriorLogLoss p K (bayesReverse p K f)) +
+        InformationTheory.klDiv (embeddedLaw ((bayesReverse p K f).joint (K.predictive p)))
+          (embeddedLaw (D.joint (K.predictive p))) := by
+  by_cases hD : DecoderSupport p K D
+  · have hy (y : Y) (h : K.predictive p y ≠ 0) : 0 < K.predictive p y :=
+      lt_of_le_of_ne ((K.predictive p).nonneg y) h.symm
+    have hrow (y : Y) (h : K.predictive p y ≠ 0) (x : X)
+        (hx : bayesReverse p K f y x ≠ 0) : 0 < D y x := by
+      apply hD
+      rw [← bayesReverse_joint p K f]
+      exact mul_ne_zero h hx
+    have hj (z : Y × X) (hz : (bayesReverse p K f).joint (K.predictive p) z ≠ 0) :
+        0 < D.joint (K.predictive p) z := by
+      obtain ⟨ha, hb⟩ := mul_ne_zero_iff.mp hz
+      exact mul_pos (hy _ ha) (hrow _ ha _ hb)
+    rw [extendedPosteriorLogLoss_eq_of_support _ _ _ hD,
+      weightedDirac_klDiv_eq_finiteKL_of_relativeSupport _ _ hj,
+      finiteKL_joint_chain_of_relativeSupport _ _ _ _ hy hrow, finiteKL_self, zero_add,
+      ← ENNReal.ofReal_add (posteriorLogLoss_nonneg _ _ _) (conditionalKL_nonneg _ _ _),
+      ← posteriorLogLoss_regret p K D hD f, add_sub_cancel]
+  · obtain ⟨x, y, hxy, hd⟩ := decoder_failure p K D hD
+    rw [(extendedPosteriorLogLoss_eq_top_iff _ _ _).mpr hD,
+      weightedDirac_klDiv_eq_top_of_not_absolutelyContinuous, add_top]
+    intro hac
+    have hz : embeddedLaw (D.joint (K.predictive p)) {(y,x)} = 0 := by
+      rw [embeddedLaw_apply_singleton]
+      change ENNReal.ofReal (K.predictive p y * D y x) = 0
+      rw [hd, mul_zero, ENNReal.ofReal_zero]
+    have ha := hac hz
+    rw [embeddedLaw_apply_singleton] at ha
+    change ENNReal.ofReal (K.predictive p y * bayesReverse p K f y x) = 0 at ha
+    rw [bayesReverse_joint] at ha
+    exact ENNReal.ofReal_ne_zero_iff.mpr hxy ha
+
+/-- The extended Bayesian minimum holds over all decoders without
+pre-screening for singular reports. -/
+theorem extendedPosteriorLogLoss_minimum (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (D : FiniteKernel Y X) (f : Y → FiniteLaw X) :
+    extendedPosteriorLogLoss p K (bayesReverse p K f) ≤ extendedPosteriorLogLoss p K D := by
+  by_cases hD : DecoderSupport p K D
+  · rw [extendedPosteriorLogLoss_eq_of_support _ _ _ (bayesReverse_decoderSupport _ _ _),
+      extendedPosteriorLogLoss_eq_of_support _ _ _ hD]
+    exact ENNReal.ofReal_le_ofReal (posteriorLogLoss_minimum p K D hD f)
+  rw [(extendedPosteriorLogLoss_eq_top_iff _ _ _).mpr hD]
+  exact le_top
+
+/-- The garbling identity holds with no restrictions on the decoder if
+we measure regret by native KL of observation-state pairs. -/
+theorem extendedGarbledLogLoss_decomposition [MeasurableSpace (Z × X)]
+    [DiscreteMeasurableSpace (Z × X)] (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (G : FiniteKernel Y Z) (D : FiniteKernel Z X) (f : Y → FiniteLaw X) (g : Z → FiniteLaw X) :
+    let L := G.comp K
+    extendedPosteriorLogLoss p L D =
+      extendedPosteriorLogLoss p K (bayesReverse p K f) +
+        ENNReal.ofReal (mutualInformation (K.joint p) - mutualInformation (L.joint p)) +
+          InformationTheory.klDiv (embeddedLaw ((bayesReverse p L g).joint (L.predictive p)))
+            (embeddedLaw (D.joint (L.predictive p))) := by
+  intro L
+  have hi := (conditionalKL_nonneg _ _ _).trans
+    (garbling_recovery_le_information_loss p K G (fun _ => K.predictive p))
+  rw [extendedPosteriorLogLoss_decomposition p L D g,
+    extendedPosteriorLogLoss_eq_of_support _ _ _ (bayesReverse_decoderSupport _ _ _),
+    ← ENNReal.ofReal_add (posteriorLogLoss_nonneg _ _ _) hi,
+    posteriorLogLoss_bayesReverse, posteriorLogLoss_bayesReverse]
+  dsimp only [L]
+  ring_nf
+
+/-- A decoder can match the optimal score before garbling exactly when
+it reports the coarse posterior and the fine experiment is recoverable.
+No support hypothesis is required for this extended-real version. -/
+theorem extendedGarbledLogLoss_eq_iff (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (G : FiniteKernel Y Z) (D : FiniteKernel Z X) (f : Y → FiniteLaw X) (g : Z → FiniteLaw X) :
+    extendedPosteriorLogLoss p (G.comp K) D = extendedPosteriorLogLoss p K (bayesReverse p K f) ↔
+      (∃ R, RecoversExperiment p K G R) ∧
+      ∀ z, 0 < (G.comp K).predictive p z → D.row z = (bayesReverse p (G.comp K) g).row z := by
+  rw [extendedPosteriorLogLoss_eq_of_support _ _ _ (bayesReverse_decoderSupport _ _ _)]
+  by_cases hD : DecoderSupport p (G.comp K) D
+  · rw [extendedPosteriorLogLoss_eq_of_support _ _ _ hD, ENNReal.ofReal_eq_ofReal_iff
+      (posteriorLogLoss_nonneg _ _ _) (posteriorLogLoss_nonneg _ _ _)]
+    exact garbledLogLoss_eq_iff p K G D hD f g
+  rw [(extendedPosteriorLogLoss_eq_top_iff _ _ _).mpr hD]
+  constructor
+  · intro he
+    exact (ENNReal.ofReal_ne_top he.symm).elim
+  · rintro ⟨_, hr⟩
+    apply (hD ?_).elim
+    intro x z hx
+    have hz := experiment_row_support p (G.comp K) x (mul_ne_zero_iff.mp hx).1 z
+      (mul_ne_zero_iff.mp hx).2
+    change 0 < D.row z x
+    rw [hr z hz]
+    exact bayesReverse_decoderSupport p (G.comp K) g x z hx
+
+
+/-! ### Erasing a fair bit -/
+
+/-- Both truth states yield the same report. The other output is unused. -/
+def eraseBit : FiniteKernel Bool Bool := FiniteKernel.deterministic (fun _ => false)
+
+private theorem eraseBit_loss (f : Bool → FiniteLaw Bool) :
+    posteriorLogLoss boolFairLaw eraseBit (bayesReverse boolFairLaw eraseBit f) = Real.log 2 := by
+  norm_num [posteriorLogLoss, eraseBit, FiniteKernel.deterministic, bayesReverse,
+    boolFairLaw, Fintype.sum_bool, FiniteKernel.predictive_mass, FiniteKernel.posterior,
+    show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+  ring
+
+/-- An exact reading has zero Bayes loss. Erasing it costs exactly one
+bit, and no single channel recovers the two distinct experiment rows. -/
+theorem erasedBit_information_loss :
+    let p := boolFairLaw
+    let I : FiniteKernel Bool Bool := FiniteKernel.identity
+    posteriorLogLoss p I (bayesReverse p I (fun _ => p)) = 0 ∧
+    posteriorLogLoss p eraseBit (bayesReverse p eraseBit (fun _ => p)) = Real.log 2 ∧
+    mutualInformation (I.joint p) - mutualInformation (eraseBit.joint p) = Real.log 2 ∧
+    ¬∃ R, RecoversExperiment p I eraseBit R := by
+  intro p I
+  have hI : posteriorLogLoss p I (bayesReverse p I (fun _ => p)) = 0 := by
+    norm_num [I, p, posteriorLogLoss, FiniteKernel.identity, FiniteKernel.deterministic,
+      bayesReverse, boolFairLaw, Fintype.sum_bool, FiniteKernel.predictive_mass,
+      FiniteKernel.posterior]
+  have hG := eraseBit_loss (fun _ => p)
+  refine ⟨hI, hG, ?_⟩
+  rw [posteriorLogLoss_bayesReverse] at hI hG
+  have hgap : mutualInformation (I.joint p) - mutualInformation (eraseBit.joint p) =
+      Real.log 2 := by
+    change entropy p - mutualInformation (eraseBit.joint p) = _ at hG
+    linarith
+  refine ⟨hgap, ?_⟩
+  rw [← mutualInformation_eq_iff_recovery, FiniteKernel.comp_identity_right]
+  exact sub_ne_zero.mp (hgap.trans_ne (Real.log_pos (by norm_num : (1:ℝ) < 2)).ne')
+
+/-- Two distinct posterior versions differ at the unused output and
+attain exactly the same positive expected loss. -/
+theorem erasedBit_unused_row :
+    let A := bayesReverse boolFairLaw eraseBit (fun _ => FiniteLaw.pointMass true)
+    let B := bayesReverse boolFairLaw eraseBit (fun _ => FiniteLaw.pointMass false)
+    eraseBit.predictive boolFairLaw true = 0 ∧ A.row true ≠ B.row true ∧
+      posteriorLogLoss boolFairLaw eraseBit A = Real.log 2 ∧
+      posteriorLogLoss boolFairLaw eraseBit B = Real.log 2 := by
+  intro A B
+  have h : eraseBit.predictive boolFairLaw true = 0 := by
+    norm_num [eraseBit, FiniteKernel.deterministic, FiniteKernel.predictive_mass]
+  refine ⟨h, ?_, eraseBit_loss _, eraseBit_loss _⟩
+  intro he
+  have htrue := congrFun (congrArg FiniteLaw.mass he) true
+  simp only [A, B, FiniteKernel.row, bayesReverse, h, lt_self_iff_false, ↓reduceDIte,
+    FiniteLaw.pointMass, ↓reduceIte, Bool.true_eq_false, one_ne_zero] at htrue
+
+/-- A forbidden truth gives an apparent improvement under `Real.log 0 = 0`.
+Its expected extended loss is infinite. -/
+theorem erasedBit_forbidden_report :
+    ¬ DecoderSupport boolFairLaw eraseBit eraseBit ∧
+    posteriorLogLoss boolFairLaw eraseBit eraseBit = 0 ∧
+    posteriorLogLoss boolFairLaw eraseBit eraseBit <
+      posteriorLogLoss boolFairLaw eraseBit (bayesReverse boolFairLaw eraseBit (fun _ => boolFairLaw)) ∧
+    extendedPosteriorLogLoss boolFairLaw eraseBit eraseBit = ∞ := by
+  have hbad : ¬ DecoderSupport boolFairLaw eraseBit eraseBit := by
+    intro hd
+    have h := hd true false (by norm_num [boolFairLaw, eraseBit, FiniteKernel.deterministic])
+    norm_num [eraseBit, FiniteKernel.deterministic] at h
+  have hz : posteriorLogLoss boolFairLaw eraseBit eraseBit = 0 := by
+    norm_num [posteriorLogLoss, eraseBit, FiniteKernel.deterministic, Fintype.sum_bool]
+  refine ⟨hbad, hz, ?_, (extendedPosteriorLogLoss_eq_top_iff _ _ _).mpr hbad⟩
+  rw [hz, eraseBit_loss]
+  exact Real.log_pos (by norm_num)
+
+/-- Even with no information loss, reporting the prior at every signal
+wastes one bit when the experiment reveals a fair hidden bit. -/
+theorem revealingBit_decoder_regret :
+    let p := boolFairLaw
+    let I : FiniteKernel Bool Bool := FiniteKernel.identity
+    let D : FiniteKernel Bool Bool :=
+      ⟨fun _ => p.mass, fun _ => p.nonneg, fun _ => p.sum_one⟩
+    DecoderSupport p (I.comp I) D ∧ RecoversExperiment p I I I ∧
+      posteriorLogLoss p (I.comp I) D - posteriorLogLoss p I (bayesReverse p I (fun _ => p)) =
+        Real.log 2 ∧
+      0 < conditionalKL ((I.comp I).predictive p) (bayesReverse p (I.comp I) (fun _ => p)) D := by
+  intro p I D
+  have hs : DecoderSupport p (I.comp I) D := by
+    intro x y _
+    norm_num [D, p, boolFairLaw]
+  have hr : RecoversExperiment p I I I := by
+    intro x _
+    simp only [I, FiniteKernel.comp_identity_left, FiniteKernel.predictive_identity]
+  have hg : posteriorLogLoss p (I.comp I) D -
+      posteriorLogLoss p I (bayesReverse p I (fun _ => p)) = Real.log 2 := by
+    rw [erasedBit_information_loss.1, sub_zero, FiniteKernel.comp_identity_left]
+    norm_num [D, p, I, posteriorLogLoss, FiniteKernel.identity, FiniteKernel.deterministic,
+      boolFairLaw, Fintype.sum_bool,
+      show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+    ring
+  refine ⟨hs, hr, hg, ?_⟩
+  rw [garbledLogLoss_gap p I I D hs _ (fun _ => p),
+    (mutualInformation_eq_iff_recovery p I I).mpr ⟨I,hr⟩, sub_self, zero_add] at hg
+  exact (Real.log_pos (by norm_num : (1:ℝ) < 2)).trans_eq hg.symm
+
+end Decoding
 
 end
 

@@ -81,7 +81,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `empirical_risk` | foundation | `FEP.EmpiricalRisk` | learning_theory |
 | `gnn_denotation_factorized` | foundation | `FEP.GnnFactorized` | gnn_denotation |
 | `gnn_render_statements` | foundation | `FEP.GnnRenderStatements` | gnn_document, gnn_denotation, active_inference, finite_probability, finite_markov_dynamics |
-| `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov |
+| `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov, variational_duality |
 
 ## Layer 5 (7 modules)
 

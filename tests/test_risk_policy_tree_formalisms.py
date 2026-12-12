@@ -292,7 +292,9 @@ def test_foundations_pin_finite_carriers_and_reuse_existing_owners() -> None:
     assert "def bernoulliBrierScore" in risk
     assert "def finiteEventProbability" in risk
 
-    assert_exposed_module_header(policy, ("FepSketches.controlled_markov",))
+    assert_exposed_module_header(
+        policy, ("FepSketches.controlled_markov", "FepSketches.variational_duality")
+    )
     assert "def PolicyTree" in policy
     assert "structure PolicyTreeModel" in policy
     assert "FiniteLaw" in policy
