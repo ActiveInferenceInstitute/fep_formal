@@ -11,7 +11,7 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "64e8356c026395737a3e6e53410b20530d29fb2b1fa9903744a8effd79a50f69",
+  "manuscript_source_digest": "85a224fc114d5f51156efd42e2b6aeab2ce2023d3cc2203522d32e22a272484c",
   "pages": 403,
   "receipt_version": 2,
   "source_digests": {
@@ -19,8 +19,8 @@
     "00_front_matter.md": "4a60230769eae923388c32a4fbe60d3e657b6d5adfed071f43da636347c84067",
     "01_abstract.md": "4e85ab6f74a03bf7c5c18d80a0c469d45f14e50ff2ea2778b2b5dbf959d5c157",
     "02a_introduction.md": "f4fe8962bd35ad7ea95833b6ff3a32ed738b02fcbc94e1d1afc26a85172c53f2",
-    "02b_background.md": "c298cdb07ae052529d6584d7d4082de474d6e2d252c8b52e4022e5b00a8d4426",
-    "03_methodology.md": "dd4102cf01e8d5d69d16ed0d84c3454af6f95942e21a3c5dee11176a94329001",
+    "02b_background.md": "4941835fc3d48d4c577fcc315889494fa7893ed225c7d33dcb4595ffc98432ef",
+    "03_methodology.md": "da44eb766bce03bb9d6c999bbfa1f21b5e478161b037d9b995ed74ae1189536e",
     "03a_lean4_primer.md": "454490146b82ac02abf8fdbcd0523439c2a425710703098bf5442c87037cc5ac",
     "03b_mathlib4_measure_theory.md": "7f2a393202cbb9374f96dbf25b2fe7755e1a83bfc42f0795edc8a78375b118f7",
     "03c_sorry_maturity.md": "ac0087fd9d0c81cd797a2e346cd93d9169570f5bb98dca58993c31d1480dee12",
@@ -37,7 +37,7 @@
     "04h_expanded_formalism_program.md": "8c631bb4e0957ff11a8b8ab1b5ae093757fed7ba9eec53ff910b69cc380b5568",
     "04i_formalism_catalogue_155.md": "83b2c21e5566de07b8e5154714a515fcab20d83d4be5b37808a3aea854cab5ed",
     "04j_horizon2_smooth_stochastic_kernel.md": "0f04c0bbecb666584914f9e463746a3eaf89f787f4ed48a00df9e897b4838088",
-    "05a_mathlib_maturity.md": "ebf1f882b110485a5e321f141a100ae3a38c88d2b44e8f34aa9156752a7cc20a",
+    "05a_mathlib_maturity.md": "1133d687d4a08ad5df58f041dfeab1296f77ee465820bd0fe03019889045e77c",
     "05b_execution_integrity.md": "c4a55d92cf35c7813564e10d2b33acfe6fa2248a55609abf3215a5270c2bd56a",
     "05c_fep_debate_implications.md": "f21271dc7b66801853f27f70b1371073725dbb2e0b02d7ba4df5c298410a0b75",
     "05d_comparative_analysis.md": "dbe9b5bdeb3ef76deb63dc894afe92735f2052e62444bfa0600c7ca46330e0e5",
