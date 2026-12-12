@@ -198,3 +198,28 @@ def test_cli_bounds_are_opt_in_and_replay_without_the_solver(capsys):
         Fraction(1, 3),
         Fraction(2, 3),
     )
+
+
+def test_composed_bounds_keep_lower_witnesses_separate():
+    """Reading opposite coordinates is costly in both directions."""
+    first = [[1, 0], [1, 0], [0, 1], [0, 1]]
+    second = [[1, 0], [0, 1], [1, 0], [0, 1]]
+    for p, q in ((first, second), (second, first)):
+        fit = channel_deficiency(p, q)
+        assert fit.distance == Fraction(1, 2)
+        assert independent_endpoints(p, q, fit.postprocessor, fit.payoffs) == (
+            fit.distance,
+            fit.distance,
+        )
+    assert channel_deficiency(first, first).distance == 0
+
+
+def test_rectangular_split_merge_at_independent_scales():
+    binary = [[3, 0], [0, 3]]
+    split = [[1, 1, 0], [0, 0, 2]]
+    scaled = [[5, 5, 0], [0, 0, 10]]
+    merge = [[7, 0], [7, 0], [0, 7]]
+    for p, q, k in ((binary, split, split), (scaled, binary, merge)):
+        rewards = [[0] * len(q[0]) for _ in q]
+        assert independent_endpoints(p, q, k, rewards) == (0, 0)
+        assert channel_deficiency(p, q).distance == 0

@@ -421,3 +421,70 @@ def test_finite_weight_kl_project_and_standalone_controls(
             "Classical.choice",
             "Quot.sound",
         }
+
+
+@pytest.mark.serial_lean
+def test_sparse_recovery_imported_consumer(tmp_path: Path) -> None:
+    """Use a common stochastic inverse on two laws without assuming channel invertibility."""
+    names = (
+        "finiteKL_joint_chain_of_relativeSupport",
+        "bayesReverse_joint",
+        "bayesReverse_recovers",
+        "finiteKL_gap_eq_posterior",
+        "finiteKL_eq_iff_posterior",
+        "finiteKL_recovery_le_gap",
+        "finiteKL_eq_iff_common_reverse",
+        "finiteKL_eq_iff_bayesReverse",
+        "bayesReverse_fallback_invariant",
+        "pooling_recovery_witness",
+        "pooling_strict_loss",
+        "disjoint_contraction_fails",
+    )
+    consumer = tmp_path / "Recovery.lean"
+    consumer.write_text(
+        """import FepSketches.decision_risk
+import FepSketches.exponential_family
+
+#check FEP.ExponentialFamily.ScalarExponentialFamily.fiber_reverse
+#check FEP.ExponentialFamily.ScalarExponentialFamily.fiber_iff_kl
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation
+variable {X Y : Type*} [Fintype X] [Fintype Y]
+variable (p q : FiniteLaw X) (K : FiniteKernel X Y)
+    (h : ∀ x, p x ≠ 0 → 0 < q x) (g : Y → FiniteLaw X)
+include h
+
+example :
+    finiteKL p ((bayesReverse q K g).predictive (K.predictive p)) ≤
+      finiteKL p q - finiteKL (K.predictive p) (K.predictive q) :=
+  finiteKL_recovery_le_gap p q K h g
+
+example : (∃ R : FiniteKernel Y X, R.predictive (K.predictive p) = p ∧
+    R.predictive (K.predictive q) = q) ↔
+    (bayesReverse q K g).predictive (K.predictive p) = p :=
+  (finiteKL_eq_iff_common_reverse p q K h).symm.trans (finiteKL_eq_iff_bayesReverse p q K h g)
+
+example (f : Y → FiniteLaw X) :
+    finiteKL p q = finiteKL (K.predictive p) (K.predictive q) ↔
+    ∀ y, 0 < K.predictive p y →
+      (bayesReverse p K f).row y = (bayesReverse q K g).row y :=
+  finiteKL_eq_iff_posterior p q K h f g
+
+"""
+        + "".join(f"#print axioms FEP.DecisionRisk.{name}\n" for name in names),
+        encoding="utf-8",
+    )
+    result = run_lean_compile_probe(
+        consumer, cwd=LEAN_ROOT, timeout_s=300, executable=lake_executable()
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower(), output
+    records = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", output)
+    assert {n for n, _ in records} == {f"FEP.DecisionRisk.{n}" for n in names}
+    for _, values in records:
+        assert {v.strip() for v in values.split(",")} <= {
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+        }

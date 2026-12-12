@@ -1275,6 +1275,228 @@ theorem biasedCycle_entropyProduction_horizon_pos (n : ℕ) (hn : 0 < n) :
   rw [biasedCycle_entropyProduction_horizon]
   exact mul_pos (Nat.cast_pos.mpr hn) (div_pos (Real.log_pos (by norm_num)) (by norm_num))
 
+/-! ## Relaxation and stationary-adjoint costs on finite paths -/
+
+section AdjointCost
+
+variable {S : Type*} [Fintype S]
+
+private theorem reversedKernel_pos (kernel : FiniteKernel S S) (stationary : FiniteLaw S)
+    (hStationary : ∀ i, 0 < stationary i) (hKernel : ∀ i j, 0 < kernel i j)
+    (hInvariant : IsInvariant stationary kernel) (i j : S) :
+    0 < reversedKernel stationary kernel hStationary hInvariant i j :=
+  div_pos (mul_pos (hStationary j) (hKernel j i)) (hStationary i)
+
+/-- With a stationary reverse start, only the initial likelihood ratio remains. -/
+private theorem adjoint_stationary_start [DecidableEq S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hActual : ∀ i, 0 < actual i) (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) :
+    entropyProduction (markovPathProtocol kernel actual
+      (reversedKernel stationary kernel hStationary hInvariant) stationary n) =
+      finiteKL actual stationary := by
+  change finiteKL (markovPathLaw kernel actual n) (markovReversePathLaw _ stationary n) = _
+  rw [markovReversePathLaw_reversedKernel, ← sum_logRatio_eq_finiteKL _ _
+    (markovPathMass_pos kernel actual hActual hKernel n)
+    (markovPathMass_pos kernel stationary hStationary hKernel n)]
+  have hRatio (path : Fin (n + 1) → S) :
+      markovPathLaw kernel actual n path / markovPathLaw kernel stationary n path =
+        actual (path 0) / stationary (path 0) := by
+    exact mul_div_mul_right _ _ (Finset.prod_pos
+      (fun t (_ : t ∈ (Finset.univ : Finset (Fin n))) =>
+        hKernel (path t.castSucc) (path t.succ))).ne'
+  simp_rw [hRatio]
+  rw [markovPathLaw_sum_coordinate kernel actual n 0
+    (fun i => Real.log (actual i / stationary i))]
+  simp only [Fin.val_zero, kernelPower_zero, FiniteKernel.predictive_identity]
+  exact sum_logRatio_eq_finiteKL _ _ hActual hStationary
+
+/-- With the actual endpoint as reverse start, the stationary adjoint measures
+the drop in KL to the invariant law, even for an irreversible kernel. -/
+theorem entropyProduction_markov_adjoint_KL_drop [DecidableEq S] [Nonempty S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hActual : ∀ i, 0 < actual i) (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) :
+    entropyProduction (markovPathProtocol kernel actual
+      (reversedKernel stationary kernel hStationary hInvariant)
+      ((kernelPower kernel n).predictive actual) n) =
+      finiteKL actual stationary - finiteKL ((kernelPower kernel n).predictive actual) stationary := by
+  have hFinal := kernelPower_predictive_pos kernel actual hActual hKernel n
+  have hRev := reversedKernel_pos kernel stationary hStationary hKernel hInvariant
+  have hSelf := finiteKL_self ((kernelPower kernel n).predictive actual)
+  rw [finiteKL_eq_crossEntropy_sub_entropy _ _ hFinal] at hSelf
+  rw [← adjoint_stationary_start kernel actual stationary hActual hStationary hKernel hInvariant n,
+    entropyProduction_markov_marginal_decomposition kernel _ actual _ hActual hFinal hKernel hRev,
+    entropyProduction_markov_marginal_decomposition kernel _ actual _ hActual hStationary hKernel hRev,
+    finiteKL_eq_crossEntropy_sub_entropy _ _ hStationary]
+  linarith
+
+/-- Changing the reverse experiment from the stationary adjoint to the
+original kernel adds the expected row KL at each actual forward marginal. -/
+theorem entropyProduction_markov_adjoint_split [DecidableEq S] [Nonempty S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hActual : ∀ i, 0 < actual i) (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) :
+    entropyProduction (markovPathProtocol kernel actual kernel
+      ((kernelPower kernel n).predictive actual) n) =
+      entropyProduction (markovPathProtocol kernel actual
+        (reversedKernel stationary kernel hStationary hInvariant)
+        ((kernelPower kernel n).predictive actual) n) +
+      ∑ t : Fin n, conditionalKL ((kernelPower kernel t.val).predictive actual)
+        kernel (reversedKernel stationary kernel hStationary hInvariant) := by
+  let adj := reversedKernel stationary kernel hStationary hInvariant
+  have hAdj : ∀ i j, 0 < adj i j :=
+    reversedKernel_pos kernel stationary hStationary hKernel hInvariant
+  have hRatio (i j : S) : Real.log (kernel i j / kernel j i) =
+      Real.log (kernel i j / adj j i) + Real.log (kernel i j / adj i j) := by
+    rw [← Real.log_mul (div_pos (hKernel i j) (hAdj j i)).ne'
+      (div_pos (hKernel i j) (hAdj i j)).ne']
+    congr 1
+    change _ = kernel i j / (stationary i * kernel i j / stationary j) *
+      (kernel i j / (stationary j * kernel j i / stationary i))
+    field_simp [(hKernel i j).ne', (hKernel j i).ne', (hStationary i).ne', (hStationary j).ne']
+  have hFinal := kernelPower_predictive_pos kernel actual hActual hKernel n
+  rw [entropyProduction_markov_marginal_decomposition kernel kernel actual _ hActual hFinal
+        hKernel hKernel,
+    entropyProduction_markov_marginal_decomposition kernel adj actual _ hActual hFinal hKernel hAdj,
+    add_assoc, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro t _
+  rw [conditionalKL, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← sum_logRatio_eq_finiteKL (kernel.row i) (adj.row i) (hKernel i) (hAdj i),
+    Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [hRatio]
+  simp only [FiniteKernel.row, mul_add, mul_assoc]
+
+/-- Both contributions in the same-kernel decomposition are nonnegative. -/
+theorem entropyProduction_markov_costs_nonneg [DecidableEq S] [Nonempty S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hActual : ∀ i, 0 < actual i) (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) :
+    0 ≤ finiteKL actual stationary - finiteKL ((kernelPower kernel n).predictive actual) stationary ∧
+    0 ≤ ∑ t : Fin n, conditionalKL ((kernelPower kernel t.val).predictive actual)
+      kernel (reversedKernel stationary kernel hStationary hInvariant) := by
+  rw [← entropyProduction_markov_adjoint_KL_drop kernel actual stationary
+    hActual hStationary hKernel hInvariant]
+  exact ⟨entropyProduction_nonneg _, Finset.sum_nonneg fun _ _ => conditionalKL_nonneg _ _ _⟩
+
+/-- At positive horizons the excess vanishes exactly under detailed balance. -/
+theorem entropyProduction_markov_eq_adjoint_iff [DecidableEq S] [Nonempty S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hActual : ∀ i, 0 < actual i) (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) (hn : 0 < n) :
+    entropyProduction (markovPathProtocol kernel actual kernel
+      ((kernelPower kernel n).predictive actual) n) =
+    entropyProduction (markovPathProtocol kernel actual
+      (reversedKernel stationary kernel hStationary hInvariant)
+      ((kernelPower kernel n).predictive actual) n) ↔ IsReversible stationary kernel := by
+  constructor
+  · intro h
+    rw [entropyProduction_markov_adjoint_split kernel actual stationary
+      hActual hStationary hKernel hInvariant, add_eq_left] at h
+    have hZero := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun t _ => conditionalKL_nonneg ((kernelPower kernel t.val).predictive actual)
+        kernel (reversedKernel stationary kernel hStationary hInvariant))).mp h
+    have hEq := (conditionalKL_eq_zero_iff _ _ _
+      (kernelPower_predictive_pos kernel actual hActual hKernel 0)).mp
+      (hZero ⟨0, hn⟩ (Finset.mem_univ _))
+    intro i j
+    have hRev := reversedKernel_detailedBalance stationary kernel hStationary hInvariant i j
+    rw [← hEq] at hRev
+    exact hRev
+  · intro h
+    rw [reversedKernel_eq_of_reversible stationary kernel hStationary h]
+
+/-- Positive transition masses allow every endpoint pair. Equality of the
+path laws then forces equality of their initial and invariant laws. -/
+theorem entropyProduction_markov_adjoint_zero_iff [DecidableEq S]
+    (kernel : FiniteKernel S S) (actual stationary : FiniteLaw S)
+    (hStationary : ∀ i, 0 < stationary i)
+    (hKernel : ∀ i j, 0 < kernel i j) (hInvariant : IsInvariant stationary kernel)
+    (n : ℕ) (hn : 0 < n) :
+    entropyProduction (markovPathProtocol kernel actual
+      (reversedKernel stationary kernel hStationary hInvariant)
+      ((kernelPower kernel n).predictive actual) n) = 0 ↔ actual = stationary := by
+  constructor
+  · intro h
+    let final := (kernelPower kernel n).predictive actual
+    let adj := reversedKernel stationary kernel hStationary hInvariant
+    have hEqual : markovPathLaw kernel actual n = markovReversePathLaw adj final n :=
+      (finiteKL_eq_zero_iff _ _).mp h
+    apply FiniteLaw.ext_mass
+    funext i
+    have hPair (j : S) : actual i * stationary j = stationary i * final j := by
+      let path : Fin (n + 1) → S := fun t => if t.val = 0 then i else j
+      have hStart : path 0 = i := by simp [path]
+      have hEnd : path (Fin.last n) = j := by simp [path, hn.ne']
+      have hPath : markovPathMass kernel actual n path = markovReverseMass adj final n path :=
+        congrFun (congrArg FiniteLaw.mass hEqual) path
+      have hBalance : markovReverseMass adj stationary n path = markovPathMass kernel stationary n path :=
+        markovReverseMass_reversedKernel stationary kernel hStationary hInvariant n path
+      unfold markovPathMass markovReverseMass at hPath hBalance
+      rw [hStart, hEnd] at hPath hBalance
+      have hPos : 0 < ∏ t : Fin n, kernel (path t.castSucc) (path t.succ) :=
+        Finset.prod_pos fun _ _ => hKernel _ _
+      apply mul_right_cancel₀ hPos.ne'
+      rw [mul_right_comm, hPath, mul_right_comm (stationary i), ← hBalance]
+      ring
+    have hSum := Finset.sum_congr (s₁ := Finset.univ) rfl (fun j _ => hPair j)
+    rw [← Finset.mul_sum, ← Finset.mul_sum, stationary.sum_one, final.sum_one, mul_one, mul_one] at hSum
+    exact hSum
+  · rintro rfl
+    rw [show (kernelPower kernel n).predictive actual = actual from
+      isInvariant_kernelPower actual kernel hInvariant n]
+    exact entropyProduction_markov_reversedKernel_zero _ _ _ _ _
+
+end AdjointCost
+
+/-- Row 2 is the initial law (1/2, 1/4, 1/4). One step has both strictly
+positive relaxation cost and strictly positive excess over the adjoint. -/
+theorem biasedCycle_transient_costs_pos :
+    let initial := biasedCycleKernel.row 2
+    let stationary : FiniteLaw (Fin 3) := FiniteLaw.uniform
+    let adj := reversedKernel stationary biasedCycleKernel
+      (fun _ => by simp [stationary, FiniteLaw.uniform]) biasedCycle_invariant
+    0 < finiteKL initial stationary -
+      finiteKL (biasedCycleKernel.predictive initial) stationary ∧
+    0 < conditionalKL initial biasedCycleKernel adj := by
+  let initial := biasedCycleKernel.row 2
+  let stationary : FiniteLaw (Fin 3) := FiniteLaw.uniform
+  have hp : ∀ i, 0 < initial i := biasedCycleKernel_pos 2
+  have hπ : ∀ i, 0 < stationary i := by simp [stationary, FiniteLaw.uniform]
+  have hNe : initial ≠ stationary := by
+    intro h
+    have hMass := congrFun (congrArg FiniteLaw.mass h) 0
+    norm_num [initial, stationary, biasedCycleKernel, FiniteKernel.row, FiniteLaw.uniform] at hMass
+  have hDrop := entropyProduction_markov_adjoint_KL_drop biasedCycleKernel initial stationary
+    hp hπ biasedCycleKernel_pos biasedCycle_invariant 1
+  have hZero := entropyProduction_markov_adjoint_zero_iff biasedCycleKernel initial stationary
+    hπ biasedCycleKernel_pos biasedCycle_invariant 1 (by decide)
+  have hSplit := entropyProduction_markov_adjoint_split biasedCycleKernel initial stationary
+    hp hπ biasedCycleKernel_pos biasedCycle_invariant 1
+  have hEq := entropyProduction_markov_eq_adjoint_iff biasedCycleKernel initial stationary
+    hp hπ biasedCycleKernel_pos biasedCycle_invariant 1 (by decide)
+  simp only [Fin.sum_univ_one, Fin.val_zero, kernelPower_zero, FiniteKernel.predictive_identity]
+    at hSplit
+  rw [hSplit, add_eq_left] at hEq
+  rw [show kernelPower biasedCycleKernel 1 = biasedCycleKernel from
+    FiniteKernel.comp_identity_right _] at hDrop hZero
+  constructor
+  · rw [← hDrop]
+    exact lt_of_le_of_ne (entropyProduction_nonneg _) (Ne.symm (mt hZero.mp hNe))
+  · exact lt_of_le_of_ne (conditionalKL_nonneg _ _ _)
+      (Ne.symm (mt hEq.mp biasedCycle_not_reversible))
+
 /-! ## Landauer erasure from path entropy production -/
 
 section LandauerErasure

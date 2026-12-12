@@ -1,4 +1,7 @@
 module
+public import FepSketches.decision_risk
+public import FepSketches.information_geometry
+
 public import FepSketches.finite_information
 
 @[expose] public section
@@ -446,6 +449,237 @@ theorem constantStatistic_variance_zero
   intro outcome _
   rw [score, hMean]
   simp [constantStatisticFamily]
+
+/-! ## From a single Fisher equality to statistical sufficiency -/
+
+open FEP.InformationGeometry FEP.DecisionRisk
+
+variable {Y : Type*} [Fintype Y]
+
+noncomputable def familyScoreModel (F : ScalarExponentialFamily Outcome) (t : ℝ) :
+    ScoreModel Outcome 1 where
+  law := F.law t
+  score x _ := F.score t x
+  centered _ := F.mean_score_zero t
+
+noncomputable def observedFisher (F : ScalarExponentialFamily Outcome)
+    (K : FiniteKernel Outcome Y) (t : ℝ) : ℝ :=
+  fisherMetric (outputModel (F.familyScoreModel t) K) (fun _ ↦ 1) (fun _ ↦ 1)
+
+theorem familyScore_fisher (F : ScalarExponentialFamily Outcome) (t : ℝ) :
+    F.fisher t = fisherMetric (F.familyScoreModel t) (fun _ ↦ 1) (fun _ ↦ 1) := by
+  simp [fisher, variance, fisherMetric, scorePairing, familyScoreModel,
+    pow_two, mul_assoc]
+
+theorem observed_log_deriv (F : ScalarExponentialFamily Outcome)
+    (K : FiniteKernel Outcome Y) (t : ℝ) (y : Y) (hy : 0 < K.predictive (F.law t) y) :
+    HasDerivAt (fun a ↦ Real.log (K.predictive (F.law a) y))
+      (outputScore (F.familyScoreModel t) K y 0) t := by
+  have h : HasDerivAt (fun a ↦ K.predictive (F.law a) y)
+      (∑ x, F.law t x * K x y * F.score t x) t := by
+    simp only [FiniteKernel.predictive_mass]
+    apply HasDerivAt.fun_sum
+    intro x _
+    simpa only [mul_assoc, mul_comm, mul_left_comm] using
+      (F.law_hasDerivAt t x).mul_const (K x y)
+  exact h.log hy.ne'
+
+omit [Nonempty Outcome] in
+def FiberConstant (F : ScalarExponentialFamily Outcome) (K : FiniteKernel Outcome Y) :
+    Prop :=
+  ∀ y x z, 0 < K x y → 0 < K z y → F.statistic x = F.statistic z
+
+theorem fisher_eq_iff_fiber (F : ScalarExponentialFamily Outcome)
+    (K : FiniteKernel Outcome Y) (t : ℝ) :
+    F.fisher t = F.observedFisher K t ↔ F.FiberConstant K := by
+  rw [familyScore_fisher, observedFisher, fisher_channel_eq_iff]
+  simp only [scorePairing, Fin.sum_univ_one, familyScoreModel, mul_one, score,
+    sub_left_inj, FiberConstant]
+  constructor
+  · intro h y x z hx hz
+    exact h y x z (mul_pos (F.law_pos t x) hx) (mul_pos (F.law_pos t z) hz)
+  · intro h y x z hx hz
+    exact h y x z (pos_of_mul_pos_right hx (F.law_pos t x).le)
+      (pos_of_mul_pos_right hz (F.law_pos t z).le)
+
+omit [Nonempty Outcome] in
+private theorem posterior_eq_iff_ratio
+    (p q : FiniteLaw Outcome) (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 < q x)
+    (K : FiniteKernel Outcome Y) :
+    finiteKL p q = finiteKL (K.predictive p) (K.predictive q) ↔
+      ∀ y x z, 0 < K x y → 0 < K z y → p x / q x = p z / q z := by
+  rw [finiteKL_eq_iff_posterior p q K (fun x _ ↦ hq x) (fun _ ↦ p) (fun _ ↦ q)]
+  have support (r : FiniteLaw Outcome) (hr : ∀ i, 0 < r i)
+      (y : Y) (x : Outcome) (hx : 0 < K x y) : 0 < K.predictive r y :=
+    lt_of_lt_of_le (mul_pos (hr x) hx) (Finset.single_le_sum
+      (fun i _ ↦ mul_nonneg (r.nonneg i) (K.nonneg i y)) (mem_univ x))
+  constructor
+  · intro h y x z hx hz
+    have hy := support p hp y x hx
+    have hq' := support q hq y x hx
+    have hr (i : Outcome) (hi : 0 < K i y) :
+        p i / q i = K.predictive p y / K.predictive q y := by
+      have he := congrArg (fun r : FiniteLaw Outcome ↦ r i) (h y hy)
+      simp only [FiniteKernel.row, bayesReverse, dite_eq_left hy, dite_eq_left hq',
+        FiniteKernel.posterior] at he
+      apply (div_eq_div_iff (hq i).ne' hq'.ne').mpr
+      apply mul_right_cancel₀ hi.ne'
+      have he' := (div_eq_div_iff hy.ne' hq'.ne').mp he
+      simpa only [mul_comm, mul_left_comm, mul_assoc] using he'
+    exact (hr x hx).trans (hr z hz).symm
+  · intro h y hy
+    have hq' := predictive_relativeSupport p q K (fun x _ ↦ hq x) y hy.ne'
+    apply FiniteLaw.ext_mass
+    funext x
+    simp only [FiniteKernel.row, bayesReverse, dite_eq_left hy, dite_eq_left hq',
+      FiniteKernel.posterior]
+    apply (div_eq_div_iff hy.ne' hq'.ne').mpr
+    rw [FiniteKernel.predictive_mass, FiniteKernel.predictive_mass, Finset.mul_sum,
+      Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro z _
+    by_cases hx : K x y = 0
+    · simp [hx]
+    by_cases hz : K z y = 0
+    · simp [hz]
+    have he := (div_eq_div_iff (hq x).ne' (hq z).ne').mp
+      (h y x z (lt_of_le_of_ne (K.nonneg x y) (Ne.symm hx))
+        (lt_of_le_of_ne (K.nonneg z y) (Ne.symm hz)))
+    calc
+      _ = p x * q z * (K x y * K z y) := by ring
+      _ = _ := by rw [he]; ring
+
+theorem fiber_iff_kl (F : ScalarExponentialFamily Outcome) (K : FiniteKernel Outcome Y) :
+    F.FiberConstant K ↔ ∀ t s : ℝ,
+      finiteKL (F.law t) (F.law s) =
+        finiteKL (K.predictive (F.law t)) (K.predictive (F.law s)) := by
+  constructor
+  · intro h t s
+    apply (posterior_eq_iff_ratio _ _ (F.law_pos t) (F.law_pos s) K).mpr
+    intro y x z hx hz
+    have he : Real.log (F.law t x / F.law s x) = Real.log (F.law t z / F.law s z) := by
+      rw [F.logDensityRatio_eq t s, F.logDensityRatio_eq t s, h y x z hx hz]
+    exact Real.log_injOn_pos (div_pos (F.law_pos t x) (F.law_pos s x))
+      (div_pos (F.law_pos t z) (F.law_pos s z)) he
+  · intro h y x z hx hz
+    have he := (posterior_eq_iff_ratio _ _ (F.law_pos 1) (F.law_pos 0) K).mp
+      (h 1 0) y x z hx hz
+    have hl := congrArg Real.log he
+    rw [F.logDensityRatio_eq, F.logDensityRatio_eq] at hl
+    linarith
+
+/-- A posterior based at zero reverses the channel simultaneously at
+all parameters. A general smooth model need not have this property. -/
+theorem fiber_reverse (F : ScalarExponentialFamily Outcome) (K : FiniteKernel Outcome Y)
+    (h : F.FiberConstant K) (t : ℝ) :
+    (bayesReverse (F.law 0) K (fun _ ↦ F.law 0)).predictive (K.predictive (F.law t)) =
+      F.law t :=
+  (finiteKL_eq_iff_bayesReverse _ _ K (fun x _ ↦ F.law_pos 0 x) _).mp
+    ((F.fiber_iff_kl K).mp h t 0)
+
+theorem fisher_sufficiency (F : ScalarExponentialFamily Outcome)
+    (K : FiniteKernel Outcome Y) :
+    ((∃ t, F.fisher t = F.observedFisher K t) ↔ F.FiberConstant K) ∧
+    (F.FiberConstant K ↔ ∃ R : FiniteKernel Y Outcome,
+      ∀ t, R.predictive (K.predictive (F.law t)) = F.law t) ∧
+    (F.FiberConstant K ↔ ∀ t s, finiteKL (F.law t) (F.law s) =
+      finiteKL (K.predictive (F.law t)) (K.predictive (F.law s))) := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, F.fiber_iff_kl K⟩
+  · rintro ⟨t, ht⟩
+    exact (F.fisher_eq_iff_fiber K t).mp ht
+  · exact fun h ↦ ⟨0, (F.fisher_eq_iff_fiber K 0).mpr h⟩
+  · exact fun h ↦ ⟨_, F.fiber_reverse K h⟩
+  · rintro ⟨R, hr⟩
+    apply (F.fiber_iff_kl K).mpr
+    intro t s
+    exact (finiteKL_eq_iff_common_reverse _ _ K (fun x _ ↦ F.law_pos s x)).mpr
+      ⟨R, hr t, hr s⟩
+
+/-! ### A lossless merge, a lossy merge and a smooth counterexample -/
+
+noncomputable def repeatedStatistic : ScalarExponentialFamily (Fin 3) where
+  base _ := 1
+  base_pos _ := one_pos
+  statistic := ![0, 0, 1]
+
+def poolLastTwo : FiniteKernel (Fin 3) (Fin 3) :=
+  FiniteKernel.deterministic fun i ↦ if i = 0 then 0 else 1
+
+theorem repeatedStatistic_comparison (t : ℝ) :
+    repeatedStatistic.fisher t = repeatedStatistic.observedFisher poolFirstTwo t ∧
+      repeatedStatistic.observedFisher poolLastTwo t < repeatedStatistic.fisher t := by
+  constructor
+  · apply (repeatedStatistic.fisher_eq_iff_fiber _ t).mpr
+    intro y x z hx hz
+    fin_cases y <;> fin_cases x <;> fin_cases z <;>
+      norm_num [poolFirstTwo, FiniteKernel.deterministic, repeatedStatistic] at *
+  · have hl := fisher_channel_le (repeatedStatistic.familyScoreModel t) poolLastTwo
+      (fun _ ↦ 1)
+    rw [← familyScore_fisher] at hl
+    refine lt_of_le_of_ne hl (fun he ↦ ?_)
+    have h := (repeatedStatistic.fisher_eq_iff_fiber poolLastTwo t).mp he.symm
+    have hf := h 1 1 2 (by norm_num [poolLastTwo, FiniteKernel.deterministic])
+      (by norm_num [poolLastTwo, FiniteKernel.deterministic])
+    norm_num [repeatedStatistic] at hf
+
+/-- A quadratic perturbation entirely within the merged fiber. -/
+noncomputable def curveMass (t : ℝ) : Fin 3 → ℝ :=
+  ![1 / 3 + t + t ^ 2, 1 / 3 + t - t ^ 2, 1 / 3 - 2 * t]
+
+theorem curveMass_pos (t : ℝ) (ht : |t| < 1 / 12) (i : Fin 3) : 0 < curveMass t i := by
+  obtain ⟨hl, hu⟩ := abs_lt.mp ht
+  have hs := mul_pos (sub_pos.mpr hl) (sub_pos.mpr hu)
+  fin_cases i <;> norm_num [curveMass] <;> nlinarith [sq_nonneg t]
+
+noncomputable def curveLaw (t : ℝ) (ht : |t| < 1 / 12) : FiniteLaw (Fin 3) where
+  mass := curveMass t
+  nonneg i := (curveMass_pos t ht i).le
+  sum_one := by norm_num [curveMass, Fin.sum_univ_three]; ring
+
+noncomputable def curveScoreAtZero : ScoreModel (Fin 3) 1 where
+  law := curveLaw 0 (by norm_num)
+  score i _ := ![(3 : ℝ), 3, -6] i
+  centered _ := by norm_num [curveLaw, curveMass, Fin.sum_univ_three]
+
+theorem curve_log_deriv (i : Fin 3) :
+    HasDerivAt (fun t ↦ Real.log (curveMass t i)) (curveScoreAtZero.score i 0) 0 := by
+  have h : HasDerivAt (fun t ↦ curveMass t i) (![(1 : ℝ), 1, -2] i) 0 := by
+    have ht := hasDerivAt_id (0 : ℝ)
+    fin_cases i
+    · simpa [curveMass, Function.id_def, Pi.add_def, Pi.sub_def, Pi.pow_def, one_div] using ((ht.const_add ((3 : ℝ)⁻¹)).add (ht.pow 2))
+    · simpa [curveMass, Function.id_def, Pi.add_def, Pi.sub_def, Pi.pow_def, one_div] using ((ht.const_add ((3 : ℝ)⁻¹)).sub (ht.pow 2))
+    · simpa [curveMass, Function.id_def, Pi.add_def, Pi.sub_def, Pi.pow_def, one_div] using (ht.const_mul 2).const_sub ((3 : ℝ)⁻¹)
+  apply (h.log (curveMass_pos 0 (by norm_num) i).ne').congr_deriv
+  fin_cases i <;> norm_num [curveMass, curveScoreAtZero]
+
+theorem curve_fisher_preserved :
+    let v := fun _ : Fin 1 ↦ (1 : ℝ)
+    fisherMetric curveScoreAtZero v v = 18 ∧
+      fisherMetric curveScoreAtZero v v =
+        fisherMetric (outputModel curveScoreAtZero poolFirstTwo) v v := by
+  constructor
+  · norm_num [fisherMetric, scorePairing, curveScoreAtZero, curveLaw, curveMass,
+      Fin.sum_univ_three, Fin.sum_univ_one]
+  · apply (fisher_channel_eq_iff _ _ _).mpr
+    intro y x z hx hz
+    fin_cases y <;> fin_cases x <;> fin_cases z <;>
+      norm_num [scorePairing, curveScoreAtZero, curveLaw, curveMass, poolFirstTwo,
+        FiniteKernel.deterministic] at *
+
+/-- At symmetric parameters the output midpoint is exact. The input midpoint
+is displaced by the quadratic perturbation, ruling out a common linear inverse. -/
+theorem curve_no_common_reverse :
+    ¬ ∃ R : FiniteKernel (Fin 3) (Fin 3),
+      ∀ t (ht : |t| < 1 / 12),
+        R.predictive (poolFirstTwo.predictive (curveLaw t ht)) = curveLaw t ht := by
+  rintro ⟨R, hr⟩
+  have ht (t : ℝ) (h : |t| < 1 / 12) :
+      (2 / 3 + 2 * t) * R 0 0 + (1 / 3 - 2 * t) * R 1 0 = 1 / 3 + t + t ^ 2 := by
+    have he := congrArg (fun p : FiniteLaw (Fin 3) ↦ p 0) (hr t h)
+    norm_num [FiniteKernel.predictive_mass, curveLaw, curveMass, poolFirstTwo,
+      FiniteKernel.deterministic, Fin.sum_univ_three] at he
+    linarith
+  linarith [ht 0 (by norm_num), ht (1 / 24) (by norm_num), ht (-(1 / 24)) (by norm_num)]
 
 end ScalarExponentialFamily
 

@@ -538,6 +538,101 @@ for every pair of these channels, even when the search stops with separate
 bounds. The 12-pivot archive certifies the wider
 interval on its own. [Existence proof](MathlibDeficiencyMinimum.lean) · [Saved interval](rectangular-deficiency-interval.json) · [Interval figure](partial-deficiency.svg) · [CLI export and replay](../../docs/reference/cli-reference.md#save-bounds-under-a-pivot-budget)
 
+### How do approximation errors compose?
+
+A simulator from P to Q with worst-row total variation at most u followed
+by one from Q to R with bound v gives a simulator from P to R with bound
+min(1, u + v). Postprocessing contracts each first-stage error. The triangle
+inequality then adds the second-stage error. The intermediate ticket tables
+may use different denominators when they define the same normalized kernel.
+The [real-kernel proofs](MathlibDeficiencyMinimum.lean) also establish the
+triangle inequality for optimal deficiency and its symmetric maximum. Zero
+symmetric distance means that both experiments can simulate one another.
+
+The lower endpoints of two interval certificates do not compose. Consider
+a hidden pair of bits. Let P and R reveal the first bit and Q the second.
+Each adjacent deficiency is 1/2. The experiments at the endpoints agree
+exactly, so their deficiency is zero. Use a separate endpoint payoff witness
+for a positive lower bound.
+
+### Is there always a sharp payoff?
+
+Yes, for real finite experiments. The [duality proof](MathlibDeficiencyDuality.lean)
+pairs the simulator with a probability prior and a nonnegative payoff table
+bounded by that prior in each row. Sion’s theorem gives a saddle point for
+the resulting compact affine game. Against a fixed simulator the tester
+can select a worst truth and the event on which the target exceeds the
+simulation. This gives exactly the worst-row total variation. Optimizing
+the simulator against a fixed test selects the best report at each source
+signal. The maximum of the normalized payoff gap therefore equals directed
+deficiency and is attained. A row-constant table has zero total range and
+certifies zero.
+
+This result quantifies over real matrices. A particular rational certificate
+still needs both witnesses checked, and a stopped search can leave an open
+interval.
+
+### Which decision problem witnesses the full disadvantage?
+
+The [finite randomization theorem](MathlibRandomization.lean) identifies
+the directed deficiency of P relative to Q with the greatest excess
+Bayes risk of P over Q, allowing every prior and losses in [0,1]. Mathlib's
+infimum over randomized decision rules equals the sum of the minimum
+prior-weighted costs at each signal. The real risks are finite before
+subtraction. A maximizing decision problem can always use Q's report
+alphabet as its actions. Universal risk dominance is therefore equivalent
+to exact stochastic simulation.
+
+For a blind source and a perfect bit sensor, fair-prior classification
+attains the full gap of 1/2. A prior concentrated on one truth makes the
+risks identical for every loss. In the three-report example, the middle
+signal ties and the respective risks are 1/2 and 1/8, realizing 3/8.
+
+### Choosing sensors after observing the group
+
+In a finite menu, a legal policy either reports immediately or buys an
+available reading and chooses a new policy for each possible signal. Each
+purchase costs its price times the current total weight. Continuing with
+signal y multiplies each truth weight by that signal's conditional
+probability. This calculation also works on zero-probability branches.
+
+The Bellman minimum is attained by a deterministic legal tree. The cost of
+a fixed tree is linear in the starting weights, so the minimum is a finite
+lower envelope, concave and positively homogeneous. For a prescribed
+schedule of truthful bit-erasure readings, every real-valued tree score
+times the product of the remaining ticket counts equals the corresponding
+integer score. Every integer policy has such a tree. Dividing by that
+product recovers the minimum in unnormalized mass units.
+
+For two independent fair bits, a free read reveals the group. Sensor A
+reveals the target in group zero for 1/8, while B reveals it in group one
+for 1/4. A sensor outside its group returns a blank. With one paid read
+left, choosing the matching sensor after learning the group costs 3/16.
+Precommitting to A costs 5/16 and precommitting to B costs 3/8, even with
+the option to stop after the free read. Raising B's price to 1/2 gives
+a tie between stopping and buying in group one.
+
+The proofs are in `FEP.ReadingHorizon.Menu`,
+`FEP.ReadingHorizon.TicketMenu` and `FEP.ReadingHorizon.GroupTarget`
+in `MathlibReadingHorizon.lean`.
+
+### Can a single prior decide the order?
+
+Yes, if the prior charges every truth and we compare every convex test of
+the posterior. The [posterior-order theorem](MathlibPosteriorOrder.lean)
+shows that P simulates Q exactly when the average of each convex test for
+P is at least that for Q. Equivalently, a coupling of the signals makes
+the coarse posterior the conditional mean of the fine posterior. The proof
+uses finite Jensen in one direction and a reweighted decision problem in
+the other. Unseen signals contribute zero for every fallback belief.
+
+Splitting each bit report into two equiprobable labels preserves the whole
+posterior law. By contrast, revealing different coordinates of two fair
+independent bits gives equal mutual information, but neither experiment can
+simulate the other. The absolute deviation of each posterior bit probability
+from one half separates the two directions. Without a full-support prior,
+even a blind and a perfect sensor can have identical posterior laws.
+
 ## Worked examples in companion projects
 
 Can one reading simulate two fresh readings of the same truth? In the GNN
@@ -613,8 +708,11 @@ revisions and risk tables used for these comparisons.
 | [MathlibBayesRisk.lean](MathlibBayesRisk.lean) | `bayesRisk_eq_rowOptimal` identifies an attained optimum over all Markov decision kernels. `bayesRisk_eq_countRisk` and `bayesRisk_erased_eq_countRisk` give the observed and erased values. |
 | [MathlibClassConditional.lean](MathlibClassConditional.lean) | `classConditional_compProd` reconstructs the whole joint measure in truth-first order. `classConditional_avgRisk` and `classConditional_bayesRisk` identify the risks for every choice of law on a null column. |
 | [MathlibRepeatedObservation.lean](MathlibRepeatedObservation.lean) | `forget_pair` recovers the first marginal of a conditionally independent experiment. `bayesRisk_copy_eq` treats copying one realized reading. `HalfErasure.one_risk` and `HalfErasure.two_risk` give the two native optima. |
-| [MathlibReadingHorizon.lean](MathlibReadingHorizon.lean) | `forget_last` recovers the prefix of an independent observation schedule. `fresh_common_rate` and `copied_common_rate` give the exact fair-bit risks for fresh readings at every depth and copies at positive depths. |
-| [MathlibDeficiencyMinimum.lean](MathlibDeficiencyMinimum.lean) | `exists_optimal_postprocessor` proves that an actual stochastic matrix attains the minimum. `interval_contains_attained_minimum` locates such an optimizer in the certified interval. |
+| [MathlibReadingHorizon.lean](MathlibReadingHorizon.lean) | `Menu.optimal_attains` and `GroupTarget.adaptivity_gap` cover history-dependent purchases. `forget_last` recovers the prefix of an independent observation schedule. `fresh_common_rate` and `copied_common_rate` give the exact fair-bit risks for fresh readings at every depth and copies at positive depths. |
+| [MathlibDeficiencyDuality.lean](MathlibDeficiencyDuality.lean) | `payoff_duality` gives an attained sharp lower certificate, with examples at 1/2 and 3/8. |
+| [MathlibRandomization.lean](MathlibRandomization.lean) | `native_randomization_value` identifies deficiency with maximal Bayes risk disadvantage. |
+| [MathlibPosteriorOrder.lean](MathlibPosteriorOrder.lean) | `posterior_comparison` relates exact simulation, the posterior coupling and convex order at one positive prior. |
+| [MathlibDeficiencyMinimum.lean](MathlibDeficiencyMinimum.lean) | `deficiency_triangle` bounds simulation through an intermediate experiment. `exists_optimal_postprocessor` proves that an actual stochastic matrix attains the minimum. `interval_contains_attained_minimum` locates such an optimizer in the certified interval. |
 | [MathlibDeficiencyCertificate.lean](MathlibDeficiencyCertificate.lean) | `checked_post_attains` verifies the supplied postprocessor's attained error. `optimal_of_certificate` proves an exact global minimum. `interval_post_attains` checks the upper witness and `interval_lower_le` bounds all real stochastic simulators. |
 | [MathlibApproximateSimulation.lean](MathlibApproximateSimulation.lean) | `ticket_bayesRisk_le_of_rowTV` bounds native Bayes risk from a supplied simulator. `FairBit.sharp_half` proves that simulating a perfect bit with an uninformative coin has minimum worst-row distance 1/2. |
 | [MathlibChannelComparison.lean](MathlibChannelComparison.lean) | `nativeKernel_compose` relates matrix multiplication to native kernel composition. `bayesRisk_le_of_postprocessing` applies a supplied ticket witness to Mathlib's decision problem. |

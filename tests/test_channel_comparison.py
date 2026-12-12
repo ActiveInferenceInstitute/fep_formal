@@ -143,3 +143,53 @@ def test_distinguishes_incompatible_shapes_from_false_witness(
 ):
     with pytest.raises(BoundaryProbeError):
         check_channel_garbling(source, target, postprocessor)
+
+
+def test_randomization_gap_and_prior_boundary():
+    from fep_formal.methods import channel_deficiency
+
+    blind = [[1, 0], [1, 0]]
+    perfect = [[1, 0], [0, 1]]
+
+    def risk(channel, prior):
+        return min(
+            sum(
+                prior[i] * channel[i][x] * (decision[x] != i)
+                for i, x in product(range(2), repeat=2)
+            )
+            for decision in product(range(2), repeat=2)
+        )
+
+    fair = [Fraction(1, 2)] * 2
+    assert (
+        risk(blind, fair) - risk(perfect, fair)
+        == channel_deficiency(blind, perfect).distance
+        == Fraction(1, 2)
+    )
+    assert risk(blind, [1, 0]) == risk(perfect, [1, 0]) == 0
+    assert channel_deficiency(perfect, blind).distance == 0
+
+
+def test_opposite_coordinate_posteriors_separate_both_directions():
+    from fep_formal.methods import channel_deficiency
+
+    truths = tuple(product((0, 1), repeat=2))
+
+    def reveal(index):
+        return [[int(pair[index] == signal) for signal in (0, 1)] for pair in truths]
+
+    def mean_deviation(channel, index):
+        # The two readings have equal mass. Compute posterior probabilities
+        # directly under the uniform distribution on the four truths.
+        total = Fraction()
+        for signal in range(2):
+            support = [i for i, row in enumerate(channel) if row[signal]]
+            probability = Fraction(sum(truths[i][index] for i in support), len(support))
+            total += Fraction(len(support), 4) * abs(probability - Fraction(1, 2))
+        return total
+
+    for left, right in ((0, 1), (1, 0)):
+        p, q = reveal(left), reveal(right)
+        assert mean_deviation(p, left) == Fraction(1, 2)
+        assert mean_deviation(q, left) == 0
+        assert channel_deficiency(p, q).distance == Fraction(1, 2)

@@ -2090,4 +2090,460 @@ theorem uniformised_kernel_eq (rates : TwoStateRates) (time : ℝ)
 
 end TwoStateRates
 
+/-! ## Generator identities and the support of every positive-time slice -/
+
+namespace FiniteRateGenerator
+
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+/-- The derivative of a transition entry at zero is its generator entry. -/
+theorem transition_hasDerivAt_zero (g : FiniteRateGenerator S) (i j : S) :
+    HasDerivAt (fun t => g.semigroup.transition t i j) (g i j) 0 := by
+  have h := g.semigroup.transition_hasDerivAt_left 0 i j
+  simp only [g.semigroup.transition_zero, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
+  exact h
+
+private theorem right_deriv_eq {f h : ℝ → ℝ} {a b : ℝ}
+    (hf : HasDerivAt f a 0) (hh : HasDerivAt h b 0)
+    (he : ∀ t, 0 ≤ t → f t = h t) : a = b := by
+  have hRight : HasDerivWithinAt h a (Set.Ici 0) 0 :=
+    hf.hasDerivWithinAt.congr_of_mem (fun t ht => (he t ht).symm) le_rfl
+  exact (uniqueDiffWithinAt_Ici 0).eq_deriv _ hRight hh.hasDerivWithinAt
+
+/-- A probability law annihilates the generator iff it is invariant under
+every nonnegative-time transition. No lower bound on its masses is needed. -/
+theorem isStationary_iff_semigroup (g : FiniteRateGenerator S) (law : FiniteLaw S) :
+    g.IsStationary law ↔ g.semigroup.IsStationary law := by
+  constructor
+  · intro h t ht
+    apply FiniteLaw.ext_mass
+    funext j
+    rw [FiniteKernel.predictive_mass]
+    have hSum : HasSum (fun n : ℕ =>
+        ∑ i, law i * ((n.factorial : ℝ)⁻¹ • (t • g.matrix) ^ n) i j)
+        (∑ i, law i * NormedSpace.exp (t • g.matrix) i j) :=
+      hasSum_sum fun i _ => (exp_hasSum_entry (t • g.matrix) i j).mul_left (law i)
+    have hTerm : (fun n : ℕ =>
+        ∑ i, law i * ((n.factorial : ℝ)⁻¹ • (t • g.matrix) ^ n) i j) =
+        fun n => if n = 0 then law j else 0 := by
+      funext n
+      cases n with
+      | zero => simp [Matrix.one_apply]
+      | succ n =>
+        have hPow : ∑ i, law i * (g.matrix ^ (n + 1)) i j = 0 := by
+          rw [pow_succ']
+          simp_rw [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc]
+          rw [Finset.sum_comm]
+          refine Finset.sum_eq_zero fun k _ => ?_
+          rw [← Finset.sum_mul, show ∑ i, law i * g.matrix i k = 0 from h k, zero_mul]
+        simp only [smul_pow, Matrix.smul_apply, smul_eq_mul, Nat.succ_ne_zero, ↓reduceIte]
+        simp_rw [mul_left_comm (law _) _ (_ * _), mul_left_comm (law _) (t ^ _) _]
+        rw [← Finset.mul_sum, ← Finset.mul_sum, hPow, mul_zero, mul_zero]
+    rw [hTerm] at hSum
+    exact hSum.unique (hasSum_ite_eq 0 (law j))
+  · intro h j
+    have hD : HasDerivAt (fun t => ∑ i, law i * g.semigroup.transition t i j)
+        (∑ i, law i * g i j) 0 :=
+      HasDerivAt.fun_sum fun i _ => (g.transition_hasDerivAt_zero i j).const_mul (law i)
+    apply right_deriv_eq hD (hasDerivAt_const 0 (law j))
+    intro t ht
+    have hEq := congrFun (congrArg FiniteLaw.mass (h t ht)) j
+    rw [FiniteKernel.predictive_mass] at hEq
+    exact hEq
+
+private theorem detailedBalance_pow (g : FiniteRateGenerator S) (law : FiniteLaw S)
+    (h : g.IsDetailedBalanced law) (n : ℕ) (i j : S) :
+    law i * (g.matrix ^ n) i j = law j * (g.matrix ^ n) j i := by
+  induction n generalizing i j with
+  | zero =>
+    by_cases hEq : i = j
+    · subst j; rfl
+    · simp [hEq, Ne.symm hEq]
+  | succ n ih =>
+    have hRight : (g.matrix ^ (n + 1)) j i = (g.matrix * g.matrix ^ n) j i :=
+      by rw [pow_succ']
+    rw [hRight, pow_succ, Matrix.mul_apply, Matrix.mul_apply, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    have hEdge : law k * g.matrix k j = law j * g.matrix j k := h k j
+    rw [← mul_assoc, ih i k, mul_right_comm, hEdge, mul_assoc]
+
+/-- Detailed balance propagates through the exponential and is recovered by
+differentiating the whole family at zero, even when some masses vanish. -/
+theorem isDetailedBalanced_iff_semigroup (g : FiniteRateGenerator S) (law : FiniteLaw S) :
+    g.IsDetailedBalanced law ↔ g.semigroup.IsDetailedBalanced law := by
+  constructor
+  · intro h t ht i j
+    have hRow := (exp_hasSum_entry (t • g.matrix) i j).mul_left (law i)
+    have hCol := (exp_hasSum_entry (t • g.matrix) j i).mul_left (law j)
+    have hTerm : (fun n : ℕ => law i * ((n.factorial : ℝ)⁻¹ • (t • g.matrix) ^ n) i j) =
+        (fun n : ℕ => law j * ((n.factorial : ℝ)⁻¹ • (t • g.matrix) ^ n) j i) := by
+      funext n
+      simp only [smul_pow, Matrix.smul_apply, smul_eq_mul]
+      rw [mul_left_comm (law i), mul_left_comm (law i), g.detailedBalance_pow law h n i j]
+      ring
+    rw [hTerm] at hRow
+    exact hRow.unique hCol
+  · intro h i j
+    exact right_deriv_eq ((g.transition_hasDerivAt_zero i j).const_mul (law i))
+      ((g.transition_hasDerivAt_zero j i).const_mul (law j)) (fun t ht => h t ht i j)
+
+/-- Positive off-diagonal edges generate finite paths, including empty paths. -/
+def Reachable (g : FiniteRateGenerator S) : S → S → Prop :=
+  Relation.ReflTransGen fun i j => i ≠ j ∧ 0 < g i j
+
+private theorem uniformShift_offDiagonal (g : FiniteRateGenerator S) {i j : S} (h : i ≠ j) :
+    g.uniformShift i j = g i j := by
+  rw [uniformShift, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_ne h,
+    smul_zero, add_zero]
+  rfl
+
+/-- A walk with positive edge rates contributes positive mass to a power of
+the nonnegative shifted generator. -/
+theorem exists_pos_power_of_reachable (g : FiniteRateGenerator S) {i j : S}
+    (h : g.Reachable i j) : ∃ d : ℕ, 0 < (g.uniformShift ^ d) i j := by
+  induction h with
+  | refl => exact ⟨0, by simp⟩
+  | @tail k j _ edge ih =>
+    obtain ⟨d, hd⟩ := ih
+    refine ⟨d + 1, ?_⟩
+    rw [pow_succ, Matrix.mul_apply]
+    refine Finset.sum_pos' (fun x _ => mul_nonneg (matrixNonneg_pow g.uniformShift_nonneg d i x)
+      (g.uniformShift_nonneg x j)) ⟨k, Finset.mem_univ _, mul_pos hd ?_⟩
+    rw [g.uniformShift_offDiagonal edge.1]
+    exact edge.2
+
+private theorem unreachable_power_zero (g : FiniteRateGenerator S) (i j : S)
+    (h : ¬g.Reachable i j) (d : ℕ) : (g.uniformShift ^ d) i j = 0 := by
+  induction d generalizing j with
+  | zero =>
+    rw [pow_zero]
+    exact Matrix.one_apply_ne (fun he => h (he ▸ Relation.ReflTransGen.refl))
+  | succ d ih =>
+    rw [pow_succ, Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases hk : g.Reachable i k
+    · have hNe : k ≠ j := fun he => h (he ▸ hk)
+      have hRate : g k j = 0 := le_antisymm
+        (le_of_not_gt fun hp => h (Relation.ReflTransGen.tail hk ⟨hNe, hp⟩))
+        (g.offDiagonal_nonneg _ _ hNe)
+      rw [g.uniformShift_offDiagonal hNe, hRate, mul_zero]
+    · rw [ih k hk, zero_mul]
+
+/-- Any degree of the nonnegative uniformization series is a lower bound. -/
+theorem transition_walk_lower_bound (g : FiniteRateGenerator S) {t : ℝ} (ht : 0 ≤ t)
+    (i j : S) (d : ℕ) :
+    Real.exp (-(g.uniformRate * t)) * t ^ d * (g.uniformShift ^ d) i j / d.factorial ≤
+      g.semigroup.transition t i j := by
+  have hTerm (n : ℕ) : 0 ≤ ((n.factorial : ℝ)⁻¹ • (t • g.uniformShift) ^ n) i j := by
+    simp only [smul_pow, Matrix.smul_apply, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))
+      (mul_nonneg (pow_nonneg ht n) (matrixNonneg_pow g.uniformShift_nonneg n i j))
+  have hOne := sum_le_hasSum {d} (fun n _ => hTerm n)
+    (exp_hasSum_entry (t • g.uniformShift) i j)
+  rw [Finset.sum_singleton, smul_pow, Matrix.smul_apply, Matrix.smul_apply,
+    smul_eq_mul, smul_eq_mul] at hOne
+  change _ ≤ NormedSpace.exp (t • g.matrix) i j
+  rw [g.exp_eq_exp_uniformShift_mul, Matrix.mul_smul, mul_one, Matrix.smul_apply, smul_eq_mul]
+  convert mul_le_mul_of_nonneg_left hOne (Real.exp_nonneg (-(g.uniformRate * t))) using 1
+  ring
+
+/-- A positive-time slice has precisely the support of finite directed
+reachability. At time zero only the diagonal survives. -/
+theorem transition_pos_iff_reachable (g : FiniteRateGenerator S) {t : ℝ} (ht : 0 < t)
+    (i j : S) : 0 < g.semigroup.transition t i j ↔ g.Reachable i j := by
+  constructor
+  · intro hPos
+    by_contra h
+    have hSum := exp_hasSum_entry (t • g.uniformShift) i j
+    simp only [smul_pow, Matrix.smul_apply, smul_eq_mul, g.unreachable_power_zero i j h,
+      mul_zero] at hSum
+    have hZero := hSum.unique hasSum_zero
+    change 0 < NormedSpace.exp (t • g.matrix) i j at hPos
+    rw [g.exp_eq_exp_uniformShift_mul, Matrix.mul_smul, mul_one, Matrix.smul_apply,
+      smul_eq_mul, hZero, mul_zero] at hPos
+    exact (lt_irrefl 0) hPos
+  · intro h
+    obtain ⟨d, hd⟩ := g.exists_pos_power_of_reachable h
+    exact lt_of_lt_of_le (by positivity) (g.transition_walk_lower_bound ht.le i j d)
+
+end FiniteRateGenerator
+
+/-- The directed cycle reaches 2 from 0 through two jumps even though the
+direct rate vanishes. Its invariant law does not give detailed balance. -/
+theorem threeCycle_semigroup_witness {t : ℝ} (ht : 0 < t) :
+    threeCycleGenerator 0 2 = 0 ∧
+    threeCycleGenerator.semigroup.transition 0 0 2 = 0 ∧
+    0 < threeCycleGenerator.semigroup.transition t 0 2 ∧
+    Real.exp (-(4 * t)) * t ^ 2 / 2 ≤ threeCycleGenerator.semigroup.transition t 0 2 ∧
+    threeCycleGenerator.semigroup.IsStationary threeCycleStationaryLaw ∧
+    ¬threeCycleGenerator.semigroup.IsDetailedBalanced threeCycleStationaryLaw := by
+  have hRate : threeCycleGenerator.uniformRate = 4 := by
+    norm_num [FiniteRateGenerator.uniformRate, threeCycleGenerator, Fin.sum_univ_succ]
+  have hPower : (threeCycleGenerator.uniformShift ^ 2) 0 2 = 1 := by
+    rw [pow_two, Matrix.mul_apply]
+    simp only [FiniteRateGenerator.uniformShift, hRate, Matrix.add_apply, Matrix.smul_apply,
+      Matrix.one_apply, smul_eq_mul]
+    norm_num [FiniteRateGenerator.matrix, threeCycleGenerator, Fin.sum_univ_succ]
+  have hBound := threeCycleGenerator.transition_walk_lower_bound ht.le 0 2 2
+  rw [hRate, hPower, mul_one, show ((Nat.factorial 2 : ℕ) : ℝ) = 2 by norm_num] at hBound
+  exact ⟨rfl, by simp [threeCycleGenerator.semigroup.transition_zero],
+    lt_of_lt_of_le (by positivity) hBound, hBound,
+    (threeCycleGenerator.isStationary_iff_semigroup _).mp threeCycle_stationary,
+    mt (threeCycleGenerator.isDetailedBalanced_iff_semigroup _).mpr threeCycle_not_detailedBalanced⟩
+
+/-! ## Relative entropy dissipation without detailed balance -/
+
+namespace FiniteRateGenerator
+
+open InformationTheory
+
+variable {S : Type*} [Fintype S] [DecidableEq S]
+
+/-- The scalar remainder in the derivative, used for positive density ratios. -/
+noncomputable def logGap (x y : ℝ) : ℝ := x * Real.log (x / y) - x + y
+
+private theorem logGap_eq_klFun (x y : ℝ) (hy : 0 < y) :
+    logGap x y = y * klFun (x / y) := by
+  rw [logGap, klFun_apply]
+  field_simp
+  ring
+
+private theorem logGap_nonneg {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    0 ≤ logGap x y := by
+  rw [logGap_eq_klFun x y hy]
+  exact mul_nonneg hy.le (klFun_nonneg (div_pos hx hy).le)
+
+private theorem logGap_zero_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    logGap x y = 0 ↔ x = y := by
+  rw [logGap_eq_klFun x y hy, mul_eq_zero, or_iff_right hy.ne',
+    klFun_eq_zero_iff (div_pos hx hy).le, div_eq_one_iff_eq hy.ne']
+
+/-- Directed dissipation of relative entropy for a positive law and a positive
+stationary reference. Only off-diagonal rates contribute. -/
+noncomputable def klDissipation (g : FiniteRateGenerator S) (p π : FiniteLaw S) : ℝ :=
+  ∑ i, ∑ j ∈ Finset.univ.erase i, π i * g i j * logGap (p i / π i) (p j / π j)
+
+private theorem klDissipation_all (g : FiniteRateGenerator S) (p π : FiniteLaw S) :
+    g.klDissipation p π = ∑ i, ∑ j, π i * g i j * logGap (p i / π i) (p j / π j) := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_erase_eq_sub (Finset.mem_univ i)]
+  have h : logGap (p i / π i) (p i / π i) = 0 := by
+    by_cases hz : p i / π i = 0
+    · simp [hz, logGap]
+    · simp [logGap, div_self hz]
+  rw [h, mul_zero, sub_zero]
+
+theorem klDissipation_nonneg (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) : 0 ≤ g.klDissipation p π := by
+  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j hj => ?_
+  exact mul_nonneg (mul_nonneg (hπ i).le
+    (g.offDiagonal_nonneg i j (Finset.ne_of_mem_erase hj).symm))
+    (logGap_nonneg (div_pos (hp i) (hπ i)) (div_pos (hp j) (hπ j)))
+
+/-- No dissipation means the density ratio is constant on each positive edge. -/
+theorem klDissipation_zero_iff (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) :
+    g.klDissipation p π = 0 ↔ ∀ i j, 0 < g i j → p i / π i = p j / π j := by
+  have hn (i : S) (j : S) (hj : j ∈ Finset.univ.erase i) :
+      0 ≤ π i * g i j * logGap (p i / π i) (p j / π j) :=
+    mul_nonneg (mul_nonneg (hπ i).le
+      (g.offDiagonal_nonneg i j (Finset.ne_of_mem_erase hj).symm))
+      (logGap_nonneg (div_pos (hp i) (hπ i)) (div_pos (hp j) (hπ j)))
+  constructor
+  · intro h i j hij
+    have hRow := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun k _ => Finset.sum_nonneg (hn k))).mp h i (Finset.mem_univ _)
+    have hNe : j ≠ i := by
+      rintro rfl
+      exact (not_lt_of_ge (g.rate_diag_nonpos _)) hij
+    have hTerm := (Finset.sum_eq_zero_iff_of_nonneg (hn i)).mp hRow j
+      (Finset.mem_erase.mpr ⟨hNe, Finset.mem_univ _⟩)
+    exact (logGap_zero_iff (div_pos (hp i) (hπ i)) (div_pos (hp j) (hπ j))).mp
+      ((mul_eq_zero.mp hTerm).resolve_left (mul_pos (hπ i) hij).ne')
+  · intro h
+    refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j hj => ?_
+    rcases (g.offDiagonal_nonneg i j (Finset.ne_of_mem_erase hj).symm).eq_or_lt with hz | hij
+    · rw [← hz, mul_zero, zero_mul]
+    · rw [(logGap_zero_iff (div_pos (hp i) (hπ i)) (div_pos (hp j) (hπ j))).mpr
+        (h i j hij), mul_zero]
+
+/-- Strong connectivity and normalization turn edgewise equality into global
+equality. The statement uses the same walk relation as transition support. -/
+theorem klDissipation_zero_iff_eq (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) (hConn : ∀ i j, g.Reachable i j) :
+    g.klDissipation p π = 0 ↔ p = π := by
+  rw [g.klDissipation_zero_iff p π hp hπ]
+  constructor
+  · intro h
+    apply FiniteLaw.ext_mass
+    funext i
+    have hPair (j : S) : p i * π j = π i * p j := by
+      have hPath := hConn i j
+      have he : p i / π i = p j / π j := by
+        induction hPath with
+        | refl => rfl
+        | tail _ edge ih => exact ih.trans (h _ _ edge.2)
+      rw [mul_comm (π i)]
+      exact (div_eq_div_iff (hπ i).ne' (hπ j).ne').mp he
+    have hs := Finset.sum_congr (s₁ := Finset.univ) rfl fun j _ => hPair j
+    rw [← Finset.mul_sum, ← Finset.mul_sum, π.sum_one, p.sum_one, mul_one, mul_one] at hs
+    exact hs
+  · rintro rfl i j _
+    rw [div_self (hp i).ne', div_self (hp j).ne']
+
+/-- Under detailed balance the two orientations give the familiar half-sum. -/
+theorem klDissipation_of_detailedBalance (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) (hBal : g.IsDetailedBalanced π) :
+    g.klDissipation p π =
+      (1 / 2 : ℝ) * ∑ i, ∑ j, π i * g i j * (p i / π i - p j / π j) *
+        (Real.log (p i / π i) - Real.log (p j / π j)) := by
+  let f : S → S → ℝ := fun i j => π i * g i j * logGap (p i / π i) (p j / π j)
+  have hPair (i j : S) : π i * g i j * (p i / π i - p j / π j) *
+      (Real.log (p i / π i) - Real.log (p j / π j)) = f i j + f j i := by
+    dsimp only [f, logGap]
+    rw [Real.log_div (div_pos (hp i) (hπ i)).ne' (div_pos (hp j) (hπ j)).ne',
+      Real.log_div (div_pos (hp j) (hπ j)).ne' (div_pos (hp i) (hπ i)).ne',
+      ← hBal i j]
+    ring
+  simp_rw [hPair, Finset.sum_add_distrib]
+  rw [Finset.sum_comm (f := fun i j => f j i), g.klDissipation_all]
+  change (∑ i, ∑ j, f i j) = _
+  ring
+
+/-- The generator formula after the affine terms have canceled. -/
+theorem neg_klDissipation_eq_sum (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) (hInv : g.IsStationary π) :
+    -g.klDissipation p π =
+      ∑ j, (∑ i, p i * g i j) * Real.log (p j / π j) := by
+  have hTerm (i j : S) : π i * g i j * logGap (p i / π i) (p j / π j) =
+      (p i * Real.log (p i / π i) - p i) * g i j + π i * g i j * (p j / π j) -
+        p i * g i j * Real.log (p j / π j) := by
+    rw [logGap, Real.log_div (div_pos (hp i) (hπ i)).ne' (div_pos (hp j) (hπ j)).ne']
+    field_simp [(hπ i).ne', (hπ j).ne']
+    ring
+  rw [g.klDissipation_all]
+  simp_rw [hTerm, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  have hRow : ∑ i, ∑ j, (p i * Real.log (p i / π i) - p i) * g i j = 0 := by
+    simp_rw [← Finset.mul_sum, g.row_sum_zero, mul_zero, Finset.sum_const_zero]
+  have hCol : ∑ i, ∑ j, π i * g i j * (p j / π j) = 0 := by
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.sum_mul, hInv _, zero_mul, Finset.sum_const_zero]
+  rw [hRow, hCol, zero_add, zero_sub, neg_neg, Finset.sum_comm]
+  simp_rw [Finset.sum_mul]
+
+/-- Unbundled coordinates for differentiation. Only nonnegative times carry
+a probability interpretation. -/
+noncomputable def evolvedMass (g : FiniteRateGenerator S) (p : FiniteLaw S) (t : ℝ) (j : S) : ℝ :=
+  ∑ i, p i * g.semigroup.transition t i j
+
+theorem evolvedMass_eq (g : FiniteRateGenerator S) (p : FiniteLaw S) {t : ℝ} (ht : 0 ≤ t)
+    (j : S) : g.evolvedMass p t j = (g.semigroup.kernel t ht).predictive p j :=
+  (FiniteKernel.predictive_mass p (g.semigroup.kernel t ht) j).symm
+
+theorem evolvedMass_hasDerivAt (g : FiniteRateGenerator S) (p : FiniteLaw S) (t : ℝ) (j : S) :
+    HasDerivAt (fun u => g.evolvedMass p u j) (∑ i, g.evolvedMass p t i * g i j) t := by
+  have hD : HasDerivAt (fun u => g.evolvedMass p u j)
+      (∑ k, p k * ∑ i, g.semigroup.transition t k i * g i j) t :=
+    HasDerivAt.fun_sum fun k _ => (g.semigroup.transition_hasDerivAt_right t k j).const_mul (p k)
+  apply hD.congr_deriv
+  simp_rw [evolvedMass, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm]
+
+/-- A real extension used only to differentiate at positive times and from
+the right at zero. On the time half-line it agrees with bundled finite KL. -/
+noncomputable def entropyProfile (g : FiniteRateGenerator S) (p π : FiniteLaw S) (t : ℝ) : ℝ :=
+  ∑ j, π j * klFun (g.evolvedMass p t j / π j)
+
+theorem entropyProfile_eq (g : FiniteRateGenerator S) (p π : FiniteLaw S) {t : ℝ} (ht : 0 ≤ t) :
+    g.entropyProfile p π t = finiteKL ((g.semigroup.kernel t ht).predictive p) π := by
+  simp only [entropyProfile, finiteKL, g.evolvedMass_eq p ht]
+
+theorem entropyProfile_zero (g : FiniteRateGenerator S) (p π : FiniteLaw S) :
+    g.entropyProfile p π 0 = finiteKL p π := by
+  rw [g.entropyProfile_eq p π le_rfl, g.semigroup.kernel_zero, FiniteKernel.predictive_identity]
+
+/-- Continuity includes point-mass starts, which can lie outside the
+positive-coordinate derivative regime. -/
+theorem entropyProfile_continuous (g : FiniteRateGenerator S) (p π : FiniteLaw S) :
+    Continuous (g.entropyProfile p π) := by
+  apply continuous_finsetSum
+  intro j _
+  have hc : Continuous (fun u => g.evolvedMass p u j) :=
+    continuous_iff_continuousAt.mpr fun t => (g.evolvedMass_hasDerivAt p t j).continuousAt
+  exact (continuous_klFun.comp (hc.div_const (π j))).const_mul (π j)
+
+private theorem entropyProfile_derivative (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hπ : ∀ i, 0 < π i) (hInv : g.IsStationary π)
+    (t : ℝ) (ht : 0 ≤ t) (hPos : ∀ i, 0 < (g.semigroup.kernel t ht).predictive p i) :
+    HasDerivAt (g.entropyProfile p π)
+      (-g.klDissipation ((g.semigroup.kernel t ht).predictive p) π) t := by
+  rw [g.neg_klDissipation_eq_sum _ π hPos hπ hInv]
+  simp_rw [← g.evolvedMass_eq p ht]
+  apply HasDerivAt.fun_sum
+  intro j _
+  have hj : 0 < g.evolvedMass p t j := by rw [g.evolvedMass_eq p ht]; exact hPos j
+  have hD := ((hasDerivAt_klFun (div_pos hj (hπ j)).ne').comp t
+    ((g.evolvedMass_hasDerivAt p t j).div_const (π j))).const_mul (π j)
+  apply hD.congr_deriv
+  field_simp [(hπ j).ne']
+
+/-- The exact derivative at every positive time with a positive marginal.
+There is no detailed-balance assumption. -/
+theorem entropyProfile_hasDerivAt (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hπ : ∀ i, 0 < π i) (hInv : g.IsStationary π)
+    {t : ℝ} (ht : 0 < t) (hPos : ∀ i, 0 < (g.semigroup.kernel t ht.le).predictive p i) :
+    HasDerivAt (g.entropyProfile p π)
+      (-g.klDissipation ((g.semigroup.kernel t ht.le).predictive p) π) t :=
+  g.entropyProfile_derivative p π hπ hInv t ht.le hPos
+
+/-- The initial right derivative is available under positive initial support. -/
+theorem entropyProfile_hasDerivWithinAt_zero (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hp : ∀ i, 0 < p i) (hπ : ∀ i, 0 < π i) (hInv : g.IsStationary π) :
+    HasDerivWithinAt (g.entropyProfile p π) (-g.klDissipation p π) (Set.Ici 0) 0 := by
+  have hEq : (g.semigroup.kernel 0 le_rfl).predictive p = p := by
+    rw [g.semigroup.kernel_zero, FiniteKernel.predictive_identity]
+  have hD := g.entropyProfile_derivative p π hπ hInv 0 le_rfl (by rw [hEq]; exact hp)
+  rw [hEq] at hD
+  exact hD.hasDerivWithinAt
+
+/-- Positive-time marginals have full support even from a singular start
+when the directed graph is strongly connected. -/
+theorem predictive_pos_of_reachable (g : FiniteRateGenerator S)
+    (hConn : ∀ i j, g.Reachable i j) (p : FiniteLaw S) {t : ℝ} (ht : 0 < t) (j : S) :
+    0 < (g.semigroup.kernel t ht.le).predictive p j := by
+  obtain ⟨i, hi, hi'⟩ := Finset.exists_ne_zero_of_sum_ne_zero (p.sum_one ▸ one_ne_zero :
+    ∑ i, p i ≠ 0)
+  rw [FiniteKernel.predictive_mass]
+  exact Finset.sum_pos' (fun k _ => mul_nonneg (p.nonneg k)
+    (g.semigroup.transition_nonneg ht.le k j)) ⟨i, hi,
+      mul_pos (lt_of_le_of_ne (p.nonneg i) (Ne.symm hi'))
+        ((g.transition_pos_iff_reachable ht i j).mpr (hConn i j))⟩
+
+/-- A nonstationary endpoint on a strongly connected chain forces strictly
+decreasing KL throughout the interval, including an arbitrary initial law. -/
+theorem entropyProfile_strictAntiOn (g : FiniteRateGenerator S) (p π : FiniteLaw S)
+    (hπ : ∀ i, 0 < π i) (hInv : g.IsStationary π) (hConn : ∀ i j, g.Reachable i j)
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s < t)
+    (hEnd : (g.semigroup.kernel t (hs.trans hst.le)).predictive p ≠ π) :
+    StrictAntiOn (g.entropyProfile p π) (Set.Icc s t) := by
+  apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (g.entropyProfile_continuous p π).continuousOn
+  rw [interior_Icc]
+  intro u hu
+  have huPos := lt_of_le_of_lt hs hu.1
+  have hPos := g.predictive_pos_of_reachable hConn p huPos
+  have hNe : (g.semigroup.kernel u huPos.le).predictive p ≠ π := by
+    intro h
+    apply hEnd
+    have ht := sub_nonneg.mpr hu.2.le
+    have hAdd := g.semigroup.kernel_add u (t - u) huPos.le ht
+    simp only [add_sub_cancel] at hAdd
+    rw [hAdd, FiniteKernel.predictive_comp, h]
+    exact (g.isStationary_iff_semigroup π).mp hInv _ ht
+  rw [(g.entropyProfile_hasDerivAt p π hπ hInv huPos hPos).deriv]
+  exact neg_neg_of_pos (lt_of_le_of_ne (g.klDissipation_nonneg _ π hPos hπ)
+    (Ne.symm (mt (g.klDissipation_zero_iff_eq _ π hPos hπ hConn).mp hNe)))
+
+end FiniteRateGenerator
+
 end FEP.ContinuousTimeMarkov

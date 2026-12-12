@@ -523,4 +523,506 @@ theorem policyTree_value_agreement [Nonempty Action]
       _ = optimalTreeValue (efePolicyTreeModel model) depth belief :=
           (optimalEFEValue_eq_riskAmbiguity model depth belief).symm
 
+/-! ## Expected free energy under one policy's predictive support
+
+The entropy identity survives sparse state and outcome laws. The logarithmic
+preference identity needs positivity only on occupied outcomes. Native KL
+keeps the singular case separate from the totalized real score.
+-/
+
+/-- A finite law has zero entropy precisely when it is concentrated on one atom. -/
+theorem entropy_eq_zero_iff_pointMass [DecidableEq State] (p : FiniteLaw State) :
+    entropy p = 0 ↔ ∃ x, p = FiniteLaw.pointMass x := by
+  constructor
+  · intro h
+    have hpos : 0 < ∑ x, p x := by rw [p.sum_one]; norm_num
+    obtain ⟨x, _, hx⟩ :=
+      (Finset.sum_pos_iff_of_nonneg (fun y _ => p.nonneg y)).mp hpos
+    have hterm := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun y _ => Real.negMulLog_nonneg (p.nonneg y) (p.mass_le_one y))).mp h x
+        (Finset.mem_univ x)
+    have hx1 : p x = 1 := by
+      by_contra hne
+      have hlog := Real.log_neg hx (lt_of_le_of_ne (p.mass_le_one x) hne)
+      rw [Real.negMulLog_def] at hterm
+      exact (mul_ne_zero (neg_ne_zero.mpr hx.ne') hlog.ne) hterm
+    let q := FiniteLaw.pointMass x
+    have hle (y : State) : q y ≤ p y := by
+      by_cases hy : y = x
+      · simp [q, FiniteLaw.pointMass, hy, hx1]
+      · simpa [q, FiniteLaw.pointMass, hy] using p.nonneg y
+    have hsum : ∑ y, (p y - q y) = 0 := by
+      rw [Finset.sum_sub_distrib, p.sum_one, q.sum_one, sub_self]
+    refine ⟨x, FiniteLaw.ext_mass ?_⟩
+    funext y
+    exact sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
+      (fun z _ => sub_nonneg.mpr (hle z))).mp hsum y (Finset.mem_univ y))
+  · rintro ⟨x, rfl⟩
+    apply Finset.sum_eq_zero
+    intro y _
+    by_cases hy : y = x <;> simp [FiniteLaw.pointMass, hy]
+
+/-- Zero conditional entropy constrains only the rows reached by the prior. -/
+theorem conditionalEntropy_eq_zero_iff_pointMass [DecidableEq Outcome]
+    (p : FiniteLaw State) (L : FiniteKernel State Outcome) :
+    conditionalEntropy p L = 0 ↔
+      ∀ x, 0 < p x → ∃ y, L.row x = FiniteLaw.pointMass y := by
+  constructor
+  · intro h x hx
+    have ht := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun z _ => mul_nonneg (p.nonneg z) (entropy_nonneg (L.row z)))).mp h x
+        (Finset.mem_univ x)
+    exact (entropy_eq_zero_iff_pointMass _).mp ((mul_eq_zero.mp ht).resolve_left hx.ne')
+  · intro h
+    apply Finset.sum_eq_zero
+    intro x _
+    rcases (p.nonneg x).eq_or_lt with hx | hx
+    · rw [← hx, zero_mul]
+    · rw [(entropy_eq_zero_iff_pointMass _).mpr (h x hx), mul_zero]
+
+/-- Unused states and outcomes require no positivity assumptions for mutual information. -/
+theorem epistemicValue_eq_entropy_sub_ambiguity_sparse
+    (model : GenerativeModel Policy State Outcome) (policy : Policy) :
+    epistemicValue model policy =
+      entropy (predictedOutcome model policy) - ambiguity model policy := by
+  have hfst : (predictedJoint model policy).fstMarginal =
+      predictedState model policy :=
+    FiniteLaw.ext_mass (funext (predictedJoint_fstMarginal_mass model policy))
+  rw [epistemicValue, mutualInformation_eq_entropy_marginals_without_support,
+    hfst, predictedJoint_sndMarginal, predictedJoint,
+    entropy_joint_eq_add_conditional, ambiguity]
+  ring
+
+/-- The candidate policy's predictive support suffices for the risk decomposition. -/
+theorem expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :
+    expectedFreeEnergy model policy = risk model policy + ambiguity model policy := by
+  rw [expectedFreeEnergy, epistemicValue_eq_entropy_sub_ambiguity_sparse,
+    pragmaticCost, risk, finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport _ _
+      (fun y hy => hs y (lt_of_le_of_ne ((predictedOutcome model policy).nonneg y) hy.symm))]
+  ring
+
+/-- Nonnegativity of the real score with relative preference support. -/
+theorem expectedFreeEnergy_nonneg_of_relativeSupport
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :
+    0 ≤ expectedFreeEnergy model policy := by
+  rw [expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport model policy hs]
+  exact add_nonneg (finiteKL_nonneg _ _) (conditionalEntropy_nonneg _ _)
+
+/-- A zero score requires exact preference matching and deterministic occupied rows. -/
+theorem expectedFreeEnergy_eq_zero_iff_of_relativeSupport [DecidableEq Outcome]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :
+    expectedFreeEnergy model policy = 0 ↔
+      predictedOutcome model policy = model.preferences ∧
+        ∀ x, 0 < predictedState model policy x →
+          ∃ y, model.likelihood.row x = FiniteLaw.pointMass y := by
+  rw [expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport model policy hs,
+    risk, ambiguity, ← finiteKL_eq_zero_iff, ← conditionalEntropy_eq_zero_iff_pointMass]
+  exact add_eq_zero_iff_of_nonneg (finiteKL_nonneg _ _) (conditionalEntropy_nonneg _ _)
+
+section NativeEFE
+
+open MeasureTheory
+open scoped ENNReal MeasureTheory
+
+/-- Extended risk plus ambiguity using Mathlib KL of the discrete outcome measures. -/
+noncomputable def extendedExpectedFreeEnergy [MeasurableSpace Outcome]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy) : ℝ≥0∞ :=
+  InformationTheory.klDiv (finiteWeightMeasure (predictedOutcome model policy))
+      (finiteWeightMeasure model.preferences) + ENNReal.ofReal (ambiguity model policy)
+
+/-- On supported predictions this native value embeds the unchanged real objective. -/
+theorem extendedExpectedFreeEnergy_eq_of_relativeSupport
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :
+    extendedExpectedFreeEnergy model policy = ENNReal.ofReal (expectedFreeEnergy model policy) := by
+  rw [extendedExpectedFreeEnergy, klDiv_finiteWeightMeasure _ _
+      (predictedOutcome model policy).nonneg model.preferences.nonneg
+      (fun y hy => hs y (lt_of_le_of_ne ((predictedOutcome model policy).nonneg y) hy.symm)),
+    expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport model policy hs,
+    risk, ambiguity, ENNReal.ofReal_add (finiteKL_nonneg _ _) (conditionalEntropy_nonneg _ _)]
+  rfl
+
+/-- An occupied, preference-forbidden atom is exactly the native infinity boundary. -/
+theorem extendedExpectedFreeEnergy_eq_top_iff
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy) :
+    extendedExpectedFreeEnergy model policy = ∞ ↔
+      ∃ y, 0 < predictedOutcome model policy y ∧ model.preferences y = 0 := by
+  constructor
+  · intro h
+    by_contra hbad
+    have hs (y : Outcome) (hy : 0 < predictedOutcome model policy y) : 0 < model.preferences y :=
+      lt_of_le_of_ne (model.preferences.nonneg y) (fun he => hbad ⟨y, hy, he.symm⟩)
+    rw [extendedExpectedFreeEnergy_eq_of_relativeSupport model policy hs] at h
+    exact ENNReal.ofReal_ne_top h
+  · rintro ⟨y, hy, hzero⟩
+    have hsingular : ¬ finiteWeightMeasure (predictedOutcome model policy) ≪
+        finiteWeightMeasure model.preferences := by
+      intro hac
+      have hc : finiteWeightMeasure model.preferences {y} = 0 := by
+        rw [finiteWeightMeasure_singleton, hzero, ENNReal.ofReal_zero]
+      have h := hac hc
+      rw [finiteWeightMeasure_singleton] at h
+      exact (ENNReal.ofReal_pos.mpr hy).ne' h
+    rw [extendedExpectedFreeEnergy, InformationTheory.klDiv_of_not_ac hsingular, top_add]
+
+/-! ### A fair bit on a three-atom alphabet -/
+
+/-- In revealing mode only the unused third row is noisy. In noise mode all
+rows ignore the state. Both modes produce the same sparse predictive law. -/
+noncomputable def sparseEFEModel (noise : Bool) (pref : FiniteLaw (Fin 3)) :
+    GenerativeModel Unit (Fin 3) (Fin 3) where
+  initialState := sparseGibbsPrior
+  transition _ := FiniteKernel.identity
+  likelihood :=
+    let row (x : Fin 3) := if noise = true ∨ x = 2 then sparseGibbsPrior else FiniteLaw.pointMass x
+    ⟨fun x => (row x).mass, fun x => (row x).nonneg, fun x => (row x).sum_one⟩
+  preferences := pref
+  policyPrior := FiniteLaw.pointMass ()
+
+/-- Revealing and noisy channels give the same prediction for every preference. -/
+theorem sparseEFE_prediction (noise : Bool) (pref : FiniteLaw (Fin 3)) :
+    predictedOutcome (sparseEFEModel noise pref) () = sparseGibbsPrior := by
+  apply FiniteLaw.ext_mass
+  funext y
+  rw [predictedOutcome, predictedState]
+  cases noise <;> fin_cases y <;>
+    norm_num [sparseEFEModel, FiniteKernel.predictive_identity,
+      FiniteKernel.predictive_mass, sparseGibbsPrior, FiniteLaw.pointMass, Fin.sum_univ_succ]
+
+/-- Noise in an unused row does not contribute to ambiguity. -/
+theorem sparseEFE_ambiguity (noise : Bool) (pref : FiniteLaw (Fin 3)) :
+    ambiguity (sparseEFEModel noise pref) () = if noise then Real.log 2 else 0 := by
+  rw [ambiguity, predictedState]
+  cases noise <;>
+    norm_num [sparseEFEModel, FiniteKernel.predictive_identity, conditionalEntropy,
+      FiniteKernel.row, entropy, sparseGibbsPrior, FiniteLaw.pointMass, Fin.sum_univ_succ,
+      Real.negMulLog_eq_neg, show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+  ring
+
+/-- The two supported scores distinguish perfect revelation from independent noise. -/
+theorem sparseEFE_supported (noise : Bool) :
+    expectedFreeEnergy (sparseEFEModel noise sparseGibbsPrior) () =
+      if noise then Real.log 2 else 0 := by
+  have hs (y : Fin 3) (hy : 0 < predictedOutcome (sparseEFEModel noise sparseGibbsPrior) () y) :
+      0 < (sparseEFEModel noise sparseGibbsPrior).preferences y := by
+    rw [sparseEFE_prediction] at hy
+    exact hy
+  rw [expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport _ _ hs,
+    risk, sparseEFE_prediction, sparseEFE_ambiguity]
+  rw [show (sparseEFEModel noise sparseGibbsPrior).preferences =
+      sparseGibbsPrior from rfl, finiteKL_self, zero_add]
+
+/-- The same revealing likelihood has negative totalized score and infinite
+native score when preference forbids the second output. -/
+theorem sparseEFE_forbidden :
+    let model := sparseEFEModel false (FiniteLaw.pointMass 0)
+    pragmaticCost model () = 0 ∧ expectedFreeEnergy model () = -Real.log 2 ∧
+      expectedFreeEnergy model () < 0 ∧ extendedExpectedFreeEnergy model () = ∞ := by
+  dsimp only
+  have hc : pragmaticCost (sparseEFEModel false (FiniteLaw.pointMass 0)) () = 0 := by
+    rw [pragmaticCost, sparseEFE_prediction]
+    norm_num [crossEntropy, sparseEFEModel, sparseGibbsPrior, FiniteLaw.pointMass, Fin.sum_univ_succ]
+  have he : entropy sparseGibbsPrior = Real.log 2 := by
+    norm_num [entropy, sparseGibbsPrior, Fin.sum_univ_succ, Real.negMulLog_eq_neg,
+      show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+    ring
+  have hg : expectedFreeEnergy (sparseEFEModel false (FiniteLaw.pointMass 0)) () = -Real.log 2 := by
+    rw [expectedFreeEnergy, hc, epistemicValue_eq_entropy_sub_ambiguity_sparse,
+      sparseEFE_prediction, sparseEFE_ambiguity, he]
+    simp
+  refine ⟨hc, hg, hg.trans_lt (neg_neg_of_pos (Real.log_pos (by norm_num))),
+    (extendedExpectedFreeEnergy_eq_top_iff _ _).mpr ⟨1, ?_, ?_⟩⟩
+  · rw [sparseEFE_prediction]
+    norm_num [sparseGibbsPrior]
+  · norm_num [sparseEFEModel, FiniteLaw.pointMass]
+
+end NativeEFE
+
+/-! ## Information budget for observation-contingent sensing
+
+All observations share one static latent state. Feedback chooses a fresh
+channel conditional on the actual history. The posterior changes at every
+occupied branch, even though the latent state remains fixed.
+-/
+
+section AdaptiveBudget
+omit [Fintype Action]
+
+variable {n : ℕ}
+
+/-- Read the joint in the reverse order using any reconstructed posterior.
+The weighted entropies at unused observations vanish. -/
+theorem information_eq_entropy_sub_posterior_mean
+    (p : FiniteLaw State) (L : FiniteKernel State Observation)
+    (b : Observation → FiniteLaw State)
+    (hb : ∀ y x, L.predictive p y * b y x = p x * L x y) :
+    mutualInformation (L.joint p) =
+      entropy p - ∑ y, L.predictive p y * entropy (b y) := by
+  let R : FiniteKernel Observation State :=
+    ⟨fun y => (b y).mass, fun y => (b y).nonneg, fun y => (b y).sum_one⟩
+  have hfirst : (L.joint p).fstMarginal = p :=
+    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
+  have hswap : entropy (L.joint p) = entropy (R.joint (L.predictive p)) := by
+    rw [entropy, entropy, Fintype.sum_prod_type, Fintype.sum_prod_type, Finset.sum_comm]
+    exact Finset.sum_congr rfl fun y _ =>
+      Finset.sum_congr rfl fun x _ => congrArg Real.negMulLog (hb y x).symm
+  rw [mutualInformation_eq_entropy_marginals_without_support, hfirst, hswap,
+    entropy_joint_eq_add_conditional]
+  change entropy p + entropy (L.predictive p) -
+    (entropy (L.predictive p) + ∑ y, L.predictive p y * entropy (b y)) = _
+  ring
+
+/-- Conditional one-step information, using the belief at the current history. -/
+noncomputable def adaptiveInformation (_ : List Observation) (p : FiniteLaw State)
+    (L : FiniteKernel State Observation) : ℝ :=
+  mutualInformation (L.joint p)
+
+/-- Telescoping removes the intermediate posterior entropies exactly. -/
+theorem history_information_telescope (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f adaptiveInformation n t h p =
+      entropy p - ∑ w, (transcriptKernel K n t).predictive p w *
+        entropy (leafBelief K f n t h p w) := by
+  induction n generalizing h p with
+  | zero =>
+    simp only [historySum, leafBelief, ← Finset.sum_mul, FiniteLaw.sum_one, one_mul, sub_self]
+  | succ n ih =>
+    rw [historySum, adaptiveInformation,
+      information_eq_entropy_sub_posterior_mean p (K t.1)
+        (fun y => sensedBelief p (K t.1) y (f (y :: h)))
+        (fun y => sensedBelief_reconstruction _ _ y _),
+      transcript_expectation_step K (fun y => f (y :: h))]
+    simp only [leafBelief, Fin.cons_zero, Fin.tail_cons, ih, mul_sub, Finset.sum_sub_distrib]
+    ring
+
+/-- The entire information gained along the history equals transcript information. -/
+theorem history_information_eq_transcript (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f adaptiveInformation n t h p =
+      mutualInformation ((transcriptKernel K n t).joint p) := by
+  rw [history_information_telescope]
+  exact (information_eq_entropy_sub_posterior_mean _ _ _
+    (leafBelief_reconstruction K f t h p)).symm
+
+/-- A static hidden state supplies at most its initial entropy, even under feedback. -/
+theorem history_information_le_entropy (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f adaptiveInformation n t h p ≤ entropy p := by
+  rw [history_information_telescope]
+  exact sub_le_self _ (Finset.sum_nonneg fun w _ =>
+    mul_nonneg (((transcriptKernel K n t).predictive p).nonneg w) (entropy_nonneg _))
+
+/-- Exactly the occupied leaves must identify the hidden state for budget equality. -/
+theorem history_information_eq_entropy_iff [DecidableEq State]
+    (K : Action → FiniteKernel State Observation) (f : List Observation → FiniteLaw State)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historySum K f adaptiveInformation n t h p = entropy p ↔
+      ∀ w, 0 < (transcriptKernel K n t).predictive p w →
+        ∃ x, leafBelief K f n t h p w = FiniteLaw.pointMass x := by
+  let b := leafBelief K f n t h p
+  let R : FiniteKernel (Fin n → Observation) State :=
+    ⟨fun w => (b w).mass, fun w => (b w).nonneg, fun w => (b w).sum_one⟩
+  rw [history_information_telescope, sub_eq_self]
+  exact conditionalEntropy_eq_zero_iff_pointMass _ R
+
+/-- A single stage on the original model, with a fixed hidden state and
+the observation law selected by this history's action. -/
+noncomputable def sensingModel [DecidableEq State] (p : FiniteLaw State)
+    (L : FiniteKernel State Observation) (c : FiniteLaw Observation) :
+    GenerativeModel Unit State Observation where
+  initialState := p
+  transition _ := FiniteKernel.identity
+  likelihood := L
+  preferences := c
+  policyPrior := FiniteLaw.pointMass ()
+
+/-- Conditional expected free energy at a history. -/
+noncomputable def adaptiveEFE [DecidableEq State]
+    (c : List Observation → FiniteLaw Observation)
+    (h : List Observation) (p : FiniteLaw State) (L : FiniteKernel State Observation) : ℝ :=
+  expectedFreeEnergy (sensingModel p L (c h)) ()
+
+/-- Demand relative preference support only at histories reached with positive mass. -/
+def historyPreferenceSupport (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State) (c : List Observation → FiniteLaw Observation) :
+    (n : ℕ) → PolicyTree Action Observation n → List Observation → FiniteLaw State → Prop
+  | 0, _, _, _ => True
+  | n+1, t, h, p =>
+    ∀ y, 0 < (K t.1).predictive p y →
+      0 < c h y ∧ historyPreferenceSupport K f c n (t.2 y) (y :: h)
+        (sensedBelief p (K t.1) y (f (y :: h)))
+
+/-- Choosing a different posterior on null histories leaves the support
+condition itself unchanged. -/
+theorem historyPreferenceSupport_fallback_independent
+    (K : Action → FiniteKernel State Observation) (f g : List Observation → FiniteLaw State)
+    (c : List Observation → FiniteLaw Observation)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :
+    historyPreferenceSupport K f c n t h p ↔ historyPreferenceSupport K g c n t h p := by
+  induction n generalizing h p with
+  | zero => rfl
+  | succ n ih =>
+    rw [historyPreferenceSupport, historyPreferenceSupport]
+    apply forall_congr'
+    intro y
+    apply forall_congr'
+    intro hy
+    simp only [sensedBelief, dite_eq_left hy, ih]
+
+/-- One stage is the predictive cross-entropy less the conditional information gain. -/
+theorem adaptiveEFE_eq [DecidableEq State]
+    (c : List Observation → FiniteLaw Observation)
+    (h : List Observation) (p : FiniteLaw State) (L : FiniteKernel State Observation) :
+    adaptiveEFE c h p L =
+      crossEntropy (L.predictive p) (c h) - adaptiveInformation h p L := by
+  simp only [adaptiveEFE, expectedFreeEnergy, pragmaticCost, epistemicValue, predictedJoint,
+    predictedOutcome, predictedState, sensingModel, FiniteKernel.predictive_identity,
+    adaptiveInformation]
+
+/-- The sparse one-step inequality can be integrated without imposing
+preferences on unreachable descendants. -/
+theorem history_efe_nonneg [DecidableEq State] (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State) (c : List Observation → FiniteLaw Observation)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)
+    (hs : historyPreferenceSupport K f c n t h p) :
+    0 ≤ historySum K f (adaptiveEFE c) n t h p := by
+  induction n generalizing h p with
+  | zero => exact le_rfl
+  | succ n ih =>
+    rw [historyPreferenceSupport] at hs
+    rw [historySum]
+    apply add_nonneg
+    · apply expectedFreeEnergy_nonneg_of_relativeSupport
+      simp only [predictedOutcome, predictedState, sensingModel, FiniteKernel.predictive_identity]
+      exact fun y hy => (hs y hy).1
+    · apply Finset.sum_nonneg
+      intro y _
+      rcases (((K t.1).predictive p).nonneg y).eq_or_lt with hy | hy
+      · rw [← hy, zero_mul]
+      · exact mul_nonneg hy.le (ih _ _ _ (hs y hy).2)
+
+/-- Summing posterior-updated EFE along a policy tree debits the information
+of the whole transcript once. Null histories never need logarithmic support. -/
+theorem history_efe_budget [DecidableEq State] (K : Action → FiniteKernel State Observation)
+    (f : List Observation → FiniteLaw State) (c : List Observation → FiniteLaw Observation)
+    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)
+    (hs : historyPreferenceSupport K f c n t h p) :
+    0 ≤ historySum K f (adaptiveEFE c) n t h p ∧
+      historySum K f (adaptiveEFE c) n t h p =
+        (∑ w, (transcriptKernel K n t).predictive p w * transcriptSurprisal c n h w) -
+          mutualInformation ((transcriptKernel K n t).joint p) := by
+  refine ⟨history_efe_nonneg K f c t h p hs, ?_⟩
+  rw [show adaptiveEFE c = (fun h (p : FiniteLaw State) L =>
+        crossEntropy (L.predictive p) (c h) - adaptiveInformation h p L)
+      from funext fun s => funext fun q => funext fun L => adaptiveEFE_eq c s q L,
+    historySum_sub K f (fun s q L => crossEntropy (L.predictive q) (c s)) adaptiveInformation,
+    history_information_eq_transcript, transcript_expected_surprisal K f]
+
+/-- The information of a deterministic observation is the entropy of its
+current predictive law. This also applies to a repeat of a known reading. -/
+theorem adaptiveInformation_deterministic [DecidableEq Observation]
+    (h : List Observation) (p : FiniteLaw State) (r : State → Observation) :
+    adaptiveInformation h p (FiniteKernel.deterministic r) =
+      entropy ((FiniteKernel.deterministic r).predictive p) := by
+  let L := FiniteKernel.deterministic r
+  have hz : conditionalEntropy p L = 0 :=
+    (conditionalEntropy_eq_zero_iff_pointMass _ _).mpr fun x _ => ⟨r x, rfl⟩
+  have hfirst : (L.joint p).fstMarginal = p :=
+    FiniteLaw.ext_mass (funext (FiniteKernel.joint_fstMarginal_mass _ _))
+  rw [adaptiveInformation, mutualInformation_eq_entropy_marginals_without_support, hfirst,
+    entropy_joint_eq_add_conditional, hz, add_zero]
+  exact add_sub_cancel_left _ _
+
+/-! ### Exact histories -/
+
+/-- Read the same bit twice. The second observation is predictable after either first bit. -/
+def repeatBitTree : PolicyTree Unit Bool 2 :=
+  ((), fun _ => ((), fun _ => PUnit.unit))
+
+theorem repeatBit_first_information :
+    adaptiveInformation [] fairBoolLaw FiniteKernel.identity = Real.log 2 := by
+  rw [FiniteKernel.identity, adaptiveInformation_deterministic]
+  change entropy (FiniteKernel.identity.predictive fairBoolLaw) = _
+  rw [FiniteKernel.predictive_identity]
+  norm_num [entropy, fairBoolLaw, Fintype.sum_bool, Real.negMulLog_eq_neg,
+    show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+  ring
+
+theorem repeatBit_second_information (y : Bool) :
+    adaptiveInformation [y] (sensedBelief fairBoolLaw FiniteKernel.identity y fairBoolLaw)
+      FiniteKernel.identity = 0 := by
+  have h : sensedBelief fairBoolLaw FiniteKernel.identity y fairBoolLaw =
+      FiniteLaw.pointMass y := by
+    apply FiniteLaw.ext_mass
+    funext x
+    have hu := sensedBelief_reconstruction fairBoolLaw FiniteKernel.identity y fairBoolLaw x
+    rw [FiniteKernel.predictive_identity] at hu
+    cases y <;> cases x <;> norm_num [fairBoolLaw, FiniteKernel.identity,
+      FiniteKernel.deterministic, FiniteLaw.pointMass] at hu ⊢ <;> linarith
+  rw [h, FiniteKernel.identity, adaptiveInformation_deterministic]
+  change entropy (FiniteKernel.identity.predictive (FiniteLaw.pointMass y)) = _
+  rw [FiniteKernel.predictive_identity]
+  exact (entropy_eq_zero_iff_pointMass _).mpr ⟨y, rfl⟩
+
+/-- Marginal information double-counts one bit. Bayes-updated EFE charges
+the second reading its full preference cost, unlike the static open-loop sum. -/
+theorem repeatBit_information_and_efe :
+    let K : Unit → FiniteKernel Bool Bool := fun _ => FiniteKernel.identity
+    let fair : List Bool → FiniteLaw Bool := fun _ => fairBoolLaw
+    let m := sensingModel fairBoolLaw FiniteKernel.identity fairBoolLaw
+    historySum K fair adaptiveInformation 2 repeatBitTree [] fairBoolLaw = Real.log 2 ∧
+    adaptiveInformation [] fairBoolLaw (K ()) + adaptiveInformation [] fairBoolLaw (K ()) =
+      2 * Real.log 2 ∧
+    historySum K fair (adaptiveEFE fair) 2 repeatBitTree [] fairBoolLaw = Real.log 2 ∧
+    cumulativeExpectedFreeEnergy m [(), ()] = 0 := by
+  dsimp only
+  have hc (p : FiniteLaw Bool) : crossEntropy p fairBoolLaw = Real.log 2 := by
+    simp only [crossEntropy, fairBoolLaw, neg_mul, Finset.sum_neg_distrib,
+      ← Finset.sum_mul, p.sum_one, one_mul]
+    rw [one_div, Real.log_inv, neg_neg]
+  have hg : expectedFreeEnergy (sensingModel fairBoolLaw FiniteKernel.identity fairBoolLaw) () = 0 := by
+    change adaptiveEFE (fun _ => fairBoolLaw) [] fairBoolLaw FiniteKernel.identity = 0
+    rw [adaptiveEFE_eq, hc, repeatBit_first_information, sub_self]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [historySum, repeatBit_first_information, repeatBit_second_information]
+  · rw [repeatBit_first_information, two_mul]
+  · simp only [historySum, adaptiveEFE_eq, hc, repeatBit_first_information,
+      repeatBit_second_information, mul_zero, Finset.sum_const_zero, add_zero, sub_zero,
+      sub_self, zero_add, ← Finset.sum_mul, FiniteLaw.sum_one, one_mul]
+  · rw [staticState_cumulativeEFE_decomposition _ _ (fun _ => rfl)]
+    simp [hg]
+
+/-- False chooses the first coordinate and true chooses the second. -/
+def bitPairSensor (a : Bool) : FiniteKernel (Bool × Bool) Bool :=
+  FiniteKernel.deterministic (if a then Prod.snd else Prod.fst)
+
+/-- Observe the first bit. Exactly the true branch then switches coordinates. -/
+def switchBitTree : PolicyTree Bool Bool 2 :=
+  (false, fun y => (y, fun _ => PUnit.unit))
+
+/-- Independent fair bits give a second bit of information on half the histories. -/
+theorem switchBit_information :
+    let prior := fairBoolLaw.product fairBoolLaw
+    historySum bitPairSensor (fun _ => prior) adaptiveInformation 2 switchBitTree [] prior =
+      3 * Real.log 2 / 2 := by
+  dsimp only
+  simp only [historySum, switchBitTree, bitPairSensor, adaptiveInformation_deterministic,
+    Fintype.sum_bool, mul_zero, add_zero]
+  norm_num [sensedBelief, FiniteKernel.posterior, FiniteKernel.predictive_mass,
+    FiniteKernel.deterministic, FiniteLaw.product, fairBoolLaw, Fintype.sum_prod_type,
+    Fintype.sum_bool, entropy, Real.negMulLog_eq_neg,
+    show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+  ring
+
+end AdaptiveBudget
+
 end FEP.EFEPolicy

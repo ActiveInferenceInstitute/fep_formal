@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="669.6pt" height="342pt" viewBox="0 0 669.6 342" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" width="669.6pt" height="342pt" viewBox="0 0 669.6 342" version="1.1" role="img" aria-labelledby="panel-title panel-desc">
  <ns0:title id="panel-title">Two observation laws for a class with zero probability</ns0:title><ns0:desc id="panel-desc">Observation rows are first through fourth. The class priors are 1/2, 1/2, 0. Conditional columns for A and B are 3/5, 1/5, 1/5, 0 and 1/5, 3/5, 1/5, 0. Class C can put all its mass on the first or fourth observation. Both choices give joint rows (3/10, 1/10, 0), (1/10, 3/10, 0), (1/10, 1/10, 0), (0, 0, 0).</ns0:desc><ns0:defs>
   <ns0:style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</ns0:style>
  </ns0:defs>
@@ -11,8 +11,23 @@
    <ns0:g id="patch_2">
     <ns0:path d="M 87.048 283.86  L 368.28 283.86  L 368.28 109.44  L 87.048 109.44  z " style="fill: #ffffff" />
    </ns0:g>
-   <ns0:g clip-path="url(#p33ae396cb9)">
-    <ns0:image ns1:href="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAYcAAADyCAYAAACmhgm4AAADhklEQVR4nO3XIW5CUQBE0UeDIwhEQ7qHLgtW1S4Lj0T8NHUNjorKW/9+wjkrGHczm5/7/TEAVuJwPs2ewBjjZfYAANZHHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACA216/lMXsErMFxt589AVbDcwAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHACI7ewB/Lkst9kTnt5xt589AVbDcwAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBCHAAIcQAgxAGAEAcAQhwACHEAIMQBgBAHAEIcAAhxACDEAYAQBwBie1luszcwxnh/fZs94ekdzqfZExhjfH98zp7A8BwA+Ic4ABDiAECIAwAhDgCEOAAQ4gBAiAMAIQ4AhDgAEOIAQIgDACEOAIQ4ABDiAECIAwAhDgCEOAAQ4gBAiAMAIQ4AhDgAEOIAQIgDACEOAIQ4ABDiAECIAwAhDgCEOAAQ4gBAiAMAIQ4AhDgAEOIAQIgDACEOAIQ4ABDiAECIAwAhDgCEOAAQ4gBAiAMAIQ4AhDgAEOIAQIgDACEOAIQ4ABDiAECIAwAhDgCEOAAQ4gBAiAMAIQ4AhDgAEOIAQIgDAPELPe4TYJqsCy0AAAAASUVORK5CYII=" id="image73d9361ea3" transform="scale(1 -1) translate(0 -174.24)" x="87.12" y="-109.44" width="281.52" height="174.24" />
+   <ns0:g id="QuadMesh_1">
+    <ns0:path d="M 87.048 109.44  L 157.356 109.44  L 157.356 153.045  L 87.048 153.045  L 87.048 109.44  " clip-path="url(#p33ae396cb9)" style="fill: #b3d8d2" />
+    <ns0:path d="M 157.356 109.44  L 227.664 109.44  L 227.664 153.045  L 157.356 153.045  L 157.356 109.44  " clip-path="url(#p33ae396cb9)" style="fill: #e0edeb" />
+    <ns0:path d="M 227.664 109.44  L 297.972 109.44  L 297.972 153.045  L 227.664 153.045  L 227.664 109.44  " clip-path="url(#p33ae396cb9)" style="fill: #075d5c" />
+    <ns0:path d="M 297.972 109.44  L 368.28 109.44  L 368.28 153.045  L 297.972 153.045  L 297.972 109.44  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 87.048 153.045  L 157.356 153.045  L 157.356 196.65  L 87.048 196.65  L 87.048 153.045  " clip-path="url(#p33ae396cb9)" style="fill: #e0edeb" />
+    <ns0:path d="M 157.356 153.045  L 227.664 153.045  L 227.664 196.65  L 157.356 196.65  L 157.356 153.045  " clip-path="url(#p33ae396cb9)" style="fill: #b3d8d2" />
+    <ns0:path d="M 227.664 153.045  L 297.972 153.045  L 297.972 196.65  L 227.664 196.65  L 227.664 153.045  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 297.972 153.045  L 368.28 153.045  L 368.28 196.65  L 297.972 196.65  L 297.972 153.045  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 87.048 196.65  L 157.356 196.65  L 157.356 240.255  L 87.048 240.255  L 87.048 196.65  " clip-path="url(#p33ae396cb9)" style="fill: #e0edeb" />
+    <ns0:path d="M 157.356 196.65  L 227.664 196.65  L 227.664 240.255  L 157.356 240.255  L 157.356 196.65  " clip-path="url(#p33ae396cb9)" style="fill: #e0edeb" />
+    <ns0:path d="M 227.664 196.65  L 297.972 196.65  L 297.972 240.255  L 227.664 240.255  L 227.664 196.65  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 297.972 196.65  L 368.28 196.65  L 368.28 240.255  L 297.972 240.255  L 297.972 196.65  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 87.048 240.255  L 157.356 240.255  L 157.356 283.86  L 87.048 283.86  L 87.048 240.255  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 157.356 240.255  L 227.664 240.255  L 227.664 283.86  L 157.356 283.86  L 157.356 240.255  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 227.664 240.255  L 297.972 240.255  L 297.972 283.86  L 227.664 283.86  L 227.664 240.255  " clip-path="url(#p33ae396cb9)" style="fill: #f6f8f8" />
+    <ns0:path d="M 297.972 240.255  L 368.28 240.255  L 368.28 283.86  L 297.972 283.86  L 297.972 240.255  " clip-path="url(#p33ae396cb9)" style="fill: #075d5c" />
    </ns0:g>
    <ns0:g id="matplotlib.axis_1">
     <ns0:g id="xtick_1">
@@ -140,8 +155,19 @@
    <ns0:g id="patch_3">
     <ns0:path d="M 435.24 283.86  L 642.816 283.86  L 642.816 109.44  L 435.24 109.44  z " style="fill: #ffffff" />
    </ns0:g>
-   <ns0:g clip-path="url(#p9abcd034aa)">
-    <ns0:image ns1:href="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAASAAAADyCAYAAADtAhgQAAADPklEQVR4nO3WMQ6CUABEQTUEErW39/4Xo0cCNnqMV/yZE2z1stf9OH4XgMCtHgCMS4CAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAAZnp8z3rDZB5zEs9YWgeEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAzFQPGN26b/WEob3npZ4wNA8IyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAzrftWbxja6/6sJ0DGAwIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkBEgICNAQEaAgIwAARkBAjICBGQECMgIEJARICAjQEBGgICMAAEZAQIyAgRkBAjICBCQESAgI0BARoCAjAABGQECMgIEZAQIyAgQkPkDpokO0Tuj/+QAAAAASUVORK5CYII=" id="image73ed7a625c" transform="scale(1 -1) translate(0 -174.24)" x="435.6" y="-109.44" width="207.36" height="174.24" />
+   <ns0:g id="QuadMesh_2">
+    <ns0:path d="M 435.24 109.44  L 504.432 109.44  L 504.432 153.045  L 435.24 153.045  L 435.24 109.44  " clip-path="url(#p9abcd034aa)" style="fill: #d5e8e5" />
+    <ns0:path d="M 504.432 109.44  L 573.624 109.44  L 573.624 153.045  L 504.432 153.045  L 504.432 109.44  " clip-path="url(#p9abcd034aa)" style="fill: #ebf3f2" />
+    <ns0:path d="M 573.624 109.44  L 642.816 109.44  L 642.816 153.045  L 573.624 153.045  L 573.624 109.44  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
+    <ns0:path d="M 435.24 153.045  L 504.432 153.045  L 504.432 196.65  L 435.24 196.65  L 435.24 153.045  " clip-path="url(#p9abcd034aa)" style="fill: #ebf3f2" />
+    <ns0:path d="M 504.432 153.045  L 573.624 153.045  L 573.624 196.65  L 504.432 196.65  L 504.432 153.045  " clip-path="url(#p9abcd034aa)" style="fill: #d5e8e5" />
+    <ns0:path d="M 573.624 153.045  L 642.816 153.045  L 642.816 196.65  L 573.624 196.65  L 573.624 153.045  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
+    <ns0:path d="M 435.24 196.65  L 504.432 196.65  L 504.432 240.255  L 435.24 240.255  L 435.24 196.65  " clip-path="url(#p9abcd034aa)" style="fill: #ebf3f2" />
+    <ns0:path d="M 504.432 196.65  L 573.624 196.65  L 573.624 240.255  L 504.432 240.255  L 504.432 196.65  " clip-path="url(#p9abcd034aa)" style="fill: #ebf3f2" />
+    <ns0:path d="M 573.624 196.65  L 642.816 196.65  L 642.816 240.255  L 573.624 240.255  L 573.624 196.65  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
+    <ns0:path d="M 435.24 240.255  L 504.432 240.255  L 504.432 283.86  L 435.24 283.86  L 435.24 240.255  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
+    <ns0:path d="M 504.432 240.255  L 573.624 240.255  L 573.624 283.86  L 504.432 283.86  L 504.432 240.255  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
+    <ns0:path d="M 573.624 240.255  L 642.816 240.255  L 642.816 283.86  L 573.624 283.86  L 573.624 240.255  " clip-path="url(#p9abcd034aa)" style="fill: #f6f8f8" />
    </ns0:g>
    <ns0:g id="matplotlib.axis_3">
     <ns0:g id="xtick_5">

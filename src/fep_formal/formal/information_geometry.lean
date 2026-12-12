@@ -480,4 +480,135 @@ theorem duplicatedFairBernoulli_not_identifiable :
     (hidentifiable duplicatedScoreNullTangent
       duplicatedScoreNullTangent_pairing_zero)
 
+/-! ## Information lost under an observation channel -/
+
+section ObservationChannel
+
+variable {Y : Type*} [Fintype Y]
+
+/-- The score at an observation is its posterior mean. Null rows use zero. -/
+noncomputable def outputScore (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (y : Y) (j : Fin d) : ℝ :=
+  (∑ x, M.law x * K x y * M.score x j) / K.predictive M.law y
+
+theorem outputScore_null (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (y : Y) (hy : K.predictive M.law y = 0) (j : Fin d) :
+    outputScore M K y j = 0 := by
+  rw [outputScore, hy, div_zero]
+
+theorem outputScore_weighted (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (y : Y) (j : Fin d) :
+    K.predictive M.law y * outputScore M K y j = ∑ x, M.law x * K x y * M.score x j := by
+  by_cases h : K.predictive M.law y = 0
+  · rw [h, zero_mul]
+    apply Eq.symm
+    apply Finset.sum_eq_zero
+    intro x hx
+    have hz := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun a _ ↦ mul_nonneg (M.law.nonneg a) (K.nonneg a y))).mp h x hx
+    rw [hz, zero_mul]
+  · exact mul_div_cancel₀ _ h
+
+noncomputable def outputModel (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y) :
+    ScoreModel Y d where
+  law := K.predictive M.law
+  score := outputScore M K
+  centered j := by
+    simp_rw [outputScore_weighted]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.sum_mul, ← Finset.mul_sum, K.sum_one, mul_one]
+    exact M.centered j
+
+theorem output_pairing_weighted (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (v : Fin d → ℝ) (y : Y) :
+    K.predictive M.law y * scorePairing (outputModel M K) v y =
+      ∑ x, M.law x * K x y * scorePairing M v x := by
+  simp only [scorePairing, outputModel, Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← mul_assoc, outputScore_weighted, Finset.sum_mul]
+  simp only [mul_assoc]
+
+/-- The directional Fisher gap is an expected squared residual. -/
+theorem fisher_channel_gap (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (v : Fin d → ℝ) :
+    fisherMetric M v v - fisherMetric (outputModel M K) v v =
+      ∑ y, ∑ x, M.law x * K x y *
+        (scorePairing M v x - scorePairing (outputModel M K) v y) ^ 2 := by
+  have hfirst : fisherMetric M v v =
+      ∑ y, ∑ x, M.law x * K x y * scorePairing M v x ^ 2 := by
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.sum_mul, ← Finset.mul_sum, K.sum_one, mul_one, pow_two,
+      ← mul_assoc]
+    rfl
+  rw [hfirst, fisherMetric, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro y _
+  let z := scorePairing (outputModel M K) v y
+  let b := fun x ↦ M.law x * K x y
+  calc
+    _ = (∑ x, b x * scorePairing M v x ^ 2) -
+          (∑ x, b x * scorePairing M v x) * (2 * z) + (∑ x, b x) * z ^ 2 := by
+      have he : ∑ x, b x * scorePairing M v x = K.predictive M.law y * z :=
+        (output_pairing_weighted M K v y).symm
+      rw [he, show ∑ x, b x = K.predictive M.law y from rfl]
+      change (∑ x, b x * scorePairing M v x ^ 2) - K.predictive M.law y * z * z = _
+      ring
+    _ = _ := by
+      rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib,
+        ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro x _
+      change _ = b x * (scorePairing M v x - z) ^ 2
+      ring
+
+theorem fisher_channel_le (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (v : Fin d → ℝ) :
+    fisherMetric (outputModel M K) v v ≤ fisherMetric M v v := by
+  rw [← sub_nonneg, fisher_channel_gap]
+  exact Finset.sum_nonneg fun y _ ↦ Finset.sum_nonneg fun x _ ↦
+    mul_nonneg (mul_nonneg (M.law.nonneg x) (K.nonneg x y)) (sq_nonneg _)
+
+theorem fisher_channel_eq_iff (M : ScoreModel Outcome d) (K : FiniteKernel Outcome Y)
+    (v : Fin d → ℝ) :
+    fisherMetric M v v = fisherMetric (outputModel M K) v v ↔
+      ∀ y x z, 0 < M.law x * K x y → 0 < M.law z * K z y →
+        scorePairing M v x = scorePairing M v z := by
+  rw [← sub_eq_zero, fisher_channel_gap]
+  constructor
+  · intro h y x z hx hz
+    have at_output := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ ↦
+      Finset.sum_nonneg (fun a _ ↦ mul_nonneg
+        (mul_nonneg (M.law.nonneg a) (K.nonneg a b)) (sq_nonneg _)))).mp h y (mem_univ _)
+    have row (a : Outcome) (ha : 0 < M.law a * K a y) :
+        scorePairing M v a = scorePairing (outputModel M K) v y := by
+      have ht := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ mul_nonneg
+        (mul_nonneg (M.law.nonneg i) (K.nonneg i y)) (sq_nonneg _))).mp
+          at_output a (mem_univ _)
+      exact sub_eq_zero.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp ht).resolve_left ha.ne'))
+    exact (row x hx).trans (row z hz).symm
+  · intro h
+    apply Finset.sum_eq_zero
+    intro y _
+    apply Finset.sum_eq_zero
+    intro x hx
+    by_cases hz : M.law x * K x y = 0
+    · rw [hz, zero_mul]
+    have hpos := lt_of_le_of_ne (mul_nonneg (M.law.nonneg x) (K.nonneg x y)) (Ne.symm hz)
+    have hy : 0 < K.predictive M.law y := lt_of_lt_of_le hpos (Finset.single_le_sum
+      (fun a _ ↦ mul_nonneg (M.law.nonneg a) (K.nonneg a y)) hx)
+    have he : scorePairing M v x = scorePairing (outputModel M K) v y := by
+      apply mul_left_cancel₀ hy.ne'
+      rw [output_pairing_weighted, FiniteKernel.predictive_mass, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro z _
+      by_cases hw : M.law z * K z y = 0
+      · rw [hw, zero_mul, zero_mul]
+      rw [h y x z hpos (lt_of_le_of_ne
+        (mul_nonneg (M.law.nonneg z) (K.nonneg z y)) (Ne.symm hw))]
+    rw [he, sub_self, sq, zero_mul, mul_zero]
+
+end ObservationChannel
+
 end FEP.InformationGeometry

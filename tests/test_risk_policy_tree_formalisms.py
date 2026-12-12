@@ -503,3 +503,72 @@ def test_conditioning_row_posterior_imported_controls(tmp_path: Path) -> None:
     assert not re.sub(pattern, "", result.stdout, flags=re.DOTALL).strip(), (
         result.stdout
     )
+
+
+@pytest.mark.serial_lean
+def test_adaptive_history_information_budget(tmp_path: Path) -> None:
+    probe = tmp_path / "consumer319.lean"
+    probe.write_text(
+        """import FepSketches.efe_policy_selection
+open FEP FEP.ActiveInference FEP.EFEPolicy FEP.FiniteInformation FEP.PolicyTrees
+
+example {A X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X]
+    (K : A → FiniteKernel X Y) (p : FiniteLaw X) (f : List Y → FiniteLaw X)
+    (c : List Y → FiniteLaw Y) (n : ℕ) (t : PolicyTree A Y n)
+    (hs : historyPreferenceSupport K f c n t [] p) :
+    historySum K f (adaptiveEFE c) n t [] p =
+      (∑ w, (transcriptKernel K n t).predictive p w * transcriptSurprisal c n [] w) -
+        historySum K f adaptiveInformation n t [] p := by
+  rw [history_information_eq_transcript]
+  exact (history_efe_budget K f c t [] p hs).2
+
+example :
+    mutualInformation ((transcriptKernel bitPairSensor 2 switchBitTree).joint
+      (fairBoolLaw.product fairBoolLaw)) = 3 * Real.log 2 / 2 := by
+  rw [← history_information_eq_transcript bitPairSensor
+    (fun _ => fairBoolLaw.product fairBoolLaw) switchBitTree []]
+  exact switchBit_information
+
+example :
+    cumulativeExpectedFreeEnergy
+      (sensingModel fairBoolLaw FiniteKernel.identity fairBoolLaw) [(), ()] = 0 :=
+  repeatBit_information_and_efe.2.2.2
+
+#print axioms FEP.PolicyTrees.sum_transcript_succ
+#print axioms FEP.PolicyTrees.sensedBelief_reconstruction
+#print axioms FEP.PolicyTrees.transcript_predictive_step
+#print axioms FEP.PolicyTrees.leafBelief_reconstruction
+#print axioms FEP.PolicyTrees.leafBelief_fallback_independent
+#print axioms FEP.PolicyTrees.historySum_fallback_independent
+#print axioms FEP.PolicyTrees.transcript_expectation_step
+#print axioms FEP.PolicyTrees.transcript_expected_surprisal
+#print axioms FEP.PolicyTrees.historySum_sub
+#print axioms FEP.EFEPolicy.information_eq_entropy_sub_posterior_mean
+#print axioms FEP.EFEPolicy.history_information_telescope
+#print axioms FEP.EFEPolicy.history_information_eq_transcript
+#print axioms FEP.EFEPolicy.history_information_le_entropy
+#print axioms FEP.EFEPolicy.history_information_eq_entropy_iff
+#print axioms FEP.EFEPolicy.historyPreferenceSupport_fallback_independent
+#print axioms FEP.EFEPolicy.adaptiveEFE_eq
+#print axioms FEP.EFEPolicy.history_efe_nonneg
+#print axioms FEP.EFEPolicy.history_efe_budget
+#print axioms FEP.EFEPolicy.adaptiveInformation_deterministic
+#print axioms FEP.EFEPolicy.repeatBit_first_information
+#print axioms FEP.EFEPolicy.repeatBit_second_information
+#print axioms FEP.EFEPolicy.repeatBit_information_and_efe
+#print axioms FEP.EFEPolicy.switchBit_information
+""",
+        encoding="utf-8",
+    )
+    result = _compile(probe)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "warning:" not in output.lower()
+    reports = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", output)
+    assert len(reports) == 23, output
+    for report in reports:
+        assert {item.strip() for item in report.split(",")} <= {
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+        }, output
