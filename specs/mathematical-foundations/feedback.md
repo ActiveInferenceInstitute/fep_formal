@@ -128,6 +128,28 @@ the report laws agree and the final filters agree on occupied reports
 even when the priors differ. The recognition target here is the terminal
 state. Inferring an entire latent trajectory is a different problem.
 
+### What changes with a different recognition law?
+
+The preceding theorem identifies recognition with the actual terminal
+filter. For the next comparison, use the definition of
+`Observer.transcriptVFE`. Let $a_w$ be a third recognition law dominated
+by $q_w$ on actual reports. Holding the data distribution and reference
+model fixed leaves the evidence $Q_W(w)$ unchanged. Thus
+
+$$
+\mathbb E_P F_Q(W;a_W)-H(P_W)
+=D(P_W\|Q_W)+\mathbb E_P D(a_W\|q_W).
+$$
+
+Subtract the formula for $a_w=p_w$. The difference is the mean of
+$D(a_w\|q_w)-D(p_w\|q_w)$, which can have either sign. For example,
+take a single certain report and a fair reference posterior. With actual
+posterior concentrated at 0, choosing the fair recognition law lowers
+the score by $\log 2$. With actual posterior fair, choosing recognition
+concentrated at 0 raises it by $\log 2$. Minimizing this score over
+recognition alone targets the reference posterior. The complete-path
+balance uses the actual posterior in its terminal term.
+
 ## What the sensor learns as the world changes
 
 For a **single** observer write $h$ for the report history before the step.
@@ -196,8 +218,12 @@ $$
 The equality includes infinite costs. A candidate may put mass on a
 forbidden policy or outside the prior. Nonnegativity and the equality
 case of KL give a unique optimum. The value includes the cost of restricting
-the **original** prior. Normalizing that prior on $S$ before computing the
-value would change the answer.
+the **original** prior. Let $m=\pi(S)>0$. The theorem
+`hardPolicyPosterior_masked_prior` says that tilting the conditioned
+prior $\pi(\cdot\mid S)$ gives **the same optimizer**. Its partition
+is $Z/m$. Subtracting the conditioned optimum value from the original
+value gives $-\log(m)/\gamma$. This correction vanishes at $m=1$ and is
+strictly positive for $0<m<1$.
 
 Give reset and reveal equal prior mass and take precision one. Only false
 is preferred. Reset produces false, while reveal reads an unbiased bit.
@@ -211,6 +237,34 @@ Replacing each forbidden score by the same finite penalty $t$ gives
 In the infeasible case the partition tends to zero and each finite-penalty
 posterior remains the original prior. A limit of normalized laws alone
 cannot certify feasibility.
+
+### How fast does a finite penalty approximate a hard preference?
+
+The following calculation is an algebraic consequence of the finite
+weights. The Lean limit theorem states convergence. The
+[three-policy example](../../tests/test_feedback_policy.py) checks the
+finite error formula numerically.
+
+Suppose $m>0$. Replacing each forbidden score by $t$ adds
+$u=(1-m)e^{-\gamma t}$ to the partition. On allowed policies the
+finite-penalty law $Q_t$ equals $ZQ^*/(Z+u)$. On the complement it has
+total mass $u/(Z+u)$. Half the sum of absolute differences therefore gives
+
+$$
+\operatorname{TV}(Q_t,Q^*)=\frac{u}{Z+u}.
+$$
+
+For $0<m<1$ and $0<\varepsilon<1$, the error is at most $\varepsilon$
+exactly when
+
+$$
+t \geq \gamma^{-1}
+\log\!\left(\frac{(1-m)(1-\varepsilon)}{Z\varepsilon}\right).
+$$
+
+In the reset-or-reveal example $m=Z=1/2$ and $\gamma=1$. Achieving
+1% error requires $t\geq\log 99$. At $m=1$ the error is already zero.
+At $m=0$ there is no normalized hard target for this distance.
 
 ## Reproduce and challenge the results
 
@@ -244,8 +298,8 @@ The quantified results are the Lean declarations.
 Proceed from the one-step checks to the horizon or optimality result only
 when they compile with the pinned toolchain. If domination on visited rows
 does not suffice, retain the one-step theorem and record the failed boundary
-case before broadening a hypothesis. Convergence to a normalized hard optimum requires positive
-surviving mass. No conclusion about convergence of infinite-horizon control
+case before broadening a hypothesis. Convergence to a normalized hard optimum
+requires positive surviving mass. No conclusion about convergence of infinite-horizon control
 or the dynamics of an organism follows.
 
 Use Lean 4.36.0 with Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
