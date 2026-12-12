@@ -36,7 +36,8 @@ on those records independently of the historical Q7 evidence.
 [Robust policy margins](robust-policy-margins/README.md) gives the exact
 minimum expected loss gap throughout a total variation ball. A Lean proof
 and an [interactive example](robust-policy-margins/lab.html) show why two
-beliefs with the same initial gap can reach a tie at different radii.
+beliefs with the same initial gap can reach a tie at different radii. The [one-step EFE extension](robust-policy-margins/README.md#when-information-gain-changes)
+accounts for the change in predictive information with an explicit KL remainder.
 
 [Probability columns](column-correction/README.md) proves the smallest
 possible maximum entry change that restores unit mass while preserving
