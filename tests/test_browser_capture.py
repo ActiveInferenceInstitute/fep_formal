@@ -565,6 +565,7 @@ def test_loadgroup_workers_require_grouping_before_xdist_node_ids(
         .splitlines()
     ]
     assert len(rows) == len(expected) == 8
+    assert len({row["worker"] for row in rows}) == 2
     actual = {row["nodeid"]: row for row in rows}
     # xdist 3.9 sends raw pytest IDs and separate group names to the scheduler.
     # Older working releases also appended the group to the worker's report.
