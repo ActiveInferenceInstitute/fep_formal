@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>What does prediction buy? · A scalar filtering experiment</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #fbfaf6;
+        color: #182c36;
+        margin: 0;
+        font:
+          16px/1.56 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1110px;
+        padding: 32px 42px;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(2.55rem, 5vw, 4.25rem);
+        margin: 25px 0 12px;
+      }
+      h2 {
+        font-size: 1.85rem;
+      }
+      h3 {
+        font-size: 1.02rem;
+      }
+      a {
+        color: #00645e;
+      }
+      nav,
+      .row,
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav {
+        border-top: 3px solid #233847;
+        padding-top: 12px;
+        color: #425665;
+        font:
+          600 11px/1.4 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.125em;
+      }
+      .lead {
+        font-size: 1.17rem;
+        max-width: 770px;
+        margin-bottom: 26px;
+        color: #394f5c;
+      }
+      small,
+      footer,
+      .muted {
+        color: #465d68;
+        font-size: 0.88rem;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+      }
+      select {
+        font-weight: 600;
+        border: 1px solid #94a6a5;
+        padding: 8px 12px;
+        border-radius: 5px;
+        max-width: 100%;
+      }
+      label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .setup {
+        border-block: 1px solid #c0cfca;
+        padding: 15px 0;
+      }
+      .key {
+        justify-content: start;
+        gap: 18px;
+        font-size: 0.85rem;
+      }
+      .key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .key span:before {
+        content: "";
+        display: inline-block;
+        border-top: 3px solid #00756e;
+        width: 21px;
+      }
+      .key .b:before {
+        border-top: 3px dashed #ad491e;
+      }
+      .chart {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 24px;
+        margin: 24px 0 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      svg text {
+        fill: #506774;
+        font:
+          13px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+      svg .tick {
+        font-size: 12px;
+      }
+      svg .dot {
+        cursor: pointer;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      aside {
+        padding-left: 24px;
+        border-left: 1px solid #c0cfca;
+      }
+      output {
+        display: block;
+      }
+      .nums {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .nums strong {
+        display: block;
+        font-size: 1.45rem;
+        font-weight: 560;
+      }
+      #gap {
+        color: #a34416;
+        font:
+          2.8rem/1.16 Georgia,
+          serif;
+        letter-spacing: -0.025em;
+      }
+      .unit {
+        font-size: 0.95rem;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: #006f69;
+        cursor: pointer;
+        margin: 16px 0 4px;
+      }
+      .bottom {
+        border-top: 1px solid #c0cfca;
+        padding-top: 22px;
+        margin-top: 24px;
+      }
+      .methods {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 27px;
+        font-size: 0.96rem;
+      }
+      .equation {
+        background: #e9f2ef;
+        padding: 12px;
+        font:
+          1.08rem/1.55 Georgia,
+          serif;
+        overflow-wrap: anywhere;
+      }
+      .scroller {
+        overflow-x: auto;
+      }
+      table {
+        font-size: 0.9rem;
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 7px 9px;
+        border-bottom: 1px solid #d4dedc;
+      }
+      th {
+        color: #465d68;
+        font-size: 0.82rem;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tr.on {
+        background: #deede9;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      footer {
+        border-top: 1px solid #becbc7;
+        padding: 16px 0;
+        margin-top: 18px;
+      }
+      #observations {
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      @media (max-width: 760px) {
+        main {
+          padding: 21px 17px;
+        }
+        .chart,
+        .methods {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        aside {
+          border-left: none;
+          padding: 12px 0 0;
+          border-top: 1px solid #c0cfca;
+        }
+        svg text {
+          font-size: 17px;
+        }
+        svg .tick {
+          font-size: 16px;
+        }
+        nav {
+          letter-spacing: 0.05em;
+        }
+        #gap {
+          font-size: 2.2rem;
+        }
+        .lead {
+          font-size: 1.04rem;
+        }
+        .setup {
+          font-size: 0.94rem;
+        }
+      }
+      @media print {
+        main {
+          padding: 0 10px;
+        }
+        body {
+          background: white;
+          font-size: 12px;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .lead {
+          font-size: 14px;
+        }
+        input {
+          display: none;
+        }
+        .methods {
+          font-size: 12px;
+        }
+        details {
+          display: none;
+        }
+        .chart,
+        .methods {
+          grid-template-columns: 1.4fr 1fr;
+        }
+        footer,
+        aside {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <span>Free energy &amp; active inference</span
+        ><span>Numerical experiment &nbsp; / &nbsp; Scalar OU</span>
+      </nav>
+      <h1>What does prediction buy?</h1>
+      <p class="lead">
+        A noisy observation can change a belief. Between observations the state itself can change.
+        Compare a Kalman filter that accounts for this motion with an observer that keeps treating
+        the state as fixed.
+      </p>
+      <div class="row setup">
+        <label
+          >Choose a prior<select id="case">
+            <option value="concentrated">Narrow prior</option>
+            <option value="displaced">Displaced prior</option>
+            <option value="impulse">Stationary with a pulse</option>
+            <option value="stationary">Stationary with varied inputs</option>
+          </select></label
+        >
+        <div class="key"><span>OU filter</span><span class="b">Prediction omitted</span></div>
+      </div>
+      <section class="chart">
+        <figure>
+          <div class="row">
+            <h3>Posterior mean</h3>
+            <small id="prior"></small>
+          </div>
+          <svg
+            id="plot"
+            role="img"
+            aria-label="Mean of each posterior at six observation times"
+            viewBox="0 0 580 257"
+          ></svg>
+          <p class="muted" id="observations"></p>
+          <label for="sample">Observation number</label
+          ><input type="range" id="sample" min="1" max="6" step="1" value="3" />
+        </figure>
+        <aside>
+          <small id="index"></small
+          ><output aria-live="polite"
+            ><div><span id="gap"></span> <span class="unit">nats</span></div>
+            <strong>Excess variational free energy</strong>
+            <div class="nums">
+              <div><small>Filter mean</small><strong id="mean"></strong></div>
+              <div><small>Control mean</small><strong id="alt"></strong></div>
+              <div><small>Filter variance</small><strong id="variance"></strong></div>
+              <div><small>Control variance</small><strong id="altv"></strong></div></div
+          ></output>
+          <p class="muted" id="why"></p>
+        </aside>
+      </section>
+      <details class="bottom">
+        <summary>Inspect all six observations</summary>
+        <div class="scroller">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Input</th>
+                <th>Mean</th>
+                <th>Control mean</th>
+                <th>Variance</th>
+                <th>Control variance</th>
+                <th>Gap, nats</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <section class="bottom">
+        <h2>Two ways to compute the same posterior</h2>
+        <div class="methods">
+          <div>
+            <h3>One step at a time</h3>
+            <p>
+              We use a scalar Ornstein–Uhlenbeck process. Each unit of time shrinks the mean by a
+              factor of <i>e</i><sup>−1</sup> and adds process noise. The measurement noise has
+              variance one. All noise terms are independent, centered and Gaussian.
+            </p>
+            <p class="equation">
+              x<sub>t+1</sub> = a x<sub>t</sub> + ε<sub>t</sub> &nbsp; · &nbsp; a = e<sup>−1</sup
+              ><br />Var(ε<sub>t</sub>) = 1 − a² &nbsp; · &nbsp; y<sub>t</sub> = x<sub>t</sub> +
+              η<sub>t</sub>
+            </p>
+            <p>
+              The control uses the previous posterior unchanged as its next prior. We score its
+              current belief <i>q</i> under the original OU model. Its excess over the exact
+              marginal posterior <i>p</i> is KL(<i>q</i> ∥ <i>p</i>) in nats. Each value uses the
+              same predictive prior for scoring the two beliefs.
+            </p>
+          </div>
+          <div>
+            <h3>All observations so far</h3>
+            <p>
+              A separate calculation conditions a joint Gaussian directly on each observation
+              prefix. It uses 75-digit decimal arithmetic. The largest absolute difference from the
+              JAX filter over 24 comparisons was <span id="mean-error"></span> for the mean and
+              <span id="variance-error"></span> for the variance.
+            </p>
+            <p>
+              In all 20 steps after the initial update the control had higher free energy. Its
+              largest gap was <span id="peak"></span>. These
+              values refer to individual observations. Summing them would not give a path
+              divergence.
+            </p>
+            <p class="muted">
+              The inputs are four fixed examples. They establish numerical agreement on the cases
+              shown. They do not establish a general floating-point bound.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        Two direct runs of the one-observation script checked the initial update. This comparison
+        separately calls its unchanged <code>kalman_step</code> function for six observations per
+        case. The companion Lean receipt covers static bounds.
+        <a href="https://github.com/ActiveInferenceInstitute/fep_formal/pull/342">FEP #342</a> ·
+        <a href="https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/595"
+          >GNN #595</a
+        >
+      </footer>
+    </main>
+    <script>
+      const study = __STUDY__,
+        by = (id) => document.getElementById(id),
+        set = (id, t) => (by(id).textContent = t);
+      const peak = study.results.reduce((a, b) =>
+        a.no_prediction_excess_nats > b.no_prediction_excess_nats ? a : b
+      );
+      set("mean-error", study.summary.max_mean_error.toExponential(3));
+      set("variance-error", study.summary.max_variance_error.toExponential(3));
+      const experiment = by("case").querySelector('option[value="' + peak.case + '"]');
+      set("peak", peak.no_prediction_excess_nats.toFixed(4) +
+        " nats at observation " + (peak.index + 1) + " (" + experiment.textContent + ")");
+      function render() {
+        const k = by("case").value,
+          r = study.results.filter((v) => v.case === k),
+          i = Number(by("sample").value) - 1,
+          p = r[i],
+          [m, v, obs] = study.summary.cases[k];
+        set("prior", "Initial mean " + m + " · variance " + v);
+        set("observations", "Inputs   " + obs.join("   /   "));
+        set("index", "Observation " + (i + 1) + " of 6  ·  input " + p.observation);
+        set("mean", p.mean.toFixed(4));
+        set("alt", p.no_prediction_mean.toFixed(4));
+        set("variance", p.variance.toFixed(4));
+        set("altv", p.no_prediction_variance.toFixed(4));
+        set("gap", p.no_prediction_excess_nats.toFixed(4));
+        set(
+          "why",
+          i === 0
+            ? "The first observation updates the initial prior. No state transition has occurred, so both observers agree."
+            : p.variance > p.no_prediction_variance
+              ? "The observer that omits motion is more confident. It has accumulated measurements as if they all described the same state."
+              : "The initial uncertainty is large. The transition shrinks the prior mean and changes how much the new observation matters.",
+        );
+        const points = r.flatMap((z) => [z.mean, z.no_prediction_mean]),
+          top = Math.ceil((Math.max(...points, 0) + 0.04) * 4) / 4,
+          low = Math.floor((Math.min(...points, 0) - 0.04) * 4) / 4;
+        const x = (t) => 62 + 97 * t,
+          y = (n) => 213 - ((n - low) / (top - low)) * 191;
+        let s =
+          '<rect x="' + (x(i) - 25) + '" y="15" width="50" height="206" fill="#e5eee9" rx="4"/>';
+        for (let j = 0; j <= 4; j++) {
+          let a = low + ((top - low) * j) / 4;
+          s +=
+            '<path stroke="#c4d3d1" d="M48 ' +
+            y(a) +
+            ' H563"/><text x="42" y="' +
+            (y(a) + 5) +
+            '" text-anchor="end">' +
+            a.toFixed(2) +
+            "</text>";
+        }
+        s += '<path stroke="#96a6a8" d="M48 ' + y(0) + ' H563"/>';
+        for (const [field, color, dash] of [
+          ["no_prediction_mean", "#ad491e", "7 5"],
+          ["mean", "#00756e", "none"],
+        ]) {
+          s +=
+            '<polyline points="' +
+            r.map((d, j) => x(j) + "," + y(d[field])).join(" ") +
+            '" stroke="' +
+            color +
+            '" stroke-dasharray="' +
+            dash +
+            '" stroke-width="3" fill="none"/>';
+          r.forEach(
+            (d, j) =>
+              (s +=
+                '<circle r="' +
+                (j === i ? 7 : 4.6) +
+                '" cx="' +
+                x(j) +
+                '" cy="' +
+                y(d[field]) +
+                '" fill="' +
+                color +
+                '" stroke="#fbfaf6" stroke-width="2"/>'),
+          );
+        }
+        r.forEach(
+          (d, j) =>
+            (s +=
+              '<text class="tick" text-anchor="middle" y="241" x="' +
+              x(j) +
+              '">' +
+              (j + 1) +
+              '</text><rect class="dot" data-index="' +
+              (j + 1) +
+              '" x="' +
+              (x(j) - 39) +
+              '" y="5" width="78" height="242" fill="transparent"><title>Observation ' +
+              (j + 1) +
+              "</title></rect>"),
+        );
+        by("plot").innerHTML = s;
+        by("rows").innerHTML = r
+          .map(
+            (d, j) =>
+              '<tr class="' +
+              (j === i ? "on" : "") +
+              '"><td>' +
+              (j + 1) +
+              "</td><td>" +
+              d.observation +
+              "</td>" +
+              [
+                d.mean,
+                d.no_prediction_mean,
+                d.variance,
+                d.no_prediction_variance,
+                d.no_prediction_excess_nats,
+              ]
+                .map((n) => "<td>" + n.toFixed(5) + "</td>")
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+      }
+      by("case").onchange = render;
+      by("sample").oninput = render;
+      by("plot").onclick = (e) => {
+        if (e.target.dataset.index) {
+          by("sample").value = e.target.dataset.index;
+          render();
+        }
+      };
+      render();
+    </script>
+  </body>
+</html>
