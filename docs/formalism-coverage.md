@@ -14,25 +14,25 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Maintained formal modules | 76 |
 | Foundation modules | 46 |
 | Topic theorem declarations | 590 |
-| Formal-resource theorem declarations | 1871 |
-| Foundation theorem declarations | 1485 |
-| Total theorem declarations | 2461 |
+| Formal-resource theorem declarations | 2100 |
+| Foundation theorem declarations | 1708 |
+| Total theorem declarations | 2690 |
 | Topic definitions | 95 |
-| Formal-resource definitions | 986 |
-| Total definitions | 1081 |
+| Formal-resource definitions | 1072 |
+| Total definitions | 1167 |
 | Topic abbreviations | 7 |
-| Formal-resource abbreviations | 39 |
-| Total abbreviations | 46 |
+| Formal-resource abbreviations | 40 |
+| Total abbreviations | 47 |
 | Formal-resource structures | 61 |
 | Distinct Mathlib imports | 80 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 454 |
-| Internal formal-module dependencies | 204 |
+| Formal-resource import edges | 460 |
+| Internal formal-module dependencies | 209 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
 | Checked formal pairings | 118 |
 | All theorem-witnessed relations | 150 |
-| Composed theorem declarations | 386 |
+| Composed theorem declarations | 392 |
 | Capability nodes (retained history) | 50 |
 | Unresolved capability nodes | 0 |
 | Satisfied capability nodes | 50 |
@@ -237,33 +237,33 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.finite_information` | `foundation` | 35 | 9 | 0 | `FepSketches.finite_probability` |
 | `FepSketches.active_inference` | `foundation` | 44 | 35 | 3 | `FepSketches.finite_information` |
 | `FepSketches.markov_blanket` | `foundation` | 9 | 8 | 2 | `FepSketches.finite_information` |
-| `FepSketches.information_geometry` | `foundation` | 33 | 14 | 1 | `FepSketches.finite_probability` |
+| `FepSketches.information_geometry` | `foundation` | 39 | 16 | 1 | `FepSketches.finite_probability` |
 | `FepSketches.statistical_convergence` | `foundation` | 7 | 8 | 0 | — |
 | `FepSketches.measure_bayes` | `foundation` | 12 | 0 | 0 | `FepSketches.finite_probability` |
-| `FepSketches.variational_duality` | `foundation` | 149 | 51 | 3 | `FepSketches.finite_information` |
+| `FepSketches.variational_duality` | `foundation` | 192 | 65 | 3 | `FepSketches.finite_information` |
 | `FepSketches.controlled_markov` | `foundation` | 33 | 28 | 2 | `FepSketches.active_inference` |
-| `FepSketches.temporal_inference` | `foundation` | 77 | 46 | 1 | `FepSketches.controlled_markov` |
+| `FepSketches.temporal_inference` | `foundation` | 126 | 68 | 1 | `FepSketches.controlled_markov`, `FepSketches.decision_risk`, `FepSketches.variational_duality` |
 | `FepSketches.finite_markov_dynamics` | `foundation` | 24 | 11 | 0 | `FepSketches.finite_probability` |
 | `FepSketches.causal_dynamics` | `foundation` | 34 | 18 | 2 | `FepSketches.markov_blanket` |
 | `FepSketches.predictive_coding` | `foundation` | 47 | 13 | 1 | — |
 | `FepSketches.ness_flow` | `foundation` | 32 | 21 | 0 | `FepSketches.geometric_mechanics` |
-| `FepSketches.path_thermodynamics` | `foundation` | 81 | 23 | 2 | `FepSketches.finite_markov_dynamics`, `FepSketches.variational_duality` |
-| `FepSketches.geometric_optimization` | `foundation` | 25 | 17 | 3 | `FepSketches.information_geometry` |
+| `FepSketches.path_thermodynamics` | `foundation` | 87 | 23 | 2 | `FepSketches.finite_markov_dynamics`, `FepSketches.variational_duality` |
+| `FepSketches.geometric_optimization` | `foundation` | 65 | 31 | 3 | `FepSketches.information_geometry` |
 | `FepSketches.collective_inference` | `foundation` | 41 | 26 | 0 | `FepSketches.finite_information` |
 | `FepSketches.learning_theory` | `foundation` | 12 | 9 | 0 | `FepSketches.variational_duality` |
 | `FepSketches.empirical_risk` | `foundation` | 102 | 32 | 0 | `FepSketches.learning_theory` |
-| `FepSketches.policy_tree` | `foundation` | 13 | 13 | 2 | `FepSketches.controlled_markov` |
+| `FepSketches.policy_tree` | `foundation` | 22 | 18 | 2 | `FepSketches.controlled_markov` |
 | `FepSketches.native_blanket` | `foundation` | 26 | 8 | 0 | `FepSketches.markov_blanket` |
-| `FepSketches.exponential_family` | `foundation` | 23 | 14 | 1 | `FepSketches.finite_information` |
+| `FepSketches.exponential_family` | `foundation` | 34 | 22 | 1 | `FepSketches.decision_risk`, `FepSketches.finite_information`, `FepSketches.information_geometry` |
 | `FepSketches.gaussian_information_geometry` | `foundation` | 31 | 10 | 1 | — |
 | `FepSketches.smooth_information_geometry` | `foundation` | 16 | 7 | 0 | `FepSketches.gaussian_information_geometry` |
-| `FepSketches.continuous_time_markov` | `foundation` | 98 | 55 | 4 | `FepSketches.active_inference`, `FepSketches.decision_risk`, `FepSketches.finite_markov_dynamics`, `FepSketches.markov_blanket` |
+| `FepSketches.continuous_time_markov` | `foundation` | 119 | 60 | 4 | `FepSketches.active_inference`, `FepSketches.decision_risk`, `FepSketches.finite_markov_dynamics`, `FepSketches.markov_blanket` |
 | `FepSketches.markov_semigroup` | `foundation` | 12 | 8 | 3 | `FepSketches.continuous_time_markov`, `FepSketches.native_blanket` |
 | `FepSketches.scalar_gaussian_semigroup` | `foundation` | 16 | 13 | 1 | `FepSketches.gaussian_information_geometry`, `FepSketches.markov_semigroup` |
 | `FepSketches.linear_gaussian_semigroup` | `foundation` | 26 | 14 | 1 | `FepSketches.markov_semigroup`, `FepSketches.scalar_gaussian_semigroup` |
 | `FepSketches.fin4_gaussian_semigroup` | `foundation` | 42 | 18 | 0 | `FepSketches.linear_gaussian_semigroup` |
 | `FepSketches.gaussian_precision_conditioning` | `foundation` | 31 | 16 | 0 | `FepSketches.fin4_gaussian_semigroup` |
-| `FepSketches.decision_risk` | `foundation` | 25 | 10 | 0 | `FepSketches.finite_information`, `FepSketches.native_blanket` |
+| `FepSketches.decision_risk` | `foundation` | 37 | 14 | 0 | `FepSketches.finite_information`, `FepSketches.native_blanket` |
 | `FepSketches.finite_posterior_learning` | `foundation` | 14 | 21 | 0 | `FepSketches.decision_risk`, `FepSketches.learning_theory`, `FepSketches.native_blanket`, `FepSketches.statistical_convergence` |
 | `FepSketches.posterior_convergence` | `foundation` | 27 | 22 | 0 | `FepSketches.finite_posterior_learning`, `FepSketches.gaussian_information_geometry`, `FepSketches.measure_bayes` |
 | `FepSketches.gnn_document` | `foundation` | 0 | 42 | 7 | — |
@@ -271,7 +271,7 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.gnn_denotation_continuous` | `foundation` | 9 | 12 | 2 | `FepSketches.gnn_document`, `FepSketches.linear_gaussian_semigroup` |
 | `FepSketches.gnn_denotation_factorized` | `foundation` | 12 | 4 | 4 | `FepSketches.gnn_denotation` |
 | `FepSketches.gnn_render_statements` | `foundation` | 7 | 8 | 1 | `FepSketches.active_inference`, `FepSketches.finite_markov_dynamics`, `FepSketches.finite_probability`, `FepSketches.gnn_denotation`, `FepSketches.gnn_document` |
-| `FepSketches.efe_policy_selection` | `foundation` | 25 | 5 | 0 | `FepSketches.controlled_markov`, `FepSketches.policy_tree`, `FepSketches.variational_duality` |
+| `FepSketches.efe_policy_selection` | `foundation` | 51 | 14 | 0 | `FepSketches.controlled_markov`, `FepSketches.policy_tree`, `FepSketches.variational_duality` |
 | `FepSketches.perception_action_loop` | `foundation` | 40 | 18 | 1 | `FepSketches.active_inference`, `FepSketches.continuous_time_markov`, `FepSketches.controlled_markov`, `FepSketches.finite_markov_dynamics`, `FepSketches.policy_tree`, `FepSketches.temporal_inference` |
 | `FepSketches.bayesian_model_reduction` | `foundation` | 10 | 3 | 0 | `FepSketches.gaussian_information_geometry`, `FepSketches.variational_duality` |
 | `FepSketches.efe_time_scale_separation` | `foundation` | 39 | 9 | 0 | `FepSketches.active_inference`, `FepSketches.continuous_time_markov`, `FepSketches.ness_flow`, `FepSketches.path_thermodynamics` |
@@ -289,7 +289,7 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.compositions.policy_trees` | `composition` | 8 | 0 | 0 | `FepSketches.policy_tree` |
 | `FepSketches.compositions.native_blanket_transfer` | `composition` | 20 | 6 | 0 | `FepSketches.gaussian_precision_conditioning`, `FepSketches.native_blanket` |
 | `FepSketches.compositions.exponential_family` | `composition` | 8 | 0 | 0 | `FepSketches.exponential_family` |
-| `FepSketches.compositions.continuous_time` | `composition` | 8 | 0 | 0 | `FepSketches.continuous_time_markov` |
+| `FepSketches.compositions.continuous_time` | `composition` | 14 | 3 | 0 | `FepSketches.continuous_time_markov`, `FepSketches.path_thermodynamics` |
 | `FepSketches.compositions.finite_scientific_implications` | `composition` | 9 | 16 | 0 | `FepSketches.active_inference`, `FepSketches.causal_dynamics`, `FepSketches.finite_markov_dynamics`, `FepSketches.finite_probability`, `FepSketches.information_geometry` |
 | `FepSketches.compositions.finite_policy_action` | `composition` | 12 | 10 | 0 | `FepSketches.active_inference`, `FepSketches.controlled_markov`, `FepSketches.decision_risk`, `FepSketches.finite_posterior_learning`, `FepSketches.policy_tree` |
 | `FepSketches.compositions.finite_reference_agent` | `composition` | 5 | 0 | 1 | `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.continuous_time_markov`, `FepSketches.finite_posterior_learning`, `FepSketches.native_blanket` |
