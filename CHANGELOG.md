@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Complete [FORM-S16](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283)
+  with a [unique restriction theorem and four pairs of examples](specs/gnn-factor-order/README.md).
+  A lawful likelihood descends to selected factors exactly when it agrees
+  on states with the same selected values, given an inhabited joint state.
+  The examples also check unit habits, normalized log scores and explicit
+  ontology bindings. These complement the [manifested model and exemplar](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284).
+
 - Prove that a [full factor order](specs/gnn-factor-order/README.md) gives
   lossless state coordinates. Reindexing preserves the joint laws and
   the outcome marginal. The Boolean counterexample shows why equal axis

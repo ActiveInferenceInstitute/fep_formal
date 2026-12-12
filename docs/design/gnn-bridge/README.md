@@ -114,7 +114,7 @@ factor twice would produce the same dimension list as the intended order:
 `[2, 2, 2]`. Comparing dimensions alone cannot detect that substitution.
 
 [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283)
-can be qualified with three controls against the same lawful payload:
+has three [executable axis controls](../../../specs/gnn-factor-order/README.md) for the shared full order.
 
 | Candidate axis list | Required result in a strengthened conformance check |
 | --- | --- |
@@ -126,6 +126,11 @@ A permutation of equal-size axes also preserves shape. If a format or renderer
 fixes their semantic order, qualification needs an independent axis-to-factor
 binding. A likelihood that depends on fewer factors can still be represented on
 the full product by making its entries constant along unused axes.
+The [restriction theorem](../../../specs/gnn-factor-order/Representations.lean)
+proves that, given a joint state, this condition is necessary and sufficient
+for a unique lawful table on the selected factors of a lawful likelihood.
+The same module defines the explicit ontology check, unit habit and
+conversion of log scores used at the payload boundary.
 
 Blanket structure and the ontology bindings `s=HiddenState`, `o=Observation`,
 `π=PolicyVector`, `u=Action` correspond to
