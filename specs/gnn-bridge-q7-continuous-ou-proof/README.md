@@ -421,8 +421,8 @@ real-arithmetic prediction bounds above; `runtime_execution_verified` is false.
 
 ## Calendar-version source candidate for GNN
 
-The current working projections bind the FEP source at
-`3ba0ed7f605b2de5878b66e9ddb38fc61057a882` to the GNN source and manuscript
+The current projections bind the FEP source at
+`0f1e0342073387d1022180745000fc6975a3dd0a` to the GNN source and manuscript
 at `aaa19769b84a40b455e90c4f8796a10da1b05242`. The GNN syntax document now
 describes conflicting declaration attributes, explicitly declared transition
 tensor orders, and strict probability checks. The W1 syntax pin records the
@@ -434,15 +434,23 @@ The canonical render produced the same scalar JAX artifact. CPython 3.11,
 source hashes are recorded in the [render provenance](render_provenance.json)
 and the [generated manifest](generated/artifact_proof_manifest.json).
 
-Fresh native verification of this source pair is pending. In a provisioned
-Linux checkout with the pinned Lean and Mathlib tools, use a new receipt path
-and retain the successful compilation and independent check together.
+The [native receipt](native_receipt_20261212_fep0f1e034_gnnaaa1976.json)
+records a fresh Lean 4.36.0 build of 26 modules on macOS arm64. All 12 Q7
+theorems passed the axiom audit with only `propext`, `Classical.choice`
+and `Quot.sound`. The result covers coefficient approximation and
+real-arithmetic prediction. Execution of the emitted JAX code is outside
+this claim.
+
+Set `GNN_ROOT` to a checkout of the GNN revision above. Check the published
+receipt, then use a fresh directory for an independent compilation.
 
 ```sh
 slice=specs/gnn-bridge-q7-continuous-ou-proof
-receipt="$slice/native_receipt_20261212_gnnaaa19769.json"
-uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
-  --gnn-root ../gnn --receipt "$receipt"
 uv run --frozen --no-sync python "$slice/verify_native.py" --check \
-  --gnn-root ../gnn --receipt "$receipt"
+  --gnn-root "$GNN_ROOT" --receipt "$slice/native_receipt_20261212_fep0f1e034_gnnaaa1976.json"
+receipt="$(mktemp -d)/native_receipt.json"
+uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
+  --gnn-root "$GNN_ROOT" --receipt "$receipt"
+uv run --frozen --no-sync python "$slice/verify_native.py" --check \
+  --gnn-root "$GNN_ROOT" --receipt "$receipt"
 ```

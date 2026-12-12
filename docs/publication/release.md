@@ -37,12 +37,12 @@ exact FEP source under review. The [GNN conformance pointer](../../.github/GNN.m
 identifies the matching Q7 receipt. GNN's versioned distribution has its own
 release checks and names the accepted FEP source in its reciprocal pin.
 
-The W2 pin was re-frozen on 2026-12-09 against GNN main
-`75d38fc78cda06c8e72966c15b4fc99b4e8df291`, after GNN #575 moved the bound
-`docs/gnn/gnn_syntax.md` surface; the W1 syntax-surface pin was re-frozen to
-the new digest. Its matching Q7 native receipt
-`native_receipt_20261209_fepe931968_gnn75d38fc.json` was produced locally on
-workstation `institute`, not by hosted Actions.
+The current W2 record pairs FEP source
+`0f1e0342073387d1022180745000fc6975a3dd0a` with GNN
+`aaa19769b84a40b455e90c4f8796a10da1b05242`. The W1 pin tracks the revised
+syntax document. The [Q7 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep0f1e034_gnnaaa1976.json)
+records local compilation and axiom checks for this pair. Its scope is
+static. It does not certify JAX execution or publication of either package.
 
 ## Published coordinated 2.1.0 checkpoint
 
