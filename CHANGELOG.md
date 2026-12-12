@@ -1,5 +1,17 @@
 ## Unreleased
 
+- Prove that a [full factor order](specs/gnn-factor-order/README.md) gives
+  lossless state coordinates. Reindexing preserves the joint laws and
+  the outcome marginal. The Boolean counterexample shows why equal axis
+  sizes alone cannot detect duplication or omission
+  ([#283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283)).
+
+- Upgrade pytest to 9.2.0 and pytest-xdist to 3.9.0 together. Check group
+  membership in the scheduler, the actual placement on two workers and
+  rejection of missing marks. Remove the Dependabot hold and retain fresh
+  [source-pair evidence](.github/GNN.md) for the revised lock
+  ([#282](https://github.com/ActiveInferenceInstitute/fep_formal/issues/282)).
+
 - Bound [scalar OU filter uncertainty](specs/ou-filter/README.md) over any
   horizon, separate coefficient error from arithmetic residuals and check
   every prefix of four six-observation sequences against Gaussian conditioning.

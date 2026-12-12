@@ -57,7 +57,8 @@ def pytest_collection_modifyitems(
     must never run in parallel with each other; this makes the documented
     marker enforce that constraint instead of relying on serial-only runs.
     Chrome grouping is a contention hypothesis for CUR-01, not a diagnosed
-    startup fix. Run before xdist derives its loadgroup node IDs.
+    startup fix. Set the marks early for older xdist versions. As of 3.9,
+    xdist reads group names separately from the final collection.
     """
     # ``xdist_group`` is registered by pytest-xdist, which the hermetic
     # Python-acceptance environment deliberately does not autoload (its

@@ -33,6 +33,10 @@ six-observation examples, direct Gaussian conditioning and a reference
 observer that omits motion. The study checks the local variance residuals
 on those records independently of the historical Q7 evidence.
 
+[Factor order](gnn-factor-order/README.md) checks likelihood axes by label.
+The two-factor example shows how a table can keep its dimensions while
+losing a state coordinate or changing an entry.
+
 ## Acceptance-artifact conventions
 
 [`comprehensive-next-steps`](comprehensive-next-steps/README.md) owns the active

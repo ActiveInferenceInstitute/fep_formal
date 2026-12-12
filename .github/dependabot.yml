@@ -21,8 +21,3 @@ updates:
           - "*"
     cooldown:
       default-days: 7
-    ignore:
-      # pytest-xdist 3.8.0 loses loadgroup grouping with pytest 9.2. See #282.
-      - dependency-name: "pytest"
-        versions:
-          - ">=9.2"
