@@ -22,7 +22,7 @@ size and predecessors are carried in the columns below.
 
 | ID | Outcome | Acceptance probe | Dependencies | Priority | Evidence source |
 | --- | --- | --- | --- | --- | --- |
-| FORM-S16 | Qualify exact likelihood factor-axis order and resolve the remaining factorized conformance design questions. | Native Lean accepts the valid order, rejects duplicate and missing factors, and passes fresh W2 source custody. | Choice of ontology terms, absent habits, log preferences and partial likelihood representation | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
+| FORM-S16 | Decide how factorized models express optional habits, log preferences, ontology and partial likelihoods. | Preserve the [factor-order proof](specs/gnn-factor-order/README.md) and add positive and negative conformance examples for each representation. | Representation choices for missing controls and restricted state spaces | P2 | [Issue #283](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283) · [Merged factorized implementation](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284) |
 | REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
 
 The [mathematical work packages](specs/mathematical-foundations/README.md)
