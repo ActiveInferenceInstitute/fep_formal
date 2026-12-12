@@ -118,6 +118,12 @@ support, regularity and carrier assumptions. The
 [support-aware variational guide](../docs/research/support-aware-variational-methods.md)
 explains the sparse-prior and finite-path extensions.
 
+The [mathematics roadmap](../specs/mathematical-foundations/README.md)
+starts with two questions. How much does a repeated observation teach us
+after the first update? How can a stationary system still have a preferred
+direction of time? The proposed proofs connect Bayesian recovery, simplex
+geometry, path control and comparison of experiments.
+
 The generated [coverage report](../docs/formalism-coverage.md) owns current counts
 and the exact topic-to-declaration join. The [maturity audit](../docs/theorem-maturity-audit.md)
 records direct, conditional and structural scope. In the
