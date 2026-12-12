@@ -119,6 +119,48 @@ a separate bound. The supplemental Lean study in
 \texttt{specs/robust-policy-margins} treats the finite comparison
 separately from the main catalogue.
 
+**When the information gain moves.** For one-step expected free energy
+we can keep the gain inside the comparison. Let $p$ and $q$ be two
+initial beliefs. Hold the transition $T_a$ of policy $a$, the likelihood
+$L$ and the positive preference law $C$ fixed. Write $K_a=T_a L$ in
+row-vector order and assume $m_a=pK_a$ is positive on each outcome.
+Let $H$ denote entropy and $H(v,w)$ the cross-entropy of $v$ against $w$,
+in nats. For an initial state $s$, form the score
+
+$$
+t_a(s)=H(K_a(s),C)-H(K_a(s),m_a)+
+       \sum_x T_a(s,x)H(L(x)).
+$$
+
+Averaging over $q$ makes both cross-entropies depend on $qK_a$.
+Subtracting $H(qK_a)$ in place of $H(qK_a,m_a)$ adds exactly
+$D_{\mathrm{KL}}(qK_a\Vert m_a)$. Thus the one-step expected free energy
+is $G_a(q)=\mathbb E_q[t_a]+D_{\mathrm{KL}}(qK_a\Vert m_a)$.
+The ambiguity term averages likelihood entropies at the next state,
+even when the transition is random.
+
+For the gap $G_b-G_a$, the divergence of $b$ helps the lower bound.
+The divergence of $a$ can reduce it. Put $d=t_b-t_a$, let
+$\ell=\min_s d(s)$ and let $w_y$ bound the range of the $y$th column
+of $K_a$. If $\mathrm{TV}(p,q)\le r$, the outcome shift is at most
+$w_y r$ in that column. Bounding the divergence by the sum of squared
+shifts divided by baseline probabilities gives, for every $c\ge\ell$,
+
+$$
+G_b(q)-G_a(q)\ge
+\mathbb E_p[\min(d,c)]-(c-\ell)r-
+r^2\sum_y\frac{w_y^2}{m_a(y)}.
+$$
+
+A positive right side certifies a strict preference for $a$. A
+nonpositive bound leaves the ranking undecided. For example, observe a
+binary next state perfectly, with uniform preferences and a uniform
+starting law. Policy $a$ copies the initial state. Policy $b$ resets it
+to $(3/4,1/4)$ independently of that state. The tangent gap is constant,
+about $0.1308$ nats, but the first tie occurs at $r=1/4$. Beyond it,
+more concentrated beliefs favor the reset. Freezing the information
+gain at its initial value would miss that reversal.
+
 ## What does relaxation measure? {#sec:relaxation_limits_discussion}
 
 When a chain starts at its invariant law, KL to that law stays zero.

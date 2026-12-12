@@ -11,8 +11,8 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "6ab2ec9022212bfed78b4f2a4e719aaecdfa53ddcf8085bd6805c3441bd4b7f0",
-  "pages": 403,
+  "manuscript_source_digest": "06334e07f8430e498c671e2cf60665a1bc983c0408b76528c4e1e753c819323a",
+  "pages": 404,
   "receipt_version": 2,
   "source_digests": {
     "../CITATION.cff": "aa646788d333f993327841bc711ff75e05238eb40d66bfbee514f095a6c85622",
@@ -37,7 +37,7 @@
     "04h_expanded_formalism_program.md": "8c631bb4e0957ff11a8b8ab1b5ae093757fed7ba9eec53ff910b69cc380b5568",
     "04i_formalism_catalogue_155.md": "83b2c21e5566de07b8e5154714a515fcab20d83d4be5b37808a3aea854cab5ed",
     "04j_horizon2_smooth_stochastic_kernel.md": "0f04c0bbecb666584914f9e463746a3eaf89f787f4ed48a00df9e897b4838088",
-    "05a_mathlib_maturity.md": "e994b82ea884adb960fa45d3372488564bf1c076a0ee4512f838accf63ae370a",
+    "05a_mathlib_maturity.md": "bd7cd1184fa81236e0fb7cbbbf93b1d3a8a4f904a59be77b327a728b69cb9f36",
     "05b_execution_integrity.md": "c4a55d92cf35c7813564e10d2b33acfe6fa2248a55609abf3215a5270c2bd56a",
     "05c_fep_debate_implications.md": "f21271dc7b66801853f27f70b1371073725dbb2e0b02d7ba4df5c298410a0b75",
     "05d_comparative_analysis.md": "dbe9b5bdeb3ef76deb63dc894afe92735f2052e62444bfa0600c7ca46330e0e5",

@@ -1,0 +1,8 @@
+'InformationMargins.expectation_predictive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.base_prediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.tangent_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.predictive_KL_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.gap_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.tangent_at_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.clipped_efe_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'InformationMargins.ranking_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
