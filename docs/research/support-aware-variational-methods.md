@@ -51,8 +51,10 @@ index the table. The middle coordinate is the unobserved state.
 from fractions import Fraction as F
 from itertools import product
 
+
 def step(x, y, flip):
     return flip if x != y else 1 - flip
+
 
 paths = {
     (i, k, j): F(1, 2) * step(i, k, F(1, 6)) * step(k, j, F(1, 4))
