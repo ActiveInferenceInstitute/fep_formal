@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Bound [scalar OU filter uncertainty](specs/ou-filter/README.md) over any
+  horizon, separate coefficient error from arithmetic residuals and check
+  every prefix of four six-observation sequences against Gaussian conditioning.
+  Compare both observers in a reproducible offline chart.
+
 - Refresh the [GNN source pair](.github/GNN.md) for the finite and continuous
   models. Reproduce the scalar Ornstein–Uhlenbeck scaffold on four Python
   versions and recheck all 12 Q7 theorems against the current FEP sources.

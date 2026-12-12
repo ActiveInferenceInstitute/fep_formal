@@ -11,6 +11,7 @@ The Python distribution and command are `fep-formal`. Python code imports
 | Look up a command, Python interface, setting, or topic | <a id="reference"></a>[Reference](reference/README.md) |
 | Trace one topic from its scientific assumptions to its Lean statement | [Read one formalism](guides/getting-started.md#read-one-formalism) |
 | Explore information, decisions, geometry, bridges, currents and feedback | [Six offline experiments](../specs/mathematical-foundations/README.md#six-experiments) · [Check the calculations](research/formal-kernel-methods.md#reproduce-a-result) · [Read the paper by question](manuscript/README.md#read-the-mathematical-argument) |
+| Compare a moving state with a static observer | [Scalar filtering experiment, Lean bounds and interactive replay](../specs/ou-filter/README.md) |
 | Compare sensors or decide whether to pay for another reading | [Finite decision examples](../specs/finite-map-information/README.md) · [Illustrated manuscript excerpt (PDF)](../specs/finite-map-information/decision-risk-excerpt.pdf) |
 | Strengthen a theorem or review its assumptions | [Formalism authorship guide](development/authorship-guide.md) |
 | Change the code or choose a test tier | [Development](development/README.md) |
