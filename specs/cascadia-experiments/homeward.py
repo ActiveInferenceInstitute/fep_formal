@@ -11,6 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import proof_impact
+from homeward_cues import TRACE_TOLERANCE, first_update
 from homeward_models import LEAN, identify, render
 
 GENERATOR = proof_impact.generator_module()
@@ -99,6 +100,8 @@ def manifests(root):
         and 1 <= len(seeds) <= 64
         and len(set(seeds)) == len(seeds)
         and all(type(seed) is int and 0 <= seed < 2**32 for seed in seeds)
+        and type(run["agent_seed"]) is int
+        and 0 <= run["agent_seed"] < 2**32
         and type(run["steps"]) is int
         and 1 <= run["steps"] <= 512
         and len(seeds) * len(cases) * run["steps"] <= 8192,
@@ -214,14 +217,12 @@ def inspect_model(root, model, outer, identity):
         not {"clock", "carrier", "geometry"}.intersection(changes.changed_components),
         "unexpected carrier, geometry or clock",
     )
-    require(
-        data["time"]["step_seconds"]
-        == load(folder / f"{STEM}.domain.json")["step_seconds"],
-        "clock mismatch",
-    )
+    domain = load(folder / f"{STEM}.domain.json")
+    require(data["time"]["step_seconds"] == domain["step_seconds"], "clock mismatch")
     named = identify(data["matrices"])
     require(model["preset"] == "custom" or model["preset"] == named, "preset differs")
-    return data, dict(
+    # The carrier review above binds these cue labels to the reference.
+    return dict(data, observation_labels=domain["observation_labels"]), dict(
         identity,
         named_instance=named,
         gnn_revision=meta["gnn_revision"],
@@ -251,6 +252,7 @@ def support(agent, process, states, cues, steps):
             and 0 <= state < 26
             and type(cue) is int
             and 0 <= cue < 12
+            and type(step["observation"]) is int
             and cue == step["observation"],
             "invalid state or cue",
         )
@@ -299,8 +301,11 @@ def inspect_case(root, case, binding, outer, run, models):
         trace = record["trace"]
         states = record["true_states"]
         require(
-            record["process_seed"] == seed
-            and record["agent_seed"] == run["agent_seed"]
+            type(record["process_seed"]) is int
+            and record["process_seed"] == seed
+            and type(record["agent_seed"]) is int
+            and type(trace["random_seed"]) is int
+            and trace["random_seed"] == record["agent_seed"] == run["agent_seed"]
             and len(states) == run["steps"]
             and trace["state_ids"] == agent["space"]["state_ids"]
             and record["process_artifact_sha256"] == pair["process_artifact_sha256"]
@@ -323,6 +328,15 @@ def inspect_case(root, case, binding, outer, run, models):
         observations.append(
             {
                 "seed": seed,
+                "first_update": {
+                    "cue_label": agent["observation_labels"][record["observations"][0]],
+                    **first_update(
+                        agent["matrices"],
+                        process["matrices"],
+                        trace["state_ids"],
+                        trace["steps"][0],
+                    ),
+                },
                 "horizon": run["steps"] - 1,
                 "first_home_step": arrival,
                 "status": status,
@@ -354,6 +368,8 @@ def worksheet(root):
         "experiment_manifest_sha256": digest(root / "experiment_manifest.json"),
         "lean_source_sha256": digest(LEAN),
         "worksheet_sha256": digest(Path(__file__)),
+        "first_update_sha256": digest(Path(__file__).with_name("homeward_cues.py")),
+        "first_update_absolute_tolerance": TRACE_TOLERANCE,
         "transcription_sha256": digest(LEAN.with_name("homeward_models.py")),
         "models": reviews,
         "cases": cases,

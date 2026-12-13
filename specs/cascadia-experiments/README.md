@@ -6,8 +6,9 @@ author identify which witnesses must be revisited after changing a model.
 The worksheet does not generate Lean, compile a variant, or issue a native
 proof receipt. The separate diagnostic theorem check below has its own scope.
 
-The separate [Homeward guide](Homeward.md) covers multi-model worksheets,
-four named finite instances and a native proof of blocked movement. It also
+The [Homeward guide](Homeward.md) covers multi-model worksheets, exact
+first-cue calculations by seed and H3 cell, four named finite instances
+and a native proof of blocked movement. It also
 explains the scope of the current and historical reference receipts.
 
 ## Ownership and execution

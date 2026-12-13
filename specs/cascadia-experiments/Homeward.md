@@ -7,12 +7,23 @@ what it thinks can happen. The process determines where the fish can go.
 
 ## Inspect a finished experiment
 
-First run GEO_INFER's `homeward.py check --output EXPERIMENT --replay`
-from its own locked environment. Run each command below in FEP_Formal with
-Python 3.14. Set `EXPERIMENT` to the extracted experiment directory or a
-verified batch such as `batches/001` within a completed study. Use a fresh
-output path for each invocation. GEO owns replay, delivery verification and
-study-wide seed coverage. GNN owns re-export of the recorded sources.
+In GEO_INFER's locked environment, set `RESULT` to the absolute path of
+the complete experiment or study directory and run the following check.
+
+```bash
+C=GEO-INFER-ACT/examples/cascadia
+uv run --no-sync python "$C/homeward.py" check --output "$RESULT" --delivery --replay
+```
+
+For a legacy experiment without `delivery.json`, omit `--delivery`. Report
+that its delivery inventory was unavailable. GEO owns replay, delivery
+verification and study-wide seed coverage. GNN owns re-export of the
+recorded sources.
+
+Now work in FEP_Formal with Python 3.14. Set `EXPERIMENT` to `"$RESULT"`
+for a single experiment. For a study, select one verified batch such as
+`"$RESULT/batches/001"`, then repeat for each batch. Use a fresh output
+path for each invocation.
 
 ```bash
 D=specs/cascadia-experiments
@@ -36,6 +47,44 @@ checks whether exact predictive evidence is positive on every recorded step.
 It makes no assertion about unobserved paths. A path with no arrival is
 censored at the last observation when home is reachable from sea. If no
 sequence of actions can reach home, the worksheet reports it as unreachable.
+
+## Read the first observation
+
+Open `cases`, choose a case, then pick a seed under `trajectories`.
+Its `first_update` records the cue index and label. Compare two numbers.
+
+- `process_cue_given_start` is the chance of sampling the cue at the
+  known start at sea. Only the process likelihood at that cell enters.
+- `agent_evidence` is the chance the fish assigned to that cue before
+  seeing it. Its uncertainty covers several possible starting cells.
+
+The [first-update calculator](homeward_cues.py) reads the model's exact
+decimal entries as fractions. In `agent_by_h3`, each cell with positive
+prior mass has its prior, likelihood, joint weight and posterior as a
+numerator and denominator. The two rows below show the reference
+`marine|faint` cue (index 1) for seed 7.
+
+| H3 cell | Prior D | Likelihood A | Joint weight | Posterior |
+| --- | ---: | ---: | ---: | ---: |
+| `88281c3663fffff` (sea) | 3/4 | 9/16 | 27/64 | 18/19 |
+| `88281c3667fffff` (outlet) | 1/4 | 3/32 | 3/128 | 1/19 |
+
+At sea the process gave the cue probability 9/16. The agent sums the two
+joint weights to get 57/128. Dividing each weight by that sum yields the
+posterior. For the same cue, an agent with uninformative odor gives
+evidence 19/128. Both weights shrink by the same factor, so the normalized
+posterior stays the same. A more surprising cue need not change where
+the agent thinks it is.
+
+The worksheet compares all 26 prior and posterior values with the saved
+first step, including omitted zero-mass cells. Support must match exactly.
+Absolute numerical error must be at most `1e-12` for each value and for
+the recorded free energy compared with the negative natural logarithm of
+the evidence. The logarithm uses floating point. A cue impossible at the
+process start or with zero total agent evidence fails the review. With
+positive evidence elsewhere, the agent can still assign zero probability
+to the true start. Later steps receive the support checks described above.
+These per-seed arithmetic comparisons carry no native proof claim.
 
 ## Reproduce the finite proofs
 
