@@ -25,6 +25,7 @@ from fep_formal.output.svg_raster import (
     RASTER_WIDTH_PX,
     RasterizedFigure,
     SvgRasterError,
+    _print_svg,
     manuscript_png_drift,
     rasterize_svg,
     resolve_rasterizer,
@@ -94,6 +95,17 @@ def fake_rasterizer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "fep_formal.output.svg_raster.resolve_rasterizer", lambda: executable
     )
     return executable
+
+
+def test_print_projection_preserves_ids_links_and_neutral_scales() -> None:
+    source = (
+        '<svg><g id="abc123" fill="#0000ff" stroke="#ffffff">'
+        '<path style="stroke:#ae3322;fill:#666666" d="M0 0 L1 1"/>'
+        '<use href="#abc123" fill="url(#abc123)"/></g></svg>'
+    )
+    printed = _print_svg(source)
+    assert printed == source.replace("#0000ff", "#1d1d1d").replace("#ae3322", "#b00000")
+    assert _print_svg(printed) == printed
 
 
 def test_rasterize_svg_writes_a_real_png(
