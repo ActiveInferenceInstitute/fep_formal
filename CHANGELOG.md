@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove the [sharp noisy parity bounds](specs/mathematical-foundations/preference-bounds.md)
+  for all ratio limits from one upward. The manuscript and Lean proofs
+  distinguish a possible tie from a strict reversal and separate free
+  preference marginals from fixed ones.
+
 - Derive the [cost of grouping dependent reports](specs/mathematical-foundations/report-grouping.md)
   under joint preferences. Lean proofs cover sparse report laws,
   bounds on preference changes and a comparison of optimized costs.
