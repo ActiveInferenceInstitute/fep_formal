@@ -15,6 +15,11 @@ describes the independent comparison modules and their checker.
 Euler stability interval and tests conditional independence after averaging
 over starting states. Both proofs include the limiting cases.
 
+[Observation loss and policy choice](observation-loss.md) connects finite
+recovery, conditional scores, Fisher information, expected free energy and
+time reversal. The examples give a strict policy reversal and a current
+hidden by a binary sensor.
+
 <a id="five-experiments"></a>
 
 ## Six experiments
