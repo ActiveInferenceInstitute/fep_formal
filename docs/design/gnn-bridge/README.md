@@ -208,16 +208,24 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`a2e373b6083421a38632f77f8ddca2b39d85984e` and six GNN owners at
-`6afbe61780837238cda9fde008b33ae539b3a818`. These revisions identify the
+`37c07422247fe4ceb8391fc2297a9c163e4651d5` and six GNN owners at
+`325dc92c138d82680894857cb055502e5e16a9f5`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
+The changed GNN owners are `pyproject.toml` and `uv.lock`. All six
+GNN owners match the named source, and the 323 FEP owner hashes
+are unchanged. The [dependency checkpoint](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#dependency-checkpoint)
+checks both projected documents and the scalar OU proof. It gives no
+Julia or cross-platform package qualification.
+
+The preceding checkpoint paired FEP `a2e373b6083421a38632f77f8ddca2b39d85984e`
+with GNN `6afbe61780837238cda9fde008b33ae539b3a818`.
 Only [`LeanVerifier`](../../../src/fep_formal/verification/lean_verifier.py)
-changed among the 323 FEP owners since the preceding checkpoint.
+changed among the 323 FEP owners at that checkpoint.
 Each verification now removes only the temporary source it created. Both
 emitted documents changed only in `source_commit` and
 `source_owners_sha256`. The GNN revision and all six GNN owners stayed
-fixed. The [fresh Q7 proof](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#verifier-cleanup-checkpoint)
+fixed. The [verifier checkpoint proof](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#verifier-cleanup-checkpoint)
 covers scalar coefficients and prediction bounds.
 
 ### Earlier pair checkpoints
