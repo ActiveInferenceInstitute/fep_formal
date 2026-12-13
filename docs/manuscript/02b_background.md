@@ -329,6 +329,44 @@ lower by their mutual information. For repeated perfect reports of
 a fair bit, this reduction is $\log 2$ nats. The choice of blocks
 therefore changes the optimization problem even at fixed policy.
 
+**What if the preference concerns a relationship?** A preference
+for agreement between reports can leave both marginal preferences
+unchanged. Keep the separate preferences $c,d$. Replace their product
+in the joint cost by a positive law $e$ and write $P$ for the
+predictive law of the pair. At fixed $b$, the new difference is
+
+$$
+\Delta_e(b)=I(Y;Z\mid X)-I(Y;Z)
++\sum_{y,z}P(y,z)\log\frac{e(y,z)}{c(y)d(z)}.
+$$ {#eq:coupled_preference_cost}
+
+Only the joint cross entropy changes. Consequently any lower and
+upper bounds on this log ratio over occupied pairs also bound the
+change in the difference. The finite report supplement proves both
+identities and the bounds in Lean, allowing zero entries in the
+report kernel.
+
+Consider a fair path bit $X$, an independent fair bit $Y$ and a
+second report $Z=X\oplus Y$. Each report alone is uninformative.
+The pair identifies the path. A preference $e$ puts mass $1-\delta$
+on agreement and $\delta$ on disagreement, split equally within
+each pair of cells, with $0<\delta<1$. Its marginals remain uniform.
+At the fair forecast, [@eq:coupled_preference_cost] gives
+$\Delta_e=\tfrac12\log(16\delta(1-\delta))$. The separate cost is
+higher at $\delta=1/2$ and lower at $\delta=1/100$.
+
+**Optimizing can reverse the comparison.** Now vary the path law,
+keeping the forecast $r$ fair. Let $q=(1-\delta,\delta)$. The joint
+objective becomes $\KL[b\|r]+\KL[b\|q]+\log 2$. Normalizing the
+geometric mean of $r$ and $q$ gives the unique minimizer by
+[@eq:gfe_minimum]. Its probability of path one is
+$\sqrt{\delta}/(\sqrt{1-\delta}+\sqrt{\delta})$. The separate
+objective is $\KL[b\|r]+2\log 2$ and attains its minimum at $r$.
+Subtracting the minima gives $\log(1+2\sqrt{\delta(1-\delta)})$,
+strictly positive throughout the open interval. Even at
+$\delta=1/100$ the optimized joint cost is lower. The comparison at
+a single path law cannot decide which minimum is smaller.
+
 **A step size for coupled observations.** Let $z$ be a positive
 path law and remove structurally impossible reports before specifying
 the preference laws. Use $d_z$ for the gradient of $J$ at $z$ up to

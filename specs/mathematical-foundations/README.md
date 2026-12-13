@@ -22,6 +22,11 @@ single path law with weighted observation blocks. In a persistent binary
 system two separate optima can have incompatible marginals. The
 [Lean proof](PathDescent.lean) bounds the error of the joint update.
 
+[How grouping reports changes the objective](report-grouping.md) derives
+the signed difference between two unit-weight reports and their joint
+transcript. The [Lean proof](ReportGrouping.lean) covers sparse laws
+and gives strict inequalities in two independence regimes.
+
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
 [Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact

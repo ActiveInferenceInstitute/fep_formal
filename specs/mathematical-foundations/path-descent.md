@@ -98,7 +98,8 @@ The [numerical controls](verify_path_descent.py) exercise the examples,
 sparse sensors and comparators on the boundary. Lean checks the algebra,
 comparison and iteration bounds for generic finite kernels. Existence of
 a minimizer is supplied as a hypothesis for the two iteration bounds.
-The grouping examples are numerical and analytic checks outside this proof.
+The [grouping supplement](report-grouping.md) proves the signed identity
+and both strict sign criteria. The bit examples are numerical illustrations.
 
 ```bash
 set -eu
