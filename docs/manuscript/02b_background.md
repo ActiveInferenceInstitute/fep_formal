@@ -177,6 +177,26 @@ formula can then assign a negative EFE to the same policy. The model
 retains that convention for its existing policy weights, with a separate
 extended score that detects the forbidden outcome.
 
+**A sign and normalization check.** Suppose a model stores raw preference
+scores $C_o$ and sets $p_C(o)=\exp(C_o)/Z_C$ with
+$Z_C=\sum_o\exp(C_o)$. For the convention in [@eq:eq_4], a routine
+that maximizes expected score plus state information gain reports
+$S_\pi=\mathbb E_{q(o\mid\pi)} C_o + I_q(S;O\mid\pi)$.
+Substituting the normalized preferences gives
+$\EFE(\pi)=\log Z_C-S_\pi$. Thus negation alone gives the cost
+when the input scores are already normalized log probabilities.
+With a common preference law and a common horizon the offset cancels
+in pairwise differences.
+
+For example, take three outcomes with scores $(0,-1,1)$. A two-state
+forecast $(0.8,0.2)$ and conditional outcome laws $(0,0.2,0.8)$
+and $(0,0.8,0.2)$ predict $(0,0.32,0.68)$. The first outcome
+contributes zero to the expectation but contributes one to $Z_C$.
+In nats the expected score is $0.36$, information gain is about
+$0.126467$, and the cost is $1.407606-0.486467=0.921139$.
+Removing the unreachable outcome from the preference normalizer
+would change the objective.
+
 For a finite collection of policies and a uniform prior over them, a
 possible selection rule is
 
@@ -247,6 +267,19 @@ the forecast. For $r=(1/2,1/2)$ and $c=(3/4,1/4)$, the first
 state receives probability $0.634$ at the optimum. Neither
 matching the forecast nor matching preferences minimizes this
 future contribution in that example.
+
+**Changing the model class.** The posterior divergence identity
+[@eq:eq_F_surprise] applies to continuous densities with an appropriate
+reference measure and integrability conditions. For example, at fixed
+variance $v>0$ the divergence from a Gaussian with mean $m$ to the
+posterior Gaussian with mean $m_*$ and variance $v$ is
+$(m-m_*)^2/(2v)$. This gives the vertical scale of the first
+mathematical abstract and requires no policy variable.
+The path experiment compares two probability laws on entire trajectories.
+It tests how much time direction an observer can recover. Neither a
+policy score nor a one-time marginal specifies that path divergence.
+The finite policy derivation above therefore has a different domain
+from both the Gaussian update and the path comparison.
 
 ### The Theoretical Landscape {#sec:the_theoretical_landscape}
 

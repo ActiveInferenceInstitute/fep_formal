@@ -59,10 +59,10 @@
     }
   ],
   "images": {
-    "atlas-choice.png": "679572f1340d5e050e8bad62e2deba2b459c9a3ec1fab238f6cce4459e73f0fa",
-    "atlas-fisher.png": "aee2eb4ba1242801ad9dd1b70d0646e47ffb7fa70d1ceac25d1239ba908dd628",
-    "atlas-flow.png": "bf44f4984c858c831e2522e6e59733f314abcd59213d911e21a4b52ebd61a0e7",
-    "atlas-paths.png": "2e53980339b7feb52bc8d4c7c3e2278cee36c5ac1c2ca0bf8b1dd65ef2ac9ac8"
+    "atlas-choice.png": "3a14b081817ecaadf4472c32110eac77153911cadfb7eb140b8fd8a03bce2928",
+    "atlas-fisher.png": "24e677b9ee57c071ad898a1ae4b7a2914b1161ec07a57d34a136f3a0d9ed557c",
+    "atlas-flow.png": "79e0d7873abc57e100adfe91df17b1f03b98e9d821919f1de513f9fab9cc8f46",
+    "atlas-paths.png": "2c1f2f44f2c840a3f01c374fa7dd1cce86a650b68cfa4a0912a59b7f08ac6040"
   },
   "paths": {
     "full_kl": 3.4657359027997265,
@@ -104,7 +104,7 @@
   "sources": {
     "specs/mathematical-foundations/GaussianFlow.lean": "cb1c43f33945bfad389efecbb7601d7c20d88d1a1c879fbfc084681306dd6ef7",
     "specs/mathematical-foundations/ObservationLoss.lean": "8d1516b86dfee5fe1f36ac751ae62b60ae3fe0a9a34c3847e8411fa2f20e6ea3",
-    "specs/mathematical-foundations/atlas.py": "f3f150ab37c1a8d785c5dcd4f58199a0fa14fd3e4c32d708850a4c8b36581b47",
+    "specs/mathematical-foundations/atlas.py": "322aae0392938e7d32fabf5da9e6f88853a8c420743a04e00d4425f02d483377",
     "specs/mathematical-foundations/test-flow-mixture.mjs": "01b7643151b6e13455a242bfbc7dd5338259efaee949dff57c4c673a36b90416",
     "specs/mathematical-foundations/test-observation-loss.mjs": "4017e24e2be2290027811d280f35c4e6fc68050649e1ced31344d343e588c5b6"
   }

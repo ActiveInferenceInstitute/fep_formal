@@ -4,11 +4,23 @@ The [manuscript](../manuscript/README.md) starts with a catalogue map and four f
 
 | Page | Reading guide | Mathematical source |
 |---|---|---|
-| 1 | [Each dot marks a topic](../manuscript/assets/graphical-abstract.png). Rays group topics by family in roster order. Colour separates neighbours. Ray length reports membership, with no implication about mathematical dependence. | [Catalogue metadata](../../config/catalogue_metadata.yaml) |
-| 2 | [Gaussian descent](../manuscript/assets/atlas-flow.png) compares exact time evolution with a single step. The gap is measured above surprisal, with the posterior variance fixed. The ratio assumes a nonzero initial gap. | [Gap decay and Euler descent](../../specs/mathematical-foundations/GaussianFlow.lean) |
+| 1 | [Each dot marks a topic](../manuscript/assets/graphical-abstract.png). Rays group topics by family in roster order. A larger red dot marks the final topic on each ray. Ray length measures family membership. It encodes no dependency. The three definitions at right identify what each functional scores. | [Catalogue metadata](../../config/catalogue_metadata.yaml) |
+| 2 | [Gaussian descent](../manuscript/assets/atlas-flow.png) compares exact time evolution with a single step. The variational free energy gap is measured above surprisal, with the posterior variance fixed. The ratio assumes a nonzero initial gap. | [Gap decay and Euler descent](../../specs/mathematical-foundations/GaussianFlow.lean) |
 | 3 | [Two directions](../manuscript/assets/atlas-fisher.png) perturb a uniform four-state law. Each pair of states shares a report. The reported score is the conditional mean. Equal input energies give different retained energies. | [Energy balance and recovery](../../specs/mathematical-foundations/ObservationLoss.lean) |
 | 4 | [Path reversal](../manuscript/assets/atlas-paths.png) swaps the biased transition probabilities on a three-state ring. The full path divergence grows by log two per step. Reflection preserves the complete binary report. | [Hidden path loss](../../specs/mathematical-foundations/observation-loss.md) |
 | 5 | [Action ordering](../manuscript/assets/atlas-choice.png) reverses when outcomes are grouped. Both observations have zero ambiguity in this example, so the score is a divergence to preferences. | [Expected free energy balance](../../specs/mathematical-foundations/ObservationLoss.lean) |
+
+## Reading the three functionals on the cover
+
+Start with the [worked examples](../manuscript/02b_background.md) or change the laws in the [interactive example](../../specs/mathematical-foundations/energy-lab.html). Keep track of what the model conditions on.
+
+| Quantity | Vary | Hold fixed | Useful check |
+| --- | --- | --- | --- |
+| Variational free energy | Beliefs about latent states | Observed data and the model | At the posterior, the gap above surprisal vanishes. |
+| Expected free energy | The proposed policy | The predictive mechanism and preferred outcome law | For raw log preferences, convert utility plus information gain to cost by subtracting the score from the log normalizer. |
+| Generalized free energy | Candidate beliefs over future states and policies | The extended model, history and habit prior | Setting the candidate to the forecast recovers EFE for the conditional future term in this decomposition. The full functional also includes past and policy terms. |
+
+The diagrams use labels, positions and line styles alongside red highlights. The Gaussian update illustrates an observed-data objective. The ring illustrates information lost by an observation map. The final decision example compares two policies. A repeated symbol or similar curve does not transfer a theorem between these settings.
 
 ## Reproducing the images
 

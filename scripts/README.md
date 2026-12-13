@@ -59,6 +59,12 @@ uv run python scripts/render_manuscript.py --check
 uv run python scripts/render_manuscript.py
 ```
 
+When the template generates standalone HTML chapters, the publication
+driver applies the combined article's `fep-publication-ink` style to each
+chapter. The [front matter](../docs/manuscript/00_front_matter.md) owns
+the palette for links, headings, code and tables. PDF acceptance covers
+the typeset article separately.
+
 `render_publication.py` is the publication entry point: it renders the authored
 sources into `output/manuscript/`, runs the shared rendering template's PDF
 stage, and then runs this repository's own acceptance; its exit code is the
