@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Derive the [cost of grouping dependent reports](specs/mathematical-foundations/report-grouping.md)
+  under joint preferences. Lean proofs cover sparse report laws,
+  bounds on preference changes and a comparison of optimized costs.
+  The manuscript and numerical controls exhibit a ranking reversal
+  even with unchanged marginal preferences.
+
 - Rebuild the [five opening pages](docs/publication/mathematical-abstracts.md)
   in black, white and red. The paper now works through preference
   normalization for a three-outcome model and distinguishes state,
