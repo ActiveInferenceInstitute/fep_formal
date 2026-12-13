@@ -11,6 +11,10 @@ describes the independent comparison modules and their checker.
 
 [Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
 
+[How far should a future belief move?](channel-descent.md) works through a
+two-state oscillation and derives a step that decreases the future
+objective for a general finite observation channel.
+
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
 [Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact
