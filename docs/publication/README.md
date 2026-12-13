@@ -4,6 +4,7 @@ Procedures for qualifying a release and inspecting evidence tied to a specific r
 
 | Document | Use |
 | --- | --- |
+| [Mathematical abstracts](mathematical-abstracts.md) | Read the five opening pages, reproduce each figure and compare the final PDF with its sources. |
 | [Release procedure](release.md) | Release gates, evidence checkpoints, and publication procedure. |
 | [Report bundles and provenance](reporter.md) | Report layout, source identity, receipt validation, and evidence ownership. |
 | [Publication consistency review](publication-consistency-review.md) | Compare publication wording with catalog and theorem scope. |

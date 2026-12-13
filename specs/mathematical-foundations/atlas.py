@@ -403,7 +403,8 @@ def main():
 
     data["sources"] = {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in files}
     data["images"] = {p.name: digest(value) for p, value in outputs.items()}
-    data.pop("flow")
+    # Keep half-unit checkpoints from the actual 301 plotted samples.
+    data["flow"] = data["flow"][::50]
     outputs[HERE / "atlas.json"] = (
         json.dumps(data, indent=2, sort_keys=True) + "\n"
     ).encode()
