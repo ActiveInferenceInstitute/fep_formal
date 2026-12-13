@@ -427,7 +427,7 @@ one FEP owner digest. The next receipt binds the refreshed emissions to
 the reviewed lock, with unchanged GNN owner bytes and unchanged scalar
 proof source.
 
-The current projections bind the FEP source at
+The December 12 projections bound the FEP source at
 `68cf757ea30924848abed716ac580e7d7b6fb655` to the GNN source and manuscript
 at `aaa19769b84a40b455e90c4f8796a10da1b05242`. The GNN syntax document now
 describes conflicting declaration attributes, explicitly declared transition
@@ -447,13 +447,37 @@ and `Quot.sound`. The result covers coefficient approximation and
 real-arithmetic prediction. Execution of the emitted JAX code is outside
 this claim.
 
-Set `GNN_ROOT` to a checkout of the GNN revision above. Check the published
+## Source pair refresh (2026-12-13)
+
+The [W2 record](../gnn-bridge-w2-source-custody/source-pin.json) binds FEP
+`fab3336122175877060adadb2b02b19548837b2a` to GNN
+[`6afbe61780837238cda9fde008b33ae539b3a818`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/6afbe61780837238cda9fde008b33ae539b3a818).
+Three FEP plotting owners changed. The six GNN contract owners and the
+syntax pin stayed fixed. The finite and continuous documents changed only
+in the source revisions and FEP owner digest.
+
+The canonical continuous renderer reproduced the scalar JAX program.
+CPython 3.11 through 3.14 each passed eleven controls and serialized the
+same 63,595 scaffold bytes. The [manifest](generated/artifact_proof_manifest.json)
+binds the refreshed input and render provenance to the unchanged Lean probe.
+The discrete JAX action heuristic has no role in this scalar filter.
+
+The [new local receipt](native_receipt_20261213_fepfab3336_gnn6afbe61.json)
+records 26 imports and twelve statements checked by Lean 4.36.0 on macOS
+arm64. All reported axioms are standard. Replacing either the transition
+coefficient or the process variance with one half caused the corresponding
+bound to fail. The receipt passed read-only validation before and after
+those tests. Its scope is the static coefficient and prediction bounds
+above. It does not establish runner execution or renew Q5 or Q6.
+
+Set `GNN_ROOT` to the GNN checkout named above. On the recording host,
+with the same toolchain and compiled imports, check the retained
 receipt, then use a fresh directory for an independent compilation.
 
 ```sh
 slice=specs/gnn-bridge-q7-continuous-ou-proof
 uv run --frozen --no-sync python "$slice/verify_native.py" --check \
-  --gnn-root "$GNN_ROOT" --receipt "$slice/native_receipt_20261212_fep68cf757_gnnaaa1976.json"
+  --gnn-root "$GNN_ROOT" --receipt "$slice/native_receipt_20261213_fepfab3336_gnn6afbe61.json"
 receipt="$(mktemp -d)/native_receipt.json"
 uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
   --gnn-root "$GNN_ROOT" --receipt "$receipt"

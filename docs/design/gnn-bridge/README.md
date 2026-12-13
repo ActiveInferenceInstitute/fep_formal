@@ -207,10 +207,24 @@ review under the [design lifecycle](../README.md).
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-which uses `schema_version: 1`. Its `gnn` entry binds six owner files at
+which uses `schema_version: 1`. The current pair binds 323 FEP owners at
+`fab3336122175877060adadb2b02b19548837b2a` and six GNN owners at
+`6afbe61780837238cda9fde008b33ae539b3a818`. These revisions identify the
+reviewed sources. The later commit carrying the pin has a separate identity.
+
+Three FEP plotting files changed after the December 12 checkpoint. Both
+model documents retain their numerical content. Their signatures now name
+the two reviewed revisions and the new FEP owner digest. The GNN contract
+owners are unchanged. The [Q7 check](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#source-pair-refresh-2026-12-13)
+covers scalar coefficients and prediction bounds. GNN's generic discrete
+JAX scoring heuristic is outside that continuous model.
+
+### Earlier pair checkpoints
+
+On December 1, 2026 the GNN entry bound six owner files at
 `3f507ea140987e07da39f7b25aef9d3d29d8423f`, the frozen GNN 5.4.1 release
 candidate (branch `claude/gnn-v5.4.1`), sealed pair-wide on 2026-12-01 for the
-FEP_Formal 2.2.0 pair release. The `fep_lean` entry independently binds
+FEP_Formal 2.2.0 pair release. The `fep_lean` entry independently bound
 FEP_Formal owner bytes at `0709496ef75ce99a787b83a51d48cab553353eee`, the 2.2.0
 version bump. Relative to the 2026-11-30 seal (GNN 5.4.0 relicensing branch
 head `37e75649898e2d5891c64558318a12e2b3a42a17` with FEP_Formal
@@ -228,6 +242,8 @@ The 2026-11-16 re-freeze at GNN `d38a2097` addressed extractor diagnostics
 `GNN-E006` and `GNN-E007`, resealed the earlier syntax and FEP_Formal owner
 digests, re-emitted both documents, and refreshed that pair's Q7 evidence.
 Earlier Q5, Q6, and Q7 receipts retain their recorded source pairs.
+
+### Conformance checks
 
 The hosted conformance context is job key `gnn-conformance` with display name
 `gnn conformance (pinned)`. [`.github/GNN.md`](../../../.github/GNN.md) owns
