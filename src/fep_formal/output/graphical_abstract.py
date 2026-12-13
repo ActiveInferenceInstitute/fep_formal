@@ -29,7 +29,6 @@ from fep_formal.catalogue.schema import (
 from fep_formal.output.fsutil import atomic_write_bytes
 
 if TYPE_CHECKING:
-    from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
 __all__ = [
@@ -49,16 +48,6 @@ HEIGHT_PX = 1024
 # Inch-space canvas the layout is drawn in; WIDTH_PX / 200 by HEIGHT_PX / 200.
 CANVAS_W = 7.68
 CANVAS_H = 5.12
-
-# The catalog figure palette (fep_formal.output.figures), reused so the
-# abstract shares the manuscript's visual language.
-_BLUE = "#315f8c"
-_GREEN = "#2f855a"
-_AMBER = "#d69e2e"
-_ACCENT = "#3182ce"
-_GRAY = "#9aa5b1"
-_INK = "#2d3748"
-_BAND = "#f4f4f1"
 
 
 def _encode_png_rgb(width: int, height: int, rgba: bytes) -> bytes:
@@ -90,263 +79,102 @@ def _encode_png_rgb(width: int, height: int, rgba: bytes) -> bytes:
     )
 
 
-def _stage_box(
-    ax: Axes,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    *,
-    title: str,
-    lines: list[str],
-    edge: str,
-    face: str,
-    dashed: bool = False,
-) -> None:
-    """Draw one pipeline stage box with a bold title and bullet lines.
-
-    Coordinates are inches on the 7.68 x 5.12 canvas; font sizes are points.
-    Every bullet line is kept short enough for a 2.18-inch box at 8 pt.
-    """
-
-    from matplotlib.patches import Rectangle
-
-    ax.add_patch(
-        Rectangle(
-            (x, y),
-            w,
-            h,
-            facecolor=face,
-            edgecolor=edge,
-            linewidth=1.4,
-            linestyle=(0, (4, 3)) if dashed else "solid",
-            zorder=2,
-        )
-    )
-    ax.text(
-        x + w / 2,
-        y + h - 0.16,
-        title,
-        ha="center",
-        va="top",
-        fontsize=9.8,
-        fontweight="bold",
-        color=edge if not dashed else _INK,
-        zorder=3,
-    )
-    body = "\n".join(f"• {line}" for line in lines)
-    ax.text(
-        x + w / 2,
-        y + h - 0.36,
-        body,
-        ha="center",
-        va="top",
-        fontsize=7.6,
-        color=_INK,
-        linespacing=1.5,
-        zorder=3,
-    )
-
-
-def _arrow(
-    ax: Axes,
-    start: tuple[float, float],
-    end: tuple[float, float],
-    *,
-    color: str = _BLUE,
-    dashed: bool = False,
-) -> None:
-    """Draw one directed arrow, optionally dashed."""
-
-    ax.annotate(
-        "",
-        xy=end,
-        xytext=start,
-        arrowprops={
-            "arrowstyle": "-|>",
-            "color": color,
-            "linewidth": 1.6,
-            "linestyle": (0, (4, 3)) if dashed else "solid",
-            "mutation_scale": 13,
-            "shrinkA": 1,
-            "shrinkB": 1,
-        },
-        zorder=4,
-    )
-
-
 def _draw(fig: Figure, metadata: CatalogueMetadataManifest) -> None:
-    """Compose the whole abstract on ``fig`` in inch coordinates."""
+    """Show every topic once, grouped by family, beside the evidence path."""
+    from collections import Counter
+    from math import cos, sin, tau
 
-    ax = fig.add_axes((0, 0, 1, 1))
-    ax.set_xlim(0, CANVAS_W)
-    ax.set_ylim(0, CANVAS_H)
+    from matplotlib.patches import Circle
+
+    fig.patch.set_facecolor("#0C2039")
+    ax = fig.add_axes((0, 0, 1, 1), xlim=(0, CANVAS_W), ylim=(0, CANVAS_H))
     ax.axis("off")
-    fig.patch.set_facecolor("white")
-
-    ax.text(
-        0.22,
-        CANVAS_H - 0.24,
-        "Towards Lean 4 Formalization of the Free Energy Principle",
-        ha="left",
-        va="center",
-        fontsize=15,
-        fontweight="bold",
-        color=_INK,
-    )
-    ax.text(
-        0.22,
-        CANVAS_H - 0.42,
-        "AI-driven theorem sketching and verification for active inference and Bayesian mechanics",
-        ha="left",
-        va="center",
-        fontsize=9,
-        color="#5a6472",
-    )
-
-    # Row 1: authoring inputs -> generated catalog -> pinned compile.
-    box_w, gutter = 2.18, 0.35
-    row1_y, row1_h = 2.86, 1.44
-    x1, x2, x3 = 0.22, 0.22 + box_w + gutter, 0.22 + 2 * (box_w + gutter)
-    _stage_box(
-        ax,
-        x1,
-        row1_y,
-        box_w,
-        row1_h,
-        title="GNN-typed authoring inputs",
-        lines=[
-            "catalog metadata · maturity",
-            "novelty + typed relations",
-            "family-owned Lean bodies",
-            "joined by stable topic ID",
-        ],
-        edge=_ACCENT,
-        face="#eaf1f9",
-    )
-    _stage_box(
-        ax,
-        x2,
-        row1_y,
-        box_w,
-        row1_h,
-        title="Generated catalog",
-        lines=[
-            f"{len(metadata)} topics · {len(metadata.families)} families",
-            "regeneration-identical",
-            "YAML / Lean / docs projections",
-            "reviewed dispositions: formalized,",
-            "conditional, structural",
-        ],
-        edge=_BLUE,
-        face="#e9eef4",
-    )
-    _stage_box(
-        ax,
-        x3,
-        row1_y,
-        box_w,
-        row1_h,
-        title="Pinned Lean 4 + Mathlib",
-        lines=[
-            "lake build FepSketches",
-            "zero warnings · zero sorry",
-            "Mathlib KL + contraction lemmas",
-            "reused, not restated",
-        ],
-        edge=_GREEN,
-        face="#e9f4ee",
-    )
-    _arrow(ax, (x1 + box_w, row1_y + row1_h / 2), (x2, row1_y + row1_h / 2))
-    _arrow(ax, (x2 + box_w, row1_y + row1_h / 2), (x3, row1_y + row1_h / 2))
-
-    # Row 2: receipt -> fail-closed projection, with the optional full mode.
-    row2_y, row2_h = 0.92, 1.44
-    _stage_box(
-        ax,
-        x3,
-        row2_y,
-        box_w,
-        row2_h,
-        title="Native evidence receipt",
-        lines=[
-            "source-digest-bound",
-            "claim-ready vs the live roster",
-            "independent validator",
-            "no green build invents evidence",
-        ],
-        edge=_AMBER,
-        face="#faf3e0",
-    )
-    _stage_box(
-        ax,
-        x2,
-        row2_y,
-        box_w,
-        row2_h,
-        title="Fail-closed manuscript",
-        lines=[
-            "placeholder + reference audits",
-            "render-acceptance receipt",
-            "sources never auto-edited",
-            "stale evidence blocks render",
-        ],
-        edge=_BLUE,
-        face="#e9eef4",
-    )
-    _stage_box(
-        ax,
-        x1,
-        row2_y,
-        box_w,
-        row2_h,
-        title="Optional full mode",
-        lines=[
-            "Hermes + OpenGauss credentials",
-            "full-run receipt, validated",
-            "separate, optional contract",
-            "historical reports stay historical",
-        ],
-        edge=_GRAY,
-        face="#f4f4f2",
-        dashed=True,
-    )
-    _arrow(ax, (x3 + box_w / 2, row1_y), (x3 + box_w / 2, row2_y + row2_h))
-    _arrow(ax, (x3, row2_y + row2_h / 2), (x2 + box_w, row2_y + row2_h / 2))
-    _arrow(
-        ax,
-        (x1 + box_w, row2_y + row2_h / 2),
-        (x2, row2_y + row2_h / 2),
-        color=_GRAY,
-        dashed=True,
-    )
-
-    # Honesty band: the boundary the whole pipeline enforces.
-    from matplotlib.patches import Rectangle
-
-    ax.add_patch(
-        Rectangle(
-            (0.22, 0.16),
-            CANVAS_W - 0.44,
-            0.5,
-            facecolor=_BAND,
-            edgecolor=_GRAY,
-            linewidth=0.9,
-            zorder=2,
+    cyan, gold, white, pale = "#70E7D7", "#FFC88D", "#FFFFFF", "#D0E2EF"
+    colors = (cyan, "#8CBEFF", gold, "#D2ACFF")
+    counts = Counter(row.family for row in metadata)
+    step = tau / len(metadata.families)
+    cx, cy = 1.985, 2.64
+    for index, family in enumerate(metadata.families):
+        angle = tau / 4 - index * step
+        length = counts[family]
+        for row in range(length):
+            radius = 0.585 + 1.095 * (row + 1) / max(counts.values())
+            x, y = cx + radius * cos(angle), cy + radius * sin(angle)
+            ax.add_patch(Circle((x, y), 0.029, fc=colors[index % len(colors)], lw=0))
+        end = 0.585 + 1.095 * length / max(counts.values())
+        ax.plot(
+            [cx + 0.54 * cos(angle), cx + end * cos(angle)],
+            [cy + 0.54 * sin(angle), cy + end * sin(angle)],
+            color=colors[index % len(colors)],
+            alpha=0.4,
+            lw=0.65,
+            zorder=0,
         )
+    ax.text(
+        cx, cy, "FEP", ha="center", va="center", color=white, size=20, weight="bold"
     )
+    ax.text(
+        cx,
+        4.76,
+        f"{len(metadata)} topics · {len(metadata.families)} families",
+        color=white,
+        size=13,
+        ha="center",
+        weight="bold",
+    )
+    ax.text(
+        cx,
+        0.69,
+        "One dot per topic, one ray per family",
+        ha="center",
+        color=pale,
+        size=9,
+    )
+    stages = (
+        (
+            "GNN-typed sources",
+            "Stable IDs join metadata, reviewed\nscope and Lean bodies.",
+        ),
+        ("Lean 4 and Mathlib", "Check the catalog under pinned\ndependencies."),
+        (
+            "Native receipt",
+            "Bind the source digest and check\nfor warnings or proof gaps.",
+        ),
+        ("Manuscript", "Publish only the claims admitted\nby the evidence."),
+    )
+    ax.plot([4.05, 4.05], [1.74, 4.68], color=cyan, lw=1)
+    for step_no, (title, description) in enumerate(stages):
+        y = 4.68 - 0.976 * step_no
+        ax.scatter(
+            4.05, y, s=45, color=cyan, edgecolors="#0C2039", linewidths=1.1, zorder=3
+        )
+        ax.text(4.275, y, title, color=white, fontsize=11.6, va="center", weight="bold")
+        ax.text(
+            4.275,
+            y - 0.206,
+            description,
+            color=pale,
+            fontsize=9.2,
+            va="top",
+            linespacing=1.3,
+        )
+    ax.plot([4.05, 4.05], [0.64, 1.62], color=gold, lw=1, ls="--")
+    ax.text(4.275, 0.81, "Optional full run", color=gold, size=10.4, weight="bold")
+    ax.text(
+        4.275,
+        0.555,
+        "Hermes and OpenGauss need separate evidence.",
+        color=pale,
+        size=8.15,
+    )
+    ax.plot([0.18, 7.5], [0.395, 0.395], lw=0.75, color="#48718D")
     ax.text(
         CANVAS_W / 2,
-        0.41,
-        "A green build proves the sketch compiles — reviewed semantic dispositions "
-        "(formalized, conditional, structural)\nare evidence in their own right; "
-        "compilation never promotes a weaker row.",
+        0.142,
+        "Compilation checks each formal statement. Its scientific scope requires separate review.",
         ha="center",
-        va="center",
-        fontsize=8.2,
-        style="italic",
-        color=_INK,
-        zorder=3,
+        color=white,
+        size=9.4,
     )
 
 

@@ -15,7 +15,8 @@ paper:
   cover:
     image: "output/figures/graphical-abstract.png"
     alt: >-
-      Graphical abstract: maintained GNN-typed authoring inputs join into a
+      One dot represents each topic and one ray each family.
+      Maintained GNN-typed authoring inputs join into a
       168-topic, 22-family catalog, compile under pinned Lean 4 and Mathlib
       into a source-digest-bound claim-ready native evidence receipt, and feed
       a fail-closed manuscript projection; a dashed optional full mode adds
@@ -34,9 +35,10 @@ publication:
     media_type: "image/png"
     width_px: 1536
     height_px: 1024
-    sha256: "30bd427f4de44042d237ad802518ef34d87741656727481bd6365dfab2871c16"
+    sha256: "ab6e20b8af9228ac5c3d294097f7aead27594245b9e0bcad3eaec0e3d7712d32"
     alt_text: >-
-      Graphical abstract: the fep_lean verification pipeline. Maintained
+      Graphical abstract: the fep_lean verification pipeline. One dot
+      represents each topic and one ray each family. Maintained
       GNN-typed authoring inputs join by stable topic ID into a 168-topic,
       22-family catalog with reviewed semantic dispositions; a pinned Lean 4
       and Mathlib compile of FepSketches with zero warnings and zero sorry

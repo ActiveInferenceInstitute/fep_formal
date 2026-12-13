@@ -1,11 +1,13 @@
 # Manuscript sources
 
+The [opening figures](../publication/mathematical-abstracts.md) connect a catalogue map to Gaussian descent, score projection, path reversal and expected free energy. The guide links the mathematical sources and independent checks.
+
 ## Read the mathematical argument
 
 Start with the [abstract](01_abstract.md) and the
 [research questions](02a_introduction.md). The [methodology](03_methodology.md)
 separates hypotheses, mathematical statements and evidence of execution.
-For a short reading group, open the [finite lab](../../specs/mathematical-foundations/README.md#five-experiments)
+For a short reading group, open the [finite lab](../../specs/mathematical-foundations/README.md#six-experiments)
 and pair one of its figures with a passage below. The identifiers in the
 left column are stable chapter filenames, independent of page numbering.
 

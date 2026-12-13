@@ -1,0 +1,111 @@
+{
+  "choices": [
+    {
+      "coarse": 0.19274475702175753,
+      "fine": 0.19986107144966198,
+      "law": [
+        0.75,
+        0.05,
+        0.2
+      ],
+      "loss": 0.007116314427904447
+    },
+    {
+      "coarse": 0.0,
+      "fine": 0.8788898309344879,
+      "law": [
+        0.05,
+        0.45,
+        0.5
+      ],
+      "loss": 0.8788898309344879
+    }
+  ],
+  "flow": [
+    {
+      "euler": 1.0,
+      "exact": 1.0,
+      "t": 0.0
+    },
+    {
+      "euler": 0.25,
+      "exact": 0.36787944117144233,
+      "t": 0.5
+    },
+    {
+      "euler": 0.0,
+      "exact": 0.1353352832366127,
+      "t": 1.0
+    },
+    {
+      "euler": 0.25,
+      "exact": 0.049787068367863944,
+      "t": 1.5
+    },
+    {
+      "euler": 1.0,
+      "exact": 0.01831563888873418,
+      "t": 2.0
+    },
+    {
+      "euler": 2.25,
+      "exact": 0.006737946999085467,
+      "t": 2.5
+    },
+    {
+      "euler": 4.0,
+      "exact": 0.0024787521766663585,
+      "t": 3.0
+    }
+  ],
+  "images": {
+    "atlas-choice.png": "679572f1340d5e050e8bad62e2deba2b459c9a3ec1fab238f6cce4459e73f0fa",
+    "atlas-fisher.png": "aee2eb4ba1242801ad9dd1b70d0646e47ffb7fa70d1ceac25d1239ba908dd628",
+    "atlas-flow.png": "bf44f4984c858c831e2522e6e59733f314abcd59213d911e21a4b52ebd61a0e7",
+    "atlas-paths.png": "2e53980339b7feb52bc8d4c7c3e2278cee36c5ac1c2ca0bf8b1dd65ef2ac9ac8"
+  },
+  "paths": {
+    "full_kl": 3.4657359027997265,
+    "paths": 729,
+    "reported_kl": 0,
+    "reports": 64
+  },
+  "preferences": [
+    0.45,
+    0.05,
+    0.5
+  ],
+  "scores": [
+    {
+      "after": 0.25,
+      "before": 0.25,
+      "field": [
+        0.5,
+        0.5,
+        -0.5,
+        -0.5
+      ],
+      "full_kl": 0.13081203594113697,
+      "reported_kl": 0.13081203594113697
+    },
+    {
+      "after": 0.0,
+      "before": 0.25,
+      "field": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "full_kl": 0.13081203594113697,
+      "reported_kl": 0.0
+    }
+  ],
+  "sources": {
+    "specs/mathematical-foundations/GaussianFlow.lean": "cb1c43f33945bfad389efecbb7601d7c20d88d1a1c879fbfc084681306dd6ef7",
+    "specs/mathematical-foundations/ObservationLoss.lean": "8d1516b86dfee5fe1f36ac751ae62b60ae3fe0a9a34c3847e8411fa2f20e6ea3",
+    "specs/mathematical-foundations/atlas.py": "f3f150ab37c1a8d785c5dcd4f58199a0fa14fd3e4c32d708850a4c8b36581b47",
+    "specs/mathematical-foundations/test-flow-mixture.mjs": "01b7643151b6e13455a242bfbc7dd5338259efaee949dff57c4c673a36b90416",
+    "specs/mathematical-foundations/test-observation-loss.mjs": "4017e24e2be2290027811d280f35c4e6fc68050649e1ced31344d343e588c5b6"
+  }
+}
