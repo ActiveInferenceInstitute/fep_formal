@@ -281,6 +281,86 @@ policy score nor a one-time marginal specifies that path divergence.
 The finite policy derivation above therefore has a different domain
 from both the Gaussian update and the path comparison.
 
+### Coupled futures on finite paths {#sec:path_cost}
+
+Suppose a system must remain in its initial state for two steps.
+Only the binary paths $00$ and $11$ are possible, each with forecast
+probability $1/2$. Perfect sensors reveal each state. The first
+preference assigns probability $0.9$ to zero, the second $0.1$.
+Solving [@eq:gfe_minimum] separately gives probabilities $0.75$ and
+$0.25$ for zero. No law on the two allowed paths realizes both answers.
+The constraint comes from the dynamics, even though the losses refer
+to separate times.
+
+**One law for the entire future.** We introduce a finite path objective
+that extends [@eq:gfe_future] at fixed policy. It charges a single
+divergence from the trajectory forecast. This is a modeling choice.
+An expected sum of divergences from one-step transition priors uses
+different arguments [@parr2019generalised]. Let $r$ be positive on a
+finite set of feasible paths. For each block $i$, let $A_i$ map a path
+to a distribution of reports, $c_i$ be a positive preference law and
+$\lambda_i\geq0$ a weight. A block can cover one time, an interval or
+a complete transcript. Write $m_i(b)$ for the predictive distribution
+under the path law $b$. With $W=\sum_i\lambda_i$, set
+
+$$
+J(b)=\KL[b\|r]+\sum_i\lambda_i
+\left(\KL[m_i(b)\|c_i]+\sum_x b(x) H[A_i(\cdot\mid x)]\right).
+$$ {#eq:path_objective}
+
+In the two-path example take unit weights. All three divergences
+contain the same negative entropy. The two log preference terms cancel
+in the difference of the two path scores. The unique optimizer is
+therefore the fair path law. Both times now have the same marginal.
+
+**When does a pair count as one report?** For two reports $Y,Z$
+and a product preference, subtracting the joint block cost from the
+sum of the two individual report costs gives
+
+$$
+I(Y;Z\mid X)-I(Y;Z),
+$$ {#eq:path_information}
+
+where $X$ is the whole path. Indeed the expected log preferences
+cancel, leaving joint information gain minus the two
+individual gains, or $I(X;Y,Z)-I(X;Y)-I(X;Z)$.
+Conditional independence of the reports makes the separate cost
+lower by their mutual information. For repeated perfect reports of
+a fair bit, this reduction is $\log 2$ nats. The choice of blocks
+therefore changes the optimization problem even at fixed policy.
+
+**A step size for coupled observations.** Let $z$ be a positive
+path law and remove structurally impossible reports before specifying
+the preference laws. Use $d_z$ for the gradient of $J$ at $z$ up to
+a common additive constant. Expanding both types of divergence gives
+
+$$
+J(b)-J(z)-\langle b-z,d_z\rangle
+=\KL[b\|z]+\sum_i\lambda_i\KL[m_i(b)\|m_i(z)].
+$$ {#eq:path_remainder}
+
+Each predictive divergence is bounded by the path divergence by
+data processing. Thus the remainder lies between one and $1+W$
+times $\KL[b\|z]$. This is relative smoothness with a negative
+entropy reference [@lu2018relative]. Normalize the weights
+$z(x)\exp(-d_z(x)/(1+W))$ to obtain $w$. Comparing the expansion
+at $b$ and $w$ and cancelling the normalization constant gives
+
+$$
+J(w)-J(b)+(1+W)\KL[b\|w]\leq W\KL[b\|z].
+$$ {#eq:path_comparison}
+
+Taking $b=z$ proves descent. Taking $b$ to be a minimizer proves
+contraction of the divergence from that minimizer by a factor at
+most $W/(1+W)$. With three unit-weight perfect reports of one
+persistent bit and uniform references, a half step negates the
+log odds and cycles. A quarter step reaches the optimum at once.
+
+The accompanying finite path supplement checks the comparison and
+iteration bounds in Lean. Its domain is the full simplex on the
+listed paths. A product restriction, an updated forecast or an
+adaptive change of sensors would require a new argument.
+
 ### The Theoretical Landscape {#sec:the_theoretical_landscape}
 
 The same notation for a distribution can stand for a belief, a stationary law or a preferred outcome. We specify its role for each area.
