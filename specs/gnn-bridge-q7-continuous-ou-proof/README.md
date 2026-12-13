@@ -449,7 +449,7 @@ this claim.
 
 ## Source pair refresh (2026-12-13)
 
-The [W2 record](../gnn-bridge-w2-source-custody/source-pin.json) binds FEP
+The earlier W2 record bound FEP
 `fab3336122175877060adadb2b02b19548837b2a` to GNN
 [`6afbe61780837238cda9fde008b33ae539b3a818`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/6afbe61780837238cda9fde008b33ae539b3a818).
 Three FEP plotting owners changed. The six GNN contract owners and the
@@ -462,13 +462,33 @@ same 63,595 scaffold bytes. The [manifest](generated/artifact_proof_manifest.jso
 binds the refreshed input and render provenance to the unchanged Lean probe.
 The discrete JAX action heuristic has no role in this scalar filter.
 
-The [new local receipt](native_receipt_20261213_fepfab3336_gnn6afbe61.json)
+The [plotting checkpoint receipt](native_receipt_20261213_fepfab3336_gnn6afbe61.json)
 records 26 imports and twelve statements checked by Lean 4.36.0 on macOS
 arm64. All reported axioms are standard. Replacing either the transition
 coefficient or the process variance with one half caused the corresponding
 bound to fail. The receipt passed read-only validation before and after
 those tests. Its scope is the static coefficient and prediction bounds
 above. It does not establish runner execution or renew Q5 or Q6.
+
+## Verifier cleanup checkpoint
+
+The [W2 record](../gnn-bridge-w2-source-custody/source-pin.json) binds FEP
+`a2e373b6083421a38632f77f8ddca2b39d85984e` to GNN
+`6afbe61780837238cda9fde008b33ae539b3a818`. The [Lean verifier](../../src/fep_formal/verification/lean_verifier.py)
+now removes only the temporary source it created. Keep compilation serial
+when sharing a Lake workspace. The [cleanup guide](../../docs/guides/cold-start-and-cleanup.md)
+covers files left behind after forced termination.
+
+Only the FEP source revision and owner digest changed in the two model
+documents. The fresh render reproduced the same scalar JAX program.
+CPython 3.11 through 3.14 reproduced the same scaffold, and the Lean
+probe stayed byte-identical. The [new native receipt](native_receipt_20261213_fepa2e373b_gnn6afbe61.json)
+records 26 imports and 12 theorems checked with Lean 4.36.0 on macOS
+arm64. Only standard axioms appear. The proof failed as expected when
+either the transition coefficient or the process variance was set to one half.
+This proof covers static coefficient approximations and real-arithmetic
+prediction bounds. It makes no claim about JAX execution or concurrent
+Lake builds.
 
 Set `GNN_ROOT` to the GNN checkout named above. On the recording host,
 with the same toolchain and compiled imports, check the retained
@@ -477,7 +497,7 @@ receipt, then use a fresh directory for an independent compilation.
 ```sh
 slice=specs/gnn-bridge-q7-continuous-ou-proof
 uv run --frozen --no-sync python "$slice/verify_native.py" --check \
-  --gnn-root "$GNN_ROOT" --receipt "$slice/native_receipt_20261213_fepfab3336_gnn6afbe61.json"
+  --gnn-root "$GNN_ROOT" --receipt "$slice/native_receipt_20261213_fepa2e373b_gnn6afbe61.json"
 receipt="$(mktemp -d)/native_receipt.json"
 uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
   --gnn-root "$GNN_ROOT" --receipt "$receipt"
