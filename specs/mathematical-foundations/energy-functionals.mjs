@@ -45,7 +45,16 @@ export function expected(model) {
   const {forecast, likelihood, preference} = model;
   const predicted = outcomes(model, forecast);
   const cost = -sum(predicted.map((p, o) => p * Math.log(preference[o])));
-  const information = sum(forecast.map((p, s) => p * relativeEntropy(likelihood[s], predicted)));
+  // A positive product r[s] A[s,o] can round to zero. Work in the log
+  // domain for subnormal marginals. An unreachable column contributes zero.
+  const logOutcome = predicted.map((mass, o) => {
+    if (mass >= 2 ** -1022) return Math.log(mass);
+    const logs = forecast.map((p, s) => Math.log(p) + Math.log(likelihood[s][o]));
+    const peak = logs.reduce((a, b) => Math.max(a, b), -Infinity);
+    return peak === -Infinity ? peak : peak + Math.log(sum(logs.map(x => Math.exp(x - peak))));
+  });
+  const information = sum(forecast.map((p, s) => p * sum(likelihood[s].map(
+    (x, o) => x === 0 ? 0 : x * (Math.log(x) - logOutcome[o])))));
   return cost - information;
 }
 
@@ -54,9 +63,9 @@ export function expected(model) {
 export function generalized(weights, prior, policies) {
   law(weights, policies.length);
   law(prior, policies.length, true);
-  return relativeEntropy(weights, prior) + sum(weights.map((w, i) => {
+  const value = relativeEntropy(weights, prior) + sum(weights.map((w, i) => {
     const {model, belief, observed} = policies[i];
-    if (!Array.isArray(observed) || !Array.from(observed).every(Number.isFinite))
+    if (!Array.isArray(observed) || Array.from(observed).some(x => !Number.isFinite(x) || x < -1e-12))
       throw new RangeError("invalid observed terms");
     const predicted = outcomes(model, belief);
     const complexity = relativeEntropy(belief, model.forecast);
@@ -65,4 +74,18 @@ export function generalized(weights, prior, policies) {
       x => x === 0 ? 0 : x * Math.log(x)))));
     return w * (sum(observed) + complexity + risk + ambiguity);
   }));
+  if (!Number.isFinite(value)) throw new RangeError("nonfinite generalized score");
+  return value;
+}
+
+// An interval containing every row score bounds the possible improvement.
+// The real-valued theorem requires positive states and induced outcomes.
+export function stateScores(model, candidate) {
+  const {forecast, likelihood, preference} = model;
+  const marginal = outcomes(model, candidate);
+  if (candidate.includes(0) || marginal.includes(0))
+    throw new RangeError("positive candidate and outcome support required");
+  return candidate.map((z, s) => Math.log(z) - Math.log(forecast[s]) +
+    sum(likelihood[s].map((x, o) => x === 0 ? 0 :
+      x * (Math.log(marginal[o]) - Math.log(preference[o]) - Math.log(x)))));
 }
