@@ -110,3 +110,26 @@ test("the interval bound requires positive reference state and outcome masses", 
   assert.throws(() => stateScores(blind, certain), RangeError);
   assert.throws(() => stateScores({...blind, likelihood:[certain,certain]}, fair), RangeError);
 });
+
+test("unreachable outcomes still enter the preference normalizer", () => {
+  // The manuscript's three-outcome example. Both likelihood rows have
+  // binary entropy H(0.2), while their marginal has entropy H(0.32).
+  const binary = p => -p * Math.log(p) - (1-p) * Math.log(1-p);
+  const forecast = [0.8, 0.2];
+  const likelihood = [[0, 0.2, 0.8], [0, 0.8, 0.2]];
+  const information = binary(0.32) - binary(0.2);
+  const utility = 0.68 - 0.32;
+  const score = utility + information;
+  const weights = [1, Math.exp(-1), Math.exp(1)];
+  const z = weights.reduce((x, y) => x + y);
+  const model = {forecast, likelihood, preference: weights.map(x => x / z)};
+  const cost = expected(model);
+  close(cost, Math.log(z) - score);
+  close(cost, future(model, forecast));
+  assert.equal(cost.toFixed(6), "0.921139");
+  const restricted = expected({
+    forecast, likelihood: likelihood.map(row => row.slice(1)),
+    preference: weights.slice(1).map(x => x / (z - 1)),
+  });
+  close(cost - restricted, Math.log(z / (z - 1)));
+});

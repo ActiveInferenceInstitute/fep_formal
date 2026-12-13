@@ -15,12 +15,12 @@ paper:
   cover:
     image: "output/figures/graphical-abstract.png"
     alt: >-
-      One dot represents each topic and one ray each family.
-      Maintained GNN-typed authoring inputs join into a
-      168-topic, 22-family catalog, compile under pinned Lean 4 and Mathlib
-      into a source-digest-bound claim-ready native evidence receipt, and feed
-      a fail-closed manuscript projection; a dashed optional full mode adds
-      Hermes and OpenGauss evidence behind its own validated receipt.
+      One dot per topic and one ray per family. The outermost dot marks
+      the end of each family. Variational free energy concerns beliefs
+      given observations. Expected free energy compares policies under
+      predicted outcomes. Generalized free energy includes inference over
+      missing outcomes, states and policies. Lean checks the stated
+      theorems and scientific review determines their scope.
 
 # The canonical cover author is projected from CITATION.cff during rendering.
 
@@ -35,18 +35,14 @@ publication:
     media_type: "image/png"
     width_px: 1536
     height_px: 1024
-    sha256: "ab6e20b8af9228ac5c3d294097f7aead27594245b9e0bcad3eaec0e3d7712d32"
+    sha256: "ebbe6ce0aa503ed8500e4d0bd5c56ed8cb922d3bd66430474c2b09fd46861a45"
     alt_text: >-
-      Graphical abstract: the fep_lean verification pipeline. One dot
-      represents each topic and one ray each family. Maintained
-      GNN-typed authoring inputs join by stable topic ID into a 168-topic,
-      22-family catalog with reviewed semantic dispositions; a pinned Lean 4
-      and Mathlib compile of FepSketches with zero warnings and zero sorry
-      binds a source-digest-bound, claim-ready native evidence receipt; a
-      dashed optional full mode adds Hermes and OpenGauss evidence behind its
-      own independently validated receipt; a fail-closed manuscript projection
-      consumes both. A green build proves a sketch compiles and never promotes
-      a reviewed semantic disposition.
+      One dot per topic and one ray per family. The outermost dot marks
+      the end of each family. Variational free energy concerns beliefs
+      given observations. Expected free energy compares policies under
+      predicted outcomes. Generalized free energy includes inference over
+      missing outcomes, states and policies. Lean checks the stated
+      theorems and scientific review determines their scope.
 
 keywords:
   - "free energy principle"

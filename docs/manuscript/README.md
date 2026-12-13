@@ -13,6 +13,7 @@ left column are stable chapter filenames, independent of page numbering.
 
 | Chapter | What to look for | Question to test |
 | --- | --- | --- |
+| [02b](02b_background.md) | Variational, expected and generalized free energy | What is observed, which law varies, and what offset converts a maximized score to a cost? |
 | [04g](04g_finite_active_inference_kernel.md) | A common reverse channel and a decision tree with a free group observation | Can the same sensor minimize every loss? What changes if the group arrives first? |
 | [04h](04h_expanded_formalism_program.md) | Moment constraints, fixed-initial path control and alternating endpoint fits | Which mass does a single global normalizer move? Which conditional law survives both endpoint fits? |
 | [04i](04i_formalism_catalogue_155.md) | Transcript information, Fisher preservation and stationary currents | Do equal one-time laws imply equal path laws? Which experiment reverses the transition rule? |

@@ -20,6 +20,7 @@ is what shipped the defect in the first place.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess  # nosec B404 - fixed argv, no shell, resolved absolute binary
 from collections.abc import Mapping
@@ -123,6 +124,30 @@ def resolve_rasterizer() -> Path:
     return Path(found).resolve()
 
 
+_PAINT = re.compile(
+    r"""(?P<property>\b(?:fill|stroke)\s*(?:=\s*["']|:\s*))#(?P<rgb>[0-9a-fA-F]{6})\b"""
+)
+
+
+def _print_svg(source: str) -> str:
+    """Project explicit SVG paint onto the paper palette, keeping geometry and IDs.
+
+    Warm marks retain the accent. Other colours keep their relative luminance
+    as neutral ink so that graded scales remain readable on the printed page.
+    """
+
+    def paint(match: re.Match[str]) -> str:
+        red, green, blue = bytes.fromhex(match["rgb"])
+        if red > max(green, blue) and red - green > 32 and green < 160:
+            value = "b00000"
+        else:
+            level = round((299 * red + 587 * green + 114 * blue) / 1000)
+            value = f"{level:02x}" * 3
+        return f"{match['property']}#{value}"
+
+    return _PAINT.sub(paint, source)
+
+
 def rasterize_svg(
     svg_path: Path, png_path: Path, *, width_px: int = RASTER_WIDTH_PX
 ) -> RasterizedFigure:
@@ -147,11 +172,12 @@ def rasterize_svg(
         "--background-color=white",
         "--output",
         str(png_path),
-        str(svg_path),
     ]
     try:
         completed = subprocess.run(  # nosec B603 - fixed argv, shell=False
             command,
+            input=_print_svg(svg_path.read_text(encoding="utf-8")),
+            encoding="utf-8",
             capture_output=True,
             check=False,
             text=True,
