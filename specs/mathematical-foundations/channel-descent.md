@@ -120,6 +120,19 @@ The optimizer is in the **first** argument of both divergences.
 Iteration halves this upper bound at every step. It need not halve the
 objective gap itself. The conclusion is an exact-arithmetic statement.
 
+For $z_0=z$ and $z_{n+1}=T_{1/2}(z_n)$, the comparison inequality
+also bounds the objective gap. Drop its nonnegative $2D(b_*\|z_{n+1})$
+term and apply the halving bound $n$ times to obtain
+
+$$
+0 \le J(z_{n+1})-J(b_*) \le D(b_*\|z_n)
+\le 2^{-n}D(b_*\|z_0).
+$$
+
+The shift by one step matters. The right side depends on the unknown
+minimizer. For a stopping rule use the computable full-step certificate
+at the current iterate instead.
+
 ## Check the two extreme sensors
 
 - **Perfect sensor.** With $A=I$ the score is
@@ -146,11 +159,40 @@ negative entropy on a simplex. The two divergences bound the first-order
 remainder between one and two times the reference divergence. This
 explains the factor of two without a Euclidean smoothness assumption.
 
-[SensorOptimality.excess](SensorOptimality.lean) supplies the finite
-expansion for a positive reference and positive output law. The native
-[finite-channel data-processing theorem](../../lean/FepSketches/variational_duality.lean)
-assumes strictly positive channel entries and input laws. The joint-law
-argument above handles the structural zeros in the perfect-sensor example.
-The extension to zeros and the iteration argument are mathematical
-derivations here. This note leaves the catalogue and its verification
-roster unchanged.
+[SensorOptimality.excess](SensorOptimality.lean) supplies the expansion.
+[ChannelDescent.lean](ChannelDescent.lean) proves the two update identities,
+the full-step certificate and the half-step comparison. Its
+`sparse_data_processing` allows zero channel entries and zero masses in the
+comparator. It requires a positive reference and positive predictive mass
+at every output. The preference and forecast must be positive for the
+descent results. The proof of `reachable` propagates the initial output
+condition through the positive iterates of `walk`.
+
+`iterate_bound` and `gap_bound` take a minimizing law and its optimality
+as hypotheses. Existence, uniqueness and the reduction that removes
+unreachable outputs are mathematical arguments in this note. The
+supplement leaves the catalog and its verification roster unchanged.
+
+## Reproduce the Lean check
+
+Run this block in Bash from the checkout with the pinned Mathlib cache
+available. It compiles the imported sensor proof into a temporary
+directory and checks the supplement with warnings treated as errors.
+
+```bash
+set -eu
+root=$(git rev-parse --show-toplevel)
+proofs="$root/specs/mathematical-foundations"
+cd "$root/lean"
+lake --wfail build FepSketches.finite_information
+scratch=$(mktemp -d)
+trap 'rm -f "$scratch/SensorOptimality.olean"; rmdir "$scratch"' EXIT
+lake env lean -R "$proofs" -DwarningAsError=true \
+  -o "$scratch/SensorOptimality.olean" "$proofs/SensorOptimality.lean"
+LEAN_PATH="$scratch" lake env lean -R "$proofs" -DwarningAsError=true \
+  "$proofs/ChannelDescent.lean"
+```
+
+The last command prints ten axiom reports for the update identities,
+comparison, descent, certificate, halving, data processing, reachability
+and both iteration bounds.
