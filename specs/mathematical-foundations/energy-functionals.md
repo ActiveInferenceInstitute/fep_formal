@@ -96,6 +96,10 @@ works over the reals. The JavaScript function `stateScores` computes
 ordinary floating-point estimates. It rejects zero reference or output
 masses. It does not provide validated interval arithmetic.
 
+For a sharper estimate, [use the score twice](channel-descent.md).
+A full exponential update bounds the remaining improvement. A half
+step guarantees descent, even when the full step oscillates.
+
 ## Reproduce and interpret
 
 The [numerical module](energy-functionals.mjs) accepts ordinary arrays.
