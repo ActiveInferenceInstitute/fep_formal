@@ -218,4 +218,104 @@
 \hypersetup{
   pdfsubject={AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics},
   pdfkeywords={free energy principle; active inference; bayesian mechanics; lean 4; formal verification; theorem proving; mathlib4; reproducible research; interactive theorem proving; variational inference; information geometry; LLM-ITP integration; execution-integrity pipeline; continuous-time Markov chains; measure theory formalization}}
+
+% Fixed, source-generated mathematical abstracts following the template's cover.
+% Scope to the article. Beamer shares the project preamble.
+\makeatletter
+\@ifclassloaded{beamer}{}{%
+\definecolor{AtlasNight}{HTML}{0C2039}
+\definecolor{AtlasSea}{HTML}{007269}
+\definecolor{AtlasSky}{HTML}{AEEBF0}
+\definecolor{AtlasOchre}{HTML}{B83E1E}
+\AddToHook{env/titlepage/begin}{%
+  \pagecolor{AtlasNight}\color{white}%
+  \hypersetup{urlcolor=AtlasSky}%
+  \renewcommand{\Huge}{\fontsize{29}{33}\selectfont}%
+}
+\AddToHook{env/titlepage/after}{\nopagecolor}
+\let\FEPOriginalContents\tableofcontents
+\renewcommand{\tableofcontents}{\FEPVisualIntroduction\FEPOriginalContents}
+}
+\makeatother
+\newcommand{\FEPVisualSheet}[7]{%
+  \thispagestyle{empty}%
+  \noindent\begin{minipage}[t][0.965\textheight][s]{\linewidth}
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \color{AtlasNight}\raggedright
+  {\sffamily\bfseries\fontsize{10}{12}\selectfont\color{AtlasSea}%
+    FEP\quad / \quad GRAPHICAL ABSTRACT\hfill #1\par}%
+  \vspace{5pt}{\color{AtlasSea}\rule{\linewidth}{0.8pt}\par}%
+  \vspace{16pt}%
+  {\sffamily\bfseries\fontsize{25}{29}\selectfont #2\par}%
+  \vspace{10pt}%
+  {\fontsize{14}{19}\selectfont #3\par}%
+  \vfill
+  #4\par
+  \vfill
+  {\centering\fontsize{16}{21}\selectfont\color{AtlasSea}$\displaystyle #5$\par}%
+  \vspace{14pt}%
+  {\fontsize{13}{18}\selectfont #6\par}%
+  \vfill
+  {\color{AtlasSea}\rule{\linewidth}{0.5pt}\par}%
+  \vspace{7pt}%
+  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{AtlasOchre}#7}\hfill
+    Worked example\quad / \quad\thepage\par}%
+  \end{minipage}\par\clearpage}
+\newcommand{\FEPVisualIntroduction}{%
+  \setcounter{page}{2}%
+  \FEPVisualSheet{I\quad / \quad FREE ENERGY}
+    {When does a step reduce free energy?}
+    {Hold a Gaussian observation fixed. Let the trial mean move towards
+    the posterior mean with variance fixed at the posterior variance.
+    Compare the exact unit-rate flow with one Euler update of length \(h\).}
+    {\includegraphics[width=\linewidth,alt={The exact gap decays exponentially. The Euler gap vanishes at unit step and exceeds its initial value beyond two.}]{../figures/atlas-flow.png}}
+    {\frac{\Delta F_{\rm flow}(h)}{\Delta F(0)}=e^{-2h}
+    \qquad \frac{\Delta F_{\rm Euler}(h)}{\Delta F(0)}=(1-h)^2}
+    {Here \(\Delta F\) is free energy above the evidence surprisal and the initial
+    gap is positive. A unit step reaches the posterior mean. A step of length two
+    reflects the error without reducing its magnitude. The continuous descent
+    law alone cannot guarantee a stable numerical update.}
+    {GaussianFlow.lean\quad / \quad Mean dynamics}
+  \FEPVisualSheet{II\quad / \quad INFORMATION GEOMETRY}
+    {Which changes can the sensor see?}
+    {Start with a uniform law \(q\) on four states. A sensor reports only which
+    pair contains the state. For a second law \(p\), the field \(s=p/q-1\)
+    measures the relative change at each state.}
+    {\includegraphics[width=\linewidth,alt={Equal scores survive averaging within a pair. Opposite scores vanish, despite identical input energy.}]{../figures/atlas-fisher.png}}
+    {\mathbb E_q[s^2]-\mathbb E_q[\mathbb E_q(s\mid Y)^2]
+      =\mathbb E_q[\operatorname{Var}_q(s\mid Y)]}
+    {The rows are two different perturbations of the same reference law.
+    They start with equal Fisher energy. Only the first survives projection
+    onto the report \(Y\). Preserving one direction gives no certificate
+    for the other. The direction must match the pair of laws being compared.}
+    {ObservationLoss.lean\quad / \quad Score projection}
+  \FEPVisualSheet{III\quad / \quad PATH SPACE}
+    {A current can disappear from view}
+    {Start uniformly on a ring. The walk favours clockwise moves. Its time
+    reversal exchanges clockwise and counterclockwise probabilities.
+    A second observer sees only whether the walker occupies state zero.}
+    {\includegraphics[width=\linewidth,alt={A three-state ring has greater clockwise transition probability. Full path divergence grows linearly but binary path divergence stays zero.}]{../figures/atlas-paths.png}}
+    {D_{\rm KL}(P_n\Vert P_n^{\rm rev})=n\log 2
+     \qquad D_{\rm KL}(K P_n\Vert K P_n^{\rm rev})=0}
+    {Here \(P_n\) is the law of an \(n\)-step path and \(K\) reports the entire
+    binary sequence. Reflecting the ring swaps states one and two, reverses
+    the current and leaves every report unchanged. The reported path laws
+    agree even though the full path laws disagree at every positive horizon.}
+    {ObservationLoss.lean\quad / \quad Hidden path direction}
+  \FEPVisualSheet{IV\quad / \quad ACTIVE INFERENCE}
+    {A report can reverse a decision}
+    {Let the preferred distribution be \(c=(0.45,0.05,0.50)\). Actions A and B
+    predict \(p_A=(0.75,0.05,0.20)\) and \(p_B=(0.05,0.45,0.50)\).
+    Merge the first two outcomes in all three distributions.}
+    {\includegraphics[width=\linewidth,alt={Action A has lower expected free energy with the fine sensor. Action B exactly matches the grouped preferences.}]{../figures/atlas-choice.png}}
+    {G(a)=D_{\rm KL}(p_a\Vert c)
+      \qquad G_K(a)=D_{\rm KL}(Kp_a\Vert Kc)}
+    {The fine observation reveals the state and the coarse map \(K\) is
+    deterministic. Both have zero ambiguity, so the expected free energies
+    here reduce to risks. Grouping erases B's mismatch with the preferences.
+    Both scores decrease, but their ordering flips.}
+    {ObservationLoss.lean\quad / \quad Policy comparison}
+  \thispagestyle{empty}}
+
+
 ```

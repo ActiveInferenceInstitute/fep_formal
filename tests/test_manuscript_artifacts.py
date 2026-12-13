@@ -301,9 +301,10 @@ def test_build_manuscript_vars_validates_the_canonical_graphical_abstract(
         "media_type": "image/png",
         "width_px": 1536,
         "height_px": 1024,
-        "sha256": "30bd427f4de44042d237ad802518ef34d87741656727481bd6365dfab2871c16",
+        "sha256": "ab6e20b8af9228ac5c3d294097f7aead27594245b9e0bcad3eaec0e3d7712d32",
         "alt_text": (
-            "Graphical abstract: the fep_lean verification pipeline. Maintained "
+            "Graphical abstract: the fep_lean verification pipeline. One dot "
+            "represents each topic and one ray each family. Maintained "
             "GNN-typed authoring inputs join by stable topic ID into a 168-topic, "
             "22-family catalog with reviewed semantic dispositions; a pinned "
             "Lean 4 and Mathlib compile of FepSketches with zero warnings and "
@@ -1729,3 +1730,40 @@ def test_pdf_metadata_fields_reject_a_latex_unsafe_keyword(tmp_path: Path) -> No
     )
     with pytest.raises(PublicationMetadataError, match="not LaTeX-safe"):
         pdf_metadata_fields(tmp_path)
+
+
+def test_opening_abstracts_bind_proof_sources_and_ordered_images() -> None:
+    """A figure or control change must travel with its new manifest."""
+    import hashlib
+    import json
+
+    from fep_formal.output.svg_raster import MANUSCRIPT_COPIED_FIGURES
+
+    base = PROJ / "specs/mathematical-foundations"
+    record = json.loads((base / "atlas.json").read_text(encoding="utf-8"))
+    names = [
+        "atlas-flow.png",
+        "atlas-fisher.png",
+        "atlas-paths.png",
+        "atlas-choice.png",
+    ]
+    assert set(record["images"]) == set(names)
+    assert set(record["sources"]) == {
+        "specs/mathematical-foundations/" + name
+        for name in [
+            "GaussianFlow.lean",
+            "ObservationLoss.lean",
+            "test-flow-mixture.mjs",
+            "test-observation-loss.mjs",
+            "atlas.py",
+        ]
+    }
+    for source, digest in record["sources"].items():
+        assert hashlib.sha256((PROJ / source).read_bytes()).hexdigest() == digest
+    preamble = (PROJ / "docs/manuscript/preamble.md").read_text(encoding="utf-8")
+    for name in names:
+        content = (PROJ / MANUSCRIPT_COPIED_FIGURES[name]).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == record["images"][name]
+        assert preamble.count(f"../figures/{name}") == 1
+    offsets = [preamble.index(f"../figures/{name}") for name in names]
+    assert offsets == sorted(offsets)
