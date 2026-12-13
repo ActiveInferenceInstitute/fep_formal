@@ -13,7 +13,9 @@ describes the independent comparison modules and their checker.
 
 [How far should a future belief move?](channel-descent.md) works through a
 two-state oscillation and derives a step that decreases the future
-objective for a general finite observation channel.
+objective for a general finite observation channel. The accompanying
+[Lean proof](ChannelDescent.lean) bounds the divergence to a supplied
+minimizer and the objective error after repeated half steps.
 
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
