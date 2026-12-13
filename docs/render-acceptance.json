@@ -11,7 +11,7 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "94f13daf8fa969d287305422909d93cd64033360eb7f6cb82b7f57cbdad8b92f",
+  "manuscript_source_digest": "2fe6b56cd013a8ef0ca04c48bd2c76d0ab64eae432ea83679dd7a04fb0e0dc98",
   "pages": 410,
   "receipt_version": 2,
   "source_digests": {
@@ -19,7 +19,7 @@
     "00_front_matter.md": "6224626b73e541b97a9eee841d3c010ae943db57711a3ab2a0e10552bd282f24",
     "01_abstract.md": "dd062270b51ce4b8bf1166a1fa061cb899b9fbec4fe5b26aa136db49a89d67e4",
     "02a_introduction.md": "f4fe8962bd35ad7ea95833b6ff3a32ed738b02fcbc94e1d1afc26a85172c53f2",
-    "02b_background.md": "9c8af3b19cff9871a506e6b613bd80fbfaa068fe187b1b2608178a029ec791a5",
+    "02b_background.md": "832b53ac4b0a3844de70999f9134ab5fbb44c46fb0fad3ee29a5ab3e306e2589",
     "03_methodology.md": "da44eb766bce03bb9d6c999bbfa1f21b5e478161b037d9b995ed74ae1189536e",
     "03a_lean4_primer.md": "454490146b82ac02abf8fdbcd0523439c2a425710703098bf5442c87037cc5ac",
     "03b_mathlib4_measure_theory.md": "7f2a393202cbb9374f96dbf25b2fe7755e1a83bfc42f0795edc8a78375b118f7",
