@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "68cf757ea30924848abed716ac580e7d7b6fb655",
+    "commit": "fab3336122175877060adadb2b02b19548837b2a",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -157,12 +157,12 @@
       "src/fep_formal/output/__init__.py": "e11a10a0a98c5325bb63ce06e086f57c2db461bbed28415bde29c8166697d92b",
       "src/fep_formal/output/browser_capture.py": "a1597fbeb6ecf68aa01b81b7732b97662cccdbcd3fc86d7230cdcb50345bf1a2",
       "src/fep_formal/output/evidence.py": "6f86ef9786a279e920fb404717e295f16ef0d336e55427d888e70b74f45da397",
-      "src/fep_formal/output/figures.py": "ec6e05fd2438ed19ad0dc45d6a989db238f9b47006d2bac8dbeb3b862ea26679",
+      "src/fep_formal/output/figures.py": "2f560714312472f6f0f4065361d7bc7b11690a15777b776a00d80c78ed6aa727",
       "src/fep_formal/output/formal_kernel_dashboard.py": "fad22e921ce66c201e1e5f141099943b337d5880a03ae3ac2897bd4d2c14221e",
       "src/fep_formal/output/formalism_atlas.py": "46cb37ccd6453be1fa0cd9d0a32bbd20a050d3fc0c68df84a163f345ba6912e2",
       "src/fep_formal/output/formalism_presentation.py": "84f37e213a9938058d68a55da1e62c3f1f059ad304b94b8a83a46e29896b969f",
       "src/fep_formal/output/fsutil.py": "2d895d2c2bfa97782895b3f7a67176b45e96220938f2c46ec17a8413a92a9bc9",
-      "src/fep_formal/output/graphical_abstract.py": "01aa88e67945dbb117196d85dd38065d022e3a9354716e1c7713c356103c31a5",
+      "src/fep_formal/output/graphical_abstract.py": "1569b3c255c77a174087ed0980dac2a1acd1e005dcccc5115b561e574b99a68c",
       "src/fep_formal/output/manuscript.py": "ff76feeefced20fcf93e60723ecfced14479cf5b6ecb055fd05671ef86408c39",
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
       "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
@@ -181,7 +181,7 @@
       "src/fep_formal/output/rendering.py": "96d729a766f75be908eda743f7414420b83830a149ccde3e53a066d2e074abb3",
       "src/fep_formal/output/reporter.py": "0bb19daba2f3d41efd5187258c5f26cde19a998b15d3c6ffa8d761562b0eede1",
       "src/fep_formal/output/svg_presentation.py": "d733e671bfe15a4d1967c9a614fc0cf1612c289b96f61ad6bd7a1cb81d26d01f",
-      "src/fep_formal/output/svg_raster.py": "93d14fdff634ef9df0824aaa3696434788fdb6ffcadbec205356483f741d7240",
+      "src/fep_formal/output/svg_raster.py": "d8347f36d89f0e5fc64ac338c44954041fa86a7fb2f411fa75d3e1657c9319d0",
       "src/fep_formal/pipeline/__init__.py": "8cc7644373c506f830f725d44f152010d176c7d3fb70d0eb09e945fc11e95bdc",
       "src/fep_formal/pipeline/core.py": "4a726b03719aa8a22e4fde490c43498223bb5ee51c128736bd8bdedb47571f1b",
       "src/fep_formal/pipeline/orchestrator.py": "40d318c603c4b29c6e6ebaf0e4b0d6ed226a7862dbb5545b20169408665d47bf",
@@ -328,7 +328,7 @@
     }
   },
   "gnn": {
-    "commit": "aaa19769b84a40b455e90c4f8796a10da1b05242",
+    "commit": "6afbe61780837238cda9fde008b33ae539b3a818",
     "owners": {
       "docs/gnn/gnn_syntax.md": "4774bd3c9b748ce12538f9d493cdfe72b796f5084478050e8f71eaba770d5702",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
