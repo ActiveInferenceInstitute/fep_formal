@@ -1,6 +1,6 @@
-"""Numerical controls for PathDescent.lean using only Python's standard library."""
+"""Numerical controls for PathDescent.lean and ReportGrouping.lean using only Python's standard library."""
 
-from math import exp, fsum, isclose, log
+from math import exp, fsum, isclose, log, sqrt
 from random import Random
 
 
@@ -89,8 +89,68 @@ def examples():
     close(separate - joint, log(2))
 
 
+def grouping_controls():
+    """Compare block costs, sparse information, and the preference correction."""
+    rng = Random(143)
+
+    def positive(k):
+        return law(rng.uniform(0.01, 1) for _ in range(k))
+
+    def marginals(p):
+        return (fsum(p[:3]), fsum(p[3:])), tuple(p[i] + p[i + 3] for i in range(3))
+
+    def product(c, d):
+        return tuple(y * z for y in c for z in d)
+
+    def information(p):
+        return kl(p, product(*marginals(p)))
+
+    for i in range(256):
+        rows = tuple(law((1, *(rng.randrange(3) for _ in range(5)))) for _ in range(4))
+        by_y, by_z = zip(*(marginals(row) for row in rows), strict=True)
+        c, d, e = positive(2), positive(3), positive(6)
+        b = positive(4) if i % 2 else (1, 0, 0, 0)
+        r = positive(4)
+        p = predict(b, rows)
+        separate = cost(b, r, [(1, by_y, c), (1, by_z, d)])
+        base_gap = separate - cost(b, r, [(1, rows, product(c, d))])
+        gap = separate - cost(b, r, [(1, rows, e)])
+        close(base_gap, dot(b, map(information, rows)) - information(p))
+        ratios = [log(x / y) for x, y in zip(e, product(c, d), strict=True)]
+        close(gap - base_gap, dot(p, ratios))
+        used = [v for mass, v in zip(p, ratios, strict=True) if mass]
+        if not min(used) - 1e-12 <= gap - base_gap <= max(used) + 1e-12:
+            raise AssertionError("preference correction left the occupied range")
+
+
+def parity_controls():
+    """Solve the binary example and check its entire cost curve, including endpoints."""
+    fair = (0.5, 0.5)
+    parity = ((0.5, 0, 0, 0.5), (0, 0.5, 0.5, 0))
+    separate = [(1, (fair, fair), fair)] * 2
+    for delta in (0.01, 0.5 - sqrt(3) / 4, 0.1, 0.5, 0.99):
+        agree = (1 - delta) / 2
+        joint = [(1, parity, (agree, delta / 2, delta / 2, agree))]
+        best = law((sqrt(1 - delta), sqrt(delta)))
+        fair_gap = cost(fair, fair, separate) - cost(fair, fair, joint)
+        best_gap = cost(best, fair, separate) - cost(best, fair, joint)
+        gain = cost(fair, fair, separate) - cost(best, fair, joint)
+        close(fair_gap, 0.5 * log(16 * delta * (1 - delta)))
+        close(gain, log(1 + 2 * sqrt(delta * (1 - delta))))
+        if not fair_gap - 1e-12 <= gain <= best_gap + 1e-12:
+            raise AssertionError("gap does not bracket the optimized difference")
+        if delta == 0.01 and not fair_gap < 0 < gain:
+            raise AssertionError("expected a ranking reversal")
+        for i in range(101):
+            b = i / 100, 1 - i / 100
+            close(cost(b, fair, joint) - cost(best, fair, joint), 2 * kl(b, best))
+            close(cost(b, fair, separate) - cost(fair, fair, separate), kl(b, fair))
+
+
 def main():
     examples()
+    grouping_controls()
+    parity_controls()
     rng = Random(895)
     for n in range(2, 10):
 
@@ -108,6 +168,7 @@ def main():
             r, z = positive(n), positive(n)
             check_control(positive(n), z, r, blocks)
             check_control((1,) + (0,) * (n - 1), z, r, blocks)
+    print("Passed 256 grouping checks and 505 parity comparisons")
     print("Passed path examples and 512 comparison checks")
 
 
