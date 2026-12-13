@@ -522,6 +522,18 @@ group. The following tree lists the conditional costs of all three
 decisions once the free signal arrives.
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    edgeLabelBackground: "#ffffff"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+---
 flowchart LR
     G{"Free group signal"} -->|"Probability 1/2"| Z["Group 0"]
     G -->|"Probability 1/2"| O["Group 1"]
@@ -531,7 +543,7 @@ flowchart LR
     O --> S
     O --> C["Buy A = 5/8"]
     O --> D(["Buy B = 1/4"])
-    classDef best fill:#ddf3e8,stroke:#11634f,color:#123e35
+    classDef best fill:#fff,stroke:#b00000,color:#b00000
     class A,D best
 ```
 

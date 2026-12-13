@@ -6,9 +6,7 @@
 
 % ── Color Support ─────────────────────────────────────────────────
 \usepackage{xcolor}
-\definecolor{lean4blue}{RGB}{0,70,150}
-\definecolor{mathlibgreen}{RGB}{0,120,60}
-\definecolor{fepred}{RGB}{180,30,30}
+\definecolor{fepred}{HTML}{B00000}
 
 % ── Mathematics ───────────────────────────────────────────────────
 \usepackage{amsmath}
@@ -37,7 +35,7 @@
   captionpos=b,
   numbers=left,
   numberstyle=\tiny,
-  keywordstyle=\color{lean4blue}\bfseries,
+  keywordstyle=\color{black}\bfseries,
   commentstyle=\color{gray}\itshape,
   stringstyle=\color{fepred}
 }
@@ -70,7 +68,25 @@
 % scheme before the template loads it, and reapply via \hypersetup once
 % the document begins (also covers any later override by the template).
 \PassOptionsToPackage{colorlinks=true,linkcolor=fepred,urlcolor=fepred,citecolor=fepred,anchorcolor=fepred}{hyperref}
-\AtBeginDocument{\hypersetup{colorlinks=true,linkcolor=fepred,urlcolor=fepred,citecolor=fepred,anchorcolor=fepred}}
+% Replace Pandoc's syntax palette after its generated token definitions.
+% Retain bold and italic cues when a reader prints without colour.
+\newcommand{\FEPCodeText}[1]{#1}
+\newcommand{\FEPCodeKeyword}[1]{\textbf{#1}}
+\newcommand{\FEPCodeComment}[1]{\textit{#1}}
+\newcommand{\FEPCodeLiteral}[1]{\textcolor{fepred}{#1}}
+\makeatletter
+\AddToHook{begindocument/end}{%
+  \hypersetup{colorlinks=true,allcolors=fepred}%
+  \@for\FEPTok:=Attribute,BaseN,BuiltIn,Char,Constant,DataType,DecVal,Extension,Float,Function,Normal,Operator,Other,Preprocessor,SpecialChar,Variable,VerbatimString\do{%
+    \expandafter\let\csname\FEPTok Tok\endcsname\FEPCodeText}%
+  \@for\FEPTok:=ControlFlow,Import,Keyword\do{%
+    \expandafter\let\csname\FEPTok Tok\endcsname\FEPCodeKeyword}%
+  \@for\FEPTok:=Annotation,Comment,CommentVar,Documentation,Information\do{%
+    \expandafter\let\csname\FEPTok Tok\endcsname\FEPCodeComment}%
+  \@for\FEPTok:=Alert,Error,SpecialString,String,Warning\do{%
+    \expandafter\let\csname\FEPTok Tok\endcsname\FEPCodeLiteral}%
+}
+\makeatother
 % Pandoc loads bookmark (and therefore hyperref) after header includes. Queue
 % cleveref after bookmark so cross-references are defined in the preamble and
 % retain the package ordering required by cleveref.
@@ -127,7 +143,7 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Prob}{\mathbb{P}}
-% Variational free energy with tilde for expected
+% Local notation for variational free energy. Distinguish functionals by their arguments.
 \newcommand{\VFE}{\widetilde{F}}
 % Generative model notation
 \newcommand{\gen}[1]{p(#1)}
@@ -223,16 +239,10 @@
 % Scope to the article. Beamer shares the project preamble.
 \makeatletter
 \@ifclassloaded{beamer}{}{%
-\definecolor{AtlasNight}{HTML}{0C2039}
-\definecolor{AtlasSea}{HTML}{007269}
-\definecolor{AtlasSky}{HTML}{AEEBF0}
-\definecolor{AtlasOchre}{HTML}{B83E1E}
 \AddToHook{env/titlepage/begin}{%
-  \pagecolor{AtlasNight}\color{white}%
-  \hypersetup{urlcolor=AtlasSky}%
+  \color{black}\hypersetup{allcolors=fepred}%
   \renewcommand{\Huge}{\fontsize{29}{33}\selectfont}%
 }
-\AddToHook{env/titlepage/after}{\nopagecolor}
 \let\FEPOriginalContents\tableofcontents
 \renewcommand{\tableofcontents}{\FEPVisualIntroduction\FEPOriginalContents}
 }
@@ -241,10 +251,10 @@
   \thispagestyle{empty}%
   \noindent\begin{minipage}[t][0.965\textheight][s]{\linewidth}
   \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
-  \color{AtlasNight}\raggedright
-  {\sffamily\bfseries\fontsize{10}{12}\selectfont\color{AtlasSea}%
+  \color{black}\raggedright
+  {\sffamily\bfseries\fontsize{10}{12}\selectfont\color{fepred}%
     FEP\quad / \quad GRAPHICAL ABSTRACT\hfill #1\par}%
-  \vspace{5pt}{\color{AtlasSea}\rule{\linewidth}{0.8pt}\par}%
+  \vspace{5pt}{\color{fepred}\rule{\linewidth}{0.8pt}\par}%
   \vspace{16pt}%
   {\sffamily\bfseries\fontsize{25}{29}\selectfont #2\par}%
   \vspace{10pt}%
@@ -252,26 +262,26 @@
   \vfill
   #4\par
   \vfill
-  {\centering\fontsize{16}{21}\selectfont\color{AtlasSea}$\displaystyle #5$\par}%
+  {\centering\fontsize{16}{21}\selectfont\color{fepred}$\displaystyle #5$\par}%
   \vspace{14pt}%
   {\fontsize{13}{18}\selectfont #6\par}%
   \vfill
-  {\color{AtlasSea}\rule{\linewidth}{0.5pt}\par}%
+  {\color{fepred}\rule{\linewidth}{0.5pt}\par}%
   \vspace{7pt}%
-  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{AtlasOchre}#7}\hfill
+  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{fepred}#7}\hfill
     Worked example\quad / \quad\thepage\par}%
   \end{minipage}\par\clearpage}
 \newcommand{\FEPVisualIntroduction}{%
   \setcounter{page}{2}%
   \FEPVisualSheet{I\quad / \quad FREE ENERGY}
     {When does a step reduce free energy?}
-    {Hold a Gaussian observation fixed. Let the trial mean move towards
+    {Fix a Gaussian observation. Move the trial mean towards
     the posterior mean with variance fixed at the posterior variance.
     Compare the exact unit-rate flow with one Euler update of length \(h\).}
     {\includegraphics[width=\linewidth,alt={The exact gap decays exponentially. The Euler gap vanishes at unit step and exceeds its initial value beyond two.}]{../figures/atlas-flow.png}}
     {\frac{\Delta F_{\rm flow}(h)}{\Delta F(0)}=e^{-2h}
     \qquad \frac{\Delta F_{\rm Euler}(h)}{\Delta F(0)}=(1-h)^2}
-    {Here \(\Delta F\) is free energy above the evidence surprisal and the initial
+    {Here \(\Delta F\) is variational free energy above the surprisal and the initial
     gap is positive. A unit step reaches the posterior mean. A step of length two
     reflects the error without reducing its magnitude. The continuous descent
     law alone cannot guarantee a stable numerical update.}

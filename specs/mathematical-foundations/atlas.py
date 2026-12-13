@@ -25,11 +25,10 @@ from fep_formal.output.graphical_abstract import _encode_png_rgb
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ASSETS = ROOT / "docs/manuscript/assets"
-NAVY = "#102841"
-TEAL = "#007A73"
-RUST = "#BF4625"
-MUTED = "#536680"
-PALE = "#D9F2EE"
+INK = "#000000"
+ACCENT = "#B00000"
+MUTED = "#333333"
+PALE = "#F3F3F3"
 
 
 def kl(p, q):
@@ -109,9 +108,9 @@ def witness():
 def axes(fig, rect=(0.108, 0.17, 0.845, 0.73)):
     ax = fig.add_axes(rect)
     ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color("#C7D4DF")
+    ax.spines["bottom"].set_color("#AAAAAA")
     ax.tick_params(colors=MUTED, labelsize=10, length=0, pad=7)
-    ax.grid(axis="y", color="#D4DFE7", lw=0.7)
+    ax.grid(axis="y", color="#DDDDDD", lw=0.7)
     ax.set_axisbelow(True)
     return ax
 
@@ -121,30 +120,30 @@ def flow(fig, data):
     grid = data["flow"]
     h = [p["t"] for p in grid]
     ax.axvspan(0, 2, color=PALE, zorder=-2)
-    ax.axhline(1, ls="--", color=NAVY, lw=1.1)
-    ax.plot(h, [p["euler"] for p in grid], color=RUST, lw=2.5)
-    ax.plot(h, [p["exact"] for p in grid], color=TEAL, lw=2.5)
+    ax.axhline(1, ls="--", color=INK, lw=1.1)
+    ax.plot(h, [p["euler"] for p in grid], color=ACCENT, lw=2.5)
+    ax.plot(h, [p["exact"] for p in grid], color=INK, lw=2.5)
     ax.set(xlim=(-0.025, 3.035), ylim=(-0.10, 4.15))
-    ax.set_xlabel("Elapsed time or single Euler step  h", color=NAVY, labelpad=8)
-    ax.text(0.05, 3.71, "Strict Euler descent", color=TEAL, weight="bold")
-    ax.text(0.05, 3.29, "for  0 < h < 2", color=TEAL)
-    ax.text(2.25, 3.12, "Euler", color=RUST, weight="bold")
-    ax.text(2.27, 0.26, "Exact flow", color=TEAL, weight="bold")
-    ax.text(2.27, 0.72, "Initial gap", color=NAVY)
-    ax.scatter([1, 2, 3], [0, 1, 4], s=48, color=RUST, edgecolors="white", zorder=5)
+    ax.set_xlabel("Elapsed time or single Euler step  h", color=INK, labelpad=8)
+    ax.text(0.05, 3.71, "Strict Euler descent", color=INK, weight="bold")
+    ax.text(0.05, 3.29, "for  0 < h < 2", color=INK)
+    ax.text(2.25, 3.12, "Euler", color=ACCENT, weight="bold")
+    ax.text(2.27, 0.26, "Exact flow", color=INK, weight="bold")
+    ax.text(2.27, 0.72, "Initial gap", color=INK)
+    ax.scatter([1, 2, 3], [0, 1, 4], s=48, color=ACCENT, edgecolors="white", zorder=5)
     ax.annotate(
         "One step to the mean",
         xy=(1, 0),
         xytext=(0.34, 1.65),
         fontsize=10,
-        color=NAVY,
+        color=INK,
         arrowprops={"arrowstyle": "-", "lw": 0.8, "color": MUTED, "shrinkB": 6},
     )
     fig.text(
         0.045,
         0.952,
         "Remaining gap / initial gap",
-        color=NAVY,
+        color=INK,
         fontsize=12,
         weight="bold",
     )
@@ -166,7 +165,7 @@ def score(fig, data):
             ha="left" if x < 0.1 else "center",
             fontsize=10.9,
             weight="bold",
-            color=NAVY,
+            color=INK,
         )
     for i, row in enumerate(data["scores"]):
         y = 0.669 - i * 0.328
@@ -174,7 +173,7 @@ def score(fig, data):
             0.033,
             y,
             ["Between groups", "Within groups"][i],
-            color=NAVY,
+            color=INK,
             weight="bold",
             fontsize=10,
             va="center",
@@ -186,7 +185,7 @@ def score(fig, data):
                 x = 0.282 + 0.151 * k + 0.067 * j
                 ax.add_patch(
                     plt.Rectangle(
-                        (x, y - 0.069), 0.064, 0.138, fc=TEAL if val > 0 else RUST
+                        (x, y - 0.069), 0.064, 0.138, fc=INK if val > 0 else ACCENT
                     )
                 )
                 ax.text(
@@ -206,7 +205,7 @@ def score(fig, data):
                     (x, y - 0.069),
                     0.078,
                     0.138,
-                    fc="#E4ECF1" if not avg else TEAL if avg > 0 else RUST,
+                    fc="#EAEAEA" if not avg else INK if avg > 0 else ACCENT,
                 )
             )
             ax.text(
@@ -215,7 +214,7 @@ def score(fig, data):
                 f"{avg:+.1f}" if avg else "0",
                 ha="center",
                 va="center",
-                color="white" if avg else NAVY,
+                color="white" if avg else INK,
                 size=10,
                 weight="bold",
             )
@@ -225,10 +224,10 @@ def score(fig, data):
             f"{row['before']:.2f} → {row['after']:.2f}",
             ha="center",
             va="center",
-            color=NAVY,
+            color=INK,
             size=10.9,
         )
-    ax.axhline(0.505, xmin=0.03, xmax=0.97, color="#C7D4DF", lw=0.8)
+    ax.axhline(0.505, xmin=0.03, xmax=0.97, color="#AAAAAA", lw=0.8)
     ax.text(
         0.5,
         0.079,
@@ -255,7 +254,7 @@ def paths(fig, data):
                 mutation_scale=15,
                 shrinkA=19,
                 shrinkB=19,
-                color=TEAL,
+                color=INK,
             )
         )
         ax.add_patch(
@@ -268,10 +267,10 @@ def paths(fig, data):
                 mutation_scale=11,
                 shrinkA=19,
                 shrinkB=19,
-                color=RUST,
+                color=ACCENT,
             )
         )
-        ax.scatter(x, y, s=1070, color=NAVY if i else RUST, zorder=3)
+        ax.scatter(x, y, s=1070, color=INK if i else ACCENT, zorder=3)
         ax.text(
             x,
             y,
@@ -286,13 +285,13 @@ def paths(fig, data):
         0.25,
         0.925,
         "A biased walk on a ring",
-        color=NAVY,
+        color=INK,
         size=11.6,
         ha="center",
         weight="bold",
     )
     ax.text(
-        0.25, 0.119, "Clockwise  4/6", color=TEAL, size=11, ha="center", weight="bold"
+        0.25, 0.119, "Clockwise  4/6", color=INK, size=11, ha="center", weight="bold"
     )
     ax.text(
         0.25, 0.049, "Reverse  1/6    ·    Stay  1/6", color=MUTED, size=10, ha="center"
@@ -302,20 +301,20 @@ def paths(fig, data):
     ax2.plot(
         steps,
         [n * data["paths"]["full_kl"] / 5 for n in steps],
-        color=TEAL,
+        color=INK,
         lw=2.5,
         marker="o",
     )
-    ax2.plot(steps, [0] * 6, color=RUST, lw=2, marker="s")
+    ax2.plot(steps, [0] * 6, color=ACCENT, lw=2, marker="s")
     ax2.set(xlim=(-0.15, 5.15), ylim=(-0.2, 4), xticks=range(6), yticks=range(5))
-    ax2.set_xlabel("Number of steps", color=NAVY, labelpad=7)
-    ax2.text(0, 3.3, "Full path", color=TEAL, weight="bold", fontsize=10)
-    ax2.text(1.45, 0.315, "Binary report", color=RUST, weight="bold", fontsize=10)
+    ax2.set_xlabel("Number of steps", color=INK, labelpad=7)
+    ax2.text(0, 3.3, "Full path", color=INK, weight="bold", fontsize=10)
+    ax2.text(1.45, 0.315, "Binary report", color=ACCENT, weight="bold", fontsize=10)
     ax.text(
         0.752,
         0.925,
         "Path divergence in nats",
-        color=NAVY,
+        color=INK,
         size=11.5,
         ha="center",
         weight="bold",
@@ -325,7 +324,7 @@ def paths(fig, data):
 def choice(fig, data):
     ax = axes(fig, (0.118, 0.19, 0.802, 0.713))
     ax.set(xlim=(-0.116, 1.12), ylim=(-0.045, 1.05))
-    for row, name, color in zip(data["choices"], ("A", "B"), (TEAL, RUST), strict=True):
+    for row, name, color in zip(data["choices"], ("A", "B"), (INK, ACCENT), strict=True):
         values = [row["fine"], row["coarse"]]
         ax.plot([0, 1], values, color=color, lw=2.7, marker="o", markersize=8)
         for x, v in enumerate(values):
@@ -339,7 +338,7 @@ def choice(fig, data):
                 size=11,
             )
     ax.set_xticks([0, 1], ["Three outcomes", "Two reports"])
-    ax.text(0.54, 0.78, "Lower is preferred", color=NAVY, weight="bold", ha="center")
+    ax.text(0.54, 0.78, "Lower is preferred", color=INK, weight="bold", ha="center")
     ax.text(
         0.54,
         0.691,
@@ -352,7 +351,7 @@ def choice(fig, data):
         0.044,
         0.954,
         "Expected free energy in nats",
-        color=NAVY,
+        color=INK,
         weight="bold",
         fontsize=12,
     )

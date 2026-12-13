@@ -54,6 +54,7 @@ render_sources: Callable[[list[str] | None], int] = importlib.import_module(
 ).main
 
 from fep_formal._paths import resolve_environment
+from fep_formal.output.fsutil import atomic_write_text
 from fep_formal.output.render_fonts import (
     FontProbeError,
     font_coverage_defects,
@@ -187,6 +188,35 @@ def release_lock(lock: Path) -> None:
         )
 
 
+def style_web_chapters(project_root: Path) -> None:
+    """Share the article's authored ink with each standalone HTML chapter.
+
+    Pandoc includes the front matter in the combined article, but a standalone
+    chapter receives only the shared template defaults. Copy just the labelled
+    style block to each chapter after those defaults. A PDF-only render has no
+    chapter pages and needs no web postprocessing.
+    """
+
+    web = project_root / "output" / "web"
+    chapters = sorted(web.glob("manuscript__*.html"))
+    if not chapters:
+        return
+    article = (web / "index.html").read_text(encoding="utf-8")
+    marker = '<style id="fep-publication-ink">'
+    _, start, rest = article.partition(marker)
+    css, end, _ = rest.partition("</style>")
+    if not (start and end and css.strip()):
+        raise ValueError("missing publication style in web article")
+    style = start + css + end
+    for chapter in chapters:
+        text = chapter.read_text(encoding="utf-8")
+        if style in text:
+            continue
+        if "</head>" not in text:
+            raise ValueError(f"missing HTML head in {chapter.name}")
+        atomic_write_text(chapter, text.replace("</head>", style + "\n</head>", 1))
+
+
 def render_publication(
     project_root: Path,
     template: Path,
@@ -273,7 +303,14 @@ def render_publication(
             "FAIL: the render is not publishable; the template reported "
             f"exit={render_status} for it"
         )
-    return 1 if render_status or acceptance else 0
+    if render_status or acceptance:
+        return 1
+    try:
+        style_web_chapters(project_root)
+    except (OSError, ValueError) as error:
+        print(f"FAIL: web chapter styling: {error}")
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:

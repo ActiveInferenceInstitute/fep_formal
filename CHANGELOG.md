@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Rebuild the [five opening pages](docs/publication/mathematical-abstracts.md)
+  in black, white and red. The paper now works through preference
+  normalization for a three-outcome model and distinguishes state,
+  policy and trajectory comparisons.
+
 - Distinguish [variational, expected and generalized free energy](specs/mathematical-foundations/energy-functionals.md) with a finite Lean reduction, a strict counterexample, a unique optimum for a perfect sensor, an [interactive comparison](specs/mathematical-foundations/energy-lab.html) and a worked manuscript example.
 
 - Prove a [finite observation loss criterion](specs/mathematical-foundations/observation-loss.md).

@@ -86,95 +86,101 @@ def _draw(fig: Figure, metadata: CatalogueMetadataManifest) -> None:
 
     from matplotlib.patches import Circle
 
-    fig.patch.set_facecolor("#0C2039")
+    ink, accent = "#000000", "#B00000"
+    fig.patch.set_facecolor("white")
     ax = fig.add_axes((0, 0, 1, 1), xlim=(0, CANVAS_W), ylim=(0, CANVAS_H))
     ax.axis("off")
-    cyan, gold, white, pale = "#70E7D7", "#FFC88D", "#FFFFFF", "#D0E2EF"
-    colors = (cyan, "#8CBEFF", gold, "#D2ACFF")
     counts = Counter(row.family for row in metadata)
     step = tau / len(metadata.families)
-    cx, cy = 1.985, 2.64
+    cx, cy = 1.94, 2.73
+    # Exactly one dot per topic. Each outermost dot also marks a family.
     for index, family in enumerate(metadata.families):
         angle = tau / 4 - index * step
         length = counts[family]
         for row in range(length):
-            radius = 0.585 + 1.095 * (row + 1) / max(counts.values())
+            radius = 0.545 + 1.115 * (row + 1) / max(counts.values())
             x, y = cx + radius * cos(angle), cy + radius * sin(angle)
-            ax.add_patch(Circle((x, y), 0.029, fc=colors[index % len(colors)], lw=0))
-        end = 0.585 + 1.095 * length / max(counts.values())
-        ax.plot(
-            [cx + 0.54 * cos(angle), cx + end * cos(angle)],
-            [cy + 0.54 * sin(angle), cy + end * sin(angle)],
-            color=colors[index % len(colors)],
-            alpha=0.4,
-            lw=0.65,
-            zorder=0,
-        )
-    ax.text(
-        cx, cy, "FEP", ha="center", va="center", color=white, size=20, weight="bold"
-    )
+            last = row == length - 1
+            ax.add_patch(
+                Circle(
+                    (x, y), 0.041 if last else 0.028, fc=accent if last else ink, lw=0
+                )
+            )
     ax.text(
         cx,
-        4.76,
-        f"{len(metadata)} topics · {len(metadata.families)} families",
-        color=white,
-        size=13,
+        cy + 0.065,
+        str(len(metadata)),
         ha="center",
+        va="center",
+        color=ink,
+        size=24,
         weight="bold",
     )
     ax.text(
         cx,
-        0.69,
-        "One dot per topic, one ray per family",
+        cy - 0.205,
+        "TOPICS",
         ha="center",
-        color=pale,
+        va="center",
+        color=accent,
         size=9,
+        weight="bold",
     )
-    stages = (
-        (
-            "GNN-typed sources",
-            "Stable IDs join metadata, reviewed\nscope and Lean bodies.",
-        ),
-        ("Lean 4 and Mathlib", "Check the catalog under pinned\ndependencies."),
-        (
-            "Native receipt",
-            "Bind the source digest and check\nfor warnings or proof gaps.",
-        ),
-        ("Manuscript", "Publish only the claims admitted\nby the evidence."),
-    )
-    ax.plot([4.05, 4.05], [1.74, 4.68], color=cyan, lw=1)
-    for step_no, (title, description) in enumerate(stages):
-        y = 4.68 - 0.976 * step_no
-        ax.scatter(
-            4.05, y, s=45, color=cyan, edgecolors="#0C2039", linewidths=1.1, zorder=3
-        )
-        ax.text(4.275, y, title, color=white, fontsize=11.6, va="center", weight="bold")
-        ax.text(
-            4.275,
-            y - 0.206,
-            description,
-            color=pale,
-            fontsize=9.2,
-            va="top",
-            linespacing=1.3,
-        )
-    ax.plot([4.05, 4.05], [0.64, 1.62], color=gold, lw=1, ls="--")
-    ax.text(4.275, 0.81, "Optional full run", color=gold, size=10.4, weight="bold")
     ax.text(
-        4.275,
-        0.555,
-        "Hermes and OpenGauss need separate evidence.",
-        color=pale,
-        size=8.15,
+        cx,
+        4.75,
+        f"{len(metadata.families)} families of theorems",
+        ha="center",
+        weight="bold",
+        size=13.5,
     )
-    ax.plot([0.18, 7.5], [0.395, 0.395], lw=0.75, color="#48718D")
+    ax.text(cx, 0.91, "One dot per topic. One ray per family.", ha="center", size=10)
+    ax.plot([3.81, 3.81], [0.86, 4.93], color=ink, lw=0.65)
+    ax.text(4.02, 4.75, "Three free energies", size=14, weight="bold")
+    functionals = (
+        (
+            "VFE",
+            "Variational",
+            "Update beliefs given an observation.\nThe gap is a posterior divergence.",
+        ),
+        (
+            "EFE",
+            "Expected",
+            "Compare future policies under their\npredicted states and observations.",
+        ),
+        (
+            "GFE",
+            "Generalized",
+            "Infer missing outcomes, states and\npolicies in an extended model.",
+        ),
+    )
+    for index, (short, title, detail) in enumerate(functionals):
+        y = 4.20 - index * 1.02
+        ax.text(4.02, y, short, size=12, weight="bold", color=accent)
+        ax.text(4.67, y, title, size=12, weight="bold", color=ink)
+        ax.text(4.02, y - 0.14, detail, size=10.6, va="top", linespacing=1.3)
+    ax.text(
+        4.02,
+        0.97,
+        "The score depends on the law averaged over.",
+        fontsize=10,
+        style="italic",
+    )
+    ax.plot([0.16, 7.52], [0.66, 0.66], lw=1.3, color=accent)
     ax.text(
         CANVAS_W / 2,
-        0.142,
-        "Compilation checks each formal statement. Its scientific scope requires separate review.",
+        0.36,
+        "Lean 4 checks the formal statements. Scientific review sets their scope.",
         ha="center",
-        color=white,
-        size=9.4,
+        size=11,
+        weight="bold",
+    )
+    ax.text(
+        CANVAS_W / 2,
+        0.105,
+        "Stable topic IDs connect definitions, assumptions, proofs and evidence.",
+        ha="center",
+        size=10,
     )
 
 

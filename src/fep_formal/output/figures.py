@@ -64,7 +64,7 @@ def _write_bar_chart(
     labels = list(values)
     nums = [int(values[k]) for k in labels]
     fig, ax = _pyplot().subplots(figsize=(7, 4.2))
-    bars = ax.bar(labels, nums, color="#315f8c")
+    bars = ax.bar(labels, nums, color="#B00000")
     # Display line breaks only; category identities, order and counts stay intact.
     area_labels = {
         "ActiveInference": "Active\nInference",
@@ -97,15 +97,20 @@ def _write_maturity_heatmap(
         [[int(area_maturity[a].get(s, 0)) for s in statuses] for a in areas]
     )
     fig, ax = _pyplot().subplots(figsize=(7, max(3.5, len(areas) * 0.55)))
-    image = ax.imshow(
-        data, cmap="Greens" if np.all(data[:, 1:] == 0) else "Blues", aspect="auto"
-    )
+    image = ax.imshow(data, cmap="Greys", vmin=0, aspect="auto")
     ax.set_xticks(range(len(statuses)), statuses)
     ax.set_yticks(range(len(areas)), areas)
     ax.set_title("Catalog maturity by area")
     for i in range(len(areas)):
         for j in range(len(statuses)):
-            ax.text(j, i, str(data[i, j]), ha="center", va="center")
+            ax.text(
+                j,
+                i,
+                str(data[i, j]),
+                ha="center",
+                va="center",
+                color="white" if data[i, j] > 0.55 * data.max() else "black",
+            )
     fig.colorbar(image, ax=ax, label="Topics")
     return _save(fig, out)
 
@@ -115,19 +120,21 @@ def _write_status_distribution(values: Mapping[str, int], out: Path) -> Path:
     nums = [int(values[k]) for k in labels]
     fig, ax = _pyplot().subplots(figsize=(5.2, 4.4))
     if nums:
-        palette = ["#2f855a", "#d69e2e", "#c53030", "#3182ce"]
+        palette = ["#000000", "#B00000", "#555555", "#800000"]
         # A fourth status used to silently cycle to the first color; a new
         # status must extend the palette, not alias an existing slice.
         assert len(nums) <= len(palette), (
             f"{len(labels)} statuses exceed the {len(palette)}-color palette"
         )
-        ax.pie(
+        _, _, percentages = ax.pie(
             nums,
             labels=labels,
             autopct="%1.0f%%",
             startangle=90,
             colors=palette[: len(nums)],
         )
+        for text in percentages:
+            text.set_color("white")
     ax.set_title("Formalization status distribution")
     return _save(fig, out)
 
@@ -136,7 +143,7 @@ def _write_pipeline_dag(out: Path) -> Path:
     fig, ax = _pyplot().subplots(figsize=(9, 2.4))
     names = ["Catalogue", "Validation", "Hermes + Lean", "Artifacts", "Report"]
     xs = range(len(names))
-    ax.plot(list(xs), [0] * len(names), "o-", color="#315f8c", linewidth=2)
+    ax.plot(list(xs), [0] * len(names), "o-", color="#B00000", linewidth=2)
     for x, name in zip(xs, names, strict=False):
         ax.text(x, 0.08, name, ha="center", va="bottom")
     ax.set_xlim(-0.4, len(names) - 0.6)
@@ -150,7 +157,7 @@ def _write_sequence_diagram(out: Path) -> Path:
     fig, ax = _pyplot().subplots(figsize=(8, 4.5))
     actors = ["CLI", "Pipeline", "Hermes", "Lean", "SQLite"]
     for i, actor in enumerate(actors):
-        ax.plot([i, i], [0, 4], linestyle="--", color="#9aa5b1", linewidth=0.8)
+        ax.plot([i, i], [0, 4], linestyle="--", color="#888888", linewidth=0.8)
         ax.text(i, 4.1, actor, ha="center", va="bottom", weight="bold")
     arrows = [(0, 1, 3.3), (1, 2, 2.7), (2, 3, 2.1), (3, 4, 1.5), (1, 4, 0.9)]
     for start, end, y in arrows:
@@ -158,7 +165,7 @@ def _write_sequence_diagram(out: Path) -> Path:
             "",
             xy=(end, y),
             xytext=(start, y),
-            arrowprops={"arrowstyle": "->", "color": "#315f8c"},
+            arrowprops={"arrowstyle": "->", "color": "#B00000"},
         )
     ax.set_xlim(-0.5, len(actors) - 0.5)
     ax.set_ylim(0.4, 4.6)
