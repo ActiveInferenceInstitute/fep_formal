@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove a [finite observation loss criterion](specs/mathematical-foundations/observation-loss.md).
+  The mixture score detects loss of KL divergence for a fixed pair of laws.
+  The results cover sensor composition, path reversal and the exact change
+  in expected free energy under a common reporting channel.
+
 - Prove [global scalar Gaussian descent and a criterion for blanket mixtures](specs/mathematical-foundations/flow-and-mixtures.md).
   The proofs give the sharp Euler interval and characterize zero conditional
   mutual information using positive blanket rows. Each imports the current
