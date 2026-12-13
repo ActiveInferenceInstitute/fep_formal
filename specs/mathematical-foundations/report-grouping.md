@@ -4,6 +4,10 @@ This note proves the comparison in [Optimizing coupled futures](path-descent.md)
 and section 4.1.7 of the manuscript. The calculation holds at a fixed path
 law. Its sign does not determine the difference between optimized values.
 
+The [noisy parity example](preference-bounds.md) gives sharp limits
+for the contribution from a bounded joint preference and proves
+when a tie or strict reversal is attainable.
+
 ## Keep the same preferences
 
 Fix any finite path law $b$ on $X$. For each path $x$, specify a joint
