@@ -208,18 +208,24 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`fab3336122175877060adadb2b02b19548837b2a` and six GNN owners at
+`a2e373b6083421a38632f77f8ddca2b39d85984e` and six GNN owners at
 `6afbe61780837238cda9fde008b33ae539b3a818`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-Three FEP plotting files changed after the December 12 checkpoint. Both
-model documents retain their numerical content. Their signatures now name
-the two reviewed revisions and the new FEP owner digest. The GNN contract
-owners are unchanged. The [Q7 check](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#source-pair-refresh-2026-12-13)
-covers scalar coefficients and prediction bounds. GNN's generic discrete
-JAX scoring heuristic is outside that continuous model.
+Only [`LeanVerifier`](../../../src/fep_formal/verification/lean_verifier.py)
+changed among the 323 FEP owners since the preceding checkpoint.
+Each verification now removes only the temporary source it created. Both
+emitted documents changed only in `source_commit` and
+`source_owners_sha256`. The GNN revision and all six GNN owners stayed
+fixed. The [fresh Q7 proof](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#verifier-cleanup-checkpoint)
+covers scalar coefficients and prediction bounds.
 
 ### Earlier pair checkpoints
+
+The [earlier December 13 checkpoint](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#source-pair-refresh-2026-12-13)
+bound three FEP plotting changes at
+`fab3336122175877060adadb2b02b19548837b2a` to the same GNN revision.
+The discrete JAX scoring heuristic is outside that continuous model.
 
 On December 1, 2026 the GNN entry bound six owner files at
 `3f507ea140987e07da39f7b25aef9d3d29d8423f`, the frozen GNN 5.4.1 release
