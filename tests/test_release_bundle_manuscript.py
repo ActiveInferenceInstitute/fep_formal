@@ -463,7 +463,7 @@ def test_publication_html_shows_author_and_embeds_graphical_abstract(
     provenance = json.loads(rendered.provenance)
     inputs = {record["path"]: record for record in provenance["inputs"]}
     assert inputs["docs/manuscript/assets/graphical-abstract.png"]["sha256"] == (
-        "30bd427f4de44042d237ad802518ef34d87741656727481bd6365dfab2871c16"
+        "ab6e20b8af9228ac5c3d294097f7aead27594245b9e0bcad3eaec0e3d7712d32"
     )
 
 

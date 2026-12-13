@@ -86,6 +86,10 @@ MANUSCRIPT_SVG_FIGURES: Mapping[str, str] = {
 # that lives only in ``docs/manuscript/assets/`` renders as a missing figure.
 MANUSCRIPT_COPIED_FIGURES: Mapping[str, str] = {
     "graphical-abstract.png": "docs/manuscript/assets/graphical-abstract.png",
+    "atlas-flow.png": "docs/manuscript/assets/atlas-flow.png",
+    "atlas-fisher.png": "docs/manuscript/assets/atlas-fisher.png",
+    "atlas-paths.png": "docs/manuscript/assets/atlas-paths.png",
+    "atlas-choice.png": "docs/manuscript/assets/atlas-choice.png",
 }
 # Width in pixels of the rasterized output. Fixed so two runs on the same SVG
 # produce the same bytes regardless of the host's display metrics.

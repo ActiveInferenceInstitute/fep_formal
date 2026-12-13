@@ -1,5 +1,7 @@
 # Manuscript sources
 
+The [opening figures](../publication/mathematical-abstracts.md) connect a catalogue map to Gaussian descent, score projection, path reversal and expected free energy. The guide links the mathematical sources and independent checks.
+
 ## Read the mathematical argument
 
 Start with the [abstract](01_abstract.md) and the
