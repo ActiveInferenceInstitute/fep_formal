@@ -504,3 +504,40 @@ uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
 uv run --frozen --no-sync python "$slice/verify_native.py" --check \
   --gnn-root "$GNN_ROOT" --receipt "$receipt"
 ```
+
+## Dependency checkpoint
+
+The W2 source record pairs FEP `37c07422247fe4ceb8391fc2297a9c163e4651d5`
+with [GNN `325dc92c`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/325dc92c138d82680894857cb055502e5e16a9f5).
+Two of the six GNN owners changed in the
+[dependency proposal](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/632).
+The project metadata raises the minimum versions of Pydantic, python-dotenv,
+msgpack, Starlette, scikit-learn, setuptools, distributed and Ray. The
+lockfile records the selected versions.
+All 323 FEP owners retain their previous hashes. The finite and continuous
+documents changed only in their two revision fields and the digest of
+the GNN owners. The syntax pin and contract mirror remain unchanged.
+
+The public renderer reproduced the same scalar JAX program. CPython 3.11
+through 3.14 each serialized the same 63,595 scaffold bytes. The resulting
+Lean probe is byte-identical. The [new receipt](native_receipt_20261213_fep37c0742_gnn325dc92.json)
+records 26 imports and 12 static coefficient and prediction statements
+checked by Lean 4.36.0 on macOS arm64. All reported axioms are standard.
+
+The earlier [verifier receipt](native_receipt_20261213_fepa2e373b_gnn6afbe61.json)
+retains its original source pair. The new check does not execute the
+generated JAX program, qualify Julia environments, establish the package
+matrix or approve a distribution.
+
+On another checkout, use a fresh receipt path because the compiler
+command records the location of the source tree. From the repository
+root with `GNN_ROOT` set to the reviewed GNN checkout, run
+
+```sh
+slice=specs/gnn-bridge-q7-continuous-ou-proof
+receipt="$(mktemp -d)/native_receipt.json"
+uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
+  --gnn-root "$GNN_ROOT" --receipt "$receipt"
+uv run --frozen --no-sync python "$slice/verify_native.py" --check \
+  --gnn-root "$GNN_ROOT" --receipt "$receipt"
+```
