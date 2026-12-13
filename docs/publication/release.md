@@ -17,6 +17,10 @@ actually ships, and it is fully checked by
 
 ## Prepared 2.2.0 pair release
 
+Keep `meta.updated` fixed across documentation edits. The release checker
+and the archive identity check both compare it with the prepared release
+date. A later change to this field requires a coordinated release update.
+
 The version-gated files, manuscript title page and InstituteOS sidecar's
 description and `meta.updated` carry the prepared 2.2.0 identity dated
 2026-12-01. The sidecar's `provenance.current_release` points to

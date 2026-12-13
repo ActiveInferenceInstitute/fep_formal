@@ -25,6 +25,14 @@ invariant, formal Lean identifiers, and explicit assumptions define the row's
 Compilation without `sorry` establishes that exact Lean body only; it does not
 promote the semantic disposition or prove the full FEP concept.
 
+## Sidecar release identity
+
+For this repository, the [release procedure](docs/publication/release.md#prepared-220-pair-release)
+takes precedence over the generic edit-date advice in the generated sidecar
+guide. Keep `.aii/config.yaml` field `meta.updated` equal to the release date
+in `CITATION.cff`, including during documentation edits. Check the result
+with `uv run python docs/release_check.py` before submitting a sidecar change.
+
 ## Which document is current
 
 | Document | Role | Status |
