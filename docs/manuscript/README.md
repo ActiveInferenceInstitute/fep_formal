@@ -7,7 +7,7 @@ The [opening figures](../publication/mathematical-abstracts.md) connect a catalo
 Start with the [abstract](01_abstract.md) and the
 [research questions](02a_introduction.md). The [methodology](03_methodology.md)
 separates hypotheses, mathematical statements and evidence of execution.
-For a short reading group, open the [finite lab](../../specs/mathematical-foundations/README.md#five-experiments)
+For a short reading group, open the [finite lab](../../specs/mathematical-foundations/README.md#six-experiments)
 and pair one of its figures with a passage below. The identifiers in the
 left column are stable chapter filenames, independent of page numbering.
 

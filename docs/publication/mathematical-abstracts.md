@@ -12,7 +12,7 @@ The [manuscript](../manuscript/README.md) starts with a catalogue map and four f
 
 ## Reproducing the images
 
-The [cover generator](../../src/fep_formal/output/graphical_abstract.py) counts the live metadata rows. The [mathematical plotter](../../specs/mathematical-foundations/atlas.py) records hashes of its source, the Lean statements, the independent controls and the bitmap outputs in [atlas.json](../../specs/mathematical-foundations/atlas.json). Natural logarithms give nats. The path calculation compares integer weights on all length-five trajectories before taking logarithms.
+The [cover generator](../../src/fep_formal/output/graphical_abstract.py) counts the live metadata rows. The [mathematical plotter](../../specs/mathematical-foundations/atlas.py) records hashes of its source, the Lean statements, the independent controls and the bitmap outputs in [atlas.json](../../specs/mathematical-foundations/atlas.json). The numerical check reads seven half-unit samples from the 301 points on the flow graph. It checks the score fields before and after grouping, evaluates the two action comparisons from closed forms and computes the path divergence from the transition bias. The plotter independently enumerates all five-step trajectories with integer weights. Natural logarithms give nats.
 
 From a prepared checkout, verify the tracked assets without overwriting them.
 

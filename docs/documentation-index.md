@@ -90,6 +90,7 @@ Alphabetical paths to authored documentation and public evidence views. The
 - [mathematical-positioning/mathematical-map.html](mathematical-positioning/mathematical-map.html)
 - [mathematical-positioning/positioning.md](mathematical-positioning/positioning.md)
 - [publication/README.md](publication/README.md)
+- [publication/mathematical-abstracts.md](publication/mathematical-abstracts.md)
 - [publication/publication-consistency-review.md](publication/publication-consistency-review.md)
 - [publication/release.md](publication/release.md)
 - [publication/reporter.md](publication/reporter.md)

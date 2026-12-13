@@ -31,6 +31,18 @@ def close(a, b):
 
 def check_witness():
     data = json.loads((HERE / "atlas.json").read_text(encoding="utf-8"))
+    expected_sources = {
+        f"specs/mathematical-foundations/{name}"
+        for name in (
+            "GaussianFlow.lean",
+            "ObservationLoss.lean",
+            "atlas.py",
+            "test-flow-mixture.mjs",
+            "test-observation-loss.mjs",
+        )
+    }
+    if set(data["sources"]) != expected_sources:
+        raise ValueError("Incomplete mathematical source manifest")
     for name, expected in data["sources"].items():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Changed source {name}")
@@ -39,25 +51,42 @@ def check_witness():
     for name, expected in data["images"].items():
         if hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Changed bitmap {name}")
+    # At half-unit intervals the exact gap scales by exp(-1). Compare
+    # the single Euler update with a unit displacement from the mean.
+    for step, row in zip(range(7), data["flow"], strict=True):
+        close(row["t"], step / 2)
+        close(row["exact"], math.exp(-1) ** step)
+        close(row["euler"], (2 - step) ** 2 / 4)
     walk = data["paths"]
     close(walk["paths"], 3**6)
     close(walk["reports"], 2**6)
     # Each step contributes log(4) times the net transition bias.
     close(walk["full_kl"], 5 * (4 - 1) / 6 * math.log(4))
     close(walk["reported_kl"], 0)
+    fields = [[0.5, 0.5, -0.5, -0.5], [0.5, -0.5, 0.5, -0.5]]
+    if [row["field"] for row in data["scores"]] != fields:
+        raise ValueError("Incorrect likelihood ratios or pairing")
     for index, row in enumerate(data["scores"]):
         close(row["before"], 1 / 4)
         close(row["after"], 1 / 4 if index == 0 else 0)
         close(row["full_kl"], 0.75 * math.log(1.5) + 0.25 * math.log(0.5))
         close(row["reported_kl"], row["full_kl"] if index == 0 else 0)
     a, b = data["choices"]
+    if (
+        data["preferences"] != [0.45, 0.05, 0.5]
+        or a["law"] != [0.75, 0.05, 0.2]
+        or b["law"] != [0.05, 0.45, 0.5]
+    ):
+        raise ValueError("Incorrect laws for the action comparison")
+    for action in (a, b):
+        close(action["loss"], action["fine"] - action["coarse"])
     close(a["fine"], 0.75 * math.log(5 / 3) + 0.2 * math.log(0.4))
     close(a["coarse"], 0.8 * math.log(1.6) + 0.2 * math.log(0.4))
     close(b["fine"], 0.4 * math.log(9))
     close(b["coarse"], 0)
     if not a["fine"] < b["fine"] or not b["coarse"] < a["coarse"]:
         raise ValueError("The reported comparison must reverse")
-    print("Checked the path identity, both score projections and the action reversal")
+    print("Checked Gaussian descent, both scores, path laws and action reversal")
 
 
 def check_pdf(pdf):
