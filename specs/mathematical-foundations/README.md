@@ -17,6 +17,11 @@ objective for a general finite observation channel. The accompanying
 [Lean proof](ChannelDescent.lean) bounds the divergence to a supplied
 minimizer and the objective error after repeated half steps.
 
+[Optimizing coupled futures](path-descent.md) extends the comparison to a
+single path law with weighted observation blocks. In a persistent binary
+system two separate optima can have incompatible marginals. The
+[Lean proof](PathDescent.lean) bounds the error of the joint update.
+
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
 [Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact
