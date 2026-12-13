@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove [global scalar Gaussian descent and a criterion for blanket mixtures](specs/mathematical-foundations/flow-and-mixtures.md).
+  The proofs give the sharp Euler interval and characterize zero conditional
+  mutual information using positive blanket rows. Each imports the current
+  Lean library and has an independent set of numerical controls.
+
 - Complete [FORM-S16](https://github.com/ActiveInferenceInstitute/fep_formal/issues/283)
   with a [unique restriction theorem and four pairs of examples](specs/gnn-factor-order/README.md).
   A lawful likelihood descends to selected factors exactly when it agrees
