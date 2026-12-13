@@ -11,10 +11,10 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepfab3336_gnn6afbe61.json)
-binds FEP source `fab3336122175877060adadb2b02b19548837b2a` to this GNN revision.
-Lean 4.36.0 checked 26 FEP modules and 12
-Q7 theorems using only standard axioms. The receipt establishes static
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepa2e373b_gnn6afbe61.json)
+binds FEP source `a2e373b6083421a38632f77f8ddca2b39d85984e` to this GNN revision.
+Lean 4.36.0 checked 26 FEP modules and 12 Q7 theorems using only
+standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
 `runtime_execution_verified: false`. Local verification on macOS arm64 used the
 same scalar JAX artifact as the previous checkpoint. The W1 syntax pin
