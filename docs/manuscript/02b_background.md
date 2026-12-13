@@ -231,6 +231,23 @@ $2\log 2$. All of the increase comes from state complexity. This
 example separates the functionals even when their observable
 predictions coincide.
 
+For a perfect sensor on the same state and outcome space, the
+ambiguity vanishes. Both divergences depend on the candidate.
+For positive forecast $r$ and preferences $c$, define
+$Z=\sum_s \sqrt{r(s)c(s)}$ and $b^*(s)=\sqrt{r(s)c(s)}/Z$.
+Expanding the logarithms gives
+
+$$
+\mathcal G(b)=\KL[b\|r]+\KL[b\|c]
+=2\KL[b\|b^*]-2\log Z.
+$$ {#eq:gfe_minimum}
+
+The optimizer is unique. When $r\ne c$ it strictly improves on
+the forecast. For $r=(1/2,1/2)$ and $c=(3/4,1/4)$, the first
+state receives probability $0.634$ at the optimum. Neither
+matching the forecast nor matching preferences minimizes this
+future contribution in that example.
+
 ### The Theoretical Landscape {#sec:the_theoretical_landscape}
 
 The same notation for a distribution can stand for a belief, a stationary law or a preferred outcome. We specify its role for each area.

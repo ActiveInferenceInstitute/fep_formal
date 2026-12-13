@@ -44,13 +44,68 @@ The decrease in risk outweighs the increase in state complexity.
 The first example has a [Lean proof](EnergyFunctionals.lean).
 The second is a [numerical control](test-energy-functionals.mjs).
 
+## Which future belief minimizes the perfect-sensor objective?
+
+Identify states with outcomes and take the identity channel. Ambiguity
+vanishes. The resulting two divergences have a unique minimizer for
+positive $r$ and $c$. Define $Z=\sum_i \sqrt{r_i c_i}$ and
+$b_i^*=\sqrt{r_i c_i}/Z$. Expanding the logarithms gives
+
+$$
+\mathcal G(b) = D_{\rm KL}(b\|r)+D_{\rm KL}(b\|c)
+=2D_{\rm KL}(b\|b^*)-2\log Z.
+$$
+
+The minimum is $-2\log Z$. If $r\ne c$, the optimum strictly improves
+on the forecast. For the revealing sensor above, the first component of
+the optimum is about 0.633975. The [perfect-sensor proof](PerfectSensor.lean)
+starts with the reduced two-divergence objective. This avoids applying a
+positive-likelihood assumption to a channel containing zeros.
+
+To try the [binary experiment](energy-lab.html), run
+`python3 -m http.server 8080 --bind 127.0.0.1` in this directory and open
+`http://127.0.0.1:8080/energy-lab.html`. Keep the forecast fixed while
+moving the future candidate, then select **Minimize J(b)**. The plot
+labels the future contribution $J(b)$ and reports full GFE separately.
+
+## How close is a candidate to the minimum?
+
+The following test works for a general finite channel. Keep $r$ and $c$
+positive and choose a positive reference belief $z$ with positive output
+law $zA$. For each state, evaluate
+
+$$
+d_s = \log \frac{z_s}{r_s}
++ \sum_o A_{so}\log\frac{(zA)_o}{c_o}
++ H(A_{s\cdot}).
+$$
+
+For any candidate $b$, expansion and reordering of the finite sums give
+
+$$
+\mathcal G(b)-\mathcal G(z) =
+D_{\rm KL}(b\|z) + D_{\rm KL}(bA\|zA)
++ \sum_s (b_s-z_s)d_s.
+$$
+
+If the scores are constant, $z$ is the unique global minimizer. More
+generally, the possible decrease is at most $\max_s d_s-\min_s d_s$,
+because both weighted averages lie between these extremes. A wide
+interval gives an inconclusive bound. The [Lean proof](SensorOptimality.lean)
+works over the reals. The JavaScript function `stateScores` computes
+ordinary floating-point estimates. It rejects zero reference or output
+masses. It does not provide validated interval arithmetic.
+
 ## Reproduce and interpret
 
 The [numerical module](energy-functionals.mjs) accepts ordinary arrays.
 Forecast, policy prior and preferences must be positive. Probability
 sums use an absolute tolerance of $10^{-12}$. Positive recognition mass
 on a zero joint atom is rejected. Neither probability clipping nor
-renormalization repairs an invalid input.
+renormalization repairs an invalid input. Supply observed VFE values in
+nats. Values below $-10^{-12}$ and nonfinite totals are rejected. For
+subnormal outcome sums the mutual information calculation uses a
+logarithmic sum over states to avoid spurious support failures.
 
 The [Lean module](EnergyFunctionals.lean) imports the existing VFE and EFE
 definitions. Its observed example requires a positive posterior. The
@@ -64,7 +119,9 @@ Run from the checkout with the pinned Lean workspace built.
 ```sh
 node --test specs/mathematical-foundations/test-energy-functionals.mjs
 (cd lean && lake env lean -DwarningAsError=true ../specs/mathematical-foundations/EnergyFunctionals.lean)
+(cd lean && lake env lean -DwarningAsError=true ../specs/mathematical-foundations/PerfectSensor.lean)
+(cd lean && lake env lean -DwarningAsError=true ../specs/mathematical-foundations/SensorOptimality.lean)
 ```
 
-The five axiom reports concern these standalone results. They leave
+The fourteen axiom reports concern these standalone results. They leave
 the catalog roster and the maturity of its topics unchanged.

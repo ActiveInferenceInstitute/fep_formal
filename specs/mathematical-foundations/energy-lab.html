@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three free energy functionals · A binary experiment</title>
+<style>
+:root{--ink:#152e36;--muted:#485f64;--paper:#f6f5ee;--line:#cbd4cd;--f:#146759;--g:#934408;--j:#5d438b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:26px clamp(16px,4vw,54px) 38px}
+header,footer,.bar,.selectors,label,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,footer{border-top:2px solid;padding-top:14px}
+.eyebrow,header,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header span:last-child,small,p,.note{color:var(--muted)}
+h1,h2,h3,.formula{font-family:Georgia,serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(38px,5.6vw,67px);letter-spacing:-.04em;margin:28px 0 12px}
+h2{font-size:28px;letter-spacing:-.025em;margin:4px 0 12px}
+p{margin:5px 0 12px}header + h1 + p{max-width:780px;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 20px}
+article{background:#fffefa;border-top:4px solid var(--tone);padding:17px 20px 15px;border-radius:3px}
+article .eyebrow,article output{color:var(--tone)}article p{font-size:15px;min-height:3em}
+article output{font:500 clamp(27px,3.3vw,41px)/1.2 ui-monospace,monospace;letter-spacing:-.065em}
+.formula{font-size:18px;border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.controls{display:grid;grid-template-columns:31% 1fr;gap:32px;margin:20px 0;border-top:1px solid var(--line);padding:24px 0 0}
+.selectors{justify-content:flex-start}button{font:600 14px system-ui;color:var(--ink);border:1px solid #889c97;background:transparent;border-radius:18px;padding:7px 14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:white}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #167593;outline-offset:3px}
+label{margin:14px 0 2px;font-size:15px;font-weight:550}
+label output,.num{font:500 15px ui-monospace,monospace}
+input{margin:6px 0;width:100%;accent-color:var(--ink)}#b{accent-color:var(--j)}#q{accent-color:var(--f)}
+.note,.legend,footer{font-size:14px}.note{margin:10px 0}
+svg{display:block;width:100%;overflow:visible}figure{margin:0;min-width:0}
+.legend{justify-content:flex-start;gap:18px}.legend b:before{display:inline-block;content:"";width:24px;vertical-align:middle;margin-right:6px;border-top:3px solid}
+.legend b:last-child:before{border-top-style:dashed}
+#insight{background:#eae6f3;border-left:3px solid var(--j);padding:14px 18px;margin-top:7px;color:#32244d;min-height:80px}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600}details p{max-width:900px;margin:14px 0}
+a{color:var(--f);text-underline-offset:.15em}footer{margin-top:12px}
+@media(max-width:780px){.cards,.controls{grid-template-columns:1fr;gap:10px}.controls{gap:22px}article{padding:12px 16px}article h2{display:inline-block;font-size:23px;margin:0 8px 4px 0}article p{min-height:0;margin-bottom:5px}.formula{margin-top:7px;padding-top:9px}.cards{margin-top:18px}.legend{font-size:13px}header{font-size:10px}}
+</style>
+<main>
+<header><span>Active inference &nbsp; / &nbsp; Model laboratory</span><span>Binary states · One policy · Nats</span></header>
+<h1>Three free energy functionals</h1>
+<p>Which belief are we changing? Move the future candidate <i>b</i> while holding the forecast <i>r</i> fixed. Only the generalized objective responds. Then change the forecast or the observed belief.</p>
+<section aria-label="Functional values" class="cards">
+<article style="--tone:var(--f)"><div class="eyebrow">01 &nbsp; / &nbsp; VFE</div><h2>Variational</h2>
+<p>How well does the recognition law explain the observed outcome?</p>
+<output id="F">—</output> <small>nats</small><div class="formula">F = ∑ q(s) ln [q(s) / p(s,o*)]</div></article>
+<article style="--tone:var(--g)"><div class="eyebrow">02 &nbsp; / &nbsp; EFE</div><h2>Expected</h2>
+<p>What does the policy predict, given the sensor and preferences?</p>
+<output id="G">—</output> <small>nats</small><div class="formula">G = −𝔼<sub>rA</sub> ln c(o) − I<sub>r</sub>(S; O)</div></article>
+<article style="--tone:var(--j)"><div class="eyebrow">03 &nbsp; / &nbsp; GFE</div><h2>Generalized</h2>
+<p>What is the combined cost of the observation and a candidate future?</p>
+<output id="T">—</output> <small>nats</small><div class="formula">GFE = F + J(b) &nbsp; <small>one policy</small></div></article>
+</section>
+<nav class="selectors" aria-label="Experiments">
+<button data-case="perfect" aria-pressed="true">Revealing sensor</button><button data-case="blind">Blind sensor</button><button data-case="equal">Set b = r</button><button data-case="minimum">Minimize J(b)</button>
+</nav>
+<section class="controls">
+<div>
+<h2>Change the model</h2>
+<div id="inputs"></div>
+<p class="note">Each probability specifies the first of two alternatives. The measured joint masses are fixed at (¼, ¼). The future sensor reports the correct state with probability <i>a</i>.</p>
+</div>
+<figure><h2>Does the future term equal EFE?</h2>
+<div class="legend"><b style="color:var(--j)">J(b) · future part of GFE</b><b style="color:var(--g)">G · EFE</b></div>
+<svg id="plot" role="img" aria-label="Future term against candidate probability with a constant EFE reference"></svg>
+<div class="bar"><span>Future term &nbsp; <output class="num" id="J"></output></span><span>J(b) − G &nbsp; <output class="num" id="diff"></output></span></div>
+<figcaption id="insight" aria-live="polite"></figcaption>
+</figure>
+</section>
+<details open><summary>Read the three terms of J(b)</summary>
+<p id="parts"></p>
+<p id="score-range"></p>
+<p>State complexity is KL(b ‖ r). Outcome risk is KL(bA ‖ c). Ambiguity is the candidate-weighted entropy of each sensor row. Moving b changes the predicted outcome law bA. For a symmetric binary sensor, the two row entropies coincide.</p>
+<p>If b = r, state complexity vanishes and the other two terms equal G in this finite convention. The measured contribution stays in GFE. With several policies, add KL of policy weights relative to their prior and take the policy-weighted mean of the past and future terms.</p></details>
+<details><summary>Why can the difference change sign?</summary>
+<p>With a blind sensor, the outcome law is independent of the state. The future gap is exactly KL(b ‖ r). With a perfect sensor, J(b) = KL(b ‖ r) + KL(b ‖ c). The minimum is attained at b* proportional to √(r c), computed component by component.</p>
+<p>Write Z = ∑ √(rᵢ cᵢ). Expanding both logarithms gives J(b) = 2 KL(b ‖ b*) − 2 ln Z. For distinct positive r and c this improves on J(r). For intermediate accuracy the button uses numerical convex minimization. Manual slider steps are 0.001. Computations use full precision.</p></details>
+<details><summary>Assumptions and source</summary>
+<p>Here J(b) denotes the future contribution alone. A GNN annotation names the full functional independently of the variable used to declare it.</p>
+<p>One measured outcome, one future step, one policy with prior and posterior mass one, and two states and outcomes. The recognition and future laws are varied independently to isolate each input. Forecast and preference masses are positive. All logarithms are natural. A finite example cannot establish a general equivalence of objectives.</p>
+<p>See <a href="https://doi.org/10.1007/s00422-019-00805-w">Parr and Friston (2019), equations 14 and 19–20</a>. The numerical module comes from <a href="https://github.com/ActiveInferenceInstitute/fep_formal/tree/main/specs/mathematical-foundations">FEP Formal</a> (CC BY 4.0). The graph and controls run locally. Serve this directory over HTTP to load the module.</p></details>
+<footer><span>Mathematical foundations &nbsp; / &nbsp; Finite discrete models</span><a href="https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/620">View GNN declarations ↗</a></footer>
+</main>
+<script type="module">
+import { variational, expected, generalized, stateScores } from "./energy-functionals.mjs";
+const get=id=>document.getElementById(id), pair=x=>[x,1-x], fmt=x=>(Math.abs(x)<5e-7?0:x).toFixed(6);
+const values={q:.5,r:.5,c:.75,a:1,b:.75};
+const rows=[['b','Future candidate',0,1],['r','Policy forecast',.01,.99],['c','Outcome preference',.01,.99],['a','Sensor accuracy',.5,1],['q','Observed recognition',0,1]];
+for (const [id,label,min,max] of rows){
+ const line=document.createElement('div');
+ line.innerHTML='<label for="'+id+'">'+label+' · '+id+' <output id="'+id+'Val"></output></label><input id="'+id+'" min="'+min+'" max="'+max+'" step=".001" type="range">';
+ get('inputs').append(line);
+ get(id).oninput=e=>{values[id]=+e.target.value;refresh('')};
+}
+function modelAt({r,c,a}){return {forecast:pair(r),likelihood:[pair(a),[1-a,a]],preference:pair(c)}}
+function future(x){return generalized([1],[1],[{model:modelAt(values),belief:pair(x),observed:[]}])}
+function optimum(){
+ const {r,c,a}=values;
+ if(a===1)return Math.sqrt(r*c)/(Math.sqrt(r*c)+Math.sqrt((1-r)*(1-c)));
+ if(a===.5)return r;
+ let lo=0,hi=1;
+ for(let i=0;i<72;i++){
+   const x=(hi+lo)/2,y=(1-a)+(2*a-1)*x;
+   const grad=Math.log(x*(1-r)/((1-x)*r))+(2*a-1)*Math.log(y*(1-c)/((1-y)*c));
+   if(grad<0)lo=x;else hi=x;
+ }
+ return (lo+hi)/2;
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{
+ const key=btn.dataset.case;
+ if(key==='perfect')Object.assign(values,{q:.5,r:.5,c:.75,a:1,b:.75});
+ if(key==='blind')Object.assign(values,{q:.5,r:.5,c:.5,a:.5,b:1});
+ if(key==='equal')values.b=values.r;
+ if(key==='minimum')values.b=optimum();
+ refresh(key);
+};
+function plot(G,J){
+ const el=get('plot'),w=Math.max(280,Math.round(el.clientWidth)),h=237,x=t=>47+(w-62)*t;
+ const top=Math.max(future(0),future(1))*1.04, y=v=>h-41-(h-62)*v/top;
+ el.setAttribute('viewBox','0 0 '+w+' '+h);
+ let str='<g font-size="12" font-family="system-ui" fill="#485f64">';
+ for(let i=0;i<=4;i++){
+   const v=i*top/4;
+   str+='<path stroke="#cbd4cd" d="M47 '+y(v)+'H'+x(1)+'"/><text text-anchor="end" x="39" y="'+(4+y(v))+'">'+v.toFixed(2)+'</text>';
+   str+='<text x="'+x(i/4)+'" y="'+(h-23)+'" text-anchor="middle">'+(i/4)+'</text>';
+ }
+ str+='<text x="8" y="11">nats</text><text x="'+x(.5)+'" y="'+(h-2)+'" text-anchor="middle">Candidate probability b</text>';
+ str+='<path stroke="#934408" stroke-width="2.5" stroke-dasharray="7,5" d="M47 '+y(G)+'H'+x(1)+'"/>';
+ let curve='';
+ for(let i=0;i<=320;i++)curve+=(i?'L':'M')+x(i/320)+' '+y(future(i/320))+' ';
+ str+='<path fill="none" stroke="#5d438b" stroke-width="2.7" d="'+curve+'"/>';
+ str+='<path stroke="#5d438b" stroke-dasharray="3,3" d="M'+x(values.b)+' '+y(J)+'V'+y(0)+'"/>';
+ str+='<circle fill="#5d438b" stroke="white" stroke-width="2" r="6" cx="'+x(values.b)+'" cy="'+y(J)+'"/></g>';
+ el.innerHTML=str;
+}
+function refresh(key){
+ for(const btn of document.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn.dataset.case===key);
+ for(const [id] of rows){get(id).value=values[id];get(id+'Val').value=values[id].toFixed(id==='b'?6:3)}
+ const {r,b,c,a,q}=values,model=modelAt(values),F=variational(pair(q),[.25,.25]),G=expected(model),J=future(b);
+ const T=generalized([1],[1],[{model,belief:pair(b),observed:[F]}]),diff=J-G;
+ for(const [id,v] of Object.entries({F,G,J,T,diff}))get(id).value=(id==='diff'&&v>=5e-7?'+':'')+fmt(v);
+ const complexity=variational(pair(b),pair(r)),risk=variational(pair(a*b+(1-a)*(1-b)),pair(c));
+ get('parts').textContent='State complexity '+fmt(complexity)+' + outcome risk '+fmt(risk)+' + ambiguity '+fmt(J-complexity-risk)+' = '+fmt(J)+' nats (rounded).';
+ if(b>0 && b<1){
+   const [left,right]=stateScores(model,pair(b));
+   const span=Math.abs(left-right);
+   get('score-range').textContent='State scores '+fmt(left)+' and '+fmt(right)+'. Their spread estimates an upper bound on the possible improvement in J(b), '+(span<1e-6?'below 0.000001':fmt(span))+' nats. This floating-point display uses the real-valued bound without interval rounding.';
+ }else{
+   get('score-range').textContent='A state has zero candidate mass. The finite score bound requires both states to have positive mass.';
+ }
+ const note=Math.abs(diff)<5e-7?(Math.abs(b-r)<1e-9?'The candidate equals the forecast. The future term equals EFE.':'The scores agree at display precision. Matching scores alone cannot identify a belief.'):diff<0?'The future term is lower. The decrease in outcome risk outweighs the state complexity cost.':a===.5?'The sensor cannot distinguish states. The extra cost is exactly the divergence between the candidate and forecast.':'The future term is higher. The extra state complexity and the change in outcome risk have a positive sum.';
+ get('insight').textContent=note+' The full GFE also includes '+fmt(F)+' nats from the observation.';
+ plot(G,J);
+}
+window.addEventListener('resize',()=>refresh(document.querySelector('button[aria-pressed=true]')?.dataset.case));
+refresh('perfect');
+</script>
+</html>

@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Distinguish [variational, expected and generalized free energy](specs/mathematical-foundations/energy-functionals.md) with a finite Lean reduction, a strict counterexample, numerical controls and a worked manuscript example.
+- Distinguish [variational, expected and generalized free energy](specs/mathematical-foundations/energy-functionals.md) with a finite Lean reduction, a strict counterexample, a unique optimum for a perfect sensor, an [interactive comparison](specs/mathematical-foundations/energy-lab.html) and a worked manuscript example.
 
 - Prove a [finite observation loss criterion](specs/mathematical-foundations/observation-loss.md).
   The mixture score detects loss of KL divergence for a fixed pair of laws.

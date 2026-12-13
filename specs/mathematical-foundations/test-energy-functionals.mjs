@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { variational, expected, generalized } from "./energy-functionals.mjs";
+import { variational, expected, generalized, stateScores } from "./energy-functionals.mjs";
 
 const fair = [0.5, 0.5];
 const certain = [1, 0];
@@ -55,4 +55,58 @@ test("invalid probabilities, unsupported laws and wrong axes fail explicitly", (
   assert.throws(() => future(blind, [0, 0]));
   assert.throws(() => generalized(fair, fair, []));
   assert.throws(() => generalized([1], [1], [{model: blind, belief: fair, observed: [NaN]}]));
+});
+
+test("rare outcomes do not turn an underflowed product into disjoint support", () => {
+  const tiny = {forecast: [1e-200, 1], likelihood: [[1e-200, 1], [0, 1]], preference: fair};
+  close(expected(tiny), Math.log(2));
+  close(future(tiny, tiny.forecast), expected(tiny));
+});
+
+test("observed discrete costs must be nonnegative and the total must be finite", () => {
+  for (const observed of [[-2], [Number.MAX_VALUE, Number.MAX_VALUE]]) {
+    assert.throws(() => generalized([1], [1], [{model: blind, belief: fair, observed}]),
+      RangeError);
+  }
+});
+
+test("a revealing sensor is optimized by the normalized geometric mean", () => {
+  for (const n of [2, 3, 5]) {
+    const forecast = Array.from({length:n}, (_, i) => 2*(i+1)/(n*(n+1)));
+    const preference = forecast.toReversed();
+    const likelihood = forecast.map((_,i) => forecast.map((_,j) => Number(i === j)));
+    const model = {forecast, preference, likelihood};
+    const roots = forecast.map((r,i) => Math.sqrt(r * preference[i]));
+    const z = roots.reduce((a,b) => a+b);
+    const optimum = roots.map(x => x/z);
+    const minimum = future(model, optimum);
+    close(minimum, -2*Math.log(z));
+    assert.ok(minimum < expected(model));
+    for (const candidate of [forecast, preference, likelihood[0]]) {
+      close(future(model, candidate), minimum + 2*variational(candidate, optimum));
+    }
+  }
+});
+
+test("state scores decompose excess cost and bound possible improvement", () => {
+  const model = {forecast:[0.2,0.3,0.5],preference:[0.4,0.6],
+    likelihood:[[1,0],[0.7,0.3],[0.1,0.9]]};
+  const marginal = b => model.preference.map((_,o) =>
+    b.reduce((s,v,i) => s + v*model.likelihood[i][o],0));
+  const z = [0.4,0.2,0.4];
+  const scores = stateScores(model,z);
+  for (const b of [[0.25,0.25,0.5],[0,1,0],z]) {
+    const tilt = scores.reduce((s,x,i) => s+(b[i]-z[i])*x,0);
+    const excess = future(model,b) - future(model,z);
+    close(excess, variational(b,z) + variational(marginal(b),marginal(z)) + tilt);
+    assert.ok(-excess <= Math.max(...scores)-Math.min(...scores)+1e-12);
+  }
+  const r = Math.sqrt(3)/(1+Math.sqrt(3));
+  const [left,right] = stateScores(reveal,[r,1-r]);
+  close(left,right);
+});
+
+test("the interval bound requires positive reference state and outcome masses", () => {
+  assert.throws(() => stateScores(blind, certain), RangeError);
+  assert.throws(() => stateScores({...blind, likelihood:[certain,certain]}, fair), RangeError);
 });
