@@ -191,11 +191,68 @@ An observation-contingent tree instead selects the next action from the
 history. In [@sec:adaptive_transcript] the prior at each child is the
 posterior produced by its parent.
 
+### Three functionals, three sets of arguments {#sec:energy_functionals}
+
+**Variational free energy (VFE)** in [@eq:eq_F_surprise] scores a
+recognition law against an observation already made. **Expected free
+energy (EFE)** in [@eq:eq_4] scores a policy using a forecast. Averaging
+the observed-data objective over imagined observations need not give
+the planning objective. The sign of the information term matters.
+
+**Generalized free energy (GFE)** also represents beliefs about future
+outcomes. Consider the finite decomposition in [@parr2019generalised,
+eqs. 19–20], with one future step and a fixed previous state law. Let
+$r_\pi$ be the predicted state law, $b_\pi$ a candidate future state
+law and $A$ the likelihood. Write $A b_\pi$ for the induced outcome
+law and $p_C$ for normalized preferences. Take positive reference laws
+for the KL terms and use natural logarithms. The future contribution is
+
+$$
+\mathcal G_\pi(b_\pi)
+= \KL[b_\pi\|r_\pi]+\KL[A b_\pi\|p_C]
++ \sum_s b_\pi(s) H[A(\cdot\mid s)].
+$$ {#eq:gfe_future}
+
+Let $F_\pi^{\rm past}$ sum the observed VFE terms. With policy
+belief $w$ and a fixed habit prior $e$, the objective in this case is
+
+$$
+\mathcal F(w,b)=\KL[w\|e]+
+\sum_\pi w(\pi)\left(F_\pi^{\rm past}+\mathcal G_\pi(b_\pi)\right).
+$$ {#eq:gfe_total}
+
+Setting $b_\pi=r_\pi$ recovers the risk plus ambiguity form of EFE
+for the **future term**. The past and policy terms still contribute
+to the full functional. For a fair binary forecast, a sensor with
+two identical fair rows and uniform preferences, every candidate
+predicts the same observation. Changing the candidate from the
+forecast to a point mass increases the future term from $\log 2$ to
+$2\log 2$. All of the increase comes from state complexity. This
+example separates the functionals even when their observable
+predictions coincide.
+
+For a perfect sensor on the same state and outcome space, the
+ambiguity vanishes. Both divergences depend on the candidate.
+For positive forecast $r$ and preferences $c$, define
+$Z=\sum_s \sqrt{r(s)c(s)}$ and $b^*(s)=\sqrt{r(s)c(s)}/Z$.
+Expanding the logarithms gives
+
+$$
+\mathcal G(b)=\KL[b\|r]+\KL[b\|c]
+=2\KL[b\|b^*]-2\log Z.
+$$ {#eq:gfe_minimum}
+
+The optimizer is unique. When $r\ne c$ it strictly improves on
+the forecast. For $r=(1/2,1/2)$ and $c=(3/4,1/4)$, the first
+state receives probability $0.634$ at the optimum. Neither
+matching the forecast nor matching preferences minimizes this
+future contribution in that example.
+
 ### The Theoretical Landscape {#sec:the_theoretical_landscape}
 
 The same notation for a distribution can stand for a belief, a stationary law or a preferred outcome. We specify its role for each area.
 
-1. **Foundational Variational Bounds** ([@eq:eq_1]--[@eq:eq_3]): Built upon Kullback--Leibler (KL) divergence and the Evidence Lower Bound (ELBO) originating in machine learning. Variational free energy $\FE$ serves as a tractable upper bound on surprise under the associated variational construction [@friston2007variational; @friston2008variational], and generalized free energy extends the objective to accommodate model uncertainty [@parr2019generalised]. A Boltzmann--Gibbs density $p^{*}(\Gamma)\propto\exp[-F(\Gamma)]$ becomes a bridge to statistical mechanics only after an energy map, units, normalization, and temperature convention are fixed; an equilibrium law and a Bayesian posterior are not identical merely because both can be written in exponential form.
+1. **Foundational Variational Bounds** ([@eq:eq_1]--[@eq:eq_3]): Built upon Kullback--Leibler (KL) divergence and the Evidence Lower Bound (ELBO) originating in machine learning. Variational free energy $\FE$ serves as a tractable upper bound on surprise under the associated variational construction [@friston2007variational; @friston2008variational], and [@sec:energy_functionals] specifies how generalized free energy treats uncertain future outcomes [@parr2019generalised]. A Boltzmann--Gibbs density $p^{*}(\Gamma)\propto\exp[-F(\Gamma)]$ becomes a bridge to statistical mechanics only after an energy map, units, normalization, and temperature convention are fixed; an equilibrium law and a Bayesian posterior are not identical merely because both can be written in exponential form.
 
 2. **Active Inference** (EFE and policy objectives; [@eq:eq_4]): Introduces temporal policies in which organisms take physical action to minimize Expected Free Energy [@friston2015epistemic], decomposed into epistemic and pragmatic terms [@sajid2021active]. The relationship between VFE and EFE, and the hypotheses needed to move among published EFE decompositions, are nontrivial [@millidge2021whence]. Champion et al. [@champion2026reframing] compare four formulations and give conditions for a unifying likelihood mapping. Topic fep-021 fixes an extended-nonnegative-real convention, $G=C\mathbin{\dot-}\mathrm{IG}$, while the maintained finite carrier derives real-valued pragmatic-minus-epistemic and risk-plus-ambiguity identities and stage-updated open-loop EFE. The controlled expansion adds finite soft-control recursions and one exact two-stage observation-dependent feedback witness; the later policy-tree family defines observation-contingent trees at arbitrary finite depth, finite Bellman optima, open-loop embedding and dominance, and a treewise EFE decomposition [@friston2020sophisticated]. The collective expansion adds explicitly independent product-agent and fixed-consensus laws. None establishes equivalence to every published EFE formulation, infinite-horizon or continuous-belief planning, or emergent collective agency. Central informal object: a policy selector $\pi^{*} = \arg\min_{\pi}\,\E[G(\pi)]$.
 

@@ -9,6 +9,8 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+[Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
+
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
 [Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact
