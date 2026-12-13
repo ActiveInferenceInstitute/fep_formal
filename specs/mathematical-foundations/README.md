@@ -11,6 +11,11 @@ describes the independent comparison modules and their checker.
 
 [Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
 
+[Sharp preference bounds for noisy parity](preference-bounds.md) gives
+the complete attainable interval for joint and separate report costs.
+It proves distinct reversal thresholds with free and fixed preference
+marginals and separates them at a ratio bound of 1.9.
+
 [How far should a future belief move?](channel-descent.md) works through a
 two-state oscillation and derives a step that decreases the future
 objective for a general finite observation channel. The accompanying

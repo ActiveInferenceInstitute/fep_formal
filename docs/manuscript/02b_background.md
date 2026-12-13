@@ -355,6 +355,47 @@ At the fair forecast, [@eq:coupled_preference_cost] gives
 $\Delta_e=\tfrac12\log(16\delta(1-\delta))$. The separate cost is
 higher at $\delta=1/2$ and lower at $\delta=1/100$.
 
+**How large a preference change can reverse the ranking?** Keep the
+path law fixed. Introduce an independent noise bit $N$ with
+$P(N=1)=1/4$ and set $Z=X\oplus Y\oplus N$. The three bits $X,Y,N$
+are independent and $X,Y$ are fair. The predictive pair remains
+uniform. Compare separate uniform preferences with a joint preference
+$e$ whose four ratios $v_{yz}=4e(y,z)$ lie in $[1/U,U]$, $U\geq1$.
+Both separate channels are uninformative about $X$. Given $X$, each
+row of the channel from $Y$ to $Z$ contains $3/4$ and $1/4$.
+Substituting into [@eq:coupled_preference_cost] gives
+
+$$
+4\Delta_e=\log\!\left(\frac{27}{16}\prod_{y,z}v_{yz}\right).
+$$ {#eq:parity_gap}
+
+The product is at most one because its factors average to one.
+With freely varying preference marginals its minimum is
+$(4-U-2/U)/U$ up to $U=3$, then $(4-3/U)/U^3$. In the first
+regime a minimizing vector is $(U,4-U-2/U,1/U,1/U)$. Above three
+the upper bound cannot be reached. Three ratios can sit at the
+lower bound and the fourth takes the remaining mass.
+
+Requiring both preference marginals to stay uniform changes the
+answer. The table must have diagonal ratios $a$ and off-diagonal
+ratios $2-a$. Its minimum product is $[(2-1/U)/U]^2$. The first
+admissible ties in the two experiments occur at
+
+$$
+U_{\rm free}=\frac{54+3\sqrt{66}}{43},
+\qquad
+U_{\rm fixed}=\frac{1}{1-\sqrt{1-4/\sqrt{27}}}.
+$$ {#eq:parity_thresholds}
+
+At $U=1.9$ the free minimum is about $-0.01808$ nats, so some
+preferences favor separate scoring. With fixed marginals the minimum
+is about $0.00377$ nats and grouping still wins throughout. Every
+intermediate gap up to the uniform-preference maximum occurs along
+a feasible segment. The noisy parity supplement proves the bounds
+and attainability in Lean for this channel. The thresholds describe
+the first possible tie, while the uniform preference always favors
+grouping.
+
 **Optimizing can reverse the comparison.** Now vary the path law,
 keeping the forecast $r$ fair. Let $q=(1-\delta,\delta)$. The joint
 objective becomes $\KL[b\|r]+\KL[b\|q]+\log 2$. Normalizing the
