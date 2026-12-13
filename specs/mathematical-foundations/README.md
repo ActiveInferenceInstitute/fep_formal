@@ -11,6 +11,10 @@ describes the independent comparison modules and their checker.
 
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
+[Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact
+Euler stability interval and tests conditional independence after averaging
+over starting states. Both proofs include the limiting cases.
+
 <a id="five-experiments"></a>
 
 ## Six experiments
