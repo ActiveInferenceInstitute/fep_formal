@@ -28,6 +28,7 @@ import argparse
 import contextlib
 import importlib
 import os
+import re
 import subprocess  # nosec B404 - fixed argv, shell=False
 import sys
 import tempfile
@@ -188,11 +189,74 @@ def release_lock(lock: Path) -> None:
         )
 
 
+# The pinned renderer applies pandoc-crossref to the combined article only.
+# Its numbered form wraps the math span. A chapter leaves the optional
+# anchor as text after the span. Match only these two Pandoc projections.
+_DISPLAY_START = re.compile(r'<span\s+class="math display">')
+_DISPLAY = re.compile(
+    r'(?P<wrapper><span(?:\s+id="(?P<anchor>eq:[\w:.-]+)")?>)?'
+    r'<span\s+class="math display">\\\[(?P<math>[^<]*?)'
+    r"(?:\\qquad\{\((?P<number>\d+)\)\})?\\\]</span>"
+    r"(?(wrapper)</span>|(?:\s*\{#(?P<label>eq:[\w:.-]+)\})?)"
+)
+_EQUATION_REF = re.compile(
+    r'<span\s+class="citation"\s+data-cites="(eq:[\w:.-]+)">\[@\1\]</span>'
+)
+
+
+def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]:
+    """Reuse the article's numbering only if every displayed formula agrees."""
+    equations = list(_DISPLAY.finditer(article))
+    if len(equations) != len(_DISPLAY_START.findall(article)):
+        raise ValueError("unrecognized article equation markup")
+    numbers: dict[str, str] = {}
+    for position, equation in enumerate(equations, 1):
+        if not equation["wrapper"] or equation["number"] != str(position):
+            raise ValueError(f"missing or out-of-order article equation {position}")
+        if anchor := equation["anchor"]:
+            if anchor in numbers:
+                raise ValueError(f"duplicate article equation {anchor}")
+            numbers[anchor] = equation["number"]
+    remaining = iter(equations)
+
+    def display(match: re.Match[str]) -> str:
+        row = next(remaining, None)
+        if row is None:
+            raise ValueError("extra chapter equation")
+        if match["wrapper"]:
+            agrees = match[0] == row[0]  # Already projected.
+        else:
+            agrees = (
+                not match["number"]
+                and match["label"] == row["anchor"]
+                and match["math"].split() == row["math"].split()
+            )
+        if not agrees:
+            raise ValueError(f"chapter differs from article equation {row['number']}")
+        return row[0]
+
+    def link(match: re.Match[str]) -> str:
+        anchor = match[1]
+        if anchor not in numbers:
+            raise ValueError(f"unknown chapter equation reference {anchor}")
+        return f'<a href="index.html#{anchor}">Eq. {numbers[anchor]}</a>'
+
+    result = {}
+    for path, text in chapters.items():
+        numbered, count = _DISPLAY.subn(display, text)
+        if count != len(_DISPLAY_START.findall(text)):
+            raise ValueError(f"unrecognized chapter equation markup in {path.name}")
+        result[path] = _EQUATION_REF.sub(link, numbered)
+    if next(remaining, None) is not None:
+        raise ValueError("chapter equations do not cover the combined article")
+    return result
+
+
 def style_web_chapters(project_root: Path) -> None:
-    """Share the article's authored ink with each standalone HTML chapter.
+    """Share the article's equation numbers and ink with the HTML chapters.
 
     Pandoc includes the front matter in the combined article, but a standalone
-    chapter receives only the shared template defaults. Copy just the labelled
+    chapter receives only the shared template defaults. Copy the labelled
     style block to each chapter after those defaults. A PDF-only render has no
     chapter pages and needs no web postprocessing.
     """
@@ -208,13 +272,14 @@ def style_web_chapters(project_root: Path) -> None:
     if not (start and end and css.strip()):
         raise ValueError("missing publication style in web article")
     style = start + css + end
-    for chapter in chapters:
-        text = chapter.read_text(encoding="utf-8")
-        if style in text:
-            continue
+    originals = {chapter: chapter.read_text(encoding="utf-8") for chapter in chapters}
+    for chapter, text in _number_chapters(article, originals).items():
         if "</head>" not in text:
             raise ValueError(f"missing HTML head in {chapter.name}")
-        atomic_write_text(chapter, text.replace("</head>", style + "\n</head>", 1))
+        if style not in text:
+            text = text.replace("</head>", style + "\n</head>", 1)
+        if text != originals[chapter]:
+            atomic_write_text(chapter, text)
 
 
 def render_publication(
@@ -308,7 +373,7 @@ def render_publication(
     try:
         style_web_chapters(project_root)
     except (OSError, ValueError) as error:
-        print(f"FAIL: web chapter styling: {error}")
+        print(f"FAIL: web chapter projection: {error}")
         return 1
     return 0
 

@@ -66,6 +66,13 @@ Refer to it with `[@eq:policy-vfe-posterior-gap]`. Keep the anchor when moving
 the equation so that links survive changes in the printed number. Run
 `uv run python docs/xref_audit.py` to catch missing and duplicate display
 labels before rendering. Inline mathematics and fenced code need no label.
+
+In the HTML edition, each chapter uses the combined article's display
+numbers. The publication script checks the labels and formulas in reading
+order before copying each numbered span. Single equation references in
+a chapter link back to the corresponding target in the article. A missing,
+extra or mismatched equation stops publication.
+
 Acceptance checks the actual LaTeX for unnumbered display environments and
 records that gate in receipt version 2. The receipt also binds the cover
 configuration and bibliography, as well as chapters and the preamble.

@@ -835,3 +835,48 @@ def test_chapter_html_inherits_only_the_publication_ink(tmp_path: Path) -> None:
     chapter.write_text("<body>Missing head</body>", encoding="utf-8")
     with pytest.raises(ValueError, match="missing HTML head"):
         driver.style_web_chapters(tmp_path)
+
+
+def test_chapter_equations_follow_the_combined_article(tmp_path: Path) -> None:
+    driver = _driver()
+    web = tmp_path / "output" / "web"
+    web.mkdir(parents=True)
+    a, b = web / "manuscript__01.html", web / "manuscript__02.html"
+    ink = '<style id="fep-publication-ink">body { color: black; }</style>'
+    raw = r'<span class="math display">\[x=y\]</span>'
+    first = r'<span><span class="math display">\[x=y\qquad{(1)}\]</span></span>'
+    second = (
+        '<span id="eq:bayes"><span\n'
+        r'class="math display">\[x=y\qquad{(2)}\]</span></span>'
+    )
+    ref = '<span class="citation" data-cites="eq:bayes">[@eq:bayes]</span>'
+    index = web / "index.html"
+    index.write_text(ink + first + second, encoding="utf-8")
+    a.write_text("<head></head>" + raw + ref, encoding="utf-8")
+    b.write_text("<head></head>" + raw + "\n{#eq:bayes}", encoding="utf-8")
+    for _ in range(2):
+        driver.style_web_chapters(tmp_path)
+        assert first in a.read_text()
+        assert 'href="index.html#eq:bayes"' in a.read_text()
+        assert second in b.read_text()
+        assert "{#eq:" not in b.read_text()
+        assert index.read_text() == ink + first + second
+
+    for bad in (raw.replace("x=y", "x>y") + " {#eq:bayes}", raw, ""):
+        b.write_text("<head></head>" + bad, encoding="utf-8")
+        with pytest.raises(ValueError, match="equation"):
+            driver.style_web_chapters(tmp_path)
+
+    b.write_text("<head></head>" + second, encoding="utf-8")
+    a.write_text("<head></head>" + first + ref.replace("bayes", "gone"))
+    with pytest.raises(ValueError, match="eq:gone"):
+        driver.style_web_chapters(tmp_path)
+
+    for broken in (
+        first.replace("(1)", "(3)"),
+        raw,
+        '<span class="math display">?</span>',
+    ):
+        index.write_text(ink + broken)
+        with pytest.raises(ValueError, match="article equation"):
+            driver.style_web_chapters(tmp_path)
