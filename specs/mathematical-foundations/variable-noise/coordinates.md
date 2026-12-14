@@ -84,5 +84,7 @@ The optional [algebra replay](check_algebra.py) also runs
 unsatisfiable and two examples are satisfiable. They check branch
 inequalities, the junction and a box containing the deterministic and
 peak radii. They do not construct the channel or prove the order of its
-information signal. Independent verification of the entire model remains
-open.
+information signal. The [Coq derivation](independent/README.md)
+checks that order, constructs both radii and proves the three extremum
+statements. The optimization over admissible preferences remains outside
+its scope.
