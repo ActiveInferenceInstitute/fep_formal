@@ -97,5 +97,5 @@ Add `--write` to regenerate both. Open [the interactive chart](index.html)
 locally to inspect the rounded values. Lines interpolate the sampled points.
 The exact endpoints in the table and the quantified Lean statements serve
 different purposes. The [independent Coq argument](independent/README.md) derives
-the channel information and constructs the unique radii. The constrained
-preference optimization still needs an independent derivation.
+the channel information, constructs the unique radii and establishes
+the [constrained minima and first ties](independent/decisions.md).

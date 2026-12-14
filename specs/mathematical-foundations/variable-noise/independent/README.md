@@ -1,6 +1,6 @@
 # From a finite noisy channel to three extrema in Coq
 
-[Model](../README.md) · [Compare the three measurements](../coordinates.md) · [Replay](replay.py)
+[Model](../README.md) · [Compare the three measurements](../coordinates.md) · [Optimization and ties](decisions.md) · [Replay](replay.py)
 
 How can a channel maximize the gap in one coordinate and fall short of
 the maximum in another? The distinction is already present in two real
@@ -55,12 +55,10 @@ control the ratio and span across the branch change. The final
 | `fair_order` | Their minima are $1,0$, both attained only at $e=1/2$. |
 | `inverse_order` | $1/U-1/V=y-x$ reaches $\sqrt{2/3}-2/3$ exactly at $t,1-t$, where $1/64<t<1/2$ and $w(t)=1/9$. |
 
-To interpret these radii as the first preference bounds permitting a tie,
-one must also minimize the product over the allowed four-cell preferences
-and relate that minimum to the cost gap. The [Lean preference argument](../../PreferenceBounds.lean)
-and the [channel cost proof](../VariableChannel.lean) own those steps.
-The Coq development here does not establish that optimization or the full
-decision theorem. It covers only this binary model with unit weights.
+The [preference optimization](decisions.md) proves that these two
+radii give the first attainable ties. It characterizes strict reversal
+and the open interval separating the two preference families. This
+result assumes the specified binary channel and unit costs.
 
 ## Replay and inspect the assumptions
 
@@ -72,10 +70,10 @@ python3 -I -B specs/mathematical-foundations/variable-noise/independent/replay.p
 python3 -B specs/mathematical-foundations/variable-noise/independent/test_replay.py
 ```
 
-The runner checks the library digest, combines the five files in dependency
+The runner checks the library digest, combines the eight files in dependency
 order and submits one fresh source file to jsCoq. The JSON output includes
-the five source digests, all 52 dependency reports and the three final
-signatures. The allowlist admits only the two decisions used by classical
+the eight source digests, all 88 dependency reports and the seven final
+signatures checked against the [expected statements](statements.json). The allowlist admits only the two decisions used by classical
 Dedekind reals, functional extensionality and classical logic. The pinned
 engine may warn that evaluation falls back to call-by-value. Its warning is
 retained in the output. The runner is an optional research check outside the
