@@ -96,4 +96,6 @@ The [numerical checker](check.py) rejects stale CSV bytes and chart data.
 Add `--write` to regenerate both. Open [the interactive chart](index.html)
 locally to inspect the rounded values. Lines interpolate the sampled points.
 The exact endpoints in the table and the quantified Lean statements serve
-different purposes. A separate formalization in a second foundation remains open.
+different purposes. The [independent Coq argument](independent/README.md) derives
+the channel information and constructs the unique radii. The constrained
+preference optimization still needs an independent derivation.
