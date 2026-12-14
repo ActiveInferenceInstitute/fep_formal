@@ -8,8 +8,9 @@ proof receipt. The separate diagnostic theorem check below has its own scope.
 
 The [Homeward guide](Homeward.md) covers multi-model worksheets, exact
 first-cue calculations by seed and H3 cell, four named finite instances
-and a native proof of blocked movement. It also
-explains the scope of the current and historical reference receipts.
+and a native proof of blocked movement. Its [posterior comparison](Homeward.md#when-can-two-agents-agree-about-location)
+shows how either the evidence or the posterior can change while the
+other stays fixed.
 
 ## Ownership and execution
 

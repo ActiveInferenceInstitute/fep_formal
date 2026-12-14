@@ -175,10 +175,82 @@ theorem odor_preserves_habitat :
 
 theorem habit_uniform : uniformHabit.habits = [2,2,2,2] := by decide +kernel
 
--- Marine/faint (cue 1) at the initial observation. The remaining 24 entries
--- have zero prior. The evidence denominator in both models is 4 * 64.
-def joint (m : Model) : List Nat :=
-  (initial.zip m.cues).map fun p => p.1 * p.2.getD 1 0
+-- The prior weights use a common denominator, as do the likelihood entries.
+def cueJoint (prior : List Nat) (m : Model) (cue : Nat) : List Nat :=
+  (prior.zip m.cues).map fun p => p.1 * p.2.getD cue 0
+
+-- For marine/faint under the initial law the evidence denominator is 4 * 64.
+def joint (m : Model) : List Nat := cueJoint initial m 1
+
+/-- Equality of all normalized coordinates, expressed by cross multiplication.
+    Both normalizers must be positive, even when the vectors agree. -/
+def SamePosterior (x y : List Nat) : Prop :=
+  0 < x.sum ∧ 0 < y.sum ∧ x.map (· * y.sum) = y.map (· * x.sum)
+
+theorem sum_scale (x : List Nat) (a : Nat) : (x.map (· * a)).sum = x.sum * a := by
+  induction x with
+  | nil => simp
+  | cons _ _ ih => simp [ih, Nat.add_mul]
+
+/-- For finite integer weights with positive totals, equality after conditioning
+    is equivalent to a single positive rational rescaling on every coordinate. -/
+theorem same_posterior_iff_proportional (x y : List Nat) (hx : 0 < x.sum) (hy : 0 < y.sum) :
+    SamePosterior x y ↔ ∃ a b : Nat, 0 < a ∧ 0 < b ∧ x.map (· * a) = y.map (· * b) := by
+  constructor
+  · exact fun h => ⟨y.sum, x.sum, hy, hx, h.2.2⟩
+  · rintro ⟨a, b, ha, _, scaled⟩
+    have total : x.sum * a = y.sum * b := by
+      rw [← sum_scale, ← sum_scale, scaled]
+    refine ⟨hx, hy, ?_⟩
+    apply (List.map_inj_right (fun _ _ h => Nat.eq_of_mul_eq_mul_right ha h)).mp
+    calc
+      _ = (x.map (· * a)).map (· * y.sum) := by
+        simp only [List.map_map, Function.comp_def, Nat.mul_right_comm _ y.sum a]
+      _ = (y.map (· * b)).map (· * y.sum) := by rw [scaled]
+      _ = _ := by
+        simp only [List.map_map, Function.comp_def, Nat.mul_assoc, total, Nat.mul_comm b y.sum]
+
+-- Compare all cue indices, including those outside the initial support.
+def odorScale (cue : Nat) : Nat × Nat :=
+  [(4,1), (1,3), (2,1)].getD (cue % 3) (0,0)
+
+theorem initial_cue_partition (i : Fin 12) :
+    let x := cueJoint initial reference i.val
+    let y := cueJoint initial uninformativeOdor i.val
+    let k := odorScale i.val
+    0 < k.1 ∧ 0 < k.2 ∧ x.map (· * k.1) = y.map (· * k.2) ∧
+    ((0 < x.sum ∧ 0 < y.sum ∧ x.sum ≠ y.sum) ↔ i.val < 9) ∧
+    ((x.sum = 0 ∧ y.sum = 0) ↔ 9 ≤ i.val) := by
+  revert i
+  decide +kernel
+
+theorem initial_posteriors (i : Fin 12) :
+    SamePosterior (cueJoint initial reference i.val)
+      (cueJoint initial uninformativeOdor i.val) ↔ i.val < 9 := by
+  obtain ⟨ha, hb, eq, pos, zero⟩ := initial_cue_partition i
+  constructor
+  · intro h
+    apply Nat.lt_of_not_ge
+    intro hn
+    exact (Nat.ne_of_gt h.1) (zero.mpr hn).1
+  · intro hi
+    have hp := pos.mpr hi
+    exact (same_posterior_iff_proportional _ _ hp.1 hp.2.1).mpr ⟨_, _, ha, hb, eq⟩
+
+-- Change the prior to weights 1 and 24 at indices 0 and 17 (total 25).
+def alternativePrior : List Nat :=
+  (List.range 26).map fun s => if s = 0 then 1 else if s = 17 then 24 else 0
+
+/-- With cue 1 the normalizers agree at 60/(25 * 64), while the two
+    supported states exchange their order of posterior probability. -/
+theorem equal_evidence_reversal :
+    let x := cueJoint alternativePrior reference 1
+    let y := cueJoint alternativePrior uninformativeOdor 1
+    alternativePrior.sum = 25 ∧ x.sum = 60 ∧ y.sum = 60 ∧
+    x.getD 0 0 = 36 ∧ x.getD 17 0 = 24 ∧ y.getD 0 0 = 12 ∧ y.getD 17 0 = 48 ∧
+    x.getD 17 0 < x.getD 0 0 ∧ y.getD 0 0 < y.getD 17 0 ∧ ¬ SamePosterior x y := by
+  unfold SamePosterior
+  decide +kernel
 
 def firstUpdate (m : Model) (evidence : Nat) : Prop :=
   (joint m).sum = evidence ∧ evidence > 0 ∧
