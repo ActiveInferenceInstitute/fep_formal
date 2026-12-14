@@ -105,7 +105,7 @@ satisfies
 
 $$
 D(q\|r) = D(q\|p^*)+D(p^*\|r).
-$$
+$$ {#eq:feasible-kl-pythagoras}
 
 For a uniform reference, minimizing the left side is equivalent to
 maximizing entropy. Uniqueness of the law does not imply uniqueness of

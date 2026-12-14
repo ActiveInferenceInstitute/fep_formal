@@ -18,7 +18,7 @@ Definitions are pandoc anchors carrying a prefix -- ``{#sec:x}``, ``{#eq:x}``,
 ``{#fig:x width=80%}``, ``{#tbl:x}``. References are the pandoc-crossref bracket
 form ``[@sec:x]`` / ``[@eq:x]`` / ``[@fig:x]`` / ``[@tbl:x]``.
 
-Four failure classes, each reported with ``file:line``:
+Six failure classes, each reported with ``file:line``:
 
 1. ``raw-ref`` -- ``\\ref``/``\\eqref``/``\\cref``/``\\Cref``/``\\autoref``/
    ``\\nameref`` in Markdown. These survive the LaTeX path but pandoc deletes
@@ -31,6 +31,9 @@ Four failure classes, each reported with ``file:line``:
    Numbering is the filter's to assign; a typed literal silently goes stale.
 4. ``unresolved`` -- a ``[@prefix:id]`` reference whose anchor is defined in no
    rendered file.
+5. ``missing-equation-label`` -- an authored display lacks a stable equation
+   anchor. Automatic numbering alone does not give it a durable name.
+6. ``duplicate-equation`` -- two displays share an equation anchor.
 
 Exit codes
 ----------
@@ -71,6 +74,7 @@ _RE_ANCHOR = re.compile(r"\{#([A-Za-z]+:[\w:.-]+)(?=[\s}])")
 _RE_BRACKET_REF = re.compile(r"[\[;]\s*@([A-Za-z]+:[\w:.-]+)")
 _RE_RAW_REF = re.compile(r"\\(?:ref|eqref|cref|Cref|autoref|nameref)\{([\w:.-]+)\}")
 _RE_RAW_EQUATION = re.compile(r"\\begin\{equation\*?\}|^\$\$\\label\{")
+_RE_EQUATION_LABEL = re.compile(r"\$\$\s*\{#(eq:[\w:.-]+)\}\s*$")
 _RE_HAND_NUMBER = re.compile(r"\b(?:Figure|Table|Section|Equation|Appendix)\s+\d+\b")
 
 #: Prefixes pandoc-crossref owns. Other anchors (plain ids) are not audited.
@@ -95,15 +99,56 @@ class Finding(tuple[str, Path, int, str]):
 def _iter_prose_lines(text: str) -> list[tuple[int, str]]:
     """Yield ``(lineno, line)`` outside fenced code blocks."""
     out: list[tuple[int, str]] = []
-    in_fence = False
+    fence = ""
     for number, line in enumerate(text.splitlines(), start=1):
-        if line.lstrip().startswith("```"):
-            in_fence = not in_fence
+        text = line.strip()
+        if fence:
+            if len(text) >= len(fence) and not text.strip(fence[0]):
+                fence = ""
             continue
-        if in_fence:
+        if marker := re.match(r"```+|~~~+", text):
+            fence = marker.group()
             continue
         out.append((number, line))
     return out
+
+
+def _equation_findings(
+    path: Path,
+    lines: list[tuple[int, str]],
+    labels: dict[str, tuple[Path, int]],
+) -> list[Finding]:
+    """Check display blocks starting a line in an authored chapter."""
+    findings: list[Finding] = []
+    opening = 0
+    for number, line in lines:
+        text = line.strip()
+        if not opening:
+            if not text.startswith("$$"):
+                continue
+            opening = number
+            text = text[2:]
+        if "$$" not in text:
+            continue
+        opening = 0
+        match = _RE_EQUATION_LABEL.search(text)
+        if not match:
+            findings.append(
+                Finding(("missing-equation-label", path, number, line[:60]))
+            )
+            continue
+        label = match.group(1)
+        if label in labels:
+            other, origin = labels[label]
+            detail = f"{label} also at {other.name}:{origin}"
+            findings.append(Finding(("duplicate-equation", path, number, detail)))
+        else:
+            labels[label] = (path, number)
+    if opening:
+        findings.append(
+            Finding(("missing-equation-label", path, opening, "unclosed display"))
+        )
+    return findings
 
 
 def audit(
@@ -125,12 +170,10 @@ def audit(
     ref_origin: dict[str, list[tuple[Path, int]]] = defaultdict(list)
     findings: list[Finding] = []
 
-    parsed: list[tuple[Path, list[tuple[int, str]]]] = []
+    labels: dict[str, tuple[Path, int]] = {}
     for path in files:
         lines = _iter_prose_lines(path.read_text(encoding="utf-8"))
-        parsed.append((path, lines))
-
-    for path, lines in parsed:
+        findings.extend(_equation_findings(path, lines, labels))
         for number, line in lines:
             for match in _RE_RAW_REF.finditer(line):
                 findings.append(

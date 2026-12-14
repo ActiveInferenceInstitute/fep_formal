@@ -60,8 +60,12 @@ from the root [`CITATION.cff`](../../CITATION.cff) and adds the `authors`
 record to `output/manuscript/config.yaml`. The projected record carries the
 bare ORCID ID, which the template uses to construct the link.
 `autoEqnLabels: true` in the first chapter's metadata numbers every displayed
-equation across the combined edition. Explicit equation labels remain usable
-for cross-references; inline mathematics and code examples are unaffected.
+equation across the combined edition. Give every authored display a unique,
+descriptive anchor on its closing line, such as `$$ {#eq:policy-vfe-posterior-gap}`.
+Refer to it with `[@eq:policy-vfe-posterior-gap]`. Keep the anchor when moving
+the equation so that links survive changes in the printed number. Run
+`uv run python docs/xref_audit.py` to catch missing and duplicate display
+labels before rendering. Inline mathematics and fenced code need no label.
 Acceptance checks the actual LaTeX for unnumbered display environments and
 records that gate in receipt version 2. The receipt also binds the cover
 configuration and bibliography, as well as chapters and the preamble.

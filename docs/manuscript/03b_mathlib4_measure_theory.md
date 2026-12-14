@@ -88,7 +88,7 @@ $$
 D(p\|q)-D(pK\|qK)
    = \sum_{y:(pK)(y)>0}(pK)(y)\,
        D\bigl(p(\cdot\mid y)\|q(\cdot\mid y)\bigr).
-$$
+$$ {#eq:relative-entropy-contraction-gap}
 
 Each summand is nonnegative. Equality forces agreement of the
 posteriors wherever $pK$ places mass. The Bayesian reverse under $q$

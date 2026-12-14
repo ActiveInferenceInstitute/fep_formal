@@ -75,7 +75,7 @@ lower expected loss exactly when $g(p)>0$. If $\ell\le d_s\le u$, then
 $$
 |g(q)-g(p)|\le (u-\ell)\,\mathrm{TV}(p,q),
 \qquad \mathrm{TV}(p,q)=\tfrac12\sum_s|q_s-p_s|.
-$$
+$$ {#eq:belief-tv-lipschitz}
 
 To see why the **range of the difference** appears, subtract
 $(u+\ell)/2$ from every $d_s$. The change in score is unaltered
@@ -97,7 +97,7 @@ $p(d>c)\le r\le p(d\ge c)$. Then
 $$
 \min_{\mathrm{TV}(p,q)\le r} g(q)
 =\sum_s p_s\min(d_s,c)-(c-\ell)r.
-$$
+$$ {#eq:clipped-gap-minimum}
 
 Indeed, the range bound applied to the capped score gives a lower
 bound on every feasible gap. To attain it, remove all mass above $c$,
@@ -130,7 +130,7 @@ in nats. For an initial state $s$, form the score
 $$
 t_a(s)=H(K_a(s),C)-H(K_a(s),m_a)+
        \sum_x T_a(s,x)H(L(x)).
-$$
+$$ {#eq:statewise-action-score}
 
 Averaging over $q$ makes both cross-entropies depend on $qK_a$.
 Subtracting $H(qK_a)$ in place of $H(qK_a,m_a)$ adds exactly
@@ -150,7 +150,7 @@ $$
 G_b(q)-G_a(q)\ge
 \mathbb E_p[\min(d,c)]-(c-\ell)r-
 r^2\sum_y\frac{w_y^2}{m_a(y)}.
-$$
+$$ {#eq:robust-efe-gap-bound}
 
 A positive right side certifies a strict preference for $a$. A
 nonpositive bound leaves the ranking undecided. For example, observe a
