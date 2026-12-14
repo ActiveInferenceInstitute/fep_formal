@@ -42,11 +42,15 @@ identifies the matching Q7 receipt. GNN's versioned distribution has its own
 release checks and names the accepted FEP source in its reciprocal pin.
 
 The current W2 record pairs FEP source
-`68cf757ea30924848abed716ac580e7d7b6fb655` with GNN
-`aaa19769b84a40b455e90c4f8796a10da1b05242`. The W1 pin tracks the revised
-syntax document. The [Q7 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json)
+`37c07422247fe4ceb8391fc2297a9c163e4651d5` with GNN
+`325dc92c138d82680894857cb055502e5e16a9f5`. The [Q7 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fep37c0742_gnn325dc92.json)
 records local compilation and axiom checks for this pair. Its scope is
 static. It does not certify JAX execution or publication of either package.
+The [verifier receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepa2e373b_gnn6afbe61.json),
+the [earlier December 13 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepfab3336_gnn6afbe61.json)
+and [December 12 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json)
+remain evidence for their original source pairs. Keep versioned releases and
+their source manifests tied to their own revisions.
 
 ## Published coordinated 2.1.0 checkpoint
 

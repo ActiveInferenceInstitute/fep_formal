@@ -546,13 +546,8 @@ class LeanVerifier:
         has_sorry = _has_sorry(full_code)
         sorry_occurrences = _count_sorry(full_code)
 
-        # Sweep stale probe files left by previous runs that were SIGKILLed or
-        # timed out before the finally-unlink below could run. Tolerant of
-        # unlink failures on files held by another process.
-        for stale in self._sketches_dir.glob("_verify_*.lean"):
-            with contextlib.suppress(OSError):
-                stale.unlink()
-
+        # A matching filename can belong to another active verification.
+        # Clean up only the unique path allocated by this call.
         tmp_file: Path | None = None
         try:
             # Write to a temp .lean file inside FepSketches/
@@ -655,7 +650,7 @@ class LeanVerifier:
                 skip_reason=str(exc),
             )
         finally:
-            if tmp_file and tmp_file.exists():
+            if tmp_file is not None:
                 with contextlib.suppress(OSError):
                     tmp_file.unlink()
 

@@ -811,3 +811,27 @@ print(r"\end{document}")
     assert publication_cover_defects(project / "docs" / "manuscript", tex.parent) == (
         "publication titlepage does not contain the canonical cover projection",
     )
+
+
+def test_chapter_html_inherits_only_the_publication_ink(tmp_path: Path) -> None:
+    """The template renders each section separately from the combined article."""
+    driver = _driver()
+    marker = '<style id="fep-publication-ink">body { color: black; }</style>'
+    web = tmp_path / "output" / "web"
+    web.mkdir(parents=True)
+    chapter = web / "manuscript__01_abstract.html"
+    original = "<html><head></head><body>Prose</body></html>"
+    chapter.write_text(original, encoding="utf-8")
+    unrelated = web / "other.html"
+    unrelated.write_text(original, encoding="utf-8")
+    index = web / "index.html"
+    article = original.replace("Prose", marker + "Front matter")
+    index.write_text(article, encoding="utf-8")
+    for _ in range(2):
+        driver.style_web_chapters(tmp_path)
+        assert chapter.read_text() == original.replace("</head>", marker + "\n</head>")
+        assert unrelated.read_text() == original
+        assert index.read_text() == article
+    chapter.write_text("<body>Missing head</body>", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing HTML head"):
+        driver.style_web_chapters(tmp_path)

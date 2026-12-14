@@ -4,7 +4,11 @@ When an agent reads the same hidden bit twice, how much information has it
 gained? A calculation that reuses the prior credits two bits. Conditioning
 on the first exact reading of a fair bit credits one bit in total. This
 difference affects expected free energy even when the sensor and preferences
-stay fixed.
+stay fixed. We distinguish the variational objective for an
+observed datum, the expected cost of a proposed policy and the
+generalized objective with beliefs over missing outcomes. In a binary
+example, changing a candidate state law doubles the future contribution
+to generalized free energy while leaving its predicted outcomes unchanged.
 
 We use Lean 4 to study which assumptions justify inference, control and
 irreversibility claims associated with the Free Energy Principle (FEP).

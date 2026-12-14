@@ -177,6 +177,26 @@ formula can then assign a negative EFE to the same policy. The model
 retains that convention for its existing policy weights, with a separate
 extended score that detects the forbidden outcome.
 
+**A sign and normalization check.** Suppose a model stores raw preference
+scores $C_o$ and sets $p_C(o)=\exp(C_o)/Z_C$ with
+$Z_C=\sum_o\exp(C_o)$. For the convention in [@eq:eq_4], a routine
+that maximizes expected score plus state information gain reports
+$S_\pi=\mathbb E_{q(o\mid\pi)} C_o + I_q(S;O\mid\pi)$.
+Substituting the normalized preferences gives
+$\EFE(\pi)=\log Z_C-S_\pi$. Thus negation alone gives the cost
+when the input scores are already normalized log probabilities.
+With a common preference law and a common horizon the offset cancels
+in pairwise differences.
+
+For example, take three outcomes with scores $(0,-1,1)$. A two-state
+forecast $(0.8,0.2)$ and conditional outcome laws $(0,0.2,0.8)$
+and $(0,0.8,0.2)$ predict $(0,0.32,0.68)$. The first outcome
+contributes zero to the expectation but contributes one to $Z_C$.
+In nats the expected score is $0.36$, information gain is about
+$0.126467$, and the cost is $1.407606-0.486467=0.921139$.
+Removing the unreachable outcome from the preference normalizer
+would change the objective.
+
 For a finite collection of policies and a uniform prior over them, a
 possible selection rule is
 
@@ -191,11 +211,240 @@ An observation-contingent tree instead selects the next action from the
 history. In [@sec:adaptive_transcript] the prior at each child is the
 posterior produced by its parent.
 
+### Three functionals, three sets of arguments {#sec:energy_functionals}
+
+**Variational free energy (VFE)** in [@eq:eq_F_surprise] scores a
+recognition law against an observation already made. **Expected free
+energy (EFE)** in [@eq:eq_4] scores a policy using a forecast. Averaging
+the observed-data objective over imagined observations need not give
+the planning objective. The sign of the information term matters.
+
+**Generalized free energy (GFE)** also represents beliefs about future
+outcomes. Consider the finite decomposition in [@parr2019generalised,
+eqs. 19–20], with one future step and a fixed previous state law. Let
+$r_\pi$ be the predicted state law, $b_\pi$ a candidate future state
+law and $A$ the likelihood. Write $A b_\pi$ for the induced outcome
+law and $p_C$ for normalized preferences. Take positive reference laws
+for the KL terms and use natural logarithms. The future contribution is
+
+$$
+\mathcal G_\pi(b_\pi)
+= \KL[b_\pi\|r_\pi]+\KL[A b_\pi\|p_C]
++ \sum_s b_\pi(s) H[A(\cdot\mid s)].
+$$ {#eq:gfe_future}
+
+Let $F_\pi^{\rm past}$ sum the observed VFE terms. With policy
+belief $w$ and a fixed habit prior $e$, the objective in this case is
+
+$$
+\mathcal F(w,b)=\KL[w\|e]+
+\sum_\pi w(\pi)\left(F_\pi^{\rm past}+\mathcal G_\pi(b_\pi)\right).
+$$ {#eq:gfe_total}
+
+Setting $b_\pi=r_\pi$ recovers the risk plus ambiguity form of EFE
+for the **future term**. The past and policy terms still contribute
+to the full functional. For a fair binary forecast, a sensor with
+two identical fair rows and uniform preferences, every candidate
+predicts the same observation. Changing the candidate from the
+forecast to a point mass increases the future term from $\log 2$ to
+$2\log 2$. All of the increase comes from state complexity. This
+example separates the functionals even when their observable
+predictions coincide.
+
+For a perfect sensor on the same state and outcome space, the
+ambiguity vanishes. Both divergences depend on the candidate.
+For positive forecast $r$ and preferences $c$, define
+$Z=\sum_s \sqrt{r(s)c(s)}$ and $b^*(s)=\sqrt{r(s)c(s)}/Z$.
+Expanding the logarithms gives
+
+$$
+\mathcal G(b)=\KL[b\|r]+\KL[b\|c]
+=2\KL[b\|b^*]-2\log Z.
+$$ {#eq:gfe_minimum}
+
+The optimizer is unique. When $r\ne c$ it strictly improves on
+the forecast. For $r=(1/2,1/2)$ and $c=(3/4,1/4)$, the first
+state receives probability $0.634$ at the optimum. Neither
+matching the forecast nor matching preferences minimizes this
+future contribution in that example.
+
+**Changing the model class.** The posterior divergence identity
+[@eq:eq_F_surprise] applies to continuous densities with an appropriate
+reference measure and integrability conditions. For example, at fixed
+variance $v>0$ the divergence from a Gaussian with mean $m$ to the
+posterior Gaussian with mean $m_*$ and variance $v$ is
+$(m-m_*)^2/(2v)$. This gives the vertical scale of the first
+mathematical abstract and requires no policy variable.
+The path experiment compares two probability laws on entire trajectories.
+It tests how much time direction an observer can recover. Neither a
+policy score nor a one-time marginal specifies that path divergence.
+The finite policy derivation above therefore has a different domain
+from both the Gaussian update and the path comparison.
+
+### Coupled futures on finite paths {#sec:path_cost}
+
+Suppose a system must remain in its initial state for two steps.
+Only the binary paths $00$ and $11$ are possible, each with forecast
+probability $1/2$. Perfect sensors reveal each state. The first
+preference assigns probability $0.9$ to zero, the second $0.1$.
+Solving [@eq:gfe_minimum] separately gives probabilities $0.75$ and
+$0.25$ for zero. No law on the two allowed paths realizes both answers.
+The constraint comes from the dynamics, even though the losses refer
+to separate times.
+
+**One law for the entire future.** We introduce a finite path objective
+that extends [@eq:gfe_future] at fixed policy. It charges a single
+divergence from the trajectory forecast. This is a modeling choice.
+An expected sum of divergences from one-step transition priors uses
+different arguments [@parr2019generalised]. Let $r$ be positive on a
+finite set of feasible paths. For each block $i$, let $A_i$ map a path
+to a distribution of reports, $c_i$ be a positive preference law and
+$\lambda_i\geq0$ a weight. A block can cover one time, an interval or
+a complete transcript. Write $m_i(b)$ for the predictive distribution
+under the path law $b$. With $W=\sum_i\lambda_i$, set
+
+$$
+J(b)=\KL[b\|r]+\sum_i\lambda_i
+\left(\KL[m_i(b)\|c_i]+\sum_x b(x) H[A_i(\cdot\mid x)]\right).
+$$ {#eq:path_objective}
+
+In the two-path example take unit weights. All three divergences
+contain the same negative entropy. The two log preference terms cancel
+in the difference of the two path scores. The unique optimizer is
+therefore the fair path law. Both times now have the same marginal.
+
+**When does a pair count as one report?** For two reports $Y,Z$
+and a product preference, subtracting the joint block cost from the
+sum of the two individual report costs gives
+
+$$
+I(Y;Z\mid X)-I(Y;Z),
+$$ {#eq:path_information}
+
+where $X$ is the whole path. Indeed the expected log preferences
+cancel, leaving joint information gain minus the two
+individual gains, or $I(X;Y,Z)-I(X;Y)-I(X;Z)$.
+Conditional independence of the reports makes the separate cost
+lower by their mutual information. For repeated perfect reports of
+a fair bit, this reduction is $\log 2$ nats. The choice of blocks
+therefore changes the optimization problem even at fixed policy.
+
+**What if the preference concerns a relationship?** A preference
+for agreement between reports can leave both marginal preferences
+unchanged. Keep the separate preferences $c,d$. Replace their product
+in the joint cost by a positive law $e$ and write $P$ for the
+predictive law of the pair. At fixed $b$, the new difference is
+
+$$
+\Delta_e(b)=I(Y;Z\mid X)-I(Y;Z)
++\sum_{y,z}P(y,z)\log\frac{e(y,z)}{c(y)d(z)}.
+$$ {#eq:coupled_preference_cost}
+
+Only the joint cross entropy changes. Consequently any lower and
+upper bounds on this log ratio over occupied pairs also bound the
+change in the difference. The finite report supplement proves both
+identities and the bounds in Lean, allowing zero entries in the
+report kernel.
+
+Consider a fair path bit $X$, an independent fair bit $Y$ and a
+second report $Z=X\oplus Y$. Each report alone is uninformative.
+The pair identifies the path. A preference $e$ puts mass $1-\delta$
+on agreement and $\delta$ on disagreement, split equally within
+each pair of cells, with $0<\delta<1$. Its marginals remain uniform.
+At the fair forecast, [@eq:coupled_preference_cost] gives
+$\Delta_e=\tfrac12\log(16\delta(1-\delta))$. The separate cost is
+higher at $\delta=1/2$ and lower at $\delta=1/100$.
+
+**How large a preference change can reverse the ranking?** Keep the
+path law fixed. Introduce an independent noise bit $N$ with
+$P(N=1)=1/4$ and set $Z=X\oplus Y\oplus N$. The three bits $X,Y,N$
+are independent and $X,Y$ are fair. The predictive pair remains
+uniform. Compare separate uniform preferences with a joint preference
+$e$ whose four ratios $v_{yz}=4e(y,z)$ lie in $[1/U,U]$, $U\geq1$.
+Both separate channels are uninformative about $X$. Given $X$, each
+row of the channel from $Y$ to $Z$ contains $3/4$ and $1/4$.
+Substituting into [@eq:coupled_preference_cost] gives
+
+$$
+4\Delta_e=\log\!\left(\frac{27}{16}\prod_{y,z}v_{yz}\right).
+$$ {#eq:parity_gap}
+
+The product is at most one because its factors average to one.
+With freely varying preference marginals its minimum is
+$(4-U-2/U)/U$ up to $U=3$, then $(4-3/U)/U^3$. In the first
+regime a minimizing vector is $(U,4-U-2/U,1/U,1/U)$. Above three
+the upper bound cannot be reached. Three ratios can sit at the
+lower bound and the fourth takes the remaining mass.
+
+Requiring both preference marginals to stay uniform changes the
+answer. The table must have diagonal ratios $a$ and off-diagonal
+ratios $2-a$. Its minimum product is $[(2-1/U)/U]^2$. The first
+admissible ties in the two experiments occur at
+
+$$
+U_{\rm free}=\frac{54+3\sqrt{66}}{43},
+\qquad
+U_{\rm fixed}=\frac{1}{1-\sqrt{1-4/\sqrt{27}}}.
+$$ {#eq:parity_thresholds}
+
+At $U=1.9$ the free minimum is about $-0.01808$ nats, so some
+preferences favor separate scoring. With fixed marginals the minimum
+is about $0.00377$ nats and grouping still wins throughout. Every
+intermediate gap up to the uniform-preference maximum occurs along
+a feasible segment. The noisy parity supplement proves the bounds
+and attainability in Lean for this channel. The thresholds describe
+the first possible tie, while the uniform preference always favors
+grouping.
+
+**Optimizing can reverse the comparison.** Now vary the path law,
+keeping the forecast $r$ fair. Let $q=(1-\delta,\delta)$. The joint
+objective becomes $\KL[b\|r]+\KL[b\|q]+\log 2$. Normalizing the
+geometric mean of $r$ and $q$ gives the unique minimizer by
+[@eq:gfe_minimum]. Its probability of path one is
+$\sqrt{\delta}/(\sqrt{1-\delta}+\sqrt{\delta})$. The separate
+objective is $\KL[b\|r]+2\log 2$ and attains its minimum at $r$.
+Subtracting the minima gives $\log(1+2\sqrt{\delta(1-\delta)})$,
+strictly positive throughout the open interval. Even at
+$\delta=1/100$ the optimized joint cost is lower. The comparison at
+a single path law cannot decide which minimum is smaller.
+
+**A step size for coupled observations.** Let $z$ be a positive
+path law and remove structurally impossible reports before specifying
+the preference laws. Use $d_z$ for the gradient of $J$ at $z$ up to
+a common additive constant. Expanding both types of divergence gives
+
+$$
+J(b)-J(z)-\langle b-z,d_z\rangle
+=\KL[b\|z]+\sum_i\lambda_i\KL[m_i(b)\|m_i(z)].
+$$ {#eq:path_remainder}
+
+Each predictive divergence is bounded by the path divergence by
+data processing. Thus the remainder lies between one and $1+W$
+times $\KL[b\|z]$. This is relative smoothness with a negative
+entropy reference [@lu2018relative]. Normalize the weights
+$z(x)\exp(-d_z(x)/(1+W))$ to obtain $w$. Comparing the expansion
+at $b$ and $w$ and cancelling the normalization constant gives
+
+$$
+J(w)-J(b)+(1+W)\KL[b\|w]\leq W\KL[b\|z].
+$$ {#eq:path_comparison}
+
+Taking $b=z$ proves descent. Taking $b$ to be a minimizer proves
+contraction of the divergence from that minimizer by a factor at
+most $W/(1+W)$. With three unit-weight perfect reports of one
+persistent bit and uniform references, a half step negates the
+log odds and cycles. A quarter step reaches the optimum at once.
+
+The accompanying finite path supplement checks the comparison and
+iteration bounds in Lean. Its domain is the full simplex on the
+listed paths. A product restriction, an updated forecast or an
+adaptive change of sensors would require a new argument.
+
 ### The Theoretical Landscape {#sec:the_theoretical_landscape}
 
 The same notation for a distribution can stand for a belief, a stationary law or a preferred outcome. We specify its role for each area.
 
-1. **Foundational Variational Bounds** ([@eq:eq_1]--[@eq:eq_3]): Built upon Kullback--Leibler (KL) divergence and the Evidence Lower Bound (ELBO) originating in machine learning. Variational free energy $\FE$ serves as a tractable upper bound on surprise under the associated variational construction [@friston2007variational; @friston2008variational], and generalized free energy extends the objective to accommodate model uncertainty [@parr2019generalised]. A Boltzmann--Gibbs density $p^{*}(\Gamma)\propto\exp[-F(\Gamma)]$ becomes a bridge to statistical mechanics only after an energy map, units, normalization, and temperature convention are fixed; an equilibrium law and a Bayesian posterior are not identical merely because both can be written in exponential form.
+1. **Foundational Variational Bounds** ([@eq:eq_1]--[@eq:eq_3]): Built upon Kullback--Leibler (KL) divergence and the Evidence Lower Bound (ELBO) originating in machine learning. Variational free energy $\FE$ serves as a tractable upper bound on surprise under the associated variational construction [@friston2007variational; @friston2008variational], and [@sec:energy_functionals] specifies how generalized free energy treats uncertain future outcomes [@parr2019generalised]. A Boltzmann--Gibbs density $p^{*}(\Gamma)\propto\exp[-F(\Gamma)]$ becomes a bridge to statistical mechanics only after an energy map, units, normalization, and temperature convention are fixed; an equilibrium law and a Bayesian posterior are not identical merely because both can be written in exponential form.
 
 2. **Active Inference** (EFE and policy objectives; [@eq:eq_4]): Introduces temporal policies in which organisms take physical action to minimize Expected Free Energy [@friston2015epistemic], decomposed into epistemic and pragmatic terms [@sajid2021active]. The relationship between VFE and EFE, and the hypotheses needed to move among published EFE decompositions, are nontrivial [@millidge2021whence]. Champion et al. [@champion2026reframing] compare four formulations and give conditions for a unifying likelihood mapping. Topic fep-021 fixes an extended-nonnegative-real convention, $G=C\mathbin{\dot-}\mathrm{IG}$, while the maintained finite carrier derives real-valued pragmatic-minus-epistemic and risk-plus-ambiguity identities and stage-updated open-loop EFE. The controlled expansion adds finite soft-control recursions and one exact two-stage observation-dependent feedback witness; the later policy-tree family defines observation-contingent trees at arbitrary finite depth, finite Bellman optima, open-loop embedding and dominance, and a treewise EFE decomposition [@friston2020sophisticated]. The collective expansion adds explicitly independent product-agent and fixed-consensus laws. None establishes equivalence to every published EFE formulation, infinite-horizon or continuous-belief planning, or emergent collective agency. Central informal object: a policy selector $\pi^{*} = \arg\min_{\pi}\,\E[G(\pi)]$.
 
