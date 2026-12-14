@@ -1,11 +1,7 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "c8b26c5ab345105bfc25d6cbb57e898ba042acbc",
   "host_repository": "ActiveInferenceInstitute/fep_formal",
-  "host_baseline": "68ab384372918f6b517d740b2e449f616cbe1782",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-check-readiness",
     "aii-compare-inference",
@@ -14,9 +10,6 @@
     "aii-validate-gnn"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/fep_formal",
-    "revision": "2c013aaf8797791644d837c5d8396e446cf7b529",
-    "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/docs/guides/getting-started.md",
     "direct_skills": [
       "aii-check-readiness",
       "aii-compare-inference",
@@ -26,45 +19,52 @@
     "prerequisite_skills": [
       "aii-validate-gnn"
     ],
+    "repository": "ActiveInferenceInstitute/fep_formal",
+    "revision": "2c013aaf8797791644d837c5d8396e446cf7b529",
     "routes": [
       {
-        "route_id": "fep-formal-catalogue",
+        "qualification": "pass",
         "revision": "2c013aaf8797791644d837c5d8396e446cf7b529",
-        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/ISA.md",
+        "route_id": "fep-formal-catalogue",
+        "run_ids": [
+          "fep-formal-catalogue"
+        ],
         "runtime": "local",
         "skills": [
           "aii-reproduce-artifact"
         ],
-        "qualification": "pass",
-        "run_ids": [
-          "fep-formal-catalogue"
-        ]
+        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/ISA.md"
       },
       {
-        "route_id": "fep-formal-institute-audit",
+        "qualification": "pass",
         "revision": "2c013aaf8797791644d837c5d8396e446cf7b529",
-        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/ISA.md",
+        "route_id": "fep-formal-institute-audit",
+        "run_ids": [
+          "fep-formal-institute-readiness"
+        ],
         "runtime": "local",
         "skills": [
           "aii-check-readiness"
         ],
-        "qualification": "pass",
-        "run_ids": [
-          "fep-formal-institute-readiness"
-        ]
+        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/ISA.md"
       },
       {
-        "route_id": "repo-1210503162",
+        "qualification": "reference",
         "revision": "2c013aaf8797791644d837c5d8396e446cf7b529",
-        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/docs/guides/getting-started.md",
+        "route_id": "repo-1210503162",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-trace-research-claim",
           "aii-compare-inference"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/docs/guides/getting-started.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/docs/guides/getting-started.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
