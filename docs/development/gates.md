@@ -11,7 +11,7 @@ every command is attempted and the arm exits non-zero if any failed.
 | Arm | What it runs | CI job that calls it |
 | --- | --- | --- |
 | `fast` (default) | CI's composition-inventory test plus the gate-inventory contract | none (local only) |
-| `full` | composes `remainder`, `chrome` and `floor` in CI's order | none (the `python` job additionally owns membership validation) |
+| `full` | generates the catalogue inputs, then runs `remainder`, `chrome` and `floor` in CI's order | none (the `python` job additionally owns membership validation) |
 | `remainder` | CI's parallel non-serial pytest component with coverage and the warning log | `python` (`python_remainder`) |
 | `chrome` | CI's isolated live Chrome probes with appended coverage and the warning log | `python` (`live_chrome`) |
 | `floor` | CI's measured package-floor gate over the combined coverage | `python` |
@@ -30,7 +30,14 @@ with the [repository's acceptance validator](../../specs/publication-browser-acc
 Keep each required local result with the reviewed revision and its runtime
 and source inputs.
 
-Run `uv sync --locked --extra dev` before the arms. The `gnn` arm, including
+Run `uv sync --locked --extra dev` before the arms. On a fresh checkout
+`full` generates the manuscript variables and formalism catalogue before
+pytest starts. This also prepares the Institute sidecar's test task.
+If running `remainder` directly, run `catalogue` in the same checkout
+first, as the hosted Python job does. The `catalogue` arm also audits
+the generated projections and committed publication evidence.
+
+The `gnn` arm, including
 when it runs as part of `all`, installs the reader from the
 [GNN custody pin](../../.github/GNN.md) for its `uv --with` invocation. To run
 offline, first run `bash scripts/gate.sh gnn` with network access on the target
@@ -77,6 +84,7 @@ was the replaced documentation-job command list executed directly; its
 "before" number is the baseline parallel remainder with coverage, which is the
 same command the arm now runs.
 
+These measurements predate automatic catalogue preparation in `full`.
 The `full` arm did not complete as one bounded run on this host. Its parallel
 remainder completed once in 542 s with all tests passing; the following
 package-floor step failed only because both live Chrome probes skipped while
