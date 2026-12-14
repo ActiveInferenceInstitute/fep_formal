@@ -4,7 +4,7 @@
   stable equation name. Check for missing and duplicate labels, reuse
   article numbers in standalone HTML chapters, link citations and
   cross-references to the article, and include referenced figures in the
-  web edition.
+  web edition. Use the print preamble’s math operators in MathJax.
 
 - Characterize the unique prior giving equal evidence on two locations.
   The [Homeward support census](specs/cascadia-experiments/Support.md)

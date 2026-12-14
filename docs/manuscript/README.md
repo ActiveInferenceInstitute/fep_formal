@@ -77,7 +77,9 @@ Citation groups keep the locators that citeproc rendered.
 Distribute the `output/web/` directory as a unit. It includes the article,
 standalone chapters and the local images they reference under `assets/`.
 The template loads MathJax from its pinned CDN to typeset browser formulas.
-The PDF is self-contained.
+The publication script derives MathJax definitions for named operators,
+blackboard letters and the variational free energy symbol from the
+[print preamble](preamble.md). The PDF is self-contained.
 
 Acceptance checks the actual LaTeX for unnumbered display environments and
 records that gate in receipt version 2. The receipt also binds the cover

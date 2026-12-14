@@ -922,3 +922,29 @@ def test_chapters_copy_figures_and_link_article_references(tmp_path: Path) -> No
     index.write_text(article.replace("assets/method.png", "assets/../method.png"))
     with pytest.raises(ValueError, match="asset"):
         driver.style_web_chapters(tmp_path)
+
+
+def test_article_and_chapters_use_print_math_operators(tmp_path: Path) -> None:
+    driver = _driver()
+    web = tmp_path / "output" / "web"
+    web.mkdir(parents=True)
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    (manuscript / "preamble.md").write_text(
+        "\\DeclareMathOperator{\\EFE}{G}\n"
+        "\\newcommand{\\R}{\\mathbb{R}}\n"
+        "\\newcommand{\\Code}[1]{\\textbf{#1}}\n"
+    )
+    config = "<script>window.MathJax = window.MathJax || {};</script>"
+    index = web / "index.html"
+    chapter = web / "manuscript__01.html"
+    ink = '<style id="fep-publication-ink">body { color: black; }</style>'
+    index.write_text("<head>" + ink + config + "</head>")
+    chapter.write_text("<head>" + config + "</head>")
+    for _ in range(2):
+        driver.style_web_chapters(tmp_path)
+        for page in (index, chapter):
+            html = page.read_text()
+            assert html.count(r'"EFE": "\\operatorname{G}"') == 1
+            assert html.count(r'"R": "\\mathbb{R}"') == 1
+            assert "textbf" not in html
