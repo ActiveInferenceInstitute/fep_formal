@@ -208,6 +208,33 @@ def test_xref_audit_passes_resolved_crossref(
     assert "all resolve" in out
 
 
+def test_xref_audit_checks_authored_display_labels(tmp_path: Path) -> None:
+    audit = _load_docs_script("xref_audit").audit
+    a, b = tmp_path / "a.md", tmp_path / "b.md"
+    a.write_text(
+        "Inline $x$ and `$$`.\n\n```text\n$$\nx\n$$\n```\n"
+        "\n~~~~text\n$$ x $$\n~~~~\n\n$$\nx\n$$ {#eq:posterior-gap}\n",
+        encoding="utf-8",
+    )
+    b.write_text("$$ y $$ {#eq:prior-mass}\n", encoding="utf-8")
+    for chapters in ((a, b), (b, a)):
+        findings, defined, _ = audit(chapters)
+        assert not findings
+        assert defined == {"eq:posterior-gap", "eq:prior-mass"}
+
+    b.write_text(
+        "$$ y $$ {#eq:posterior-gap}\n\n$$\nz\n$$\n\n$$ t $$\n\n$$\nx\n",
+        encoding="utf-8",
+    )
+    findings, _, _ = audit((a, b))
+    assert {(kind, path, line) for kind, path, line, _ in findings} == {
+        ("duplicate-equation", b, 1),
+        ("missing-equation-label", b, 5),
+        ("missing-equation-label", b, 7),
+        ("missing-equation-label", b, 9),
+    }
+
+
 def _write_count_references(root: Path) -> dict[str, int]:
     """Use the maintained join, rather than a second expected-count inventory."""
     coverage = json.loads(

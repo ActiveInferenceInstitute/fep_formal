@@ -835,3 +835,116 @@ def test_chapter_html_inherits_only_the_publication_ink(tmp_path: Path) -> None:
     chapter.write_text("<body>Missing head</body>", encoding="utf-8")
     with pytest.raises(ValueError, match="missing HTML head"):
         driver.style_web_chapters(tmp_path)
+
+
+def test_chapter_equations_follow_the_combined_article(tmp_path: Path) -> None:
+    driver = _driver()
+    web = tmp_path / "output" / "web"
+    web.mkdir(parents=True)
+    a, b = web / "manuscript__01.html", web / "manuscript__02.html"
+    ink = '<style id="fep-publication-ink">body { color: black; }</style>'
+    raw = r'<span class="math display">\[x=y\]</span>'
+    first = r'<span><span class="math display">\[x=y\qquad{(1)}\]</span></span>'
+    second = (
+        '<span id="eq:bayes"><span\n'
+        r'class="math display">\[x=y\qquad{(2)}\]</span></span>'
+    )
+    ref = '<span class="citation" data-cites="eq:bayes">[@eq:bayes]</span>'
+    index = web / "index.html"
+    index.write_text(ink + first + second, encoding="utf-8")
+    a.write_text("<head></head>" + raw + ref, encoding="utf-8")
+    b.write_text("<head></head>" + raw + "\n{#eq:bayes}", encoding="utf-8")
+    for _ in range(2):
+        driver.style_web_chapters(tmp_path)
+        assert first in a.read_text()
+        assert 'href="index.html#eq:bayes"' in a.read_text()
+        assert second in b.read_text()
+        assert "{#eq:" not in b.read_text()
+        assert index.read_text() == ink + first + second
+
+    for bad in (raw.replace("x=y", "x>y") + " {#eq:bayes}", raw, ""):
+        b.write_text("<head></head>" + bad, encoding="utf-8")
+        with pytest.raises(ValueError, match="equation"):
+            driver.style_web_chapters(tmp_path)
+
+    b.write_text("<head></head>" + second, encoding="utf-8")
+    a.write_text("<head></head>" + first + ref.replace("bayes", "gone"))
+    with pytest.raises(ValueError, match="eq:gone"):
+        driver.style_web_chapters(tmp_path)
+
+    for broken in (
+        first.replace("(1)", "(3)"),
+        raw,
+        '<span class="math display">?</span>',
+    ):
+        index.write_text(ink + broken)
+        with pytest.raises(ValueError, match="article equation"):
+            driver.style_web_chapters(tmp_path)
+
+
+def test_chapters_copy_figures_and_link_article_references(tmp_path: Path) -> None:
+    driver = _driver()
+    web = tmp_path / "output" / "web"
+    assets = tmp_path / "output" / "manuscript" / "assets"
+    web.mkdir(parents=True)
+    assets.mkdir(parents=True)
+    chapter = web / "manuscript__01.html"
+    figure = '<img src="assets/method.png">'
+    original = (
+        "<head></head>"
+        + figure
+        + '<span class="citation" data-cites="fig:method">[@fig:method]</span>'
+        "<code>[author2025]</code> Source [author2025]."
+    )
+    article = (
+        '<style id="fep-publication-ink">body { color: black; }</style>'
+        + figure
+        + '<a href="#fig:method">3</a><figure id="fig:method"></figure>'
+        '<span class="citation" data-cites="author2025">(<a href="#ref-author2025" '
+        'role="doc-biblioref">Author 2025</a>, p. 2)</span><div id="ref-author2025"></div>'
+    )
+    index = web / "index.html"
+    index.write_text(article)
+    chapter.write_text(original)
+    with pytest.raises(ValueError, match="method.png"):
+        driver.style_web_chapters(tmp_path)
+    assert chapter.read_text() == original
+    for body in (b"old", b"new"):
+        (assets / "method.png").write_bytes(body)
+        driver.style_web_chapters(tmp_path)
+        assert (web / "assets" / "method.png").read_bytes() == body
+        rendered = chapter.read_text()
+        assert '<a href="index.html#fig:method">Fig. 3</a>' in rendered
+        assert 'href="index.html#ref-author2025"' in rendered
+        assert "<code>[author2025]</code>" in rendered
+        assert "Author 2025</a>, p. 2" in rendered
+        assert index.read_text() == article
+    index.write_text(article.replace("assets/method.png", "assets/../method.png"))
+    with pytest.raises(ValueError, match="asset"):
+        driver.style_web_chapters(tmp_path)
+
+
+def test_article_and_chapters_use_print_math_operators(tmp_path: Path) -> None:
+    driver = _driver()
+    web = tmp_path / "output" / "web"
+    web.mkdir(parents=True)
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    (manuscript / "preamble.md").write_text(
+        "\\DeclareMathOperator{\\EFE}{G}\n"
+        "\\newcommand{\\R}{\\mathbb{R}}\n"
+        "\\newcommand{\\Code}[1]{\\textbf{#1}}\n"
+    )
+    config = "<script>window.MathJax = window.MathJax || {};</script>"
+    index = web / "index.html"
+    chapter = web / "manuscript__01.html"
+    ink = '<style id="fep-publication-ink">body { color: black; }</style>'
+    index.write_text("<head>" + ink + config + "</head>")
+    chapter.write_text("<head>" + config + "</head>")
+    for _ in range(2):
+        driver.style_web_chapters(tmp_path)
+        for page in (index, chapter):
+            html = page.read_text()
+            assert html.count(r'"EFE": "\\operatorname{G}"') == 1
+            assert html.count(r'"R": "\\mathbb{R}"') == 1
+            assert "textbf" not in html
