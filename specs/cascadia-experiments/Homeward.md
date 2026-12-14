@@ -138,6 +138,11 @@ would miss the change. Compare both the normalizer and the normalized
 weights. The [independent arithmetic checks](test_homeward.py) use
 exact fractions and derive the odor law from habitat marginals.
 
+The [two-location comparison](Support.md) characterizes the unique
+prior at which evidence agrees and checks all 3,900 cue and pair
+combinations. In 541 cases the equal-evidence prior produces opposite
+strict rankings.
+
 ## Reproduce the finite proofs
 
 [Homeward.lean](Homeward.lean) needs the pinned Lean compiler and its standard
