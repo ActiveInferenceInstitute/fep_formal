@@ -27,7 +27,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib
+import json
 import os
+import re
 import subprocess  # nosec B404 - fixed argv, shell=False
 import sys
 import tempfile
@@ -54,7 +56,7 @@ render_sources: Callable[[list[str] | None], int] = importlib.import_module(
 ).main
 
 from fep_formal._paths import resolve_environment
-from fep_formal.output.fsutil import atomic_write_text
+from fep_formal.output.fsutil import atomic_write_bytes, atomic_write_text
 from fep_formal.output.render_fonts import (
     FontProbeError,
     font_coverage_defects,
@@ -188,11 +190,165 @@ def release_lock(lock: Path) -> None:
         )
 
 
+# The pinned renderer applies pandoc-crossref to the combined article only.
+# Its numbered form wraps the math span. A chapter leaves the optional
+# anchor as text after the span. Match only these two Pandoc projections.
+_DISPLAY_START = re.compile(r'<span\s+class="math display">')
+_DISPLAY = re.compile(
+    r'(?P<wrapper><span(?:\s+id="(?P<anchor>eq:[\w:.-]+)")?>)?'
+    r'<span\s+class="math display">\\\[(?P<math>[^<]*?)'
+    r"(?:\\qquad\{\((?P<number>\d+)\)\})?\\\]</span>"
+    r"(?(wrapper)</span>|(?:\s*\{#(?P<label>eq:[\w:.-]+)\})?)"
+)
+_CHAPTER_REF = re.compile(
+    r'<span\s+class="citation"\s+data-cites="((?:eq|sec|fig|tbl):[\w:.-]+)">\[@\1\]</span>'
+)
+_ARTICLE_LINK = re.compile(r'<a\s+href="#((?:eq|sec|fig|tbl):[\w:.-]+)">([\d.]+)</a>')
+_ARTICLE_CITE = re.compile(
+    r'<span\s+class="citation"\s+data-cites="([^"]+)">.*?</span>', re.DOTALL
+)
+_CHAPTER_CITE = re.compile(
+    r"<code\b[^>]*>.*?</code>|\[([\w.:-]+(?:;\s+[\w.:-]+)*)\]", re.DOTALL
+)
+
+
+def _link_citations(article: str, chapters: dict[Path, str]) -> dict[Path, str]:
+    """Copy each citeproc group in reading order, preserving locators."""
+    groups = list(_ARTICLE_CITE.finditer(article))
+    keys = {group[1] for group in groups}
+    pending = iter(groups)
+
+    def cite(match: re.Match[str]) -> str:
+        if not match[1]:  # Literal code.
+            return match[0]
+        key = re.sub(r";\s+", " ", match[1])
+        if key not in keys:
+            return match[0]
+        group = next(pending, None)
+        if group is None or group[1] != key:
+            raise ValueError(f"chapter citation differs from article at {key}")
+        return group[0].replace('href="#ref-', 'href="index.html#ref-')
+
+    result = {p: _CHAPTER_CITE.sub(cite, text) for p, text in chapters.items()}
+    rendered = [m[1] for text in result.values() for m in _ARTICLE_CITE.finditer(text)]
+    if rendered != [group[1] for group in groups]:
+        raise ValueError("chapter citations do not cover the article")
+    return result
+
+
+def _copy_web_assets(web: Path, pages: Sequence[str]) -> None:
+    """Publish only the flat assets referenced by the pinned HTML projection."""
+    names = {
+        name
+        for page in pages
+        for name in re.findall(r'(?:src|href)="assets/([^"]+)"', page)
+    }
+    source = web.parent / "manuscript" / "assets"
+    target = web / "assets"
+    if source.is_symlink() or target.is_symlink():
+        raise ValueError("web asset directories must be local")
+    for name in sorted(names):
+        if (
+            not re.fullmatch(r"[\w.-]+", name)
+            or not (source / name).is_file()
+            or (source / name).is_symlink()
+        ):
+            raise ValueError(f"invalid or missing manuscript asset {name}")
+    for name in sorted(names):
+        atomic_write_bytes(target / name, (source / name).read_bytes())
+
+
+def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]:
+    """Reuse the article's numbering only if every displayed formula agrees."""
+    equations = list(_DISPLAY.finditer(article))
+    if len(equations) != len(_DISPLAY_START.findall(article)):
+        raise ValueError("unrecognized article equation markup")
+    numbers: dict[str, str] = {}
+    for position, equation in enumerate(equations, 1):
+        if not equation["wrapper"] or equation["number"] != str(position):
+            raise ValueError(f"missing or out-of-order article equation {position}")
+        if anchor := equation["anchor"]:
+            if anchor in numbers:
+                raise ValueError(f"duplicate article equation {anchor}")
+            numbers[anchor] = equation["number"]
+    targets = set(re.findall(r'id="([^"]+)"', article))
+    for label, number in _ARTICLE_LINK.findall(article):
+        if numbers.setdefault(label, number) != number or label not in targets:
+            raise ValueError(f"inconsistent article reference {label}")
+    remaining = iter(equations)
+
+    def display(match: re.Match[str]) -> str:
+        row = next(remaining, None)
+        if row is None:
+            raise ValueError("extra chapter equation")
+        if match["wrapper"]:
+            agrees = match[0] == row[0]  # Already projected.
+        else:
+            agrees = (
+                not match["number"]
+                and match["label"] == row["anchor"]
+                and match["math"].split() == row["math"].split()
+            )
+        if not agrees:
+            raise ValueError(f"chapter differs from article equation {row['number']}")
+        return row[0]
+
+    def link(match: re.Match[str]) -> str:
+        anchor = match[1]
+        if anchor not in numbers:
+            raise ValueError(f"unknown chapter reference {anchor}")
+        prefix = anchor.split(":", 1)[0].capitalize()
+        return f'<a href="index.html#{anchor}">{prefix}. {numbers[anchor]}</a>'
+
+    result = {}
+    for path, text in chapters.items():
+        numbered, count = _DISPLAY.subn(display, text)
+        if count != len(_DISPLAY_START.findall(text)):
+            raise ValueError(f"unrecognized chapter equation markup in {path.name}")
+        result[path] = _CHAPTER_REF.sub(link, numbered)
+    if next(remaining, None) is not None:
+        raise ValueError("chapter equations do not cover the combined article")
+    return result
+
+
+def _web_operators(preamble: Path, pages: dict[Path, str]) -> None:
+    """Provide the print edition's simple math operators to MathJax."""
+    marker = "window.MathJax = window.MathJax || {};"
+    if not any(marker in text for text in pages.values()):
+        return
+    source = preamble.read_text(encoding="utf-8")
+    # Only these plain declarations have a direct MathJax counterpart.
+    # Do not include print layout commands or arbitrary TeX in the script.
+    macros = {
+        name: rf"\operatorname{{{symbol}}}"
+        for name, symbol in re.findall(
+            r"^\\DeclareMathOperator\{\\([A-Za-z]+)\}\{([A-Za-z]+)\}$",
+            source,
+            re.MULTILINE,
+        )
+    }
+    macros.update(
+        re.findall(
+            r"^\\newcommand\{\\([A-Za-z]+)\}\{(\\(?:mathbb|widetilde)\{[A-Za-z]+\})\}$",
+            source,
+            re.MULTILINE,
+        )
+    )
+    config = (
+        "window.MathJax.tex = Object.assign({}, window.MathJax.tex, {macros: "
+        + json.dumps(macros, sort_keys=True)
+        + "});"
+    )
+    for path, text in pages.items():
+        if config not in text:
+            pages[path] = text.replace(marker, marker + "\n" + config, 1)
+
+
 def style_web_chapters(project_root: Path) -> None:
-    """Share the article's authored ink with each standalone HTML chapter.
+    """Share the article's equation numbers and ink with the HTML chapters.
 
     Pandoc includes the front matter in the combined article, but a standalone
-    chapter receives only the shared template defaults. Copy just the labelled
+    chapter receives only the shared template defaults. Copy the labelled
     style block to each chapter after those defaults. A PDF-only render has no
     chapter pages and needs no web postprocessing.
     """
@@ -208,13 +364,22 @@ def style_web_chapters(project_root: Path) -> None:
     if not (start and end and css.strip()):
         raise ValueError("missing publication style in web article")
     style = start + css + end
-    for chapter in chapters:
-        text = chapter.read_text(encoding="utf-8")
-        if style in text:
-            continue
+    originals = {chapter: chapter.read_text(encoding="utf-8") for chapter in chapters}
+    numbered = _number_chapters(article, originals)
+    rendered = _link_citations(article, numbered)
+    index = web / "index.html"
+    rendered[index] = article
+    _web_operators(project_root / "docs" / "manuscript" / "preamble.md", rendered)
+    _copy_web_assets(web, list(rendered.values()))
+    if (rendered_article := rendered.pop(index)) != article:
+        atomic_write_text(index, rendered_article)
+    for chapter, text in rendered.items():
         if "</head>" not in text:
             raise ValueError(f"missing HTML head in {chapter.name}")
-        atomic_write_text(chapter, text.replace("</head>", style + "\n</head>", 1))
+        if style not in text:
+            text = text.replace("</head>", style + "\n</head>", 1)
+        if text != originals[chapter]:
+            atomic_write_text(chapter, text)
 
 
 def render_publication(
@@ -308,7 +473,7 @@ def render_publication(
     try:
         style_web_chapters(project_root)
     except (OSError, ValueError) as error:
-        print(f"FAIL: web chapter styling: {error}")
+        print(f"FAIL: web chapter projection: {error}")
         return 1
     return 0
 
