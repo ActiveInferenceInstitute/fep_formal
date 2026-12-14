@@ -5,8 +5,9 @@
 FEP_Formal is a standalone 168-topic FEP / Active Inference / Bayesian
 Mechanics / Information Geometry / Thermodynamics catalog with Lean 4 source,
 Hermes integration, OpenGauss SQLite persistence, deterministic manuscript
-artifacts and strict reports. The repository is `fep_formal`; the Python
-distribution/import namespace is `fep_formal` and the executable is `fep-formal`.
+artifacts and strict reports. The repository is `fep_formal`; the
+Python distribution and executable are `fep-formal`, and the import namespace is
+`fep_formal`.
 Preserve those package, CLI, environment-variable and Lean namespace interfaces
 when updating project-facing prose. Legacy `fep_lean` imports, `fep-lean`
 commands and public `FEP_LEAN_` variables are deprecated aliases through 2.x;
@@ -347,6 +348,19 @@ statements and source pair.
 Do not claim Lean verification from catalog mode or from generated manuscript
 values. Native compilation and full Hermes/OpenGauss execution are distinct
 evidence planes; state exactly which validated receipt supports a claim.
+
+## Reviewing a change to a mathematical claim
+
+1. Identify the topic and inspect its source and assumption review using
+   [the worked example](README.md#follow-a-claim-to-its-assumptions).
+2. Compare quantifiers, supports and finiteness conditions in the theorem,
+   the semantic review and the manuscript. For a policy score also record
+   the horizon, preference law and optimization direction.
+3. Follow the [specification contract](specs/AGENTS.md) for historical evidence.
+   Link a moved target from a maintained guide when a receipt binds the old text.
+4. Select the [check tier](CONTRIBUTING.md#check-tiers) for the files changed.
+   Distinguish source inspection, numerical checks and native compilation in
+   the review record. Identify the declaration actually checked.
 
 ## Ordinary pull request integration
 
