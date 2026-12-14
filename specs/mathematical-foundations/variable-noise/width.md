@@ -18,8 +18,8 @@ $$
 For a ratio floor strictly between $1/V$ and $1/U$, some freely chosen
 preference reverses the ranking and every preference preserving both
 margins gives a positive gap. Here $W$ measures the length of this open
-interval. Maximizing the length in the upper bound, $V-U$, is a separate
-question. No probability distribution over preferences is assumed.
+interval. The [coordinate comparison](coordinates.md) proves that the upper span
+$V-U$ and the relative change $V/U$ peak at deterministic flips. No probability distribution over preferences is assumed.
 
 ## Which noise levels maximize the width?
 

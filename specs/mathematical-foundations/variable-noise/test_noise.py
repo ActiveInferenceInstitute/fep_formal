@@ -6,6 +6,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 import check
+import compare
 import peak
 import verify
 
@@ -76,9 +77,28 @@ class ThresholdTests(unittest.TestCase):
         self.assertIn(f"for (const e of [{first}, {second}])", page)
         self.assertIn("Math.sqrt(2 / 3) - 2 / 3", page)
 
+    def test_coordinates(self):
+        fair = compare.transform((Q(1), Q(1)), (Q(1), Q(1)))
+        self.assertEqual(fair["floor"], (0, 0))
+        self.assertEqual(fair["span"], (0, 0))
+        self.assertEqual(fair["ratio"], (1, 1))
+        cells = compare.transform((Q(2), Q(3)), (Q(4), Q(5)))
+        self.assertEqual(cells["floor"], (Q(1, 12), Q(3, 10)))
+        self.assertEqual(cells["span"], (1, 3))
+        self.assertEqual(cells["ratio"], (Q(4, 3), Q(5, 2)))
+        with self.assertRaisesRegex(ValueError, "ordered threshold"):
+            compare.transform((Q(2), Q(4)), (Q(3), Q(5)))
+
+    def test_coordinate_data_marker(self):
+        marker = "const data = [];"
+        self.assertEqual(compare.projection(marker, [[1]]), "const data = [[1]];")
+        for invalid in ("", marker + "\n" + marker):
+            with self.assertRaisesRegex(ValueError, "coordinate data"):
+                compare.projection(invalid, [])
+
     def test_theorem_audit(self):
         names = verify.inventory()
-        self.assertEqual(len(names), 49)
+        self.assertEqual(len(names), 67)
         lines = [f"'{name}' depends on axioms: [propext]" for name in sorted(names)]
         verify.validate(names, "\n".join(lines))
         for invalid in [
