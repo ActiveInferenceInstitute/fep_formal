@@ -505,6 +505,35 @@ uv run --frozen --no-sync python "$slice/verify_native.py" --check \
   --gnn-root "$GNN_ROOT" --receipt "$receipt"
 ```
 
+## Lockfile review
+
+What survives a change to a locked dependency? The
+[dependency update](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/636)
+changed only `uv.lock` among the six GNN files in the W2 record.
+All 323 FEP files matched. With the previous record the source
+check refused both channels before numerical agreement could be used
+as evidence.
+
+The reviewed source pair is FEP `717a2279cf1e7509b046599e5020ff7addd63553` and
+[GNN `aaf21d32`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/aaf21d3273f60a667bf3f11fd14bc461f253823a).
+Both emitted documents differ from the earlier versions only in
+`source_commit`, `pipeline_commit` and `pipeline_owners_sha256`.
+The scalar JAX source, canonical scaffold and Lean probe matched the
+previous bytes. Four CPython versions reproduced the scaffold.
+
+The [native receipt](native_receipt_20261214_fep717a227_gnnaaf21d3.json)
+records the 26 compiled imports and 12 static results for the OU channel.
+These bounds concern binary64 coefficient approximations and a prediction
+in real arithmetic. Executing the generated program and verifying its
+numerical output require separate evidence.
+
+For each dependency review, check the proposed lockfile against the
+[bound files](../gnn-bridge-w2-source-custody/source-pin.json) before
+approving the pair. Run `bridge status` and both `bridge emit --check`
+commands against the exact candidate. On drift, compare the owner
+inventories and regenerated documents, then compile and check a fresh
+receipt. Preserve earlier receipts with their own source identifiers.
+
 ## Dependency checkpoint
 
 The W2 source record pairs FEP `37c07422247fe4ceb8391fc2297a9c163e4651d5`
