@@ -208,17 +208,18 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`37c07422247fe4ceb8391fc2297a9c163e4651d5` and six GNN owners at
-`325dc92c138d82680894857cb055502e5e16a9f5`. These revisions identify the
+`717a2279cf1e7509b046599e5020ff7addd63553` and six GNN owners at
+`aaf21d3273f60a667bf3f11fd14bc461f253823a`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-The changed GNN owners are `pyproject.toml` and `uv.lock`. All six
-GNN owners match the named source, and the 323 FEP owner hashes
-are unchanged. The [dependency checkpoint](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#dependency-checkpoint)
-checks both projected documents and the scalar OU proof. It gives no
-Julia or cross-platform package qualification.
+The [lockfile review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lockfile-review)
+isolates the effect of a dependency update. Only `uv.lock` changed within
+these inventories. The finite and continuous channels, emitted scalar
+program and Lean statements retain their previous meaning. The
+[earlier checkpoint](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#dependency-checkpoint)
+also changed the package metadata.
 
-The preceding checkpoint paired FEP `a2e373b6083421a38632f77f8ddca2b39d85984e`
+An earlier verifier review paired FEP `a2e373b6083421a38632f77f8ddca2b39d85984e`
 with GNN `6afbe61780837238cda9fde008b33ae539b3a818`.
 Only [`LeanVerifier`](../../../src/fep_formal/verification/lean_verifier.py)
 changed among the 323 FEP owners at that checkpoint.
