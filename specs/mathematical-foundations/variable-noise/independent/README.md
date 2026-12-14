@@ -59,6 +59,8 @@ The [preference optimization](decisions.md) proves that these two
 radii give the first attainable ties. It characterizes strict reversal
 and the open interval separating the two preference families. This
 result assumes the specified binary channel and unit costs.
+[The range proof](attainment.md) fills the entire interval between
+the optimal gap and the neutral gap, including both endpoints.
 
 ## Replay and inspect the assumptions
 
@@ -70,9 +72,9 @@ python3 -I -B specs/mathematical-foundations/variable-noise/independent/replay.p
 python3 -B specs/mathematical-foundations/variable-noise/independent/test_replay.py
 ```
 
-The runner checks the library digest, combines the eight files in dependency
+The runner checks the library digest, combines the nine files in dependency
 order and submits one fresh source file to jsCoq. The JSON output includes
-the eight source digests, all 88 dependency reports and the seven final
+the nine source digests, all 96 dependency reports and the nine final
 signatures checked against the [expected statements](statements.json). The allowlist admits only the two decisions used by classical
 Dedekind reals, functional extensionality and classical logic. The pinned
 engine may warn that evaluation falls back to call-by-value. Its warning is
