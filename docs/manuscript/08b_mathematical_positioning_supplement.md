@@ -26,7 +26,7 @@ A reusable result passport has the following components:
 
 $$
 \mathcal R=(X,\mathcal P,\Theta,K,\Phi,A,T,W,B,E).
-$$
+$$ {#eq:mathematical-record}
 
 Here $X$ is the state or outcome carrier; $\mathcal P$ the class of laws;
 $\Theta$ a parameter space; $K$ a transition or observation kernel;
@@ -108,14 +108,14 @@ For $n$ outcomes, the probability simplex is
 
 $$
 \Delta_{n-1}=\{p\in\mathbb R^n:p_i\geq0,\ \sum_i p_i=1\}.
-$$
+$$ {#eq:probability-simplex}
 
 Its relative interior has strictly positive masses and tangent vectors obey
 $\sum_i v_i=0$. On that interior the categorical Fisher pairing is
 
 $$
 g_p(v,w)=\sum_i\frac{v_iw_i}{p_i}.
-$$
+$$ {#eq:simplex-fisher-metric}
 
 The ambient coordinate count is $n$, whereas the simplex dimension is $n-1$.
 A singular ambient representation can therefore coexist with a positive
@@ -145,7 +145,7 @@ Gram matrix is
 $$
 I_{ab}(\theta)=\mathbb E_\theta[
 \partial_a\log p_\theta(X)\,\partial_b\log p_\theta(X)].
-$$
+$$ {#eq:parametric-fisher-information}
 
 On full support, differentiability and normalization center finite scores in an
 $(n-1)$-dimensional space. Hence a $d$-parameter finite model has
@@ -365,7 +365,7 @@ kernel $K$ has a normalized law in each row. Write
 $$
 (K_*p)(b)=\sum_{a\in A}p(a)K(a,b),\qquad
 \mathcal E_A(p)=\sum_{a\in A}p(a)\,\delta_a.
-$$
+$$ {#eq:finite-kernel-pushforward}
 
 The coefficients in the native measure are embedded into
 $\mathbb R_{\geq0}\cup\{\infty\}$; the expression above abbreviates that
@@ -375,7 +375,7 @@ commutation law is
 
 $$
 \mathcal E_B(K_*p)=\mathcal E(K)_*\mathcal E_A(p).
-$$
+$$ {#eq:embedded-kernel-prediction}
 
 `FEP.NativeBlanket.embeddedPredictive_eq_comp` proves this equality.
 `embeddedLaw_apply_singleton` recovers every source mass, while
@@ -384,7 +384,7 @@ observable $f$, `embeddedLaw_integral_eq_sum` proves
 
 $$
 \int_A f\,d\mathcal E_A(p)=\sum_{a\in A}p(a)f(a).
-$$
+$$ {#eq:embedded-expectation}
 
 The proof strategy reduces equality of finite discrete measures to equality
 on singletons, expands the finite integral, and uses nonnegativity and
@@ -397,7 +397,7 @@ There is a second commuting law for chronological composition:
 $$
 \mathcal E(L\circ K)=\mathcal E(L)\circ\mathcal E(K),\qquad
 \mathcal E(\mathrm{id}_A)=\mathrm{id}_A.
-$$
+$$ {#eq:embedded-kernel-composition}
 
 Here $K$ acts first and $L$ second. The source witnesses are
 `FEP.NativeBlanket.embeddedKernel_comp` and `embeddedKernel_identity`.
@@ -429,7 +429,7 @@ $$
 z_\pi(o)=\sum_s p_\pi(s)L(s,o)>0,
 \qquad
 r_\pi(s\mid o)=\frac{p_\pi(s)L(s,o)}{z_\pi(o)}.
-$$
+$$ {#eq:policy-evidence-posterior}
 
 `FEP.ActiveInference.posteriorState_mul_evidence` proves the reconstruction
 identity $r_\pi(s\mid o)z_\pi(o)=p_\pi(s)L(s,o)$. This connects the
@@ -441,7 +441,7 @@ For a recognition law $q$, the maintained posterior-form objective is
 $$
 F(q,o,\pi)=D_{\mathrm{fin}}(q\Vert r_\pi(\cdot\mid o))
            -\log z_\pi(o).
-$$
+$$ {#eq:policy-vfe-posterior-gap}
 
 The exact statement is
 
@@ -449,7 +449,7 @@ $$
 F(q,o,\pi)\geq-\log z_\pi(o),\qquad
 F(q,o,\pi)=-\log z_\pi(o)\ \Longleftrightarrow\
 q=r_\pi(\cdot\mid o).
-$$
+$$ {#eq:policy-vfe-bound-equality}
 
 The witnesses are
 `FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy` and
@@ -487,7 +487,7 @@ Fisher matrix and tangent pairing are constructed from the scores:
 $$
 I=\sum_xp(x)s(x)s(x)^\mathsf T,\qquad
 g(v,w)=\sum_xp(x)\langle s(x),v\rangle\langle s(x),w\rangle.
-$$
+$$ {#eq:score-quadratic-form}
 
 This Gram form proves symmetry and $g(v,v)\geq0$ without a differentiability
 or invertibility premise. Under full support,
@@ -495,7 +495,7 @@ or invertibility premise. Under full support,
 $$
 g(v,v)=0\ \Longleftrightarrow\
 \langle s(x),v\rangle=0\quad\hbox{for every }x.
-$$
+$$ {#eq:score-nullspace}
 
 `FEP.InformationGeometry.fisherMetric_eq_zero_iff` proves this
 characterization by reducing a zero sum of nonnegative terms to zero at
@@ -509,7 +509,7 @@ support and identifiability and derives
 $$
 I(p)=\frac{1}{p(1-p)},\qquad
 \nabla^{\mathrm{nat}}F=p(1-p)\,\partial_pF.
-$$
+$$ {#eq:bernoulli-natural-gradient}
 
 The declarations are
 `FEP.InformationGeometry.bernoulli_fisherMatrix_entry` and
@@ -537,7 +537,7 @@ For $v>0$, its mean-coordinate Fisher information is $1/v$ and
 $$
 D_{\mathrm{KL}}\bigl(N(m,v)\Vert N(m',v)\bigr)
  =\frac{(m-m')^2}{2v}.
-$$
+$$ {#eq:gaussian-fixed-variance-kl}
 
 `FEP.GaussianInformationGeometry.FixedVarianceGaussian.klDiv_law_eq_meanSquare`
 proves the native extended-real equality after establishing absolute
@@ -563,7 +563,7 @@ when
 $$
 w_{ab}\geq0,\qquad \sum_bw_{ab}=p(a),\qquad
 \sum_{a,b}w_{ab}d(a,b)\leq D.
-$$
+$$ {#eq:distortion-feasible-set}
 
 The row-sum condition derives normalization of $w$; no second probability
 carrier is introduced. Nonnegativity and the fixed source imply
@@ -575,7 +575,7 @@ The objective is represented by the entropy identity
 $$
 I_w(A;B)=H(w_A)+H(w_B)-H(w),\qquad
 H(u)=-\sum_i u_i\log u_i,
-$$
+$$ {#eq:coupling-mutual-information}
 
 using the continuous zero-safe entropy function on the boundary. Continuity
 is proved on the mass coordinates, and the source identifies this expression
@@ -585,7 +585,7 @@ compactness and continuity give
 $$
 \exists w^*\in\mathcal F_D\quad
 \forall w\in\mathcal F_D:\ I_{w^*}(A;B)\leq I_w(A;B).
-$$
+$$ {#eq:minimum-information-coupling}
 
 `FEP.VariationalDuality.rateDistortion_exists_minimizer` is the exact
 attainment witness. The proof first obtains a coordinate minimizer, then
@@ -632,7 +632,7 @@ $$
 V_0(b)=0,\qquad
 V_{h+1}(b)=\min_a\left\{
 c_h(b,a)+\sum_oP(o\mid b,a)V_h(U(b,a,o))\right\}.
-$$
+$$ {#eq:finite-horizon-belief-recursion}
 
 All relevant carriers are finite and the action carrier is nonempty. The
 minimum is therefore attained at each node. The proof constructs an optimal
@@ -685,7 +685,7 @@ identity is
 $$
 G(\pi)=H(p_\pi(O),r)-I_{p_\pi}(S;O)
       =D_{\mathrm{fin}}(p_\pi(O)\Vert r)+H_{p_\pi}(O\mid S).
-$$
+$$ {#eq:efe-risk-ambiguity-identity}
 
 Here the first $H$ is cross-entropy, while the last is conditional entropy
 under the policy's actual predicted state/observation joint.
@@ -703,20 +703,20 @@ policy law is
 $$
 Q^*(\pi)=\frac{a(\pi)e^{-\gamma c(\pi)}}{Z},\qquad
 Z=\sum_\pi a(\pi)e^{-\gamma c(\pi)}.
-$$
+$$ {#eq:gibbs-policy-law}
 
 The formal objective over normalized candidate laws is
 
 $$
 \mathcal J(Q)=\mathbb E_Q[c]+\gamma^{-1}D_{\mathrm{fin}}(Q\Vert a).
-$$
+$$ {#eq:regularized-policy-cost}
 
 `FEP.EFEPolicy.efeControlObjective_sub_eq_kl` proves the exact gap
 
 $$
 \mathcal J(Q)-\mathcal J(Q^*)
  =\gamma^{-1}D_{\mathrm{fin}}(Q\Vert Q^*).
-$$
+$$ {#eq:policy-gibbs-gap}
 
 The Gibbs certificate proves $Q^*$ is normalized and strictly positive;
 the gap, nonnegativity, and zero-separation prove unique optimality.
@@ -745,7 +745,7 @@ The scalar transition $\overline K_t$ satisfies the rowwise relation
 $$
 \pi_*K_t(x,\cdot)=\overline K_t(\pi(x),\cdot)
 \quad\hbox{for every full state }x.
-$$
+$$ {#eq:projected-one-step-kernel}
 
 `FEPComposed.H3CaseStudy.arbitrary_state_projection_native` proves this
 intertwining for arbitrary full states, including states outside the scalar
@@ -757,7 +757,7 @@ of a finite path, `full_native_path_projection` proves
 $$
 \Pi_*\mathbb P^{\mu}_{t_0,\ldots,t_h}
  =\overline{\mathbb P}^{\pi_*\mu}_{t_0,\ldots,t_h}.
-$$
+$$ {#eq:projected-grid-law}
 
 The proof proceeds by finite-path induction, transporting each composition
 product through the observation map. It does not infer equality of path laws
@@ -788,7 +788,7 @@ law with its coordinate-reversed joint. The result is
 $$
 D_{\mathrm{KL}}(P_{\mathrm{grid}}\Vert P_{\mathrm{rev}})
  =2(1-e^{-1})>0.
-$$
+$$ {#eq:grid-reversal-gap}
 
 This expression restates
 `FEPComposed.H3CaseStudy.finite_grid_kl` with the source's
@@ -827,14 +827,14 @@ $$
 \mathcal D=\operatorname{tr}(QH)
           +(\operatorname{div}Q)\cdot g
           +(Qg)\cdot d\log p.
-$$
+$$ {#eq:mechanics-divergence-expansion}
 
 Under the stated coupling $d\log p=-g$, skewness cancels the quadratic
 term and skew/symmetric pairing cancels the trace term. What remains is
 
 $$
 \mathcal D=(\operatorname{div}Q)\cdot g.
-$$
+$$ {#eq:mechanics-remainder}
 
 `FEP.GeometricMechanics.fep168_weightedDivergence_eq_remainderDot`
 proves that identity. The data called $H$ and $DQ$ are finite matrix inputs;
@@ -851,7 +851,7 @@ $r=\operatorname{div}Q$,
 
 $$
 \mathcal D^2\leq(r\cdot r)(g\cdot g).
-$$
+$$ {#eq:mechanics-remainder-bound}
 
 The proof is finite Cauchy--Schwarz, and an aligned witness attains equality.
 This yields a quantitative statement with observable premise slots: a bound
@@ -865,7 +865,7 @@ $M$, `FEP.GeometricMechanics.fep167_frobenius_pythagoras` proves
 
 $$
 \lVert H-M\rVert_F^2=\lVert H-S(H)\rVert_F^2+\lVert S(H)-M\rVert_F^2,
-$$
+$$ {#eq:symmetric-matrix-projection}
 
 and `fep167_projection_unique` identifies the unique Frobenius minimizer.
 The proof splits the residual into orthogonal skew and symmetric parts.
@@ -901,7 +901,7 @@ identity
 
 $$
 \mathcal E_B(f_*p)=f_*\mathcal E_A(p).
-$$
+$$ {#eq:embedded-map-pushforward}
 
 For statistical reparameterization $\theta=\psi(\eta)$, the geometric
 square is expressed through its derivative:
@@ -910,7 +910,7 @@ $$
 I_\eta=J_\psi^\mathsf T I_\theta J_\psi,
 \qquad
 g_\eta(u,v)=g_\theta(J_\psi u,J_\psi v).
-$$
+$$ {#eq:fisher-coordinate-pullback}
 
 `FEP.InformationGeometry.pullbackMetric_comp` proves that successive
 Jacobian pullbacks agree with the composite pullback. Positivity under an
@@ -930,7 +930,7 @@ measure identity:
 
 $$
 P_O(do)\,P(ds\mid o)=P_S(ds)\,P(do\mid s),
-$$
+$$ {#eq:bayes-joint-measure}
 
 with coordinate order stated explicitly. A native inverse kernel is often
 unique only under predictive-almost-everywhere equivalence. Composition of
@@ -960,7 +960,7 @@ MSE:
 $$
 \mathbb E_n[(\widehat\theta_n-\theta)^2]
  =\frac{\sigma}{2\sigma+n},\qquad \sigma>0.
-$$
+$$ {#eq:estimator-square-risk}
 
 Here $\sigma$ denotes the source's positive observation-noise variance
 parameter, not a standard deviation. `FEPComposed.H3CaseStudy.consistency_mse`
@@ -1084,7 +1084,7 @@ $\theta$ satisfies
 
 $$
 \mathbb E\exp\!\left(\frac{\langle X,\theta\rangle^2}{a^2}\right)\leq2.
-$$
+$$ {#eq:subgaussian-projection-condition}
 
 Its statement `thm:main` supplies one absolute, dimension-independent
 constant $C$ with
@@ -1093,7 +1093,7 @@ $$
 \operatorname{Ent}_\mu(f^2)
  \leq Ca^2\int\lVert\nabla f\rVert^2\,d\mu,
  \qquad f\in C_c^\infty(\mathbb R^n).
-$$
+$$ {#eq:log-sobolev-inequality}
 
 The hypothesis is stronger than a covariance bound: it controls the tails of
 every linear functional. It does not require a smooth density or a strictly
@@ -1123,7 +1123,7 @@ establishes the entropy-dissipation identity
 $$
 \frac{dH_t}{dt}=-\mathcal I_t,\qquad
 \mathcal I_t=\int r_t\lVert\nabla\log r_t\rVert^2\,d\mu,
-$$
+$$ {#eq:entropy-dissipation}
 
 and, for $L>0$, extends an inequality $\operatorname{Ent}_\mu(f^2)\leq L
 \int\lVert\nabla f\rVert^2d\mu$ to $f=\sqrt{r_t}$, then
@@ -1131,7 +1131,7 @@ and, for $L>0$, extends an inequality $\operatorname{Ent}_\mu(f^2)\leq L
 $$
 H_t\leq\frac L4\mathcal I_t,
 \qquad H_t\leq e^{-4t/L}H_0.
-$$
+$$ {#eq:entropy-decay}
 
 This is a conditional derivation and a proposed proof obligation, not a new
 repository theorem. It fixes the coefficient convention, the orientation
@@ -1159,7 +1159,7 @@ large dimension,
 $$
 I(S;W\mid B,BS)
  \leq\frac{H(W)}t+Cd+C\log(2+\log L),
-$$
+$$ {#eq:replica-information-bound}
 
 where $k=2\lfloor d/16\rfloor$, $t=k+1$, and $B$ has $4k$ rows. Entropy
 is in nats. These counts are part of this result unit, rather than free
@@ -1173,7 +1173,7 @@ the independent projection, the key comparison is
 
 $$
 tI(S;W\mid B,BS)\leq H(W)+K-K'.
-$$
+$$ {#eq:replica-entropy-balance}
 
 The difference $K-K'$ is the information lost under that particular
 observation map. Bounding $K$ alone would discard the useful dependence
@@ -1228,7 +1228,7 @@ than arbitrary dependence between agents [@openaiMathDilutedSpin2026]. With
 $$
 Z_N=\sum_{\sigma\in\{-1,1\}^N}e^{-H_N(\sigma)},
 \qquad F_N=\frac1N\mathbb E\log Z_N,
-$$
+$$ {#eq:spin-partition-pressure}
 
 the manuscript's `main:theorem` identifies the limit of $F_N$ with an
 infimum over finite hierarchy depths and trial laws. The associated
@@ -1255,7 +1255,7 @@ certificate yields
 $$
 \mathbb E_q[E]+\beta^{-1}D(q\Vert a)
  =-\beta^{-1}\log Z+\beta^{-1}D(q\Vert g).
-$$
+$$ {#eq:gibbs-free-energy-gap}
 
 With the uniform reference on $\{-1,1\}^N$ and $\beta=1$, the normalized
 partition is $2^{-N}Z_N$. Its minimum free-energy value is therefore
@@ -1297,7 +1297,7 @@ absolute value at most $\beta B$, then
 
 $$
 e^{-m\beta B}\leq Z\leq e^{m\beta B}.
-$$
+$$ {#eq:perceptron-partition-bound}
 
 For an unnormalized counting measure, its total mass contributes an
 additional log-normalization term. This bound explains why a finite
@@ -1366,7 +1366,7 @@ Borel targets $\mu,\nu$ supported on $Y$, the manuscript's
 $$
 \lVert T_\mu-T_\nu\rVert_{L^2(\rho)}
  \leq C(K,Y)W_2(\mu,\nu)^{1/3}.
-$$
+$$ {#eq:brenier-map-stability}
 
 The quadratic-cost optimal maps are defined up to source-null sets. Targets
 may be atomic or singular, and the constant does not acquire dependence on
@@ -1383,7 +1383,7 @@ approximation. The last balance has the form
 $$
 \lVert\nabla u-\nabla v\rVert_{L^2(\rho)}^2
  \leq C\left(h^{-2}\lVert u-v\rVert_{L^2(\rho)}^2+h\right).
-$$
+$$ {#eq:convex-gradient-estimate}
 
 With a potential difference of order $W_2$, choosing $h$ of order
 $W_2^{2/3}$ explains the final map exponent. The three-cell construction
@@ -1451,7 +1451,7 @@ dimension formula is
 $$
 \underline{\dim}_{\mathrm H}\mu
  =\min\!\left(1,\frac{h_{\mathrm{RW}}}{\chi}\right),
-$$
+$$ {#eq:stationary-measure-dimension}
 
 with a common logarithm base and contraction exponent $\chi>0$.
 It concerns measure Hausdorff dimension, not absolute continuity
@@ -1475,7 +1475,7 @@ $$
 \mu\left(\bigcap_{i=1}^k T^{-t_i}A_i\right)
  \longrightarrow\prod_{i=1}^k\mu(A_i),
  \qquad\min_{i<k}(t_{i+1}-t_i)\longrightarrow\infty.
-$$
+$$ {#eq:multiple-mixing-limit}
 
 All times are iterates of one transformation. No standardness or countable
 generation of the original probability space is imposed in this main
@@ -1520,7 +1520,7 @@ state set to $X$, and every positive integer time:
 $$
 \mathbb E\lVert f(Z_t)-f(Z_0)\rVert^p
  \leq K^p t\,\mathbb E\lVert f(Z_1)-f(Z_0)\rVert^p.
-$$
+$$ {#eq:markov-type-inequality}
 
 The manuscript's main theorem asserts that existence of such a bound for
 some $p>1$ forces an equivalent uniformly convex norm. Together with the
@@ -1571,7 +1571,7 @@ $$
  \left(\frac1t\sum_{s=1}^tA^s\right)_{ij}
  \lVert x_i-x_j\rVert_1^2,
  \qquad C=12\sqrt{21}.
-$$
+$$ {#eq:metric-markov-cotype}
 
 Zero stationary masses are allowed. The $y_i$ are existentially chosen
 in the ambient space; they are not required to be specified linear
@@ -1695,7 +1695,7 @@ a reproducible set overlap, such as
 
 $$
 J(U,V)=\frac{\lvert U\cap V\rvert}{\lvert U\cup V\rvert}
-$$
+$$ {#eq:jaccard-overlap}
 
 when the union is nonempty. Empty-union behavior is part of the declared
 implementation. The comparison is deterministic editorial geometry. It
@@ -1810,7 +1810,7 @@ two finite laws $p,q$ and the pointwise premise
 
 $$
 \forall x,\quad p(x)\ne0\ \Longrightarrow\ q(x)>0.
-$$
+$$ {#eq:finite-support-domination}
 
 It concludes an equality between native extended-real KL of their embedded
 laws and `ENNReal.ofReal` of the finite functional. The English explanation
@@ -1906,7 +1906,7 @@ Euclidean distance is
 
 $$
 d_{ij}^2=\sum_{a=1}^m(z_{ia}-z_{ja})^2.
-$$
+$$ {#eq:embedding-distance}
 
 For binary inputs this counts coordinates assigned to exactly one endpoint.
 Each coordinate has unit weight. Domain, carrier, and hypothesis groups
@@ -1932,7 +1932,7 @@ Gram matrix is
 
 $$
 B=-\frac12H D^{(2)}H.
-$$
+$$ {#eq:centered-gram-matrix}
 
 Since the input distances are Euclidean, exact $B$ is positive semidefinite
 and equals the Gram matrix of the centered feature rows. Its positive
@@ -1963,7 +1963,7 @@ $$
  \frac{\sum_{i<j}(d_{ij}-\widehat d_{ij})^2}
       {\sum_{i<j}d_{ij}^2}
  \right)^{1/2},
-$$
+$$ {#eq:embedding-stress}
 
 where $\widehat d_{ij}$ is distance in the two-axis projection. The numerical
 stress uses the internal Decimal coordinates before publication rounding;
@@ -2088,7 +2088,7 @@ The prospective rank theorem is
 $$
 \operatorname{rank}I=\operatorname{rank}A
  \leq\min(d,\lvert S\rvert-1).
-$$
+$$ {#eq:fisher-score-rank}
 
 The proof route is explicit: establish the Gram-kernel identity, then use
 centering to show that the nonzero vector

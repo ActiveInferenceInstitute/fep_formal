@@ -20,7 +20,7 @@ conditional on $h$, has two factorizations,
 $$
 p_h(x)L_h(x,y) = q_h(y)p_{h,y}(x),
 \qquad q_h(y)=\sum_x p_h(x)L_h(x,y).
-$$
+$$ {#eq:history-bayes-factorization}
 
 **Keep zero masses in the argument.** For $q_h(y)>0$ this equation
 determines the child posterior. For $q_h(y)=0$ it holds for any child
