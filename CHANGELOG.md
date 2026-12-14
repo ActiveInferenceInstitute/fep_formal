@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Prove how the [measurement of preference bounds](specs/mathematical-foundations/variable-noise/coordinates.md)
+  changes the maximizing channel. Compare three measures on a common
+  interactive plot and check 655 rational intervals.
+
 - Prepare the manuscript inputs before local Python acceptance tests run
   in a fresh checkout. The [full gate](docs/development/gates.md) and the
   Institute sidecar now share catalogue preparation with CI.

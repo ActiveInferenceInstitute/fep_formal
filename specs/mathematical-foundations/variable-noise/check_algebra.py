@@ -36,6 +36,9 @@ def main():
     results = run("z3", str(HERE / "NoiseWidth.smt2")).splitlines()
     if results != ["unsat"] * 5 + ["sat"] * 3:
         raise ValueError(results)
+    coordinates = run("z3", str(HERE / "Coordinate.smt2")).splitlines()
+    if coordinates != ["unsat"] * 6 + ["sat", "unsat", "sat", "unsat"]:
+        raise ValueError(coordinates)
     print(
         json.dumps(
             {
@@ -45,6 +48,7 @@ def main():
                 "warnings": sorted({s for s in log.splitlines() if "[Warning]" in s}),
                 "z3": run("z3", "--version").strip(),
                 "answers": results,
+                "coordinate_answers": coordinates,
             },
             indent=2,
         )
