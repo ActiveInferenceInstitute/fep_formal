@@ -69,9 +69,15 @@ labels before rendering. Inline mathematics and fenced code need no label.
 
 In the HTML edition, each chapter uses the combined article's display
 numbers. The publication script checks the labels and formulas in reading
-order before copying each numbered span. Single equation references in
-a chapter link back to the corresponding target in the article. A missing,
-extra or mismatched equation stops publication.
+order before copying each numbered span. A missing, extra or mismatched
+equation stops publication. Chapter references link to their equation,
+section, figure, table or bibliography entry in the combined article.
+Citation groups keep the locators that citeproc rendered.
+
+Distribute the `output/web/` directory as a unit. It includes the article,
+standalone chapters and the local images they reference under `assets/`.
+The template loads MathJax from its pinned CDN to typeset browser formulas.
+The PDF is self-contained.
 
 Acceptance checks the actual LaTeX for unnumbered display environments and
 records that gate in receipt version 2. The receipt also binds the cover
