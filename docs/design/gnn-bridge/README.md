@@ -319,6 +319,95 @@ unless `--output PATH` is supplied. Its retained reports are not silently
 rewritten by status. Package regression tests run without an adjacent GNN
 checkout; live bridge checks require the explicitly named pair.
 
+## Checking a native receipt from two checkouts
+
+A schema-2 receipt records an execution. Its probe command contains the
+absolute path after `-R` to the recording checkout's `src/fep_formal/formal`.
+The [verifier](../../../src/fep_formal/verification/gnn_artifact_receipt.py)
+checks that argument against its own root. Copying the JSON to a different
+location is fine. Running the verifier in another checkout can produce
+`native argv mismatch` even when both trees and all compiled imports match.
+
+### Validate the original execution record
+
+For [Q7](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md), set
+`FEP_RECORDING` to the original FEP_Formal checkout, `GNN_ROOT` to the
+reviewed GNN checkout and `ORIGINAL` to the retained receipt. Use absolute
+paths. Set `ORIGINAL_SHA256` from the recording log.
+Keep the recording root, resolved Lean and Lake executables, source
+pair and compiled imports available.
+Verify the original digest before and after both procedures.
+
+```bash
+set -eu
+slice=specs/gnn-bridge-q7-continuous-ou-proof
+test "$(shasum -a 256 < "$ORIGINAL" | cut -d " " -f1)" = "$ORIGINAL_SHA256"
+(
+  cd "$FEP_RECORDING"
+  uv run --frozen --no-sync python "$slice/verify_native.py" --check \
+    --gnn-root "$GNN_ROOT" --receipt "$ORIGINAL"
+)
+test "$(shasum -a 256 < "$ORIGINAL" | cut -d " " -f1)" = "$ORIGINAL_SHA256"
+```
+
+If the recording root is unavailable, report that this check remains
+unverified. Preserve the record unchanged. Never edit the recorded command
+to make a relocated check pass.
+
+### Reconstruct the proof in a second checkout
+
+The example below assumes both roots are available. Set `FEP_REPLAY`
+to a different clean FEP_Formal checkout of the same
+tracked tree. Prepare its locked Python environment, pinned Lean
+toolchain and Mathlib cache using the [development setup](../../development.md).
+Use the same reviewed GNN source. Record both commits and tree identities.
+Use a new physical path outside both repositories for each compilation.
+The compiler builds the required local imports. The subsequent check
+reads the new receipt in the checkout that produced it.
+
+```bash
+set -eu
+slice=specs/gnn-bridge-q7-continuous-ou-proof
+test "$(shasum -a 256 < "$ORIGINAL" | cut -d " " -f1)" = "$ORIGINAL_SHA256"
+test "$(cd "$FEP_RECORDING" && pwd -P)" != "$(cd "$FEP_REPLAY" && pwd -P)"
+for repo in "$FEP_RECORDING" "$FEP_REPLAY" "$GNN_ROOT"; do
+  git -C "$repo" rev-parse HEAD 'HEAD^{tree}'
+  test -z "$(git -C "$repo" status --porcelain)"
+done
+test "$(git -C "$FEP_RECORDING" rev-parse 'HEAD^{tree}')" = \
+     "$(git -C "$FEP_REPLAY" rev-parse 'HEAD^{tree}')"
+run_dir=$(mktemp -d "${TMPDIR:-/tmp}/q7.XXXXXXXX")
+fresh="$(cd "$run_dir" && pwd -P)/native.json"
+test ! -e "$fresh"
+(
+  cd "$FEP_REPLAY"
+  uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
+    --gnn-root "$GNN_ROOT" --receipt "$fresh"
+  uv run --frozen --no-sync python "$slice/verify_native.py" --check \
+    --gnn-root "$GNN_ROOT" --receipt "$fresh"
+)
+test "$(shasum -a 256 < "$ORIGINAL" | cut -d " " -f1)" = "$ORIGINAL_SHA256"
+shasum -a 256 "$fresh"
+```
+
+### Compare the two results
+
+Retain the complete original and fresh command vectors. Compare both
+source snapshots, toolchain identities, compiled import digests, probe and
+audit digests, theorem names, axiom reports and raw transcripts. Record
+every difference. In the [two-root exercise](https://github.com/ActiveInferenceInstitute/fep_formal/issues/385)
+all 26 import digests and 12 Q7 statements matched. Only the probe command
+and dependency build output differed. A changed probe, binary, import,
+flag, audit variant, theorem or axiom report warrants investigation.
+Each receipt must pass at its own root before comparing results.
+
+For public reporting, review `toolchain.binaries`, every `command` and
+all stdout and stderr fields for machine-local paths, including usernames,
+toolchain locations, checkout roots and temporary probe names. Redact only
+a separately labelled derivative. Keep the originals and their digests
+for verification. This procedure checks static coefficient and
+real-arithmetic bounds. JAX execution requires its own evidence.
+
 ## Re-pin runbook (canonical order)
 
 Settle and review the relevant owner edits on both sides before re-pinning.

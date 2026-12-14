@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from types import ModuleType
@@ -845,17 +846,15 @@ def test_rejects_forged_or_historical_render_provenance(
     assert verifier.validate_receipt(gnn, receipt)
 
 
-def test_compile_uses_exact_probes_and_process_group_helper(
+def _synthetic_native_processes(
     verifier: ArtifactVerifier,
-    workspace: tuple[Path, Path],
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    root, gnn = workspace
+) -> list[list[str]]:
     seen: list[list[str]] = []
 
     def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         seen.append(command)
-        assert kwargs["cwd"] == root / "lean"
+        assert kwargs["cwd"] == verifier.root / "lean"
         assert kwargs["timeout"] > 0
         if command[-1] == "--version":
             output = "Lean (version 4.33.1, synthetic test)"
@@ -866,16 +865,137 @@ def test_compile_uses_exact_probes_and_process_group_helper(
             path = Path(command[-1])
             variant = "asymmetric" if "asymmetric" in path.name else "symmetric"
             assert path.read_text() == verifier.audit_source(variant)
-            assert str(root / "src/fep_formal/formal") in command
+            assert str(verifier.root / "src/fep_formal/formal") in command
             output = _output(verifier, variant)
         return subprocess.CompletedProcess(command, 0, output, "")
 
     monkeypatch.setattr(verifier, "run_process_group", run)
     monkeypatch.setattr(verifier, "subprocess_env", lambda _: {})
+    return seen
+
+
+def test_compile_uses_exact_probes_and_process_group_helper(
+    verifier: ArtifactVerifier,
+    workspace: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, gnn = workspace
+    seen = _synthetic_native_processes(verifier, monkeypatch)
     result = verifier.compile_receipt(gnn, timeout=5)
     assert len(seen) == 4
     assert verifier.validate_receipt(gnn, result) == []
     assert not Path(seen[-1][-1]).exists()
+
+
+def test_native_receipts_are_bound_to_each_checkout(
+    verifier: ArtifactVerifier,
+    workspace: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Exercise both directions with fresh synthetic captures in two real directories."""
+    first, gnn = workspace
+    # The shared toolchain stays at one path. Use a frozen render input so
+    # only the native probe argument, not the render command, binds this root.
+    provenance_path = first / verifier.contract.provenance
+    provenance = verifier.read_object(provenance_path)
+    command = provenance["command"]
+    command[-2] = str(Path(command[-1]).parent / Path(command[-2]).name)
+    write_json(provenance_path, provenance)
+    second = shutil.copytree(first, tmp_path / "second fep")
+    seen = _synthetic_native_processes(verifier, monkeypatch)
+
+    def capture(name: str) -> dict[str, Any]:
+        path = tmp_path / f"{name}.json"
+        assert not path.exists()
+        assert (
+            verifier.main(["--compile", "--gnn-root", str(gnn), "--receipt", str(path)])
+            == 0
+        )
+        record = verifier.read_object(path)
+        assert verifier.validate_receipt(gnn, record) == []
+        assert record["runtime_execution_verified"] is False
+        return record
+
+    original = capture("original")
+    saved = (tmp_path / "original.json").read_bytes()
+    with monkeypatch.context() as alternate:
+        alternate.setattr(verifier, "root", second)
+        assert verifier.validate_receipt(gnn, original) == ["native argv mismatch"]
+        fresh = capture("fresh")
+        copied = tmp_path / "copied.json"
+        copied.write_bytes((tmp_path / "fresh.json").read_bytes())
+        assert (
+            verifier.main(["--check", "--gnn-root", str(gnn), "--receipt", str(copied)])
+            == 0
+        )
+    assert len(seen) == 8
+    assert verifier.validate_receipt(gnn, fresh) == ["native argv mismatch"]
+    assert verifier.validate_receipt(gnn, original) == []
+    assert (tmp_path / "original.json").read_bytes() == saved
+    for field in ("source_before", "source_after", "toolchain", "compiled_imports"):
+        assert original[field] == fresh[field]
+    for variant in verifier.contract.probes:
+        left, right = original["probes"][variant], fresh["probes"][variant]
+        assert left.keys() == right.keys()
+        assert {key for key in left if left[key] != right[key]} == {"command"}
+        for probe, checkout in ((left, first), (right, second)):
+            assert probe["command"][-3:-1] == [
+                "-R",
+                str(checkout / "src/fep_formal/formal"),
+            ]
+            assert Path(probe["command"][-1]).name == f"probe_{variant}.lean"
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("probe", "native receipt mismatch"),
+        ("audit", "native receipt mismatch"),
+        ("import", "native receipt mismatch"),
+        ("binary", "native receipt mismatch"),
+        ("flag", "native argv mismatch"),
+        ("variant", "native probe argv does not name exact audit variant"),
+        ("theorem", "native receipt mismatch"),
+        ("axiom", "native receipt mismatch"),
+        ("rehashed", "missing, malformed, duplicate, or forbidden axiom evidence"),
+    ],
+)
+def test_native_receipt_rejects_single_field_changes(
+    verifier: ArtifactVerifier,
+    workspace: tuple[Path, Path],
+    receipt: dict[str, Any],
+    change: str,
+    reason: str,
+) -> None:
+    """Keep the JSON structure intact and isolate one binding at a time."""
+    altered = copy.deepcopy(receipt)
+    probe = altered["probes"]["symmetric"]
+    wrong = "a" * 64
+    if change == "probe":
+        probe["probe_sha256"] = wrong
+    elif change == "audit":
+        probe["audit_source_sha256"] = wrong
+    elif change == "import":
+        imports = altered["compiled_imports"]
+        imports[next(iter(imports))] = wrong
+    elif change == "binary":
+        altered["toolchain"]["binaries"]["lean"]["sha256"] = wrong
+    elif change == "flag":
+        probe["command"][3] = "-o"
+    elif change == "variant":
+        probe["command"][-1] = str(
+            Path(probe["command"][-1]).with_name("probe_asymmetric.lean")
+        )
+    elif change == "theorem":
+        probe["theorems"][0] += "_changed"
+    elif change == "axiom":
+        probe["axioms"][probe["theorems"][0]] = []
+    else:
+        probe["stdout"] = probe["stdout"].replace("propext", "ExtraAxiom", 1)
+        probe["stdout_sha256"] = verifier._digest(probe["stdout"].encode())
+    assert altered != receipt
+    assert verifier.validate_receipt(workspace[1], altered) == [reason]
 
 
 def test_compile_rejects_mid_run_source_mutation(
