@@ -51,6 +51,20 @@ a payoff can win strictly between two ties while losing at both endpoints.
 The two-factor example shows how a table can keep its dimensions while
 losing a state coordinate or changing an entry.
 
+## Finding current code from a historical specification
+
+The closed catalog specifications use the former `src/fep_lean` paths. Their
+original bytes are part of a [recorded benchmark](lean-family-shards/evidence/fep-family-shards-sharded-public-witness-benchmark.json).
+Use this map to navigate the current tree.
+
+| Historical reference | Current source |
+| --- | --- |
+| Topic registry and manifest | [Registry](../src/fep_formal/catalogue/registry.py) and [formal manifest](../src/fep_formal/formal/manifest.py) |
+| Lean sources and numerical checks | [Lean source](../src/fep_formal/lean_source.py) and [numerical witnesses](../src/fep_formal/verification/numerical_witnesses.py) |
+| Catalog presentation and release bundle | [Presentation](../src/fep_formal/output/formalism_presentation.py) and [release package](../src/fep_formal/output/release_bundle/README.md) |
+| Horizon 2 design and scope | [Smooth and stochastic lifting](../docs/design/fep-research-program/horizon-2-smooth-stochastic.md) and [research contract](../docs/design/fep-research-program/research-contract.md) |
+| Adjacent research stages | [Finite synthesis](done/horizon-1-finite-synthesis/README.md) and [reference study](h3-reference-study/README.md) |
+
 ## Acceptance-artifact conventions
 
 [`comprehensive-next-steps`](comprehensive-next-steps/README.md) owns the active
