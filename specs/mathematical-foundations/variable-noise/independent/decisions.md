@@ -84,5 +84,5 @@ The [three coordinate extrema](README.md#where-the-coordinate-matters)
 now concern these same optimized thresholds. The proof quantifies over
 admissible preferences and asserts no frequency of reversals in a
 population. It does not presume a preference distribution, cover arbitrary
-energy functionals, or check generated numerical software. Only the Lean
-development additionally proves attainability of every intermediate gap.
+energy functionals, or check generated numerical software. The
+[range theorem](attainment.md) proves that every intermediate gap is attainable.

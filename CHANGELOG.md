@@ -5,6 +5,8 @@
   assuming the radii exist. Independently derive the [optimal preference
   products and first ties](specs/mathematical-foundations/variable-noise/independent/decisions.md),
   including the strict separation interval and both endpoint exclusions.
+  Show in Coq that both families attain [every gap in their closed
+  ranges](specs/mathematical-foundations/variable-noise/independent/attainment.md).
 
 - Prove how the [measurement of preference bounds](specs/mathematical-foundations/variable-noise/coordinates.md)
   changes the maximizing channel. Compare three measures on a common

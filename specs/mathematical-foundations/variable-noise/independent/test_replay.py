@@ -35,6 +35,10 @@ class ReplayTests(unittest.TestCase):
             sample.replace("cutoff m e <= r", "cutoff m e < r"),
             sample.replace("cutoff m e < r", "cutoff m e <= r"),
             sample.replace("reversal false", "reversal true"),
+            sample.replace("floor_product m r <= z", "floor_product m r < z"),
+            sample.replace("z <= 1", "z < 1"),
+            sample.replace("/ 4 <= g", "/ 4 < g"),
+            sample.replace("g <= signal e", "g < signal e"),
             sample + "\n" + sample,
         ):
             with self.assertRaises(ValueError):
