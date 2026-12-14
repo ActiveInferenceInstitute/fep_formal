@@ -9,6 +9,10 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+[Observation models, perturbations and estimator choice](continuity.md) separates
+normalization, directed information on realized paths, a finite one-step
+policy stability bound and covariance optimality under normal equations.
+
 [Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
 
 [Sharp preference bounds for noisy parity](preference-bounds.md) gives
