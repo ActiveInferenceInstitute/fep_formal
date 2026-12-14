@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>When does noise change the ranking?</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1020px;
+      padding: 25px clamp(16px, 4vw, 42px) 60px;
+      color: #181818;
+      background: #fff;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    header {
+      padding: 10px 0;
+      border-top: 5px solid;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 660;
+      font-size: 13px;
+    }
+    a {
+      color: #8f1717;
+      text-underline-offset: 3px;
+    }
+    h1 {
+      font:
+        clamp(2.3rem, 5vw, 3.9rem) / 1.07 Georgia,
+        serif;
+      letter-spacing: -0.035em;
+      margin: 24px 0 12px;
+      text-wrap: balance;
+    }
+    h2 {
+      font-size: 1.3rem;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+    }
+    p {
+      max-width: 76ch;
+      margin: 10px 0;
+    }
+    .lead {
+      font-size: 1.12rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 30px;
+      align-items: center;
+      border-block: 1px solid #aaa;
+      padding: 20px 0;
+      margin-top: 24px;
+    }
+    figure {
+      min-width: 0;
+      margin: 0;
+    }
+    svg {
+      display: block;
+      width: 100%;
+    }
+    svg text {
+      font-family: system-ui;
+      font-size: 12px;
+      fill: #4a4a4a;
+    }
+    label,
+    output {
+      font-weight: 650;
+    }
+    input {
+      width: 100%;
+      margin: 10px 0 7px;
+      height: 32px;
+      accent-color: #971818;
+    }
+    button {
+      font: 580 0.84rem system-ui;
+      border: 1px solid #999;
+      border-radius: 3px;
+      color: #151515;
+      background: white;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: white;
+      background: #191919;
+    }
+    button:hover {
+      border-color: #b31b20;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #a81616;
+      outline-offset: 2px;
+    }
+    figcaption,
+    .small {
+      font-size: 0.88rem;
+      color: #555;
+    }
+    section {
+      min-width: 0;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0 10px;
+    }
+    dl div {
+      border-top: 3px solid #1b1b1b;
+      padding-top: 6px;
+    }
+    dt {
+      font-size: 0.87rem;
+    }
+    dd {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    dl div:last-child {
+      border-top: 3px dashed #9d171c;
+      color: #9d171c;
+    }
+    nav,
+    .pick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    nav {
+      gap: 9px 20px;
+      border-top: 2px solid #222;
+      padding-top: 14px;
+      margin-top: 25px;
+      font-weight: 600;
+    }
+    output {
+      color: #961717;
+    }
+    .ex {
+      border-left: 3px solid #a9151b;
+      padding-left: 12px;
+    }
+    .ex p {
+      margin: 0;
+    }
+    @media (max-width: 790px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      figure {
+        order: 2;
+      }
+      .pick button {
+        min-height: 40px;
+      }
+      .grid {
+        align-items: start;
+      }
+    }
+  </style>
+  <header>
+    <span
+      >Active Inference Institute &nbsp; / &nbsp; Mathematical supplement</span
+    ><a href="README.md">Study guide</a>
+  </header>
+  <h1>When does noise change the ranking?</h1>
+  <p class="lead">
+    Each of two reports alone tells us nothing about a hidden bit. Together they
+    reveal it unless a random flip erases the signal. How much can a joint
+    preference change before it reverses the ranking of separate and joint
+    reporting?
+  </p>
+  <noscript
+    ><p>
+      At a flip probability of ¼, a preference bound of 1.9 allows a reversal
+      only under free margins. The two first ties are approximately 1.822607 and
+      1.922305. View all values in the
+      <a href="thresholds.csv">threshold table</a>.
+    </p>
+    <style>
+      .grid {
+        display: none;
+      }
+    </style></noscript
+  >
+  <div class="grid">
+    <figure>
+      <svg
+        id="plot"
+        role="img"
+        aria-label="Thresholds for a tie versus flip probability. Both curves fall toward one at a fair flip, then rise symmetrically. The fixed-margin threshold is higher everywhere else."
+      ></svg>
+      <figcaption>
+        The solid black line allows the margins to move. The dashed red line
+        keeps both margins fair. Each curve marks a first tie. A strict reversal
+        is possible above it.
+      </figcaption>
+    </figure>
+    <section>
+      <label for="noise"
+        >Flip probability &nbsp; <output id="prob" for="noise"></output
+      ></label>
+      <input id="noise" type="range" min="0" max="128" value="32" step="1" />
+      <div class="pick">
+        <button data-n="0">0</button><button data-n="16">⅛</button
+        ><button data-n="32">¼</button><button data-n="48">⅜</button
+        ><button data-n="64">½</button><button data-n="128">1</button>
+      </div>
+      <div aria-live="polite">
+        <dl>
+          <div>
+            <dt>Free margins</dt>
+            <dd id="a"></dd>
+          </div>
+          <div>
+            <dt>Fixed margins</dt>
+            <dd id="b"></dd>
+          </div>
+        </dl>
+        <div class="ex"><p id="text"></p></div>
+      </div>
+      <p class="small">
+        Values show the smallest preference bound U admitting a tie, rounded to
+        six decimals. Each slider step is 1/128.
+      </p>
+    </section>
+  </div>
+  <h2>What the bound controls</h2>
+  <p>
+    The hidden bit and the first report are independent fair bits. The second
+    report is their exclusive OR, independently flipped with probability e. A
+    flip probability of one just inverts the bit. One half destroys all
+    information.
+  </p>
+  <p>
+    The separate preferences stay uniform. The joint preference assigns a
+    probability to each of four report pairs. Each probability must lie between
+    1/(4U) and U/4, and all four sum to one. Fixing the margins further requires
+    each report to be fair under the joint preference.
+  </p>
+  <h2>What the crossover means</h2>
+  <p>
+    Each cost is outcome risk (KL divergence to the preference) plus conditional
+    report entropy. Minimize the sum of the two separate costs minus the pair
+    cost over allowed joint preferences. The sign becomes negative above the
+    curve for at least one admissible law. The region between the curves is
+    where a reversal is possible only if the joint margins can change.
+  </p>
+  <p>
+    The proof covers every real e from zero to one. The plotted points use
+    separate exact rational tests at 129 values. Lines connect adjacent samples.
+  </p>
+  <nav>
+    <a href="README.md">Read the argument</a
+    ><a href="NoiseRange.lean">Main Lean results</a
+    ><a href="thresholds.csv">Exact brackets</a
+    ><a href="Audit.lean">Inspect the theorem audit</a>
+  </nav>
+  <script>
+    const grid = [["0",3.7099255003231324,7.464101615137748,5.58701355773044],["1/128",3.4701821888958673,6.761463396023705,5.115822792459786],["1/64",3.2967661245821294,6.267194467708622,4.781980296145376],["3/128",3.1502536403055874,5.858988642751308,4.504621141528448],["1/32",3.0215754963435497,5.507714968100322,4.264645232221936],["5/128",2.96722663847323,5.198722368132762,4.082974503302996],["3/64",2.9267458847135597,4.9230309601664946,3.924888422440027],["7/128",2.8856387197205766,4.6745351402570545,3.7800869299888156],["1/16",2.8439149891950795,4.448805938193965,3.6463604636945224],["9/128",2.8016104968452513,4.242484654208903,3.5220475755270773],["5/64",2.75877740764985,4.052940251698045,3.4058588296739476],["11/128",2.715478511200425,3.878060052050502,3.2967692816254637],["3/32",2.671783495417861,3.7161141462919094,3.193948820854885],["13/128",2.627766355454794,3.565663454932116,3.096714905193455],["7/64",2.5835034907753656,3.425495059471343,3.0044992751233544],["15/128",2.5390722479056844,3.294575330160077,2.9168237890328808],["1/8",2.4945497705721618,3.172015090999123,2.8332824307856423],["17/128",2.450012074831518,3.0570431756826952,2.7535276252571066],["9/64",2.405533297972374,2.948985984768475,2.6772596413704246],["19/128",2.3611850878924496,2.8472514309393677,2.6042182594159087],["5/32",2.3170361101937242,2.7513161552286878,2.534176132711206],["21/128",2.2731516565370367,2.660715223082425,2.466933439809731],["11/64",2.2295933416101885,2.5750337288458613,2.402313535228025],["23/128",2.1864188784030443,2.4938998886652275,2.340159383534136],["3/16",2.1436819229454667,2.4169793082122606,2.2803306155788636],["25/128",2.101431980612679,2.3439701877736585,2.2227010841931687],["13/64",2.059714366755605,2.2745992825950996,2.1671568246753523],["27/128",2.0185702149081113,2.208618477193218,2.1135943460506645],["7/32",1.9780365262373127,2.1458018628588054,2.061919194548059],["29/128",1.9381462542870143,2.085943230653241,2.0120447424701275],["15/64",1.8989284194426101,2.028853909852378,1.9638911646474941],["31/128",1.8604082479297457,1.9743608954308112,1.9173845716802784],["1/4",1.8226073305560018,1.9223052188178382,1.87245627468692],["33/128",1.7855437968087369,1.8725405245267819,1.8290421606677594],["17/64",1.7492325003325586,1.8249318218979003,1.7870821611152294],["35/128",1.7136852122203106,1.7793543865016463,1.7465197993609785],["9/32",1.6789108189541881,1.73569279001976,1.707301804486974],["37/128",1.6449155222266274,1.6938400408802838,1.6693777815534556],["19/64",1.6117030382453859,1.6536968207447753,1.6326999294950806],["39/128",1.5792747944828367,1.6151708042564206,1.5972227993696286],["5/16",1.547630122160255,1.5781760513657996,1.5629030867630274],["41/128",1.5167664430641121,1.5426324631297401,1.5296994530969261],["21/64",1.4866794495701487,1.5084652931945879,1.4975723713823683],["43/128",1.4573632770012832,1.4756047082753536,1.4664839926383184],["11/32",1.4288106676706445,1.4439853918669723,1.4363980297688084],["45/128",1.4010131261571157,1.4135461862035061,1.407279656180311],["23/64",1.3739610655333632,1.3842297681423883,1.3790954168378757],["47/128",1.3476439444133508,1.3559823552112515,1.3518131498123012],["3/8",1.3220503948127256,1.3287534385353066,1.325401916674016],["49/128",1.2971683409190877,1.302495539772627,1.2998319403458574],["25/64",1.2729851089566981,1.2771639895367688,1.2750745492467335],["51/128",1.249487528398591,1.2527167250903748,1.2511021267444828],["13/32",1.2266620248342424,1.2291141053547374,1.2278880650944899],["53/128",1.2044947048424302,1.206318741508019,1.2054067231752246],["27/64",1.1829714332487082,1.1842953416421143,1.1836333874454112],["55/128",1.16207790316769,1.1630105681196117,1.1625442356436508],["7/16",1.1417996992416963,1.1424329064229415,1.142116302832319],["57/128",1.1221223544930208,1.1225325444191565,1.1223274494560886],["29/64",1.1030314012050493,1.1032812610785374,1.1031563311417933],["59/128",1.0845124162430455,1.0846523237873011,1.0845823700151733],["15/32",1.0665510612146196,1.0666203934834488,1.0665857273490342],["61/128",1.0491331178584584,1.0491614369238231,1.0491472773911408],["31/64",1.032244519033755,1.0322526454604013,1.0322485822470782],["63/128",1.01587137566783,1.015872359765476,1.015871867716653],["1/2",1.0,1.0,null],["65/128",1.01587137566783,1.015872359765476,1.015871867716653],["33/64",1.032244519033755,1.0322526454604013,1.0322485822470782],["67/128",1.0491331178584584,1.0491614369238231,1.0491472773911408],["17/32",1.0665510612146196,1.0666203934834488,1.0665857273490342],["69/128",1.0845124162430455,1.0846523237873011,1.0845823700151733],["35/64",1.1030314012050493,1.1032812610785374,1.1031563311417933],["71/128",1.1221223544930208,1.1225325444191565,1.1223274494560886],["9/16",1.1417996992416963,1.1424329064229415,1.142116302832319],["73/128",1.16207790316769,1.1630105681196117,1.1625442356436508],["37/64",1.1829714332487082,1.1842953416421143,1.1836333874454112],["75/128",1.2044947048424302,1.206318741508019,1.2054067231752246],["19/32",1.2266620248342424,1.2291141053547374,1.2278880650944899],["77/128",1.249487528398591,1.2527167250903748,1.2511021267444828],["39/64",1.2729851089566981,1.2771639895367688,1.2750745492467335],["79/128",1.2971683409190877,1.302495539772627,1.2998319403458574],["5/8",1.3220503948127256,1.3287534385353066,1.325401916674016],["81/128",1.3476439444133508,1.3559823552112515,1.3518131498123012],["41/64",1.3739610655333632,1.3842297681423883,1.3790954168378757],["83/128",1.4010131261571157,1.4135461862035061,1.407279656180311],["21/32",1.4288106676706445,1.4439853918669723,1.4363980297688084],["85/128",1.4573632770012832,1.4756047082753536,1.4664839926383184],["43/64",1.4866794495701487,1.5084652931945879,1.4975723713823683],["87/128",1.5167664430641121,1.5426324631297401,1.5296994530969261],["11/16",1.547630122160255,1.5781760513657996,1.5629030867630274],["89/128",1.5792747944828367,1.6151708042564206,1.5972227993696286],["45/64",1.6117030382453859,1.6536968207447753,1.6326999294950806],["91/128",1.6449155222266274,1.6938400408802838,1.6693777815534556],["23/32",1.6789108189541881,1.73569279001976,1.707301804486974],["93/128",1.7136852122203106,1.7793543865016463,1.7465197993609785],["47/64",1.7492325003325586,1.8249318218979003,1.7870821611152294],["95/128",1.7855437968087369,1.8725405245267819,1.8290421606677594],["3/4",1.8226073305560018,1.9223052188178382,1.87245627468692],["97/128",1.8604082479297457,1.9743608954308112,1.9173845716802784],["49/64",1.8989284194426101,2.028853909852378,1.9638911646474941],["99/128",1.9381462542870143,2.085943230653241,2.0120447424701275],["25/32",1.9780365262373127,2.1458018628588054,2.061919194548059],["101/128",2.0185702149081113,2.208618477193218,2.1135943460506645],["51/64",2.059714366755605,2.2745992825950996,2.1671568246753523],["103/128",2.101431980612679,2.3439701877736585,2.2227010841931687],["13/16",2.1436819229454667,2.4169793082122606,2.2803306155788636],["105/128",2.1864188784030443,2.4938998886652275,2.340159383534136],["53/64",2.2295933416101885,2.5750337288458613,2.402313535228025],["107/128",2.2731516565370367,2.660715223082425,2.466933439809731],["27/32",2.3170361101937242,2.7513161552286878,2.534176132711206],["109/128",2.3611850878924496,2.8472514309393677,2.6042182594159087],["55/64",2.405533297972374,2.948985984768475,2.6772596413704246],["111/128",2.450012074831518,3.0570431756826952,2.7535276252571066],["7/8",2.4945497705721618,3.172015090999123,2.8332824307856423],["113/128",2.5390722479056844,3.294575330160077,2.9168237890328808],["57/64",2.5835034907753656,3.425495059471343,3.0044992751233544],["115/128",2.627766355454794,3.565663454932116,3.096714905193455],["29/32",2.671783495417861,3.7161141462919094,3.193948820854885],["117/128",2.715478511200425,3.878060052050502,3.2967692816254637],["59/64",2.75877740764985,4.052940251698045,3.4058588296739476],["119/128",2.8016104968452513,4.242484654208903,3.5220475755270773],["15/16",2.8439149891950795,4.448805938193965,3.6463604636945224],["121/128",2.8856387197205766,4.6745351402570545,3.7800869299888156],["61/64",2.9267458847135597,4.9230309601664946,3.924888422440027],["123/128",2.96722663847323,5.198722368132762,4.082974503302996],["31/32",3.0215754963435497,5.507714968100322,4.264645232221936],["125/128",3.1502536403055874,5.858988642751308,4.504621141528448],["63/64",3.2967661245821294,6.267194467708622,4.781980296145376],["127/128",3.4701821888958673,6.761463396023705,5.115822792459786],["1",3.7099255003231324,7.464101615137748,5.58701355773044]];
+    const $ = (id) => document.getElementById(id),
+      el = $("plot"),
+      range = $("noise");
+    function draw() {
+      const k = +range.value,
+        [frac, a, b, m] = grid[k],
+        w = Math.max(270, el.parentNode.clientWidth),
+        h = Math.max(236, w * 0.58),
+        t = 29,
+        r = w - 16,
+        bot = h - 42,
+        l = 27,
+        x = (j) => l + ((r - l) * j) / 128,
+        y = (q) => bot - ((bot - t) * (q - 1)) / 7;
+      $("prob").textContent = frac;
+      range.setAttribute("aria-valuetext", frac);
+      $("a").textContent = a.toFixed(6);
+      $("b").textContent = b.toFixed(6);
+      $("text").textContent =
+        m === null
+          ? "Both thresholds equal one. Uniform preferences tie. In either family some preference reverses the ranking as soon as U exceeds one."
+          : "At U ≈ " +
+            m.toFixed(6) +
+            ", a preference with free margins reverses the ranking. Every allowed fixed-margin preference still gives a positive gap.";
+      document
+        .querySelectorAll("button")
+        .forEach((v) =>
+          v.setAttribute("aria-pressed", String(+v.dataset.n === k)),
+        );
+      el.setAttribute("viewBox", "0 0 " + w + " " + h);
+      const line = (x, y, a, b, s) =>
+          '<line x1="' +
+          x +
+          '" y1="' +
+          y +
+          '" x2="' +
+          a +
+          '" y2="' +
+          b +
+          '" ' +
+          s +
+          "/>",
+        label = (x, y, v, anchor = "middle") =>
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anchor +
+          '">' +
+          v +
+          "</text>";
+      let svg = label(l, 13, "First-tie bound U", "start");
+      for (let j = 1; j <= 8; j++) {
+        svg +=
+          line(l, y(j), r, y(j), 'stroke="#dedede"') +
+          label(l - 11, y(j) + 4, j);
+      }
+      for (let j = 0; j <= 4; j++)
+        svg += label(x(j * 32), bot + 16, ["0", "¼", "½", "¾", "1"][j]);
+      svg +=
+        label((l + r) / 2, h - 3, "Flip probability e") +
+        line(x(k), t, x(k), bot, 'stroke="#777"');
+      for (let i of [1, 2]) {
+        const col = i === 1 ? "#181818" : "#aa1313";
+        svg +=
+          '<path d="' +
+          grid.map((p, j) => (j ? "L" : "M") + x(j) + " " + y(p[i])).join(" ") +
+          '" fill="none" stroke="' +
+          col +
+          '" stroke-width="2.4" ' +
+          (i === 2 ? 'stroke-dasharray="6 4"' : "") +
+          "/>";
+      }
+      for (let i of [2, 1])
+        svg +=
+          '<circle cx="' +
+          x(k) +
+          '" cy="' +
+          y(grid[k][i]) +
+          '" r="' +
+          (i == 2 ? 6 : 4) +
+          '" stroke="white" fill="' +
+          (i == 2 ? "#aa1313" : "#181818") +
+          '"/>';
+      el.innerHTML = svg;
+    }
+    range.oninput = draw;
+    window.addEventListener("resize", draw);
+    document.querySelectorAll("button").forEach(
+      (v) =>
+        (v.onclick = () => {
+          range.value = v.dataset.n;
+          draw();
+        }),
+    );
+    draw();
+  </script>
+</html>
