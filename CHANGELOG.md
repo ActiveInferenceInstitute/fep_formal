@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove the [preference thresholds](specs/mathematical-foundations/variable-noise/README.md)
+  for every independent flip probability in the noisy parity model.
+  Check the results against 258 rational brackets and explore both
+  margin constraints in an offline chart.
+
 - Give every authored [manuscript](docs/manuscript/README.md) display a
   stable equation name. Check for missing and duplicate labels, reuse
   article numbers in standalone HTML chapters, link citations and
