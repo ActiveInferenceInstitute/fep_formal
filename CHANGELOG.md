@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Locate the [largest interval separating two preference constraints](specs/mathematical-foundations/variable-noise/width.md)
+  in the noisy parity model. Prove its sharp width in the ratio floor,
+  bracket both maximizing flip probabilities and bound the approximation
+  error near a fair flip. Plot the width beside the first-tie curves.
+
 - Prove the [preference thresholds](specs/mathematical-foundations/variable-noise/README.md)
   for every independent flip probability in the noisy parity model.
   Check the results against 258 rational brackets and explore both

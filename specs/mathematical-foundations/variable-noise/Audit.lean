@@ -1,4 +1,4 @@
-import NoiseOrder
+import NoiseBoundary
 
 #print axioms VariableChannel.fair_first
 #print axioms VariableChannel.fair_second
@@ -36,3 +36,16 @@ import NoiseOrder
 #print axioms NoiseOrder.signal_strict
 #print axioms NoiseOrder.threshold_flip
 #print axioms NoiseOrder.threshold_strict
+#print axioms NoiseWidth.remainder
+#print axioms NoiseWidth.first_branch
+#print axioms NoiseWidth.matching_products
+#print axioms NoiseWidth.cubic_width
+#print axioms NoisePeak.c_spec
+#print axioms NoisePeak.below
+#print axioms NoisePeak.above
+#print axioms NoisePeak.sharp
+#print axioms NoisePeak.characterize
+#print axioms NoisePeak.two_maximizers
+#print axioms NoiseBoundary.no_width
+#print axioms NoiseBoundary.deterministic
+#print axioms NoiseBoundary.cubic_fails

@@ -20,6 +20,9 @@ MODULES = (
     "RangeCore",
     "NoiseRange",
     "NoiseOrder",
+    "NoiseWidth",
+    "NoisePeak",
+    "NoiseBoundary",
 )
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
