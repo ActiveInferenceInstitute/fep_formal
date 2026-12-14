@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "37c07422247fe4ceb8391fc2297a9c163e4651d5",
+    "commit": "717a2279cf1e7509b046599e5020ff7addd63553",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -328,14 +328,14 @@
     }
   },
   "gnn": {
-    "commit": "325dc92c138d82680894857cb055502e5e16a9f5",
+    "commit": "aaf21d3273f60a667bf3f11fd14bc461f253823a",
     "owners": {
       "docs/gnn/gnn_syntax.md": "4774bd3c9b748ce12538f9d493cdfe72b796f5084478050e8f71eaba770d5702",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
       "pyproject.toml": "1659e4dc15db084288509f06b8a336c42e17bb948f1f369b7d30d843e68f97e9",
       "src/gnn/main.py": "3bd3b0a0877b6d6d755de0e055a064adbda3951d954ae8295815f3b4b0a19bb6",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "ce7173bc271fc93b832c74649cb97fb8cc5702197af55553e752696a6d402ef7"
+      "uv.lock": "992eed4feb4327f5e4a8d7d0c2034bcd9e77924450aa86a8809d1464e2be9386"
     }
   },
   "schema_version": 1

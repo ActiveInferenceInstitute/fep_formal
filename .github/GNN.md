@@ -3,16 +3,16 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `325dc92c138d82680894857cb055502e5e16a9f5`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/325dc92c138d82680894857cb055502e5e16a9f5),
+Its `gnn` entry names `aaf21d3273f60a667bf3f11fd14bc461f253823a`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/aaf21d3273f60a667bf3f11fd14bc461f253823a),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fep37c0742_gnn325dc92.json)
-binds FEP source `37c07422247fe4ceb8391fc2297a9c163e4651d5` to this GNN revision.
+The [current Q7 native receipt](../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261214_fep717a227_gnnaaf21d3.json)
+binds FEP source `717a2279cf1e7509b046599e5020ff7addd63553` to this GNN revision.
 Lean 4.36.0 checked 26 FEP modules and 12 Q7 theorems using only
 standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
