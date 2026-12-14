@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Prepare the manuscript inputs before local Python acceptance tests run
+  in a fresh checkout. The [full gate](docs/development/gates.md) and the
+  Institute sidecar now share catalogue preparation with CI.
+
 - Locate the [largest interval separating two preference constraints](specs/mathematical-foundations/variable-noise/width.md)
   in the noisy parity model. Prove its sharp width in the ratio floor,
   bracket both maximizing flip probabilities and bound the approximation
