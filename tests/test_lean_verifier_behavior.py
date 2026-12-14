@@ -308,3 +308,37 @@ def _assert_cold_verification_refuses_without_side_effects(
         for path in verifier._lean_dir.rglob("*")
     }
     assert after == before
+
+
+def test_overlapping_verifications_remove_only_their_own_probes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    existing = verifier._sketches_dir / "_verify_existing.lean"
+    existing.write_bytes(b"-- unrelated probe")
+    probes: list[Path] = []
+
+    def compile_probe(path: Path) -> subprocess.CompletedProcess[str]:
+        probes.append(path)
+        if len(probes) == 1:
+            # Pause the first call at the compiler boundary. A second call for
+            # the same topic finishes before the first compiler opens its file.
+            original = path.read_bytes()
+            second = verifier.verify_sketch(
+                "same", "theorem second : True := by trivial"
+            )
+            assert second.compiles
+            assert second.lean_file == probes[1] != path
+            assert not probes[1].exists()
+            assert path.is_file()
+            assert path.read_bytes() == original
+        return subprocess.CompletedProcess([], 0, stdout="", stderr="")
+
+    monkeypatch.setattr(verifier, "_run_lake_lean", compile_probe)
+    first = verifier.verify_sketch("same", "theorem first : True := by trivial")
+
+    assert first.compiles
+    assert first.lean_file == probes[0]
+    assert not probes[0].exists()
+    assert existing.read_bytes() == b"-- unrelated probe"

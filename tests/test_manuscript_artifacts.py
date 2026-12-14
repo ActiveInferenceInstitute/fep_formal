@@ -301,19 +301,14 @@ def test_build_manuscript_vars_validates_the_canonical_graphical_abstract(
         "media_type": "image/png",
         "width_px": 1536,
         "height_px": 1024,
-        "sha256": "ab6e20b8af9228ac5c3d294097f7aead27594245b9e0bcad3eaec0e3d7712d32",
+        "sha256": "ebbe6ce0aa503ed8500e4d0bd5c56ed8cb922d3bd66430474c2b09fd46861a45",
         "alt_text": (
-            "Graphical abstract: the fep_lean verification pipeline. One dot "
-            "represents each topic and one ray each family. Maintained "
-            "GNN-typed authoring inputs join by stable topic ID into a 168-topic, "
-            "22-family catalog with reviewed semantic dispositions; a pinned "
-            "Lean 4 and Mathlib compile of FepSketches with zero warnings and "
-            "zero sorry binds a source-digest-bound, claim-ready native evidence "
-            "receipt; a dashed optional full mode adds Hermes and OpenGauss "
-            "evidence behind its own independently validated receipt; a "
-            "fail-closed manuscript projection consumes both. A green build "
-            "proves a sketch compiles and never promotes a reviewed semantic "
-            "disposition."
+            "One dot per topic and one ray per family. The outermost dot marks "
+            "the end of each family. Variational free energy concerns beliefs "
+            "given observations. Expected free energy compares policies under "
+            "predicted outcomes. Generalized free energy includes inference over "
+            "missing outcomes, states and policies. Lean checks the stated "
+            "theorems and scientific review determines their scope."
         ),
     }
 
@@ -365,10 +360,33 @@ def test_graphical_abstract_label_follows_changed_roster(tmp_path: Path) -> None
     try:
         _draw(figure, live)
         labels = [text.get_text() for axis in figure.axes for text in axis.texts]
-        assert any("167 topics · 22 families" in label for label in labels)
-        assert all("155 topics" not in label for label in labels)
+        assert {"167", "22 families of theorems", "VFE", "EFE", "GFE"} <= set(labels)
+        dots = figure.axes[0].patches
+        assert len(dots) == len(live)
+        assert sum(dot.get_facecolor()[0] > 0 for dot in dots) == len(live.families)
     finally:
         plt.close(figure)
+
+
+def test_publication_images_use_only_neutral_ink_and_red() -> None:
+    """Both the overview and each independently generated plate use one palette."""
+    import numpy as np
+    from PIL import Image
+
+    assets = PROJ / "docs" / "manuscript" / "assets"
+    for name in (
+        "graphical-abstract",
+        "atlas-flow",
+        "atlas-fisher",
+        "atlas-paths",
+        "atlas-choice",
+    ):
+        with Image.open(assets / f"{name}.png") as image:
+            rgb = np.asarray(image.convert("RGB"))
+            r, g, b = np.moveaxis(rgb, -1, 0)
+            assert np.all((r >= g) & (g == b)), name
+            assert np.any((r > 128) & (g == 0)), name
+            assert np.any(r == 0) and np.any(g == 255), name
 
 
 def test_build_manuscript_vars_can_disable_test_count_cache(

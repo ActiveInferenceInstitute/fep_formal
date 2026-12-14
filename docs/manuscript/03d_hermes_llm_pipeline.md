@@ -21,6 +21,18 @@ For each selected topic, `GaussRunner` performs the following state transition:
 An exception cannot silently leave a successful session: the runner closes an active session with the exception information. Cache writes require both model success and a nonempty extracted sketch, preventing a truncated response from poisoning later runs. Cache keys include the topic body, workflow stage, model, exact rendered-message digest, and Lean/Mathlib salt, so a prompt change cannot inherit an older response accidentally. Persisted request/response turns use contiguous indices and retain the exact prompt that generated the cached or live result.
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    edgeLabelBackground: "#ffffff"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+---
 flowchart LR
     source[canonical TopicEntry] --> session[SQLite session]
     session --> hermes[Hermes request or valid cache]

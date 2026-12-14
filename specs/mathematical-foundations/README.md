@@ -9,6 +9,29 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+[Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
+
+[Sharp preference bounds for noisy parity](preference-bounds.md) gives
+the complete attainable interval for joint and separate report costs.
+It proves distinct reversal thresholds with free and fixed preference
+marginals and separates them at a ratio bound of 1.9.
+
+[How far should a future belief move?](channel-descent.md) works through a
+two-state oscillation and derives a step that decreases the future
+objective for a general finite observation channel. The accompanying
+[Lean proof](ChannelDescent.lean) bounds the divergence to a supplied
+minimizer and the objective error after repeated half steps.
+
+[Optimizing coupled futures](path-descent.md) extends the comparison to a
+single path law with weighted observation blocks. In a persistent binary
+system two separate optima can have incompatible marginals. The
+[Lean proof](PathDescent.lean) bounds the error of the joint update.
+
+[How grouping reports changes the objective](report-grouping.md) derives
+the signed difference between two unit-weight reports and their joint
+transcript. The [Lean proof](ReportGrouping.lean) covers sparse laws
+and gives strict inequalities in two independence regimes.
+
 [Feedback and loss of information](feedback.md) extends the programme to changing hidden states, competing observers, garbled reports and hard preferences.
 
 [Gaussian descent and blanket mixtures](flow-and-mixtures.md) gives the exact

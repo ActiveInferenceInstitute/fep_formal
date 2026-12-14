@@ -23,6 +23,18 @@ compile does not establish that a theorem captures an entire scientific
 concept or that a model is empirically valid. Semantic review, numerical
 witnesses and execution receipts make those boundaries inspectable.
 
+## Which free energy is being evaluated?
+
+| Question | Functional | What to check in the source |
+| --- | --- | --- |
+| How well does a belief explain an observation? | [Variational free energy](docs/manuscript/04a_framework_fep.md) | Hold the observation fixed. Check the support assumptions and the difference between an inequality and its equality case. |
+| How should we compare candidate policies? | [Expected free energy](docs/manuscript/04b_framework_active_inference.md) | Identify the predictive law, preference convention, horizon and sign of the score. |
+| Which future beliefs are varied? | [Generalized free energy](docs/manuscript/02b_background.md) | Identify the candidate future law and the terms included in the objective before comparing it with a policy score. |
+
+For a worked finite case, follow the [finite kernel](docs/manuscript/04g_finite_active_inference_kernel.md)
+from the probability laws to the evidence bound. The different objectives
+can share notation and still have different arguments.
+
 ## Explore the project
 
 | Start here | What it provides |
@@ -65,6 +77,21 @@ The development workspace pins Lean/Mathlib **v4.36.0**. The
 [Lean guide](docs/research/lean4.md) explains setup, compilation, diagnostics and deliberate
 toolchain upgrades. Retained release and research receipts keep the toolchains
 they actually verified.
+
+### Follow a claim to its assumptions
+
+After the first run, inspect the variational bound.
+
+```bash
+uv run --locked fep-formal --project-root . methods inspect --topic fep-001
+```
+
+In the returned JSON, read `result.semantic_review.invariant` alongside
+`result.semantic_review.assumption_review`. The nonnegative remainder gives
+the inequality. The equality characterization needs additional finiteness
+conditions. Use `result.body_source` and `result.primary_theorem_qualified`
+to find the precise statement, then use the [native Lean tier](docs/guides/getting-started.md#native-lean-tier)
+when you need compiler evidence.
 
 ## Quick start
 
@@ -278,3 +305,7 @@ InstituteOS metadata (`aii-sidecar/v1`): category, maturity, ecosystem relations
 key artifacts, provenance, and portable tasks. The
 [sidecar integration guide](.aii/docs/INTEGRATION.md) explains how InstituteOS
 reads the metadata. The sidecar does not affect the project's build or runtime.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.

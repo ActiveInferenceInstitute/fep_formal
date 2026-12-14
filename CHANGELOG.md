@@ -1,5 +1,23 @@
 ## Unreleased
 
+- Prove the [sharp noisy parity bounds](specs/mathematical-foundations/preference-bounds.md)
+  for all ratio limits from one upward. The manuscript and Lean proofs
+  distinguish a possible tie from a strict reversal and separate free
+  preference marginals from fixed ones.
+
+- Derive the [cost of grouping dependent reports](specs/mathematical-foundations/report-grouping.md)
+  under joint preferences. Lean proofs cover sparse report laws,
+  bounds on preference changes and a comparison of optimized costs.
+  The manuscript and numerical controls exhibit a ranking reversal
+  even with unchanged marginal preferences.
+
+- Rebuild the [five opening pages](docs/publication/mathematical-abstracts.md)
+  in black, white and red. The paper now works through preference
+  normalization for a three-outcome model and distinguishes state,
+  policy and trajectory comparisons.
+
+- Distinguish [variational, expected and generalized free energy](specs/mathematical-foundations/energy-functionals.md) with a finite Lean reduction, a strict counterexample, a unique optimum for a perfect sensor, an [interactive comparison](specs/mathematical-foundations/energy-lab.html) and a worked manuscript example.
+
 - Prove a [finite observation loss criterion](specs/mathematical-foundations/observation-loss.md).
   The mixture score detects loss of KL divergence for a fixed pair of laws.
   The results cover sensor composition, path reversal and the exact change

@@ -25,9 +25,10 @@ These paths are source or tracked generated projections:
 - authored `docs/manuscript/*.md` files
 
 In particular, do not remove `lean/FepSketches/`: it contains the tracked
-aggregate. The verifier owns only files matching
-`lean/FepSketches/_verify_*.lean`, which are ignored and removed after each
-normal check.
+aggregate. Each verification removes only the temporary file it created in
+`lean/FepSketches/`. A matching `_verify_*.lean` file may still be in use by
+another invocation. A forced stop can leave a file behind. Check ownership
+and confirm that the process has ended before removing any such file.
 
 Before cleanup, inspect the exact state:
 
