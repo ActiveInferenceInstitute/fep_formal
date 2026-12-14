@@ -8,7 +8,7 @@
 #
 # Arms:
 #   fast    the composition-inventory test and the gate-inventory contract
-#   full    remainder, chrome and floor (the CI acceptance components)
+#   full    generate catalogue inputs, then run remainder, chrome and floor
 #   remainder  parallel non-serial suite with coverage and its warning log
 #   chrome  isolated live Chrome probes with appended coverage
 #   floor   measured package line floors over the combined coverage
@@ -94,9 +94,16 @@ arm_floor() {
     run_log output/coverage-floor-summary.json uv run python docs/check_coverage_floors.py --coverage coverage.xml
 }
 
-# The full acceptance: the same three sub-arms CI runs, in the same order. The
-# membership validator stays in CI, where the step outcomes it consumes exist.
+# Shared preparation for tests that consume generated manuscript inputs.
+# Keep this internal so the public catalogue arm retains all its audits.
+arm_materialize() {
+    run uv run fep-formal catalogue
+}
+
+# CI prepares these inputs in its catalogue step. The local sidecar starts
+# from a fresh checkout and calls full directly.
 arm_full() {
+    arm_materialize
     arm_remainder
     arm_chrome
     arm_floor
@@ -115,7 +122,7 @@ arm_types() {
 # Generated projections and the committed publication evidence. The python CI
 # job needs exactly this arm; the documentation lane adds the prose audits.
 arm_catalogue() {
-    run uv run fep-formal catalogue
+    arm_materialize
     run uv run python scripts/_maint_build_topics_catalogue.py --check
     run uv run python scripts/_maint_build_fep_all_lean.py --check
     run uv run python scripts/_maint_build_formal_modules.py --check
@@ -172,7 +179,7 @@ arm_static() {
     run uv lock --check
     run uv pip check
     run uv run pytest tests/test_composition_source_inventory.py -q -n 0 --no-cov
-    run uv run fep-formal catalogue
+    arm_materialize
     run uv run python docs/check_links.py --strict --include-root
     run uv run python docs/md_hygiene.py --strict --include-root
     run uv run python docs/xref_audit.py

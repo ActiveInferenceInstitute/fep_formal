@@ -1069,6 +1069,18 @@ def test_sidecar_test_task_uses_full_gate() -> None:
     assert sidecar["tasks"]["test"]["cmd"] == (
         "uv sync --locked --extra dev && bash scripts/gate.sh full"
     )
+    # A fresh sidecar checkout has no generated manuscript projections.
+    arms = gate_commands()
+    prepare = normalise("uv run fep-formal catalogue")
+    assert arms["full"] == [
+        prepare,
+        *arms["remainder"],
+        *arms["chrome"],
+        *arms["floor"],
+    ]
+    assert arms["catalogue"][0] == prepare
+    assert arms["static"].count(prepare) == 1
+    assert gate_direct_commands().count(prepare) == 1
 
 
 @pytest.mark.parametrize("drift", [None, "fep_lean", "gnn", "missing-pin"])
