@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import importlib
+import json
 import os
 import re
 import subprocess  # nosec B404 - fixed argv, shell=False
@@ -310,6 +311,39 @@ def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]
     return result
 
 
+def _web_operators(preamble: Path, pages: dict[Path, str]) -> None:
+    """Provide the print edition's simple math operators to MathJax."""
+    marker = "window.MathJax = window.MathJax || {};"
+    if not any(marker in text for text in pages.values()):
+        return
+    source = preamble.read_text(encoding="utf-8")
+    # Only these plain declarations have a direct MathJax counterpart.
+    # Do not include print layout commands or arbitrary TeX in the script.
+    macros = {
+        name: rf"\operatorname{{{symbol}}}"
+        for name, symbol in re.findall(
+            r"^\\DeclareMathOperator\{\\([A-Za-z]+)\}\{([A-Za-z]+)\}$",
+            source,
+            re.MULTILINE,
+        )
+    }
+    macros.update(
+        re.findall(
+            r"^\\newcommand\{\\([A-Za-z]+)\}\{(\\(?:mathbb|widetilde)\{[A-Za-z]+\})\}$",
+            source,
+            re.MULTILINE,
+        )
+    )
+    config = (
+        "window.MathJax.tex = Object.assign({}, window.MathJax.tex, {macros: "
+        + json.dumps(macros, sort_keys=True)
+        + "});"
+    )
+    for path, text in pages.items():
+        if config not in text:
+            pages[path] = text.replace(marker, marker + "\n" + config, 1)
+
+
 def style_web_chapters(project_root: Path) -> None:
     """Share the article's equation numbers and ink with the HTML chapters.
 
@@ -333,7 +367,12 @@ def style_web_chapters(project_root: Path) -> None:
     originals = {chapter: chapter.read_text(encoding="utf-8") for chapter in chapters}
     numbered = _number_chapters(article, originals)
     rendered = _link_citations(article, numbered)
-    _copy_web_assets(web, [article, *rendered.values()])
+    index = web / "index.html"
+    rendered[index] = article
+    _web_operators(project_root / "docs" / "manuscript" / "preamble.md", rendered)
+    _copy_web_assets(web, list(rendered.values()))
+    if (rendered_article := rendered.pop(index)) != article:
+        atomic_write_text(index, rendered_article)
     for chapter, text in rendered.items():
         if "</head>" not in text:
             raise ValueError(f"missing HTML head in {chapter.name}")
