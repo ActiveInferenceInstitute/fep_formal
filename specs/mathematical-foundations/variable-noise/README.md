@@ -99,3 +99,5 @@ The exact endpoints in the table and the quantified Lean statements serve
 different purposes. The [independent Coq argument](independent/README.md) derives
 the channel information, constructs the unique radii and establishes
 the [constrained minima and first ties](independent/decisions.md).
+The [attainable interval](independent/attainment.md) includes the
+entire range of gaps under either margin constraint.

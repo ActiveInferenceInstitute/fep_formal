@@ -1,9 +1,11 @@
 {
   "deterministic_order": "forall e : R, domain e -> (e = 0 \\/ e = 1) /\\ gain (free_radius e) (fixed_radius e) = gain (free_radius 0) (fixed_radius 0) /\\ span (free_radius e) (fixed_radius e) = span (free_radius 0) (fixed_radius 0) \\/ 0 < e < 1 /\\ gain (free_radius e) (fixed_radius e) < gain (free_radius 0) (fixed_radius 0) /\\ span (free_radius e) (fixed_radius e) < span (free_radius 0) (fixed_radius 0)",
   "fair_order": "forall e : R, domain e -> e = 1 / 2 /\\ gain (free_radius e) (fixed_radius e) = 1 /\\ span (free_radius e) (fixed_radius e) = 0 \\/ e <> 1 / 2 /\\ 1 < gain (free_radius e) (fixed_radius e) /\\ 0 < span (free_radius e) (fixed_radius e)",
+  "gap_range": "forall (m : bool) (e r g : R), domain e -> radius r -> (exists a b c d : R, box m r a b c d /\\ gap e a b c d = g) <-> signal e + ln (floor_product m r) / 4 <= g <= signal e",
   "inverse_order": "exists t : R, 1 / 64 < t < 1 / 2 /\\ (forall e : R, domain e -> fixed_radius e - free_radius e <= sqrt (2 / 3) - 2 / 3 /\\ (fixed_radius e - free_radius e = sqrt (2 / 3) - 2 / 3 <-> e = t \\/ e = 1 - t))",
-  "tie_exact": "forall (m : bool) (e r : R), domain e -> radius r -> tie m e r <-> cutoff m e <= r",
-  "reversal_exact": "forall (m : bool) (e r : R), domain e -> radius r -> reversal m e r <-> cutoff m e < r",
   "preserves_exact": "forall (m : bool) (e r : R), domain e -> radius r -> preserves m e r <-> r < cutoff m e",
-  "separating_interval": "forall e B : R, domain e -> 1 <= B -> reversal false e (1 - 1 / B) /\\ preserves true e (1 - 1 / B) <-> bound (free_radius e) < B < bound (fixed_radius e)"
+  "product_range": "forall (m : bool) (r z : R), radius r -> (exists a b c d : R, box m r a b c d /\\ a * b * c * d = z) <-> floor_product m r <= z <= 1",
+  "reversal_exact": "forall (m : bool) (e r : R), domain e -> radius r -> reversal m e r <-> cutoff m e < r",
+  "separating_interval": "forall e B : R, domain e -> 1 <= B -> reversal false e (1 - 1 / B) /\\ preserves true e (1 - 1 / B) <-> bound (free_radius e) < B < bound (fixed_radius e)",
+  "tie_exact": "forall (m : bool) (e r : R), domain e -> radius r -> tie m e r <-> cutoff m e <= r"
 }
