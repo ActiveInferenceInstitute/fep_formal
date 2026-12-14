@@ -1,4 +1,4 @@
-import NoiseBoundary
+import Coordinate
 
 #print axioms VariableChannel.fair_first
 #print axioms VariableChannel.fair_second
@@ -49,3 +49,21 @@ import NoiseBoundary
 #print axioms NoiseBoundary.no_width
 #print axioms NoiseBoundary.deterministic
 #print axioms NoiseBoundary.cubic_fails
+#print axioms RatioCore.junction
+#print axioms RatioCore.early
+#print axioms RatioCore.denominator_pos
+#print axioms RatioCore.denominator_order
+#print axioms RatioCore.late_identity
+#print axioms RatioCore.late
+#print axioms RatioCore.later_than_peak
+#print axioms RatioCore.gain_increasing
+#print axioms Coordinate.radius_order
+#print axioms Coordinate.tie_order
+#print axioms Coordinate.realizes
+#print axioms Coordinate.gain_eq
+#print axioms Coordinate.width_identity
+#print axioms Coordinate.strict
+#print axioms Coordinate.reflected
+#print axioms Coordinate.deterministic_maxima
+#print axioms Coordinate.fair_minima
+#print axioms Coordinate.at_switch
