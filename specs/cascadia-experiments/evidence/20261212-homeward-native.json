@@ -1,0 +1,141 @@
+{
+  "axioms": {
+    "blocked_bayes": [
+      "propext"
+    ],
+    "blocked_closed": [
+      "propext"
+    ],
+    "blocked_never_home": [
+      "propext"
+    ],
+    "blocked_stays_at_sea": [
+      "propext"
+    ],
+    "blocked_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "distance_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "from_outlet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "habit_bayes": [
+      "propext"
+    ],
+    "habit_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "habit_uniform": [],
+    "habit_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "home_from_prior": [
+      "propext",
+      "Quot.sound"
+    ],
+    "home_from_sea": [
+      "propext",
+      "Quot.sound"
+    ],
+    "odor_bayes": [
+      "propext"
+    ],
+    "odor_independent": [
+      "propext"
+    ],
+    "odor_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "odor_preserves_habitat": [
+      "propext"
+    ],
+    "odor_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "outlet_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "prior_support": [
+      "propext"
+    ],
+    "reference_bayes": [
+      "propext"
+    ],
+    "reference_edges": [
+      "propext"
+    ],
+    "reference_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reference_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upstream_at_sea": [
+      "propext"
+    ]
+  },
+  "compiled": true,
+  "compiler": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "files": {
+    "Homeward.lean": "34153dcf3223b4505bb12f739a732c61c5a46ed7128ddeba59db9c6de71745ae",
+    "homeward_models.py": "08f8d989bd696d1d5bd0bf8f31efc791f09388e4dd79ca1185cd91b2337d544b",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "smith_river_homing.geo-infer.json": "8217ca5703bf7198748d490e1e18e5f9db12a9626d500d82913172d1b5885a13",
+    "verify_homeward.py": "8ed4de8b26fd24aa3cf455c0b999c5069a0630be474ae93f5af5fb7151fd7807"
+  },
+  "rejected": {
+    "false_closure": {
+      "diagnostic_sha256": "35aac4482678bcba5d6fc3d62842300af559abd4f15fd70942b70f1b9c512327",
+      "exit": 1,
+      "input_sha256": "5fe1ab71958ae9ef824666421eec6b6994bde92cea08a396b5516c18690a3c9f"
+    },
+    "swapped_agent_process": {
+      "diagnostic_sha256": "27c91c9e12b16d74296a35d34e575fb21c0fae7e11635242e1942bdaa6235cd3",
+      "exit": 1,
+      "input_sha256": "ed9c1a01a984eb8e581f5aa95ae5df520c77f98b537a65583419741d31fcb2ea"
+    },
+    "wrong_habit": {
+      "diagnostic_sha256": "67431b950a95fffcfdc3faef9e9bb1908a4f9ca7ec8bdd2aaed18f5615152515",
+      "exit": 1,
+      "input_sha256": "07356393143c6d8b195d9f3e9f0ca1c77ad8c4fe1669d29da631f143222e520d"
+    },
+    "wrong_home": {
+      "diagnostic_sha256": "e75aaec4f32c5c1659c32dda812880d37e44d9c08dd73397e5357d625bec4b67",
+      "exit": 1,
+      "input_sha256": "3c553dff9805fd318b2e56e5af2948561a89e192a7945c7e170ad21ae276e7bb"
+    },
+    "wrong_odor_evidence": {
+      "diagnostic_sha256": "2c915eeab494b5f39ff6b84f959c7236dab16d9e5443d9b2a999687d2fb04566",
+      "exit": 1,
+      "input_sha256": "4be92491dbb1b10010852be5cd38360b033f0ca54892267b1d0cc6d3cef8297d"
+    },
+    "wrong_reference_posterior": {
+      "diagnostic_sha256": "7d72a4e2625bccb31b1be568e07310f3194ce0bdf876a1a8d12ac8ef3075cc85",
+      "exit": 1,
+      "input_sha256": "a9d16460538ef7dde21a7aa169e71c2166664cc6c25b2d3ae2ad30229b85d6aa"
+    }
+  },
+  "schema_version": "fep-formal/homeward-native/1",
+  "scope": "Four exact finite models, marine/faint first update and movement support"
+}
