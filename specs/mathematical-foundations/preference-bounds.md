@@ -6,6 +6,10 @@ marginals can move too. The [report grouping identity](report-grouping.md)
 compares the two scores at a common path law. Here we can compute the
 whole interval of possible differences, including every interior point.
 
+The [variable-noise proof](variable-noise/README.md) recovers these
+cutoffs at a flip probability of 1/4 and shows how both thresholds change
+as the noise moves from deterministic flips to a fair coin.
+
 ## The same forecast in two experiments
 
 Let $X,Y$ be independent fair bits. An independent bit $N$ is one with
