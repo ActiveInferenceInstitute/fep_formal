@@ -18,6 +18,7 @@ MODULES = (
     "Minimum",
     "Cost",
     "Decision",
+    "Attainment",
 )
 RESULTS = (
     "deterministic_order",
@@ -27,6 +28,8 @@ RESULTS = (
     "reversal_exact",
     "preserves_exact",
     "separating_interval",
+    "product_range",
+    "gap_range",
 )
 LIBRARY = "7c0386f9da5880977f02eb6d89ebf7540360631fc147b230c32948a7987de5bb"
 ALLOWED = {
@@ -102,6 +105,8 @@ def main():
         "preference_law",
         "unit_box",
         "branch_three",
+        "box_segment",
+        "box_product_cap",
     } <= set(names):
         raise ValueError("Missing scientific results")
     if re.search(
