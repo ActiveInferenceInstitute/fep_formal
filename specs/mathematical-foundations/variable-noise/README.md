@@ -22,6 +22,13 @@ Its lower end crosses zero once, at a threshold T between 1 and 8. Some law give
 
 At e = 1/4 the free threshold is about 1.822607 and the fixed threshold is about 1.922305. At U = 1.9 the constraints alone change which conclusions are possible. These statements quantify over the preference families. They do not assert that all joint preferences reverse the ranking.
 
+## How wide is the interval where preserving margins matters?
+
+The [width calculation](width.md) measures the separating interval using
+the smallest allowed ratio as the coordinate. It peaks at flip probabilities
+near 0.03265135 and 0.96734865. The [second chart](index.html#width)
+explains why the widest interval for this coordinate occurs between grid points.
+
 ## Proof map
 
 | Module | Result |
@@ -31,6 +38,9 @@ At e = 1/4 the free threshold is about 1.822607 and the fixed threshold is about
 | [RangeCore](RangeCore.lean) | Translates the existing sharp range and joins the two continuous product branches at three. The intermediate value theorem gives a zero in [1,8]. |
 | [NoiseRange](NoiseRange.lean) | Derives the signal bounds, uniqueness, the two equivalences, strict separation and exact agreement with both older analytic cutoffs. |
 | [NoiseOrder](NoiseOrder.lean) | Proves symmetry and strict order of the thresholds using the convexity inequality for x ln x. |
+| [NoiseWidth](NoiseWidth.lean) | Bounds the error in a cubic estimate on the first product branch. |
+| [NoisePeak](NoisePeak.lean) | Establishes a sharp maximum and proves exactly two flip probabilities attain it. |
+| [NoiseBoundary](NoiseBoundary.lean) | Recovers zero width at pure noise and refutes extrapolation of the cubic estimate to a deterministic channel. |
 
 ## Numerical checks
 
@@ -63,13 +73,14 @@ tests need only Python 3.11 or newer.
 ```sh
 python3 -B specs/mathematical-foundations/variable-noise/verify.py
 python3 -I -B specs/mathematical-foundations/variable-noise/check.py
+python3 -I -B specs/mathematical-foundations/variable-noise/peak.py
 python3 -B specs/mathematical-foundations/variable-noise/test_noise.py
 ```
 
 The [verification script](verify.py) builds the finite information dependency
-in Lake, then compiles the four preference modules and these five additions
+in Lake, then compiles the four preference modules and these eight additions
 into an empty temporary directory with warnings as errors. It checks all
-36 public theorem names against [Audit.lean](Audit.lean) and permits only
+49 public theorem names against [Audit.lean](Audit.lean) and permits only
 `propext`, `Classical.choice` and `Quot.sound` in the dependency reports.
 These are supplemental proofs outside the main catalogue.
 
