@@ -19,7 +19,9 @@ marginals and separates them at a ratio bound of 1.9.
 [Preference thresholds at every noise level](variable-noise/README.md)
 extends this comparison to every real flip probability. Use the
 [interactive chart](variable-noise/index.html) to locate the separation
-between the free and fixed thresholds.
+between the free and fixed thresholds. The
+[width proof](variable-noise/width.md) identifies the two noise levels
+where the interval in the smallest allowed ratio is widest.
 
 [How far should a future belief move?](channel-descent.md) works through a
 two-state oscillation and derives a step that decreases the future

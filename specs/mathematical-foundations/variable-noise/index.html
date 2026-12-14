@@ -244,6 +244,37 @@
       </p>
     </section>
   </div>
+  <h2 id="width">Where do the two constraints differ most?</h2>
+  <p>
+    Measure the interval using the smallest allowed preference ratio, four times
+    the minimum allowed mass of a report pair. If the free and fixed ties are
+    U and V, the separating interval has length 1/U − 1/V.
+    Its maximum is √(2/3) − 2/3, about 0.149830.
+  </p>
+  <div class="grid">
+    <figure>
+      <svg id="band" role="img"
+        aria-label="The width has two symmetric peaks near 0.033 and 0.967 and vanishes at a fair flip."
+      ></svg>
+      <figcaption>
+        The black line joins sampled widths. The red diamonds locate the
+        two analytic peaks between samples. The circle follows the slider.
+      </figcaption>
+    </figure>
+    <section>
+      <p aria-live="polite">
+        At a flip probability of <output id="selected" for="noise"></output>,
+        the width is <output id="distance" for="noise"></output>.
+      </p>
+      <p>
+        At each peak, the free tie is exactly 3. There the minimizing
+        preference switches form. The peaks occur near 0.03265135 and
+        0.96734865. The slider steps by 1/128 and misses both peaks.
+      </p>
+      <p><a href="#noise">Change the flip probability</a> ·
+        <a href="width.md">Read the width proof</a></p>
+    </section>
+  </div>
   <h2>What the bound controls</h2>
   <p>
     The hidden bit and the first report are independent fair bits. The second
@@ -363,6 +394,36 @@
           (i == 2 ? "#aa1313" : "#181818") +
           '"/>';
       el.innerHTML = svg;
+
+      const gap = (row) => 1 / row[1] - 1 / row[2],
+        maxGap = Math.sqrt(2 / 3) - 2 / 3,
+        yGap = (q) => bot - ((bot - t) * q) / 0.16;
+      $("selected").textContent = frac;
+      $("distance").textContent = gap(grid[k]).toFixed(8);
+      $("band").setAttribute("viewBox", "0 0 " + w + " " + h);
+      let width = label(l, 13, "Width in the ratio floor", "start");
+      for (let j = 0; j <= 3; j++) {
+        const at = yGap(j / 20);
+        width +=
+          line(l, at, r, at, 'stroke="#dedede"') +
+          label(l - 14, at + 4, (j / 20).toFixed(2));
+      }
+      for (let j = 0; j <= 4; j++)
+        width += label(x(j * 32), bot + 16, ["0", "¼", "½", "¾", "1"][j]);
+      width +=
+        label((l + r) / 2, h - 3, "Flip probability e") +
+        line(x(k), t, x(k), bot, 'stroke="#777"') +
+        '<path d="' +
+        grid.map((p, j) => (j ? "L" : "M") + x(j) + " " + yGap(gap(p))).join(" ") +
+        '" fill="none" stroke="#181818" stroke-width="2.4"/>' +
+        '<circle cx="' + x(k) + '" cy="' + yGap(gap(grid[k])) +
+        '" r="4" stroke="white" fill="#181818"/>';
+      for (const e of [0.03265135, 0.96734865]) {
+        width +=
+          '<path d="M' + x(e * 128) + " " + yGap(maxGap) +
+          ' m-5,0 5,-5 5,5 -5,5 Z" fill="#aa1313"/>';
+      }
+      $("band").innerHTML = width;
     }
     range.oninput = draw;
     window.addEventListener("resize", draw);
