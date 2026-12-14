@@ -2,8 +2,9 @@
 
 - Construct the unique [noisy parity radii in Coq](specs/mathematical-foundations/variable-noise/independent/README.md)
   from the finite channel information. Prove the three extrema without
-  assuming the radii exist. The preference optimization remains a separate
-  part of the Lean proof.
+  assuming the radii exist. Independently derive the [optimal preference
+  products and first ties](specs/mathematical-foundations/variable-noise/independent/decisions.md),
+  including the strict separation interval and both endpoint exclusions.
 
 - Prove how the [measurement of preference bounds](specs/mathematical-foundations/variable-noise/coordinates.md)
   changes the maximizing channel. Compare three measures on a common
