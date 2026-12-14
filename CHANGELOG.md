@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove a [finite criterion for posterior agreement](specs/cascadia-experiments/Homeward.md#when-can-two-agents-agree-about-location).
+  Under the Homeward initial law, all nine supported cues preserve the
+  posterior despite changes in evidence. A different prior reverses
+  the leading cell with unchanged evidence.
+
 - Prove the [sharp noisy parity bounds](specs/mathematical-foundations/preference-bounds.md)
   for all ratio limits from one upward. The manuscript and Lean proofs
   distinguish a possible tie from a strict reversal and separate free

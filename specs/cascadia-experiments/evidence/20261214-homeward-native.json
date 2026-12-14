@@ -1,0 +1,173 @@
+{
+  "axioms": {
+    "blocked_bayes": [
+      "propext"
+    ],
+    "blocked_closed": [
+      "propext"
+    ],
+    "blocked_never_home": [
+      "propext"
+    ],
+    "blocked_stays_at_sea": [
+      "propext"
+    ],
+    "blocked_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "distance_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "equal_evidence_reversal": [
+      "propext"
+    ],
+    "from_outlet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "habit_bayes": [
+      "propext"
+    ],
+    "habit_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "habit_uniform": [],
+    "habit_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "home_from_prior": [
+      "propext",
+      "Quot.sound"
+    ],
+    "home_from_sea": [
+      "propext",
+      "Quot.sound"
+    ],
+    "initial_cue_partition": [
+      "propext"
+    ],
+    "initial_posteriors": [
+      "propext",
+      "Quot.sound"
+    ],
+    "odor_bayes": [
+      "propext"
+    ],
+    "odor_independent": [
+      "propext"
+    ],
+    "odor_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "odor_preserves_habitat": [
+      "propext"
+    ],
+    "odor_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "outlet_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "prior_support": [
+      "propext"
+    ],
+    "reference_bayes": [
+      "propext"
+    ],
+    "reference_edges": [
+      "propext"
+    ],
+    "reference_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reference_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "same_posterior_iff_proportional": [
+      "propext",
+      "Quot.sound"
+    ],
+    "sum_scale": [
+      "propext"
+    ],
+    "upstream_at_sea": [
+      "propext"
+    ]
+  },
+  "compiled": true,
+  "compiler": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "files": {
+    "Homeward.lean": "aac63e0c10ae731ac927af9a6f74346a1ea79479917e678502e11866a1c68ac9",
+    "homeward_models.py": "08f8d989bd696d1d5bd0bf8f31efc791f09388e4dd79ca1185cd91b2337d544b",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "smith_river_homing.geo-infer.json": "8217ca5703bf7198748d490e1e18e5f9db12a9626d500d82913172d1b5885a13",
+    "verify_homeward.py": "7d87b593b4cefa01b85f890d3112676630d94ac325c701902651715349626157"
+  },
+  "rejected": {
+    "false_closure": {
+      "diagnostic_sha256": "31ddc2919f13a80aa8010575682b4ee21a50347061cd135e2734dbaf31033dd2",
+      "exit": 1,
+      "input_sha256": "d8ae723936894226d2f9c2133def4bf3e0e16a3aa6b0d52bf11d9ebad6307b4f"
+    },
+    "swapped_agent_process": {
+      "diagnostic_sha256": "a5f225f51e7607c07fb21c3fa2b6e8e3544a229c89fa2e885af46fd0b0743a95",
+      "exit": 1,
+      "input_sha256": "846e2141c43acf2a38503127fa551d0ded3a270992a67cfdfe6c5d4fc4beaa61"
+    },
+    "wrong_habit": {
+      "diagnostic_sha256": "67431b950a95fffcfdc3faef9e9bb1908a4f9ca7ec8bdd2aaed18f5615152515",
+      "exit": 1,
+      "input_sha256": "a2c713acbfa4f4c4d1e65aadb925e533752c8c849bc10d055439203c828ee355"
+    },
+    "wrong_home": {
+      "diagnostic_sha256": "d9261303562505dde039783528848659069c5bf5607aeed641f519b59dc20f55",
+      "exit": 1,
+      "input_sha256": "c9193880789072b143466a0c3aea4b56923b7772cccbd322cd091e13bd77e72f"
+    },
+    "wrong_odor_evidence": {
+      "diagnostic_sha256": "e4d3522800b8fd05c875cd4f48175ab4072689a81288899c509c261f709593e6",
+      "exit": 1,
+      "input_sha256": "6b0927f7b4e232e02299c388c8b563229882e5ef241a1b4cfac3487c6bd06db7"
+    },
+    "wrong_odor_scale": {
+      "diagnostic_sha256": "ac9c8be91a7191fdbbef38ed2e770f6809c96a1c5be0daebc259c98de54edd69",
+      "exit": 1,
+      "input_sha256": "bc97ccf23c2b49fa8831487f0c887afffb130e3b5a132b8f71afb1a1eb8c2628"
+    },
+    "wrong_reference_posterior": {
+      "diagnostic_sha256": "f6babe2b9a44cbab67dd4a8627edb54a357485476a3591cd2b953fca0da63675",
+      "exit": 1,
+      "input_sha256": "68ab20cf8b732c770458be50782c46c690e0c5ac74763aafdcd94de0ba76e3ee"
+    },
+    "wrong_reversal": {
+      "diagnostic_sha256": "96494d6d8fc4869a603d4a1f54177d37faaaaf76448257879e88ce5b6f6ede52",
+      "exit": 1,
+      "input_sha256": "1c24dc7a412ee0918320d8a6d6af00cf5a0d5b2c482f69448986ca75163373e8"
+    },
+    "wrong_support": {
+      "diagnostic_sha256": "0d7b20db137abeb4ea8783beee5d51c64382bfc85bcae390e41de78b8319e540",
+      "exit": 1,
+      "input_sha256": "c7762c045aa9248031916292ef41f96691981f9795c39ce07627c0cc09968af0"
+    }
+  },
+  "schema_version": "fep-formal/homeward-native/1",
+  "scope": "Four exact finite models, all initial cue comparisons, altered prior and movement support"
+}

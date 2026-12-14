@@ -86,6 +86,58 @@ positive evidence elsewhere, the agent can still assign zero probability
 to the true start. Later steps receive the support checks described above.
 These per-seed arithmetic comparisons carry no native proof claim.
 
+## When can two agents agree about location?
+
+Let \(x_s = d_s a_s\) and \(y_s = d_s b_s\) be integer joint weights
+for the same cue, in the same state order. The prior has weights
+\(d_s\), and \(a_s,b_s\) encode the two likelihoods. Write \(X\) and
+\(Y\) for the respective sums. When both are positive, the agents
+agree on the entire posterior exactly when some positive integers
+\(u,v\) satisfy \(u x_s = v y_s\) at every state.
+
+In one direction, equality of the normalized masses gives the
+multipliers \(u=Y\) and \(v=X\). In the other, summing the scaled
+weights gives \(uX=vY\). Multiplying each scaled equality by \(Y\)
+and cancelling \(u\) gives \(x_sY=y_sX\). The Lean theorem
+`same_posterior_iff_proportional` proves this for lists of any length.
+A zero total rules out conditioning even if both lists are identical.
+
+### A changed evidence value with an unchanged posterior
+
+For the original prior, `initial_cue_partition` compares all 26 joint
+weights under each of the 12 cues. The two models share denominators,
+so the ratio of their positive totals equals the ratio of the cue
+probabilities. `initial_posteriors` gives the exact support on which
+their posteriors agree.
+
+| Cue indices | Reference evidence divided by uninformative odor evidence | Posterior comparison |
+| --- | ---: | --- |
+| 0, 3, 6 | 1/4 | Equal |
+| 1, 4, 7 | 3 | Equal |
+| 2, 5, 8 | 1/2 | Equal |
+| 9, 10, 11 | Undefined | Both totals vanish |
+
+Only cues 0 through 5 can actually be sampled at sea under these two
+laws. For cues 6 through 8, the outlet carries all the posterior mass.
+The agent's predictive support includes cues the true start cannot emit.
+
+### An unchanged evidence value with a reversed posterior ranking
+
+Keep cue 1 and both likelihood tables. Change the prior to mass 1/25
+at sea and 24/25 at cell 17 (`88281cadb3fffff`), zero elsewhere.
+This is a mathematical control outside the named starting laws.
+
+| Model | Joint numerators at sea and cell 17, denominator 1600 | Evidence | Posterior |
+| --- | --- | --- | --- |
+| Reference | 36, 24 | 3/80 | 3/5, 2/5 |
+| Uninformative odor | 12, 48 | 3/80 | 1/5, 4/5 |
+
+The Lean theorem `equal_evidence_reversal` verifies the equal totals
+and opposite rankings. A comparison of negative log evidence alone
+would miss the change. Compare both the normalizer and the normalized
+weights. The [independent arithmetic checks](test_homeward.py) use
+exact fractions and derive the odor law from habitat marginals.
+
 ## Reproduce the finite proofs
 
 [Homeward.lean](Homeward.lean) needs the pinned Lean compiler and its standard
@@ -98,11 +150,13 @@ uv run python "$D/verify_homeward.py" --compile --receipt homeward-native.json
 uv run python "$D/verify_homeward.py" --check homeward-native.json
 ```
 
-The second command recompiles the same inputs and six false claims. It
+The second command recompiles the same inputs and nine false claims. It
 requires the resulting receipt to match byte for byte, including the
 compiler platform. On a different platform, create and recheck a new
-receipt locally. The [retained native receipt](evidence/20261212-homeward-native.json)
-records the compilation, theorem axiom audits and rejected mutations. The
+receipt locally. The [current receipt](evidence/20261214-homeward-native.json)
+records 30 theorem axiom audits and nine rejected mutations. The
+[previous receipt](evidence/20261212-homeward-native.json) remains
+bound to the earlier source. The
 separate [reference receipt](evidence/20261212-reference-native.json) covers
 the original Mathlib-backed [reference proof](../cascadia-geo-act-proof/README.md)
 under the upgraded toolchain. The October receipt remains historical.
