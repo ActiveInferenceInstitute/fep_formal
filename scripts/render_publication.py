@@ -55,7 +55,7 @@ render_sources: Callable[[list[str] | None], int] = importlib.import_module(
 ).main
 
 from fep_formal._paths import resolve_environment
-from fep_formal.output.fsutil import atomic_write_text
+from fep_formal.output.fsutil import atomic_write_bytes, atomic_write_text
 from fep_formal.output.render_fonts import (
     FontProbeError,
     font_coverage_defects,
@@ -199,9 +199,62 @@ _DISPLAY = re.compile(
     r"(?:\\qquad\{\((?P<number>\d+)\)\})?\\\]</span>"
     r"(?(wrapper)</span>|(?:\s*\{#(?P<label>eq:[\w:.-]+)\})?)"
 )
-_EQUATION_REF = re.compile(
-    r'<span\s+class="citation"\s+data-cites="(eq:[\w:.-]+)">\[@\1\]</span>'
+_CHAPTER_REF = re.compile(
+    r'<span\s+class="citation"\s+data-cites="((?:eq|sec|fig|tbl):[\w:.-]+)">\[@\1\]</span>'
 )
+_ARTICLE_LINK = re.compile(r'<a\s+href="#((?:eq|sec|fig|tbl):[\w:.-]+)">([\d.]+)</a>')
+_ARTICLE_CITE = re.compile(
+    r'<span\s+class="citation"\s+data-cites="([^"]+)">.*?</span>', re.DOTALL
+)
+_CHAPTER_CITE = re.compile(
+    r"<code\b[^>]*>.*?</code>|\[([\w.:-]+(?:;\s+[\w.:-]+)*)\]", re.DOTALL
+)
+
+
+def _link_citations(article: str, chapters: dict[Path, str]) -> dict[Path, str]:
+    """Copy each citeproc group in reading order, preserving locators."""
+    groups = list(_ARTICLE_CITE.finditer(article))
+    keys = {group[1] for group in groups}
+    pending = iter(groups)
+
+    def cite(match: re.Match[str]) -> str:
+        if not match[1]:  # Literal code.
+            return match[0]
+        key = re.sub(r";\s+", " ", match[1])
+        if key not in keys:
+            return match[0]
+        group = next(pending, None)
+        if group is None or group[1] != key:
+            raise ValueError(f"chapter citation differs from article at {key}")
+        return group[0].replace('href="#ref-', 'href="index.html#ref-')
+
+    result = {p: _CHAPTER_CITE.sub(cite, text) for p, text in chapters.items()}
+    rendered = [m[1] for text in result.values() for m in _ARTICLE_CITE.finditer(text)]
+    if rendered != [group[1] for group in groups]:
+        raise ValueError("chapter citations do not cover the article")
+    return result
+
+
+def _copy_web_assets(web: Path, pages: Sequence[str]) -> None:
+    """Publish only the flat assets referenced by the pinned HTML projection."""
+    names = {
+        name
+        for page in pages
+        for name in re.findall(r'(?:src|href)="assets/([^"]+)"', page)
+    }
+    source = web.parent / "manuscript" / "assets"
+    target = web / "assets"
+    if source.is_symlink() or target.is_symlink():
+        raise ValueError("web asset directories must be local")
+    for name in sorted(names):
+        if (
+            not re.fullmatch(r"[\w.-]+", name)
+            or not (source / name).is_file()
+            or (source / name).is_symlink()
+        ):
+            raise ValueError(f"invalid or missing manuscript asset {name}")
+    for name in sorted(names):
+        atomic_write_bytes(target / name, (source / name).read_bytes())
 
 
 def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]:
@@ -217,6 +270,10 @@ def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]
             if anchor in numbers:
                 raise ValueError(f"duplicate article equation {anchor}")
             numbers[anchor] = equation["number"]
+    targets = set(re.findall(r'id="([^"]+)"', article))
+    for label, number in _ARTICLE_LINK.findall(article):
+        if numbers.setdefault(label, number) != number or label not in targets:
+            raise ValueError(f"inconsistent article reference {label}")
     remaining = iter(equations)
 
     def display(match: re.Match[str]) -> str:
@@ -238,15 +295,16 @@ def _number_chapters(article: str, chapters: dict[Path, str]) -> dict[Path, str]
     def link(match: re.Match[str]) -> str:
         anchor = match[1]
         if anchor not in numbers:
-            raise ValueError(f"unknown chapter equation reference {anchor}")
-        return f'<a href="index.html#{anchor}">Eq. {numbers[anchor]}</a>'
+            raise ValueError(f"unknown chapter reference {anchor}")
+        prefix = anchor.split(":", 1)[0].capitalize()
+        return f'<a href="index.html#{anchor}">{prefix}. {numbers[anchor]}</a>'
 
     result = {}
     for path, text in chapters.items():
         numbered, count = _DISPLAY.subn(display, text)
         if count != len(_DISPLAY_START.findall(text)):
             raise ValueError(f"unrecognized chapter equation markup in {path.name}")
-        result[path] = _EQUATION_REF.sub(link, numbered)
+        result[path] = _CHAPTER_REF.sub(link, numbered)
     if next(remaining, None) is not None:
         raise ValueError("chapter equations do not cover the combined article")
     return result
@@ -273,7 +331,10 @@ def style_web_chapters(project_root: Path) -> None:
         raise ValueError("missing publication style in web article")
     style = start + css + end
     originals = {chapter: chapter.read_text(encoding="utf-8") for chapter in chapters}
-    for chapter, text in _number_chapters(article, originals).items():
+    numbered = _number_chapters(article, originals)
+    rendered = _link_citations(article, numbered)
+    _copy_web_assets(web, [article, *rendered.values()])
+    for chapter, text in rendered.items():
         if "</head>" not in text:
             raise ValueError(f"missing HTML head in {chapter.name}")
         if style not in text:
