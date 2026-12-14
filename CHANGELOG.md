@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Verify [finite observation models](specs/mathematical-foundations/continuity.md)
+  in Lean. Compare normalization schedules, split pathwise information,
+  bound policy cost changes and prove covariance optimality for a given
+  solution of the gain equation.
+
 - Construct the unique [noisy parity radii in Coq](specs/mathematical-foundations/variable-noise/independent/README.md)
   from the finite channel information. Prove the three extrema without
   assuming the radii exist. Independently derive the [optimal preference
