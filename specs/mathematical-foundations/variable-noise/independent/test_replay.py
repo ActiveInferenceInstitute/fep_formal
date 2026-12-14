@@ -1,5 +1,6 @@
 """Negative controls for parsing the optional independent proof transcript."""
 
+import json
 import unittest
 
 import replay
@@ -21,19 +22,20 @@ class ReplayTests(unittest.TestCase):
                 replay.dependencies(changed, ["t"])
 
     def test_reject_conditional_or_missing_results(self):
+        expected = json.loads((replay.HERE / "statements.json").read_text())
         sample = "\n".join(
-            f"[Notice] {name}\n : {prefix} free_radius e = fixed_radius e\n------"
-            for name, prefix in zip(
-                replay.RESULTS,
-                ("forall e : R, domain e ->",) * 2 + ("exists t : R,",),
-                strict=True,
-            )
+            f"[Notice] {name}\n : {statement}\n------"
+            for name, statement in expected.items()
         )
         self.assertEqual(set(replay.signatures(sample)), set(replay.RESULTS))
         for changed in (
             sample.replace("exists t", "supported x y -> exists t"),
             sample.replace("fixed_radius", "y"),
             sample.replace("fair_order", "missing"),
+            sample.replace("cutoff m e <= r", "cutoff m e < r"),
+            sample.replace("cutoff m e < r", "cutoff m e <= r"),
+            sample.replace("reversal false", "reversal true"),
+            sample + "\n" + sample,
         ):
             with self.assertRaises(ValueError):
                 replay.signatures(changed)

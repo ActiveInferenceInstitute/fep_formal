@@ -9,8 +9,25 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("Comparison", "Information", "Channel", "Radii", "Extrema")
-RESULTS = ("deterministic_order", "fair_order", "inverse_order")
+MODULES = (
+    "Comparison",
+    "Information",
+    "Channel",
+    "Radii",
+    "Extrema",
+    "Minimum",
+    "Cost",
+    "Decision",
+)
+RESULTS = (
+    "deterministic_order",
+    "fair_order",
+    "inverse_order",
+    "tie_exact",
+    "reversal_exact",
+    "preserves_exact",
+    "separating_interval",
+)
 LIBRARY = "7c0386f9da5880977f02eb6d89ebf7540360631fc147b230c32948a7987de5bb"
 ALLOWED = {
     "ClassicalDedekindReals.sig_forall_dec",
@@ -27,7 +44,7 @@ def dependencies(log, names):
     reports = re.findall(r"\[Notice\] Axioms:\s*(.*?)\n----+", log, re.DOTALL)
     checked = {}
     for name, report in zip(names, reports, strict=True):
-        axioms = re.findall(r"^\s*([\w.]+)\s+:", report, re.MULTILINE)
+        axioms = re.findall(r"^\s*([\w.']+)\s+:", report, re.MULTILINE)
         if not axioms or set(axioms) - ALLOWED:
             raise ValueError((name, report))
         checked[name] = sorted(axioms)
@@ -35,23 +52,20 @@ def dependencies(log, names):
 
 
 def signatures(log):
+    """Reject missing, duplicated or weakened statements, including changed endpoints."""
+    expected = json.loads((HERE / "statements.json").read_text(encoding="utf-8"))
+    if set(expected) != set(RESULTS):
+        raise ValueError("Unexpected theorem inventory")
     result = {}
     for name in RESULTS:
-        match = re.search(
+        matches = re.findall(
             r"\[Notice\] " + name + r"\s+:\s*(.*?)\n----+", log, re.DOTALL
         )
-        if not match:
-            raise ValueError(f"Missing signature for {name}")
-        signature = " ".join(match[1].split())
-        prefix = (
-            "exists t : R," if name == "inverse_order" else "forall e : R, domain e ->"
-        )
-        if not signature.startswith(prefix) or any(
-            tag in signature for tag in ("supported", "match_target", "continuity")
-        ):
-            raise ValueError(signature)
-        if not all(tag in signature for tag in ("free_radius", "fixed_radius")):
-            raise ValueError(signature)
+        if len(matches) != 1:
+            raise ValueError(f"Expected one signature for {name}")
+        signature = " ".join(matches[0].split())
+        if signature != expected[name]:
+            raise ValueError((name, signature))
         result[name] = signature
     return result
 
@@ -76,7 +90,19 @@ def main():
     names = re.findall(r"^(?:Theorem|Lemma) (\w+)", source, re.MULTILINE)
     if len(names) != len(set(names)) or len(names) != source.count("Qed."):
         raise ValueError("Check theorem names and proof endings")
-    if not {*RESULTS, "channel_radii", "join_constraint", "report_law"} <= set(names):
+    if not {
+        *RESULTS,
+        "channel_radii",
+        "join_constraint",
+        "report_law",
+        "free_minimum",
+        "fixed_minimum",
+        "experiment_gap",
+        "gap_sign",
+        "preference_law",
+        "unit_box",
+        "branch_three",
+    } <= set(names):
         raise ValueError("Missing scientific results")
     if re.search(
         r"\b(?:admit|Admitted|Axiom|Abort|Conjecture|Parameter|Hypothesis)\b", source
@@ -93,7 +119,7 @@ def main():
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            timeout=660,
+            timeout=1800,
         )
     if run.returncode:
         raise ValueError(run.stdout[-1500:])

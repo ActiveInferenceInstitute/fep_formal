@@ -86,5 +86,5 @@ inequalities, the junction and a box containing the deterministic and
 peak radii. They do not construct the channel or prove the order of its
 information signal. The [Coq derivation](independent/README.md)
 checks that order, constructs both radii and proves the three extremum
-statements. The optimization over admissible preferences remains outside
-its scope.
+statements. The [four-cell optimization](independent/decisions.md) proves
+that the radii identify the first ties under each marginal constraint.
