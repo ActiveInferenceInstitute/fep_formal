@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Characterize the unique prior giving equal evidence on two locations.
+  The [Homeward support census](specs/cascadia-experiments/Support.md)
+  finds 541 cue and pair combinations with opposite strict rankings at
+  that prior. Lean checks the criterion and Python enumerates the cases.
+
 - Prove a [finite criterion for posterior agreement](specs/cascadia-experiments/Homeward.md#when-can-two-agents-agree-about-location).
   Under the Homeward initial law, all nine supported cues preserve the
   posterior despite changes in evidence. A different prior reverses

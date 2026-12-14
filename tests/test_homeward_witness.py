@@ -1,4 +1,4 @@
-"""Check Homeward's transcription in ordinary CI and its Lean proof in the serial lane."""
+"""Check Homeward models and support counts in Python and both proofs in the serial lane."""
 
 from __future__ import annotations
 
@@ -37,6 +37,40 @@ def test_homeward_native_theorems() -> None:
         cwd=ROOT / "lean",
         timeout_s=180,
         executable=lake_executable(missing="raise", context="Homeward finite models"),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "warning:" not in (result.stdout + result.stderr).lower()
+
+
+def test_homeward_support_census() -> None:
+    result = subprocess.run(
+        [sys.executable, str(SLICE / "homeward_support.py")],
+        cwd=ROOT,
+        check=True,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    counts = json.loads(result.stdout)["totals"]
+    assert counts == {
+        "undefined": 1046,
+        "agree": 1655,
+        "no_crossing": 309,
+        "posterior_tie": 213,
+        "same_leader": 136,
+        "reversal": 541,
+    }
+
+
+@pytest.mark.serial_lean
+def test_homeward_support_theorems() -> None:
+    result = run_lean_compile_probe(
+        SLICE / "Support.lean",
+        cwd=ROOT / "lean",
+        timeout_s=180,
+        executable=lake_executable(
+            missing="raise", context="Homeward support comparison"
+        ),
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "warning:" not in (result.stdout + result.stderr).lower()

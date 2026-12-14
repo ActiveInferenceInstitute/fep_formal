@@ -10,7 +10,8 @@ The [Homeward guide](Homeward.md) covers multi-model worksheets, exact
 first-cue calculations by seed and H3 cell, four named finite instances
 and a native proof of blocked movement. Its [posterior comparison](Homeward.md#when-can-two-agents-agree-about-location)
 shows how either the evidence or the posterior can change while the
-other stays fixed.
+other stays fixed. The [two-location criterion](Support.md) gives
+a general crossing formula and an exact count of ranking reversals.
 
 ## Ownership and execution
 
