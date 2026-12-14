@@ -294,3 +294,55 @@ def test_two_equally_likely_first_cells_are_both_retained():
         {"numerator": 1, "denominator": 2},
         {"numerator": 1, "denominator": 2},
     ]
+
+
+def test_odor_comparison_has_both_directions():
+    """Require the general criterion, its example and the changed-prior control."""
+    assert {
+        "same_posterior_iff_proportional",
+        "initial_cue_partition",
+        "initial_posteriors",
+        "equal_evidence_reversal",
+    } <= native.REQUIRED
+    assert {"wrong_odor_scale", "wrong_reversal", "wrong_support"} <= set(
+        native.MUTATIONS
+    )
+
+
+def test_all_cues_and_equal_evidence_reversal():
+    """Compute in probability space, independently of Lean's integer grids."""
+    from fractions import Fraction
+
+    agent = reference()
+    likelihood = agent["A"]
+
+    def update(cue, prior, weak):
+        def chance(state):
+            if not weak:
+                return Fraction(likelihood[cue][state])
+            start = 3 * (cue // 3)
+            habitat = sum(Fraction(r[state]) for r in likelihood[start : start + 3])
+            return habitat * Fraction([2, 1, 1][cue % 3], 4)
+
+        joint = [Fraction(p) * chance(i) for i, p in enumerate(prior)]
+        evidence = sum(joint)
+        return evidence, [j / evidence for j in joint] if evidence else None
+
+    for cue in range(12):
+        normal, p = update(cue, agent["D"], False)
+        changed, q = update(cue, agent["D"], True)
+        if cue < 9:
+            assert normal > 0 and changed > 0 and normal != changed
+            assert normal / changed == [Fraction(1, 4), 3, Fraction(1, 2)][cue % 3]
+            assert p == q
+        else:
+            assert normal == changed == 0
+            assert p is q is None
+
+    alternative = [0] * 26
+    alternative[0], alternative[17] = Fraction(1, 25), Fraction(24, 25)
+    normal, p = update(1, alternative, False)
+    changed, q = update(1, alternative, True)
+    assert normal == changed == Fraction(3, 80)
+    assert (p[0], p[17]) == (Fraction(3, 5), Fraction(2, 5))
+    assert (q[0], q[17]) == (Fraction(1, 5), Fraction(4, 5))

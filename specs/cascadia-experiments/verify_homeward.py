@@ -13,6 +13,9 @@ from homeward_models import LEAN, REFERENCE, render
 
 WORKSPACE = LEAN.parents[2] / "lean"
 MUTATIONS = {
+    "wrong_odor_scale": ("[(4,1), (1,3), (2,1)]", "[(4,1), (1,2), (2,1)]"),
+    "wrong_support": ("↔ 9 ≤ i.val", "↔ 10 ≤ i.val"),
+    "wrong_reversal": ("y.getD 17 0 = 48", "y.getD 17 0 = 24"),
     "wrong_reference_posterior": ("= 18 * evidence", "= 17 * evidence"),
     "wrong_odor_evidence": ("uninformativeOdor 38", "uninformativeOdor 39"),
     "wrong_habit": (
@@ -24,6 +27,10 @@ MUTATIONS = {
     "wrong_home": ("(v := 24) h12", "(v := 25) h12"),
 }
 REQUIRED = {
+    "same_posterior_iff_proportional",
+    "initial_cue_partition",
+    "initial_posteriors",
+    "equal_evidence_reversal",
     "reference_valid",
     "odor_valid",
     "habit_valid",
@@ -100,7 +107,7 @@ def verify(compile_source: bool) -> dict:
     report = {
         "schema_version": "fep-formal/homeward-native/1",
         "files": {p.name: digest(p.read_bytes()) for p in paths},
-        "scope": "Four exact finite models, marine/faint first update and movement support",
+        "scope": "Four exact finite models, all initial cue comparisons, altered prior and movement support",
         "compiled": False,
     }
     if not compile_source:
