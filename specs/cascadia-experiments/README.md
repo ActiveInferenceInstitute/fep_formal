@@ -6,6 +6,11 @@ author identify which witnesses must be revisited after changing a model.
 The worksheet does not generate Lean, compile a variant, or issue a native
 proof receipt. The separate diagnostic theorem check below has its own scope.
 
+The [Homeward guide](Homeward.md) covers multi-model worksheets, exact
+first-cue calculations by seed and H3 cell, four named finite instances
+and a native proof of blocked movement. It also
+explains the scope of the current and historical reference receipts.
+
 ## Ownership and execution
 
 - GEO-INFER-ACT owns the river model, configured seed grid, simulation, static
@@ -129,7 +134,7 @@ uv run ruff check specs/cascadia-experiments
 uv run ruff format --check specs/cascadia-experiments
 uv run python specs/cascadia-geo-act-proof/generate_probe.py --check
 uv run python specs/cascadia-geo-act-proof/verify_native.py --check \
-  --receipt specs/cascadia-geo-act-proof/native_receipt.json
+  --receipt specs/cascadia-experiments/evidence/20261212-reference-native.json
 ```
 
 Tests change an exact habit, clock, probability literal, and source digest;
