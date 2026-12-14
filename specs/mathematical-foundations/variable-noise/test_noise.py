@@ -6,6 +6,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 import check
+import peak
 import verify
 
 
@@ -45,9 +46,39 @@ class ThresholdTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check.check_outputs(data, bands, False, table, page)
 
+    def test_maximizer_signs(self):
+        self.assertEqual(peak.log_bounds(Q(1)), (0, 0))
+        for e in [Q(0), Q(1, 128), Q(1, 32), Q(5, 128), Q(1, 4), Q(1, 2)]:
+            # At U=3, P=1/9. Compare the logarithm and integer-power routes.
+            self.assertEqual(peak.sign(e), check.sign(e, Q(1, 9)))
+            self.assertEqual(peak.sign(e), peak.sign(1 - e))
+        with self.assertRaises(ValueError):
+            peak.log_bounds(Q(0))
+        with self.assertRaises(ValueError):
+            peak.sign(Q(-1, 2))
+
+    def test_peak_table(self):
+        row = peak.calculate()
+        self.assertEqual(row["endpoint_signs"], [1, -1, -1, 1])
+        self.assertEqual(Q(row["width_of_each_bracket"]), Q(1, 2**73))
+        self.assertEqual(
+            row["normalized_maximum"]["rounded_midpoint"], "0.14982991426105936607"
+        )
+        self.assertEqual(
+            row["flip_probabilities"][0]["rounded_midpoint"], "0.03265134851131209481"
+        )
+
+        first, second = (
+            format(float(item["rounded_midpoint"]), ".8f")
+            for item in row["flip_probabilities"]
+        )
+        page = check.PAGE.read_text(encoding="utf-8")
+        self.assertIn(f"for (const e of [{first}, {second}])", page)
+        self.assertIn("Math.sqrt(2 / 3) - 2 / 3", page)
+
     def test_theorem_audit(self):
         names = verify.inventory()
-        self.assertEqual(len(names), 36)
+        self.assertEqual(len(names), 49)
         lines = [f"'{name}' depends on axioms: [propext]" for name in sorted(names)]
         verify.validate(names, "\n".join(lines))
         for invalid in [
