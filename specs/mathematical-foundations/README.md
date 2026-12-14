@@ -16,6 +16,11 @@ the complete attainable interval for joint and separate report costs.
 It proves distinct reversal thresholds with free and fixed preference
 marginals and separates them at a ratio bound of 1.9.
 
+[Preference thresholds at every noise level](variable-noise/README.md)
+extends this comparison to every real flip probability. Use the
+[interactive chart](variable-noise/index.html) to locate the separation
+between the free and fixed thresholds.
+
 [How far should a future belief move?](channel-descent.md) works through a
 two-state oscillation and derives a step that decreases the future
 objective for a general finite observation channel. The accompanying
