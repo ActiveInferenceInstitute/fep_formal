@@ -93,7 +93,7 @@ estimate used as a hypothesis in the [Coq argument](conditional/Threshold.v).
 
 ## Reproduce the Lean checks
 
-Use Python 3.11 or later and Git with the repository's Lean 4.36.0
+Use Python 3.11 or later and Git with the repository's Lean 4.37.0
 toolchain and all locked packages already installed and built. The
 verifier uses only the Python standard library. From the repository root
 run

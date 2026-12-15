@@ -1,0 +1,42 @@
+/- Appended to the generated imports. This is a dependency diagnostic, never a proof.
+   Keep the full kernel reports. Also ask whether a second path to choice remains
+   after excluding only the two implementation bodies in Init/WF.lean. -/
+open Lean
+
+private partial def otherChoice (env : Environment) (n : Name) :
+    StateT NameSet (Except String) Bool := do
+  if n == ``Classical.choice then return true
+  if (← get).contains n then return false
+  modify (·.insert n)
+  let some ci := env.find? n | throw s!"unresolved declaration {n}"
+  let skipBody := n == ``WellFounded.fixF || n == ``WellFounded.fixGraph_fixF
+  let body := if skipBody then none else ci.value? true
+  for e in ci.type :: body.toList do
+    for dep in e.getUsedConstants do
+      if ← otherChoice env dep then return true
+  return false
+
+-- Keep both controls in the same environment as the audited results.
+private theorem indirectProbe (p : Prop) : p ∨ ¬p := Classical.em p
+private theorem cleanProbe (p : Prop) (h : p) : p := h
+
+set_option maxRecDepth 10000
+set_option maxHeartbeats 30000000
+run_meta do
+  let env ← getEnv
+  let roots : List Name := [
+    -- DECLARATIONS
+  ]
+  for (n, expected) in [(``indirectProbe, true), (``cleanProbe, false)] do
+    match (otherChoice env n).run {} with
+    | .error msg => throwError msg
+    | .ok (found, _) => unless found == expected do throwError "invalid control {n}"
+  -- Only reuse the closure of a completed negative search. A positive search
+  -- can stop at its first witness, leaving other visited nodes undecided.
+  let mut clean : NameSet := {}
+  for n in roots do
+    match (otherChoice env n).run clean with
+    | .error msg => throwError msg
+    | .ok (true, _) => logInfo m!"other-choice {n}"
+    | .ok (false, visited) => clean := visited
+  logInfo m!"audited {roots.length}"
