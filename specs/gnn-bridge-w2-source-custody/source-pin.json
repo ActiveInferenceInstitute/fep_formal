@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "717a2279cf1e7509b046599e5020ff7addd63553",
+    "commit": "63ad4504e9fd8aea9271bf666d4d6a8225646ae9",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -17,7 +17,7 @@
       "src/fep_formal/bridge/certificates.py": "5808fb694951aeeee0398a8ecfe864b94618dc62f256403cc8143875cf19fcee",
       "src/fep_formal/bridge/cli.py": "9a4bc6a5eb4e7b54e9217390b1682a18ec24a03d7e89f810e94d56658fa67740",
       "src/fep_formal/bridge/custody.py": "56f89c1e2d75af2b28d227dec01371fe8686322a9310701f50abbe0a36000fae",
-      "src/fep_formal/bridge/operations.py": "0dbfbf8f916fbcb5a71e0bd652aba442244073fec0493eedeac316b0cccd4a06",
+      "src/fep_formal/bridge/operations.py": "4b246857e1ece0ac012b015dec77dac1bba2c20d897cc3234c52fc1004a6153f",
       "src/fep_formal/catalogue/__init__.py": "8adb85af29296b38802dc7a593add98220966c4378481d21f8bab2a741c4c6f9",
       "src/fep_formal/catalogue/bodies/__init__.py": "05fb8d3ba5898df1ade0bb3279736b82e120a5211cac5da404f4d6eea5055c29",
       "src/fep_formal/catalogue/bodies/causal_blankets_interventions.py": "392a9cdc8fc401ca4b684f160049b1b48144dc59c986cbb2ad01760e9643bf99",
