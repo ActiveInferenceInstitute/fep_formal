@@ -1,6 +1,6 @@
 # The budget at which a common preference change can win
 
-[Interactive comparison](index.html) · [Realizable sensor](sensor.md) · [Compare the selectors](sensor.html)
+[Interactive comparison](index.html) · [Realizable sensor](sensor.md) · [Compare the selectors](sensor.html) · [Price the initial information](information/README.md)
 
 The selected transition can match the forecast of a fixed mixture of two
 actions and still have different expected ambiguity. The two facts play
