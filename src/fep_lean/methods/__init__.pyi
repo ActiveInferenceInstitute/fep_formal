@@ -43,6 +43,7 @@ from fep_formal.methods import find_channel_garbling as find_channel_garbling
 from fep_formal.methods import (
     finite_channel_decision_value as finite_channel_decision_value,
 )
+from fep_formal.methods import finite_channel_information as finite_channel_information
 from fep_formal.methods import finite_decision_value as finite_decision_value
 from fep_formal.methods import finite_expectation as finite_expectation
 from fep_formal.methods import (
@@ -105,6 +106,7 @@ __all__ = [
     "extended_kl",
     "find_channel_garbling",
     "finite_channel_decision_value",
+    "finite_channel_information",
     "finite_decision_value",
     "finite_expectation",
     "finite_grouped_decision_value",
