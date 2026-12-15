@@ -1,0 +1,133 @@
+InformationPrice.term_split {x y : ℝ} (hy : 0 < y) : InformationPrice.term x y = x * (Real.log x - Real.log y)
+InformationPrice.term_strict {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) (hne : x ≠ y) : x - y < InformationPrice.term x y
+InformationPrice.term_ge {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) : x - y ≤ InformationPrice.term x y
+InformationPrice.kl_self (x : ℝ) : InformationPrice.kl x x = 0
+InformationPrice.kl_pos {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 < y) (hy' : y < 1) (hne : x ≠ y) :
+  0 < InformationPrice.kl x y
+InformationPrice.kl_nonneg {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 < y) (hy' : y < 1) : 0 ≤ InformationPrice.kl x y
+InformationPrice.kl_zero_iff {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 < y) (hy' : y < 1) :
+  InformationPrice.kl x y = 0 ↔ x = y
+InformationPrice.w_bounds (t : ℝ) : 0 < InformationPrice.w t ∧ InformationPrice.w t < 1
+InformationPrice.w_ratio (t : ℝ) :
+  InformationPrice.w t = Real.exp (-InformationPrice.h / t) / (1 + Real.exp (-InformationPrice.h / t))
+InformationPrice.logs (t : ℝ) :
+  Real.log (InformationPrice.w t) = -InformationPrice.h / t - Real.log (1 + Real.exp (-InformationPrice.h / t)) ∧
+    Real.log (1 - InformationPrice.w t) = -Real.log (1 + Real.exp (-InformationPrice.h / t))
+InformationPrice.row_identity {t : ℝ} (ht : 0 < t) (x : ℝ) :
+  InformationPrice.rowGain t x = InformationPrice.value t - t * InformationPrice.kl x (InformationPrice.w t)
+InformationPrice.row_bound {t x : ℝ} (ht : 0 < t) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+  InformationPrice.rowGain t x ≤ InformationPrice.value t ∧
+    (InformationPrice.rowGain t x = InformationPrice.value t ↔ x = InformationPrice.w t)
+InformationPrice.mass_bounds (c : InformationPrice.Channel) :
+  (0 ≤ InformationPrice.e0 c ∧ InformationPrice.e0 c ≤ InformationPrice.p c) ∧
+    0 ≤ InformationPrice.e1 c ∧ InformationPrice.e1 c ≤ 1 - InformationPrice.p c
+InformationPrice.p_bounds (c : InformationPrice.Channel) : 0 ≤ InformationPrice.p c ∧ InformationPrice.p c ≤ 1
+InformationPrice.ratio_bounds {m q : ℝ} (hm : 0 ≤ m) (hmq : m ≤ q) : (0 ≤ m / q ∧ m / q ≤ 1) ∧ q * (m / q) = m
+InformationPrice.rows (c : InformationPrice.Channel) :
+  ((0 ≤ InformationPrice.x0 c ∧ InformationPrice.x0 c ≤ 1) ∧
+      InformationPrice.p c * InformationPrice.x0 c = InformationPrice.e0 c) ∧
+    (0 ≤ InformationPrice.x1 c ∧ InformationPrice.x1 c ≤ 1) ∧
+      (1 - InformationPrice.p c) * InformationPrice.x1 c = InformationPrice.e1 c
+InformationPrice.cell_info (m x : ℝ) :
+  InformationPrice.term (m * x) (m / 2) = m * (x * (Real.log x + InformationPrice.h))
+InformationPrice.info_identity (c : InformationPrice.Channel) :
+  InformationPrice.info c = InformationPrice.h - InformationPrice.condH c
+InformationPrice.weighted_kl (c : InformationPrice.Channel) {q : ℝ} (hq : 0 < q) (hq' : q < 1) :
+  0 ≤ InformationPrice.p c * InformationPrice.kl (InformationPrice.x0 c) q ∧
+    0 ≤ (1 - InformationPrice.p c) * InformationPrice.kl (InformationPrice.x1 c) q
+InformationPrice.kl_half (x : ℝ) : InformationPrice.kl x (1 / 2) = InformationPrice.h - InformationPrice.binaryH x
+InformationPrice.info_nonneg (c : InformationPrice.Channel) : 0 ≤ InformationPrice.info c
+InformationPrice.condKL_nonneg (t : ℝ) (c : InformationPrice.Channel) : 0 ≤ InformationPrice.condKL t c
+InformationPrice.condKL_zero_iff (t : ℝ) (c : InformationPrice.Channel) :
+  InformationPrice.condKL t c = 0 ↔
+    (InformationPrice.p c = 0 ∨ InformationPrice.x0 c = InformationPrice.w t) ∧
+      (1 - InformationPrice.p c = 0 ∨ InformationPrice.x1 c = InformationPrice.w t)
+InformationPrice.channel_identity {t : ℝ} (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.h * (1 / 2 - InformationPrice.error c) - t * InformationPrice.info c =
+    InformationPrice.value t - t * InformationPrice.condKL t c
+InformationPrice.forecast_identity (c : InformationPrice.Channel) :
+  InformationPrice.forecast c = 1 / 4 + InformationPrice.p c / 2
+InformationPrice.forecast_bounds (c : InformationPrice.Channel) :
+  1 / 4 ≤ InformationPrice.forecast c ∧ InformationPrice.forecast c ≤ 3 / 4
+InformationPrice.ambiguity_identity (c : InformationPrice.Channel) :
+  InformationPrice.ambiguity c = InformationPrice.error c * InformationPrice.h
+InformationPrice.blind_info {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) :
+  InformationPrice.info (InformationPrice.blind r hr hr') = 0
+InformationPrice.blind_cost {r : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1) (q t : ℝ) :
+  InformationPrice.cost q t (InformationPrice.blind r hr hr') =
+    InformationPrice.kl (1 / 4 + r / 2) q + InformationPrice.h / 2
+InformationPrice.best_bounds (q : ℝ) : 1 / 4 ≤ InformationPrice.best q ∧ InformationPrice.best q ≤ 3 / 4
+InformationPrice.three_point {y q : ℝ} (hy : 0 < y) (hy' : y < 1) (hq : 0 < q) (hq' : q < 1) (x : ℝ) :
+  InformationPrice.kl x q - InformationPrice.kl y q =
+    InformationPrice.kl x y + (x - y) * (Real.log y - Real.log q - (Real.log (1 - y) - Real.log (1 - q)))
+InformationPrice.projection_bound {x q : ℝ} (hx : 1 / 4 ≤ x) (hx' : x ≤ 3 / 4) (hq : 0 < q) (hq' : q < 1) :
+  InformationPrice.kl x (InformationPrice.best q) ≤
+    InformationPrice.kl x q - InformationPrice.kl (InformationPrice.best q) q
+InformationPrice.projection_optimal {x q : ℝ} (hx : 1 / 4 ≤ x) (hx' : x ≤ 3 / 4) (hq : 0 < q) (hq' : q < 1) :
+  InformationPrice.kl (InformationPrice.best q) q ≤ InformationPrice.kl x q ∧
+    (InformationPrice.kl x q = InformationPrice.kl (InformationPrice.best q) q ↔ x = InformationPrice.best q)
+InformationPrice.blind_benchmark {q : ℝ} (hq : 0 < q) (hq' : q < 1) (t : ℝ) :
+  (∀ (r : ℝ) (hr : 0 ≤ r) (hr' : r ≤ 1),
+      InformationPrice.benchmark q ≤ InformationPrice.cost q t (InformationPrice.blind r hr hr')) ∧
+    ∃ r,
+      ∃ (hr : 0 ≤ r) (hr' : r ≤ 1),
+        InformationPrice.cost q t (InformationPrice.blind r hr hr') = InformationPrice.benchmark q
+InformationPrice.gap_bounds {q : ℝ} (hq : 0 < q) (hq' : q < 1) (c : InformationPrice.Channel) :
+  0 ≤ InformationPrice.gap q c ∧ (InformationPrice.gap q c = 0 ↔ InformationPrice.forecast c = InformationPrice.best q)
+InformationPrice.sensor_identity {t : ℝ} (ht : 0 < t) (q : ℝ) (c : InformationPrice.Channel) :
+  InformationPrice.gain q t c = InformationPrice.value t - t * InformationPrice.condKL t c - InformationPrice.gap q c
+InformationPrice.sensor_bound {q t : ℝ} (hq : 0 < q) (hq' : q < 1) (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.gain q t c ≤ InformationPrice.value t ∧
+    (InformationPrice.gain q t c = InformationPrice.value t ↔
+      InformationPrice.condKL t c = 0 ∧ InformationPrice.forecast c = InformationPrice.best q)
+InformationPrice.w_lt_half {t : ℝ} (ht : 0 < t) : InformationPrice.w t < 1 / 2
+InformationPrice.value_pos {t : ℝ} (ht : 0 < t) : 0 < InformationPrice.value t
+InformationPrice.condKL_match {t : ℝ} (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.condKL t c = 0 ↔ c.a = 1 - InformationPrice.w t ∧ c.b = InformationPrice.w t
+InformationPrice.best_half (q : ℝ) : InformationPrice.best q = 1 / 2 ↔ q = 1 / 2
+InformationPrice.sharp {q t : ℝ} (hq : 0 < q) (hq' : q < 1) (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.gain q t c = InformationPrice.value t ↔
+    q = 1 / 2 ∧ c.a = 1 - InformationPrice.w t ∧ c.b = InformationPrice.w t
+InformationPrice.symmetric_gain {t : ℝ} (ht : 0 < t) :
+  InformationPrice.gain (1 / 2) t (InformationPrice.symmetric t) = InformationPrice.value t
+InformationPrice.neutral_optimum {t : ℝ} (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.cost (1 / 2) t (InformationPrice.symmetric t) ≤ InformationPrice.cost (1 / 2) t c ∧
+    (InformationPrice.cost (1 / 2) t c = InformationPrice.cost (1 / 2) t (InformationPrice.symmetric t) ↔
+      c = InformationPrice.symmetric t)
+InformationPrice.preference_bounds (v : ℝ) : 0 < InformationPrice.preference v ∧ InformationPrice.preference v < 1
+InformationPrice.preference_half (v : ℝ) : InformationPrice.preference v = 1 / 2 ↔ v = 0
+InformationPrice.priced_sensor (v : ℝ) {t : ℝ} (ht : 0 < t) (c : InformationPrice.Channel) :
+  InformationPrice.gain (InformationPrice.preference v) t c =
+      InformationPrice.value t - t * InformationPrice.condKL t c -
+        InformationPrice.gap (InformationPrice.preference v) c ∧
+    0 ≤ InformationPrice.condKL t c ∧
+      0 ≤ InformationPrice.gap (InformationPrice.preference v) c ∧
+        InformationPrice.gain (InformationPrice.preference v) t c ≤ InformationPrice.value t ∧
+          (InformationPrice.gain (InformationPrice.preference v) t c = InformationPrice.value t ↔
+            v = 0 ∧ c.a = 1 - InformationPrice.w t ∧ c.b = InformationPrice.w t)
+PriceControls.absent_action_left :
+  InformationPrice.p PriceControls.alwaysOne = 0 ∧
+    InformationPrice.x0 PriceControls.alwaysOne = 0 ∧
+      InformationPrice.x1 PriceControls.alwaysOne = 1 / 2 ∧
+        InformationPrice.forecast PriceControls.alwaysOne = 1 / 4 ∧ InformationPrice.info PriceControls.alwaysOne = 0
+PriceControls.absent_action_right :
+  InformationPrice.p PriceControls.alwaysZero = 1 ∧
+    InformationPrice.x0 PriceControls.alwaysZero = 1 / 2 ∧
+      InformationPrice.x1 PriceControls.alwaysZero = 0 ∧
+        InformationPrice.forecast PriceControls.alwaysZero = 3 / 4 ∧ InformationPrice.info PriceControls.alwaysZero = 0
+PriceControls.deterministic_correct :
+  InformationPrice.error PriceControls.correct = 0 ∧
+    InformationPrice.x0 PriceControls.correct = 0 ∧
+      InformationPrice.x1 PriceControls.correct = 0 ∧
+        InformationPrice.forecast PriceControls.correct = 1 / 2 ∧
+          InformationPrice.info PriceControls.correct = InformationPrice.h
+PriceControls.deterministic_reversed :
+  InformationPrice.error PriceControls.reversed = 1 ∧
+    InformationPrice.x0 PriceControls.reversed = 1 ∧
+      InformationPrice.x1 PriceControls.reversed = 1 ∧
+        InformationPrice.forecast PriceControls.reversed = 1 / 2 ∧
+          InformationPrice.info PriceControls.reversed = InformationPrice.h
+PriceControls.biased_strict {t v : ℝ} (ht : 0 < t) (hv : v ≠ 0) (c : InformationPrice.Channel) :
+  InformationPrice.gain (InformationPrice.preference v) t c < InformationPrice.value t
+PriceControls.neutral_positive {t : ℝ} (ht : 0 < t) :
+  0 < InformationPrice.gain (InformationPrice.preference 0) t (InformationPrice.symmetric t)
