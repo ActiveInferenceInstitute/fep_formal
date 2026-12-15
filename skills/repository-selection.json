@@ -1,5 +1,5 @@
 {
-  "host_baseline": "c8b26c5ab345105bfc25d6cbb57e898ba042acbc",
+  "host_baseline": "a6ae6fd8f2facb6b889db1e41d8d5edeac3b8928",
   "host_repository": "ActiveInferenceInstitute/fep_formal",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
@@ -64,7 +64,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/fep_formal/blob/2c013aaf8797791644d837c5d8396e446cf7b529/docs/guides/getting-started.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
