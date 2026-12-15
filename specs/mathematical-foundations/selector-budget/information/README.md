@@ -16,7 +16,7 @@ improvement as we move away from a strongly biased preference.
 
 Let the initial bit $S$ be fair. A channel chooses $A$ in $\{0,1\}$ given
 $S$. A match emits $S$ and a mismatch emits a fresh fair bit. Write
-$E=1[S\ne A]$, $e=P(E=1)$, $z=P(A=1)$ and $h=\ln 2$. The forecast mass
+$E=\mathbf{1}_{\{S\ne A\}}$, $e=P(E=1)$, $z=P(A=1)$ and $h=\ln 2$. The forecast mass
 of outcome zero is $p=3/4-z/2$ and expected ambiguity is $h e$.
 
 For a final logit difference $v$, let $q=1/(1+\exp(-v))$ and let $D$ denote
@@ -45,7 +45,7 @@ in every sum below. With $e_a=P(E=1\mid A=a)$,
 
 $$
 G=V_\lambda-\lambda\sum_a P(A=a)D(e_a\Vert w)
- -\big[D(p\Vert q)-D(p_*\Vert q)\big],
+ - \big[D(p\Vert q)-D(p_*\Vert q)\big],
 \qquad V_\lambda=\frac h2+\lambda\ln\frac{1+\exp(-h/\lambda)}2 .
 $$
 
@@ -66,7 +66,7 @@ with no probability mass and the two deterministic state-dependent rules.
 
 ## How far must we move the logits to improve strictly?
 
-Start at $x=4h$ with $|v-x|\le L$. Put $j=\ln 3$ and define
+Start at $x=4h$ with $L\ge 0$ and $|v-x|\le L$. Put $j=\ln 3$ and define
 
 $$
 s=\tanh(h/\lambda),\qquad K=\lambda\ln\cosh(h/\lambda),\qquad
@@ -84,8 +84,8 @@ Expanding both divergences relative to the fixed-action forecast gives
 
 $$
 G=z(v_c-v)/2-D(p\Vert3/4)
- -\lambda z D(r_1\Vert(1+s)/2)
- -\lambda(1-z)D(r_0\Vert1/2).
+ - \lambda z D(r_1\Vert(1+s)/2)
+ - \lambda(1-z)D(r_0\Vert1/2).
 $$
 
 In particular the ambiguity improvement is $hz(2r_1-1)$. Combining
