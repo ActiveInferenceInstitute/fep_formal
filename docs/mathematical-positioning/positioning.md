@@ -20083,7 +20083,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `catalogue/schema.py` | `75c7c90e829eb7373c09bd3fa7e264937aeac1b8d880b513932975deae5677a0` |
 | `catalogue/semantics.py` | `8fe6ddc4e695e3cb6a6942446019de4c35c893cc2dfda2b510c7472bf80090a3` |
 | `catalogue/topics.py` | `2398eef3219315dce92957b9425261023df5486b074efc77c0ee50ac16e626d0` |
-| `formal/active_inference.lean` | `260417ac91c6e0b31b29212ce85c8d643a1ecb10909d4acafa0b53f5504cbf07` |
+| `formal/active_inference.lean` | `6734a251df1fbc9c323b78f002a4685b565f1bbc3ed33b4801fb050ff1f8adda` |
 | `formal/bayesian_model_reduction.lean` | `721c1e39ffcfe5557c0138134cac5fb5c1b78669ac475cd99465401653fa441f` |
 | `formal/causal_dynamics.lean` | `a87844ec42f395cb8532fa96c7d5b6b956731e1b0f6069f748d512e43add686c` |
 | `formal/collective_inference.lean` | `f29ed5c7a736b84da55ca1fcbc9b0e89e34b7d8616775029615f362c546ac784` |
@@ -20106,7 +20106,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/gaussian_grid_path.lean` | `cc1f4020ab1cf8762b2eced248ff59976ce140ced7112eea2ab0de23c8d5561a` |
 | `formal/compositions/geometric_mechanics.lean` | `8f696611db7e04cdaae6355b3654375f8aa781c1b1021299e6de27b32d834357` |
 | `formal/compositions/h3_case_study.lean` | `691457cba871ffa9cfc4ba6a983ed249d8736e1c2c29a7312e7f5168c6dc205e` |
-| `formal/compositions/h3_case_study_cost_feedback.lean` | `fa7ef6448d44eaedb3e7c9f0d1fbebb82c8bbd2e58fa9bed6308462910816e20` |
+| `formal/compositions/h3_case_study_cost_feedback.lean` | `95ff41cd3f89db6aeb7373c3b8b11e6b6a1063d44d06097b9fdc554727087c13` |
 | `formal/compositions/h3_case_study_model_control.lean` | `cc599186dbc585a9caa3fb7d358f95b80abb876082b13b96c24ee07f8c4024ae` |
 | `formal/compositions/h3_case_study_path_information.lean` | `8f1c84ab2ef679020dfc5f43519e025845d49d0c3bc0f290d01a9e6f5848a953` |
 | `formal/compositions/helmholtz_ao_ness.lean` | `7de6f6c012d5e134d8bc84a4aec8c560adf2de60722d4466c4f77d9474d66c78` |
@@ -20143,7 +20143,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/helmholtz_ao_ness.lean` | `43b57c51a07e49d47e20fcce1af905fb246874f6384e5ac0c5b8ceadc7f7a027` |
 | `formal/information_geometry.lean` | `d35f7449b28a16363a49e073740754235347ede11a105373d229b51a191b535f` |
 | `formal/law_weighted_split.lean` | `8f3337e433c93828fb1a5185c962b47e2d521b4cd3792e75f3a484e5ca14bc35` |
-| `formal/learning_theory.lean` | `f39bf2504d47de1f76399fce0471396c0b546ddc25872572e8efa853b2e75582` |
+| `formal/learning_theory.lean` | `987187b003b488347da44b6ce865d91e9c5c6ee91b2f29d5c52ac980ce7958c5` |
 | `formal/linear_gaussian_semigroup.lean` | `b546a626b35d3c9a8b7e3f6f139c2ce22d7208c67f7f05064cf02c253facf55e` |
 | `formal/manifest.py` | `6dc70d9154cc4362df3cc9f450771aea124d2ceb876c4e81c8013bdd963b6b75` |
 | `formal/markov_blanket.lean` | `6e214ee37ba6525d1ca5b44130ceaf4b410e03a0bb18d9b3070c4f8b90280011` |
@@ -20166,8 +20166,8 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `inputs/positioning.yaml` | `d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d` |
 | `inputs/theorem_maturity.yaml` | `ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c` |
 | `lean_source.py` | `fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473` |
-| `methods/__init__.py` | `036f468f797853233a996dfb54cd1f6be4c3d1276efbcf86ae5adb69becd80d3` |
+| `methods/__init__.py` | `e5547368750311a5800c8fc4bdeea7a13ca08e754e9913ca362f54b0e8f54509` |
 | `methods/model.py` | `a0cbe623dfc4ff07ca256690afc61c3b8482fa4fecb73597253985335edd7fa5` |
-| `methods/probes.py` | `56279a3979842fc7417c5aa050905720ef68984858d5a24dc58ffc5ae4a2d103` |
+| `methods/probes.py` | `10653921e323fbdeeb202c011a3192de30751a33ee0f6a5a43a01fc6df711e33` |
 | `methods/projection.py` | `fe13f02fcb239c5d6fb913ca4a430257ec2ef21c8ca2735ffd7166474b1dec0c` |
 | `methods/visualization.py` | `f9243b9a7cc9420073fa0632954f33280449250b8e14fdfe74290c5e9546bc1c` |

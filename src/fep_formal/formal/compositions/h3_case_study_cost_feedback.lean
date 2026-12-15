@@ -420,12 +420,12 @@ theorem information_marginal_kl_values :
   fin_cases index
   · norm_num [informationMean]
   · change ENNReal.ofReal (controlDecay ^ 2) = ENNReal.ofReal (Real.exp (-1))
-    rw [controlDecay, ← Real.exp_nat_mul (-(1 / 2 : ℝ)) 2]
+    rw [controlDecay, ← Real.exp_natCast_mul 2 (-(1 / 2 : ℝ))]
     norm_num
   · change ENNReal.ofReal ((controlDecay ^ 2) ^ 2) = ENNReal.ofReal (Real.exp (-2))
-    rw [controlDecay, ← Real.exp_nat_mul (-(1 / 2 : ℝ)) 2]
+    rw [controlDecay, ← Real.exp_natCast_mul 2 (-(1 / 2 : ℝ))]
     norm_num
-    rw [← Real.exp_nat_mul (-1 : ℝ) 2]
+    rw [← Real.exp_natCast_mul 2 (-1 : ℝ)]
     norm_num
 
 private theorem frozen_reverse_innovation_native_KL :
@@ -520,7 +520,7 @@ theorem information_native_lyapunov (time : ℝ≥0) :
   change klDiv (fixedHalf.law (Real.exp (-2 * (time : ℝ)))) (fixedHalf.law 0) = _
   rw [fixedHalf.klDiv_law_eq_meanSquare]
   norm_num only [sub_zero, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
-  rw [div_one, ← Real.exp_nat_mul (-2 * (time : ℝ)) 2]
+  rw [div_one, ← Real.exp_natCast_mul 2 (-2 * (time : ℝ))]
   congr 2
   ring
 
@@ -531,7 +531,7 @@ theorem informationMean_time_entries (index : Fin 3) :
   · norm_num [informationMean, informationGrid]
   · norm_num [informationMean, informationGrid, controlDecay]
   · norm_num [informationMean, informationGrid, controlDecay]
-    rw [← Real.exp_nat_mul (-(1 / 2 : ℝ)) 2]
+    rw [← Real.exp_natCast_mul 2 (-(1 / 2 : ℝ))]
     norm_num
 
 theorem informationCovariance_time_entries (left right : Fin 3) :
@@ -540,7 +540,7 @@ theorem informationCovariance_time_entries (left right : Fin 3) :
   fin_cases left <;> fin_cases right <;>
     norm_num [informationCovariance, informationGrid, controlDecay]
   all_goals
-    try rw [← Real.exp_nat_mul (-(1 / 2 : ℝ)) 2]
+    try rw [← Real.exp_natCast_mul 2 (-(1 / 2 : ℝ))]
     norm_num
     ring
 

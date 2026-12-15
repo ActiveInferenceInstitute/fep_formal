@@ -95,6 +95,7 @@ def test_mathematical_methods_public_import_surface():
         "extended_kl",
         "find_channel_garbling",
         "finite_channel_decision_value",
+        "finite_channel_information",
         "finite_decision_value",
         "finite_expectation",
         "finite_grouped_decision_value",
