@@ -208,11 +208,15 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`717a2279cf1e7509b046599e5020ff7addd63553` and six GNN owners at
+`7b2a65f92a27eefc6c2467cf92b83f0761bbd966` and six GNN owners at
 `aaf21d3273f60a667bf3f11fd14bc461f253823a`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-The [lockfile review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lockfile-review)
+The [source review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#source-review)
+identifies the owner changes, the projections that needed a new signature
+and the static bounds rechecked on the scalar program.
+
+The earlier [lockfile review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lockfile-review)
 isolates the effect of a dependency update. Only `uv.lock` changed within
 these inventories. The finite and continuous channels, emitted scalar
 program and Lean statements retain their previous meaning. The
