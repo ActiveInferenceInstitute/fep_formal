@@ -97,6 +97,49 @@ strictly smaller than $|G_0|$, the initial strict ranking persists. A
 larger bound leaves the sign undecided. Changing an ambiguity vector
 within one action would need an additional term.
 
+## Exactly which action gaps can a shared preference reach?
+
+Now keep both forecasts and both ambiguity contributions fixed. Take
+any common baseline logits $d_0$ and define the signed expected cost gap
+$g=C(p,x,a,d_0)-C(q,z,b,d_0)$. A shared logit increment $d$ changes
+the gap to $g+\sum_i d_i(q_i-p_i)$. The normalizer cancels because
+both actions use the same preference law. For equal-mass forecasts a
+constant shift of every increment also cancels. Thus a range budget
+$L\ge 0$ can be expressed as $0\le d_i\le L$ after recentering.
+
+Theorem `Robustness.costRange` gives the entire attainable interval
+
+$$
+[g-LD(p,q),\ g+LD(p,q)].
+$$
+
+The upper bound alone would not establish attainability. For a desired
+target $t$ in that interval with $D(p,q)>0$, put $r=(t-g)/D(p,q)$.
+Use $(|r|+r)/2$ wherever $q_i\ge p_i$ and $(|r|-r)/2$ elsewhere.
+The common offset contributes zero, and the resulting change equals
+$rD(p,q)$ by `Robustness.attain`. Zero forecast entries are allowed.
+
+A tie is attainable exactly when $|g|\le LD(p,q)$. For a strict
+initial ranking, `Robustness.reversal` proves that reversal requires
+and suffices to have $|g|<LD(p,q)$. With equal forecasts no common
+preference can move the gap, even when the ambiguity costs differ.
+A zero budget likewise leaves the gap fixed. If the initial gap is
+zero the actions already tie, and there is no strict order to reverse.
+
+For example, forecasts $(1/2,1/4,1/4)$ and $(1/4,1/2,1/4)$ have
+distance $1/4$. From gap $1/4$ the increment $(1,0,0)$ reaches a tie.
+A larger first increment reverses the ranking. Using separate increments
+for the two actions breaks the cancellation. In particular, two identical
+uniform forecasts have zero distance, but changing just one preference
+away from uniform raises that action's risk by a positive KL divergence.
+
+This result concerns the expected cost at fixed predictions. It leaves
+the observed variational objective and the choice of future law in a
+generalized objective separate. The verifier enumerates every ordered pair
+of three-outcome forecasts on the quarter grid, three budgets and three
+initial gaps. It compares vertex extrema with the formula and constructs
+each reachable tie using exact rational arithmetic.
+
 ## Which gain minimizes covariance?
 
 Let $P$ and $R$ be symmetric state and measurement matrices. The observation
@@ -132,7 +175,7 @@ python3 -I -B specs/mathematical-foundations/verify_continuity.py
 
 The standard-library Python wrapper compiles the complete file in a
 temporary directory with warnings as errors. It adds dependency queries
-for the remaining declarations, checks all eleven reports and records
+for the remaining declarations, checks all fifteen reports and records
 the source digest. The exact scalar and rational examples are regression
 controls. They do not substitute for the arbitrary-dimensional proof.
 The module is a research supplement outside the topic catalogue.
