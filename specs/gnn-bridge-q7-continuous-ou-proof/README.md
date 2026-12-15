@@ -611,3 +611,19 @@ the twelve static coefficient and real-arithmetic statements for this
 pair. It does not establish numerical execution of the generated runner,
 correctness of the information diagnostic or formal equivalence between
 the diagnostic and the [priced selector](../mathematical-foundations/selector-budget/information/optimizer/README.md).
+
+## Lean 4.37 source review
+
+The development workspace moved to Lean and Mathlib 4.37.0. The three
+workspace inputs and three packaged Lean modules changed. The other
+317 FEP owners and all six GNN owners stayed byte-identical. The new
+source revision is `1ecf3bf1f0be88062ee6581fc70101a50b985d13`. The
+[previous pair](#finite-channel-source-review) remains a separate
+historical observation.
+
+The [native replay](native_receipt_20261215_fep1ecf3bf_gnnaaf21d3.json) checked
+26 imported modules and all twelve static statements with the new
+compiler. The generated Lean probe and the scalar JAX fixture are
+unchanged. The certificate covers the coefficient and prediction
+bounds for this source pair. Numerical execution of the runner and
+the information diagnostic have separate tests.

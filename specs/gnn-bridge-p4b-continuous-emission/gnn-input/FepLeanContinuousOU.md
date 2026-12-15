@@ -137,7 +137,7 @@ v0.2 rounding. One-step horizon, passive (no control input).
 
 ## Signature
 source_repository: fep_lean
-source_commit: 68eb9e7eda27dd6aac79261c27afeb7add370291
+source_commit: 1ecf3bf1f0be88062ee6581fc70101a50b985d13
 pipeline_repository: GeneralizedNotationNotation
 pipeline_commit: aaf21d3273f60a667bf3f11fd14bc461f253823a
 lean_module: lean/FepSketches/compositions/smooth_reference_kernel.lean
@@ -147,5 +147,5 @@ exact_formulas: F = exp(-1); Q = 1 - exp(-2)  # recorded verbatim per contract v
 projection_tool: specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py (bridge P4b, contract v0.2)
 target_syntax: GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: contract v0.2: terminating decimals emit exactly; non-terminating exact Lean reals emit as float64 (shortest round-trip repr) with the exact formula recorded verbatim in provenance; consumers treat the float as an approximation, never as the Lean value
-source_owners_sha256: 736b6b36d494a9fe61f8675913027ce0238f80ffbc1e439e3d2b6a2e4d670635
+source_owners_sha256: d7eb301a21d03f2f180552c70dadd1d8e3d31f009accf184597c9e6a50b24678
 pipeline_owners_sha256: 46e40d1407af298d8e5cc4b206b91968666f17faecacd04dc48192f2bc2ee43a

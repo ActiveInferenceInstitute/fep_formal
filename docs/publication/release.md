@@ -42,8 +42,8 @@ identifies the matching Q7 receipt. GNN's versioned distribution has its own
 release checks and names the accepted FEP source in its reciprocal pin.
 
 The current W2 record pairs FEP source
-`68eb9e7eda27dd6aac79261c27afeb7add370291` with GNN
-`aaf21d3273f60a667bf3f11fd14bc461f253823a`. The [Q7 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261215_fep68eb9e7_gnnaaf21d3.json)
+`1ecf3bf1f0be88062ee6581fc70101a50b985d13` with GNN
+`aaf21d3273f60a667bf3f11fd14bc461f253823a`. The [Q7 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261215_fep1ecf3bf_gnnaaf21d3.json)
 records local compilation and axiom checks for this pair. Its scope is
 static. It does not certify JAX execution or publication of either package.
 The [earlier dependency receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fep37c0742_gnn325dc92.json),
