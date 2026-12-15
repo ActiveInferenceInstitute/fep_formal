@@ -13,6 +13,10 @@ describes the independent comparison modules and their checker.
 normalization, directed information on realized paths, a finite one-step
 policy stability bound and covariance optimality under normal equations.
 
+[What is one binary observation worth?](binary-observation.md) derives the
+exact reduction in expected loss, the strict fee cutoff and an attained
+bound for a fixed sensor with a fair prior and two actions.
+
 [When can one preference change beat two fixed actions?](selector-margin.md)
 proves an attained minimax formula for a state-dependent selector.
 The [interactive sensor](selector-margin.html) shows why separately
