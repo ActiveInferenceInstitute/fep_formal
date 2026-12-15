@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Derive the [priced binary optimizer in Coq](specs/mathematical-foundations/selector-budget/information/coq/README.md)
+  from the channel cost, including the unique optimum, both boundary
+  regimes, the joint information formula and the strict budget test.
+
 - Expose fixed-prior mutual information for finite observation channels.
   Separate this diagnostic from optimized channel capacity and decision value.
 - Upgrade the development workspace and selector replay checks to Lean and
