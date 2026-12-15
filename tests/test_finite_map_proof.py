@@ -11,8 +11,7 @@ from tests._support.lean_runner import run_lake_lean_probe
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "specs" / "finite-map-information"
 
-# Standard-library Rat arithmetic uses Classical.choice. Only these results
-# inherit it, including the rational quotient used for atom probabilities.
+# Only these rational results have choice paths outside well-founded recursion.
 RATIONAL_RESULTS = (
     "FEP.EmpiricalRisk.atomWeight_nonneg",
     "FEP.EmpiricalRisk.atomWeights_sum_one",
@@ -200,6 +199,54 @@ AUDITED_MODULES = (
 )
 
 
+# Retain exact per-declaration reports. In Lean 4.37 Init/WF.lean obtains
+# FixGraph witnesses by choice. These results still avoid choice altogether.
+NO_CHOICE = {
+    "FEP.FiniteMAP.ErasureCoupling.Masks.coordinate_marginals",
+    "FEP.FiniteMAP.FiniteChannel.separates_iff_decode",
+    "FEP.FiniteMAP.PaidReading.bellman",
+    "FEP.FiniteMAP.PaidReading.both_attain_at_tie",
+    "FEP.FiniteMAP.PaidReading.horizon_zero",
+    "FEP.FiniteMAP.PaidReading.optimal_attains",
+    "FEP.FiniteMAP.PaidReading.scale_pos",
+    "FEP.FiniteMAP.coarsened_le_fine",
+    "FEP.FiniteMAP.fineLoss_le_coarsenedLoss",
+    "FEP.FiniteMAP.observedLoss_le_erasedLoss",
+    "FEP.FiniteMAP.observedLoss_le_policy",
+    "FEP.FiniteMAP.policy_le_observed",
+}
+
+
+def _check_choice_paths(tmp_path: Path, lake: str) -> None:
+    """Reject any further choice path, even when the full axiom set is unchanged."""
+    template = Path(__file__).parent / "_support" / "finite_map_choice.lean.in"
+    roots = [name for _, names in AUDITED_MODULES for name in names]
+    assert len(roots) == len(set(roots))
+    assert set(roots) >= NO_CHOICE
+    imports = "".join(f"import {module}\n" for module, _ in AUDITED_MODULES)
+    probe = tmp_path / "ChoicePaths.lean"
+    probe.write_text(
+        "import Lean\n"
+        + imports
+        + template.read_text().replace(
+            "-- DECLARATIONS", ",\n    ".join(f"``{name}" for name in roots)
+        )
+    )
+    result = run_lake_lean_probe(
+        ["env", "lean", "-DwarningAsError=true", probe.name],
+        cwd=tmp_path,
+        timeout_s=120,
+        executable=lake,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    rational = set(RATIONAL_RESULTS + PAID_RATIONAL_RESULTS)
+    assert rational <= set(roots) - NO_CHOICE
+    assert result.stdout.splitlines() == [
+        *(f"other-choice {name}" for name in roots if name in rational),
+        f"audited {len(roots)}",
+    ]
+
+
 @pytest.mark.serial_lean
 def test_finite_map_laws_compile(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -231,9 +278,11 @@ def test_finite_map_laws_compile(
         assert not errors, errors
         for theorem, deps in axioms.items():
             allowed = {"propext", "Quot.sound"}
-            if theorem in RATIONAL_RESULTS or theorem in PAID_RATIONAL_RESULTS:
+            if theorem not in NO_CHOICE:
+                assert "Classical.choice" in deps, (theorem, deps)
                 allowed.add("Classical.choice")
             assert set(deps) <= allowed, (theorem, deps)
+    _check_choice_paths(tmp_path, lake)
 
 
 def test_paid_ticket_policy_remains_a_separate_integer_replay() -> None:

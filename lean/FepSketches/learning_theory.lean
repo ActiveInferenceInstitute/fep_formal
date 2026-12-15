@@ -285,7 +285,7 @@ theorem posteriorGap_concentration
   have exponentialIdentity :
       Real.exp (-likelihoodGap) ^ sampleCount =
         Real.exp (-((sampleCount : ℝ) * likelihoodGap)) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     ring
   calc
