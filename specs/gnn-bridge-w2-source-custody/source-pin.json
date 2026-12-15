@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "63ad4504e9fd8aea9271bf666d4d6a8225646ae9",
+    "commit": "68eb9e7eda27dd6aac79261c27afeb7add370291",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -149,9 +149,9 @@
       "src/fep_formal/lean_source.py": "fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473",
       "src/fep_formal/llm/__init__.py": "5906c97bad8a1cdd716bdf1da897e2c0f01b8397047a8fe013bebd1ebab48e87",
       "src/fep_formal/llm/hermes.py": "74ccc6c6076f02bf43d4c045a4f33c3218c8b7c4a682381c2887057676a18268",
-      "src/fep_formal/methods/__init__.py": "036f468f797853233a996dfb54cd1f6be4c3d1276efbcf86ae5adb69becd80d3",
+      "src/fep_formal/methods/__init__.py": "e5547368750311a5800c8fc4bdeea7a13ca08e754e9913ca362f54b0e8f54509",
       "src/fep_formal/methods/model.py": "a0cbe623dfc4ff07ca256690afc61c3b8482fa4fecb73597253985335edd7fa5",
-      "src/fep_formal/methods/probes.py": "56279a3979842fc7417c5aa050905720ef68984858d5a24dc58ffc5ae4a2d103",
+      "src/fep_formal/methods/probes.py": "10653921e323fbdeeb202c011a3192de30751a33ee0f6a5a43a01fc6df711e33",
       "src/fep_formal/methods/projection.py": "fe13f02fcb239c5d6fb913ca4a430257ec2ef21c8ca2735ffd7166474b1dec0c",
       "src/fep_formal/methods/visualization.py": "f9243b9a7cc9420073fa0632954f33280449250b8e14fdfe74290c5e9546bc1c",
       "src/fep_formal/output/__init__.py": "e11a10a0a98c5325bb63ce06e086f57c2db461bbed28415bde29c8166697d92b",
@@ -268,7 +268,7 @@
       "src/fep_lean/lean_source.pyi": "dc2ae88528ee9a74fab0c0b86315b5d8c8d8e42d2e64a9e86a74ff8fcbe8bf09",
       "src/fep_lean/llm/__init__.pyi": "d435fcfdb4c9a9d11c1f5e72f3fee2d1471c7669c8f23cb583570a680e75ce05",
       "src/fep_lean/llm/hermes.pyi": "bf1640a2a56a52f39874f837c1068c48be4cdaa53cbd7ff8a8f5400a8a05b3b3",
-      "src/fep_lean/methods/__init__.pyi": "edf46a3d515a8a3b9debfcde5f3187a2515f40f817f7c069ba8112b6e33a17d5",
+      "src/fep_lean/methods/__init__.pyi": "2050f5f6e5abb26b54fa02ff476aeaf90a66fc03c06d2882bd6e9ee68ef6cd87",
       "src/fep_lean/methods/model.pyi": "332e6e711fcc4546088357646a368b8092abe2475e397ec341d7684a25c6b428",
       "src/fep_lean/methods/probes.pyi": "2c1cf81907baef7c82db6f319b864f380df3a086497e0824cc033268d5cbf09a",
       "src/fep_lean/methods/projection.pyi": "7078b093501b53b72811142de806e5fdf691a89017b3b8cf7711aca00509774f",
