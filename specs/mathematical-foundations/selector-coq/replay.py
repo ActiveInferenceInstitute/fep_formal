@@ -1,0 +1,222 @@
+"""Replay the real-arithmetic proof and inspect all public types and dependencies."""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from hashlib import sha256
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LIBRARY = "7c0386f9da5880977f02eb6d89ebf7540360631fc147b230c32948a7987de5bb"
+PERMITTED = {
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "Classical_Prop.classic",
+}
+PUBLIC = {
+    "support_tv",
+    "example_joint",
+    "translate_span",
+    "weak_duality",
+    "grid_attainment",
+    "boundary",
+    "hidden_window",
+    "separate_failure",
+    "cost_difference",
+    "selector_efe",
+    "possible",
+    "finite_minimax",
+    "uniform",
+    "tv_minimax",
+}
+HELPERS = {
+    "adjacent_sign",
+    "dot_upper",
+    "finite_min",
+    "total_diff",
+    "balance",
+    "left_neighbor",
+    "right_neighbor",
+    "equalizer",
+    "dot_shift",
+    "box_span",
+    "common_endpoint",
+    "convex",
+    "example_bound",
+    "common_support",
+    "negative_part",
+    "positive_part",
+    "shared_score",
+    "hidden_dot",
+    "from_left",
+    "strict_all",
+    "coeff_norm",
+    "from_right",
+    "common_corner",
+    "weighted_dot",
+    "dot_sub",
+    "sharp_lower",
+    "coeff_mass",
+}
+
+
+def engine():
+    exe = shutil.which("jscoq")
+    if not exe:
+        raise RuntimeError("Replay needs jscoq 0.17.1 on PATH.")
+    version = subprocess.check_output([exe, "--version"], text=True).strip()
+    package = next(
+        p / "coq-pkgs/coq-reals.coq-pkg"
+        for p in Path(exe).resolve().parents
+        if (p / "coq-pkgs/coq-reals.coq-pkg").is_file()
+    )
+    if version != "0.17.1" or sha256(package.read_bytes()).hexdigest() != LIBRARY:
+        raise RuntimeError("Incorrect jsCoq engine or real library.")
+    return exe, version, package
+
+
+def execute(exe, package, source):
+    with tempfile.TemporaryDirectory(prefix="selector-") as d:
+        path = Path(d) / "Selector.v"
+        path.write_text(source, encoding="utf-8")
+        return subprocess.run(
+            [exe, "run", "--load", package, "-l", path],
+            cwd=d,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+            timeout=900,
+        )
+
+
+def dependencies(report, names):
+    groups = re.findall(r"\[Notice\] Axioms:\s*(.*?)\n----+", report, re.DOTALL)
+    deps = {}
+    for name, group in zip(names, groups, strict=True):
+        axioms = set(re.findall(r"^\s*([\w.']+)\s+:", group, re.MULTILINE))
+        # Importing Classical_Prop shortens this name in the printed report.
+        if "classic" in axioms:
+            if not re.search(
+                r"^classic\s+: forall P : Prop, P \\/ ~ P$", group, re.MULTILINE
+            ):
+                raise ValueError("Unexpected classical principle")
+            axioms.remove("classic")
+            axioms.add("Classical_Prop.classic")
+        if not axioms or axioms - PERMITTED:
+            raise ValueError((name, group))
+        deps[name] = sorted(axioms)
+    return deps
+
+
+def signatures(report):
+    declared = json.loads((HERE / "signatures.json").read_text())
+    pairs = re.findall(r"\[Notice\] (\w+)\s+:\s*(.*?)\n----+", report, re.DOTALL)
+    checked = {name: " ".join(t.split()) for name, t in pairs if name in PUBLIC}
+    if len(pairs) != len(PUBLIC) or set(checked) != PUBLIC or declared != checked:
+        raise ValueError(("Public signatures changed", tuple(checked)))
+    return checked
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--negative", action="store_true")
+    parser.add_argument(
+        "--separate",
+        action="store_true",
+        help="traverse each dependency graph separately",
+    )
+    args = parser.parse_args()
+    exe, version, package = engine()
+    source = (HERE / "Selector.v").read_text(encoding="utf-8")
+    names = re.findall(r"^(?:Theorem|Lemma) (\w+)", source, re.MULTILINE)
+    if (
+        set(names) != PUBLIC | HELPERS
+        or len(names) != len(set(names))
+        or len(names) != source.count("Qed.")
+    ):
+        raise ValueError("Unexpected theorem inventory")
+    if re.search(
+        r"\b(?:admit|Admitted|Axiom|Abort|Conjecture|Parameter|Hypothesis)\b", source
+    ):
+        raise ValueError("Unexpected postulate or unfinished proof")
+    if args.separate:
+        queries = "".join(f"Print Assumptions {name}.\n" for name in names)
+        keys = names
+    else:
+        # Traverse the union of dependencies once. Each proof appears as
+        # a named argument to an opaque wrapper. Recheck the printed body.
+        entries = "; ".join("hold _ " + name for name in names)
+        queries = (
+            "Lemma hold (p : Prop) (proof : p) : True. Proof. exact I. Qed.\n"
+            "Definition audited_proofs : list True := [" + entries + "].\n"
+            "Print audited_proofs.\nPrint Assumptions audited_proofs.\n"
+        )
+        keys = ["audited_proofs"]
+
+    run = execute(exe, package, source + queries)
+    if run.returncode or any(
+        tag in run.stdout for tag in ("[Error]", "[Exception]", "[Anomaly]", "Aborted.")
+    ):
+        raise ValueError(run.stdout[-1300:])
+    if not args.separate:
+        body = re.search(
+            r"\[Notice\] audited_proofs =\s*(.*?)\n----+", run.stdout, re.DOTALL
+        )
+        if not body or any(not re.search(r"\b" + n + r"\b", body[1]) for n in names):
+            raise ValueError("Printed proof inventory differs from the audit input")
+    result = {
+        "audited": names,
+        "jscoq": version,
+        "library_sha256": LIBRARY,
+        "source_sha256": sha256(source.encode()).hexdigest(),
+        "dependencies": dependencies(run.stdout, keys),
+        "signatures": signatures(run.stdout),
+        "warnings": sorted(
+            set(re.findall(r"^\[Warning\].*$", run.stdout, re.MULTILINE))
+        ),
+    }
+    if args.negative:
+        mutants = {}
+        for label, before, after in [
+            ("cost_orientation", "selected p - action0 p.", "action0 p - selected p."),
+            (
+                "no_crossings",
+                "0 :: 1 :: map crossing xs.",
+                "0 :: 1 :: map (fun _ => 0) xs.",
+            ),
+            (
+                "untied_perturbation",
+                "Rmin (b + dot slope0 xs ds) (c + dot slope1 xs ds).",
+                "Rmin (b + dot slope0 xs ds) (c + dot slope1 xs []).",
+            ),
+        ]:
+            if source.count(before) != 1:
+                raise ValueError(label)
+            changed = source.replace(before, after)
+            run = execute(exe, package, changed)
+            reasons = re.findall(r"\[Error\] (.*?)\n----+", run.stdout, re.DOTALL)
+            if (
+                not run.returncode
+                or not reasons
+                or any(
+                    word in run.stdout
+                    for word in ("Anomaly", "Syntax error", "DYNLINK FAILED")
+                )
+            ):
+                raise ValueError((label, run.stdout[-800:]))
+            mutants[label] = {
+                "exit": run.returncode,
+                "reason": reasons[0],
+                "mutant_sha256": sha256(changed.encode()).hexdigest(),
+            }
+        result["negative_controls"] = mutants
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
