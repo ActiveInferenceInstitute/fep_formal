@@ -246,3 +246,87 @@ theorem agree (w : ℕ → S → S → ℝ) (p : S → ℝ) (N : ℕ)
     rw [total, div_div_div_cancel_right₀ live]
 end Filtering
 #print axioms Filtering.agree
+
+namespace Robustness
+variable {I J : Type*} [Fintype I] [Fintype J]
+
+/-- A two-level common score attains either direction of the oscillation bound. -/
+theorem attain (p q : I → ℝ) (r : ℝ) (mass : ∑ i, p i = ∑ i, q i) :
+    ∃ d : I → ℝ, (∀ i, 0 ≤ d i ∧ d i ≤ |r|) ∧ delta p q d = r * tv p q := by
+  let d := fun i => if p i ≤ q i then (|r| + r) / 2 else (|r| - r) / 2
+  refine ⟨d, ?_, ?_⟩
+  · intro i
+    dsimp [d]
+    split <;> constructor <;> linarith [le_abs_self r, neg_le_abs r]
+  have point : ∀ i, d i * (q i - p i) =
+      |r| / 2 * (q i - p i) + r / 2 * |q i - p i| := by
+    intro i
+    dsimp [d]
+    split
+    · next h => rw [abs_of_nonneg (sub_nonneg.mpr h)]; ring
+    · next h => rw [abs_of_neg (sub_neg.mpr (lt_of_not_ge h))]; ring
+  simp only [delta, point, Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_sub_distrib, mass, tv]
+  ring
+
+/-- Shift a baseline gap by any value within the bound, including zero distance. -/
+theorem shiftRange (p q : I → ℝ) (L g t : ℝ) (budget : 0 ≤ L)
+    (mass : ∑ i, p i = ∑ i, q i) :
+    (∃ d : I → ℝ, (∀ i, 0 ≤ d i ∧ d i ≤ L) ∧ g + delta p q d = t) ↔
+      |t - g| ≤ L * tv p q := by
+  constructor
+  · rintro ⟨d, hd, rfl⟩
+    simpa using oscillation p q d 0 L mass hd
+  · intro h
+    by_cases H : 0 < tv p q
+    · obtain ⟨d, hd, eq⟩ := attain p q ((t - g) / tv p q) mass
+      have bound : |(t - g) / tv p q| ≤ L := by
+        rw [abs_div, abs_of_pos H]
+        exact (div_le_iff₀ H).mpr h
+      refine ⟨d, fun i => ⟨(hd i).1, (hd i).2.trans bound⟩, ?_⟩
+      rw [eq, div_mul_cancel₀ _ H.ne']
+      ring
+    · have zero := abs_nonpos_iff.mp (h.trans (mul_nonpos_of_nonneg_of_nonpos budget (le_of_not_gt H)))
+      exact ⟨0, fun _ => ⟨le_rfl, budget⟩, by simp [delta, sub_eq_zero.mp zero]⟩
+
+/-- At fixed forecasts and ambiguities, any common baseline logits are allowed. -/
+theorem costRange (p q : I → ℝ) (x z a b : J → ℝ) (d₀ : I → ℝ) (L t : ℝ)
+    (budget : 0 ≤ L) (mass : ∑ i, p i = ∑ i, q i) :
+    (∃ d : I → ℝ, (∀ i, 0 ≤ d i ∧ d i ≤ L) ∧
+      cost p x a (d₀ + d) - cost q z b (d₀ + d) = t) ↔
+    |t - (cost p x a d₀ - cost q z b d₀)| ≤ L * tv p q := by
+  have shift (d : I → ℝ) : cost p x a (d₀ + d) - cost q z b (d₀ + d) =
+      (cost p x a d₀ - cost q z b d₀) + delta p q d := by
+    simp only [cost, delta, Pi.add_apply, add_mul, mul_sub, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib]
+    ring
+  simp_rw [shift]
+  exact shiftRange p q L _ t budget mass
+
+/-- Strict sign reversal is possible only past the tie boundary. -/
+theorem reversal (p q : I → ℝ) (L g : ℝ) (budget : 0 ≤ L)
+    (mass : ∑ i, p i = ∑ i, q i) (strict : g ≠ 0) :
+    (∃ d : I → ℝ, (∀ i, 0 ≤ d i ∧ d i ≤ L) ∧ g * (g + delta p q d) < 0) ↔
+      |g| < L * tv p q := by
+  constructor
+  · rintro ⟨d, hd, flip⟩
+    have bound := oscillation p q d 0 L mass hd
+    rw [sub_zero] at bound
+    rcases mul_neg_iff.mp flip with ⟨pos,h⟩ | ⟨neg,h⟩
+    · rw [abs_of_pos pos]
+      linarith [neg_le_abs (delta p q d)]
+    · rw [abs_of_neg neg]
+      linarith [le_abs_self (delta p q d)]
+  · intro h
+    rcases lt_or_gt_of_ne strict with neg | pos
+    · obtain ⟨d, hd, eq⟩ := attain p q L mass
+      rw [abs_of_nonneg budget] at hd
+      rw [abs_of_neg neg] at h
+      exact ⟨d, hd, mul_neg_of_neg_of_pos neg (by linarith)⟩
+    · obtain ⟨d, hd, eq⟩ := attain p q (-L) mass
+      rw [abs_neg, abs_of_nonneg budget] at hd
+      rw [abs_of_pos pos] at h
+      exact ⟨d, hd, mul_neg_of_pos_of_neg pos (by linarith)⟩
+end Robustness
+#print axioms Robustness.costRange
+#print axioms Robustness.reversal
