@@ -17,6 +17,7 @@ from decimal import (
 )
 from fractions import Fraction
 from numbers import Real
+from sys import float_info
 from typing import Any
 
 from fep_formal._paths import FepFormalError
@@ -1349,6 +1350,91 @@ def extended_kl(p: Sequence[float], q: Sequence[float]) -> float:
                     exact += mass * (mass / Decimal.from_float(float(b))).ln()
             return float(exact)
     return math.ldexp(result, -512)
+
+
+def _channel_information_decimal(
+    active: Sequence[tuple[float, tuple[float, ...]]],
+) -> float:
+    """Retain positive marginal support and resolve near-zero cancellation."""
+    with localcontext(_gibbs_context()):
+        prior = tuple(Decimal.from_float(mass) for mass, _ in active)
+        prior_total = sum(prior)
+        rows = []
+        for _, row in active:
+            source = tuple(map(Decimal.from_float, row))
+            row_total = sum(source)
+            rows.append(tuple(value / row_total for value in source))
+        weighted = [
+            tuple((mass / prior_total) * value for value in row)
+            for mass, row in zip(prior, rows, strict=True)
+        ]
+        marginal = tuple(map(sum, zip(*weighted, strict=True)))
+        return float(
+            sum(
+                joint * (conditional / report).ln()
+                for row, joints in zip(rows, weighted, strict=True)
+                for conditional, joint, report in zip(
+                    row, joints, marginal, strict=True
+                )
+                if joint
+            )
+        )
+
+
+def finite_channel_information(
+    prior: Sequence[float], channel: Sequence[Sequence[float]]
+) -> float:
+    """Return input-report mutual information in nats for a finite channel.
+
+    Each row corresponds to one ordered input and gives a law over the same
+    ordered reports. The prior and all rows, including zero-prior rows, must
+    be finite nonnegative laws summing to one within 1e-12. Accepted laws are
+    normalized before mixing. A zero-prior row contributes no divergence.
+    """
+    prior_law = _finite_law(prior, "prior")
+    if not isinstance(channel, Sequence) or len(channel) != len(prior_law):
+        raise BoundaryProbeError("channel needs one row per prior state")
+    rows = tuple(_finite_law(row, "channel row") for row in channel)
+    if any(len(row) != len(rows[0]) for row in rows):
+        raise BoundaryProbeError("all channel rows must have the same width")
+
+    active = tuple(
+        (mass, row) for mass, row in zip(prior_law, rows, strict=True) if mass
+    )
+    if all(row == active[0][1] for _, row in active):
+        return 0.0
+
+    prior_total = math.fsum(mass for mass, _ in active)
+    normalized = []
+    for mass, row in active:
+        row_total = math.fsum(row)
+        normalized.append(
+            (mass / prior_total, tuple(value / row_total for value in row))
+        )
+    marginal = tuple(
+        math.fsum(
+            mass * value for (mass, _), value in zip(normalized, column, strict=True)
+        )
+        for column in zip(*(row for _, row in normalized), strict=True)
+    )
+    if any(
+        value > 0 and report < float_info.min
+        for _, row in normalized
+        for value, report in zip(row, marginal, strict=True)
+    ):
+        return _channel_information_decimal(active)
+
+    # Normalized rows and the marginal have equal mass mathematically.
+    # Omitting the rounded mass difference keeps weak information quadratic.
+    scaled = math.fsum(
+        mass * _scaled_kl_term(value, report)
+        for mass, row in normalized
+        for value, report in zip(row, marginal, strict=True)
+    )
+    information = math.ldexp(scaled, -512)
+    if information <= 8 * math.ulp(1.0):
+        return _channel_information_decimal(active)
+    return information
 
 
 def evaluate_boundary_probes() -> list[dict[str, Any]]:
