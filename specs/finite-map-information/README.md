@@ -724,10 +724,27 @@ expected loss require positive total mass.
 From the repository root, use the pinned Python environment and put the
 pinned Lean and Lake on your path. The standard-library test builds the
 finite modules into temporary storage, treats warnings as errors, and
-checks their named axiom reports. Their integer results permit `propext`
-and `Quot.sound`. The harness also permits `Classical.choice` for nine
-rational-arithmetic results in `EmpiricalRisk` and the three numerical
-`PaidReading.Examples` results involving rational expected loss. The Python tests include exact policy enumeration,
+checks their named axiom reports. Of 104 results on Lean 4.37, 12 avoid
+`Classical.choice`, 80 integer results inherit it through well-founded
+recursion, and 12 rational results have additional paths to it. The only
+other permitted axioms are `propext` and `Quot.sound`.
+
+The difference matters when comparing releases. In Lean 4.36 only the
+nine rational results in `EmpiricalRisk` and three numerical results in
+`PaidReading.Examples` required choice. Lean 4.37 changed the implementation
+of well-founded recursion in [Init/WF.lean](https://github.com/leanprover/lean4/blob/v4.37.0/src/lean/Init/WF.lean).
+For example, the arithmetic tactic `omega` can reach this implementation
+through natural-number division.
+
+The [test](../../tests/test_finite_map_proof.py) checks the full kernel
+report for each result. A second [dependency check](../../tests/_support/finite_map_choice.lean.in)
+traces types and bodies, excluding only the implementations of
+`WellFounded.fixF` and `WellFounded.fixGraph_fixF`. Only the 12 named
+rational results may still reach choice. This extra check detects new
+paths even when the full axiom set stays the same. It does not make
+the 80 integer proofs choice-free.
+
+The Python tests include exact policy enumeration,
 witness direction, independently scaled denominator representations, and
 the first disagreement in row-major order. [Getting started](../../docs/guides/getting-started.md)
 
