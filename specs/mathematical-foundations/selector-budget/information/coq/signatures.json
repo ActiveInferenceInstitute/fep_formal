@@ -1,0 +1,23 @@
+{
+  "active_channel": "forall t v u : R, 0 < t -> - band t < u < band t -> balance t v u = 0 -> let z := mass t v u in let x := err t u in channel_opt t v (alpha z x) (beta z x) /\\ alpha z x < beta z x",
+  "all_channels": "forall t v : R, 0 < t -> exists p q : R, channel_opt t v p q",
+  "all_prices": "forall t v : R, 0 < t -> exists z r x : R, optimum t v z r x",
+  "binary_kl": "forall x y : R, bit x -> interior y -> 0 <= D x y /\\ (D x y = 0 <-> x = y)",
+  "bracket_tilt": "forall t u : R, 0 < t -> - band t <= u <= band t -> tilted t u (err t (- u)) (err t u)",
+  "constant_one": "forall t v : R, 0 < t -> v <= - boundary t -> channel_opt t v 1 1",
+  "constant_zero": "forall t v : R, 0 < t -> boundary t <= v -> channel_opt t v 0 0",
+  "every_channel": "forall p q : R, bit p -> bit q -> exists z r x : R, feasible z r x /\\ alpha z x = p /\\ beta z x = q",
+  "exact_budget": "forall t L : R, 0 < t -> reachable t L <-> 4 * h - boundary t < L",
+  "exact_regret": "forall t v u d a b z r x : R, 0 < t -> tilted t u a b -> fair d a b -> fair z r x -> cost t v z r x - cost t v d a b = D (forecast z) (forecast d) + t * loss a b z r x + slope t v d u * (z - d)",
+  "four_cells": "forall z r x : R, feasible z r x -> joint_info (alpha z x) (beta z x) = info z r x",
+  "interior_root": "forall t v : R, 0 < t -> - boundary t < v < boundary t -> exists u : R, - band t < u < band t /\\ balance t v u = 0",
+  "left_optimum": "forall t v : R, 0 < t -> v <= - boundary t -> optimum t v 1 (err t (- band t)) (1 / 2)",
+  "optimizer_bridge": "forall t v z r x : R, optimum t v z r x -> channel_opt t v (alpha z x) (beta z x)",
+  "optimum_certificate": "forall t v u d a b : R, 0 < t -> tilted t u a b -> bit d -> fair d a b -> (forall z : R, bit z -> 0 <= slope t v d u * (z - d)) -> optimum t v d a b",
+  "ordered_cost": "forall t v z r x : R, feasible z r x -> channel_cost t v (alpha z x) (beta z x) = cost t v z r x",
+  "posterior_information": "forall z r x : R, info z r x = (1 - z) * D r (1 / 2) + z * D x (1 / 2)",
+  "right_optimum": "forall t v : R, 0 < t -> boundary t <= v -> optimum t v 0 (1 / 2) (err t (- band t))",
+  "solution_from_root": "forall t v u : R, 0 < t -> - band t < u < band t -> balance t v u = 0 -> solution t v u",
+  "strict_region": "forall t v : R, 0 < t -> improves t v <-> - boundary t < v < boundary t",
+  "unique_root": "forall t v : R, 0 < t -> - boundary t < v < boundary t -> exists ! u : R, - band t < u < band t /\\ balance t v u = 0"
+}

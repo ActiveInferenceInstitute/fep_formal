@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 # Share the pinned compiler, lock, package-admission and command helpers.
 SUPPORT = HERE.parent / "cutoff" / "verify_cutoff.py"
-SUPPORT_PIN = "9911615685315053121e60b529fcb6bfd9c10a6caa9f45dd792fbb0b0e821b0a"
+SUPPORT_PIN = "09cd4d6b5323de2e22dddc2cb3da42be9ef56006445dfc75f827ef86791ea729"
 if sha256(SUPPORT.read_bytes()).hexdigest() != SUPPORT_PIN:
     raise RuntimeError("review the shared cutoff verifier before changing its pin")
 sys.path.insert(0, str(SUPPORT.parent))
@@ -90,7 +90,7 @@ def build(root, env, lake, sources, scratch):
     """Compile one module at a time from bytes held in memory."""
     lean = [str(lake), "env", "lean"]
     version = invoke([*lean, "--version"], root, env)[0].strip()
-    require("version 4.36.0," in version and COMPILER in version, "unexpected compiler")
+    require("version 4.37.0," in version and COMPILER in version, "unexpected compiler")
     commands = []
     with TemporaryDirectory(dir=scratch) as td:
         work = Path(td)

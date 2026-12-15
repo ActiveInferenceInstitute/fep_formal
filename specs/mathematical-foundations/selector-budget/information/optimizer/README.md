@@ -265,6 +265,8 @@ to retain the compiler transcript, axiom report and input hashes.
 The proof uses real arithmetic. The finite-precision bisection code,
 its iteration bounds under rounding and the numerical controls do not
 have a verified implementation relation to the Lean definitions.
-The analytic derivation has one Lean proof. The earlier
-[conditional Coq budget result](../conditional/Threshold.v) does not
-establish this optimizer. Catalogue and certification status are unchanged.
+The [independent Coq proof](../coq/README.md) derives the optimizer
+and the strict gain interval using a separate library of real numbers.
+The [conditional budget result](../conditional/Threshold.v) remains a
+separate theorem with explicit hypotheses. Cross-system translation
+and catalogue certification remain open.
