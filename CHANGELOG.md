@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Prove the [value of a fixed binary observation](specs/mathematical-foundations/binary-observation.md)
+  for arbitrary real losses and a fair prior in Lean. Derive the exact
+  fee threshold and check the formula by enumerating decision rules.
+
 - Solve for the [optimal binary channel](specs/mathematical-foundations/selector-budget/information/optimizer/README.md)
   at every finite preference logit and positive information price. Prove
   uniqueness and the strict gain region in Lean. Check the numerical
