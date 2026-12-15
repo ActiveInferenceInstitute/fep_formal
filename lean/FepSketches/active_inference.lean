@@ -529,7 +529,7 @@ theorem exists_policyMAP (precision : ℝ)
         policyPosterior precision model support policy := by
   have hne : (Finset.univ : Finset Policy).Nonempty := by
     have hpositive := policyPartition_pos precision model
-    exact Finset.nonempty_iff_ne_empty.mpr fun hempty => by
+    exact Finset.ne_empty_iff_nonempty.mp fun hempty => by
       simp [policyPartition, hempty] at hpositive
   obtain ⟨policy, _, hmax⟩ :=
     Finset.exists_max_image Finset.univ
