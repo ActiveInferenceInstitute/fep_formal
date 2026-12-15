@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Same forecast, different choices · One-step expected free energy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171717;background:#fff;font:16px/1.5 system-ui,sans-serif;--red:#af1821}
+main{margin:auto;max-width:1020px;padding:24px 24px 44px}header{display:flex;justify-content:space-between;align-items:center;border-top:4px solid;padding:13px 0;font-size:.78rem;letter-spacing:.1em;font-weight:650;text-transform:uppercase}
+a{color:inherit;text-underline-offset:3px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.035em;margin:.35em 0}h1{font-size:clamp(2.3rem,5.7vw,4.2rem)}h2{font-size:1.9rem}p{max-width:76ch}header span,.red{color:var(--red)}.lead{font-size:1.08rem;max-width:78ch;margin:16px 0 26px}.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:26px;border-block:1px solid;padding:21px 0}svg {width:100%;display:block}svg text{font-family:system-ui,sans-serif;font-size:15px;fill:currentColor}svg line,svg path{vector-effect:non-scaling-stroke}
+label,small{display:block;color:#444;font-size:.85rem}output,.num{font-variant-numeric:tabular-nums}output{display:block;font-size:1.5rem;line-height:1.35;font-weight:600;letter-spacing:-.03em}input{width:100%;margin:15px 0;accent-color:var(--red);cursor:pointer}button{font:inherit;font-weight:550;font-size:.89rem;padding:.52em .75em;background:white;color:inherit;border:1px solid #aaa;border-radius:4px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#171717;color:white;border-color:#171717}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}.buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.live{margin-top:14px}.pair{border-top:1px solid #ccc;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:8px 0}.pair strong{font-size:1.24rem}.num{font-feature-settings:"tnum"}#status{font-size:.92rem;margin:10px 0 0}.note{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}table{border-collapse:collapse;width:100%;text-align:right;font-size:.91rem;font-variant-numeric:tabular-nums}th,td{padding:6px;border-bottom:1px solid #ccc}th:first-child,td:first-child{text-align:left}.formula{display:block;padding:10px 12px;background:#f5f5f5;margin:12px 0;font-family:Georgia,serif;font-size:1.07rem}footer{border-top:1px solid;padding-top:14px;margin-top:18px;font-size:.86rem}footer a{margin-right:15px}
+@media(max-width:770px){main{padding:14px}.grid,.note{grid-template-columns:1fr;gap:10px}header{font-size:.7rem}svg text{font-size:18px}.grid article{max-width:540px;width:100%;margin:auto}.lead{font-size:1rem}.note h2{font-size:1.7rem}}
+@media print{main{padding:0}body{font-size:11pt}header{font-size:9pt}.buttons,input,footer{display:none}.grid{grid-template-columns:1.8fr 1fr}.note{grid-template-columns:1fr 1fr}h1{font-size:30pt}article{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><span>Expected free energy</span><a href="#model">Two-state experiment ↓</a></header>
+<h1>Same forecast, different choices</h1>
+<p class="lead">Both selectors predict a fair coin. One gets there by mixing two certain outcomes. The other uses a noisy sensor. How far must their shared preferences move before a selector can beat both fixed actions?</p>
+<section class="grid" aria-label="Interactive preference experiment">
+<div><b>Best common margin</b> &nbsp; <small style="display:inline">in nats · higher favors the selector</small>
+<svg viewBox="0 0 610 354" role="img" aria-label="Both margins rise at one quarter per unit of span until ln 16. Only the clear selector crosses zero.">
+<g id="axes"></g><path id="clear" stroke="#af1821" stroke-width="3" fill="none"/><path id="noisy" stroke="#171717" stroke-dasharray="8 4" stroke-width="2.5" fill="none"/>
+<g id="labels"></g><line id="cursor" y1="26" y2="293" stroke="#777"/><circle id="a" r="6" fill="#af1821" stroke="white" stroke-width="2"/><rect id="b" width="12" height="12" fill="black" stroke="white" stroke-width="2"/>
+</svg>
+<small>The upper line always exceeds the lower by ln 2. The first tie occurs at 3 ln(4/3). Both margins stop growing at ln 16.</small></div>
+<article><label for="L">Allowed logit span L</label>
+<output id="value" for="L"></output>
+<input type="range" min="0" max="4200" value="1000" step="1" id="L" aria-describedby="how">
+<div class="buttons"><button data-point="0">Start</button><button data-point="tie">Exact tie</button><button data-point="1000">L = 1</button><button data-point="onset">First plateau</button><button data-point="4200">Beyond</button></div>
+<small id="how">The slider changes L by 0.001. The two exact buttons select the symbolic boundaries.</small>
+<div class="live" aria-live="polite" aria-atomic="true">
+<div class="pair red"><b>● Clear</b><strong class="num" id="mc"></strong></div>
+<div class="pair"><b>■ Noisy</b><strong class="num" id="mn"></strong></div>
+<p id="status"></p></div>
+</article></section>
+<section class="note" id="model">
+<div><h2>Where the gap comes from</h2>
+<p>Two equally likely initial states lead to three possible next states. D₀ and D₁ emit the indicated outcome with certainty. U emits either with equal probability.</p>
+<table><thead><tr><th>Rule</th><th>Next states</th><th>Pr(0)</th><th>Ambiguity</th></tr></thead>
+<tbody><tr><td>Fixed 0</td><td>D₀, U</td><td>¾</td><td>h/2</td></tr>
+<tr><td>Fixed 1</td><td>U, D₁</td><td>¼</td><td>h/2</td></tr>
+<tr class="red"><td>Clear</td><td>D₀, D₁</td><td>½</td><td>0</td></tr>
+<tr><td>Noisy</td><td>U, U</td><td>½</td><td>h</td></tr></tbody></table>
+<p>Here h = ln 2. Each selector chooses a different action in each initial state. Ambiguity averages the sensor entropy over the resulting next states.</p></div>
+<div><h2>Why a plateau appears</h2>
+<p>The initial preference odds are 16 to 1. To maximize the smaller of the two fixed costs minus the selector cost, raise the second logit by min(L, ln 16). Once the odds are even, any further tilt helps one fixed action.</p>
+<span class="formula">M<sub>±</sub>(L) = J ± h/2 − max(ln 16 − L, 0)/4</span>
+<p>Use + for clear and − for noisy. The entropy difference J = ¾ ln 3 − ln 2 comes from the KL term in the one-step cost. At L = 1, dropping J reverses the conclusion for clear, from a win to a loss.</p>
+<small>The model holds forecasts and ambiguity fixed. It compares one-step expected free energies and makes no claim about longer policies.</small></div>
+</section>
+<footer><a href="sensor.md">Derivation and assumptions</a><a href="sensor.py">Independent calculation</a><a href="index.html">Compare budget curves</a></footer>
+</main><script>
+const $=id=>document.getElementById(id), h=Math.log(2), onset=4*h, tie=3*Math.log(4/3);
+const X=l=>54+535*l/4.2,Y=m=>126-163*m,C=l=>(Math.min(l,onset)-tie)/4;
+function line(x,y,x2,y2,color,dash=''){return '<line x1="'+x+'" x2="'+x2+'" y1="'+y+'" y2="'+y2+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'}
+function label(x,y,t,anchor='middle',extra=''){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" '+extra+'>'+t+'</text>'}
+for(const m of [-1,-.5,0,.5])$('axes').innerHTML+=line(54,Y(m),589,Y(m),m?'#ddd':'#111')+label(44,Y(m)+5,m,'end');
+for(let t=0;t<5;t++)$('axes').innerHTML+=label(X(t),313,t);
+$('axes').innerHTML+=label(318,344,'Allowed logit span L')+line(X(onset),26,X(onset),289,'#888','4 4');
+for(const [id,d] of [['clear',0],['noisy',-h]])$(id).setAttribute('d',[0,onset,4.2].map((z,i)=>(i?'L':'M')+X(z)+' '+Y(C(z)+d)).join(' '));
+$('labels').innerHTML=label(X(onset)-10,25,'First plateau','end')+label(X(tie)+7,150,'Tie','start')+label(584,Y(C(onset))-12,'Clear','end','style="fill:#af1821"')+label(584,Y(C(onset)-h)+26,'Noisy','end');
+const controls=document.querySelectorAll('button');
+function show(key){
+ const v=key==='tie'?tie:key==='onset'?onset:Number(key)/1000, clear=C(v), noisy=clear-h, x=X(v);
+ const txt=key==='tie'?'3 ln(4/3)':key==='onset'?'ln 16':v.toFixed(3);
+ const fmt=t=>t===0?'0 (tie)':(t>0?'+':'−')+Math.abs(t).toFixed(6);
+ $('L').value=Math.round(v*1000);$('L').setAttribute('aria-valuetext',txt+' nats');
+ $('value').textContent=txt+(key==='tie'||key==='onset'?' ≈ '+v.toFixed(5):' nats');
+ controls.forEach(b=>b.setAttribute('aria-pressed',String(key===b.dataset.point)));
+ $('cursor').setAttribute('x1',x);$('cursor').setAttribute('x2',x);
+ $('a').setAttribute('cx',x);$('a').setAttribute('cy',Y(clear));$('b').setAttribute('x',x-6);$('b').setAttribute('y',Y(noisy)-6);
+ $('mc').textContent=fmt(clear);$('mn').textContent=fmt(noisy);
+ $('status').textContent=(v===tie?'Clear ties the better fixed action.':v<tie?'Neither selector wins.':'Only clear beats both fixed actions.')+' '+(v<onset?'Raise the second logit by the full span.':v===onset?'Both margins have just reached their maximum.':'Use ln 16 and leave the extra budget unused.');
+}
+controls.forEach(b=>b.onclick=()=>show(b.dataset.point));$('L').oninput=e=>show(e.target.value);show('1000');
+</script></body></html>
