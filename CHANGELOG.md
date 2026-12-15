@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Solve for the [optimal binary channel](specs/mathematical-foundations/selector-budget/information/optimizer/README.md)
+  at every finite preference logit and positive information price. Prove
+  uniqueness and the strict gain region in Lean. Check the numerical
+  solver separately against direct high-precision calculations.
+
 - Derive the [value of state information](specs/mathematical-foundations/selector-budget/information/README.md)
   against a blind randomized action. Prove the sharp gain bound and strict
   preference cutoff in Lean. Check the conditional budget argument in
