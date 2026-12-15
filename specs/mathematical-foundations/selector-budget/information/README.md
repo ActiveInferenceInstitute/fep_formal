@@ -1,6 +1,6 @@
 # What is the initial state worth?
 
-[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Conditional cutoff in Coq](conditional/Threshold.v)
+[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Strict cutoff](cutoff/ConstructiveCutoff.lean) · [Conditional cutoff in Coq](conditional/Threshold.v)
 
 At neutral preferences an independent coin can outperform both fixed actions
 in the [three-state sensor](../sensor.md). It makes the marginal forecast
@@ -74,7 +74,7 @@ v_c=j+2K.
 $$
 
 A strict improvement is possible exactly when $L>x-v_c$. The inequality
-is open. At unit price this infimum is $\ln(256/75)$, about $1.227689$.
+is open. At and above the critical logit $v_c$, only the rule that always picks action zero can tie the blind optimum. Every rule assigning positive mass to action one loses strictly. At unit price the budget infimum is $\ln(256/75)$, about $1.227689$.
 This comparator and cost differ from the unpriced, fixed-action comparison.
 
 Here is a direct proof. Since $0<K<h<1$ and $j<2h$, we have $j<v_c<x$.
@@ -106,13 +106,19 @@ room there is above the threshold.
 
 ## Proof boundaries and independent checks
 
-The [Coq theorem](conditional/Threshold.v) proves both directions of the
-cutoff **conditional on** the displayed upper and quadratic lower bounds,
-the parameter inequalities and the chosen score. It checks the feasibility
-of the constructed channel and budget. The analytic reduction to those
-bounds above is a paper proof with numerical tests. The Lean result proves
-the global information bound and its equality cases. The two formal results
-have different conclusions. No catalogue or certification changes follow.
+The [Lean cutoff theorem](cutoff/ConstructiveCutoff.lean) starts from the
+same gain function as the global bound. It proves both directions for
+every positive price and every real budget. A negative budget has no
+feasible logits. The [boundary checks](cutoff/ThresholdChecks.lean)
+establish the unique tie, failure at the infimum, success for every
+positive increment and the exact unit-price formula.
+
+The [Coq theorem](conditional/Threshold.v) independently proves the
+budget argument **conditional on** the upper and quadratic lower bounds,
+parameter inequalities and a choice of score. Lean derives these bounds
+for this sensor. The two systems do not share a checked translation, so
+the analytic derivation has one complete formal proof. Catalogue and
+certification status are unchanged.
 
 Run from the repository root with the pinned Lean workspace already
 built and the [pinned jsCoq real library](../../selector-coq/README.md)
@@ -122,6 +128,7 @@ axiom reports.
 ```sh
 study=specs/mathematical-foundations/selector-budget/information
 python3 -IB "$study/verify_lean.py" --lean-root lean --output output/selector-information
+python3 -IB "$study/cutoff/verify_cutoff.py" --lean-root lean --output output/selector-cutoff
 python3 -IB "$study/conditional/replay.py"
 python3 -IB "$study/audit.py"
 ```
