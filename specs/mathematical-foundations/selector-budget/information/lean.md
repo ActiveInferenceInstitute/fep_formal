@@ -58,8 +58,11 @@ $p=1/2$. Equality holds exactly for $v=0$, $a=1-w$ and $b=w$.
 Theorems `value_pos`, `symmetric_gain` and `neutral_optimum` show
 that this gain is positive and that the neutral optimum is unique.
 At a nonzero logit the upper bound is strict. The cutoff result below
-identifies the optimum for sufficiently strong positive bias. It leaves
-the exact optimum at intermediate nonzero logits open.
+identifies the optimum for sufficiently strong positive bias. The
+[optimizer proof](optimizer/README.md) gives the unique channel for
+every finite logit, including both boundaries and the interior. It
+also separates the cost of using a different channel into nonnegative
+terms, so the optimality claim can be checked at any proposed channel.
 
 This is a one-step expected cost with a separate information price.
 The benchmark uses a single randomized action distribution evaluated
