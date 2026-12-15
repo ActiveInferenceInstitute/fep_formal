@@ -710,6 +710,24 @@ def _selected_gnn_extractors(
             sys.path[:] = previous_path
 
 
+def _validate_markdown_source(
+    schema: ModuleType, text: str, declaration_errors: list[Any]
+) -> None:
+    """Reject parse errors the canonical Lean projection could otherwise conceal."""
+    validate = getattr(schema, "validate_required_sections", None)
+    if not callable(validate):
+        raise ImportError(  # noqa: TRY004 -- missing route in the selected checkout
+            "selected GNN schema has no validate_required_sections"
+        )
+    errors = [*validate(text), *declaration_errors]
+    if errors:
+        details = []
+        for error in errors:
+            location = f" at line {error.line}" if error.line is not None else ""
+            details.append(f"{error.code}{location}: {error.message}")
+        raise ValueError("GNN source validation failed: " + " | ".join(details))
+
+
 def _document_unchanged(path: Path, content: bytes, before: os.stat_result) -> None:
     after = path.stat()
     fields = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
@@ -730,11 +748,10 @@ def verify_document(
 ) -> dict[str, Any]:
     """Verify one emitted GNN document against the ``FEP.GnnDocument`` AST.
 
-    Direction 2 S7 (contract v0.7): extract the typed payload via the pinned
-    render route, construct a ``GnnDocument`` value in a compile-once Lean
-    probe, and decide ``documentWellFormed``. Proves syntax and mechanical
-    well-formedness only — never ``DiscreteConforms``/``ContinuousConforms``
-    (documented no-go, contract §13).
+    Check Markdown section presence and state-space declarations on the
+    captured source. The native probe decides ``documentWellFormed`` on the
+    extracted projection. Model-specific conformance remains separate
+    (Direction 2 S7, contract v0.7 §13).
     """
     from fep_formal.verification.lean_verifier import LeanVerifier
 
@@ -767,9 +784,11 @@ def verify_document(
                 space = extractor.extract_pomdp_from_file(
                     captured, strict_validation=True
                 )
-                declared, _decl_errors = schema.parse_state_space(
-                    content.decode("utf-8")
-                )
+                text = content.decode("utf-8")
+                declared, declaration_errors = schema.parse_state_space(text)
+                # Emitted Lean carriers do not have Markdown section headers.
+                if space is not None and document.suffix.casefold() != ".lean":
+                    _validate_markdown_source(schema, text, declaration_errors)
                 if captured.read_bytes() != content:
                     raise ValueError("captured document changed during extraction")
             finally:

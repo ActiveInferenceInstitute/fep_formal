@@ -7,6 +7,7 @@ import hashlib
 import importlib
 import json
 import shutil
+import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -149,11 +150,11 @@ def extract_pomdp_from_file(
     """Extract one document under the pinned render route's strict default."""
     text = Path(file_path).read_text(encoding="utf-8")
     parts = _sections(text)
-    if "StateSpaceBlock" not in parts:
+    if "StateSpaceBlock" not in parts and "GNNSection" not in parts:
         return None
     section = parts.get("GNNSection", "").strip() or None
     variables: list[dict[str, Any]] = []
-    for line in parts["StateSpaceBlock"].splitlines():
+    for line in parts.get("StateSpaceBlock", "").splitlines():
         match = _VARIABLE_RE.match(line.strip())
         if match:
             variables.append(
@@ -210,12 +211,21 @@ class GNNParseError:
 _VARIABLE_RE = re.compile(r"([A-Za-z_]\w*)\s*\[([^\]]+)\]")
 
 
+def validate_required_sections(content: str):
+    headers = {line.strip() for line in content.splitlines()}
+    return [
+        GNNParseError("GNN-E001", f"Missing required section: '## {section}'")
+        for section in ("GNNSection", "GNNVersionAndFlags", "ModelName", "StateSpaceBlock", "Connections")
+        if "## " + section not in headers
+    ]
+
+
 def parse_state_space(content: str, *, file_path: Optional[str] = None):
     """Parse the StateSpaceBlock section; returns (variables, errors)."""
     variables: list[GNNVariable] = []
     errors: list[GNNParseError] = []
     in_block = False
-    for raw in content.splitlines():
+    for number, raw in enumerate(content.splitlines(), start=1):
         line = raw.strip()
         if line.startswith("## "):
             in_block = line[3:].strip() == "StateSpaceBlock"
@@ -226,6 +236,7 @@ def parse_state_space(content: str, *, file_path: Optional[str] = None):
             line = line[: line.index("#")].strip()
         match = _VARIABLE_RE.match(line)
         if not match:
+            errors.append(GNNParseError("GNN-E005", "Invalid declaration", number))
             continue
         dims = [
             int(part) if part.strip().isdigit() else part.strip()
@@ -245,6 +256,8 @@ _GNN_STUB_PACKAGE: dict[str, str] = {
 FINITE_DOCUMENT = (
     "## GNNSection\n"
     "ActInfPOMDP\n"
+    "## GNNVersionAndFlags\n"
+    "GNN v1\n"
     "\n"
     "## ModelName\n"
     "Symmetric Bool POMDP\n"
@@ -871,7 +884,13 @@ def test_verify_document_rejects_input_aliases_without_publication(
 
 @pytest.mark.parametrize(
     "fault",
-    ["nonmodule", "missing_cached_file", "schema_not_callable", "external_schema"],
+    [
+        "nonmodule",
+        "missing_cached_file",
+        "schema_not_callable",
+        "missing_sections_route",
+        "external_schema",
+    ],
 )
 def test_cli_refuses_invalid_selected_module_boundaries_without_publication(
     tmp_path: Path,
@@ -892,6 +911,9 @@ def test_cli_refuses_invalid_selected_module_boundaries_without_publication(
     elif fault == "schema_not_callable":
         schema.write_text(schema.read_text() + "\nparse_state_space = None\n")
         message = "selected GNN schema has no parse_state_space"
+    elif fault == "missing_sections_route":
+        schema.write_text(schema.read_text() + "\nvalidate_required_sections = None\n")
+        message = "selected GNN schema has no validate_required_sections"
     else:
         external = tmp_path / "external_schema.py"
         schema.rename(external)
@@ -920,3 +942,111 @@ def test_cli_refuses_invalid_selected_module_boundaries_without_publication(
         assert not isinstance(sys.modules["gnn"], ModuleType)
     elif fault == "missing_cached_file":
         assert sys.modules["gnn"] is cached
+
+
+@pytest.mark.parametrize(
+    ("content", "code"),
+    [
+        ("## GNNSection\n", "GNN-E001"),
+        (FINITE_DOCUMENT.replace("## ModelName", "## Annotation"), "GNN-E001"),
+        (
+            FINITE_DOCUMENT.replace(
+                "## StateSpaceBlock\n", "## StateSpaceBlock\ninvalid declaration\n"
+            ),
+            "GNN-E005",
+        ),
+    ],
+)
+def test_source_failures_precede_the_probe_and_preserve_prior_receipts(
+    tmp_path: Path,
+    gnn_stub: Path,
+    capsys: pytest.CaptureFixture[str],
+    content: str,
+    code: str,
+) -> None:
+    document = _write_document(tmp_path, "controller.MD", content)
+    receipt = tmp_path / "receipt.json"
+    with pytest.raises(ValueError, match=code):
+        operations.verify_document(tmp_path, gnn_stub, document, receipt=receipt)
+    assert not receipt.exists()
+
+    receipt.write_bytes(b"previous receipt\n")
+    before = receipt.read_bytes(), receipt.stat().st_mtime_ns
+    args = _cli_namespace(
+        gnn_stub,
+        "--document",
+        str(document),
+        "--receipt",
+        str(receipt),
+        "--fail-on-warnings",
+    )
+    assert cli.run(tmp_path, args) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "error"
+    assert code in payload["failure_reason"]
+    assert "receipt" not in payload["details"]
+    assert (receipt.read_bytes(), receipt.stat().st_mtime_ns) == before
+
+
+@pytest.mark.serial_lean
+@pytest.mark.skipif(
+    not (LEAN_READY and GNN_ROOT.is_dir()),
+    reason="Lean toolchain or GNN checkout unavailable",
+)
+def test_paired_source_validation_retains_verified_evidence(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Run the selected reader's CLI and bridge over identical malformed bytes."""
+    original = (REPO / operations.DOCUMENTS["finite"]).read_text(encoding="utf-8")
+    document = _write_document(tmp_path, "controller.md", original)
+    receipt = tmp_path / "controller.json"
+    good = operations.verify_document(REPO, GNN_ROOT, document, receipt=receipt)
+    assert good["status"] == "ok"
+    before = receipt.read_bytes(), receipt.stat().st_mtime_ns
+    capsys.readouterr()
+    for content, code in [
+        ("## GNNSection\n", "GNN-E001"),
+        (
+            original.replace(
+                "## StateSpaceBlock\n", "## StateSpaceBlock\ninvalid declaration\n"
+            ),
+            "GNN-E005",
+        ),
+        (
+            original.replace(
+                "## StateSpaceBlock\n", "## StateSpaceBlock\nA[2,2,type=float]\n"
+            ),
+            "GNN-E004",
+        ),
+    ]:
+        document.write_text(content, encoding="utf-8")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-IB",
+                "-c",
+                "import sys; sys.path.insert(0, sys.argv.pop(1)); from gnn.cli import main; sys.exit(main())",
+                str(GNN_ROOT / "src"),
+                "validate",
+                "--strict",
+                "--json",
+                str(document),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+        assert result.returncode == 1, result.stderr
+        assert code in {e["code"] for e in json.loads(result.stdout)["data"]["errors"]}
+        args = _cli_namespace(
+            GNN_ROOT,
+            "--document",
+            str(document),
+            "--receipt",
+            str(receipt),
+            "--fail-on-warnings",
+        )
+        assert cli.run(REPO, args) == 1
+        assert code in json.loads(capsys.readouterr().out)["failure_reason"]
+        assert (receipt.read_bytes(), receipt.stat().st_mtime_ns) == before
