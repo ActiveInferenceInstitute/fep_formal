@@ -15,11 +15,61 @@ MODULE = HERE / "Continuity.lean"
 GROUPS = {
     "Observation": ("expand", "reduction", "excess", "minimal"),
     "Directed": ("split",),
-    "Robustness": ("oscillation", "tangent", "entropyUpper", "entropyBound", "joint"),
+    "Robustness": (
+        "oscillation",
+        "tangent",
+        "entropyUpper",
+        "entropyBound",
+        "joint",
+        "attain",
+        "shiftRange",
+        "costRange",
+        "reversal",
+    ),
     "Filtering": ("agree",),
 }
 EXPECTED = {f"{group}.{name}" for group, names in GROUPS.items() for name in names}
 FOUNDATIONS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def preference_controls():
+    """Enumerate vertices independently of the constructive two-level score."""
+    from itertools import product
+
+    forecasts = [
+        (Fraction(a, 4), Fraction(b, 4), Fraction(4 - a - b, 4))
+        for a in range(5)
+        for b in range(5 - a)
+    ]
+    cases = 0
+    ties = 0
+    flips = 0
+    for p, q in product(forecasts, repeat=2):
+        diff = tuple(y - x for x, y in zip(p, q, strict=True))
+        distance = sum(map(abs, diff)) / 2
+        for budget in (0, Fraction(1, 2), 1):
+            shifts = {
+                sum(d * v for d, v in zip(logits, diff, strict=True))
+                for logits in product((0, budget), repeat=3)
+            }
+            radius = budget * distance
+            if (min(shifts), max(shifts)) != (-radius, radius):
+                raise AssertionError("Incorrect endpoints")
+            for gap in (Fraction(-1, 4), Fraction(0), Fraction(1, 4)):
+                cases += 1
+                flip = any(gap * (gap + z) < 0 for z in shifts)
+                if flip != (gap != 0 and abs(gap) < radius):
+                    raise AssertionError("Incorrect strict ranking test")
+                flips += flip
+                if abs(gap) <= radius:
+                    ties += 1
+                    r = -gap / distance if distance else Fraction(0)
+                    score = [(abs(r) + (r if v >= 0 else -r)) / 2 for v in diff]
+                    if not all(0 <= d <= budget for d in score):
+                        raise AssertionError("Invalid logit budget")
+                    if gap + sum(d * v for d, v in zip(score, diff, strict=True)):
+                        raise AssertionError("Tie not attained")
+    return {"cases": cases, "ties": ties, "strict_reversals": flips}
 
 
 def controls():
@@ -60,6 +110,7 @@ def controls():
         "positive_innovation_gains": 4,
         "path_lengths": [0, 1],
         "unequal_mass_delta": delta,
+        "preference_range": preference_controls(),
     }
 
 
