@@ -10,7 +10,7 @@ from pathlib import Path
 
 SOURCE = "gnn_denotation_factorized"
 SOURCE_HASH = "b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d"
-MANIFEST_HASH = "2697ffddd1e028c0452543c172356302f33b0e18cfb38208a1dca1bb281458d1"
+MANIFEST_HASH = "a8a5970d08416e6bfc416c01498a751249b1bbc2facee3346c09a75be243d59a"
 KIT = Path(__file__).resolve().parent
 
 
@@ -82,11 +82,11 @@ def replay(repo):
     )
     require(digest(manifest) == MANIFEST_HASH, "Unexpected Lake manifest")
     pin = (lib / "lean-toolchain").read_text().strip()
-    require(pin == "leanprover/lean4:v4.36.0", "Unexpected compiler pin")
+    require(pin == "leanprover/lean4:v4.37.0", "Unexpected compiler pin")
     env = dict(os.environ, ELAN_TOOLCHAIN=pin)
     compiler = output("elan", "which", "lean", cwd=lib, env=env)
     version = output(compiler, "--version", cwd=lib, env=env)
-    require("version 4.36.0," in version, "Unexpected compiler")
+    require("version 4.37.0," in version, "Unexpected compiler")
     print(version)
     print("FEP_Formal", output("git", "rev-parse", "HEAD", cwd=repo))
     paths = []

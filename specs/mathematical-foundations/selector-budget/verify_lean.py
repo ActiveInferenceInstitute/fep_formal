@@ -12,12 +12,12 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 DEPENDENCIES = HERE.parent
 BASE = "a1088835807114d014fa5dc8752d8747805d4485"
-PIN = "leanprover/lean4:v4.36.0"
-MATHLIB = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+PIN = "leanprover/lean4:v4.37.0"
+MATHLIB = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 EXPECTED = {
-    "lakefile.lean": "336e01f56c770de8b113fc35043975219927256e1d986272a78174dba3940509",
-    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
-    "lake-manifest.json": "2697ffddd1e028c0452543c172356302f33b0e18cfb38208a1dca1bb281458d1",
+    "lakefile.lean": "92bcb2a179b29e7ceedc371d90750d7d1943435064383b5355c86a73a9c6bb37",
+    "lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lake-manifest.json": "a8a5970d08416e6bfc416c01498a751249b1bbc2facee3346c09a75be243d59a",
     "FepSketches/finite_probability.lean": "5e56d40d623ac93653c89f0fa9e2502ecd7207f0dfc06a4afe97ed999eea45b2",
     "FepSketches/finite_information.lean": "91bbd43b29d34f3db4a8e979a41a8a6f17ba39af75e58f1b3ac4c90c699207ec",
     "Continuity.lean": "74b9e852c5f597f31f3d9658b06caf1c46b13651ec104ef8d05b77cf4cf164e8",
@@ -191,7 +191,7 @@ def verify(root, lean):
         env["LEAN_PATH"] = os.pathsep.join([str(tmp), *library_paths])
         version = run([lean, "--version"], tmp, env).strip()
         if not re.fullmatch(
-            r"Lean \(version 4\.36\.0, [^,]+, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release\)",
+            r"Lean \(version 4\.37\.0, [^,]+, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release\)",
             version,
         ):
             raise ValueError(f"unexpected compiler: {version}")

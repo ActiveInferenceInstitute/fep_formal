@@ -208,11 +208,11 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`63ad4504e9fd8aea9271bf666d4d6a8225646ae9` and six GNN owners at
+`1ecf3bf1f0be88062ee6581fc70101a50b985d13` and six GNN owners at
 `aaf21d3273f60a667bf3f11fd14bc461f253823a`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-The [source review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#source-review)
+The [Lean 4.37 source review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lean-437-source-review)
 identifies the owner changes, the projections that needed a new signature
 and the static bounds rechecked on the scalar program.
 
