@@ -1,6 +1,6 @@
 # What is the initial state worth?
 
-[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Strict cutoff](cutoff/ConstructiveCutoff.lean) · [Conditional cutoff in Coq](conditional/Threshold.v)
+[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Optimal channel at every price](optimizer/README.md) · [Strict cutoff](cutoff/ConstructiveCutoff.lean) · [Conditional cutoff in Coq](conditional/Threshold.v)
 
 At neutral preferences an independent coin can outperform both fixed actions
 in the [three-state sensor](../sensor.md). It makes the marginal forecast
@@ -131,6 +131,8 @@ python3 -IB "$study/verify_lean.py" --lean-root lean --output output/selector-in
 python3 -IB "$study/cutoff/verify_cutoff.py" --lean-root lean --output output/selector-cutoff
 python3 -IB "$study/conditional/replay.py"
 python3 -IB "$study/audit.py"
+python3 -IB "$study/optimizer/verify_optimizer.py" --lean-root lean --output output/selector-optimizer
+python3 -IB "$study/optimizer/verify.py"
 ```
 
 The independent decimal check starts with the four state-action cells,
@@ -139,3 +141,13 @@ Its two inputs are probabilities of action one. Lean uses their complements.
 The check uses 70-digit arithmetic, eight prices and 50,000 grid cases
 plus 48 positive witnesses approaching the boundary. The finite grid
 alone can miss strict improvements arbitrarily near the infimum.
+
+## Which channel attains the best gain?
+
+The [optimal channel](optimizer/README.md) follows from one scalar
+equation. Inside the strict gain region the solution uses both actions.
+At either boundary one action disappears and the optimal gain is zero.
+The proof covers all finite logits and positive prices. Its uniqueness
+claim concerns the conditional probabilities of actions given the state.
+The numerical search is checked separately. The conditional Coq result
+above establishes the budget argument under its hypotheses only.

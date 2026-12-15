@@ -1,0 +1,98 @@
+PricedOptimizer.entropy_kl {y : ℝ} (hy : 0 < y) (hy' : y < 1) (x : ℝ) :
+  -InformationPrice.binaryH x - InformationPrice.kl x y = x * Real.log y + (1 - x) * Real.log (1 - y)
+PricedOptimizer.collect {t u R X : ℝ} (ht : PricedOptimizer.Tilt t u R X) (c : InformationPrice.Channel) :
+  InformationPrice.info c - PricedOptimizer.loss R X c =
+    InformationPrice.h + InformationPrice.e0 c * Real.log R +
+          (InformationPrice.p c - InformationPrice.e0 c) * Real.log (1 - R) +
+        InformationPrice.e1 c * Real.log X +
+      (1 - InformationPrice.p c - InformationPrice.e1 c) * Real.log (1 - X)
+PricedOptimizer.split_score {t u R X : ℝ} (ht : PricedOptimizer.Tilt t u R X) (c : InformationPrice.Channel) :
+  InformationPrice.ambiguity c + t * InformationPrice.info c =
+    InformationPrice.h / 2 + t * (InformationPrice.h + (Real.log R + Real.log (1 - R)) / 2 + PricedOptimizer.z c * u) +
+      t * PricedOptimizer.loss R X c
+PricedOptimizer.loss_control {t u R X : ℝ} (ht : PricedOptimizer.Tilt t u R X) (c : InformationPrice.Channel) :
+  0 ≤ PricedOptimizer.loss R X c ∧ (PricedOptimizer.loss R X c = 0 ↔ PricedOptimizer.Fits R X c)
+PricedOptimizer.regret {t u R X q : ℝ} (ht : PricedOptimizer.Tilt t u R X) (hq : 0 < q) (hq' : q < 1)
+  (c d : InformationPrice.Channel) (hd : PricedOptimizer.Fits R X d) :
+  InformationPrice.cost q t c - InformationPrice.cost q t d =
+    InformationPrice.kl (InformationPrice.forecast c) (InformationPrice.forecast d) + t * PricedOptimizer.loss R X c +
+      PricedOptimizer.slope q t u d * (PricedOptimizer.z c - PricedOptimizer.z d)
+PricedOptimizer.recover {R X : ℝ} {c d : InformationPrice.Channel} (hc : PricedOptimizer.Fits R X c)
+  (hd : PricedOptimizer.Fits R X d) (he : InformationPrice.forecast c = InformationPrice.forecast d) : c = d
+PricedOptimizer.unique_optimum {t u R X q : ℝ} (ht : PricedOptimizer.Tilt t u R X) (hq : 0 < q) (hq' : q < 1)
+  (c d : InformationPrice.Channel) (hd : PricedOptimizer.Fits R X d)
+  (hs : 0 ≤ PricedOptimizer.slope q t u d * (PricedOptimizer.z c - PricedOptimizer.z d)) :
+  InformationPrice.cost q t d ≤ InformationPrice.cost q t c ∧
+    (InformationPrice.cost q t c = InformationPrice.cost q t d ↔ c = d)
+PricedOptimizer.width_bounds {t : ℝ} (ht : 0 < t) :
+  0 < PricedOptimizer.width t ∧ PricedOptimizer.width t < InformationPrice.h / t
+PricedOptimizer.denom {t : ℝ} (ht : 0 < t) :
+  0 < Real.exp (InformationPrice.h / t) - Real.exp (-(InformationPrice.h / t))
+PricedOptimizer.err_hi {t : ℝ} (ht : 0 < t) : PricedOptimizer.err t (PricedOptimizer.width t) = 1 / 2
+PricedOptimizer.err_strict {t : ℝ} (ht : 0 < t) : StrictMono (PricedOptimizer.err t)
+PricedOptimizer.err_range {t u : ℝ} (ht : 0 < t) (ha : -PricedOptimizer.width t ≤ u)
+  (hb : u ≤ PricedOptimizer.width t) : 0 < PricedOptimizer.err t u ∧ PricedOptimizer.err t u ≤ 1 / 2
+PricedOptimizer.err_ratio {t : ℝ} (ht : 0 < t) (u : ℝ) :
+  1 - PricedOptimizer.err t u = Real.exp (u + InformationPrice.h / t) * PricedOptimizer.err t (-u)
+PricedOptimizer.tilt_of_bracket {t u : ℝ} (ht : 0 < t) (ha : -PricedOptimizer.width t ≤ u)
+  (hb : u ≤ PricedOptimizer.width t) : PricedOptimizer.Tilt t u (PricedOptimizer.err t (-u)) (PricedOptimizer.err t u)
+PricedOptimizer.balance_cont (t v : ℝ) : Continuous (PricedOptimizer.balance t v)
+PricedOptimizer.balance_ends {t v : ℝ} (ht : 0 < t) (hv : -SensorCutoff.cut t < v) (hv' : v < SensorCutoff.cut t) :
+  PricedOptimizer.balance t v (-PricedOptimizer.width t) < 0 ∧ 0 < PricedOptimizer.balance t v (PricedOptimizer.width t)
+PricedOptimizer.interior_root {t v : ℝ} (ht : 0 < t) (hv : -SensorCutoff.cut t < v) (hv' : v < SensorCutoff.cut t) :
+  ∃ u, -PricedOptimizer.width t < u ∧ u < PricedOptimizer.width t ∧ PricedOptimizer.balance t v u = 0
+PricedOptimizer.optimal_unique {t v : ℝ} {c d : InformationPrice.Channel} (hc : PricedOptimizer.Optimal t v c)
+  (hd : PricedOptimizer.Optimal t v d) : c = d
+PricedOptimizer.active_gain {t v : ℝ} {d : InformationPrice.Channel} (hd : PricedOptimizer.Optimal t v d)
+  (hne : d.b < d.a) : 0 < InformationPrice.gain (InformationPrice.preference v) t d
+PricedOptimizer.interior_optimal {t v u : ℝ} (ht : 0 < t) (ha : -PricedOptimizer.width t < u)
+  (hb : u < PricedOptimizer.width t) (he : PricedOptimizer.balance t v u = 0) :
+  ∃ d,
+    PricedOptimizer.z d = PricedOptimizer.mass t v u ∧
+      d.a = 1 - 2 * PricedOptimizer.mass t v u * PricedOptimizer.err t u ∧
+        d.b = 2 * (1 - PricedOptimizer.mass t v u) * PricedOptimizer.err t (-u) ∧
+          0 < InformationPrice.gain (InformationPrice.preference v) t d ∧ PricedOptimizer.Optimal t v d
+PricedOptimizer.unique_root {t v : ℝ} (ht : 0 < t) (hv : -SensorCutoff.cut t < v) (hv' : v < SensorCutoff.cut t) :
+  ∃! u, -PricedOptimizer.width t < u ∧ u < PricedOptimizer.width t ∧ PricedOptimizer.balance t v u = 0
+PricedOptimizer.high_optimal {t v : ℝ} (ht : 0 < t) (hv : SensorCutoff.cut t ≤ v) :
+  PricedOptimizer.Optimal t v (InformationPrice.blind 1 ⋯ ⋯)
+PricedOptimizer.low_optimal {t v : ℝ} (ht : 0 < t) (hv : v ≤ -SensorCutoff.cut t) :
+  PricedOptimizer.Optimal t v (InformationPrice.blind 0 ⋯ ⋯)
+PricedOptimizer.blind_zero {t v r : ℝ} {a : 0 ≤ r} {b : r ≤ 1}
+  (ho : PricedOptimizer.Optimal t v (InformationPrice.blind r a b)) :
+  InformationPrice.gain (InformationPrice.preference v) t (InformationPrice.blind r a b) = 0
+PricedOptimizer.all_prices {t : ℝ} (ht : 0 < t) (v : ℝ) :
+  ∃! d,
+    PricedOptimizer.Optimal t v d ∧
+      (0 < InformationPrice.gain (InformationPrice.preference v) t d ↔ |v| < SensorCutoff.cut t) ∧
+        (SensorCutoff.cut t ≤ |v| → InformationPrice.gain (InformationPrice.preference v) t d = 0)
+PricedOptimizer.posterior_formula (t u : ℝ) :
+  PricedOptimizer.err t u =
+    (Real.exp (u - InformationPrice.h / t) - Real.exp (-2 * (InformationPrice.h / t))) /
+      (1 - Real.exp (-2 * (InformationPrice.h / t)))
+PricedOptimizer.balance_factor {t : ℝ} (ht : 0 < t) (u : ℝ) :
+  1 - 2 * PricedOptimizer.err t u =
+    (Real.exp (InformationPrice.h / t) + Real.exp (-(InformationPrice.h / t))) /
+        (Real.exp (InformationPrice.h / t) - Real.exp (-(InformationPrice.h / t))) *
+      PricedOptimizer.factor t u
+PricedOptimizer.root_formula {t u v : ℝ} (ht : 0 < t) (ha : -PricedOptimizer.width t < u)
+  (hb : u < PricedOptimizer.width t) :
+  PricedOptimizer.balance t v u = 0 ↔ PricedOptimizer.policy t u = PricedOptimizer.mass t v u
+PricedOptimizer.unique_scalar {t v : ℝ} (ht : 0 < t) (hv : -SensorCutoff.cut t < v) (hv' : v < SensorCutoff.cut t) :
+  ∃! u,
+    -PricedOptimizer.width t < u ∧ u < PricedOptimizer.width t ∧ PricedOptimizer.policy t u = PricedOptimizer.mass t v u
+PricedOptimizer.neutral_root (t : ℝ) : PricedOptimizer.mass t 0 0 = 1 / 2 ∧ PricedOptimizer.balance t 0 0 = 0
+PricedOptimizer.neutral_fields {t : ℝ} (ht : 0 < t) :
+  ∃ d, PricedOptimizer.Optimal t 0 d ∧ d.a = 1 - InformationPrice.w t ∧ d.b = InformationPrice.w t
+PricedOptimizer.threshold_zero {t : ℝ} (ht : 0 < t) :
+  PricedOptimizer.Optimal t (SensorCutoff.cut t) (InformationPrice.blind 1 ⋯ ⋯) ∧
+    PricedOptimizer.Optimal t (-SensorCutoff.cut t) (InformationPrice.blind 0 ⋯ ⋯) ∧
+      InformationPrice.gain (InformationPrice.preference (SensorCutoff.cut t)) t (InformationPrice.blind 1 ⋯ ⋯) = 0 ∧
+        InformationPrice.gain (InformationPrice.preference (-SensorCutoff.cut t)) t (InformationPrice.blind 0 ⋯ ⋯) = 0
+PricedOptimizer.interior_positive {t δ : ℝ} (ht : 0 < t) (hδ : 0 < δ) (hh : δ < 2 * SensorCutoff.cut t) :
+  (∃ d,
+      PricedOptimizer.Optimal t (SensorCutoff.cut t - δ) d ∧
+        0 < InformationPrice.gain (InformationPrice.preference (SensorCutoff.cut t - δ)) t d) ∧
+    ∃ d,
+      PricedOptimizer.Optimal t (δ - SensorCutoff.cut t) d ∧
+        0 < InformationPrice.gain (InformationPrice.preference (δ - SensorCutoff.cut t)) t d
