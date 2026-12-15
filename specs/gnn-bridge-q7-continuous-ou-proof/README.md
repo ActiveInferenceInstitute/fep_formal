@@ -570,3 +570,24 @@ uv run --frozen --no-sync python "$slice/verify_native.py" --compile \
 uv run --frozen --no-sync python "$slice/verify_native.py" --check \
   --gnn-root "$GNN_ROOT" --receipt "$receipt"
 ```
+
+
+## Source review
+
+The document verifier now rejects missing mandatory Markdown sections
+and invalid state declarations before constructing its Lean input.
+Only the bridge operation changed among the 323 FEP files in this
+record. A receipt for a well-formed projection alone cannot establish
+source fidelity or model-specific equivalence.
+
+The source pair uses FEP `63ad4504e9fd8aea9271bf666d4d6a8225646ae9` with
+GNN `aaf21d3273f60a667bf3f11fd14bc461f253823a`. The six GNN files
+are unchanged. Both Markdown projections differ only in the FEP source
+revision and its owner digest. Four CPython versions reproduced the same
+canonical representation of the scalar JAX source. The generated Lean
+probe also kept its previous bytes.
+
+The [fresh native receipt](native_receipt_20261215_fep63ad450_gnnaaf21d3.json) records the
+compilation and axiom checks. These establish static coefficient and
+prediction bounds. They leave the execution of the numerical runner
+and the interpretation of other models outside the proof.

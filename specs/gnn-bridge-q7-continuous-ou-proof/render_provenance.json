@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/tmp/q7-render-phm2m9e8/FepLeanContinuousOU.md",
-    "/tmp/q7-render-phm2m9e8/rendered"
+    "/tmp/q7-render-_3p7kzr4/FepLeanContinuousOU.md",
+    "/tmp/q7-render-_3p7kzr4/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "e2a1baa615ecae10880661daccdcf372dae4fc6eb5a95c1fd6a7bfcd5a8addb7"
+    "sha256": "6a84a01f38072d499274d6f2b3c587461b0800c49c0328a8634bf2b741ce8e1d"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -36,7 +36,7 @@
       "src/fep_formal/bridge/certificates.py": "5808fb694951aeeee0398a8ecfe864b94618dc62f256403cc8143875cf19fcee",
       "src/fep_formal/bridge/cli.py": "9a4bc6a5eb4e7b54e9217390b1682a18ec24a03d7e89f810e94d56658fa67740",
       "src/fep_formal/bridge/custody.py": "56f89c1e2d75af2b28d227dec01371fe8686322a9310701f50abbe0a36000fae",
-      "src/fep_formal/bridge/operations.py": "0dbfbf8f916fbcb5a71e0bd652aba442244073fec0493eedeac316b0cccd4a06",
+      "src/fep_formal/bridge/operations.py": "4b246857e1ece0ac012b015dec77dac1bba2c20d897cc3234c52fc1004a6153f",
       "src/fep_formal/catalogue/__init__.py": "8adb85af29296b38802dc7a593add98220966c4378481d21f8bab2a741c4c6f9",
       "src/fep_formal/catalogue/bodies/__init__.py": "05fb8d3ba5898df1ade0bb3279736b82e120a5211cac5da404f4d6eea5055c29",
       "src/fep_formal/catalogue/bodies/causal_blankets_interventions.py": "392a9cdc8fc401ca4b684f160049b1b48144dc59c986cbb2ad01760e9643bf99",
@@ -371,7 +371,7 @@
       "src/fep_formal/bridge/certificates.py": "5808fb694951aeeee0398a8ecfe864b94618dc62f256403cc8143875cf19fcee",
       "src/fep_formal/bridge/cli.py": "9a4bc6a5eb4e7b54e9217390b1682a18ec24a03d7e89f810e94d56658fa67740",
       "src/fep_formal/bridge/custody.py": "56f89c1e2d75af2b28d227dec01371fe8686322a9310701f50abbe0a36000fae",
-      "src/fep_formal/bridge/operations.py": "0dbfbf8f916fbcb5a71e0bd652aba442244073fec0493eedeac316b0cccd4a06",
+      "src/fep_formal/bridge/operations.py": "4b246857e1ece0ac012b015dec77dac1bba2c20d897cc3234c52fc1004a6153f",
       "src/fep_formal/catalogue/__init__.py": "8adb85af29296b38802dc7a593add98220966c4378481d21f8bab2a741c4c6f9",
       "src/fep_formal/catalogue/bodies/__init__.py": "05fb8d3ba5898df1ade0bb3279736b82e120a5211cac5da404f4d6eea5055c29",
       "src/fep_formal/catalogue/bodies/causal_blankets_interventions.py": "392a9cdc8fc401ca4b684f160049b1b48144dc59c986cbb2ad01760e9643bf99",
@@ -696,7 +696,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "85d1ffae23dcb18cc1ccd7a1e699dfe5688bb1e8daf82a0d0507729707198133",
+  "source_pin_sha256": "40d366bc8ffa794302037124410fd9f0b7442875ad9d8e0a3921e5840d3fb4df",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }
