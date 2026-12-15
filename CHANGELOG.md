@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Prove the [preference budget threshold and plateau](specs/mathematical-foundations/selector-budget/README.md)
+  for a shared one-step decision in Lean and Coq. Include a binary sensor
+  with identical forecasts and opposite strict choices, exact arithmetic
+  checks and two interactive comparisons. Catalogue status is unchanged.
+
 - Verify [finite observation models](specs/mathematical-foundations/continuity.md)
   in Lean. Compare normalization schedules, split pathwise information,
   bound policy cost changes and prove covariance optimality for a given

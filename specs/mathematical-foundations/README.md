@@ -18,6 +18,11 @@ proves an attained minimax formula for a state-dependent selector.
 The [interactive sensor](selector-margin.html) shows why separately
 optimizing preferences can predict a joint improvement that is impossible.
 
+[Which preference budgets permit a strict win?](selector-budget/README.md)
+characterizes the first tie, the eventual slope and the onset of a plateau.
+[Two selectors with the same forecast](selector-budget/sensor.html) isolate
+the expected ambiguity term in a concrete observation model.
+
 [When does a hidden transition beat both fixed actions?](hidden-transition.md)
 derives the weighted information gain, strict and weak comparisons, and the
 exact range of shared logit changes that can produce a joint win.

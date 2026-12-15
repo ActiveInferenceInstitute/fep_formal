@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When can one preference change win?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#151515;font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;--red:#b51d19;--line:#d0d0d0}main{max-width:1100px;padding:28px 24px 38px;margin:auto}h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.04;font-weight:normal;letter-spacing:-.025em}h1{font-size:clamp(2rem,5vw,3.65rem);margin:20px 0 12px}h2{font-size:1.65rem}.kicker,.small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}.kicker{border-top:4px solid;padding-top:12px;display:flex;justify-content:space-between;gap:10px}.kicker span:first-child,.red{color:var(--red)}.intro{font-size:1.1rem;max-width:790px;color:#444}nav{display:flex;gap:6px;flex-wrap:wrap;margin:23px 0 14px}button{cursor:pointer;background:white;border:1px solid #999;color:inherit;font:inherit;line-height:1.2;padding:9px 12px;border-radius:4px;font-size:.94rem}button[aria-pressed=true]{color:white;background:#151515;border-color:#151515}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}button:hover{border-color:black}section{display:grid;grid-template-columns:1.8fr 1fr;gap:28px;border-top:1px solid;padding:20px 0 0}section>*{min-width:0}.summary{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}output{font-variant-numeric:tabular-nums;font-weight:bold}svg{display:block;width:100%;height:300px;color:#555;overflow:visible;font-size:12px}.legend{font-size:13px;color:#424242;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}.legend span:before{content:"";width:22px;display:inline-block;vertical-align:middle;margin-right:6px;border-top:2px dashed #858585}.legend span:first-child:before{border-top:4px solid #161616}.legend span:last-child:before{border-top:3px solid var(--red)}input{width:100%;accent-color:var(--red);margin:13px 0 8px;height:22px;cursor:pointer}.controls{margin:22px 0 8px;padding-top:15px;border-top:1px solid var(--line)}.buttons{display:flex;flex-wrap:wrap;gap:8px}.buttons button{font-size:.86rem}aside{border-left:1px solid var(--line);padding-left:22px}#status{color:var(--red);margin-bottom:12px;font-size:1.9rem}#reason{margin:12px 0;min-height:4.5em}#summary{font-weight:650}table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0}th,td{text-align:right;border-bottom:1px solid var(--line);padding:6px 3px}th:first-child,td:first-child{text-align:left}tr.active{font-weight:700;color:var(--red)}.note{font-size:.84rem;color:#484848}.facts{border-top:1px solid;margin-top:20px;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.facts p{margin-top:8px}#laws{font-variant-numeric:tabular-nums;line-height:1.7}footer{display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:10px}a{color:inherit;text-underline-offset:3px}a:hover{color:var(--red)}@media(max-width:770px){main{padding:18px 15px}section,.facts{grid-template-columns:1fr;gap:18px}aside{border-top:1px solid var(--line);border-left:0;padding:16px 0 0}svg{height:250px}.kicker{font-size:10px}.summary{gap:4px}button{padding:9px}.intro{font-size:1rem}#reason{min-height:0}}
+#L,#rho{min-width:0;overflow-wrap:anywhere;text-align:right}#L{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker"><span>Expected free energy</span><span>Preference budgets</span></div>
+<h1>When can one preference change win?</h1>
+<p class="intro">Both comparisons must use one preference change. Increase its allowed logit span and see when the selected transition can beat both fixed actions, reach a tie or stop improving.</p>
+<nav aria-label="Choose a pair of comparisons">
+<button aria-pressed="true">Three outcomes</button>
+<button aria-pressed="false">Plateau</button>
+<button aria-pressed="false">Permanent tie</button>
+<button aria-pressed="false">Already ahead</button>
+</nav>
+<section>
+<div>
+<div class="summary"><h2>Best common margin</h2><output id="rho" for="budget"></output></div>
+<svg id="plot" role="img" aria-label="Best common margin over budgets from zero to six"></svg>
+<div class="legend"><span>Best margin</span><span>Weighted bounds</span><span>Current budget</span></div>
+<div class="controls">
+<div class="summary"><label class="small" for="budget">Allowed span L</label><output id="L" for="budget"></output></div>
+<input id="budget" aria-label="Allowed logit span" type="range" min="0" max="6" step="any" value="1">
+<div class="buttons"><button id="zero">No change</button><button id="key">First tie</button><button id="end">Maximum shown</button></div>
+</div>
+</div>
+<aside aria-live="polite">
+<h2 id="status"></h2>
+<p id="summary"></p>
+<p id="reason"></p>
+<div class="small">Which bound is tight?</div>
+<table aria-label="Dual margins by weight"><thead><tr><th>Weight</th><th>Baseline</th><th>TV</th><th>Bound</th></tr></thead><tbody id="lines"></tbody></table>
+<p class="note">A star marks each minimizing grid weight. Additional weights between adjacent tied minima are also optimal.</p>
+</aside>
+</section>
+<div class="facts">
+<div><h2>Inputs</h2><p id="laws"></p><p class="note" id="scope"></p></div>
+<div><h2>Reading the slopes</h2>
+<p>Each dashed line adds the span times a total variation distance to the weighted baseline. The lowest line determines the common margin. A flatter active line means the next unit of span buys less improvement.</p>
+<p class="note">The dual weight controls the comparison. It need not equal the selector’s action frequency. Values are rounded for display.</p></div>
+</div>
+<footer class="note"><a href="README.md">Derivation and replay</a><a href="../selector-coq/Frontier.v">Coq statements</a><a href="grid.py">Rational checks</a><a href="sensor.html">Two selectors, one forecast</a></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// ln(27/4) lies strictly between adjacent binary64 values
+// 1.9095425048844383 and 1.9095425048844386. A numeric budget
+// cannot equal it. Keep the tie button symbolic and use the residual
+// after the nearest binary64 value for a stable near-threshold margin.
+const log=1.9095425048844386, residual=-9.647524840194059e-17, sensor=-log/6;
+const cases=[
+ {base:[sensor,sensor],r:[1/3,1/3,1/3],p:[2/3,1/6,1/6],q:[1/6,2/3,1/6],weights:[0,1/3,2/3,1],labels:["0","⅓","⅔","1"],key:log,button:"First tie · ln(27/4)",start:1,
+ laws:"Selected (⅓, ⅓, ⅓) · Fixed (⅔, ⅙, ⅙) and (⅙, ⅔, ⅙). Both baseline margins equal −ln(27/4)/6.",
+ scope:"Three emissions under a state-dependent selector, with neutral baseline preferences. The tie button retains ln(27/4) symbolically. Display rounding never decides a win.",
+ summary:"A strict win requires L > ln(27/4) ≈ 1.9095.",
+ reason:"The selected forecast lies outside the segment between the fixed forecasts. The best margin keeps growing by ⅙ per unit of span."},
+ {base:[0,2],r:[.5,.5],p:[1,0],q:[0,1],weights:[0,.5,1],labels:["0","½","1"],key:2,button:"Plateau starts · 2",start:2,
+ laws:"Selected (½, ½) · Fixed (1, 0) and (0, 1). Baseline margins 0 and 2.",
+ summary:"The margin is the smaller of L/2 and 1.",
+ reason:"The midpoint weight reproduces the selected forecast. Its bound stays at 1 for every budget. At L = 2 that bound becomes tight."},
+ {base:[-2,2],r:[.5,.5],p:[1,0],q:[0,1],weights:[0,.5,1],labels:["0","½","1"],key:4,button:"First tie · 4",start:4,
+ laws:"Selected (½, ½) · Fixed (1, 0) and (0, 1). Baseline margins −2 and 2.",
+ summary:"The best margin reaches zero at L = 4. It never becomes positive.",
+ reason:"The same midpoint now has zero weighted baseline. Increasing the span can remove the deficit but cannot deliver a strict win."},
+ {base:[.25,.5],r:[.5,.5],p:[.5,.5],q:[.5,.5],weights:[0,1],labels:["0","1"],key:1,button:"Unit budget",start:0,
+ laws:"All three forecasts equal (½, ½). Baseline margins ¼ and ½.",
+ summary:"Every budget permits a win, including zero.",
+ reason:"All forecast differences vanish. No comparison changes with preferences. Fixed ambiguities can still distinguish equal forecasts."}
+];
+function bounds(i) {
+ const a=cases[i];
+ return a.weights.map((t,k)=>({t,label:a.labels[k],b:t*a.base[0]+(1-t)*a.base[1],
+  v:a.r.reduce((s,x,j)=>s+Math.abs(x-t*a.p[j]-(1-t)*a.q[j]),0)/2}));
+}
+function fmt(x){
+ const text=x!==0 && Math.abs(x)<0.00005 ? x.toExponential(3) : x.toFixed(4);
+ return text.replace("-","−");
+}
+// In the sensor example both inner weights have exactly the same bound.
+// Compute the sign and the active set before any displayed rounding.
+function sensorBound(t,L,symbolic){
+ const endpoint=t===0 || t===1;
+ if(symbolic) return endpoint ? log/6 : 0;
+ return (((endpoint?2:1)*L-log)-residual)/6;
+}
+function active(i,t,L){
+ if(i===0) return L===0 || (0<t && t<1);
+ if(i===3) return t===1;
+ const onset=cases[i].key;
+ return (t===1 && L<=onset) || (t===0.5 && L>=onset);
+}
+let current={L:0,symbolic:false};
+let selected=0;
+function draw(L,symbolic=false) {
+ current={L,symbolic};
+ const a=cases[selected], lines=bounds(selected);
+ const val=(line,x,exact=false)=>selected===0 ? sensorBound(line.t,x,exact) : line.b+line.v*x;
+ const best=(x,exact=false)=>Math.min(...lines.map(l=>val(l,x,exact)));
+ const rho=best(L,symbolic);
+ const span=symbolic?"ln(27/4)":L!==a.key && Math.abs(L-a.key)<0.00005?String(L):fmt(L);
+ const tiny=selected===1 && L>0 && rho===0;
+ const display=tiny?"<5e-324":fmt(rho);
+ $("rho").textContent=display+" nats";
+ $("L").textContent=span;
+ $("budget").setAttribute("aria-valuetext",span);
+ $("status").textContent=rho>0 || tiny?"Strict win possible":rho<0?"No joint win":"Tie at best";
+ $("lines").innerHTML=lines.map(l=>{
+  const hit=active(selected,l.t,L);
+  const shown=hit?display:fmt(val(l,L,symbolic));
+  return '<tr class="'+(hit?'active':'')+'"><td>'+l.label+(hit?' ★':'')+'</td><td>'+fmt(l.b)+'</td><td>'+fmt(l.v)+'</td><td>'+shown.replace("<","&lt;")+'</td></tr>'
+ }).join("");
+ const W=$("plot").clientWidth,H=$("plot").clientHeight;
+ const low=Math.floor(Math.min(best(0),-.25)*2)/2, high=Math.ceil(Math.max(best(6),.5)*2)/2+.5;
+ const X=x=>42+(W-54)*x/6,Y=y=>H-30-(H-55)*(y-low)/(high-low);
+ const line=(x,y,u,v,c,w,d="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+ let out='<defs><clipPath id="frame"><rect x="39" y="20" width="'+(W-48)+'" height="'+(H-45)+'"/></clipPath></defs>';
+ for(let i=0;i<=4;i++){
+  const y=low+i*(high-low)/4;
+  out+=line(X(0),Y(y),X(6),Y(y),"#dedede",1)+'<text x="34" y="'+(Y(y)+4)+'" fill="#555" text-anchor="end">'+Number(y.toFixed(2))+'</text>';
+ }
+ out+=line(X(0),Y(0),X(6),Y(0),"#888",1.2);
+ for(let i=0;i<=6;i++)out+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+i+'</text>';
+ out+='<g clip-path="url(#frame)">';
+ const seen=new Set();
+ for(const l of lines){
+  const key=fmt(l.b)+fmt(l.v); if(seen.has(key)) continue; seen.add(key);
+  out+=line(X(0),Y(val(l,0)),X(6),Y(val(l,6)),"#888",1.8,"6,4");
+ }
+ const xs=[0,6];
+ for(const u of lines)for(const v of lines)if(Math.abs(v.v-u.v)>1e-10){
+  const x=(u.b-v.b)/(v.v-u.v); if(0<x&&x<6)xs.push(x);
+ }
+ out+='<polyline points="'+xs.sort((a,b)=>a-b).map(x=>X(x)+','+Y(best(x))).join(' ')+'" fill="none" stroke="black" stroke-width="4"/>';
+ out+='</g>'+line(X(L),Y(low),X(L),Y(high),"#b51d19",2);
+ out+='<circle cx="'+X(L)+'" cy="'+Y(rho)+'" r="6.3" fill="#b51d19" stroke="white" stroke-width="2"/>';
+ $("plot").innerHTML=out;
+ $("plot").setAttribute("aria-label",a.summary+" At span "+span+" the best joint margin is "+display+" nats.");
+ return rho
+}
+function move(x,symbolic=false){$("budget").value=x;draw(x,symbolic)}
+function choose(i){
+ selected=i;const a=cases[i];
+ document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ for(const k of ["summary","reason","laws"])$(k).textContent=a[k];
+ $("scope").textContent=a.scope||"Algebraic example with freely chosen scalar baselines. No particular physical realization is assumed.";
+ $("key").textContent=a.button;move(a.start)
+}
+document.querySelectorAll("nav button").forEach((b,i)=>b.onclick=()=>choose(i));
+$("budget").oninput=e=>draw(+e.target.value);
+$("zero").onclick=()=>move(0);$("end").onclick=()=>move(6);$("key").onclick=()=>move(cases[selected].key,selected===0);
+window.addEventListener("resize",()=>draw(current.L,current.symbolic));choose(0);
+</script>
+</body>
+</html>
