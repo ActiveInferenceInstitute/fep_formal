@@ -37,14 +37,34 @@ tree; conflicting cached `gnn` origins or package search paths refuse rather
 than silently reusing or evicting host modules. Missing routes and dependencies
 use the existing structured operational CLI failure.
 
-The document digest, strict extractor input and state-space parse share one
-captured byte observation. The path-only extractor receives a private read-only
-snapshot with the original basename. Intervening live-document identity or
-content changes refuse before receipt publication. The compile-once Lean probe
-still decides only `FEP.GnnDocument.documentWellFormed`; receipt schema remains
+The document digest, strict extractor and schema checks share one capture of
+the input bytes. The path-only extractor receives a private read-only snapshot
+with the original basename. Intervening changes to the live document's identity
+or contents prevent receipt publication.
+
+1. **Markdown source.** The selected reader's `validate_required_sections`
+   checks the parse-level headers. At the pinned revision these are
+   `GNNSection`, `GNNVersionAndFlags`, `ModelName`, `StateSpaceBlock` and
+   `Connections`. The bridge also rejects diagnostics from `parse_state_space`,
+   including duplicate and malformed declarations. Either failure stops
+   before the Lean probe and leaves any previous receipt untouched, even
+   without `--fail-on-warnings`. A retained receipt still belongs to the
+   input digest of the earlier run. Use `gnn validate --strict --json PATH`
+   separately for the reader's additional checks.
+2. **Extracted projection.** The bridge builds a canonical section sequence
+   and asks Lean to decide `FEP.GnnDocument.documentWellFormed` on that
+   constructed value. The `.lean` carrier route retains its existing
+   extraction behavior and skips the Markdown source checks. The probe
+   does not compile the supplied carrier as Lean code or authenticate
+   its embedded `MODEL_DATA`.
+3. **Model conformance.** A successful projection does not establish
+   `DiscreteConforms` or `ContinuousConforms`. These require separate
+   [document-specific proofs](../../design/gnn-bridge/bridge-contract.md#13-gnn-package-layout-and-verify-document-v05).
+
+The receipt schema remains
 `{"schema_version": 2, "document", "model_family", "extracted_family", "toolchain", "status", "warnings"}`.
-Warning, skipped, failed and successful outcomes retain their existing meanings;
-a skipped probe is not native success.
+Warning, skipped, failed and successful probe outcomes retain their existing
+meanings. A skipped probe supplies no native success evidence.
 
 `emit_certificate(path, receipt, *, inputs)` requires every consumed
 document/results/pin/source input path. Before publishing either JSON or adjacent
