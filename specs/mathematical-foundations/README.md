@@ -13,6 +13,11 @@ describes the independent comparison modules and their checker.
 normalization, directed information on realized paths, a finite one-step
 policy stability bound and covariance optimality under normal equations.
 
+[When can one preference change beat two fixed actions?](selector-margin.md)
+proves an attained minimax formula for a state-dependent selector.
+The [interactive sensor](selector-margin.html) shows why separately
+optimizing preferences can predict a joint improvement that is impossible.
+
 [When does a hidden transition beat both fixed actions?](hidden-transition.md)
 derives the weighted information gain, strict and weak comparisons, and the
 exact range of shared logit changes that can produce a joint win.
