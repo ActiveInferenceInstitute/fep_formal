@@ -12,7 +12,7 @@ energy is minimized. In nats, up to the common log partition, it is
 
 $$
 C(x,d)=\sum_i p_i\log p_i
-+\sum_s x_s H(A_s)-\sum_i d_i p_i.
++ \sum_s x_s H(A_s)-\sum_i d_i p_i.
 $$
 
 Here $d$ gives finite preference logits. The past variational term and
