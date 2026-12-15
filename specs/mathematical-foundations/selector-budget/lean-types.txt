@@ -1,0 +1,274 @@
+Frontier.line.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (L t : ℝ) :
+  SelectorMargin.dual T L t = Frontier.intercept T t + L * Frontier.variation T t
+Frontier.least_exists.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (L : ℝ) :
+  ∃ t, SelectorMargin.leastKnot T L t
+Frontier.minimum.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (L : ℝ) :
+  ∃ t, SelectorMargin.leastKnot T L t ∧ SelectorMargin.dual T L t = Frontier.rho T L
+Frontier.bound.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (L : ℝ) {u : ℝ}
+  (hu : u ∈ SelectorMargin.knots T) : Frontier.rho T L ≤ SelectorMargin.dual T L u
+Frontier.extremum.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L : ℝ} (hL : 0 ≤ L) :
+  IsGreatest {v | ∃ d, SelectorMargin.boundedSpan L d ∧ SelectorMargin.common T d = v} (Frontier.rho T L) ∧
+    IsLeast {v | ∃ t, SelectorMargin.unit t ∧ SelectorMargin.dual T L t = v} (Frontier.rho T L)
+Frontier.wins_iff.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.wins T L ↔ 0 < Frontier.rho T L
+Frontier.finite_test.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.wins T L ↔ ∀ t ∈ SelectorMargin.knots T, 0 < SelectorMargin.dual T L t
+Frontier.variation_nonneg.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (t : ℝ) :
+  0 ≤ Frontier.variation T t
+Frontier.variation_bound.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ}
+  (ht : SelectorMargin.unit t) : Frontier.variation T t ≤ 1
+Frontier.variation_zero.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (t : ℝ) :
+  Frontier.variation T t = 0 ↔ ∀ (i : I), T.r.mass i = SelectorMargin.blend T t i
+Frontier.divide_margin.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ}
+  (gt : 0 < Frontier.variation T t) (L : ℝ) :
+  SelectorMargin.dual T L t = Frontier.variation T t * (L - Frontier.root T t)
+Frontier.first_contact.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ}
+  (c : Frontier.critical T t) :
+  SelectorMargin.dual T (Frontier.root T t) t = 0 ∧
+    ∀ u ∈ SelectorMargin.knots T, 0 ≤ SelectorMargin.dual T (Frontier.root T t) u
+Frontier.exact_sign.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ} (c : Frontier.critical T t)
+  (L : ℝ) :
+  (Frontier.rho T L < 0 ↔ L < Frontier.root T t) ∧
+    (Frontier.rho T L = 0 ↔ L = Frontier.root T t) ∧ (0 < Frontier.rho T L ↔ Frontier.root T t < L)
+Frontier.critical_tie.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ} (c : Frontier.critical T t)
+  (h : 0 ≤ Frontier.root T t) :
+  Frontier.rho T (Frontier.root T t) = 0 ∧
+    ¬Frontier.wins T (Frontier.root T t) ∧
+      ∃ d,
+        SelectorMargin.boundedSpan (Frontier.root T t) d ∧
+          0 ≤ SelectorMargin.first T d ∧
+            0 ≤ SelectorMargin.second T d ∧ (SelectorMargin.first T d = 0 ∨ SelectorMargin.second T d = 0)
+Frontier.budget_frontier.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) :
+  (Frontier.blocked T ∧ ∀ (L : ℝ), 0 ≤ L → ¬Frontier.wins T L) ∨
+    ((∀ t ∈ SelectorMargin.knots T, Frontier.variation T t = 0 ∧ 0 < Frontier.intercept T t) ∧
+        ∀ (L : ℝ), 0 ≤ L → Frontier.wins T L) ∨
+      ∃ t, Frontier.critical T t ∧ ∀ (L : ℝ), 0 ≤ L → (Frontier.wins T L ↔ Frontier.root T t < L)
+Frontier.active_exists.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (L : ℝ) :
+  ∃ t, Frontier.active T L t
+Frontier.all_weights.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L t : ℝ} (hL : 0 ≤ L)
+  (ht : SelectorMargin.unit t) : Frontier.rho T L ≤ SelectorMargin.dual T L t
+Frontier.sensitivity.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L M t u : ℝ} (hL : 0 ≤ L)
+  (hM : 0 ≤ M) (left : Frontier.active T L t) (right : Frontier.active T M u) :
+  Frontier.variation T u * (M - L) ≤ Frontier.rho T M - Frontier.rho T L ∧
+    Frontier.rho T M - Frontier.rho T L ≤ Frontier.variation T t * (M - L)
+Frontier.diminishing_slope.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L M t u : ℝ} (hL : 0 ≤ L)
+  (lt : L < M) (left : Frontier.active T L t) (right : Frontier.active T M u) :
+  Frontier.variation T u ≤ Frontier.variation T t
+Frontier.monotone_lipschitz.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L M : ℝ} (hL : 0 ≤ L)
+  (le : L ≤ M) : 0 ≤ Frontier.rho T M - Frontier.rho T L ∧ Frontier.rho T M - Frontier.rho T L ≤ M - L
+Frontier.affine_budget.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (w L M t : ℝ) :
+  SelectorMargin.dual T (w * L + (1 - w) * M) t = w * SelectorMargin.dual T L t + (1 - w) * SelectorMargin.dual T M t
+Frontier.concavity.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {w : ℝ} (hw : SelectorMargin.unit w)
+  (L M : ℝ) : w * Frontier.rho T L + (1 - w) * Frontier.rho T M ≤ Frontier.rho T (w * L + (1 - w) * M)
+Frontier.common_line.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {L M t w : ℝ} (hL : 0 ≤ L)
+  (hM : 0 ≤ M) (hw : SelectorMargin.unit w) (left : Frontier.active T L t) (right : Frontier.active T M t) :
+  Frontier.rho T (w * L + (1 - w) * M) = w * Frontier.rho T L + (1 - w) * Frontier.rho T M ∧
+    Frontier.active T (w * L + (1 - w) * M) t
+Frontier.final_choice.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) : ∃ t, Frontier.finalWeight T t
+Frontier.zero_cross.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (t : ℝ) : 0 ∈ Frontier.crossovers T t
+Frontier.onset_nonneg.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) (t : ℝ) : 0 ≤ Frontier.onset T t
+Frontier.steeper.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t u : ℝ}
+  (h : Frontier.variation T t < Frontier.variation T u) (L : ℝ) :
+  Frontier.overtake T t u ≤ L ↔ SelectorMargin.dual T L t ≤ SelectorMargin.dual T L u
+Frontier.cutoff.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t L : ℝ} (fin : Frontier.finalWeight T t)
+  (hL : 0 ≤ L) :
+  Frontier.onset T t ≤ L ↔ ∀ u ∈ SelectorMargin.knots T, SelectorMargin.dual T L t ≤ SelectorMargin.dual T L u
+Frontier.eventual_ray.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t L : ℝ}
+  (fin : Frontier.finalWeight T t) (hL : 0 ≤ L) : Frontier.onset T t ≤ L ↔ Frontier.rho T L = SelectorMargin.dual T L t
+Frontier.closest_weight.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t u : ℝ}
+  (fin : Frontier.finalWeight T t) (hu : SelectorMargin.unit u) : Frontier.variation T t ≤ Frontier.variation T u
+Frontier.plateau_iff.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) :
+  Frontier.plateau T ↔ ∃ u, SelectorMargin.unit u ∧ ∀ (i : I), T.r.mass i = SelectorMargin.blend T u i
+Frontier.obstruction_iff.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) :
+  (¬∃ L, 0 ≤ L ∧ Frontier.wins T L) ↔
+    ∃ u, SelectorMargin.unit u ∧ (∀ (i : I), T.r.mass i = SelectorMargin.blend T u i) ∧ Frontier.intercept T u ≤ 0
+Frontier.sensor_threshold {L : ℝ} (hL : 0 ≤ L) : Frontier.wins SelectorMargin.physical L ↔ Real.log (27 / 4) < L
+Frontier.mid_variation (b c : ℝ) : Frontier.variation (Frontier.midpoint b c) (1 / 2) = 0
+Frontier.mid_bound (b c : ℝ) {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.rho (Frontier.midpoint b c) L ≤ min (b + L / 2) ((b + c) / 2)
+Frontier.midpoint_curve {b c L : ℝ} (h : b ≤ c) (hL : 0 ≤ L) :
+  Frontier.rho (Frontier.midpoint b c) L = min (b + L / 2) ((b + c) / 2)
+Frontier.midpoint_plateau {L : ℝ} (hL : 0 ≤ L) : Frontier.rho (Frontier.midpoint 0 2) L = min (L / 2) 1
+Frontier.permanent_tie : ¬∃ L, 0 ≤ L ∧ Frontier.wins (Frontier.midpoint (-2) 2) L
+Frontier.empty_rising.{u_1} {I : Type u_1} [Fintype I] (p : FEP.FiniteLaw I) (b c : ℝ) :
+  have U := { p := p, q := p, r := p, b₀ := b, b₁ := c };
+  Frontier.rising U = ∅ ∧ ∀ (L : ℝ), 0 ≤ L → (Frontier.wins U L ↔ 0 < b ∧ 0 < c)
+Frontier.no_least_winner.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t L : ℝ}
+  (c : Frontier.critical T t) (nonneg : 0 ≤ Frontier.root T t) (hL : 0 ≤ L) (win : Frontier.wins T L) :
+  ∃ M, 0 ≤ M ∧ M < L ∧ Frontier.wins T M
+Frontier.empty_rising_iff.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) :
+  Frontier.rising T = ∅ ↔ T.r = T.p ∧ T.r = T.q
+Frontier.sharp_lower_slope.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ}
+  (fin : Frontier.finalWeight T t) :
+  IsGreatest {v | ∀ (L M : ℝ), 0 ≤ L → L ≤ M → v * (M - L) ≤ Frontier.rho T M - Frontier.rho T L}
+    (Frontier.variation T t)
+Frontier.plateau_level.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I) {t : ℝ}
+  (fin : Frontier.finalWeight T t) (hp : Frontier.plateau T) :
+  IsLeast
+      {v |
+        ∃ u, SelectorMargin.unit u ∧ (∀ (i : I), T.r.mass i = SelectorMargin.blend T u i) ∧ Frontier.intercept T u = v}
+      (Frontier.intercept T t) ∧
+    ∀ (L : ℝ), 0 ≤ L → (Frontier.rho T L = Frontier.intercept T t ↔ Frontier.onset T t ≤ L)
+Frontier.off_segment.{u_1} {I : Type u_1} [Fintype I] (T : SelectorMargin.Trial I)
+  (h : ¬∃ u, SelectorMargin.unit u ∧ ∀ (i : I), T.r.mass i = SelectorMargin.blend T u i) :
+  (∀ (L M : ℝ), 0 ≤ L → L < M → Frontier.rho T L < Frontier.rho T M) ∧
+    ∀ (y : ℝ), ∃ K, 0 ≤ K ∧ ∀ (L : ℝ), K ≤ L → y < Frontier.rho T L
+Frontier.inclusive_failure : Frontier.rho (Frontier.midpoint 0 2) 0 = 0 ∧ ¬Frontier.wins (Frontier.midpoint 0 2) 0
+Frontier.strict_drop :
+  Frontier.active (Frontier.midpoint 0 2) 0 1 ∧
+    Frontier.active (Frontier.midpoint 0 2) 3 (1 / 2) ∧
+      Frontier.variation (Frontier.midpoint 0 2) (1 / 2) < Frontier.variation (Frontier.midpoint 0 2) 1
+Frontier.flat_failure :
+  have U := Frontier.midpoint (-2) 2;
+  (∀ (t : ℝ), SelectorMargin.unit t → 0 < Frontier.variation U t → 0 < SelectorMargin.dual U 6 t) ∧
+    Frontier.rho U 6 = 0 ∧ ¬Frontier.wins U 6
+SelectorSensor.Mode : Type
+SelectorSensor.channel : FEP.FiniteKernel (Fin 3) (Fin 2)
+SelectorSensor.P : FEP.FiniteKernel (Fin 2) (Fin 3)
+SelectorSensor.Q : FEP.FiniteKernel (Fin 2) (Fin 3)
+SelectorSensor.pick : SelectorSensor.Mode → Fin 2 → ℝ
+SelectorSensor.policy (m : SelectorSensor.Mode) : FEP.FiniteKernel (Fin 2) (Fin 3)
+SelectorSensor.x : FEP.FiniteLaw (Fin 3)
+SelectorSensor.z : FEP.FiniteLaw (Fin 3)
+SelectorSensor.y (m : SelectorSensor.Mode) : FEP.FiniteLaw (Fin 3)
+SelectorSensor.logits : Fin 2 → ℝ
+SelectorSensor.model (m : SelectorSensor.Mode) : SelectorMargin.Trial (Fin 2)
+SelectorSensor.transitions :
+  SelectorMargin.initial.mass = ![1 / 2, 1 / 2] ∧
+    SelectorSensor.x.mass = ![1 / 2, 0, 1 / 2] ∧
+      SelectorSensor.z.mass = ![0, 1 / 2, 1 / 2] ∧
+        (SelectorSensor.y SelectorSensor.Mode.clear).mass = ![1 / 2, 1 / 2, 0] ∧
+          (SelectorSensor.y SelectorSensor.Mode.noisy).mass = ![0, 0, 1]
+SelectorSensor.predictions (m : SelectorSensor.Mode) :
+  (SelectorSensor.model m).p.mass = ![3 / 4, 1 / 4] ∧
+    (SelectorSensor.model m).q.mass = ![1 / 4, 3 / 4] ∧ (SelectorSensor.model m).r.mass = ![1 / 2, 1 / 2]
+SelectorSensor.expectedAmbiguity :
+  SelectorMargin.ambiguity SelectorSensor.channel SelectorSensor.x = Real.log 2 / 2 ∧
+    SelectorMargin.ambiguity SelectorSensor.channel SelectorSensor.z = Real.log 2 / 2 ∧
+      SelectorMargin.ambiguity SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.clear) = 0 ∧
+        SelectorMargin.ambiguity SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.noisy) = Real.log 2
+SelectorSensor.J : ℝ
+SelectorSensor.sign : SelectorSensor.Mode → ℝ
+SelectorSensor.level (m : SelectorSensor.Mode) : ℝ
+SelectorSensor.entropyGaps (m : SelectorSensor.Mode) :
+  Robustness.negEntropy (SelectorSensor.model m).p.mass - Robustness.negEntropy (SelectorSensor.model m).r.mass =
+      SelectorSensor.J ∧
+    Robustness.negEntropy (SelectorSensor.model m).q.mass - Robustness.negEntropy (SelectorSensor.model m).r.mass =
+      SelectorSensor.J
+SelectorSensor.ambiguityGaps (m : SelectorSensor.Mode) :
+  SelectorMargin.ambiguity SelectorSensor.channel SelectorSensor.x -
+        SelectorMargin.ambiguity SelectorSensor.channel (SelectorSensor.y m) =
+      SelectorSensor.sign m * Real.log 2 / 2 ∧
+    SelectorMargin.ambiguity SelectorSensor.channel SelectorSensor.z -
+        SelectorMargin.ambiguity SelectorSensor.channel (SelectorSensor.y m) =
+      SelectorSensor.sign m * Real.log 2 / 2
+SelectorSensor.scoreTerms (v : FEP.FiniteLaw (Fin 3)) :
+  HiddenTransition.score SelectorSensor.channel v SelectorSensor.logits =
+    Robustness.negEntropy (FEP.FiniteKernel.predictive v SelectorSensor.channel).mass +
+        SelectorMargin.ambiguity SelectorSensor.channel v -
+      4 * Real.log 2 * (FEP.FiniteKernel.predictive v SelectorSensor.channel).mass 0
+SelectorSensor.baselines (m : SelectorSensor.Mode) :
+  (SelectorSensor.model m).b₀ = SelectorSensor.level m - Real.log 2 ∧
+    (SelectorSensor.model m).b₁ = SelectorSensor.level m + Real.log 2
+SelectorSensor.logSigns : 0 < Real.log 2 ∧ 0 < SelectorSensor.J ∧ SelectorSensor.J < Real.log 2 / 2
+SelectorSensor.oppositeLevels :
+  0 < SelectorSensor.level SelectorSensor.Mode.clear ∧ SelectorSensor.level SelectorSensor.Mode.noisy < 0
+SelectorSensor.cap : ℝ
+SelectorSensor.threshold : ℝ
+SelectorSensor.margin (m : SelectorSensor.Mode) (L : ℝ) : ℝ
+SelectorSensor.increment (L : ℝ) : Fin 2 → ℝ
+SelectorSensor.thresholds :
+  SelectorSensor.threshold = SelectorSensor.cap - 4 * SelectorSensor.level SelectorSensor.Mode.clear ∧
+    0 < SelectorSensor.threshold ∧ SelectorSensor.threshold < 2 * Real.log 2 ∧ 2 * Real.log 2 < SelectorSensor.cap
+SelectorSensor.differences (m : SelectorSensor.Mode) (d : Fin 2 → ℝ) :
+  SelectorMargin.first (SelectorSensor.model m) d = SelectorSensor.level m - (SelectorSensor.cap - (d 1 - d 0)) / 4 ∧
+    SelectorMargin.second (SelectorSensor.model m) d = SelectorSensor.level m + (SelectorSensor.cap - (d 1 - d 0)) / 4
+SelectorSensor.commonFormula (m : SelectorSensor.Mode) (d : Fin 2 → ℝ) :
+  SelectorMargin.common (SelectorSensor.model m) d = SelectorSensor.level m - |SelectorSensor.cap - (d 1 - d 0)| / 4
+SelectorSensor.witness (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  HiddenTransition.allowed L (SelectorSensor.increment L) ∧
+    SelectorMargin.common (SelectorSensor.model m) (SelectorSensor.increment L) = SelectorSensor.margin m L
+SelectorSensor.optimal (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  IsGreatest {v | ∃ d, SelectorMargin.boundedSpan L d ∧ SelectorMargin.common (SelectorSensor.model m) d = v}
+    (SelectorSensor.margin m L)
+SelectorSensor.curve (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.rho (SelectorSensor.model m) L = SelectorSensor.level m - max (4 * Real.log 2 - L) 0 / 4
+SelectorSensor.scientificOptimum (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  IsGreatest
+      {v |
+        ∃ d,
+          SelectorMargin.boundedSpan L d ∧
+            SelectorMargin.advantage SelectorSensor.channel SelectorSensor.x SelectorSensor.z (SelectorSensor.y m)
+                SelectorSensor.logits d =
+              v}
+      (SelectorSensor.margin m L) ∧
+    IsLeast {v | ∃ t, SelectorMargin.unit t ∧ SelectorMargin.dual (SelectorSensor.model m) L t = v}
+      (SelectorSensor.margin m L)
+SelectorSensor.matchOnlyMidpoint (m : SelectorSensor.Mode) (t : ℝ) :
+  (∀ (i : Fin 2), (SelectorSensor.model m).r.mass i = SelectorMargin.blend (SelectorSensor.model m) t i) ↔ t = 1 / 2
+SelectorSensor.risingPart (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) (h : L ≤ SelectorSensor.cap) :
+  Frontier.rho (SelectorSensor.model m) L = SelectorSensor.level m - (SelectorSensor.cap - L) / 4
+SelectorSensor.plateau (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.rho (SelectorSensor.model m) L = SelectorSensor.level m ↔ SelectorSensor.cap ≤ L
+SelectorSensor.onset (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  (∀ (K : ℝ), L ≤ K → Frontier.rho (SelectorSensor.model m) K = Frontier.rho (SelectorSensor.model m) L) ↔
+    SelectorSensor.cap ≤ L
+SelectorSensor.clearSigns {L : ℝ} (hL : 0 ≤ L) :
+  (Frontier.rho (SelectorSensor.model SelectorSensor.Mode.clear) L < 0 ↔ L < SelectorSensor.threshold) ∧
+    (Frontier.rho (SelectorSensor.model SelectorSensor.Mode.clear) L = 0 ↔ L = SelectorSensor.threshold) ∧
+      (0 < Frontier.rho (SelectorSensor.model SelectorSensor.Mode.clear) L ↔ SelectorSensor.threshold < L)
+SelectorSensor.clearStrict {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.wins (SelectorSensor.model SelectorSensor.Mode.clear) L ↔ 3 * Real.log (4 / 3) < L
+SelectorSensor.noisyNegative {L : ℝ} (hL : 0 ≤ L) : Frontier.rho (SelectorSensor.model SelectorSensor.Mode.noisy) L < 0
+SelectorSensor.noisyObstruction {L : ℝ} (hL : 0 ≤ L) (d : Fin 2 → ℝ) (hd : SelectorMargin.boundedSpan L d) :
+  SelectorMargin.advantage SelectorSensor.channel SelectorSensor.x SelectorSensor.z
+      (SelectorSensor.y SelectorSensor.Mode.noisy) SelectorSensor.logits d <
+    0
+SelectorSensor.noisyNever {L : ℝ} (hL : 0 ≤ L) : ¬Frontier.wins (SelectorSensor.model SelectorSensor.Mode.noisy) L
+SelectorSensor.clearPhysical {L : ℝ} (hL : 0 ≤ L) :
+  (∃ d,
+      SelectorMargin.boundedSpan L d ∧
+        HiddenTransition.score SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.clear)
+              (SelectorSensor.logits + d) <
+            HiddenTransition.score SelectorSensor.channel SelectorSensor.x (SelectorSensor.logits + d) ∧
+          HiddenTransition.score SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.clear)
+              (SelectorSensor.logits + d) <
+            HiddenTransition.score SelectorSensor.channel SelectorSensor.z (SelectorSensor.logits + d)) ↔
+    3 * Real.log (4 / 3) < L
+SelectorSensor.tie :
+  SelectorMargin.common (SelectorSensor.model SelectorSensor.Mode.clear)
+        (SelectorSensor.increment SelectorSensor.threshold) =
+      0 ∧
+    ¬Frontier.wins (SelectorSensor.model SelectorSensor.Mode.clear) SelectorSensor.threshold
+SelectorSensor.entropyControl :
+  Frontier.rho (SelectorSensor.model SelectorSensor.Mode.clear) (2 * Real.log 2) = SelectorSensor.J ∧
+    Frontier.wins (SelectorSensor.model SelectorSensor.Mode.clear) (2 * Real.log 2)
+SelectorSensor.optimizerIff (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) (d : Fin 2 → ℝ)
+  (hd : SelectorMargin.boundedSpan L d) :
+  SelectorMargin.common (SelectorSensor.model m) d = Frontier.rho (SelectorSensor.model m) L ↔
+    d 1 - d 0 = min L SelectorSensor.cap
+SelectorSensor.dualWitness (m : SelectorSensor.Mode) {L : ℝ} (hL : 0 ≤ L) :
+  (L ≤ SelectorSensor.cap → Frontier.active (SelectorSensor.model m) L 1) ∧
+    (SelectorSensor.cap ≤ L → Frontier.active (SelectorSensor.model m) L (1 / 2))
+SelectorSensor.thresholdWitness :
+  SelectorMargin.first (SelectorSensor.model SelectorSensor.Mode.clear)
+        (SelectorSensor.increment SelectorSensor.threshold) =
+      0 ∧
+    SelectorMargin.second (SelectorSensor.model SelectorSensor.Mode.clear)
+          (SelectorSensor.increment SelectorSensor.threshold) =
+        2 * SelectorSensor.level SelectorSensor.Mode.clear ∧
+      0 <
+        SelectorMargin.second (SelectorSensor.model SelectorSensor.Mode.clear)
+          (SelectorSensor.increment SelectorSensor.threshold)
+SelectorSensor.distinguishingScore (u : Fin 2 → ℝ) :
+  FEP.FiniteKernel.predictive (SelectorSensor.y SelectorSensor.Mode.clear) SelectorSensor.channel =
+      FEP.FiniteKernel.predictive (SelectorSensor.y SelectorSensor.Mode.noisy) SelectorSensor.channel ∧
+    HiddenTransition.score SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.noisy) u -
+        HiddenTransition.score SelectorSensor.channel (SelectorSensor.y SelectorSensor.Mode.clear) u =
+      Real.log 2
+SelectorSensor.differentFromCoin (m : SelectorSensor.Mode) (w : HiddenTransition.Weight) :
+  ¬SelectorMargin.linearCase w SelectorSensor.channel SelectorSensor.x SelectorSensor.z (SelectorSensor.y m)
+SelectorSensor.marginContrast {L : ℝ} (hL : 0 ≤ L) :
+  Frontier.rho (SelectorSensor.model SelectorSensor.Mode.clear) L -
+      Frontier.rho (SelectorSensor.model SelectorSensor.Mode.noisy) L =
+    Real.log 2

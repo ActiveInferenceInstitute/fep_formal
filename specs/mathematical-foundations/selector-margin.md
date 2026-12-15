@@ -135,6 +135,14 @@ $-J/(1-w)<C_0(u+d)-C_1(u+d)<J/w$. The Lean results `coin` and
 A constant selector satisfies both premises. A predictive mixture alone
 establishes only the first.
 
+## Varying the allowed span
+
+The [budget theorem](selector-budget/README.md) uses this attained value
+at each span. The [interactive comparison](selector-budget/index.html)
+separates strict success from contact and shows when further freedom
+ceases to improve the worst margin. The [binary observation example](selector-budget/sensor.md)
+realizes both outcomes with identical selected forecasts.
+
 ## How to reproduce each result
 
 From the repository root, use the pinned Lean and Mathlib checkout.
