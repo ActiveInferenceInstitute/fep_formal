@@ -1,0 +1,16 @@
+{
+  "boundary": "forall (xs : list row) (L b c : R), optimum xs L b c 0 -> (exists ds : list R, allowed L xs ds /\\ 0 <= b + dot slope0 xs ds /\\ 0 <= c + dot slope1 xs ds) /\\ (forall ds : list R, allowed L xs ds -> 0 <= b + dot slope0 xs ds -> 0 <= c + dot slope1 xs ds -> b + dot slope0 xs ds = 0 \\/ c + dot slope1 xs ds = 0)",
+  "cost_difference": "forall (xs : list row) (f : row -> R) (A B : R) (z : list R) (Z : R) (ds : list R), cost xs f A z Z ds - cost xs selected B z Z ds = offset xs f A B z + dot (fun p : row => selected p - f p) xs ds",
+  "example_joint": "forall b L : R, 0 <= L -> allowed L example [0; 0; L] /\\ joint example b b [0; 0; L] = b + L / 6",
+  "finite_minimax": "forall (xs : list row) (L b c : R), 0 <= L -> exists (t : R) (ds : list R), candidate xs t /\\ allowed L xs ds /\\ joint xs b c ds = support xs L b c t /\\ (forall es : list R, allowed L xs es -> joint xs b c es <= joint xs b c ds) /\\ (forall u : R, unit u -> support xs L b c t <= support xs L b c u)",
+  "grid_attainment": "forall (xs : list row) (L b c t : R), 0 <= L -> unit t -> grid_min xs L b c t -> exists ds : list R, allowed L xs ds /\\ joint xs b c ds = support xs L b c t",
+  "hidden_window": "forall (xs : list row) (A B C : R) (z : list R) (Z : R) (ds : list R) (w : R), hidden xs w -> C = mix w A B -> 0 < w < 1 -> let x := cost xs action0 A z Z ds in let y := cost xs action1 B z Z ds in let r := cost xs selected C z Z ds in let J := entropy_gap xs w in r < x /\\ r < y <-> - J / (1 - w) < x - y < J / w",
+  "possible": "forall (xs : list row) (L b c rho : R), optimum xs L b c rho -> (exists ds : list R, allowed L xs ds /\\ 0 < b + dot slope0 xs ds /\\ 0 < c + dot slope1 xs ds) <-> 0 < rho",
+  "selector_efe": "forall (xs : list row) (L A B C : R) (z : list R) (Z : list R -> R), 0 <= L -> normalized xs -> length z = length xs -> let b := offset xs action0 A C z in let c := offset xs action1 B C z in exists rho : R, optimum xs L b c rho /\\ (exists ds : list R, span L xs ds /\\ score xs A B C z (Z ds) ds = rho) /\\ (forall ds : list R, span L xs ds -> score xs A B C z (Z ds) ds <= rho)",
+  "separate_failure": "forall b : R, -1 / 3 < b < -1 / 6 -> (exists ds : list R, allowed 1 example ds /\\ 0 < b + dot slope0 example ds) /\\ (exists es : list R, allowed 1 example es /\\ 0 < b + dot slope1 example es) /\\ (forall ds : list R, allowed 1 example ds -> joint example b b ds < 0) /\\ (exists ds : list R, allowed 2 example ds /\\ 0 < joint example b b ds)",
+  "support_tv": "forall (xs : list row) (L b c t : R), balanced xs -> support xs L b c t = dual xs L b c t",
+  "translate_span": "forall (xs : list row) (L : R) (ds : list R), balanced xs -> span L xs ds -> exists es : list R, allowed L xs es /\\ dot slope0 xs es = dot slope0 xs ds /\\ dot slope1 xs es = dot slope1 xs ds",
+  "tv_minimax": "forall (xs : list row) (L b c : R), 0 <= L -> balanced xs -> exists rho : R, optimum xs L b c rho",
+  "uniform": "forall (xs : list row) (L b c : R), 0 <= L -> balanced xs -> (forall ds : list R, allowed L xs ds -> 0 < b + dot slope0 xs ds /\\ 0 < c + dot slope1 xs ds) <-> 0 < Rmin (b - L * tv xs 1) (c - L * tv xs 0)",
+  "weak_duality": "forall (xs : list row) (L b c t : R) (ds : list R), unit t -> allowed L xs ds -> joint xs b c ds <= support xs L b c t"
+}
