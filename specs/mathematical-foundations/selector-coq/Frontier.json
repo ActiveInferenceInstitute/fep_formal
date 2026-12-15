@@ -1,0 +1,19 @@
+{
+  "budget_frontier": "forall (xs : list row) (b c : R), balanced xs -> blocked xs b c /\\ (forall L : R, 0 <= L -> ~ feasible xs L b c) \\/ (forall t : R, candidate xs t -> tv xs t = 0 /\\ 0 < mix t b c) /\\ (forall L : R, 0 <= L -> feasible xs L b c) \\/ (exists t : R, critical xs b c t /\\ (forall L : R, 0 <= L -> feasible xs L b c <-> threshold xs b c t < L))",
+  "closest_weight": "forall (xs : list row) (b c t : R), balanced xs -> final_weight xs b c t -> forall u : R, unit u -> tv xs t <= tv xs u",
+  "common_line": "forall (xs : list row) (b c L M w r s y t : R), unit w -> optimum xs L b c r -> optimum xs M b c s -> optimum xs (mix w L M) b c y -> active xs L b c r t -> active xs M b c s t -> y = mix w r s /\\ active xs (mix w L M) b c y t",
+  "concavity": "forall (xs : list row) (b c L M w r s y : R), unit w -> optimum xs L b c r -> optimum xs M b c s -> optimum xs (mix w L M) b c y -> mix w r s <= y",
+  "critical_tie": "forall (xs : list row) (b c t : R), balanced xs -> critical xs b c t -> 0 <= threshold xs b c t -> optimum xs (threshold xs b c t) b c 0 /\\ ~ feasible xs (threshold xs b c t) b c",
+  "diminishing_slope": "forall (xs : list row) (b c L M r s t u : R), L < M -> optimum xs L b c r -> optimum xs M b c s -> active xs L b c r t -> active xs M b c s u -> tv xs u <= tv xs t",
+  "eventual_ray": "forall (xs : list row) (b c : R), exists t K : R, final_weight xs b c t /\\ 0 <= K /\\ (forall L rho : R, 0 <= L -> optimum xs L b c rho -> K <= L <-> rho = dual xs L b c t)",
+  "exact_sign": "forall (xs : list row) (L b c t rho : R), critical xs b c t -> optimum xs L b c rho -> (rho < 0 <-> L < threshold xs b c t) /\\ (rho = 0 <-> L = threshold xs b c t) /\\ (0 < rho <-> threshold xs b c t < L)",
+  "finite_test": "forall (xs : list row) (L b c : R), 0 <= L -> balanced xs -> feasible xs L b c <-> (forall t : R, candidate xs t -> 0 < dual xs L b c t)",
+  "midpoint_plateau": "forall L rho : R, 0 <= L -> optimum midpoint L 0 2 rho -> rho = Rmin (L / 2) 1",
+  "monotone_lipschitz": "forall (xs : list row) (b c L M r s : R), normalized xs -> L <= M -> optimum xs L b c r -> optimum xs M b c s -> 0 <= s - r <= M - L",
+  "obstruction_iff": "forall (xs : list row) (b c : R), balanced xs -> ~ (exists L : R, 0 <= L /\\ feasible xs L b c) <-> (exists u : R, unit u /\\ hidden xs u /\\ mix u b c <= 0)",
+  "permanent_tie": "~ (exists L : R, 0 <= L /\\ feasible midpoint L (-2) 2)",
+  "plateau_iff": "forall (xs : list row) (b c : R), balanced xs -> plateau xs b c <-> (exists u : R, unit u /\\ hidden xs u)",
+  "sensitivity": "forall (xs : list row) (b c L M r s t u : R), optimum xs L b c r -> optimum xs M b c s -> active xs L b c r t -> active xs M b c s u -> tv xs u * (M - L) <= s - r <= tv xs t * (M - L)",
+  "sensor_threshold": "forall L : R, 0 <= L -> let b := ln 2 / 3 - ln 3 / 2 in feasible example L b b <-> ln (27 / 4) < L",
+  "wins_iff": "forall (xs : list row) (L b c rho : R), balanced xs -> optimum xs L b c rho -> feasible xs L b c <-> 0 < rho"
+}
