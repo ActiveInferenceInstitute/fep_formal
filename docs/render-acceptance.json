@@ -11,11 +11,11 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "e7fcac44e6842297a8c402b8e1932eec196fba634a780fdd12a1373c5a836d33",
+  "manuscript_source_digest": "7507ab5c202e635abf007db2545ea62482a581fabdc5473ba35a83b56fbe6013",
   "pages": 410,
   "receipt_version": 2,
   "source_digests": {
-    "../CITATION.cff": "aa646788d333f993327841bc711ff75e05238eb40d66bfbee514f095a6c85622",
+    "../CITATION.cff": "a552a07b23624e3faa79adbe290832c42bd82fd3a1e4d8a55c32b503cfae5dd1",
     "00_front_matter.md": "6224626b73e541b97a9eee841d3c010ae943db57711a3ab2a0e10552bd282f24",
     "01_abstract.md": "dd062270b51ce4b8bf1166a1fa061cb899b9fbec4fe5b26aa136db49a89d67e4",
     "02a_introduction.md": "f4fe8962bd35ad7ea95833b6ff3a32ed738b02fcbc94e1d1afc26a85172c53f2",

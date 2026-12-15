@@ -1,6 +1,6 @@
 # What is the initial state worth?
 
-[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Optimal channel at every price](optimizer/README.md) · [Strict cutoff](cutoff/ConstructiveCutoff.lean) · [Conditional cutoff in Coq](conditional/Threshold.v)
+[Sensor and fixed actions](../sensor.md) · [Preference budget](../README.md) · [Direct enumeration](audit.py) · [Lean proof](lean.md) · [Optimal channel at every price](optimizer/README.md) · [Strict cutoff](cutoff/ConstructiveCutoff.lean) · [Independent Coq derivation](coq/README.md)
 
 At neutral preferences an independent coin can outperform both fixed actions
 in the [three-state sensor](../sensor.md). It makes the marginal forecast
@@ -113,12 +113,13 @@ feasible logits. The [boundary checks](cutoff/ThresholdChecks.lean)
 establish the unique tie, failure at the infimum, success for every
 positive increment and the exact unit-price formula.
 
-The [Coq theorem](conditional/Threshold.v) independently proves the
-budget argument **conditional on** the upper and quadratic lower bounds,
-parameter inequalities and a choice of score. Lean derives these bounds
-for this sensor. The two systems do not share a checked translation, so
-the analytic derivation has one complete formal proof. Catalogue and
-certification status are unchanged.
+The [earlier Coq argument](conditional/Threshold.v) takes the analytic
+bounds as hypotheses. The [independent derivation](coq/README.md)
+starts with the binary channel and proves global optimality,
+uniqueness and the strict budget criterion from the cost. Both
+development paths include equality at the cutoff in the blind regime.
+There is no checked translation between proof assistants or certified
+refinement of the numerical solver. Catalogue status is unchanged.
 
 Run from the repository root with the pinned Lean workspace already
 built and the [pinned jsCoq real library](../../selector-coq/README.md)
@@ -130,6 +131,8 @@ study=specs/mathematical-foundations/selector-budget/information
 python3 -IB "$study/verify_lean.py" --lean-root lean --output output/selector-information
 python3 -IB "$study/cutoff/verify_cutoff.py" --lean-root lean --output output/selector-cutoff
 python3 -IB "$study/conditional/replay.py"
+python3 -IB "$study/coq/replay.py"
+python3 -IB "$study/coq/controls.py"
 python3 -IB "$study/audit.py"
 python3 -IB "$study/optimizer/verify_optimizer.py" --lean-root lean --output output/selector-optimizer
 python3 -IB "$study/optimizer/verify.py"

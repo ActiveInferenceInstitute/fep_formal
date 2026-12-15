@@ -409,7 +409,7 @@ bridge and Q7 projections bind FEP source
 The W1 [syntax-surface pin](../gnn-bridge-w1-bridge-operations/syntax-pin.json)
 is re-frozen to the new syntax digest. The canonical renderer output, the Lean
 probe and the other five GNN owner hashes are unchanged. Canonical scaffold
-serialization matched across CPython 3.11–3.14. Lean 4.36.0 and the pinned
+serialization matched across CPython 3.11–3.14. Lean version 4.36.0 and the pinned
 Mathlib compiled all twelve static Q7 statements with standard axioms, no
 warnings or admissions, and an independent retained check validated the new
 receipt against the same source pair.
@@ -441,7 +441,7 @@ source hashes are recorded in the [render provenance](render_provenance.json)
 and the [generated manifest](generated/artifact_proof_manifest.json).
 
 The [native receipt](native_receipt_20261212_fep68cf757_gnnaaa1976.json)
-records a fresh Lean 4.36.0 build of 26 modules on macOS arm64. All 12 Q7
+records a fresh Lean version 4.36.0 build of 26 modules on macOS arm64. All 12 Q7
 theorems passed the axiom audit with only `propext`, `Classical.choice`
 and `Quot.sound`. The result covers coefficient approximation and
 real-arithmetic prediction. Execution of the emitted JAX code is outside
@@ -463,7 +463,7 @@ binds the refreshed input and render provenance to the unchanged Lean probe.
 The discrete JAX action heuristic has no role in this scalar filter.
 
 The [plotting checkpoint receipt](native_receipt_20261213_fepfab3336_gnn6afbe61.json)
-records 26 imports and twelve statements checked by Lean 4.36.0 on macOS
+records 26 imports and twelve statements checked by Lean version 4.36.0 on macOS
 arm64. All reported axioms are standard. Replacing either the transition
 coefficient or the process variance with one half caused the corresponding
 bound to fail. The receipt passed read-only validation before and after
@@ -483,7 +483,7 @@ Only the FEP source revision and owner digest changed in the two model
 documents. The fresh render reproduced the same scalar JAX program.
 CPython 3.11 through 3.14 reproduced the same scaffold, and the Lean
 probe stayed byte-identical. The [new native receipt](native_receipt_20261213_fepa2e373b_gnn6afbe61.json)
-records 26 imports and 12 theorems checked with Lean 4.36.0 on macOS
+records 26 imports and 12 theorems checked with Lean version 4.36.0 on macOS
 arm64. Only standard axioms appear. The proof failed as expected when
 either the transition coefficient or the process variance was set to one half.
 This proof covers static coefficient approximations and real-arithmetic
@@ -551,7 +551,7 @@ The public renderer reproduced the same scalar JAX program. CPython 3.11
 through 3.14 each serialized the same 63,595 scaffold bytes. The resulting
 Lean probe is byte-identical. The [new receipt](native_receipt_20261213_fep37c0742_gnn325dc92.json)
 records 26 imports and 12 static coefficient and prediction statements
-checked by Lean 4.36.0 on macOS arm64. All reported axioms are standard.
+checked by Lean version 4.36.0 on macOS arm64. All reported axioms are standard.
 
 The earlier [verifier receipt](native_receipt_20261213_fepa2e373b_gnn6afbe61.json)
 retains its original source pair. The new check does not execute the
@@ -591,3 +591,39 @@ The [fresh native receipt](native_receipt_20261215_fep63ad450_gnnaaf21d3.json) r
 compilation and axiom checks. These establish static coefficient and
 prediction bounds. They leave the execution of the numerical runner
 and the interpretation of other models outside the proof.
+
+## Finite-channel source review
+
+The finite-channel diagnostic computes mutual information for a supplied
+prior and channel. Its implementation, public import and compatibility
+stub changed three of the 323 FEP owners relative to the
+[document verifier checkpoint](#source-review). The bridge refused that
+earlier source pin on the new files. The six GNN owners stayed fixed.
+
+The updated pin pairs FEP `68eb9e7eda27dd6aac79261c27afeb7add370291` with
+GNN `aaf21d3273f60a667bf3f11fd14bc461f253823a`. The finite and
+continuous Markdown projections changed only in the source revision and
+owner digest. CPython 3.11 to 3.14 yielded identical canonical scaffold
+bytes. The scalar JAX source and the generated Lean probe are unchanged.
+
+The [native receipt](native_receipt_20261215_fep68eb9e7_gnnaaf21d3.json) verifies
+the twelve static coefficient and real-arithmetic statements for this
+pair. It does not establish numerical execution of the generated runner,
+correctness of the information diagnostic or formal equivalence between
+the diagnostic and the [priced selector](../mathematical-foundations/selector-budget/information/optimizer/README.md).
+
+## Lean 4.37 source review
+
+The development workspace moved to Lean and Mathlib 4.37.0. The three
+workspace inputs and three packaged Lean modules changed. The other
+317 FEP owners and all six GNN owners stayed byte-identical. The new
+source revision is `1ecf3bf1f0be88062ee6581fc70101a50b985d13`. The
+[previous pair](#finite-channel-source-review) remains a separate
+historical observation.
+
+The [native replay](native_receipt_20261215_fep1ecf3bf_gnnaaf21d3.json) checked
+26 imported modules and all twelve static statements with the new
+compiler. The generated Lean probe and the scalar JAX fixture are
+unchanged. The certificate covers the coefficient and prediction
+bounds for this source pair. Numerical execution of the runner and
+the information diagnostic have separate tests.

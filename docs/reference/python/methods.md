@@ -116,6 +116,38 @@ The real value increased from 1 to `log(4)` while the extended value
 decreased from infinity. Inspect the input supports before using a
 data-processing bound on a real score.
 
+### Measure information in a finite channel
+
+Pass an input prior and a channel whose rows are conditional report
+probabilities in matching input order. Each row has the same report columns.
+`finite_channel_information` validates every row and the prior as nonnegative
+laws with a normalization tolerance of `1e-12`, then normalizes accepted laws.
+
+Let $p_x$ be the input prior, $K_x$ the conditional report law, and
+$q=\sum_x p_x K_x$ the induced report law. The function returns
+$\sum_{x:p_x>0}p_x D_{\mathrm{KL}}(K_x\Vert q)$ in nats, which equals
+$H(q)-\sum_x p_x H(K_x)$. A positive-prior row supplies positive marginal
+mass wherever it can report. Columns that no active row can produce, and
+validated rows with zero prior, contribute zero.
+
+```python
+from math import isclose, log
+
+from fep_formal.methods import finite_channel_information
+
+prior = (0.25, 0.75, 0.0)
+deterministic = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0))
+expected_entropy = -0.25 * log(0.25) - 0.75 * log(0.75)
+assert isclose(finite_channel_information(prior, deterministic), expected_entropy)
+
+constant = ((0.3, 0.7), (0.3, 0.7))
+assert finite_channel_information((0.25, 0.75), constant) == 0
+```
+
+The result is a floating-point diagnostic for the supplied prior. For a
+cost-sensitive comparison use the
+[finite-channel decision value](#observing-a-noisy-signal).
+
 ### Evaluate Gibbs diagnostics
 
 Four related helpers evaluate expectations, tilts and the gap to optimality.
