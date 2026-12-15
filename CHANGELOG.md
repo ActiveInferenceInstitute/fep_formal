@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Derive the [value of state information](specs/mathematical-foundations/selector-budget/information/README.md)
+  against a blind randomized action. Prove the sharp priced bound in Lean
+  and a conditional preference cutoff in Coq. Include direct enumeration.
+
 - Prove the [preference budget threshold and plateau](specs/mathematical-foundations/selector-budget/README.md)
   for a shared one-step decision in Lean and Coq. Include a binary sensor
   with identical forecasts and opposite strict choices, exact arithmetic
