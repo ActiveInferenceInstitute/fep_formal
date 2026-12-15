@@ -13,6 +13,10 @@ describes the independent comparison modules and their checker.
 normalization, directed information on realized paths, a finite one-step
 policy stability bound and covariance optimality under normal equations.
 
+[When does a hidden transition beat both fixed actions?](hidden-transition.md)
+derives the weighted information gain, strict and weak comparisons, and the
+exact range of shared logit changes that can produce a joint win.
+
 [Three free energy functionals](energy-functionals.md) separates observed VFE, predictive EFE and generalized free energy. A constant sensor gives a strict counterexample to unrestricted substitution. The [interactive example](energy-lab.html) also shows why a perfect sensor gives a different optimum.
 
 [Sharp preference bounds for noisy parity](preference-bounds.md) gives
