@@ -37,7 +37,7 @@ def current_source_path(relative: str) -> str:
 
 
 def _epoch_postimage(relative: str, raw: bytes) -> bytes:
-    """Reverse the package move and subsequent reviewed Lean 4.36 edits."""
+    """Reverse the package move and subsequent reviewed Lean 4.36 and 4.37 edits."""
     digest = _sha(raw)
     if relative == _SCALAR and digest == (
         "cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff"
@@ -46,6 +46,20 @@ def _epoch_postimage(relative: str, raw: bytes) -> bytes:
             b"(hOne.sub (model.decay_tendsto_zero.pow 2)) using 1\n  norm_num\n",
             b"(hOne.sub (model.decay_tendsto_zero.pow 2)) using 1\n  all_goals norm_num\n",
             1,
+        )
+    if relative == _H3_COST_FEEDBACK and digest == (
+        "95ff41cd3f89db6aeb7373c3b8b11e6b6a1063d44d06097b9fdc554727087c13"
+    ):
+        # Restore the exact 4.36 argument order at the six affected sites.
+        for term in ("(-(1 / 2 : ℝ))", "(-1 : ℝ)", "(-2 * (time : ℝ))"):
+            exponent = term.encode()
+            raw = raw.replace(
+                b"Real.exp_natCast_mul 2 " + exponent,
+                b"Real.exp_nat_mul " + exponent + b" 2",
+            )
+        digest = _sha(raw)
+        assert (
+            digest == "fa7ef6448d44eaedb3e7c9f0d1fbebb82c8bbd2e58fa9bed6308462910816e20"
         )
     if relative == _H3_COST_FEEDBACK and digest == (
         "fa7ef6448d44eaedb3e7c9f0d1fbebb82c8bbd2e58fa9bed6308462910816e20"
