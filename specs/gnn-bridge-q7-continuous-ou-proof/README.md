@@ -591,3 +591,23 @@ The [fresh native receipt](native_receipt_20261215_fep63ad450_gnnaaf21d3.json) r
 compilation and axiom checks. These establish static coefficient and
 prediction bounds. They leave the execution of the numerical runner
 and the interpretation of other models outside the proof.
+
+## Finite-channel source review
+
+The finite-channel diagnostic computes mutual information for a supplied
+prior and channel. Its implementation, public import and compatibility
+stub changed three of the 323 FEP owners relative to the
+[document verifier checkpoint](#source-review). The bridge refused that
+earlier source pin on the new files. The six GNN owners stayed fixed.
+
+The updated pin pairs FEP `68eb9e7eda27dd6aac79261c27afeb7add370291` with
+GNN `aaf21d3273f60a667bf3f11fd14bc461f253823a`. The finite and
+continuous Markdown projections changed only in the source revision and
+owner digest. CPython 3.11 to 3.14 yielded identical canonical scaffold
+bytes. The scalar JAX source and the generated Lean probe are unchanged.
+
+The [native receipt](native_receipt_20261215_fep68eb9e7_gnnaaf21d3.json) verifies
+the twelve static coefficient and real-arithmetic statements for this
+pair. It does not establish numerical execution of the generated runner,
+correctness of the information diagnostic or formal equivalence between
+the diagnostic and the [priced selector](../mathematical-foundations/selector-budget/information/optimizer/README.md).
