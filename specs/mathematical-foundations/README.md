@@ -13,6 +13,10 @@ describes the independent comparison modules and their checker.
 normalization, directed information on realized paths, a finite one-step
 policy stability bound and covariance optimality under normal equations.
 
+[What decision value survives a noisy report?](joint-risk-margins.md)
+derives the exact saving for two actions under any finite prior and channel.
+It identifies exactly which reports can be combined without losing value.
+
 [What is one binary observation worth?](binary-observation.md) derives the
 exact reduction in expected loss, the strict fee cutoff and an attained
 bound for a fixed sensor with a fair prior and two actions.
