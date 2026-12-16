@@ -326,6 +326,10 @@ uv run python specs/cascadia-experiments/verify_diagnostic_bounds.py --check out
 uv run python specs/gnn-semantic-witness-v1/verify_composition_native.py --output output/gnn-composition-native
 ```
 
+When reusing a checkout after changing package metadata or the README,
+[refresh the generated metadata before collection](docs/development/gates.md#keep-the-approved-test-collection-stable-across-builds).
+Preserve the pre-run collection and any rejected records.
+
 Run the isolated live Chrome pair and its exact membership aggregate of
 `validate_acceptance.py` for the local Full tier. Hosted CI runs both checks
 and the `distribution` installed-wheel matrix. See [the test
