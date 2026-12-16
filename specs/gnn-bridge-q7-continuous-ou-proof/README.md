@@ -627,3 +627,43 @@ compiler. The generated Lean probe and the scalar JAX fixture are
 unchanged. The certificate covers the coefficient and prediction
 bounds for this source pair. Numerical execution of the runner and
 the information diagnostic have separate tests.
+
+## Manuscript identity review
+
+The preview and citation checks at FEP
+`2ba462405ad5d7c973a5578a09c3952ac3561f36` changed three files in the
+[owner inventory](../gnn-bridge-w2-source-custody/source-pin.json).
+The cover projection, release constants and identity checks changed.
+The other 320 FEP files and all six GNN files match the
+[Lean 4.37 review](#lean-437-source-review). GNN remains at
+`aaf21d3273f60a667bf3f11fd14bc461f253823a`.
+
+The finite and continuous documents changed only in their source
+signatures. Four CPython versions (3.11 through 3.14) reproduced the
+canonical scaffold. The scalar JAX source and Lean probe remain
+byte-identical. Lean 4.37 checked 26 imports and twelve static
+statements. Running the numerical model and publishing a paper
+require separate evidence.
+
+| Checked artifact | SHA-256 |
+| --- | --- |
+| Scalar JAX fixture | `07f34e713d5dff0addf17af90c45eb2cab925ee18a0d6b5b34b98a744519c8d0` |
+| Generated Lean probe | `54730472f92737bce66581d713c249f7f655905992285b5c8eb153dea4e7358a` |
+| Local native receipt | `3a072bcccdbb0506b46335528c55c72aaa22af9ba998ba320a3f1fff8bfa11e8` |
+
+The receipt records absolute toolchain and checkout paths, so its
+original bytes stay local. Use the GNN checkout above and the
+[prepared development environment](../../CONTRIBUTING.md) to create
+and check a fresh receipt. Compare the fixture and probe hashes, then
+check the theorem names, axiom lists and execution scope. The receipt
+digest identifies one run and will differ across environments.
+
+```bash
+q7=specs/gnn-bridge-q7-continuous-ou-proof
+mkdir -p output
+uv run python "$q7/generate_probe.py" --check
+uv run python "$q7/verify_native.py" --compile --gnn-root "$GNN_ROOT" \
+  --receipt output/q7-manuscript-review.json
+uv run python "$q7/verify_native.py" --check --gnn-root "$GNN_ROOT" \
+  --receipt output/q7-manuscript-review.json
+```
