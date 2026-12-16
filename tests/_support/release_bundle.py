@@ -304,6 +304,7 @@ def _write_release_metadata_fixture(project_root: Path) -> None:
         "    affiliation: Active Inference Institute\n"
         "preferred-citation:\n"
         "  type: article\n"
+        '  version: "2.1.0"\n'
         "  authors:\n"
         "    - *canonical-author\n"
         "  journal: Active Inference Journal\n"
@@ -315,8 +316,9 @@ def _write_release_metadata_fixture(project_root: Path) -> None:
         "paper:\n"
         '  version: "2.2.0"\n'
         '  date: "2026-12-01"\n'
+        "  subtitle: Preview 2.2.0 — Fixture\n"
         "publication:\n"
-        "  doi: 10.5281/zenodo.23607007\n"
+        "  status: preview\n"
         "  journal: Active Inference Journal\n"
         "metadata:\n"
         "  license: CC-BY-4.0\n",

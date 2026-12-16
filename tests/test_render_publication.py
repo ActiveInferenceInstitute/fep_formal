@@ -948,3 +948,21 @@ def test_article_and_chapters_use_print_math_operators(tmp_path: Path) -> None:
             assert html.count(r'"EFE": "\\operatorname{G}"') == 1
             assert html.count(r'"R": "\\mathbb{R}"') == 1
             assert "textbf" not in html
+
+
+@pytest.mark.parametrize(
+    "injected",
+    [
+        r"DOI: 10.5281/zenodo.23607007",
+        r"\href{https://doi.org/10.5281/zenodo.23607007}{Record}",
+    ],
+)
+def test_reject_doi_injected_after_the_author(tmp_path: Path, injected: str) -> None:
+    project = _project(tmp_path, CLEAN_LOG)
+    tex = project / "output/pdf/_combined_manuscript.tex"
+    tex.write_text(
+        tex.read_text().replace(
+            r"\end{titlepage}", injected + "\n" + r"\end{titlepage}"
+        )
+    )
+    assert publication_cover_defects(project / "docs/manuscript", tex.parent)

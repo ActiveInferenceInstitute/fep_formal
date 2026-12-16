@@ -19,6 +19,7 @@ _SOURCES = (
     "src/fep_formal/output/release_bundle/_constants.py",
     "CITATION.cff",
     "docs/manuscript/config.yaml",
+    "docs/manuscript/preamble.md",
     "config/settings.yaml",
     ".aii/config.yaml",
     "uv.lock",
@@ -205,6 +206,11 @@ def test_bump_rewrites_every_gated_file_and_leaves_only_expected_gaps(
         k: "9.8.7" for k in versions if k != "uv.lock"
     }
     assert set(dates.values()) == {"2031-02-03"}
+    for name in ("config.yaml", "preamble.md"):
+        assert "Preview 9.8.7 — " in (root / "docs/manuscript" / name).read_text()
+    preferred = check._yaml(root, "CITATION.cff")["preferred-citation"]
+    assert preferred["version"] == "2.1.0"
+    assert preferred["doi"] == "10.5281/zenodo.23607007"
     errors = check.metadata_errors(root)
     # Only the maintainer-owned steps remain: uv.lock and the changelog section.
     assert len(errors) == 2
