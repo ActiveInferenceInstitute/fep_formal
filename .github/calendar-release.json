@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "repository": "ActiveInferenceInstitute/fep_formal",
+  "tag": "v2026.12.16",
+  "mode": "snapshot",
+  "anchors": [
+    "README.md",
+    "pyproject.toml",
+    "CITATION.cff",
+    "compat/fep-lean/pyproject.toml",
+    "docs/publication/release.md",
+    "docs/release_check.py"
+  ],
+  "rationale": "The FEP Formal and FEP Lean release pair has a coordinated version, date and custody gate."
+}
