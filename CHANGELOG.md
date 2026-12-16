@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Prove the [value of a fixed binary observation](specs/mathematical-foundations/binary-observation.md)
+  for arbitrary real losses and a fair prior in Lean. Derive the exact
+  fee threshold and check the formula by enumerating decision rules.
+
 - Derive the [priced binary optimizer in Coq](specs/mathematical-foundations/selector-budget/information/coq/README.md)
   from the channel cost, including the unique optimum, both boundary
   regimes, the joint information formula and the strict budget test.
