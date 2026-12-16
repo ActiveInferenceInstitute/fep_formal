@@ -34,9 +34,10 @@ _CANONICAL_LICENSE = "CC-BY-4.0"
 
 _CANONICAL_PUBLICATION_DOI = "10.5281/zenodo.19699233"
 
-# The scholarly concept, this release's manuscript version, and the software
-# archive have distinct identities. Concept guards retain the work-level DOI.
-_CANONICAL_PUBLICATION_VERSION_DOI = "10.5281/zenodo.23607007"
+# Preferred scholarly citation, fixed to the edition in
+# docs/fep_2_1_0_manuscript_archive.json independently of software bumps.
+_PUBLISHED_MANUSCRIPT_VERSION = "2.1.0"
+_PUBLISHED_MANUSCRIPT_DOI = "10.5281/zenodo.23607007"
 
 _CANONICAL_SOFTWARE_CONCEPT_DOI = "10.5281/zenodo.23196891"
 

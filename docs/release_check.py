@@ -184,7 +184,11 @@ def bump(root: Path, version: str, date: str) -> tuple[str, ...]:
             (r"^version:.*$", f"version: {qv}"),
             (r"^date-released:.*$", f"date-released: {qd}"),
         ],
+        "docs/manuscript/preamble.md": [
+            (r"^(  pdfsubject=\{Preview )\d+\.\d+\.\d+ ", rf"\g<1>{version} "),
+        ],
         "docs/manuscript/config.yaml": [
+            (r'^(  subtitle: "Preview )\d+\.\d+\.\d+ ', rf"\g<1>{version} "),
             (r"^(  version:\s*).*$", rf"\g<1>{qv}"),
             (r"^(  date:\s*).*$", rf"\g<1>{qd}"),
         ],
