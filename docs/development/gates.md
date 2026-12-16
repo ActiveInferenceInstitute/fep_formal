@@ -118,6 +118,40 @@ faces, and a `docxology/template` checkout at the workflow's pinned ref
 `5b3c0f43940f0322fbc6205b3be4c2854f99329d`. The render lane remains a hosted
 or long local run, not an arm.
 
+## Keep the approved test collection stable across builds
+
+After switching revisions in an existing checkout, the generated
+`src/fep_formal.egg-info/PKG-INFO` can still describe the previous README.
+A packaging test can then refresh that file during the run. The acceptance
+validator checks the source digests as well as the test IDs, so a passing
+suite can correctly fail acceptance.
+
+After syncing dependencies, use a wheel build to refresh stale metadata
+**before** collecting the tests. Keep the build output and each run's
+receipts in separate, unused directories. For example, from the repository
+root with a new `output/review` directory, run the following commands.
+
+```bash
+mkdir -p output/review
+uv build --wheel --out-dir output/review/preflight
+uv run python specs/publication-browser-acceptance/validate_acceptance.py \
+  --collect output/review/approved.json
+```
+
+Run the [Full integration checks](../../AGENTS.md#ordinary-pull-request-integration)
+on that same revision and use `output/review/approved.json` as the
+`--collection` input to the validator. For CI or a script that already owns
+collection, run only the preparation step before its existing collection
+command. The preflight wheel is a local build product.
+
+If validation reports a collection mismatch, retain the original JSON,
+JUnit files, coverage and failure record. Collect again to a **different**
+path for diagnosis. Compare `nodeids`, `source_sha256` and
+`validator_python`. Investigate each difference, including tracked changes.
+After correcting the cause, start a new run with its own pre-run collection.
+Replacing the original JSON after testing breaks the link between the
+approved inputs and the tests that actually ran.
+
 ## Documentation check
 
 Run the local documentation gate and the separately required current-pin audit
