@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Label the 2.2.0 manuscript as a preview on the cover and in the PDF
+  and web metadata. Keep the scholarly DOI with the published 2.1.0
+  citation and reject a preview carrying a DOI or reservation
+  ([#418](https://github.com/ActiveInferenceInstitute/fep_formal/issues/418)).
+
 - Derive the [decision value of finite reports](specs/mathematical-foundations/joint-risk-margins.md)
   for arbitrary priors and two actions. Prove the exact value lost by
   garbling and characterize when a second channel preserves it.

@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "1ecf3bf1f0be88062ee6581fc70101a50b985d13",
+    "commit": "2ba462405ad5d7c973a5578a09c3952ac3561f36",
     "owners": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -165,14 +165,14 @@
       "src/fep_formal/output/graphical_abstract.py": "1569b3c255c77a174087ed0980dac2a1acd1e005dcccc5115b561e574b99a68c",
       "src/fep_formal/output/manuscript.py": "ff76feeefced20fcf93e60723ecfced14479cf5b6ecb055fd05671ef86408c39",
       "src/fep_formal/output/provenance.py": "7c016c96b17d8a4cbea31068aec41511e7cf98d32b7ca6e2ee127dbec71741a0",
-      "src/fep_formal/output/publication_metadata.py": "79812dee28832c5df28c4e0b02907a5916df3a8660266a22acb86210326927db",
+      "src/fep_formal/output/publication_metadata.py": "c8dc00ca1b2fcac412dbbdc4bad0123c82acdc31d85032fc0b2df1cb1be4f92a",
       "src/fep_formal/output/release_bundle/__init__.py": "c915734af1a6d9c847b221ec78411e18ada9cb9441dcd92374d5263b9bc703f8",
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "4fe0fc387ed267bb0029f9ef866a9da976de92a71e3ed750c5af27f7e40dbaea",
+      "src/fep_formal/output/release_bundle/_constants.py": "30ea0477e74d7a669fb000c719a73cc04f080c1fedbfd39252fa1b0c0032075c",
       "src/fep_formal/output/release_bundle/_core.py": "b6865534034bd9bb6ff58dfd4a73549c7ad3de8f630e9a21fd995b94eaad3d16",
-      "src/fep_formal/output/release_bundle/_identity.py": "f23124b2b2a7bad04e40257b2df374474954af32e5741d5e6562a9c4a708eaad",
+      "src/fep_formal/output/release_bundle/_identity.py": "a72f4a49bcc74d41f5c7ed5b640cdcab0f5e152627023a51d99361fb2dbd8921",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
       "src/fep_formal/output/release_bundle/_prerequisites.py": "6c3c846f2c3e5cf5495764988fbbbc9661f9e25b8f183266a0c0fe79524fd337",
       "src/fep_formal/output/release_bundle/_validate.py": "1bf23495a6737ab2ad42bab129266aab0c22fe31a93bf965da70e71c5ad2516a",

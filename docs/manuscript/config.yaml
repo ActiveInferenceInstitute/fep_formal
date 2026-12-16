@@ -5,7 +5,7 @@
 
 paper:
   title: "Towards Lean 4 Formalization of the Free Energy Principle"
-  subtitle: "AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics"
+  subtitle: "Preview 2.2.0 — AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics"
   version: "2.2.0"
   date: "2026-12-01"
   # The template's title-page cover slot points at the published graphical
@@ -25,8 +25,8 @@ paper:
 # The canonical cover author is projected from CITATION.cff during rendering.
 
 publication:
-  # Unpublished 2.1.0 manuscript DOI reserved under its existing scholarly concept.
-  doi: "10.5281/zenodo.23607007"
+  # No DOI is assigned to this preview. CITATION.cff cites the published edition.
+  status: preview
   journal: "Active Inference Journal"
   volume: ""
   pages: ""
