@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Derive the [decision value of finite reports](specs/mathematical-foundations/joint-risk-margins.md)
+  for arbitrary priors and two actions. Prove the exact value lost by
+  garbling and characterize when a second channel preserves it.
+
 - Prove the [value of a fixed binary observation](specs/mathematical-foundations/binary-observation.md)
   for arbitrary real losses and a fair prior in Lean. Derive the exact
   fee threshold and check the formula by enumerating decision rules.
