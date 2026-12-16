@@ -29,14 +29,19 @@ proofs have their own [source map](../../specs/mathematical-foundations/README.m
 
 ## Build and identify the manuscript
 
-The release identity these sources render is version `2.2.0`, dated
-`2026-12-01`, under the scholarly concept DOI `10.5281/zenodo.19699233`. The
-release gate checks the same version and date in the InstituteOS sidecar
-(`meta.updated` and the description), whose `provenance.citation.doi` names the
-concept; `provenance.current_release` names the latest published release and
-stays `v2.1.0` until `v2.2.0` is tagged. `config.yaml` carries the version and
-date that the title page renders. The separate 2.1.0 manuscript-version DOI is
-`10.5281/zenodo.23607007`; it names the published deposit, not the concept.
+This checkout renders a **2.2.0 preview** dated 2026-12-01. Its manuscript
+has no assigned DOI. Cite the exact source commit shown in the front
+matter when discussing this preview. For the [published 2.1.0
+paper](https://doi.org/10.5281/zenodo.23607007), use the versioned
+`preferred-citation` in [CITATION.cff](../../CITATION.cff).
+
+The subtitle in [config.yaml](config.yaml) and the PDF subject in
+[preamble.md](preamble.md) identify the preview. The renderer checks the
+projected cover and the release bundle checks the separate citation.
+The InstituteOS sidecar keeps the prepared date in `meta.updated` and the
+last published tag in `provenance.current_release`. Follow the
+[edition checks](../publication/release.md#manuscript-edition-checks)
+before changing publication status.
 
 Run `uv run fep-formal catalogue` to generate `manuscript_vars.yaml` and
 `09z_unified_formalism_catalogue.md`. `uv run python scripts/render_manuscript.py

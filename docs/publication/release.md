@@ -53,6 +53,34 @@ and [December 12 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_r
 remain evidence for their original source pairs. Keep versioned releases and
 their source manifests tied to their own revisions.
 
+## Manuscript edition checks
+
+The software version, its citation and the paper have separate owners.
+
+| Record | Identity for this source |
+| --- | --- |
+| Software | The top-level fields of [CITATION.cff](../../CITATION.cff) identify the prepared version and the [software concept](https://doi.org/10.5281/zenodo.23196891). |
+| Published paper | The preferred citation pairs version 2.1.0 with the [verified scholarly record](../fep_2_1_0_manuscript_archive.json). |
+| Preview | [config.yaml](../manuscript/config.yaml) declares `publication.status: preview`. The subtitle and the PDF subject identify the planned version. No DOI has been assigned or reserved for this edition. |
+
+When preparing a preview, keep `doi`, `doi_status` and `reserved_doi` out of
+the render configuration. The pinned template can print both a linked
+identifier and plain status text on the cover. The version bump updates
+the subtitle and PDF subject while preserving the published citation.
+Validate the [render](../../scripts/README.md#local-render-runbook) from a
+clean commit. Check the title page, PDF properties, HTML heading and
+description. Extract the companion and verify its PDF digest, source
+links and preview label. Retain the commit and checksums with the review.
+
+An actual reservation requires a separate reviewed change. Confirm the
+new scholarly record, parent concept and exact edition with the owner
+before introducing a reservation field or changing the preview checks.
+Keep a reserved identifier distinct from a resolvable public citation.
+After an authorized deposit, verify the edition, archived file hashes
+and DOI resolution before updating the preferred citation. Create a new
+verification record for that edition and preserve the historical records.
+A local preview grants no tag, release or deposit approval.
+
 ## Published coordinated 2.1.0 checkpoint
 
 At 2.1.0 the InstituteOS sidecar (`.aii/config.yaml`) recorded the same release
@@ -137,13 +165,15 @@ A release changes no scientific claim. Unrun lanes stay described as unrun.
    the published record and its tagged source identity.
 8. Publish a new version of the separate
    [scholarly concept](https://doi.org/10.5281/zenodo.19699233) from its latest
-   manuscript record in the owner's Zenodo account. At the v1.6.0 preparation
-   date, that latest record is [22072956](https://zenodo.org/records/22072956),
-   version 1.1.0. Preserve this concept's existing version history. Upload the
+   manuscript record in the owner's Zenodo account. Confirm the current parent record and
+   [edition](#manuscript-edition-checks). Preserve the version history. Upload the
    accepted PDF, offline companion, wheel, sdist, exact tagged source archive
    and SHA-256 checksums. The offline companion must preserve the PDF's
-   relative explorer link: `pdf/fep_lean_combined.pdf` beside
-   `docs/manuscript/assets/mathematical-map.html` and its referenced assets.
+   relative explorer link. With `pdf/fep_lean_combined.pdf`, the current
+   `../manuscript/assets/mathematical-map.html` link resolves to
+   `manuscript/assets/mathematical-map.html` in the extracted archive.
+   Include its referenced assets and retain the documented
+   `docs/manuscript/assets/` copy for readers using that path.
    Keep current workstation paths, account information and private execution
    logs out of new generated public artifacts. An exact tagged source archive
    retains already-public historical custody records unchanged; compare those

@@ -191,6 +191,30 @@ def _cover_orcid_identifier(canonical_url: str) -> str:
     return identifier
 
 
+def preview_edition_errors(config: dict[str, Any], version: str) -> tuple[str, ...]:
+    """Check the unassigned preview before projecting or bundling it.
+
+    The template prints either a linked DOI or a free-text DOI status. A
+    future reservation or published edition needs its own reviewed binding.
+    A citation to the previous edition belongs only in the CFF reference.
+    """
+    publication = config.get("publication")
+    paper = config.get("paper")
+    errors = []
+    if not isinstance(publication, dict) or publication.get("status") != "preview":
+        errors.append("manuscript publication status must be preview")
+    if any(
+        isinstance(block, dict) and {"doi", "doi_status", "reserved_doi"} & block.keys()
+        for block in (config, publication, paper, config.get("metadata"))
+    ):
+        errors.append("the manuscript preview must omit DOI and reservation fields")
+    subtitle = paper.get("subtitle") if isinstance(paper, dict) else None
+    prefix = f"Preview {version} — "
+    if not isinstance(subtitle, str) or not subtitle.startswith(prefix):
+        errors.append(f"manuscript preview subtitle must start with {prefix!r}")
+    return tuple(errors)
+
+
 def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
     """Project the canonical CFF author into the template's cover metadata.
 
@@ -211,6 +235,12 @@ def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
         raise PublicationMetadataError(
             "manuscript cover config must not duplicate the CITATION.cff author"
         )
+    paper = _mapping(config.get("paper"), label="manuscript cover paper")
+    # Also support author-only projections without a versioned publication.
+    if "version" in paper or "publication" in config:
+        version = _required_text(paper, "version", label="manuscript preview")
+        if errors := preview_edition_errors(config, version):
+            raise PublicationMetadataError("; ".join(errors))
     author = load_publication_author(project_root)
     cover_author = author.manuscript_variables()
     cover_author["orcid"] = _cover_orcid_identifier(author.orcid)
@@ -504,6 +534,10 @@ def publication_cover_defects(manuscript_dir: Path, pdf_dir: Path) -> tuple[str,
         return (
             "publication titlepage does not contain the canonical cover projection",
         )
+    # Inspect the rest of the visible cover too. The template puts its DOI
+    # below the verified ORCID block, outside the opening matched above.
+    if re.search(r"\bDOI\s*:|doi\.org/|\b10\.\d{4,9}/", covers[0], re.IGNORECASE):
+        return ("the manuscript preview titlepage must not display a DOI",)
     # A matching block inside a comment/verbatim/body section is not a cover.
     if body[: body.index(covers[0])].strip():
         return ("publication titlepage is not the document opening",)

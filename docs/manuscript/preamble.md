@@ -232,7 +232,7 @@
 % of config.yaml -- ``scripts/render_manuscript.py`` fails closed when they
 % drift from it (see pdf_metadata_drift).
 \hypersetup{
-  pdfsubject={AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics},
+  pdfsubject={Preview 2.2.0 — AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics},
   pdfkeywords={free energy principle; active inference; bayesian mechanics; lean 4; formal verification; theorem proving; mathlib4; reproducible research; interactive theorem proving; variational inference; information geometry; LLM-ITP integration; execution-integrity pipeline; continuous-time Markov chains; measure theory formalization}}
 
 % Fixed, source-generated mathematical abstracts following the template's cover.

@@ -11,12 +11,12 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "7507ab5c202e635abf007db2545ea62482a581fabdc5473ba35a83b56fbe6013",
+  "manuscript_source_digest": "c9e0a5be3a0ef7c7f48293d71f4e820bafde2114ad73503f7b97e07ff9b835c3",
   "pages": 410,
   "receipt_version": 2,
   "source_digests": {
-    "../CITATION.cff": "a552a07b23624e3faa79adbe290832c42bd82fd3a1e4d8a55c32b503cfae5dd1",
-    "00_front_matter.md": "6224626b73e541b97a9eee841d3c010ae943db57711a3ab2a0e10552bd282f24",
+    "../CITATION.cff": "b258a7f4064603263215c860cbd38b63d6c52febc586c73c5b105330d44e4ec5",
+    "00_front_matter.md": "86046802860fecc304081cddee61930b635b7f5f64642685a068a5f3aa9046c0",
     "01_abstract.md": "dd062270b51ce4b8bf1166a1fa061cb899b9fbec4fe5b26aa136db49a89d67e4",
     "02a_introduction.md": "f4fe8962bd35ad7ea95833b6ff3a32ed738b02fcbc94e1d1afc26a85172c53f2",
     "02b_background.md": "832b53ac4b0a3844de70999f9134ab5fbb44c46fb0fad3ee29a5ab3e306e2589",
@@ -47,8 +47,8 @@
     "08_appendix_a_overview.md": "8fa6ac2ec0c67bf0a08295170b6ede11d63f0145a2d2871ad15baeb2beaf641b",
     "08b_mathematical_positioning_supplement.md": "483cfd7156cc6cc829e43ced97fa3813ed78a0868bde3808ff0cfcb5c66ed487",
     "09z_unified_formalism_catalogue.md": "3cf19df6179e03bf975a24e767e44fa8c198c7653a1655dad6cfed8b3e71eacb",
-    "config.yaml": "affba7d9bd7e6a7ba9f57e51e304ab4f760e0771c9a6baff88a0b8fd2b6084d7",
-    "preamble.md": "5970764fa3e53feec378b7b63ba5fa63ea9e418d34db033145433005b213d0e4",
+    "config.yaml": "f221409698fb0c06b1a55b07d71e11712549df67af98af27a4a683233b68fad4",
+    "preamble.md": "eb68761880947c42d9e73ad753d43f189a9ed5a133ef23b09801955dc799fb31",
     "references.bib": "3ebdaed12706b1cc83b4ca86194e7bf029203bc925133a2756bcf5c50689294e"
   }
 }

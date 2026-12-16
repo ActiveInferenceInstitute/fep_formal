@@ -24,18 +24,20 @@ from fep_formal.output.formalism_presentation import FormalismPresentation
 from fep_formal.output.publication_metadata import (
     PublicationMetadataError,
     load_publication_author,
+    preview_edition_errors,
 )
 from fep_formal.output.release_bundle._constants import (
     _CANONICAL_LICENSE,
     _CANONICAL_PUBLICATION_DOI,
     _CANONICAL_PUBLICATION_JOURNAL,
-    _CANONICAL_PUBLICATION_VERSION_DOI,
     _CANONICAL_RELEASE_DATE,
     _CANONICAL_RELEASE_VERSION,
     _CANONICAL_REPOSITORY_URL,
     _CANONICAL_SOFTWARE_CONCEPT_DOI,
     _MANUSCRIPT_FIGURE_REFERENCES,
     _MINIMUM_SPDX_SETUPTOOLS_REQUIREMENT,
+    _PUBLISHED_MANUSCRIPT_DOI,
+    _PUBLISHED_MANUSCRIPT_VERSION,
     NUMERICAL_RECEIPT,
     PUBLICATION_PDF,
     PYTHON_ACCEPTANCE_RECEIPT,
@@ -107,6 +109,25 @@ def _theorem_maturity_projection_errors(project_root: Path) -> tuple[str, ...]:
     return () if actual == expected else ("theorem-maturity projection is stale",)
 
 
+def _preferred_citation_errors(citation: object) -> tuple[str, ...]:
+    """Keep the preferred scholarly record attached to its published edition."""
+    preferred = (
+        citation.get("preferred-citation") if isinstance(citation, dict) else None
+    )
+    expected = {
+        "version": _PUBLISHED_MANUSCRIPT_VERSION,
+        "doi": _PUBLISHED_MANUSCRIPT_DOI,
+        "url": f"https://doi.org/{_PUBLISHED_MANUSCRIPT_DOI}",
+        "journal": _CANONICAL_PUBLICATION_JOURNAL,
+    }
+    errors = []
+    for key, value in expected.items():
+        if not isinstance(preferred, dict) or preferred.get(key) != value:
+            label = key.upper() if key in {"doi", "url"} else key
+            errors.append(f"CITATION.cff preferred-citation {label} must be {value}")
+    return tuple(errors)
+
+
 def _license_metadata_errors(project_root: Path) -> tuple[str, ...]:
     """Require the exact software, scholarly concept and manuscript identities."""
     root = Path(project_root).resolve()
@@ -168,28 +189,7 @@ def _license_metadata_errors(project_root: Path) -> tuple[str, ...]:
             _CANONICAL_REPOSITORY_URL
         ):
             errors.append(f"CITATION.cff URL must be {_CANONICAL_REPOSITORY_URL}")
-        preferred = (
-            citation.get("preferred-citation") if isinstance(citation, dict) else None
-        )
-        if not isinstance(preferred, dict) or preferred.get("doi") != (
-            _CANONICAL_PUBLICATION_VERSION_DOI
-        ):
-            errors.append(
-                "CITATION.cff preferred-citation DOI must be "
-                f"{_CANONICAL_PUBLICATION_VERSION_DOI}"
-            )
-        preferred_url = f"https://doi.org/{_CANONICAL_PUBLICATION_VERSION_DOI}"
-        if not isinstance(preferred, dict) or preferred.get("url") != preferred_url:
-            errors.append(
-                f"CITATION.cff preferred-citation URL must be {preferred_url}"
-            )
-        if not isinstance(preferred, dict) or preferred.get("journal") != (
-            _CANONICAL_PUBLICATION_JOURNAL
-        ):
-            errors.append(
-                "CITATION.cff preferred-citation journal must be "
-                f"{_CANONICAL_PUBLICATION_JOURNAL}"
-            )
+        errors.extend(_preferred_citation_errors(citation))
 
     try:
         manuscript = yaml.safe_load(
@@ -201,13 +201,12 @@ def _license_metadata_errors(project_root: Path) -> tuple[str, ...]:
         publication = (
             manuscript.get("publication") if isinstance(manuscript, dict) else None
         )
-        if not isinstance(publication, dict) or publication.get("doi") != (
-            _CANONICAL_PUBLICATION_VERSION_DOI
-        ):
-            errors.append(
-                "manuscript publication DOI must be "
-                f"{_CANONICAL_PUBLICATION_VERSION_DOI}"
+        errors.extend(
+            preview_edition_errors(
+                manuscript if isinstance(manuscript, dict) else {},
+                _CANONICAL_RELEASE_VERSION,
             )
+        )
         if not isinstance(publication, dict) or publication.get("journal") != (
             _CANONICAL_PUBLICATION_JOURNAL
         ):

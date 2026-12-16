@@ -116,48 +116,27 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
     )
     _write_release_metadata_fixture(tmp_path)
 
-    (tmp_path / "docs/manuscript/config.yaml").write_text(
-        "paper:\n"
-        '  version: "2.2.0"\n'
-        '  date: "2026-12-01"\n'
-        "publication:\n"
-        "  doi: 10.0000/wrong\n"
-        "  journal: Active Inference Journal\n"
-        "metadata:\n"
-        "  license: CC-BY-4.0\n",
+    config = tmp_path / "docs/manuscript/config.yaml"
+    authored = config.read_text(encoding="utf-8")
+    config.write_text(
+        authored.replace("status: preview", "status: preview\n  doi: 10.0000/wrong"),
         encoding="utf-8",
     )
     assert bundle_module._license_metadata_errors(tmp_path) == (
-        "manuscript publication DOI must be 10.5281/zenodo.23607007",
+        "the manuscript preview must omit DOI and reservation fields",
     )
 
-    (tmp_path / "docs/manuscript/config.yaml").write_text(
-        "paper:\n"
-        '  version: "2.2.0"\n'
-        '  date: "2026-12-01"\n'
-        "publication:\n"
-        "  doi: 10.5281/zenodo.23607007\n"
-        "  journal: Other Journal\n"
-        "metadata:\n"
-        "  license: Apache-2.0\n",
+    config.write_text(
+        authored.replace("Active Inference Journal", "Other Journal").replace(
+            "CC-BY-4.0", "Apache-2.0"
+        ),
         encoding="utf-8",
     )
     assert bundle_module._license_metadata_errors(tmp_path) == (
         "manuscript publication journal must be Active Inference Journal",
         "manuscript metadata license must be CC-BY-4.0",
     )
-
-    (tmp_path / "docs/manuscript/config.yaml").write_text(
-        "paper:\n"
-        '  version: "2.2.0"\n'
-        '  date: "2026-12-01"\n'
-        "publication:\n"
-        "  doi: 10.5281/zenodo.23607007\n"
-        "  journal: Active Inference Journal\n"
-        "metadata:\n"
-        "  license: CC-BY-4.0\n",
-        encoding="utf-8",
-    )
+    config.write_text(authored, encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "fixture"\nreadme = "README.md"\n'
         'authors = [{ name = "Daniel Ari Friedman", email = "daniel@activeinference.institute" }]\n\n'
@@ -215,7 +194,9 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
         ("preferred_url", "https://doi.org/10.5281/zenodo.23196891"),
         ("preferred_url", "https://doi.org/10.5281/zenodo.22072956"),
         ("preferred_url", "http://doi.org/10.5281/zenodo.23607007"),
-        ("manuscript", None),
+        ("preferred_version", None),
+        ("preferred_version", "2.2.0"),
+        ("manuscript", "10.5281/zenodo.23607007"),
         ("manuscript", "10.5281/zenodo.19699233"),
         ("manuscript", "10.5281/zenodo.23220027"),
         ("manuscript", "10.5281/zenodo.23196891"),
@@ -234,9 +215,12 @@ def test_release_metadata_rejects_swapped_or_absent_doi_identity(
     if plane == "software":
         record, field = document, "doi"
         error = "CITATION.cff software concept DOI must be 10.5281/zenodo.23196891"
+    elif plane == "preferred_version":
+        record, field = document["preferred-citation"], "version"
+        error = "CITATION.cff preferred-citation version must be 2.1.0"
     elif plane == "manuscript":
         record, field = document["publication"], "doi"
-        error = "manuscript publication DOI must be 10.5281/zenodo.23607007"
+        error = "the manuscript preview must omit DOI and reservation fields"
     else:
         record = document["preferred-citation"]
         field = "url" if plane == "preferred_url" else "doi"
@@ -287,7 +271,7 @@ def test_release_metadata_rejects_matching_but_wrong_manuscript_version(
     assert bundle_module._license_metadata_errors(tmp_path) == (
         "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.23607007",
         "CITATION.cff preferred-citation URL must be https://doi.org/10.5281/zenodo.23607007",
-        "manuscript publication DOI must be 10.5281/zenodo.23607007",
+        "the manuscript preview must omit DOI and reservation fields",
     )
 
 
