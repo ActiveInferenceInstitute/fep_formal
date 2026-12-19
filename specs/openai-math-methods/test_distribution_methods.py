@@ -96,7 +96,7 @@ def test_target_interpreter_installed_methods_api_cli_and_full_visual_export(tmp
     )
     api_output, cli_output = tmp_path / "api-export", tmp_path / "cli-export"
     probe = f"""
-import hashlib, importlib.metadata, json, math, pathlib, sys
+import hashlib, importlib.metadata, json, math, pathlib, platform, sys
 import fep_formal
 from fep_formal.methods import (
     SourceOrigin, analyze_topic, bernoulli_fisher, build_mathematical_positioning,
@@ -143,7 +143,14 @@ assert before == after
 mds_json = json.dumps(cross_corpus_embedding(model)['projection'], sort_keys=True, ensure_ascii=False,
                       separators=(',', ':'), allow_nan=False).encode() + bytes([10])
 mds_sha256 = hashlib.sha256(mds_json).hexdigest()
-print(json.dumps({{'runtime':sys.version.split()[0], 'version':data['package_version'],
+runtime = dict(
+    python='.'.join(map(str, sys.version_info[:3])),
+    implementation=sys.implementation.name,
+    platform=sys.platform,
+    machine=platform.machine(),
+    build=sys.version,
+)
+print(json.dumps({{'runtime':runtime, 'version':data['package_version'],
                   'origin':data['source_origin'], 'artifacts':len(paths),
                   'mds_projection_sha256':mds_sha256}}))
 """
@@ -160,7 +167,7 @@ print(json.dumps({{'runtime':sys.version.split()[0], 'version':data['package_ver
     assert evidence["origin"] == "installed_package"
     assert evidence["artifacts"] == len(PRODUCTS) == 17
     assert len(evidence["mds_projection_sha256"]) == 64
-    print("portable methods installed wheel:", json.dumps(evidence, sort_keys=True))
+    print("\nportable methods installed wheel:", json.dumps(evidence, sort_keys=True))
 
     def cli(*arguments: str) -> dict:
         completed = subprocess.run(

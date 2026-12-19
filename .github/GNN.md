@@ -3,8 +3,8 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `aaf21d3273f60a667bf3f11fd14bc461f253823a`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/aaf21d3273f60a667bf3f11fd14bc461f253823a),
+Its `gnn` entry names `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/7990ff8863ee28e75e5f025770f0a9ce897ab4b0),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
@@ -12,7 +12,8 @@ repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
 The [Q7 manuscript identity review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
-binds FEP source `2ba462405ad5d7c973a5578a09c3952ac3561f36` to this GNN revision.
+covers the earlier FEP `2ba462405ad5d7c973a5578a09c3952ac3561f36` and GNN
+`aaf21d3273f60a667bf3f11fd14bc461f253823a` pair, not the stored W2 pair.
 Lean 4.37.0 checked 26 FEP modules and 12 Q7 theorems using only
 standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
@@ -64,9 +65,9 @@ and the integration checkpoint `c44896439ad8e2e2b50ef99f519182550098807e`.
 It later named `1e3235b06aab576369a522b1dd330692e0457390`, then
 `034c41ba4347bda17a7908d5b7870559f9ce6772` followed by
 `e365e166cedb1ee57025331fd3c3e21f5d8bcf78` and
-`75d38fc78cda06c8e72966c15b4fc99b4e8df291`. The current checkpoint is
-`aaa19769b84a40b455e90c4f8796a10da1b05242`.
-`bash scripts/gate.sh gnn` installs the current revision and runs:
+`75d38fc78cda06c8e72966c15b4fc99b4e8df291`. The later checkpoint
+`aaa19769b84a40b455e90c4f8796a10da1b05242` is also historical.
+`bash scripts/gate.sh gnn` installs the revision named in the custody record and runs:
 
 ```bash
 python -m gnn.importers check --repo . \
