@@ -11,11 +11,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any, TypedDict, TypeGuard
 
@@ -90,6 +94,19 @@ _REQUIRED_JOB_STEPS = {
 #: InstituteOS sidecar: ``repo.description`` names ``Release vX.Y.Z`` and the
 #: date; ``meta.updated`` carries the release date.
 SIDECAR = ".aii/config.yaml"
+_CONSTANTS = "src/fep_formal/output/release_bundle/_constants.py"
+_RELEASE_INPUTS = (
+    "pyproject.toml",
+    "compat/fep-lean/pyproject.toml",
+    "src/fep_formal/__init__.py",
+    _CONSTANTS,
+    "CITATION.cff",
+    "docs/manuscript/config.yaml",
+    "config/settings.yaml",
+    SIDECAR,
+    "uv.lock",
+    "CHANGELOG.md",
+)
 
 
 @dataclass(frozen=True)
@@ -106,13 +123,13 @@ def _text(root: Path, relative: str) -> str:
     return (root / relative).read_text(encoding="utf-8")
 
 
-def _assignment(root: Path, relative: str, name: str) -> str | None:
-    match = re.search(rf'(?m)^{name}\s*=\s*"([^"]+)"\s*$', _text(root, relative))
+def _assignment(text: str, name: str) -> str | None:
+    match = re.search(rf'(?m)^{name}\s*=\s*"([^"]+)"\s*$', text)
     return match.group(1) if match else None
 
 
-def _yaml(root: Path, relative: str) -> dict[str, Any]:
-    data = yaml.safe_load(_text(root, relative))
+def _yaml(text: str) -> dict[str, Any]:
+    data = yaml.safe_load(text)
     return data if isinstance(data, dict) else {}
 
 
@@ -123,74 +140,81 @@ def _nested(data: dict[str, Any], *keys: str) -> str | None:
     return None if value is None else str(value)
 
 
-def _lock_version(root: Path) -> str | None:
-    packages = tomllib.loads(_text(root, "uv.lock")).get("package", [])
+def _lock_version(text: str) -> str | None:
+    packages = tomllib.loads(text).get("package", [])
     versions = [p.get("version") for p in packages if p.get("name") == "fep-formal"]
     return versions[0] if len(versions) == 1 else None
 
 
-def _sidecar_release(root: Path) -> str | None:
+def _sidecar_release(text: str) -> str | None:
     """The release version the InstituteOS sidecar description names."""
-    repo = _yaml(root, SIDECAR).get("repo")
+    repo = _yaml(text).get("repo")
     description = str(repo.get("description", "")) if isinstance(repo, dict) else ""
     match = re.search(r"Release v(\d+\.\d+\.\d+\S*)", description)
     return match.group(1) if match else None
 
 
-def read_versions(root: Path) -> dict[str, str | None]:
-    """Every version-bearing source, keyed by the file a maintainer edits."""
-    pyproject = tomllib.loads(_text(root, "pyproject.toml"))
-    compatibility = tomllib.loads(_text(root, "compat/fep-lean/pyproject.toml"))
+def _read_versions(read: Callable[[str], str]) -> dict[str, str | None]:
+    pyproject = tomllib.loads(read("pyproject.toml"))
+    compatibility = tomllib.loads(read("compat/fep-lean/pyproject.toml"))
     return {
         "pyproject.toml": pyproject.get("project", {}).get("version"),
         "compat/fep-lean/pyproject.toml": compatibility.get("project", {}).get(
             "version"
         ),
         "src/fep_formal/__init__.py": _assignment(
-            root, "src/fep_formal/__init__.py", "__version__"
+            read("src/fep_formal/__init__.py"), "__version__"
         ),
         "release_bundle/_constants.py": _assignment(
-            root,
-            "src/fep_formal/output/release_bundle/_constants.py",
-            "_CANONICAL_RELEASE_VERSION",
+            read(_CONSTANTS), "_CANONICAL_RELEASE_VERSION"
         ),
-        "CITATION.cff": _nested(_yaml(root, "CITATION.cff"), "version"),
+        "CITATION.cff": _nested(_yaml(read("CITATION.cff")), "version"),
         "docs/manuscript/config.yaml": _nested(
-            _yaml(root, "docs/manuscript/config.yaml"), "paper", "version"
+            _yaml(read("docs/manuscript/config.yaml")), "paper", "version"
         ),
         "config/settings.yaml": _nested(
-            _yaml(root, "config/settings.yaml"), "project", "version"
+            _yaml(read("config/settings.yaml")), "project", "version"
         ),
-        SIDECAR: _sidecar_release(root),
-        "uv.lock": _lock_version(root),
+        SIDECAR: _sidecar_release(read(SIDECAR)),
+        "uv.lock": _lock_version(read("uv.lock")),
+    }
+
+
+def read_versions(root: Path) -> dict[str, str | None]:
+    """Every version-bearing source, keyed by the file a maintainer edits."""
+    return _read_versions(_text_reader(root))
+
+
+def _read_dates(read: Callable[[str], str]) -> dict[str, str | None]:
+    return {
+        "CITATION.cff": _nested(_yaml(read("CITATION.cff")), "date-released"),
+        "docs/manuscript/config.yaml": _nested(
+            _yaml(read("docs/manuscript/config.yaml")), "paper", "date"
+        ),
+        "release_bundle/_constants.py": _assignment(
+            read(_CONSTANTS), "_CANONICAL_RELEASE_DATE"
+        ),
+        SIDECAR: _nested(_yaml(read(SIDECAR)), "meta", "updated"),
     }
 
 
 def read_dates(root: Path) -> dict[str, str | None]:
-    return {
-        "CITATION.cff": _nested(_yaml(root, "CITATION.cff"), "date-released"),
-        "docs/manuscript/config.yaml": _nested(
-            _yaml(root, "docs/manuscript/config.yaml"), "paper", "date"
-        ),
-        "release_bundle/_constants.py": _assignment(
-            root,
-            "src/fep_formal/output/release_bundle/_constants.py",
-            "_CANONICAL_RELEASE_DATE",
-        ),
-        SIDECAR: _nested(_yaml(root, SIDECAR), "meta", "updated"),
-    }
+    return _read_dates(_text_reader(root))
 
 
-def read_release(root: Path) -> Release:
-    versions, dates = read_versions(root), read_dates(root)
+def _release(versions: dict[str, str | None], dates: dict[str, str | None]) -> Release:
     return Release(
         version=versions["pyproject.toml"] or "", date=dates["CITATION.cff"] or ""
     )
 
 
+def read_release(root: Path) -> Release:
+    read = _text_reader(root)
+    return _release(_read_versions(read), _read_dates(read))
+
+
 _VERSION_RE = re.compile(r"\d+\.\d+\.\d+")
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-_CONSTANTS = "src/fep_formal/output/release_bundle/_constants.py"
 
 
 def _sub_once(text: str, pattern: str, replacement: str) -> str:
@@ -267,21 +291,20 @@ def _heading(release: Release) -> str:
     return f"## {release.version} — {release.date}"
 
 
-def metadata_errors(root: Path) -> tuple[str, ...]:
-    release = read_release(root)
+def _metadata(read: Callable[[str], str]) -> tuple[Release, list[str], str]:
+    versions, dates = _read_versions(read), _read_dates(read)
+    release = _release(versions, dates)
     errors = [
         f"{source} version {value!r} != pyproject.toml {release.version!r}"
-        for source, value in read_versions(root).items()
+        for source, value in versions.items()
         if value != release.version
     ]
     errors += [
         f"{source} date {value!r} != CITATION.cff {release.date!r}"
-        for source, value in read_dates(root).items()
+        for source, value in dates.items()
         if value != release.date
     ]
-    compatibility = tomllib.loads(_text(root, "compat/fep-lean/pyproject.toml"))[
-        "project"
-    ]
+    compatibility = tomllib.loads(read("compat/fep-lean/pyproject.toml"))["project"]
     if compatibility.get("dependencies") != [f"fep-formal=={release.version}"]:
         errors.append(
             "compat/fep-lean/pyproject.toml dependency must match the canonical version"
@@ -292,14 +315,20 @@ def metadata_errors(root: Path) -> tuple[str, ...]:
         errors.append(
             "compat/fep-lean/pyproject.toml dev extra must match the canonical version"
         )
-    headings = re.findall(r"(?m)^## .*$", _text(root, "CHANGELOG.md"))
+    changelog = read("CHANGELOG.md")
+    headings = re.findall(r"(?m)^## .*$", changelog)
     if not any(h.startswith(_heading(release)) for h in headings):
         errors.append(f"CHANGELOG.md lacks a '{_heading(release)}' section")
+    return release, errors, changelog
+
+
+def metadata_errors(root: Path) -> tuple[str, ...]:
+    _, errors, _ = _metadata(_text_reader(root))
     return tuple(errors)
 
 
-def release_notes(root: Path, release: Release) -> str:
-    lines = _text(root, "CHANGELOG.md").splitlines()
+def _notes(changelog: str, release: Release) -> str:
+    lines = changelog.splitlines()
     start = next(
         i for i, line in enumerate(lines) if line.startswith(_heading(release))
     )
@@ -308,6 +337,10 @@ def release_notes(root: Path, release: Release) -> str:
         len(lines),
     )
     return "\n".join(lines[start:end]).strip() + "\n"
+
+
+def release_notes(root: Path, release: Release) -> str:
+    return _notes(_text(root, "CHANGELOG.md"), release)
 
 
 class _HostedEvidenceError(Exception):
@@ -324,42 +357,95 @@ def _positive_int(value: object) -> TypeGuard[int]:
     return type(value) is int and value > 0
 
 
-def _command(root: Path, source: str, *args: str, encoding: str | None = None) -> str:
+def _command(
+    root: Path, source: str, *args: str, env: dict[str, str] | None = None
+) -> bytes:
     try:
-        result = subprocess.run(
-            args,
-            cwd=root,
-            check=True,
-            capture_output=True,
-            text=True,
-            encoding=encoding,
-            timeout=30,
-        )
+        return subprocess.run(
+            args, cwd=root, check=True, capture_output=True, env=env, timeout=30
+        ).stdout
     except subprocess.CalledProcessError as exc:
-        detail = (exc.stderr or "").strip() or f"exit code {exc.returncode}"
+        stderr = (exc.stderr or b"").decode("utf-8", errors="replace").strip()
+        detail = stderr or f"exit code {exc.returncode}"
         raise _HostedEvidenceError(f"{source} unavailable: {detail}") from exc
-    except (OSError, subprocess.TimeoutExpired, UnicodeError) as exc:
+    except (OSError, subprocess.TimeoutExpired) as exc:
         raise _HostedEvidenceError(f"{source} unavailable: {exc}") from exc
-    return result.stdout.strip()
 
 
-def _git(root: Path, *args: str) -> str:
-    return _command(root, f"git {args[0]}", "git", *args)
+def _utf8(output: bytes, source: str) -> str:
+    try:
+        return output.decode("utf-8")
+    except UnicodeError as exc:
+        raise _HostedEvidenceError(f"{source} unavailable: {exc}") from exc
+
+
+def _git(root: Path, *args: str) -> bytes:
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith("GIT_")
+    }
+    return _command(
+        root,
+        f"git {args[0]}",
+        "git",
+        "--no-optional-locks",
+        "--no-replace-objects",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.untrackedCache=false",
+        *args,
+        env=env,
+    )
+
+
+def _text_reader(root: Path) -> Callable[[str], str]:
+    @cache
+    def read(relative: str) -> str:
+        return _text(root, relative)
+
+    return read
+
+
+def _pinned_reader(root: Path, sha: str) -> Callable[[str], str]:
+    # A clean HEAD at both checks does not rule out a transient checkout.
+    # Validate the complete input inventory in the pinned tree before parsing.
+    rows = _git(root, "ls-tree", "-rtz", "--full-tree", sha, "--", *_RELEASE_INPUTS)
+    blobs: dict[str, str] = {}
+    for row in rows.split(b"\0"):
+        if not row:
+            continue
+        metadata, raw_path = row.split(b"\t", 1)
+        path = os.fsdecode(raw_path)
+        if path not in _RELEASE_INPUTS:
+            continue
+        mode, kind, oid = metadata.split(b" ")
+        if kind != b"blob" or mode not in {b"100644", b"100755"}:
+            raise _HostedEvidenceError(
+                f"{path}: expected a regular file in pinned commit {sha}"
+            )
+        blobs[path] = oid.decode("ascii")
+    for path in _RELEASE_INPUTS:
+        if path not in blobs:
+            raise _HostedEvidenceError(f"{path}: missing from pinned commit {sha}")
+
+    @cache
+    def read(relative: str) -> str:
+        text = _utf8(_git(root, "cat-file", "blob", blobs[relative]), "git cat-file")
+        # Match Path.read_text's universal newlines without changing Git's byte reads.
+        return text.replace("\r\n", "\n").replace("\r", "\n")
+
+    return read
 
 
 def _gh_object(root: Path, endpoint: str, source: str) -> dict[str, Any]:
-    output = _command(
-        root,
+    output = _utf8(
+        _command(root, source, "gh", "api", "--hostname", "github.com", endpoint),
         source,
-        "gh",
-        "api",
-        "--hostname",
-        "github.com",
-        endpoint,
-        encoding="utf-8",
     )
     try:
-        payload: object = json.loads(output)
+        payload: object = json.loads(output.strip())
     except json.JSONDecodeError as exc:
         raise _HostedEvidenceError(f"{source}: invalid JSON ({exc.msg})") from exc
 
@@ -530,18 +616,78 @@ def job_errors(
     return tuple(errors)
 
 
+def _require_tracked_spelling(root: Path, tracked: list[bytes]) -> None:
+    # Git can report a clean tree even when a filesystem lookup uses an alias.
+    # Cache exact directory-entry names only for this checkout snapshot.
+    directory_entries: dict[str, set[str]] = {}
+    for entry in tracked:
+        if not entry:
+            continue
+        name = os.fsdecode(entry[2:])
+        parts = name.split("/")
+        directory = os.fspath(root)
+        try:
+            for index, part in enumerate(parts):
+                entries = directory_entries.get(directory)
+                if entries is None:
+                    info = os.lstat(directory)
+                    if (
+                        not stat.S_ISDIR(info.st_mode)
+                        or getattr(info, "st_file_attributes", 0)
+                        & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                    ):
+                        raise _HostedEvidenceError(
+                            "working tree is not clean: "
+                            f"tracked path traverses a non-directory or link: {name}"
+                        )
+                    entries = directory_entries[directory] = set(os.listdir(directory))
+                if part not in entries:
+                    raise _HostedEvidenceError(
+                        "working tree is not clean: "
+                        f"checkout tracked path spelling differs from index: {name}"
+                    )
+                if index + 1 < len(parts):
+                    directory = os.path.join(directory, part)
+        except OSError as exc:
+            raise _HostedEvidenceError(
+                f"cannot inspect checkout tracked path {name!r}: {exc}"
+            ) from exc
+
+
 def _clean_head(root: Path) -> str:
-    if _git(root, "status", "--porcelain"):
+    top_level = _git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n")
+    if os.name == "nt":
+        top_level = top_level.removesuffix(b"\r")
+    reason = "--root must be the checkout's top level"
+    try:
+        same_root = root.samefile(os.fsdecode(top_level))
+    except (OSError, ValueError) as exc:
+        raise _HostedEvidenceError(f"{reason}: {exc}") from exc
+    if not same_root:
+        raise _HostedEvidenceError(reason)
+    tracked = _git(root, "ls-files", "-v", "-z").split(b"\0")
+    if any(entry and not entry.startswith(b"H ") for entry in tracked):
+        raise _HostedEvidenceError(
+            "checkout has hidden index flags or unresolved files"
+        )
+    _require_tracked_spelling(root, tracked)
+    if _git(
+        root,
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all",
+        "--ignore-submodules=none",
+    ):
         raise _HostedEvidenceError("working tree is not clean")
-    sha = _git(root, "rev-parse", "HEAD")
-    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+    sha = _git(root, "rev-parse", "HEAD").strip()
+    if not re.fullmatch(rb"[0-9a-f]{40}", sha):
         raise _HostedEvidenceError("git rev-parse returned an invalid HEAD SHA")
-    return sha
+    return sha.decode("ascii")
 
 
 def _require_main_refs(root: Path, sha: str) -> None:
-    remote = _git(root, "ls-remote", "--exit-code", "origin", "refs/heads/main")
-    if remote != f"{sha}\trefs/heads/main":
+    remote = _git(root, "ls-remote", "--exit-code", "origin", "refs/heads/main").strip()
+    if remote != f"{sha}\trefs/heads/main".encode("ascii"):
         raise _HostedEvidenceError("HEAD is not origin/main")
     main_ref = _gh_object(
         root, f"{_REPO_API}/git/ref/heads/main", "canonical refs/heads/main"
@@ -557,9 +703,10 @@ def _require_main_refs(root: Path, sha: str) -> None:
         raise _HostedEvidenceError("HEAD is not canonical refs/heads/main")
 
 
-def _hosted_gate(root: Path) -> tuple[_HostedIdentity | None, tuple[str, ...]]:
+def _hosted_gate(
+    root: Path, sha: str
+) -> tuple[_HostedIdentity | None, tuple[str, ...]]:
     try:
-        sha = _clean_head(root)
         _require_main_refs(root, sha)
         run_id, attempt = _latest_push(root, sha)
         jobs = _gh_records(
@@ -625,14 +772,26 @@ def main(argv: list[str] | None = None) -> int:
         print("  2. uv lock   # refreshes the fep-formal entry in uv.lock")
         print("  3. uv run python docs/release_check.py")
         return 0
-    release = read_release(root)
-    errors = list(metadata_errors(root))
+    release = Release(version="", date="")
     hosted = None
-    if args.hosted:
-        hosted, hosted_errors = _hosted_gate(root)
-        errors.extend(hosted_errors)
-    if args.notes and not errors:
-        args.notes.write_text(release_notes(root, release), encoding="utf-8")
+    notes = None
+    try:
+        sha = _clean_head(root) if args.hosted else None
+        read = _pinned_reader(root, sha) if sha is not None else _text_reader(root)
+        release, errors, changelog = _metadata(read)
+    except _HostedEvidenceError as exc:
+        errors = [str(exc)]
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError, yaml.YAMLError) as exc:
+        errors = [f"release metadata: {exc}"]
+    else:
+        if not errors:
+            if args.notes is not None:
+                notes = _notes(changelog, release)
+            if sha is not None:
+                hosted, hosted_errors = _hosted_gate(root, sha)
+                errors.extend(hosted_errors)
+    if not errors and notes is not None:
+        args.notes.write_text(notes, encoding="utf-8")
     if args.json:
         report: dict[str, object] = {
             "version": release.version,

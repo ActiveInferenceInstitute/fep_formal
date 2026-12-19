@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -150,7 +151,13 @@ def _cell(
     os_label, platform, distro, machine, compiler = {
         "Darwin": ("macos-latest", "darwin", "", "arm64", "Clang 17.0.0"),
         "Linux": ("ubuntu-latest", "linux", "ubuntu", "x86_64", "GCC 13.3.0"),
-        "Windows": ("windows-latest", "win32", "", "AMD64", "MSC v.1944 64 bit (AMD64)"),
+        "Windows": (
+            "windows-latest",
+            "win32",
+            "",
+            "AMD64",
+            "MSC v.1944 64 bit (AMD64)",
+        ),
     }[system]
     remote_path = (
         PureWindowsPath(r"C:\captures\cell")
@@ -387,7 +394,10 @@ def test_resealed_installed_runtime_contradictions_are_not_cells(
     expected: dict[str, str] = {}
 
     def stage(
-        name: str, transcript: bytes, reason: str, reported: dict[str, Any] | None = None
+        name: str,
+        transcript: bytes,
+        reason: str,
+        reported: dict[str, Any] | None = None,
     ) -> None:
         cell = cells / name
         record = _cell(contract, cell, system="Linux", minor="3.13")
@@ -586,6 +596,65 @@ def test_filter_hidden_tracked_readme_refuses_collection(
     assert not output.exists()
 
 
+@pytest.mark.parametrize(
+    ("tracked", "renamed", "input_name"),
+    [
+        ("README.md", "readme.md", "README.md"),
+        ("docs", "Docs", "docs/release_check.py"),
+    ],
+    ids=["filename", "parent"],
+)
+def test_case_only_tracked_rename_refuses_collection(
+    checkout: tuple[Path, Path], tracked: str, renamed: str, input_name: str
+) -> None:
+    root, cells = checkout
+    original = root / tracked
+    intermediate = root / "case-change"
+    original.rename(intermediate)
+    intermediate.rename(root / renamed)
+    names = {entry.name for entry in root.iterdir()}
+    assert renamed in names and tracked not in names
+    assert not matrix._git(root, "diff", "--cached", "--name-only")
+
+    # Exercise exact spelling even when Git detects the rename before this check.
+    reason = f"checkout tracked path spelling differs from commit: {input_name}"
+    tree = matrix._git(root, "rev-parse", "HEAD^{tree}").decode().strip()
+    with pytest.raises(matrix.EvidenceError) as error:
+        matrix._tree_inputs(root, tree, None)
+    assert str(error.value) == reason
+
+    if matrix._git(
+        root,
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all",
+        "--ignore-submodules=none",
+    ):
+        reason = "checkout is not clean"
+    output = cells / "new-cell"
+    with pytest.raises(matrix.EvidenceError) as error:
+        matrix.collect(root, "3.14", output)
+    assert str(error.value) == reason
+    assert not output.exists()
+
+
+def test_matrix_does_not_traverse_tracked_directory_link(
+    checkout: tuple[Path, Path],
+) -> None:
+    root, cells = checkout
+    directory = root / "docs"
+    target = cells / "relocated-docs"
+    directory.rename(target)
+    _directory_link(directory, target)
+
+    tree = matrix._git(root, "rev-parse", "HEAD^{tree}").decode().strip()
+    with pytest.raises(matrix.EvidenceError) as error:
+        matrix._tree_inputs(root, tree, None)
+    assert str(error.value) == (
+        "tracked path traverses a non-directory or link: docs/release_check.py"
+    )
+
+
 def test_ignored_source_inputs_refuse_collection_before_output_creation(
     checkout: tuple[Path, Path],
 ) -> None:
@@ -633,6 +702,40 @@ def _invalid_cli(command: str, root: Path, destination: Path, cwd: Path) -> str:
     assert report["status"] == "invalid"
     assert len(report["errors"]) == 1
     return report["errors"][0]
+
+
+@pytest.mark.parametrize("command", ["collect", "review"])
+def test_cli_refuses_git_configured_different_worktree(
+    checkout: tuple[Path, Path], command: str
+) -> None:
+    root, cells = checkout
+    other = root.with_name("SOURCE")
+    if other.exists():
+        other = root.with_name("other-source")
+    other.mkdir()
+    matrix._git(root, "config", "core.worktree", str(other))
+    top_level = matrix._git(root, "rev-parse", "--show-toplevel").decode().strip()
+    assert other.samefile(top_level)
+
+    destination = cells / "unused" if command == "collect" else cells
+    assert _invalid_cli(command, root, destination, cells) == (
+        "--root must be the checkout's top level"
+    )
+    if command == "collect":
+        assert not destination.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Win32 paths cannot contain newlines")
+def test_review_preserves_newlines_in_reported_root(
+    checkout: tuple[Path, Path],
+) -> None:
+    root, cells = checkout
+    moved = root.with_name(root.name + "\r\n")
+    root.rename(moved)
+
+    report = matrix.review(moved, cells)
+    assert report["status"] == "partial"
+    assert report["errors"] == []
 
 
 @pytest.mark.parametrize("command", ["collect", "review"])
