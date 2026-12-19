@@ -247,7 +247,7 @@ def test_built_wheel_imports_in_isolated_namespace(tmp_path: Path) -> None:
             "-I",
             "-c",
             (
-                "import hashlib, importlib.resources, importlib.util, pathlib, sys, fep_formal; "
+                "import hashlib, importlib.resources, importlib.util, json, pathlib, platform, sys, fep_formal; "
                 "from fep_formal.bridge.custody import classify_document; "
                 "from fep_formal.bridge.certificates import compare; "
                 "assert callable(classify_document) and callable(compare); "
@@ -280,8 +280,9 @@ def test_built_wheel_imports_in_isolated_namespace(tmp_path: Path) -> None:
                 "    else:\n"
                 "        raise AssertionError('unsupported Q7 interpreter accepted')\n"
                 "assert importlib.util.find_spec('catalogue') is None\n"
-                "print(sys.version, sys.platform)\n"
-                "print('distribution-python=' + '.'.join(map(str, sys.version_info[:2])))\n"
+                "print(json.dumps(dict(python='.'.join(map(str, sys.version_info[:3])), "
+                "implementation=sys.implementation.name, platform=sys.platform, "
+                "machine=platform.machine(), build=sys.version), sort_keys=True))\n"
             ),
         ],
         cwd=tmp_path,
@@ -291,7 +292,9 @@ def test_built_wheel_imports_in_isolated_namespace(tmp_path: Path) -> None:
         text=True,
     )
     assert probe.returncode == 0, probe.stderr or probe.stdout
-    print("installed wheel runtime:", probe.stdout.strip())
+    runtime = json.loads(probe.stdout)
+    # Keep the marker on its own line, including after pytest progress output.
+    print("\ninstalled wheel runtime:", probe.stdout.strip())
 
     query_probe = subprocess.run(
         [
@@ -349,12 +352,6 @@ print('actual installed wheel RECORD query, canonical parity and process-free in
         "assert_type(result.catalogue_topics, int)\n"
     )
     valid_typing.write_text(consumer, encoding="utf-8")
-    target_versions = [
-        line.removeprefix("distribution-python=")
-        for line in probe.stdout.splitlines()
-        if line.startswith("distribution-python=")
-    ]
-    assert len(target_versions) == 1, probe.stdout
     checker = [
         sys.executable,
         "-I",
@@ -365,7 +362,7 @@ print('actual installed wheel RECORD query, canonical parity and process-free in
         "--python-executable",
         str(python),
         "--python-version",
-        target_versions[0],
+        runtime["python"].rsplit(".", 1)[0],
         "--strict",
         "--disallow-any-expr",
         "--disallow-any-unimported",
