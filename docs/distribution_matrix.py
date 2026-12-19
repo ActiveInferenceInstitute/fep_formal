@@ -186,7 +186,9 @@ def _tree_inputs(
     algorithm = {40: "sha1", 64: "sha256"}.get(len(tree))
     if algorithm is None:
         raise EvidenceError("unsupported Git object format")
-    checked_dirs = {root}
+    # Filesystem lookups can accept case and Unicode normalization aliases.
+    # Cache enumerated names by exact spelling, not platform Path equality.
+    directory_entries: dict[str, set[str]] = {}
     inputs = {}
     buffer = memoryview(bytearray(256 * 1024))
     for entry in _git(root, "ls-tree", "-r", "-z", tree).split(b"\0"):
@@ -199,17 +201,21 @@ def _tree_inputs(
             kind == b"blob" and mode in {b"100644", b"100755"},
             f"unsupported tracked entry type: {name}",
         )
-        relative = Path(name)
-        directory = root
-        for part in relative.parts[:-1]:
-            directory /= part
-            if directory not in checked_dirs:
+        path = root
+        for part in name.split("/"):
+            directory = os.fspath(path)
+            entries = directory_entries.get(directory)
+            if entries is None:
                 require(
-                    _plain(directory.lstat(), stat.S_IFDIR),
+                    _plain(path.lstat(), stat.S_IFDIR),
                     f"tracked path traverses a non-directory or link: {name}",
                 )
-                checked_dirs.add(directory)
-        path = root / relative
+                entries = directory_entries[directory] = set(os.listdir(directory))
+            require(
+                part in entries,
+                f"checkout tracked path spelling differs from commit: {name}",
+            )
+            path /= part
         info = path.lstat()
         require(_plain(info, stat.S_IFREG), f"not a regular tracked file: {name}")
         require(
@@ -243,13 +249,15 @@ def _subject(
     after_build: bool = False,
     source_bytes: dict[str, bytes] | None = None,
 ) -> dict[str, Any]:
-    require(
-        Path(
-            os.fsdecode(_git(root, "rev-parse", "--show-toplevel").rstrip(b"\r\n"))
-        ).resolve()
-        == root,
-        "--root must be the checkout's top level",
-    )
+    top_level = _git(root, "rev-parse", "--show-toplevel").removesuffix(b"\n")
+    if os.name == "nt":
+        top_level = top_level.removesuffix(b"\r")
+    reason = "--root must be the checkout's top level"
+    try:
+        same_root = root.samefile(os.fsdecode(top_level))
+    except (OSError, ValueError) as exc:
+        raise EvidenceError(f"{reason}: {exc}") from exc
+    require(same_root, reason)
     commit, tree = _git(root, "rev-parse", "HEAD", "HEAD^{tree}").decode().splitlines()
     tracked = _git(root, "ls-files", "-v", "-z").split(b"\0")
     require(
