@@ -109,6 +109,9 @@ the larger class of all forecasts.
 
 ## From a pairwise comparison to the whole posterior
 
+The [mixture comparison](mixture-recovery.md) turns the following odds
+identity into a sharp bound on the change of any bounded policy average.
+
 Let $P$ and $Q$ denote the original and reported policy posteriors with
 the same policy prior and precision. The library's normalized
 `policyPosterior` requires positive predicted state, predicted outcome and

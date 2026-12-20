@@ -101,6 +101,10 @@ Two variations keep the first step fixed.
   history 10, which is impossible under the original experiment. The
   total variation alone would miss this error.
 
+When the distribution over plans also changes, the
+[joint bound](mixture-recovery.md) weights this execution error by the
+probability mass common to the two plan distributions.
+
 ## Proof and checks
 
 [AdaptiveRecovery.lean](AdaptiveRecovery.lean) uses the existing finite

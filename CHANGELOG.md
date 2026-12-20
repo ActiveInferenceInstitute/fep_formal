@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Bound the change in [terminal risk](specs/mathematical-foundations/mixture-recovery.md)
+  when both plan selection and feedback execution change. The bound is
+  attained in a two-plan example.
 - Extend the recovery bound to [feedback policies](specs/mathematical-foundations/adaptive-recovery.md)
   of any finite depth. Prove that the simulator preserves all bounded
   terminal risks if the local tests pass at each reachable history.

@@ -139,7 +139,7 @@ uv run python -IB specs/mathematical-foundations/check_decision_sufficiency.py
 ```
 
 The [source replay](verify_decision_policy.sh) builds the dependencies,
-compiles the five modules and four check files with warnings treated
+compiles the research modules and check files with warnings treated
 as errors and checks the printed axioms. The [independent calculation](check_decision_sufficiency.py)
 compares 2,592 tests and 1,728 three-action decisions on 432 experiments
 using exact arithmetic. A separate floating-point calculation recomputes
