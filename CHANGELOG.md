@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Derive the [minimax preference correction](specs/mathematical-foundations/preference-correction.md)
+  for decodable reports. Characterize when a single correction preserves
+  every model's policy comparisons and prove the exact KL penalty for
+  two successive corrections.
+- Choose [binary recovery tests](specs/mathematical-foundations/fixed-posterior-tests.md)
+  before the reporting channel is known. Prove an exact test count for
+  hidden bits and give a quantitative calibration for finite states.
 - Bound the change in [terminal risk](specs/mathematical-foundations/mixture-recovery.md)
   when both plan selection and feedback execution change. The bound is
   attained in a two-plan example.

@@ -109,9 +109,11 @@ The [finite comparison modules](../finite-map-information/README.md)
 cover the broader comparison problem. For the epistemic and preference
 terms in active inference see [Sajid et al.](https://arxiv.org/abs/2110.04074).
 
-Two further questions have concrete tests. Can a smaller family of
-prices certify recovery uniformly over all channels of a given size?
-A lower bound would need two channels that agree on every retained test.
+The [fixed test construction](fixed-posterior-tests.md) answers the
+question of uniform detection for an unknown second channel. It needs
+at most one fewer test than there are distinct occupied posteriors.
+The count is optimal for a binary hidden state.
+
 How much can the upper bound shrink if the decoder is optimized for
 the loss ranges? Compare its value against the attained fair-bit case.
 For adaptive histories,
