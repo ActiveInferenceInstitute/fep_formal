@@ -20,6 +20,7 @@ describes the independent comparison modules and their checker.
 | When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
 | What if several cases compete for limited slots? | [Hard capacity](capacity-report.md) gives a deterministic optimum, a finite price certificate and a strict loss from imposing a per-batch cap. |
 | What if the gains depend on an unknown shared condition? | [Two operating conditions](mixture-report.md) shows why a lottery over at most two subsets attains minimax regret under a hard cap. |
+| Can more worlds force larger lotteries? | [Finite shared uncertainty](simplex-report.md) gives matching prices for any finite family and examples requiring one draw per world. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives
