@@ -10,11 +10,13 @@ trap 'rm -rf "$out"' EXIT
 path=$(lake env printenv LEAN_PATH)
 export LEAN_PATH="$out:$path"
 for module in BinaryObservation JointRiskMargins FiniteActions DecisionSufficiency \
-              ObservationLoss PolicyDistortion DecisionPolicy AdaptiveRecovery; do
+              ObservationLoss PolicyDistortion DecisionPolicy AdaptiveRecovery \
+              PolicyStability MixtureRecovery; do
   echo "Building $module"
   lean -DwarningAsError=true -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
-for checks in FiniteActionsChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks; do
+for checks in FiniteActionsChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
+              MixtureRecoveryChecks; do
   lean -DwarningAsError=true "$src/$checks.lean" | tee "$out/$checks.log"
 done
 python3 - "$src" "$out" <<'PY'
@@ -25,7 +27,8 @@ import sys
 src, out = map(Path, sys.argv[1:])
 expected = set()
 for name in ("FiniteActions", "DecisionSufficiency", "PolicyDistortion",
-             "DecisionPolicy", "AdaptiveRecovery", "PolicyDistortionChecks"):
+             "DecisionPolicy", "AdaptiveRecovery", "PolicyStability", "MixtureRecovery",
+             "PolicyDistortionChecks"):
     prefix = name if name.endswith("Checks") else f"FEP.{name}"
     for theorem in re.findall(r"^theorem (\w+)", (src / f"{name}.lean").read_text(), re.M):
         expected.add(f"{prefix}.{theorem}")

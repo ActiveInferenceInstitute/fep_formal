@@ -16,7 +16,9 @@ tests bound the value lost by approximate recovery. The
 [feedback proof](adaptive-recovery.md) controls terminal risk for a simulated
 policy at any finite depth. A [policy reversal](policy-distortion.md)
 shows why preserving every state decision can still change the one-step
-expected free energy and posterior policy odds.
+expected free energy and posterior policy odds. The
+[joint bound](mixture-recovery.md) controls the resulting change in
+terminal risk when a sampled plan is then executed under feedback.
 
 [Observation models, perturbations and estimator choice](continuity.md) separates
 normalization, directed information on realized paths, a finite one-step
