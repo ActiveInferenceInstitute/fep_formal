@@ -12,7 +12,9 @@ describes the independent comparison modules and their checker.
 [Can finite decisions certify recovery?](decision-sufficiency.md) connects
 [arbitrary finite actions](finite-actions.md) to information preservation
 using at most one two-action comparison per state and output. The same
-tests bound the value lost by approximate recovery. A [policy reversal](policy-distortion.md)
+tests bound the value lost by approximate recovery. The
+[feedback proof](adaptive-recovery.md) controls terminal risk for a simulated
+policy at any finite depth. A [policy reversal](policy-distortion.md)
 shows why preserving every state decision can still change the one-step
 expected free energy and posterior policy odds.
 

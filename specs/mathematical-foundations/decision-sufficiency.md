@@ -109,15 +109,16 @@ The [finite comparison modules](../finite-map-information/README.md)
 cover the broader comparison problem. For the epistemic and preference
 terms in active inference see [Sajid et al.](https://arxiv.org/abs/2110.04074).
 
-Three further questions have concrete tests. Can a smaller family of
+Two further questions have concrete tests. Can a smaller family of
 prices certify recovery uniformly over all channels of a given size?
 A lower bound would need two channels that agree on every retained test.
 How much can the upper bound shrink if the decoder is optimized for
 the loss ranges? Compare its value against the attained fair-bit case.
-For adaptive histories, does a single family of local tests control
-total policy regret when policies change the distribution of later
-histories? That extension needs explicit occupancy weights and constraints
-on reachable histories. These results concern one reporting step.
+For adaptive histories,
+the [feedback extension](adaptive-recovery.md) bounds the terminal
+expectation error of a fixed simulated policy at every finite depth.
+Comparing optimal policies across different preference alphabets still
+requires tracking their separate score changes.
 
 ## Proof and replay
 
@@ -138,7 +139,7 @@ uv run python -IB specs/mathematical-foundations/check_decision_sufficiency.py
 ```
 
 The [source replay](verify_decision_policy.sh) builds the dependencies,
-compiles the four modules and three example files with warnings treated
+compiles the five modules and four check files with warnings treated
 as errors and checks the printed axioms. The [independent calculation](check_decision_sufficiency.py)
 compares 2,592 tests and 1,728 three-action decisions on 432 experiments
 using exact arithmetic. A separate floating-point calculation recomputes
