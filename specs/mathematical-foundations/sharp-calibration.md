@@ -15,7 +15,7 @@ arbitrary positive report masses. Let $Z$ be any finite stochastic
 post-processing of the fine report $Y$. Write
 
 $$
-C=\mathbb E|p_Y-\mathbb E[p_Y\mid Z]|.
+C=\mathbb E|p_Y-\mathbb E(p_Y\mid Z)|.
 $$
 
 This is exactly the [local reconstruction charge](adaptive-recovery.md)
