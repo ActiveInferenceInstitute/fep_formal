@@ -93,3 +93,6 @@ enter fixed-rule minima. Of the 5,040 baseline games, 1,152 permit a
 strict gain and 432 are on the surplus boundary. In 96 games every
 single switch has strictly negative worst saving but switching together
 gives a strict gain. These counts describe the grid only.
+
+If the source law itself is uncertain, [source error and replacement](radius-report.md)
+gives a sharp two-budget guarantee and a test for attainable final laws.
