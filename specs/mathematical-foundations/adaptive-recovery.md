@@ -74,20 +74,39 @@ policy for a new preference alphabet or bound unbounded log losses.
 
 ## A strict feedback example
 
-Start with a fair static bit and reveal it exactly. Erase the first
-report. At depth two choose the second action from the first report.
-Action 0 keeps the state. Action 1 flips it. The original policy always
+Start with a fair bit. The first action keeps the state and reveals it
+exactly. Erase this first report. For the second action, keep the bit
+after report 0 and flip it after report 1. The original policy always
 ends in state 0. In the simulation the first report is a fresh fair bit,
 so the final state is fair. Make the second sensor constant. For the loss
 equal to the final bit the error is $1/2$, exactly the first node's
 charge. The second node contributes zero. The simulator's nominal terminal
 state is always 0 even though its actual terminal state can be 1.
 
+Two variations keep the first step fixed.
+
+* **Reset.** Replace the second transition by a fresh fair bit, then
+  observe it through the same noisy sensor in both experiments with no
+  further garbling. The final state and report are independent of the
+  first report. Both experiments have the same complete terminal joint
+  law, even though the first charge still gives a budget of $1/2$.
+* **A nominally impossible output.** Keep the bit and reveal it exactly
+  on the second step, with no further garbling. The nominal model expects
+  to see the reconstructed first bit again. The simulator sees the
+  opposite bit with probability $1/2$. Its decoder must use the fallback
+  $m$ on this event. Here $m$ puts all its mass on the reconstructed first
+  bit, so the two reconstructed reports always agree. Each of the
+  histories 00 and 11 has mass $1/4$ with each possible terminal bit.
+  Sending every null output to 0 instead would assign mass $1/4$ to
+  history 10, which is impossible under the original experiment. The
+  total variation alone would miss this error.
+
 ## Proof and checks
 
 [AdaptiveRecovery.lean](AdaptiveRecovery.lean) uses the existing finite
 laws, kernels, sensed belief and policy tree. Histories are lists with the
-newest report first. The [axiom checks](AdaptiveRecoveryChecks.lean) cover
+newest report first. The examples and checker write histories in
+chronological order. The [axiom checks](AdaptiveRecoveryChecks.lean) cover
 all twelve theorems.
 
 | Statement | Declaration |
@@ -104,6 +123,10 @@ the budget. It covers 1,668 experiments at depths zero through three,
 including actions that flip or reset the state. It uses all deterministic
 binary trees at each tested depth, two priors and six choices of dynamics
 and reporting. It found 913 zero budgets and 315 positive equalities.
+Of the 440 strict inequalities, 424 had positive total variation and 16
+had zero variation. Three additional checks cover the feedback example
+and both variations above. The checker also rejects any reconstructed
+history with positive mass and zero original probability.
 
 ```bash
 bash specs/mathematical-foundations/verify_decision_policy.sh
