@@ -1,11 +1,13 @@
 import GeometricCalibration
 
 /-!
-# A strictly positive four-state square
+# A four-state square with a variable radius
 
 A state consists of a coordinate and its sign. Each of the four reports
 specifies a preferred sign for each coordinate. The posterior assigns
-mass (1 + r)/4 to a state with the preferred sign and (1 − r)/4 otherwise. Their optimal factor is four at every 0 < r ≤ 1.
+mass (1 + r)/4 to a state with the preferred sign and (1 − r)/4 otherwise.
+Every state has positive probability for 0 ≤ r < 1. The optimal factor is
+four for 0 < r ≤ 1, including the endpoint with zeros.
 -/
 namespace FEP.SquareCalibration
 open GeometricCalibration AuditBudget
