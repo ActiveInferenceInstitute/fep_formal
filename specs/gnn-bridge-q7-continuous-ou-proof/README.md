@@ -688,3 +688,40 @@ The [fresh native receipt](native_receipt_20261215_fep7b2a65f_gnnaaf21d3.json) r
 compilation and axiom checks. These establish static coefficient and
 prediction bounds. They leave the execution of the numerical runner
 and the interpretation of other models outside the proof.
+
+## Toolchain patch review
+
+The [W2 record](../gnn-bridge-w2-source-custody/source-pin.json) binds
+FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` to
+GNN `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Compared with
+the FEP `be32b8e6` record, four of 323 FEP owner files changed.
+The Lean toolchain, Lake configuration and manifest select Lean and
+Mathlib 4.37.1. The Python lockfile also changed. All six GNN owner
+digests stayed fixed.
+
+Both emitted documents differ only in their FEP source signatures.
+Rendering the scalar model again produced the same JAX source. CPython
+3.11 through 3.14 reproduced the same canonical scaffold. The proof
+manifest now refers to the new input and render provenance. The generated
+Lean probe stayed byte-identical.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| [Scalar JAX source](fixtures/continuous_ou_jax.py) | `07f34e713d5dff0addf17af90c45eb2cab925ee18a0d6b5b34b98a744519c8d0` |
+| [Lean probe](generated/probe.lean) | `54730472f92737bce66581d713c249f7f655905992285b5c8eb153dea4e7358a` |
+
+For a fresh static proof, set `GNN_ROOT` to the reviewed GNN checkout.
+Use the [development environment](../../CONTRIBUTING.md), the pinned
+Mathlib cache and a new receipt path. The proof covers the twelve
+coefficient and real-arithmetic statements. It does not run JAX.
+
+```bash
+q7=specs/gnn-bridge-q7-continuous-ou-proof
+mkdir -p output
+uv run fep-formal bridge status --gnn-root "$GNN_ROOT"
+uv run python "$q7/generate_probe.py" --check
+uv run python "$q7/verify_native.py" --compile --gnn-root "$GNN_ROOT" \
+  --receipt output/q7-toolchain-review.json
+uv run python "$q7/verify_native.py" --check --gnn-root "$GNN_ROOT" \
+  --receipt output/q7-toolchain-review.json
+```
