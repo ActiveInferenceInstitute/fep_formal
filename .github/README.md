@@ -75,7 +75,7 @@ assumptions and exact Lean statement behind the first topic, follow
 The [native Lean workflow](../docs/guides/getting-started.md#native-lean-tier)
 compiles the selected theorem.
 
-The development workspace pins Lean/Mathlib **v4.37.0**. The
+The development workspace pins Lean/Mathlib **v4.37.1**. The
 [Lean guide](../docs/research/lean4.md) explains setup, compilation, diagnostics and deliberate
 toolchain upgrades. Retained release and research receipts keep the toolchains
 they actually verified.

@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/tmp/q7-render-70ks4x50/FepLeanContinuousOU.md",
-    "/tmp/q7-render-70ks4x50/rendered"
+    "/tmp/q7-render-205357mc/FepLeanContinuousOU.md",
+    "/tmp/q7-render-205357mc/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "b3e223f16ea680db6faecbf2ec2ced5959f56beeb4867195278290d3ff8d08ce"
+    "sha256": "e884b203f4f8416499ebbdbeb779ad64a4c9a41f1a5b593ac879437b2d9e24bf"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -23,9 +23,9 @@
     "fep_lean": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
-      "lean/lake-manifest.json": "a8a5970d08416e6bfc416c01498a751249b1bbc2facee3346c09a75be243d59a",
-      "lean/lakefile.lean": "92bcb2a179b29e7ceedc371d90750d7d1943435064383b5355c86a73a9c6bb37",
-      "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+      "lean/lake-manifest.json": "5b9c286d64beaaca743ef2ebe426c03807f95a9fc5409d529e085738127912a3",
+      "lean/lakefile.lean": "4205c07a437fd4571744b0df609cef74982505ac531771e0f15e9c6edf38dcf3",
+      "lean/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
       "pyproject.toml": "adaa2418277d739f0ae93b414118b62d60e6eba05eb1bfaab391506fb6423346",
       "specs/gnn-bridge-p1-finite-spike/projection.py": "fbfc63d13d38a319bc8c54b4969a2fbb7c96b5bae4f2d2c80facc5cfe35a527b",
       "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py": "70d29ff7ff68df98d4fb327fcd92383b8167602e563b0d5d766f35cc9aa5b1ea",
@@ -343,7 +343,7 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "deb5f0db3a9b4aee8f8b8607f1f09b2ec025498f82fedae2e901ed0286b4e4f8"
+      "uv.lock": "8c932b91a36fe310d9b3e9e953ca1ad090b77c1dcddaaccdddcd264ea9c56015"
     },
     "gnn": {
       "docs/gnn/gnn_syntax.md": "4774bd3c9b748ce12538f9d493cdfe72b796f5084478050e8f71eaba770d5702",
@@ -358,9 +358,9 @@
     "fep_lean": {
       "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
-      "lean/lake-manifest.json": "a8a5970d08416e6bfc416c01498a751249b1bbc2facee3346c09a75be243d59a",
-      "lean/lakefile.lean": "92bcb2a179b29e7ceedc371d90750d7d1943435064383b5355c86a73a9c6bb37",
-      "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+      "lean/lake-manifest.json": "5b9c286d64beaaca743ef2ebe426c03807f95a9fc5409d529e085738127912a3",
+      "lean/lakefile.lean": "4205c07a437fd4571744b0df609cef74982505ac531771e0f15e9c6edf38dcf3",
+      "lean/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
       "pyproject.toml": "adaa2418277d739f0ae93b414118b62d60e6eba05eb1bfaab391506fb6423346",
       "specs/gnn-bridge-p1-finite-spike/projection.py": "fbfc63d13d38a319bc8c54b4969a2fbb7c96b5bae4f2d2c80facc5cfe35a527b",
       "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py": "70d29ff7ff68df98d4fb327fcd92383b8167602e563b0d5d766f35cc9aa5b1ea",
@@ -678,7 +678,7 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "deb5f0db3a9b4aee8f8b8607f1f09b2ec025498f82fedae2e901ed0286b4e4f8"
+      "uv.lock": "8c932b91a36fe310d9b3e9e953ca1ad090b77c1dcddaaccdddcd264ea9c56015"
     },
     "gnn": {
       "docs/gnn/gnn_syntax.md": "4774bd3c9b748ce12538f9d493cdfe72b796f5084478050e8f71eaba770d5702",
@@ -696,7 +696,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "59fcc60c0454a76f3e1f26dfb5454da961f5e437b9cd9b48d41cf927c56ca007",
+  "source_pin_sha256": "69e683233ed1d7442151669ef6bd0f444d2d2569669c26de73f63afa24eda411",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }

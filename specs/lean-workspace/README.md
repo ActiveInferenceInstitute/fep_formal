@@ -51,8 +51,8 @@ claims; run each repository's declared additional gates too.
 1. Discover the complete current collection. Keep unavailable repositories
    explicit. Preserve dirty working trees and mirror ownership.
 2. Select one stable compiler and matching Mathlib release. This train uses
-   `leanprover/lean4:v4.37.0` and Mathlib
-   `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` (`v4.37.0`). Keep core-only packages
+   `leanprover/lean4:v4.37.1` and Mathlib
+   `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` (`v4.37.1`). Keep core-only packages
    core-only. Projects depending on FEP_Formal need its accepted source commit
    pinned independently from the compiler release.
 3. Prepare changes in isolated snapshots. Update live toolchain pins, authored

@@ -25,6 +25,7 @@ _GENERATED_MANUSCRIPT_FILES = frozenset(
     {"manuscript_vars.yaml", "09z_unified_formalism_catalogue.md"}
 )
 _COLLECTION_RESOURCE_FILES = (
+    "docs/distribution_matrix.py",
     "specs/geo-infer-notation-bridge/check_geo_notation_bridge.py",
     "specs/gnn-bridge-q6-activeinference-artifact/skeleton/canonical_bool_runner.jl.in",
     "specs/lean-workspace/test_workspace.py",

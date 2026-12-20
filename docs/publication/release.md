@@ -12,8 +12,8 @@ actually ships, and it is fully checked by
 | One version across `pyproject.toml`, `compat/fep-lean/pyproject.toml` (including its dependency/extras), `src/fep_formal/__init__.py`, `CITATION.cff`, `docs/manuscript/config.yaml`, `config/settings.yaml`, `.aii/config.yaml`, `uv.lock` and the release-bundle constants | `release_check.py` |
 | One release date across `CITATION.cff`, `docs/manuscript/config.yaml`, `.aii/config.yaml` and the release-bundle constants | `release_check.py` |
 | A `## X.Y.Z — YYYY-MM-DD — title` section in `CHANGELOG.md` | `release_check.py` |
-| Clean working tree; `HEAD` equals `origin/main` | `release_check.py --hosted` |
-| The newest hosted `ci.yml` run on that exact commit succeeded, and its `python`, `static`, `lean`, `render-deps`, `render` and every `distribution` matrix job each succeeded (none skipped) | `release_check.py --hosted` |
+| Clean working tree; `HEAD` matches the live `refs/heads/main` advertised by `origin` and the canonical `ActiveInferenceInstitute/fep_formal` GitHub `refs/heads/main` commit. | `release_check.py --hosted` |
+| The newest hosted `ci.yml` run triggered by a `main` push on that exact commit completed successfully. Its latest attempt has exactly one successful `python`, `static`, `lean`, `render-deps` and `render` job and exactly one successful `distribution` job per workflow cell. Each required step must be present once and successful, including both installed test suites in each distribution job. After job validation, the successful run and attempt, clean checkout and both live `main` refs must still agree. | `release_check.py --hosted` |
 
 ## Prepared 2.2.0 pair release
 
@@ -35,17 +35,29 @@ records the FEP source for that release.
 [FEP #307](https://github.com/ActiveInferenceInstitute/fep_formal/pull/307)
 qualified the merged FEP source against the frozen
 [GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772).
-Read the checkpoint and six GNN owner hashes from the
-[W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json) at the
-exact FEP source under review. The [GNN conformance pointer](../../.github/GNN.md)
-identifies the matching Q7 receipt. GNN's versioned distribution has its own
-release checks and names the accepted FEP source in its reciprocal pin.
+That review applies only to its recorded pair. GNN's versioned distribution
+has its own release checks and names the accepted FEP source in its reciprocal
+pin.
 
-The current W2 record pairs FEP source
-`2ba462405ad5d7c973a5578a09c3952ac3561f36` with GNN
-`aaf21d3273f60a667bf3f11fd14bc461f253823a`. The [Q7 review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
-records local compilation and axiom checks for this pair. Its scope is
-static. It does not certify JAX execution or publication of either package.
+The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
+names FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` and GNN
+`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. The commit references and owner
+hashes identify the stored snapshot; matching the live source bytes still
+requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
+Before treating a release candidate as a qualified pair, require matching W2
+custody for the exact selected sources, officially adopted Q7 projections,
+and a fresh native Q7 receipt compiled and independently verified against that
+same pair. Neither the stored pin nor a Q7 qualification substitutes for the
+release's separate hosted gate.
+
+The [Q7 toolchain patch review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
+records the projection checks for the stored pair.
+The [Q7 manuscript identity review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
+records local compilation and axiom checks for the earlier FEP
+`2ba462405ad5d7c973a5578a09c3952ac3561f36` / GNN
+`aaf21d3273f60a667bf3f11fd14bc461f253823a` pair. That review does not
+qualify the pair in the stored W2 pin, certify JAX execution, or establish
+publication.
 The [earlier dependency receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fep37c0742_gnn325dc92.json),
 the [verifier receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepa2e373b_gnn6afbe61.json),
 the [earlier December 13 receipt](../../specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fepfab3336_gnn6afbe61.json)
@@ -118,11 +130,72 @@ acceptance probes. They are reported honestly in release notes, never claimed:
 - full seven-stage publication capture and two-archive parity;
 - additional runtime investigations and read-only status controls beyond the
   required installed-wheel matrix;
-- Q7 generated-runner execution and GNN bridge work;
+- Q7 generated-runner execution and GNN bridge research beyond the
+  prepared pair's source-custody and static Q7 qualification;
 - optional provider (Hermes/OpenGauss) runs;
 - the nine-criterion closure audit.
 
 A release changes no scientific claim. Unrun lanes stay described as unrun.
+
+## Independent distribution observations
+
+Use [`docs/distribution_matrix.py`](../distribution_matrix.py) on independent
+runners to observe installed-package compatibility for the exact candidate
+source. On each runner, start from a clean checkout at that full commit SHA.
+The collector compares every tracked file's raw bytes with the commit and
+checks the executable bit on platforms that support it. Use a checkout
+without transforming filters or line-ending conversion (for example, clone
+with `--config core.autocrlf=false`); CRLF substitution is rejected even when
+Git reports a clean checkout.
+Run one collection per operating system and Python minor in the
+[hosted distribution matrix](../../.github/workflows/ci.yml). For example,
+on Ubuntu for Python 3.14:
+
+```bash
+python docs/distribution_matrix.py collect --root CLEAN_CHECKOUT --python 3.14 --output CELLS_DIR/ubuntu-py314
+```
+
+Choose a new output directory for each cell. Its parent must already exist,
+and neither it nor the review's cell directory may be inside the source
+checkout, even through a symlinked ancestor or case alias. The collector
+runs both existing installed test suites, the package distribution
+tests and the portable mathematical methods tests. Keep the cell record and
+raw test evidence together. Both suite transcripts and JUnit reports carry
+a binding to the collection ID, source commit and tree, observed host,
+target Python, and suite. The installed-wheel probe in each suite reports its
+own Python implementation, patch version, platform, machine, and full build
+string. Review requires the same CPython identity from both probes and checks
+that their platform and machine match the observed host. Matching patch
+versions alone are not enough; the parent validator and the two temporary
+environment paths are not target identities. Transfer each cell directory
+unchanged as a unique immediate child of `CELLS_DIR` for review; do not merge
+evidence from different runs into one cell or nest cells under another
+directory. Collect fresh evidence if an older cell lacks these bindings or
+complete runtime records. From a clean checkout of the same candidate,
+review the collected set:
+
+```bash
+python docs/distribution_matrix.py review --root CLEAN_CHECKOUT --cells CELLS_DIR
+```
+
+An unusable checkout root or evidence path, including a symlink loop, returns
+an `invalid` JSON result. The review report lists missing cells and returns
+nonzero for an incomplete matrix. Missing means unobserved, not passed: collect those exact
+cells for the same source before claiming full coverage. Reject duplicates,
+mixed source SHAs, platform or interpreter mismatches, and invalid or altered
+evidence. For each cell, review the source identity, OS and target
+interpreter, both test results and the sealed logs and test reports. Both
+suites must exercise the installed environment on that interpreter and pass
+without skips. Review the underlying evidence, not just the aggregate result.
+
+A complete report checks consistency of supplied local evidence. The bindings
+and digests detect mismatched artifacts, not fabrication. They do not
+authenticate the runner or prove that the recorded commands actually ran.
+Independently establish who controlled each runner, how the checkout and
+environment were identified, and how the raw outputs were obtained and
+transferred, through direct observation or an evidence channel approved by
+the repository owner. The report does not establish that uploaded bytes were
+tested, replace the hosted gate or owner approval, or grant release authority.
 
 ## Steps
 
@@ -137,24 +210,99 @@ A release changes no scientific claim. Unrun lanes stay described as unrun.
 2. `uv run python docs/release_check.py` — fix every reported mismatch.
 3. Run the local suite and audits (see [development](../development/development.md)), commit
    and push to `main`.
-4. Wait for hosted CI on that commit, then
-   `uv run python docs/release_check.py --hosted --notes output/release-notes.md`.
-5. Build both distributions from the same commit. The canonical wheel owns
-   the implementation, import adapter and both commands; the deprecated
-   compatibility wheel owns metadata only. The version gate checks their
-   versions and exact dependency/extras pins together.
+4. Wait for the `main` push CI on that commit. Record the full `HEAD` SHA,
+   then run:
+
+   ```bash
+   uv run python docs/release_check.py --hosted --json --notes output/release-notes.md
+   ```
+
+   The gate compares `HEAD` with the live `origin` and canonical GitHub
+   `refs/heads/main`, not a local tracking ref. A pull request or manual run
+   on that commit does not substitute for the push run. If qualifying a
+   candidate after a CI rerun, rerun all jobs: if attempt 2 is the latest,
+   all required jobs must be bound to that run, attempt 2 and the exact
+   head SHA. Attempt 1 cannot supply missing jobs. The gate looks up the
+   newest push run again after validating its jobs and refuses a changed or
+   no-longer-successful run or attempt or a changed checkout or live `main`
+   ref. If hosted evidence is unavailable, the release gate has not passed.
+
+   Require a successful exit and save the JSON report and generated notes.
+   Record `hosted.sha`, `hosted.run_id`, and `hosted.run_attempt` together
+   as the verified hosted evidence. Confirm `hosted.sha` equals the full
+   SHA recorded before the gate and the unchanged `HEAD` after it. Use
+   this saved source SHA for the build and tag; do not derive it from
+   `main` or `HEAD` later.
+5. Build both distributions from a clean checkout of that saved source SHA
+   into an empty `dist/` directory. The canonical wheel owns the implementation,
+   import adapter and both commands; the deprecated compatibility wheel owns
+   metadata only. The version gate checks their versions and exact
+   dependency/extras pins together.
 
    ```bash
    uv build
    (cd compat/fep-lean && uv build --out-dir ../../dist)
    ```
-6. Tag and publish:
 
-   ```bash
-   git tag -a vX.Y.Z -m "FEP_Formal vX.Y.Z" && git push origin vX.Y.Z
-   gh release create vX.Y.Z dist/* --title "FEP_Formal vX.Y.Z — title" \
-     --notes-file output/release-notes.md
-   ```
+   Record the exact upload inventory as a mapping from unique asset filenames
+   to their SHA-256 digests, including any assets beyond the distributions.
+   A passing installed-wheel test on the same source does not identify these
+   particular build bytes.
+6. Only the repository owner may manually tag and publish the release. Before
+   creating even the local annotated tag, the owner must approve the exact
+   version and release title, the saved `hosted.sha`, `hosted.run_id`, and
+   `hosted.run_attempt`, the exact release notes bytes and their SHA-256
+   digest, and the complete asset filename-to-SHA-256 inventory. Retain the
+   approval record separately from the working files.
+
+   Immediately before creating the annotated tag **and again immediately
+   before creating the GitHub release and uploading assets**:
+
+   - Run `uv run python docs/release_check.py --hosted --json` **without**
+     `--notes`; the reconfirmation must not rewrite the approved notes.
+     Require a successful exit and exact matches to the approval record for
+     the version and each of `hosted.sha`, `hosted.run_id`, and
+     `hosted.run_attempt`. A different run or attempt on the same SHA is not
+     the approved evidence.
+   - Recompute SHA-256 from `output/release-notes.md` and from the exact
+     files to be uploaded. Match the notes digest and the entire filename
+     and digest inventory to the approval record. Reject missing, additional,
+     renamed, or changed files. Keep these files under the owner's control
+     and do not regenerate, replace, or edit them after verification.
+   - If any evidence is missing, the gate fails, or anything differs, stop.
+     Do not retarget or retry automatically, overwrite the approval record,
+     or continue on newly successful CI. Review the candidate and get fresh
+     owner approval before proceeding. Never move or replace an existing tag.
+
+   After the first reconfirmation, manually create the annotated tag with
+   the approved full SHA as the explicit target:
+   `git tag -a vX.Y.Z "$SOURCE_SHA" -m "FEP_Formal vX.Y.Z"`, where
+   `SOURCE_SHA` is the approved `hosted.sha`. Push only `refs/tags/vX.Y.Z`
+   to `ActiveInferenceInstitute/fep_formal`. Use `origin` only if its push
+   URL is canonical; otherwise use the explicit canonical Git URL
+   `https://github.com/ActiveInferenceInstitute/fep_formal.git`. A fork or
+   mirror with the same `main` commit is not a release destination.
+
+   Before creating the release, query the canonical Git URL with
+   `git ls-remote` for `refs/tags/vX.Y.Z` and `refs/tags/vX.Y.Z^{}`.
+   Manually compare both results: the first must match the local annotated
+   tag object ID, and the peeled entry must match the approved source SHA.
+   A missing entry or mismatch blocks publication. After this readback and
+   the second reconfirmation, create the release only against that existing
+   tag. Use `gh release create` with
+   `--repo ActiveInferenceInstitute/fep_formal --verify-tag`, the approved
+   title, `--notes-file output/release-notes.md`, and the explicit approved
+   file paths, not a wildcard. Never let release creation implicitly create
+   the tag.
+
+   After publication, read back both tag refs again and use
+   `gh release view vX.Y.Z --repo ActiveInferenceInstitute/fep_formal` to
+   confirm the release is published under the approved tag, with the
+   approved title and notes. Compare the published asset names with the
+   approved inventory, download all assets from the canonical release,
+   and compare SHA-256 on every downloaded file against its approved
+   digest. Do not accept the release as verified or continue to archival
+   publication on any mismatch.
 
 7. Verify that the GitHub release was archived under the
    [software concept DOI](https://doi.org/10.5281/zenodo.23196891). The v1.5.0
@@ -163,7 +311,7 @@ A release changes no scientific claim. Unrun lanes stay described as unrun.
    automatically include the PDF, wheel, sdist or release assets. Add the
    immutable software version DOI to the release notes only after checking
    the published record and its tagged source identity.
-8. Publish a new version of the separate
+8. With separate owner approval, publish a new version of the
    [scholarly concept](https://doi.org/10.5281/zenodo.19699233) from its latest
    manuscript record in the owner's Zenodo account. Confirm the current parent record and
    [edition](#manuscript-edition-checks). Preserve the version history. Upload the
