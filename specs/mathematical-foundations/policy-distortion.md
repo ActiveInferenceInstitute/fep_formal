@@ -70,6 +70,43 @@ Thus the entropy of a randomized refinement matters even when the
 labels it adds carry no further information about the state. A constant
 row entropy shifts every policy by the same amount.
 
+## Which preference law cancels a change of labels?
+
+This section is an analytical corollary with a numerical check. The Lean
+results above use the original pushforward of preferences. Here we allow
+the preference law itself to change and ask when that is necessary.
+
+Consider a decodable refinement with row entropies $h_y=H(G(\cdot\mid y))$.
+Take strictly positive original preferences $q$. Require the new preference
+law to have the same conditional distribution of sublabels within each
+original label. This means it must be $G r$ for some positive law $r$ on
+the original alphabet. The score change at predicted law $p$ becomes
+
+$$
+\sum_y p(y)\left[h_y+\log\frac{q(y)}{r(y)}\right].
+$$
+
+Indeed each used sublabel has mass $r(y)G(z\mid y)$ under that preference
+law, and a decoder preserves the information term. A common shift for
+**every** forecast is equivalent to equality of the bracketed numbers.
+Use each point mass as a forecast for necessity and average for sufficiency.
+Consequently the unique choice under the conditional constraint is
+
+$$
+r(y)=\frac{q(y)\exp h_y}{C},\qquad
+C=\sum_y q(y)\exp h_y.
+$$
+
+Normalization forces the common shift to be $\log C$. It cancels from
+every posterior odds ratio at fixed precision. In the opening example
+$r=(1/3,2/3)$ gives equal mass to each of the three final labels and
+restores the original odds. This adjustment changes the aggregate
+preference assigned to report 1. If the original preference marginals
+must also be preserved, $r=q$ is compulsory and a universal common shift
+is possible exactly when all row entropies agree. For a restricted policy
+family it suffices that their expectations agree. Uniqueness above uses
+the larger class of all forecasts.
+
 ## From a pairwise comparison to the whole posterior
 
 Let $P$ and $Q$ denote the original and reported policy posteriors with
