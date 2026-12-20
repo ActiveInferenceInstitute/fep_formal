@@ -1,5 +1,14 @@
 ## Unreleased
 
+- Prove a [finite test for recovery](specs/mathematical-foundations/decision-sufficiency.md)
+  with a quantitative bound for arbitrary finite action sets. Derive the
+  [policy posterior change](specs/mathematical-foundations/policy-distortion.md)
+  and verify a reversal even when every state decision is preserved.
+- Bind local distribution evidence to the tested interpreters and tracked
+  source bytes. Check the exact hosted push, attempt, jobs and steps for
+  release admission. Retain the earlier finite-channel Q7 receipt alongside
+  the newer stored GNN pair.
+
 - Label the 2.2.0 manuscript as a preview on the cover and in the PDF
   and web metadata. Keep the scholarly DOI with the published 2.1.0
   citation and reject a preview carrying a DOI or reservation
