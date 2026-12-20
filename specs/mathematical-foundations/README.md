@@ -18,6 +18,7 @@ describes the independent comparison modules and their checker.
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
 | What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. |
 | When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
+| What if several cases compete for limited slots? | [Hard capacity](capacity-report.md) gives a deterministic optimum, a finite price certificate and a strict loss from imposing a per-batch cap. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives
