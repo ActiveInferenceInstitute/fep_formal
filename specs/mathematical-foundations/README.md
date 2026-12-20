@@ -158,8 +158,8 @@ directed currents. State both experiments and their starting laws.
 ## Implementation matrix
 
 The planning baseline is [2c013aaf87](https://github.com/ActiveInferenceInstitute/fep_formal/commit/2c013aaf8797791644d837c5d8396e446cf7b529).
-The proof environment uses Lean and Mathlib v4.37.0 with Mathlib at
-`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. The assertions below concern
+The proof environment uses Lean and Mathlib v4.37.1 with Mathlib at
+`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The assertions below concern
 the finite or measure-theoretic laws stated in the linked code. Topic
 membership and scientific classifications remain unchanged. The associated
 pull request records the tested tree and the [research contract](../../docs/design/fep-research-program/research-contract.md)
