@@ -160,6 +160,28 @@ def check_policy():
     print(f"Unit precision P(true): {before:.10f} -> {after:.10f}")
 
 
+def check_adjusted_preferences():
+    """Compare refined cross-entropy with original for 75 binary forecasts."""
+    preference = (0.3, 0.7)
+    for split in (0.1, 0.25, 0.5):
+        entropy = -split * log(split) - (1 - split) * log(1 - split)
+        weights = (preference[0], preference[1] * exp(entropy))
+        normalizer = sum(weights)
+        refined = (
+            weights[0] / normalizer,
+            weights[1] * split / normalizer,
+            weights[1] * (1 - split) / normalizer,
+        )
+        for i in range(25):
+            p = i / 24
+            original = -(1 - p) * log(preference[0]) - p * log(preference[1])
+            forecast = (1 - p, p * split, p * (1 - split))
+            after = -sum(a * log(b) for a, b in zip(forecast, refined, strict=True))
+            if not isclose(after - original, log(normalizer), rel_tol=1e-13):
+                raise ArithmeticError("preference adjustment", split, p)
+    print("Common preference shift checked on 75 split and forecast pairs.")
+
+
 if __name__ == "__main__":
     results = [
         check(p, k, g)
@@ -176,3 +198,4 @@ if __name__ == "__main__":
         f"three-action comparisons, {attained} positive tight test bounds."
     )
     check_policy()
+    check_adjusted_preferences()
