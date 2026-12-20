@@ -40,7 +40,9 @@ theorem opposed_zero_iff (g : Y → ℝ) :
 private theorem excess (x y : ℝ) : x - min x y = max 0 (x - y) := by
   rw [← max_sub_sub_left, sub_self]
 
-private theorem cancel (j : Y → Bool → ℝ) :
+/-- The cost of choosing one action across all rows, relative to choosing
+separately. Rows can already include their probability weights. -/
+theorem minimum_gap (j : Y → Bool → ℝ) :
     min (∑ y, j y true) (∑ y, j y false) - ∑ y, min (j y true) (j y false) =
       opposed (fun y => j y true - j y false) := by
   rw [← min_sub_sub_right, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
@@ -123,7 +125,7 @@ theorem sum_jointRisk (u : Bool) :
 theorem value_eq : value loss p K = opposed (gap loss p K) := by
   unfold value blindRisk
   rw [← sum_jointRisk loss p K true, ← sum_jointRisk loss p K false]
-  exact cancel (jointRisk loss p K)
+  exact minimum_gap (jointRisk loss p K)
 
 private theorem parts (x : ℝ) :
     max 0 x - max 0 (-x) = x ∧ max 0 x + max 0 (-x) = |x| := by
@@ -210,7 +212,7 @@ theorem garbling_loss_eq :
   have hm (y : Y) := mul_min_of_nonneg (jointRisk loss p K y true)
     (jointRisk loss p K y false) (G.nonneg y z)
   simp_rw [hm, gap, mul_sub]
-  exact cancel (fun y u => G y z * jointRisk loss p K y u)
+  exact minimum_gap (fun y u => G y z * jointRisk loss p K y u)
 
 theorem value_comp_le : value loss p (G.comp K) ≤ value loss p K := by
   rw [← sub_nonneg, garbling_loss_eq]
