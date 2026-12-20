@@ -79,6 +79,7 @@ kernel and Bayes reversal. Its public namespace is `FEP.JointRiskMargins`.
 | --- | --- |
 | Minimum over randomized rules | `observedRisk_minimum` |
 | Joint and conditional risk, including unused reports | `jointRisk_eq`, `jointRisk_null` |
+| Cost of a constant choice across rows | `minimum_gap` |
 | Regret and triangle formulas | `gap_eq`, `value_eq`, `twice_value_eq` |
 | Common action, strict reversal and fee | `value_zero_iff`, `value_pos_iff`, `worth_price_iff` |
 | Garbling loss, monotonicity and equality | `garbling_loss_eq`, `value_comp_le`, `garbling_preserves_iff` |
@@ -86,7 +87,7 @@ kernel and Bayes reversal. Its public namespace is `FEP.JointRiskMargins`.
 
 The [import checks](JointRiskMarginsChecks.lean) prove the numerical example,
 the unused report case and the symmetric formula. They also print the axioms
-of all 18 public theorems. The [independent checker](check_joint_risk_margins.py)
+of all 19 public theorems. The [independent checker](check_joint_risk_margins.py)
 enumerates the eight deterministic rules on three reports and the four
 rules on two outputs. Integer arithmetic checks 6,561 experiments and
 26,244 garblings, including ties and unused states or reports.

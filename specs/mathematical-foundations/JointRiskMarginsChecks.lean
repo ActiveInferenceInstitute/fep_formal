@@ -62,6 +62,7 @@ end JointRiskMarginsChecks
 #print axioms opposed_nonneg
 #print axioms opposed_pos_iff
 #print axioms opposed_zero_iff
+#print axioms minimum_gap
 #print axioms gap_eq
 #print axioms observedRisk_minimum
 #print axioms jointRisk_eq
