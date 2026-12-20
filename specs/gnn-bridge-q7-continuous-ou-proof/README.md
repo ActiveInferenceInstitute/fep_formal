@@ -667,3 +667,24 @@ uv run python "$q7/verify_native.py" --compile --gnn-root "$GNN_ROOT" \
 uv run python "$q7/verify_native.py" --check --gnn-root "$GNN_ROOT" \
   --receipt output/q7-manuscript-review.json
 ```
+
+
+## Historical finite-channel source review on Lean 4.36
+
+The finite-channel information diagnostic changed the methods module,
+its public export and its compatibility stub. The bridge refused to
+use the earlier source record for all three files. Rechecking the
+projections separates the new numerical diagnostic from the claims
+about the continuous filter.
+
+The source pair uses FEP `7b2a65f92a27eefc6c2467cf92b83f0761bbd966` with
+GNN `aaf21d3273f60a667bf3f11fd14bc461f253823a`. The six GNN files
+are unchanged. Both Markdown projections differ only in the FEP source
+revision and its owner digest. Four CPython versions reproduced the same
+canonical representation of the scalar JAX source. The generated Lean
+probe also kept its previous bytes.
+
+The [fresh native receipt](native_receipt_20261215_fep7b2a65f_gnnaaf21d3.json) records the
+compilation and axiom checks. These establish static coefficient and
+prediction bounds. They leave the execution of the numerical runner
+and the interpretation of other models outside the proof.
