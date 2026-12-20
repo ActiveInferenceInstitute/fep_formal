@@ -12,13 +12,13 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 HERE = Path(__file__).resolve().parent
-PIN = "leanprover/lean4:v4.37.0"
-COMPILER = "8ace68f13a4e75a6379035dc8cb6366221ca8c1d"
-MATHLIB = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+PIN = "leanprover/lean4:v4.37.1"
+COMPILER = "6be762c4573d467cf3159beda61a8e74cc269a36"
+MATHLIB = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 LOCK = {
-    "lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
-    "lake-manifest.json": "a8a5970d08416e6bfc416c01498a751249b1bbc2facee3346c09a75be243d59a",
-    "lakefile.lean": "92bcb2a179b29e7ceedc371d90750d7d1943435064383b5355c86a73a9c6bb37",
+    "lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
+    "lake-manifest.json": "5b9c286d64beaaca743ef2ebe426c03807f95a9fc5409d529e085738127912a3",
+    "lakefile.lean": "4205c07a437fd4571744b0df609cef74982505ac531771e0f15e9c6edf38dcf3",
 }
 SOURCES = {
     "../InformationPrice.lean": "035d7b5b7aac67331fbe0deaabb2984a8d07bf062c99c32accf325fa81555ce3",
@@ -125,7 +125,7 @@ def build(root, env, lake, sources, scratch):
     """Compile one module at a time from bytes held in memory."""
     lean = [str(lake), "env", "lean"]
     version = invoke([*lean, "--version"], root, env)[0].strip()
-    require("version 4.37.0," in version and COMPILER in version, "unexpected compiler")
+    require("version 4.37.1," in version and COMPILER in version, "unexpected compiler")
     commands = []
     with TemporaryDirectory(dir=scratch) as td:
         work = Path(td)

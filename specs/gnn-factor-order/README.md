@@ -98,7 +98,7 @@ It does not enforce uniqueness or infer terms from naming conventions.
 
 ## Replay
 
-From the repository root, use the pinned Lean 4.37.0 toolchain, its
+From the repository root, use the pinned Lean 4.37.1 toolchain, its
 Mathlib cache, Elan, Git and a filesystem that supports symbolic links.
 
 ```sh

@@ -14,8 +14,8 @@ import tomllib
 from contextlib import contextmanager
 from pathlib import Path
 
-TOOLCHAIN = "leanprover/lean4:v4.37.0"
-MATHLIB_REV = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+TOOLCHAIN = "leanprover/lean4:v4.37.1"
+MATHLIB_REV = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 
 def execute(args: list[str], cwd: Path, timeout: int = 30) -> str:
@@ -149,7 +149,7 @@ def check_project(project: dict) -> dict:
             problems.append("package configuration changed; refresh inventory")
         pin = directory / "lean-toolchain"
         if not pin.is_file() or pin.read_text().strip() != TOOLCHAIN:
-            problems.append("toolchain is not exact 4.37.0")
+            problems.append("toolchain is not exact 4.37.1")
         manifest = directory / "lake-manifest.json"
         if project["manifest_sha256"] != (
             digest(manifest) if manifest.is_file() else None
@@ -163,7 +163,7 @@ def check_project(project: dict) -> dict:
             )
             requires_mathlib = requirement is not None
             pinned = not requires_mathlib or requirement.get("rev") in {
-                "v4.37.0",
+                "v4.37.1",
                 MATHLIB_REV,
             }
         else:
@@ -175,7 +175,7 @@ def check_project(project: dict) -> dict:
             requires_mathlib = requirement is not None
             pinned = not requires_mathlib or bool(
                 re.search(
-                    r'@[ \t\r\n]*(?:git[ \t\r\n]+)?"(?:v4\.37\.0|'
+                    r'@[ \t\r\n]*(?:git[ \t\r\n]+)?"(?:v4\.37\.1|'
                     + MATHLIB_REV
                     + r')"',
                     requirement.group(),
