@@ -9,7 +9,7 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
-## Five extensions
+## Decision extensions
 
 | Question | Result and reproduction guide |
 | --- | --- |
@@ -19,6 +19,7 @@ describes the independent comparison modules and their checker.
 | What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. |
 | When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
 | What if several cases compete for limited slots? | [Hard capacity](capacity-report.md) gives a deterministic optimum, a finite price certificate and a strict loss from imposing a per-batch cap. |
+| What if the gains depend on an unknown shared condition? | [Two operating conditions](mixture-report.md) shows why a lottery over at most two subsets attains minimax regret under a hard cap. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives

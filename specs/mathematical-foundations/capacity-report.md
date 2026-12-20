@@ -10,6 +10,9 @@ limit of one per batch cuts that saving to $1/4$. On a valuable batch,
 any lottery choosing exactly one case achieves the optimum. Independent
 coin tosses with the same inclusion probabilities can violate the cap.
 
+If the conditional gains are still uncertain when the subset must be
+chosen, see the [two-condition allocation proof](mixture-report.md).
+
 ## From joint margins to a comparable score
 
 Use the [selective report model](selective-report.md) with a free report
