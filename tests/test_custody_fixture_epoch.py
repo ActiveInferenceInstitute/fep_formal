@@ -237,8 +237,15 @@ def test_current_post_h3_terminal_is_still_refused_without_mutation(
     ):
         current_r0.validate_h2_r0_custody(recorded_root)
     lock = recorded_root / "uv.lock"
-    lock.write_bytes(bridge_dev_lock_predecessor(lock.read_bytes()))
+    live_lock = lock.read_bytes()
+    altered = live_lock + b"\n"
+    assert bridge_dev_lock_predecessor(altered) == altered
+    lock.write_bytes(bridge_dev_lock_predecessor(live_lock))
     record_release_metadata(recorded_root)
+    assert (
+        hashlib.sha256(lock.read_bytes()).hexdigest()
+        == addendum["source_sha256"]["uv.lock"]
+    )
     with pytest.raises(ValueError, match="stale historical custody source digest"):
         current_r0.validate_h2_r0_custody(recorded_root)
     with pytest.raises(
