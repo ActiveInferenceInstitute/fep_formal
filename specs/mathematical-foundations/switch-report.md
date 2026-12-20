@@ -12,6 +12,9 @@ optimizes the decision with and without the extra report, so the observer
 can always keep the old decision. Neither quantity includes a report fee.
 For a purchase decision see [selective purchase](selective-report.md).
 
+For randomized policies and worst regret under changes in the joint law,
+see [randomized rules under drift](drift-report.md).
+
 ## Fixed policies
 
 Use a finite state $x$, report $r$, loss $L$ and joint mass $p(x,r)$.
