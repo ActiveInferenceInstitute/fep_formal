@@ -3,8 +3,14 @@
 import argparse
 from functools import lru_cache
 from itertools import combinations, product
+from pathlib import Path
+from runpy import run_path
 
-from menu import load, points, rational
+# Only input decoding is shared with the optimizer.
+_data = run_path(str(Path(__file__).with_name("decision_data.py")))
+load = _data["load"]
+points = _data["points"]
+rational = _data["rational"]
 
 
 def require(condition, reason):
@@ -57,14 +63,9 @@ def cover_exists(pairs, words, budget):
     return search(pairs, budget)
 
 
-def verify(problem, certificate):
-    rows = points(problem)
+def verified_margins(rows, certificate):
+    """Verify the entire LP inventory. Return the strictly feasible words."""
     m = len(rows)
-    require(
-        isinstance(certificate, dict)
-        and set(certificate) == {"points", "cuts", "menu", "margin"},
-        "bad certificate fields",
-    )
     require(
         certificate["points"] == [list(map(str, row)) for row in rows],
         "posterior list mismatch",
@@ -80,6 +81,18 @@ def verify(problem, certificate):
         bound = check_cut(rows, name, cuts[name])
         if bound is not None:
             margins[name] = bound
+    return margins
+
+
+def verify(problem, certificate):
+    rows = points(problem)
+    m = len(rows)
+    require(
+        isinstance(certificate, dict)
+        and set(certificate) == {"points", "cuts", "menu", "margin"},
+        "bad certificate fields",
+    )
+    margins = verified_margins(rows, certificate)
     menu = certificate["menu"]
     require(
         isinstance(menu, list)

@@ -5,56 +5,17 @@ import json
 from fractions import Fraction as Q
 from itertools import combinations, product
 from pathlib import Path
+from runpy import run_path
 
-
-def unique_fields(items):
-    result = {}
-    for name, value in items:
-        if name in result:
-            raise ValueError(f"duplicate field {name}")
-        result[name] = value
-    return result
-
-
-def load(path):
-    return json.loads(
-        Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_fields
-    )
-
-
-def rational(value):
-    if type(value) not in (int, str):
-        raise ValueError(
-            "use integers or quoted rationals, never floating-point numbers"
-        )
-    return Q(value)
-
-
-def distribution(values, size):
-    if not isinstance(values, list) or not size or len(values) != size:
-        raise ValueError("missing or inconsistent distribution")
-    row = tuple(map(rational, values))
-    if min(row) < 0 or sum(row) != 1:
-        raise ValueError("probabilities must be nonnegative and sum to one")
-    return row
-
-
-def points(problem):
-    """Deduplicate occupied reports in input order. Default to uniform masses."""
-    if not isinstance(problem, dict) or set(problem) - {"posteriors", "masses"}:
-        raise ValueError("expected posteriors and optional masses")
-    raw = problem.get("posteriors")
-    if not isinstance(raw, list) or not raw or not isinstance(raw[0], list):
-        raise ValueError("need a nonempty matrix of posterior rows")
-    rows = [distribution(row, len(raw[0])) for row in raw]
-    weights = (
-        distribution(problem["masses"], len(rows))
-        if "masses" in problem
-        else [Q(1, len(rows))] * len(rows)
-    )
-    return tuple(
-        dict.fromkeys(row for row, weight in zip(rows, weights, strict=True) if weight)
-    )
+# File-relative loading keeps the legacy script usable under python -I and
+# run_path without changing the caller's module search path.
+_data = run_path(str(Path(__file__).with_name("decision_data.py")))
+Problem = _data["Problem"]
+load = _data["load"]
+points = _data["points"]
+rational = _data["rational"]
+distribution = _data["distribution"]
+unique_fields = _data["unique_fields"]
 
 
 def solve_square(matrix, rhs):
@@ -167,10 +128,15 @@ def all_cuts(rows):
     return found
 
 
-def best_menu(m, cuts):
-    """Dynamic program by number of tests and bit mask of covered pairs."""
+def menu_layers(m, cuts):
+    """Yield each improvement in the best margin with *at most* k tests.
+
+    Each transition splits a previously indistinguishable pair. Such a split
+    increases the number of row classes, so m-1 layers always suffice.
+    """
     if m == 1:
-        return [], None
+        yield 0, [], None
+        return
     pairs = list(combinations(range(m), 2))
     target = (1 << len(pairs)) - 1
     options = [
@@ -183,18 +149,26 @@ def best_menu(m, cuts):
         if "difference" in cut
     ]
     layer = {0: (Q(1), [])}
-    for _ in range(m - 1):
+    best = Q(0)
+    for budget in range(1, m):
         future = {}
         for covered, (score, chosen) in layer.items():
             for name, margin, mask in options:
                 key, quality = covered | mask, min(score, margin)
                 if key != covered and (key not in future or quality > future[key][0]):
                     future[key] = (quality, chosen + [name])
-        if target in future:
-            score, chosen = future[target]
-            return chosen, str(score)
+        if target in future and future[target][0] > best:
+            best, chosen = future[target]
+            yield budget, chosen, str(best)
         layer = future
-    raise ArithmeticError("no cover of the distinct posterior pairs")
+    if not best:
+        raise ArithmeticError("no cover of the distinct posterior pairs")
+
+
+def best_menu(m, cuts):
+    """Stop at the first feasible layer for the original minimum-count API."""
+    _, chosen, score = next(menu_layers(m, cuts))
+    return chosen, score
 
 
 def solve(problem):
