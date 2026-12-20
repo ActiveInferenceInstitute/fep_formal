@@ -1,5 +1,27 @@
 ## Unreleased
 
+- Derive the [minimax preference correction](specs/mathematical-foundations/preference-correction.md)
+  for decodable reports. Characterize when a single correction preserves
+  every model's policy comparisons and prove the exact KL penalty for
+  two successive corrections.
+- Choose [binary recovery tests](specs/mathematical-foundations/fixed-posterior-tests.md)
+  before the reporting channel is known. Prove an exact test count for
+  hidden bits and give a quantitative calibration for finite states.
+- Bound the change in [terminal risk](specs/mathematical-foundations/mixture-recovery.md)
+  when both plan selection and feedback execution change. The bound is
+  attained in a two-plan example.
+- Extend the recovery bound to [feedback policies](specs/mathematical-foundations/adaptive-recovery.md)
+  of any finite depth. Prove that the simulator preserves all bounded
+  terminal risks if the local tests pass at each reachable history.
+- Prove a [finite test for recovery](specs/mathematical-foundations/decision-sufficiency.md)
+  with a quantitative bound for arbitrary finite action sets. Derive the
+  [policy posterior change](specs/mathematical-foundations/policy-distortion.md)
+  and verify a reversal even when every state decision is preserved.
+- Bind local distribution evidence to the tested interpreters and tracked
+  source bytes. Check the exact hosted push, attempt, jobs and steps for
+  release admission. Retain the earlier finite-channel Q7 receipt alongside
+  the newer stored GNN pair.
+
 - Label the 2.2.0 manuscript as a preview on the cover and in the PDF
   and web metadata. Keep the scholarly DOI with the published 2.1.0
   citation and reject a preview carrying a DOI or reservation
@@ -20,7 +42,7 @@
 - Expose fixed-prior mutual information for finite observation channels.
   Separate this diagnostic from optimized channel capacity and decision value.
 - Upgrade the development workspace and selector replay checks to Lean and
-  Mathlib 4.37.0. Keep the original pins and measurements in historical
+  Mathlib 4.37.1. Keep the original pins and measurements in historical
   verification records.
 
 - Solve for the [optimal binary channel](specs/mathematical-foundations/selector-budget/information/optimizer/README.md)

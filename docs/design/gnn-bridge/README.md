@@ -208,13 +208,13 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`2ba462405ad5d7c973a5578a09c3952ac3561f36` and six GNN owners at
-`aaf21d3273f60a667bf3f11fd14bc461f253823a`. These revisions identify the
+`7825eae937e65a2aa85b9f593455f12a0cac8ef7` and six GNN owners at
+`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-The [manuscript identity review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
-identifies the owner changes, the projections that needed a new signature
-and the static bounds rechecked on the scalar program.
+The [toolchain patch review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
+identifies the four changed owner files and gives the replay commands
+for the scalar program.
 
 The earlier [lockfile review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lockfile-review)
 isolates the effect of a dependency update. Only `uv.lock` changed within
