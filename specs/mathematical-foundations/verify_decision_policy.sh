@@ -15,14 +15,17 @@ for module in BinaryObservation JointRiskMargins FiniteActions DecisionSufficien
               PolicyStability MixtureRecovery PreferenceCorrection ConditionalRefinement \
               UniversalCorrection PosteriorSeparation PosteriorThresholds BinaryTestCount \
               AuditBudget PosteriorDesign UnboundedTests Replanning \
-              SharpCalibration RefinementCascade; do
+              SharpCalibration RefinementCascade GeometricCalibration SquareCalibration \
+              DecisionCertificates DiscountedControl ObservationLimit; do
   echo "Building $module"
   lean -DwarningAsError=true -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
 for checks in FiniteActionsChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
               MixtureRecoveryChecks PreferenceCorrectionChecks PosteriorSeparationChecks \
               PosteriorThresholdsChecks BinaryTestCountChecks PosteriorDesignChecks UnboundedTestsChecks \
-              ReplanningChecks SharpCalibrationChecks RefinementCascadeChecks; do
+              ReplanningChecks SharpCalibrationChecks RefinementCascadeChecks \
+              GeometricCalibrationChecks DecisionCertificatesChecks \
+              DiscountedControlChecks ObservationLimitChecks; do
   lean -DwarningAsError=true "$src/$checks.lean" | tee "$out/$checks.log"
 done
 python3 - "$src" "$out" <<'PY'
@@ -38,8 +41,13 @@ for name in ("FiniteActions", "DecisionSufficiency", "PolicyDistortion",
              "PosteriorSeparation", "PosteriorThresholds", "BinaryTestCount",
              "AuditBudget", "PosteriorDesign", "UnboundedTests", "Replanning",
              "SharpCalibration", "RefinementCascade", "RefinementCascadeChecks",
-             "PolicyDistortionChecks", "PreferenceCorrectionChecks"):
+             "PolicyDistortionChecks", "PreferenceCorrectionChecks",
+             "GeometricCalibration", "SquareCalibration", "DecisionCertificates",
+             "DiscountedControl", "DiscountedControlChecks", "ObservationLimit",
+             "ObservationLimitChecks"):
     prefix = name if name.endswith("Checks") else f"FEP.{name}"
+    if name == "DiscountedControlChecks":
+        prefix = "FEP.DiscountedControl.Memory"
     for theorem in re.findall(r"^theorem (\w+)", (src / f"{name}.lean").read_text(), re.M):
         expected.add(f"{prefix}.{theorem}")
 reports = set()
