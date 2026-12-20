@@ -2,16 +2,21 @@
 
 Use FEP_Formal's explicit compiler/dependency pins, source ownership and real
 build evidence as the reference practice across independent repositories.
-This coordinator is standard-library Python 3.14+. GitVault remains the owner
-of repository discovery, acquisition and its shared writer lock.
+Use Python 3.14+ and a local JSON manifest. Supply only reviewed Git
+checkouts. Each row of `repos` declares `nameWithOwner`, absolute `path`,
+`visibility` and `mode`. Only `account` permits builds. For example,
+
+```json
+{"repos":[{"nameWithOwner":"example/project","path":"/path/to/project","visibility":"private","mode":"account"}]}
+```
 
 ## One editor workspace, independent packages
 
 ```sh
-python workspace.py inventory --vault /path/to/gitvault --output inventory.json
+python workspace.py inventory --manifest repos.json --output inventory.json
 python workspace.py workspace --input inventory.json --output /path/to/local/lean-workspace
 python workspace.py check --input inventory.json --output alignment.json
-python workspace.py build --vault /path/to/gitvault --input inventory.json --output builds.json
+python workspace.py build --input inventory.json --output builds.json
 python test_workspace.py
 ```
 
@@ -23,17 +28,16 @@ workspace roots and build mutations. Generated local inventory/lock files may
 contain private repository names and absolute paths: keep them local and out
 of public Git history.
 
-Inventory scans every page of the current GitVault manifest. A changing scope,
-missing repository, failed inspection or nonmatching account-package pin prevents
+Inventory records the manifest SHA-256. A missing repository, failed inspection or nonmatching account-package pin prevents
 a successful account-package check. Reference mirrors report `reference-only`
 with their actual alignment and problems; their pins do not gate account-package
 success, and they remain excluded from builds. Non-Lake sources are inventoried separately;
 they are not silently represented as successfully built projects. A compiler
 installation is not a project proof.
 
-Builds acquire GitVault's repository and Git common-store leases with the
-migration guard. They wait for a conflicting repository lease, including a sync,
-while independent repositories can proceed.
+Builds take a POSIX advisory lock in the common Git directory so linked
+worktrees share a lock. Only participating coordinators honor it. Coordinate
+other writers separately and use an isolated worktree for every build.
 Builds serialize packages, because nested packages can share dependency trees.
 The exact compiler is selected through Elan, and `lake --wfail build` rejects
 warnings, including open proof obligations and empty default builds. Logs retain
@@ -62,8 +66,8 @@ claims; run each repository's declared additional gates too.
    gates. Fix changed APIs without weakening statements or adding proof holes.
    An empty build, disabled warning, admitted theorem or stale receipt is not
    migration acceptance. Keep pre-existing research obligations explicit.
-6. Apply only reviewed changes to unchanged working trees under GitVault's
-   writer guard, commit each repository and push normally. Record the resulting
+6. Apply only reviewed changes to unchanged working trees in isolated
+   Git worktrees, commit each repository and push normally. Record the resulting
    source commits together in a refreshed workspace lock and run the complete
    cross-repository check again.
 7. Qualify hosted checks on the final commits. Version the train manifest as a
@@ -78,7 +82,4 @@ without rewriting portable source requirements:
 Exact project pins and explicit Elan selection are documented at:
 <https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/>
 
-Workspace builds use GitVault repository leases, one package at a time. Each
-lease protects the repository identity and Git common store while the locked
-snapshot is checked and built. Other repositories can continue independently.
-Reference mirrors are reported without acquiring a write lease or building.
+Reference mirrors are reported without acquiring a lock or building.

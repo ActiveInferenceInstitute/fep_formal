@@ -20,7 +20,7 @@ compared byte-for-byte with the reviewed checkout. This documentation record
 is a subsequent change; these identifiers name the implementation it describes.
 
 Source, environments, outputs, caches and temporary projects were kept on
-the mounted GitVault volume. Both resolved Python prefixes were checked:
+the mounted volume. Both resolved Python prefixes were checked:
 FEP 3.14.7, GEO 3.12.11, GNN 3.11.15, and the clean LectureCreate animation
 profile 3.12.11 with Manim 0.18.1. Original environments and unrelated work
 were preserved.
@@ -72,7 +72,7 @@ overflow. These are recorded simulation values, not population estimates.
 | GEO performance fleet | Four of six selections passed; two process-census inspection failures remain. |
 | FEP newest-stable pin audit | Maintained Lean/Mathlib 4.34.1 differs from upstream 4.35.0; no local pin drift was found across 601 audited files. No pin upgrade or gate exception was made. |
 
-Local command transcripts are retained under GitVault's
+Local command transcripts are retained under the original run’s
 `Local/task-tmp/cascadia-real-gnn-20261013`; the manual QA and independent
 review records are in `.omo/evidence/cascadia-main-publication` in the FEP
 checkout. Failed receipts, earlier native evidence, environments and review

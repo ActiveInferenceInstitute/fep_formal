@@ -384,9 +384,8 @@ results for the same candidate. Revalidate changes to the reviewed source or
 its required inputs before applying the result.
 
 Use the approved publication service to attest each live required status
-against the exact commit and the evidence for that context. The
-`gitvault/fep-gnn-conformance` context reports the pinned GNN conformance
-gate. Retain the separate Full results in the merge record. Honor the active
+against the exact commit and the evidence for that context. Record
+the pinned GNN conformance gate separately. Retain the separate Full results in the merge record. Honor the active
 branch protections and verify the reviewed tree at the resulting main
 commit.
 
