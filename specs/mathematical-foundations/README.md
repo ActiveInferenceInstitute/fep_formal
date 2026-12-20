@@ -23,6 +23,7 @@ describes the independent comparison modules and their checker.
 | Can more worlds force larger lotteries? | [Finite shared uncertainty](simplex-report.md) gives matching prices for any finite family and examples requiring one draw per world. |
 | When does changing actions help, and can the value transfer? | [Switching after a second report](switch-report.md) relates signed savings to changed actions and bounds the effect of changing the joint law. |
 | How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
+| When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives

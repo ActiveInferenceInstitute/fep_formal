@@ -10,7 +10,7 @@ out=$(mktemp -d "${TMPDIR:-/tmp}/fep-decision.XXXXXXXX")
 trap 'rm -rf "$out"' EXIT
 path=$(lake env printenv LEAN_PATH)
 export LEAN_PATH="$out:$path"
-for module in BinaryObservation JointRiskMargins SelectiveReport CapacityReport MixtureReport SimplexReport FiniteActions SwitchReport DriftReport DecisionSufficiency \
+for module in BinaryObservation JointRiskMargins SelectiveReport CapacityReport MixtureReport SimplexReport FiniteActions SwitchReport DriftReport SafeReport DecisionSufficiency \
               ObservationLoss PolicyDistortion DecisionPolicy AdaptiveRecovery \
               PolicyStability MixtureRecovery PreferenceCorrection ConditionalRefinement \
               UniversalCorrection PosteriorSeparation PosteriorThresholds BinaryTestCount \
@@ -20,7 +20,7 @@ for module in BinaryObservation JointRiskMargins SelectiveReport CapacityReport 
   echo "Building $module"
   lean -DwarningAsError=true -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
-for checks in JointRiskMarginsChecks SelectiveReportChecks CapacityReportChecks MixtureReportChecks SimplexReportChecks FiniteActionsChecks SwitchReportChecks DriftReportChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
+for checks in JointRiskMarginsChecks SelectiveReportChecks CapacityReportChecks MixtureReportChecks SimplexReportChecks FiniteActionsChecks SwitchReportChecks DriftReportChecks SafeReportChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
               MixtureRecoveryChecks PreferenceCorrectionChecks PosteriorSeparationChecks \
               PosteriorThresholdsChecks BinaryTestCountChecks PosteriorDesignChecks UnboundedTestsChecks \
               ReplanningChecks SharpCalibrationChecks RefinementCascadeChecks \
@@ -38,6 +38,7 @@ expected = set()
 for name in ("JointRiskMargins", "SelectiveReport", "SelectiveReportChecks", "CapacityReport", "CapacityReportChecks",
              "MixtureReport", "MixtureReportChecks", "SimplexReport", "SimplexReportChecks",
              "FiniteActions", "SwitchReport", "SwitchReportChecks", "DriftReport", "DriftReportChecks",
+             "SafeReport", "SafeReportChecks",
              "DecisionSufficiency", "PolicyDistortion",
              "DecisionPolicy", "AdaptiveRecovery", "PolicyStability", "MixtureRecovery",
              "PreferenceCorrection", "ConditionalRefinement", "UniversalCorrection",
