@@ -1,5 +1,7 @@
 # AGENTS.md — FEP_Formal
 
+Read this guide and the closest directory guide. Choose the check tier from [CONTRIBUTING.md](CONTRIBUTING.md) before editing, and attach the commands and results to the exact revision under review.
+
 ## Purpose
 
 FEP_Formal is a standalone 168-topic FEP / Active Inference / Bayesian
@@ -41,7 +43,6 @@ with `uv run python docs/release_check.py` before submitting a sidecar change.
 | [README.md](README.md) | Project overview, first run, release line, contracts | Authoritative |
 | [.github/README.md](.github/README.md) | GitHub landing projection of the root README, with rebased local links | Generated; edit the root README |
 | [AGENTS.md](AGENTS.md) | This agent contract; per-directory `AGENTS.md` files refine it | Authoritative |
-| [CLAUDE.md](CLAUDE.md) | Claude Code entry point that imports this contract | Authoritative (pointer) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Environment, check tiers, repository rules, PR conventions | Authoritative |
 | [TODO.md](TODO.md) | Canonical open-only backlog, one linked Issue per row | Authoritative |
 | [CHANGELOG.md](CHANGELOG.md) | Release changes and their evidence boundary | Authoritative |
