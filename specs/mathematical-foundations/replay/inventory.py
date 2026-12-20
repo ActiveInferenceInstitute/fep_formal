@@ -32,11 +32,12 @@ ROOTS = {
         "ObservationLimit",
     ),
     "resolution": ("ResolutionToReturn",),
+    "purchase": ("JointRiskMargins", "SelectiveReport"),
 }
 
 # These imports predate the decision suite's 337 declarations. Keep them in
 # the build and source digest, without inflating its theorem count.
-SUPPORT = {"BinaryObservation", "JointRiskMargins", "ObservationLoss"}
+SUPPORT = {"BinaryObservation", "ObservationLoss"}
 # Most files have a matching FooChecks.lean. These share a test driver.
 SHARED = {
     "DecisionPolicy": "DecisionSufficiency",
@@ -70,6 +71,7 @@ NUMERICAL = {
         "check_observation_limit.py",
     ),
     "resolution": ("check_resolution_to_return.py",),
+    "purchase": ("check_joint_risk_margins.py", "check_selective_report.py"),
 }
 
 
@@ -179,9 +181,15 @@ def inventory(src, groups):
         t
         for t in theorems
         if driver(t["module"])
-        not in {"ResolutionToReturnChecks", "DecisionFrontierChecks"}
+        not in {
+            "ResolutionToReturnChecks",
+            "DecisionFrontierChecks",
+            "JointRiskMarginsChecks",
+            "SelectiveReportChecks",
+        }
     ]
-    if set(groups) >= set(ROOTS) - {"resolution"} and len(legacy) < 337:
+    original = {"geometry", "design", "feedback", "observations"}
+    if original.issubset(groups) and len(legacy) < 337:
         raise ValueError(
             f"Historical decision coverage dropped to {len(legacy)} below 337"
         )

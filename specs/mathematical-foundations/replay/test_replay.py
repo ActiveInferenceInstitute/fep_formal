@@ -302,7 +302,12 @@ class Checkout(unittest.TestCase):
             row["name"]
             for row in data["theorems"]
             if row["module"].removesuffix("Checks")
-            not in {"ResolutionToReturn", "DecisionFrontier"}
+            not in {
+                "ResolutionToReturn",
+                "DecisionFrontier",
+                "JointRiskMargins",
+                "SelectiveReport",
+            }
         )
         self.assertEqual(len(legacy), 337)
         # Qualified declaration names at 8a3a2ead, in lexical order with LF separators.
@@ -313,6 +318,26 @@ class Checkout(unittest.TestCase):
         for row in data["theorems"]:
             line = (HERE.parent / row["file"]).read_text().splitlines()[row["line"] - 1]
             self.assertIn(row["name"].split(".")[-1], line)
+
+    def test_purchase_drivers_and_shared_program(self):
+        # Both sets of axiom requests on main at e2b689a8, including the
+        # four worked examples declared in SelectiveReportChecks itself.
+        selected = inventory(HERE.parent, ["purchase"])
+        names = sorted(t["name"] for t in selected["theorems"])
+        self.assertEqual(len(names), 36)
+        self.assertEqual(
+            digest("\n".join(names).encode()),
+            "39ece9ffc8fdd20ec6a13bd3c6c6daab74b8a21f43c6039c1935056bb678ea02",
+        )
+        requests = sorted(r for m in selected["modules"] for r in m["reports"])
+        self.assertEqual(requests, names)
+        union = inventory(HERE.parent, ["design", "purchase"])
+        shared = [
+            row["groups"]
+            for row in union["numerical"]
+            if row["file"] == "check_joint_risk_margins.py"
+        ]
+        self.assertEqual(shared, [["design", "purchase"]])
 
     def test_group_union_and_actual_import_order(self):
         chosen = arguments(

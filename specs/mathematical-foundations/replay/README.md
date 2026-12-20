@@ -23,20 +23,32 @@ explicitly to run its arithmetic checks alongside the resolution checks.
 
 | Group | Starting point | Declarations in the Lean import closure | Numerical programs |
 | --- | --- | ---: | ---: |
-| `geometry` | [Sharp calibration](../sharp-calibration.md) and [four-report geometries](../geometric-calibration.md) | 113 | 2 |
-| `design` | [Finite tests](../fixed-posterior-tests.md), [certificates](../decision-certificates.md) and [exact solver](../decision-design/README.md) | 152 | 7 |
-| `feedback` | [Adaptive recovery](../adaptive-recovery.md), [replanning](../replanning.md) and [discounted control](../discounted-control.md) | 97 | 4 |
+| `geometry` | [Sharp calibration](../sharp-calibration.md) and [four-report geometries](../geometric-calibration.md) | 132 | 2 |
+| `design` | [Finite tests](../fixed-posterior-tests.md), [certificates](../decision-certificates.md) and [exact solver](../decision-design/README.md) | 171 | 7 |
+| `feedback` | [Adaptive recovery](../adaptive-recovery.md), [replanning](../replanning.md) and [discounted control](../discounted-control.md) | 116 | 4 |
 | `observations` | [Policy distortion](../policy-distortion.md), [preference correction](../preference-correction.md), [cascades](../refinement-cascade.md) and [limits](../observation-limit.md) | 107 | 3 |
-| `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 151 | 1 |
-| All groups | 49 Lean files | 376 | 17 |
+| `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 170 | 1 |
+| `purchase` | [Joint margins](../joint-risk-margins.md) and [buying a second report](../selective-report.md) | 36 | 2 |
+| All groups | 52 Lean files | 412 | 18 |
 
-The groups overlap. The union keeps the original 337 qualified names, adds 13
-from [DecisionFrontier](../DecisionFrontier.lean) and 26 from
-[ResolutionToReturn](../ResolutionToReturn.lean). It includes 23 declarations
-proved inside check files. Three earlier imports, `BinaryObservation`,
-`JointRiskMargins` and `ObservationLoss`, compile as support. Their declarations
-stay outside the count. The runner still validates the axiom reports emitted
-by `ObservationLoss`.
+The groups overlap. The union preserves 337 historical names and all 36
+from [JointRiskMargins](../JointRiskMargins.lean) and
+[SelectiveReport](../SelectiveReport.lean) with their check drivers.
+It adds 13 from [DecisionFrontier](../DecisionFrontier.lean) and 26 from
+[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 27
+proofs inside check files. Two earlier imports, `BinaryObservation` and
+`ObservationLoss`, compile as support. Their declarations stay outside
+the count. The runner still validates the axiom reports emitted by
+`ObservationLoss`.
+
+For a short example, run `bash "$proofs" --group purchase --all`. Search
+the [workbench](../research-workbench.html) for `fractional_budget`.
+In the fair-bit example a revealing offer arrives one third of the time.
+Accepting half those offers buys a report with probability 1/6 and
+achieves error 5/12. The general budget certificate requires a policy
+that attains the stated budget and is optimal at a nonnegative price.
+The `purchase` and `design` groups share one numerical check. Selecting
+both runs it once.
 
 ## What gets checked
 
