@@ -9,6 +9,22 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+## Four extensions
+
+| Question | Result and reproduction guide |
+| --- | --- |
+| How much reconstruction error can binary decisions miss? | [Geometric calibration](geometric-calibration.md) gives a universal lower bound and sharp factors 3 and 4 for two four-report geometries. |
+| How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. |
+| Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
+| What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. |
+
+Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
+the repository root for the common Lean replay. Each guide also gives
+an independent numerical or exact arithmetic check. The two square
+examples have different state spaces and answer different questions.
+
+## Finite tests and feedback
+
 [Can finite decisions certify recovery?](decision-sufficiency.md) connects
 [arbitrary finite actions](finite-actions.md) to information preservation
 using at most one two-action comparison per state and output. The same
