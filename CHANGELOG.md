@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Extend the recovery bound to [feedback policies](specs/mathematical-foundations/adaptive-recovery.md)
+  of any finite depth. Prove that the simulator preserves all bounded
+  terminal risks if the local tests pass at each reachable history.
 - Prove a [finite test for recovery](specs/mathematical-foundations/decision-sufficiency.md)
   with a quantitative bound for arbitrary finite action sets. Derive the
   [policy posterior change](specs/mathematical-foundations/policy-distortion.md)
