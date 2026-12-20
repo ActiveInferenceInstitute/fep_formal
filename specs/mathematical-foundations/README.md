@@ -14,7 +14,9 @@ describes the independent comparison modules and their checker.
 using at most one two-action comparison per state and output. The same
 tests bound the value lost by approximate recovery. A [fixed family](fixed-posterior-tests.md)
 can also be chosen before the second channel is known. Its size is
-optimal for binary states. An [exact solver](decision-design/README.md)
+optimal for binary states. The [normalized midpoint tests](sharp-calibration.md)
+attain the best possible uniform error coefficient even against all
+binary tests. An [exact solver](decision-design/README.md)
 compares count and robustness on small higher-dimensional examples. The
 [feedback proof](adaptive-recovery.md) controls terminal risk for a simulated
 policy at any finite depth. A [policy reversal](policy-distortion.md)
@@ -26,7 +28,8 @@ terminal risk when a sampled plan is then executed under feedback.
 after every action and report.
 The [preference correction](preference-correction.md) restores policy
 comparisons, establishes a minimax property and proves an obstruction
-when no decoder exists.
+when no decoder exists. The [cascade identity](refinement-cascade.md)
+computes how much a sequence of corrections adds to each policy score.
 
 [Observation models, perturbations and estimator choice](continuity.md) separates
 normalization, directed information on realized paths, a finite one-step

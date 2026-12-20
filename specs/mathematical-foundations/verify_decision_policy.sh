@@ -14,14 +14,15 @@ for module in BinaryObservation JointRiskMargins FiniteActions DecisionSufficien
               ObservationLoss PolicyDistortion DecisionPolicy AdaptiveRecovery \
               PolicyStability MixtureRecovery PreferenceCorrection ConditionalRefinement \
               UniversalCorrection PosteriorSeparation PosteriorThresholds BinaryTestCount \
-              AuditBudget PosteriorDesign UnboundedTests Replanning; do
+              AuditBudget PosteriorDesign UnboundedTests Replanning \
+              SharpCalibration RefinementCascade; do
   echo "Building $module"
   lean -DwarningAsError=true -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
 for checks in FiniteActionsChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
               MixtureRecoveryChecks PreferenceCorrectionChecks PosteriorSeparationChecks \
               PosteriorThresholdsChecks BinaryTestCountChecks PosteriorDesignChecks UnboundedTestsChecks \
-              ReplanningChecks; do
+              ReplanningChecks SharpCalibrationChecks RefinementCascadeChecks; do
   lean -DwarningAsError=true "$src/$checks.lean" | tee "$out/$checks.log"
 done
 python3 - "$src" "$out" <<'PY'
@@ -36,6 +37,7 @@ for name in ("FiniteActions", "DecisionSufficiency", "PolicyDistortion",
              "PreferenceCorrection", "ConditionalRefinement", "UniversalCorrection",
              "PosteriorSeparation", "PosteriorThresholds", "BinaryTestCount",
              "AuditBudget", "PosteriorDesign", "UnboundedTests", "Replanning",
+             "SharpCalibration", "RefinementCascade", "RefinementCascadeChecks",
              "PolicyDistortionChecks", "PreferenceCorrectionChecks"):
     prefix = name if name.endswith("Checks") else f"FEP.{name}"
     for theorem in re.findall(r"^theorem (\w+)", (src / f"{name}.lean").read_text(), re.M):
