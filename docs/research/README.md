@@ -7,6 +7,8 @@ Mathematical context, Lean formalization, and the evidence that supports current
 - **What can a sensor tell me?** [Compare two sensors on the same four states](../reference/python/methods.md#compare-two-equally-informative-sensors). Switch the loss and check both directions of simulation with exact fractions.
 - **Which distribution should change?** [Reconstruct a two-step bridge](support-aware-variational-methods.md#reconstruct-a-bridge-by-hand). Compare conditioning, control with a fixed initial law, and matching both endpoint marginals.
 - **Which proof supports this calculation?** [Find a mathematical result](mathematical-methods.md#find-a-mathematical-result) gives the qualified Lean names, assumptions and independent finite-decision checks.
+- **How fine must an observation be?** [Try a policy reversal](../../specs/mathematical-foundations/workbench/README.md), [choose a grid for a discounted loss target](../../specs/mathematical-foundations/resolution-to-return.md) and [replay the Lean proof](../../specs/mathematical-foundations/replay/README.md).
+- **Is an extra test worth its cost?** [Inspect the optimal margin at every budget](../../specs/mathematical-foundations/decision-design/README.md) and see [what changes as one posterior moves](../../specs/mathematical-foundations/decision-design/perturbed-line.md).
 - **Can I vary the example?** Use the [mathematical foundations lab](../../specs/mathematical-foundations/README.md), then [check its five examples by hand](formal-kernel-methods.md#reproduce-a-result).
 
 ## Reading guide
