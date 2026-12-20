@@ -58,6 +58,12 @@ a witness because neighboring reports can be merged in isolation.
 Tests at all adjacent midpoints meet the lower bound. This argument
 also shows why a test priced at an endpoint can miss information loss.
 
+Even a fair hidden bit admits no finite bound independent of the sensor.
+Choose an index $i$ uniformly from $0$ through $n$ and output it together
+with a bit agreeing with the state with probability $i/(n+1)$.
+The reports $(i,1)$ alone yield $n+1$ distinct posteriors of positive
+mass. The family must therefore have at least $n$ tests.
+
 In more dimensions the upper bound can be loose. Four pure states admit
 two binary tests, one for each bit of an injective two-bit state code.
 In general at least $\\lceil\\log_2 m\\rceil$ tests are necessary since
@@ -123,6 +129,7 @@ calibration.
 | General coordinate split and a fixed family for every finite channel | [PosteriorDesign](PosteriorDesign.lean) |
 | Affine crossing and midpoint witnesses | [PosteriorThresholds](PosteriorThresholds.lean) |
 | Exact binary count including duplicate and null reports | [BinaryTestCount](BinaryTestCount.lean) |
+| Unbounded test counts at a fixed fair prior | [UnboundedTests](UnboundedTests.lean) |
 | Conditional dispersion and weighted margin bound | [AuditBudget](AuditBudget.lean) |
 
 The averaging over outputs, sign-word count, projection construction
