@@ -13,6 +13,9 @@ one purchase opportunity. This permits an exact comparison with **both**
 fixed schedules and a description of **all** optimal randomized purchase
 rules, with the terminal action optimized given the available information.
 
+[Switching after a second report](switch-report.md) considers any finite
+action set and compares these savings under different joint laws.
+
 ## Two applications of the same margin identity
 
 With prior $p$ and a real loss table $L$, set
