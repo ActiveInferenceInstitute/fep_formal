@@ -11,6 +11,9 @@ optimal up to $t=1/3$. Its exact worst regret is
 $\max(0,(3t-1)/2)$. Below the threshold the original margin protects
 the decision. Above it the optimal action can change.
 
+For the distinct problem of improving on a fixed baseline, see
+[safe binary decisions](safe-report.md).
+
 ## Randomized action overlap
 
 Let $p$ and $q$ assign distributions over a finite action set to each
