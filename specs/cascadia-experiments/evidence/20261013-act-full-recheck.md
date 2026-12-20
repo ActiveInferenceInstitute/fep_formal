@@ -28,7 +28,7 @@ remain failures. The qualified candidate source was independently reviewed;
 unrelated working files and environments were preserved.
 
 The GEO checkout retains the run beneath `.geo-infer-test-results/runs/`
-using the identifiers above. Task command logs are under
+using the identifiers above. Task command logs are on GitVault under
 `Local/task-tmp/cascadia-real-gnn-20261013`.
 
 | Retained artifact | SHA-256 |
