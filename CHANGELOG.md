@@ -29,7 +29,7 @@
 - Expose fixed-prior mutual information for finite observation channels.
   Separate this diagnostic from optimized channel capacity and decision value.
 - Upgrade the development workspace and selector replay checks to Lean and
-  Mathlib 4.37.0. Keep the original pins and measurements in historical
+  Mathlib 4.37.1. Keep the original pins and measurements in historical
   verification records.
 
 - Solve for the [optimal binary channel](specs/mathematical-foundations/selector-budget/information/optimizer/README.md)

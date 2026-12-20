@@ -14,7 +14,7 @@ the custody record changes.
 The [Q7 manuscript identity review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
 covers the earlier FEP `2ba462405ad5d7c973a5578a09c3952ac3561f36` and GNN
 `aaf21d3273f60a667bf3f11fd14bc461f253823a` pair, not the stored W2 pair.
-Lean 4.37.0 checked 26 FEP modules and 12 Q7 theorems using only
+That replay used Lean version 4.37.0 to check 26 FEP modules and 12 Q7 theorems using only
 standard axioms. The receipt establishes static
 coefficient-approximation and real-arithmetic bounds. It records
 `runtime_execution_verified: false`. Local verification on macOS arm64 used the
