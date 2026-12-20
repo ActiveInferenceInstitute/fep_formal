@@ -67,12 +67,12 @@ SSD-closure, immutable-whole-workspace or full-release approval.
 The archive and comparisons are in GEO_INFER's
 `GEO-INFER-ACT/examples/cascadia/data/`. The private companion editions stay
 in LectureCreate's ignored `output/`. Local transcripts are preserved under
-GitVault `Local/task-tmp/cascadia-matrix-direct-20261014`; the independent
+the original `Local/task-tmp/cascadia-matrix-direct-20261014`; the independent
 review and manual QA belong to `.omo/evidence/cascadia-matrix-publication` in
 this checkout. The first matrix/companion editions remain preserved after the
 mobile-template correction; the final edition has the `_v2` suffix.
 
-The original GitVault UUID and external Python prefix/base-prefix bindings
+The original volume UUID and external Python prefix/base-prefix bindings
 were verified before resumed writes. Interrupted commands with missing
 session handles were treated as inconclusive and rerun; no replacement
 checkout, controller or preview server was created. Earlier failed gates,

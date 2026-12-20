@@ -50,7 +50,7 @@ Lean is pinned to 4.35.0 and Mathlib revision
 The native receipt and copied validation bind those exact local owners, rather
 than the unchanged baseline Git HEAD. At that premerge checkpoint, full-suite-2 ended with a coverage database
 open error and missing XML; it is retained as failed. Full-suite-3 was stopped
-to avoid exhausting GitVault after 827 passes and two skips; it is not a full
+to avoid exhausting disk space after 827 passes and two skips; it is not a full
 pass. The fresh complete retry
 supplies the Python result above; no partial run is counted as a full pass.
 The first serial run retained one continuous-parser failure and was stopped

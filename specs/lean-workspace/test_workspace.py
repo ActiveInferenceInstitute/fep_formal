@@ -53,6 +53,33 @@ class WorkspaceTests(unittest.TestCase):
     def lock(self):
         return workspace.project_lock(self.repo, Path("lean/lakefile.toml"))
 
+    def test_explicit_scope_keeps_unavailable_repositories(self):
+        manifest = self.root / "repos.json"
+        entry = dict(self.repo, visibility="private")
+        absent = dict(entry, nameWithOwner="example/other", path=str(self.root / "missing"))
+        manifest.write_text(json.dumps({"repos": [entry, absent]}))
+        result = workspace.inventory(manifest)
+        self.assertEqual(result["manifest_sha256"], workspace.digest(manifest))
+        first, second = result["repositories"]
+        self.assertEqual(first["state"], "scanned")
+        self.assertEqual(second["state"], "missing")
+        self.assertEqual(first["projects"], [self.lock()])
+
+    def test_scope_rejects_empty_or_duplicate_repositories(self):
+        manifest = self.root / "repos.json"
+        for entries in ([], [self.repo, self.repo]):
+            manifest.write_text(json.dumps({"repos": entries}))
+            with self.assertRaises(ValueError):
+                workspace.inventory(manifest)
+
+    def test_lock_refuses_external_package(self):
+        project = self.lock()
+        with workspace.repository_operation(project):
+            self.assertTrue((self.root / ".git/lean-workspace.lock").is_file())
+        project["directory"] = str(self.root.parent)
+        with self.assertRaises(ValueError), workspace.repository_operation(project):
+            self.fail("external package was admitted")
+
     def test_aligned_core_needs_no_mathlib(self):
         self.assertEqual(workspace.check_project(self.lock())["state"], "aligned")
 
