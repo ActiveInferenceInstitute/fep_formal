@@ -9,7 +9,7 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
-## Four extensions
+## Five extensions
 
 | Question | Result and reproduction guide |
 | --- | --- |
@@ -17,6 +17,7 @@ describes the independent comparison modules and their checker.
 | How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. |
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
 | What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. |
+| When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives
