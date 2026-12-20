@@ -427,14 +427,14 @@ def test_h2_7_r0_uses_the_pinned_lean_mathlib_environment() -> None:
     # Frozen acceptance retains that earlier epoch; these native probes must
     # use the actual current compiler, without reissuing the old decision.
     assert (LEAN_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip() == (
-        "leanprover/lean4:v4.37.0"
+        "leanprover/lean4:v4.37.1"
     )
     manifest = json.loads((LEAN_ROOT / "lake-manifest.json").read_text("utf-8"))
     mathlib = next(
         package for package in manifest["packages"] if package["name"] == "mathlib"
     )
-    assert mathlib["rev"] == "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
-    assert mathlib["inputRev"] == "v4.37.0"
+    assert mathlib["rev"] == "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
+    assert mathlib["inputRev"] == "v4.37.1"
     result = run_lake_lean_probe(
         ["env", "lean", "--version"],
         cwd=LEAN_ROOT,
@@ -450,8 +450,8 @@ def test_h2_7_r0_uses_the_pinned_lean_mathlib_environment() -> None:
     # by host (the CI runner is x86_64-linux, local hosts may be aarch64-darwin)
     # and is not part of the source-bound environment claim the receipt records.
     version_line = result.stdout.strip()
-    assert version_line.startswith("Lean (version 4.37.0, "), version_line
-    assert "commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)" in version_line
+    assert version_line.startswith("Lean (version 4.37.1, "), version_line
+    assert "commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)" in version_line
 
 
 def test_h2_7_r0_surface_and_orientation_are_exact_and_fail_closed() -> None:

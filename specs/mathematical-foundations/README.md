@@ -9,6 +9,28 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+[Can finite decisions certify recovery?](decision-sufficiency.md) connects
+[arbitrary finite actions](finite-actions.md) to information preservation
+using at most one two-action comparison per state and output. The same
+tests bound the value lost by approximate recovery. A [fixed family](fixed-posterior-tests.md)
+can also be chosen before the second channel is known. Its size is
+optimal for binary states. The [normalized midpoint tests](sharp-calibration.md)
+attain the best possible uniform error coefficient even against all
+binary tests. An [exact solver](decision-design/README.md)
+compares count and robustness on small higher-dimensional examples. The
+[feedback proof](adaptive-recovery.md) controls terminal risk for a simulated
+policy at any finite depth. A [policy reversal](policy-distortion.md)
+shows why preserving every state decision can still change the one-step
+expected free energy and posterior policy odds. The
+[joint bound](mixture-recovery.md) controls the resulting change in
+terminal risk when a sampled plan is then executed under feedback.
+[Online replanning](replanning.md) lets each policy randomize again
+after every action and report.
+The [preference correction](preference-correction.md) restores policy
+comparisons, establishes a minimax property and proves an obstruction
+when no decoder exists. The [cascade identity](refinement-cascade.md)
+computes how much a sequence of corrections adds to each policy score.
+
 [Observation models, perturbations and estimator choice](continuity.md) separates
 normalization, directed information on realized paths, a finite one-step
 policy stability bound and covariance optimality under normal equations.
@@ -151,8 +173,8 @@ directed currents. State both experiments and their starting laws.
 ## Implementation matrix
 
 The planning baseline is [2c013aaf87](https://github.com/ActiveInferenceInstitute/fep_formal/commit/2c013aaf8797791644d837c5d8396e446cf7b529).
-The proof environment uses Lean and Mathlib v4.37.0 with Mathlib at
-`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. The assertions below concern
+The proof environment uses Lean and Mathlib v4.37.1 with Mathlib at
+`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The assertions below concern
 the finite or measure-theoretic laws stated in the linked code. Topic
 membership and scientific classifications remain unchanged. The associated
 pull request records the tested tree and the [research contract](../../docs/design/fep-research-program/research-contract.md)

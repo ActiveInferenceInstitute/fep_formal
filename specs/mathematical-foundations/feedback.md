@@ -302,7 +302,7 @@ case before broadening a hypothesis. Convergence to a normalized hard optimum
 requires positive surviving mass. No conclusion about convergence of infinite-horizon control
 or the dynamics of an organism follows.
 
-Use Lean 4.37.0 with Mathlib `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`.
+Use Lean 4.37.1 with Mathlib `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`.
 Review the public consumer, axiom output, independent finite enumerations,
 generated projections and repository verification logs together. In
 particular, ask which conditional variable is being reconstructed and
