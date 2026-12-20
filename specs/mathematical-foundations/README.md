@@ -9,18 +9,36 @@ an intermediate proof and two ways to test the statement. The
 derivations. The [finite decision guide](../finite-map-information/README.md)
 describes the independent comparison modules and their checker.
 
+## Start with a policy reversal
+
+Download the [research workbench](research-workbench.html) and open it
+offline. The first experiment changes the favored policy just by refining
+the right half of an observation grid. Correct for bin width, carry the
+grid into a loss calculation and see how much resolution a longer horizon
+requires. The [walkthrough](workbench/README.md) explains the six experiments,
+saved examples and searchable Lean sources.
+
+For a quick check without Lean, run the following from the repository root
+with the project Python interpreter on your path.
+
+```bash
+bash specs/mathematical-foundations/verify_decision_policy.sh --list
+bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution --numerical
+```
+
 ## Four extensions
 
 | Question | Result and reproduction guide |
 | --- | --- |
 | How much reconstruction error can binary decisions miss? | [Geometric calibration](geometric-calibration.md) gives a universal lower bound and sharp factors 3 and 4 for two four-report geometries. |
-| How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. |
+| How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. The [budget curve](decision-design/perturbed-line.md) shows what a fourth test can buy. |
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
-| What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. |
+| What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. The [resolution rule](resolution-to-return.md) carries the error through replanning to discounted loss. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
-the repository root for the common Lean replay. Each guide also gives
-an independent numerical or exact arithmetic check. The two square
+the repository root for the common Lean replay. The [replay guide](replay/README.md)
+explains how to select proof groups, include independent arithmetic checks,
+record a run and detect a stale result. The two square
 examples have different state spaces and answer different questions.
 
 ## Finite tests and feedback

@@ -44,6 +44,7 @@ can share notation and still have different arguments.
 | [Documentation map](../docs/README.md) | Operator guides, reference, development, integrations, research, publication and reviews |
 | [Formalism coverage](../docs/formalism-coverage.md) | Generated topic, declaration, maturity and relationship inventory |
 | [Formalism atlas](../docs/formalism-atlas.html) | Offline interactive exploration of the same reviewed graph; download and open the HTML locally |
+| [Research workbench](../specs/mathematical-foundations/research-workbench.html) | Download and open offline to reverse a policy choice, design a sensor, vary the time horizon and search the Lean proofs. Start with the [worked example](../specs/mathematical-foundations/workbench/README.md). |
 | [Interactive finite experiments](../specs/mathematical-foundations/README.md#six-experiments) | Download one offline lab, vary the assumptions and print a six-page companion to the paper |
 | [Mathematical methods](../docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
 | [GNN interoperability](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
