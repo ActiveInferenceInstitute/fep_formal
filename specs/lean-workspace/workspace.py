@@ -9,9 +9,9 @@ import json
 import os
 import re
 import subprocess
-import sys
 import time
 import tomllib
+from contextlib import contextmanager
 from pathlib import Path
 
 TOOLCHAIN = "leanprover/lean4:v4.37.1"
@@ -60,45 +60,35 @@ def project_lock(repo: dict, config: Path) -> dict:
     }
 
 
-def inventory(vault: Path) -> dict:
-    scope = json.loads(
-        execute(
-            [
-                str(vault / "_tools/vault"),
-                "repos",
-                "--limit",
-                "1000",
-                "--format",
-                "json",
-            ],
-            vault,
-            120,
-        )
-    )
-    next_offset = scope.get("next_offset")
-    while next_offset is not None:
-        page = json.loads(
-            execute(
-                [
-                    str(vault / "_tools/vault"),
-                    "repos",
-                    "--offset",
-                    str(next_offset),
-                    "--limit",
-                    "1000",
-                    "--format",
-                    "json",
-                ],
-                vault,
-                120,
-            )
-        )
-        if page["manifest_generated"] != scope["manifest_generated"]:
-            raise ValueError(
-                "GitVault scope changed during pagination; retry inventory"
-            )
-        scope["repos"].extend(page["repos"])
-        next_offset = page.get("next_offset")
+@contextmanager
+def repository_operation(project: dict):
+    """Serialize local coordinators across all linked worktrees of a repository."""
+    import fcntl
+
+    root = Path(project["repository_path"]).resolve(strict=True)
+    top = execute(["git", "rev-parse", "--show-toplevel"], root)
+    if Path(top).resolve() != root or not Path(project["directory"]).resolve().is_relative_to(root):
+        raise ValueError("package is outside its repository")
+    common = execute(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], root)
+    path = Path(common) / "lean-workspace.lock"
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def inventory(manifest: Path) -> dict:
+    """Read a single local snapshot of the explicitly selected repositories."""
+    raw = manifest.read_bytes()
+    scope = json.loads(raw)
+    if not isinstance(scope.get("repos"), list) or not scope["repos"]:
+        raise ValueError("provide a nonempty repos list")
+    seen = set()
+    for repo in scope["repos"]:
+        root = Path(repo["path"])
+        if not root.is_absolute() or repo["nameWithOwner"] in seen:
+            raise ValueError("require absolute paths and unique repository names")
+        seen.add(repo["nameWithOwner"])
     rows = []
     for repo in scope["repos"]:
         root = Path(repo["path"])
@@ -107,6 +97,9 @@ def inventory(vault: Path) -> dict:
             rows.append({**row, "state": "missing", "projects": []})
             continue
         try:
+            top = execute(["git", "rev-parse", "--show-toplevel"], root)
+            if Path(top).resolve() != root.resolve():
+                raise ValueError("expected a repository root")
             files = execute(["git", "ls-files", "-z"], root).split("\0")
             configs = [
                 Path(p)
@@ -132,11 +125,12 @@ def inventory(vault: Path) -> dict:
     return {
         "schema_version": 1,
         "observed": time.time(),
-        "manifest_generated": scope["manifest_generated"],
+        "manifest_generated": scope.get("manifest_generated"),
+        "manifest_sha256": hashlib.sha256(raw).hexdigest(),
         "required_toolchain": TOOLCHAIN,
         "required_mathlib_revision": MATHLIB_REV,
         "collection_complete": False,
-        "scope": "Tracked sources in the current GitVault manifest; missing/unavailable repositories remain explicit.",
+        "scope": "Tracked sources in the selected local manifest; missing/unavailable repositories remain explicit.",
         "repositories": rows,
     }
 
@@ -321,16 +315,16 @@ def build_project(project: dict, log_dir: Path, elan: str, timeout: int) -> dict
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["inventory", "workspace", "check", "build"])
-    parser.add_argument("--vault", type=Path)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--input", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--elan", default="elan")
     parser.add_argument("--timeout", type=int, default=1800)
     args = parser.parse_args()
     if args.action == "inventory":
-        if args.vault is None:
-            parser.error("--vault is required for inventory")
-        data = inventory(args.vault.resolve())
+        if args.manifest is None:
+            parser.error("--manifest is required for inventory")
+        data = inventory(args.manifest.resolve())
         args.output.write_text(json.dumps(data, indent=2) + "\n")
         return int(any(r["state"] != "scanned" for r in data["repositories"]))
     if args.input is None:
@@ -347,25 +341,12 @@ def main() -> int:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         log_dir = args.output.parent / "build-logs"
         log_dir.mkdir(exist_ok=True)
-        if args.vault is None:
-            parser.error("--vault is required for guarded builds")
-        sys.path.insert(0, str(args.vault.resolve() / "_tools"))
-        from vault_locks import repository_operation
-        from vaultlib import configuration
-
-        cfg = configuration(args.vault.resolve() / "vault.toml")
         results = []
         for project in projects:
             if project["mode"] != "account":
                 results.append(build_project(project, log_dir, args.elan, args.timeout))
                 continue
-            with repository_operation(
-                cfg,
-                project["repository"],
-                "lean-workspace-build",
-                working_copy=Path(project["repository_path"]),
-                wait=True,
-            ):
+            with repository_operation(project):
                 results.append(build_project(project, log_dir, args.elan, args.timeout))
     missing = [
         r["nameWithOwner"] for r in data["repositories"] if r["state"] != "scanned"
