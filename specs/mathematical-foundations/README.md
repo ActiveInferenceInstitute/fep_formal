@@ -26,7 +26,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --list
 bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution --numerical
 ```
 
-## Four extensions
+## Five extensions
 
 | Question | Result and reproduction guide |
 | --- | --- |
@@ -34,6 +34,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. The [budget curve](decision-design/perturbed-line.md) shows what a fourth test can buy. |
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
 | What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. The [resolution rule](resolution-to-return.md) carries the error through replanning to discounted loss. |
+| When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. The [replay guide](replay/README.md)
