@@ -12,13 +12,18 @@ describes the independent comparison modules and their checker.
 [Can finite decisions certify recovery?](decision-sufficiency.md) connects
 [arbitrary finite actions](finite-actions.md) to information preservation
 using at most one two-action comparison per state and output. The same
-tests bound the value lost by approximate recovery. The
+tests bound the value lost by approximate recovery. A [fixed family](fixed-posterior-tests.md)
+can also be chosen before the second channel is known. Its size is
+optimal for binary states. The
 [feedback proof](adaptive-recovery.md) controls terminal risk for a simulated
 policy at any finite depth. A [policy reversal](policy-distortion.md)
 shows why preserving every state decision can still change the one-step
 expected free energy and posterior policy odds. The
 [joint bound](mixture-recovery.md) controls the resulting change in
 terminal risk when a sampled plan is then executed under feedback.
+The [preference correction](preference-correction.md) restores policy
+comparisons, establishes a minimax property and proves an obstruction
+when no decoder exists.
 
 [Observation models, perturbations and estimator choice](continuity.md) separates
 normalization, directed information on realized paths, a finite one-step

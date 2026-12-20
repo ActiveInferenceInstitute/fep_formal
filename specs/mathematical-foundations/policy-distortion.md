@@ -72,9 +72,10 @@ row entropy shifts every policy by the same amount.
 
 ## Which preference law cancels a change of labels?
 
-This section is an analytical corollary with a numerical check. The Lean
-results above use the original pushforward of preferences. Here we allow
-the preference law itself to change and ask when that is necessary.
+The [minimax correction](preference-correction.md) proves the following
+formula in Lean and extends it to arbitrary competing preferences.
+Here is the direct calculation when the conditional proportions of the
+sublabels are fixed.
 
 Consider a decodable refinement with row entropies $h_y=H(G(\cdot\mid y))$.
 Take strictly positive original preferences $q$. Require the new preference

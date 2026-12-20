@@ -4,19 +4,23 @@ set -euo pipefail
 cd "$(dirname "$0")/../../lean"
 src=../specs/mathematical-foundations
 lake build FepSketches.decision_risk FepSketches.active_inference \
-  FepSketches.path_thermodynamics FepSketches.information_geometry FepSketches.policy_tree
+  FepSketches.path_thermodynamics FepSketches.information_geometry FepSketches.policy_tree \
+  FepSketches.controlled_markov FepSketches.variational_duality
 out=$(mktemp -d "${TMPDIR:-/tmp}/fep-decision.XXXXXXXX")
 trap 'rm -rf "$out"' EXIT
 path=$(lake env printenv LEAN_PATH)
 export LEAN_PATH="$out:$path"
 for module in BinaryObservation JointRiskMargins FiniteActions DecisionSufficiency \
               ObservationLoss PolicyDistortion DecisionPolicy AdaptiveRecovery \
-              PolicyStability MixtureRecovery; do
+              PolicyStability MixtureRecovery PreferenceCorrection ConditionalRefinement \
+              UniversalCorrection PosteriorSeparation PosteriorThresholds BinaryTestCount \
+              AuditBudget PosteriorDesign; do
   echo "Building $module"
   lean -DwarningAsError=true -R "$src" -o "$out/$module.olean" "$src/$module.lean"
 done
 for checks in FiniteActionsChecks PolicyDistortionChecks DecisionSufficiencyChecks AdaptiveRecoveryChecks \
-              MixtureRecoveryChecks; do
+              MixtureRecoveryChecks PreferenceCorrectionChecks PosteriorSeparationChecks \
+              PosteriorThresholdsChecks BinaryTestCountChecks PosteriorDesignChecks; do
   lean -DwarningAsError=true "$src/$checks.lean" | tee "$out/$checks.log"
 done
 python3 - "$src" "$out" <<'PY'
@@ -28,7 +32,10 @@ src, out = map(Path, sys.argv[1:])
 expected = set()
 for name in ("FiniteActions", "DecisionSufficiency", "PolicyDistortion",
              "DecisionPolicy", "AdaptiveRecovery", "PolicyStability", "MixtureRecovery",
-             "PolicyDistortionChecks"):
+             "PreferenceCorrection", "ConditionalRefinement", "UniversalCorrection",
+             "PosteriorSeparation", "PosteriorThresholds", "BinaryTestCount",
+             "AuditBudget", "PosteriorDesign",
+             "PolicyDistortionChecks", "PreferenceCorrectionChecks"):
     prefix = name if name.endswith("Checks") else f"FEP.{name}"
     for theorem in re.findall(r"^theorem (\w+)", (src / f"{name}.lean").read_text(), re.M):
         expected.add(f"{prefix}.{theorem}")
