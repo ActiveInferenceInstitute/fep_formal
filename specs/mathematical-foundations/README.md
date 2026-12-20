@@ -22,6 +22,7 @@ describes the independent comparison modules and their checker.
 | What if the gains depend on an unknown shared condition? | [Two operating conditions](mixture-report.md) shows why a lottery over at most two subsets attains minimax regret under a hard cap. |
 | Can more worlds force larger lotteries? | [Finite shared uncertainty](simplex-report.md) gives matching prices for any finite family and examples requiring one draw per world. |
 | When does changing actions help, and can the value transfer? | [Switching after a second report](switch-report.md) relates signed savings to changed actions and bounds the effect of changing the joint law. |
+| How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. Each guide also gives
