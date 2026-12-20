@@ -57,6 +57,9 @@ If a rule is optimal at a nonnegative fee $c$, the same rule minimizes
 fee-free risk subject to usage at most its own $B$. The attained bound
 is $R^*-cB$. This certificate requires a rule attaining the given budget.
 
+This constrains expected usage. For simultaneous offers with a fixed
+number of slots, see the [hard capacity calculation](capacity-report.md).
+
 ## A fractional budget
 
 Predict a fair bit with unit error cost. With probability $1/3$, independently
