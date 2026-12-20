@@ -14,6 +14,9 @@ condition by $1/3$ makes each inspection worth $1/3$ on average, while
 an informed decision is worth $2/3$. The lottery probability and the
 weight used to prove its optimality differ.
 
+For a finite family of gain vectors, [the simplex argument](simplex-report.md)
+shows how a third world can make two draws insufficient.
+
 ## What the observer knows
 
 The free reports have arrived. Use the conditional net gains in
