@@ -135,6 +135,30 @@ def test_repository_metadata_agrees_on_one_release() -> None:
             "fep-formal==9.9.9",
             "dependency",
         ),
+        (
+            "pyproject.toml",
+            "requires = [",
+            'requires = ["setuptools>=77.0.3"] # ',
+            "pyproject.toml build system must require setuptools>=84.1.0",
+        ),
+        (
+            "compat/fep-lean/pyproject.toml",
+            "requires = [",
+            'requires = ["setuptools>=77.0.3"] # ',
+            "compat/fep-lean/pyproject.toml build system must require setuptools>=84.1.0",
+        ),
+        (
+            "pyproject.toml",
+            "requires = [",
+            'requires = "setuptools>=84.1.0" # ',
+            "pyproject.toml build system must require setuptools>=84.1.0",
+        ),
+        (
+            "src/fep_formal/output/release_bundle/_constants.py",
+            "_MINIMUM_SPDX_SETUPTOOLS_REQUIREMENT = ",
+            "_UNRELATED = ",
+            "release bundle lacks the setuptools build requirement",
+        ),
         ("CITATION.cff", "date-released: ", "date-released: 1999-01-01 #", "CITATION"),
         (
             "docs/manuscript/config.yaml",

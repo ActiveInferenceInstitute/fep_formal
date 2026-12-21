@@ -146,7 +146,7 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert bundle_module._license_metadata_errors(tmp_path) == (
-        "Python build system must require setuptools>=77.0.3",
+        "Python build system must require setuptools>=84.1.0",
         "Python package license must be CC-BY-4.0",
         "Python package version must be 2.2.0",
     )

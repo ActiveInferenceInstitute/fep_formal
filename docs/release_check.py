@@ -304,7 +304,20 @@ def _metadata(read: Callable[[str], str]) -> tuple[Release, list[str], str]:
         for source, value in dates.items()
         if value != release.date
     ]
-    compatibility = tomllib.loads(read("compat/fep-lean/pyproject.toml"))["project"]
+    manifests = {
+        path: tomllib.loads(read(path))
+        for path in ("pyproject.toml", "compat/fep-lean/pyproject.toml")
+    }
+    requirement = _assignment(read(_CONSTANTS), "_MINIMUM_SPDX_SETUPTOOLS_REQUIREMENT")
+    if not requirement:
+        errors.append("release bundle lacks the setuptools build requirement")
+    else:
+        for path, manifest in manifests.items():
+            build = manifest.get("build-system")
+            requires = build.get("requires") if isinstance(build, dict) else None
+            if not isinstance(requires, list) or requirement not in requires:
+                errors.append(f"{path} build system must require {requirement}")
+    compatibility = manifests["compat/fep-lean/pyproject.toml"]["project"]
     if compatibility.get("dependencies") != [f"fep-formal=={release.version}"]:
         errors.append(
             "compat/fep-lean/pyproject.toml dependency must match the canonical version"
