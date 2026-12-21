@@ -255,7 +255,10 @@ def test_current_post_h3_terminal_is_still_refused_without_mutation(
     assert before == _production_snapshot()
 
 
-@pytest.mark.parametrize("tamper", ("none", "append", "ceiling", "exception", "rule"))
+@pytest.mark.parametrize(
+    "tamper",
+    ("none", "append", "ceiling", "exception", "rule", "setuptools", "mixed"),
+)
 def test_function_ratchet_metadata_reversal_authenticates_complete_profile(
     tamper: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -276,7 +279,11 @@ def test_function_ratchet_metadata_reversal_authenticates_complete_profile(
     assert hashlib.sha256(normalized).hexdigest() == (
         "b2453f4ba90d7d959bcb84c8c91848d4ee7dcd4bcf786f148b7c4beac4c59ec3"
     )
+    requirement = b'requires = ["setuptools>=84.1.0"]'
+    assert live.count(requirement) == 1
     if tamper == "none":
+        prior = live.replace(requirement, b'requires = ["setuptools>=77.0.3"]', 1)
+        assert function_ratchet_metadata_predecessor(prior) == predecessor
         assert function_ratchet_metadata_predecessor(predecessor) == predecessor
         assert historical_metadata_bytes(REPO_ROOT, live) == historical_metadata_bytes(
             REPO_ROOT, predecessor
@@ -284,6 +291,12 @@ def test_function_ratchet_metadata_reversal_authenticates_complete_profile(
     else:
         changed = {
             "append": live + b"\n# unreviewed metadata\n",
+            "setuptools": live.replace(
+                requirement, b'requires = ["setuptools>=84.0.0"]'
+            ),
+            "mixed": live.replace(
+                b'target-version = "py311"', b'target-version = "py310"'
+            ),
             "ceiling": live.replace(b"max-statements = 100", b"max-statements = 101"),
             "exception": live + b'"tests/extra.py" = ["PLR0915"]\n',
             "rule": live.replace(
