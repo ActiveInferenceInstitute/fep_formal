@@ -624,11 +624,16 @@ def _floor_profile_digest(live: bytes) -> str:
 
 
 def _python_floor_metadata_predecessor(live: bytes) -> bytes:
-    """Reverse only the reviewed Python 3.11/Pillow 13 packaging delta."""
-    # Reverse only the Ruff floor successor whose entire preimage is sealed.
-    # Unknown metadata still fails the historical authentication below.
+    """Reverse the reviewed packaging changes for historical fixture checks."""
+    # The setuptools change followed Ruff's move to py311. Reverse both
+    # only when the entire candidate matches the sealed Python floor profile.
     ruff_current = b'target-version = "py311"\n'
     ruff_predecessor = live.replace(ruff_current, b'target-version = "py310"\n', 1)
+    build_current = b'requires = ["setuptools>=84.1.0"]\n'
+    if ruff_predecessor.count(build_current) == 1:
+        ruff_predecessor = ruff_predecessor.replace(
+            build_current, b'requires = ["setuptools>=77.0.3"]\n', 1
+        )
     if (
         live.count(ruff_current) == 1
         and _floor_profile_digest(ruff_predecessor) == _FLOOR_PYPROJECT_SHA256

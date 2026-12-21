@@ -10,6 +10,7 @@ actually ships, and it is fully checked by
 | Requirement | Checked by |
 | --- | --- |
 | One version across `pyproject.toml`, `compat/fep-lean/pyproject.toml` (including its dependency/extras), `src/fep_formal/__init__.py`, `CITATION.cff`, `docs/manuscript/config.yaml`, `config/settings.yaml`, `.aii/config.yaml`, `uv.lock` and the release-bundle constants | `release_check.py` |
+| The build requirements in both distribution manifests include `setuptools>=84.1.0` as specified by the release bundle | `release_check.py` |
 | One release date across `CITATION.cff`, `docs/manuscript/config.yaml`, `.aii/config.yaml` and the release-bundle constants | `release_check.py` |
 | A `## X.Y.Z — YYYY-MM-DD — title` section in `CHANGELOG.md` | `release_check.py` |
 | Clean working tree; `HEAD` matches the live `refs/heads/main` advertised by `origin` and the canonical `ActiveInferenceInstitute/fep_formal` GitHub `refs/heads/main` commit. | `release_check.py --hosted` |
@@ -40,7 +41,7 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` and GNN
+names FEP `424d80972dbe263b2a2086955e44b16a3dae220b` and GNN
 `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
@@ -50,7 +51,7 @@ and a fresh native Q7 receipt compiled and independently verified against that
 same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
-The [Q7 toolchain patch review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
+The [Q7 package build review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
 records the projection checks for the stored pair.
 The [Q7 manuscript identity review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
 records local compilation and axiom checks for the earlier FEP
