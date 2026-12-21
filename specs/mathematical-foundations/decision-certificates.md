@@ -2,10 +2,12 @@
 
 A small perturbation can lower the number of tests while making every
 minimum menu fragile. On the five [perturbed rows](decision-design/examples/near-line.json),
-**adding a fourth test improves the best worst-case gap by a factor of
-more than 272 billion**. A fifth test cannot improve it further.
+**redesigning the menu with a budget of four improves the best worst-case
+gap by a factor of more than 272 billion** over the best three-test menu.
+Appending a fourth test to a fixed menu would retain its smallest gap
+or lower it. At the redesigned four-test optimum no larger budget helps.
 
-The [Lean proofs](DecisionCertificates.lean) compare explicit rational
+The [Lean certificates](DecisionCertificates.lean) compare explicit rational
 witnesses against arbitrary finite menus with real entries. Each test
 has two action costs between zero and one for each hidden state. The
 objective is the minimum absolute conditional loss difference across
@@ -14,13 +16,19 @@ must have a test with strictly opposite rankings.
 
 | Posterior table | Test budget | Best worst-case gap | Lean theorem |
 | --- | ---: | ---: | --- |
-| [Square](decision-design/examples/square.json) | 2, minimum | $1/6$ | `square_optimal` |
+| [Square](decision-design/examples/square.json) | Any budget at least 2 | $1/6$ | `square_curve` |
 | [Line](decision-design/examples/line.json) | 4, minimum | $1/11$ | `line_optimal` |
 | Line | Any budget at least 4 | $1/11$ | `line_best` |
 | [Perturbed line](decision-design/examples/near-line.json) | 3, minimum | $1/2999999999995$ | `nearLine_optimal` |
 | Perturbed line | Any budget at least 4 | $41666666667/458333333333$ | `nearLine_best` |
 
-A budget permits using fewer tests. The unperturbed rows are
+A budget permits using fewer tests. The [complete curves](DecisionFrontier.lean)
+`square_curve`, `line_curve` and `nearLine_curve` cover every natural-number
+budget, including smaller infeasible ones. They represent infeasibility
+by a zero boundary. The minimum-count results exclude all smaller
+strict covers, even tests with ties on other rows.
+
+The unperturbed rows are
 $(i/8,1/4,(6-i)/8)$ for $i=0,\ldots,4$. The perturbation transfers
 $10^{-12}$ from the last to the middle coordinate of row 1. Its
 $\ell_1$ size is $2\cdot10^{-12}$.
@@ -34,15 +42,16 @@ $\max(a_x,0)$ and $\max(-a_x,0)$, by `box_iff_loss`. A positive score
 favors action zero.
 
 `realizes` connects the row problem to a finite prior and experiment.
-Require the table to contain the posterior of every positive-mass
-report. Repetitions are harmless and reports with zero mass need no
-row. Multiplying each conditional gap by its report mass gives the
+Use one indexed row per distinct occupied posterior. Several reports
+can map to the same row. Duplicating an indexed row would make
+`Covers` impossible, since a test cannot assign two different signs to
+the same posterior. Reports with zero mass need no row. Multiplying each conditional gap by its report mass gives the
 joint-risk gap. Thus a covering menu implements bounded tests satisfying
 [posterior separation](PosteriorSeparation.lean). The
 [fixed-test criterion](fixed-posterior-tests.md) then detects failure
 of recovery on the prior support under any stochastic post-processing.
-For minimum counts on a particular experiment, use exactly its distinct
-occupied posteriors. Extra rows may impose additional constraints.
+Additional distinct rows may impose extra constraints, so a minimum for
+an enlarged table need not be the minimum for the experiment.
 
 The conditional margin controls perturbations. By `score_lipschitz`
 and `perturb`, changing each row by at most $\varepsilon$ in $\ell_1$
@@ -100,6 +109,23 @@ to find. The Lean proof handles the constant word by its zero load.
   are $(208333333333,250000000000)/458333333333$. Whatever the other
   signs, this bounds every separator of those two rows.
 
+## General budgets and perturbations
+
+At a positive target margin, `saturation` proves that a budget of
+$m-1$ or more suffices exactly when every pair admits a separator with
+that margin on **all** $m$ rows. The proof recursively splits row sets
+while keeping the margin constraint global. A pair for which every
+separator has some row with gap at most $b$ gives a matching upper bound
+via `hard_pair`. This justifies the [solver's stopping rule](decision-design/README.md).
+
+For two tables with the same row indices, `boundary_lipschitz` proves
+that the change of each finite optimum is bounded by the largest
+row-wise $\ell_1$ displacement. It assumes attainment of positive
+optima and uses zero for infeasible budgets. The minimum feasible count
+can jump even while all these boundaries vary continuously. The
+[analytical perturbation family](decision-design/perturbed-line.md)
+exhibits both effects and locates a change in the limiting pair.
+
 ## Reproduce the checks
 
 From this directory, use the standard library and the repository's
@@ -107,6 +133,7 @@ pinned Lean environment.
 
 ```bash
 python3 -IB check_decision_certificates.py
+python3 -IB decision-design/test_frontier.py -v
 bash verify_decision_policy.sh
 ```
 
@@ -117,14 +144,17 @@ fractions, exhausts subsets of strict cuts through the proposed
 minimum size and checks the weighted pair witnesses. It also compares
 the [retained certificate](decision-design/near-line-certificate.json)
 and regenerates the marked Lean block in memory for a byte comparison.
-Negative probes change the input rows, word inventory, primal vectors,
-dual weights, menu, claimed margin, pair multiset and generated proof.
+One negative probe reverses the certificate's row order while leaving
+the input JSON unchanged. Others change the word inventory, primal
+vectors, dual weights, menu, claimed margin, pair multiset and generated
+proof.
 
 Lean checks all seven square and fifteen perturbed-line primal and
 dual witnesses, the explicit menus, and the optimality arguments.
 The original line uses its affine parametrization and one hard pair
-directly. The [axiom audit](DecisionCertificatesChecks.lean) covers
-every public theorem, including each generated cut. The proof uses
+directly. The [certificate audit](DecisionCertificatesChecks.lean)
+and [frontier audit](DecisionFrontierChecks.lean) cover every public
+theorem, including each generated cut. The proof uses
 ordinary kernel reduction and rational arithmetic tactics. Neither
 solver correctness nor the Python search is an assumption of the Lean
 theorems. Python checks correspondence with the input files. The
