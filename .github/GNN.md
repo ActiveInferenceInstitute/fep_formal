@@ -11,7 +11,12 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [Q7 toolchain patch review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
+The [package build review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
+binds FEP `424d80972dbe263b2a2086955e44b16a3dae220b` to the same six GNN
+owner files. The three changed FEP owners define or check the setuptools
+requirement for both distributions.
+
+The earlier [Q7 toolchain patch review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
 binds FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` to the GNN revision
 above. Four FEP owner digests changed. Both model signatures were renewed.
 

@@ -1,13 +1,13 @@
 {
   "fep_lean": {
-    "commit": "7825eae937e65a2aa85b9f593455f12a0cac8ef7",
+    "commit": "424d80972dbe263b2a2086955e44b16a3dae220b",
     "owners": {
-      "compat/fep-lean/pyproject.toml": "6cb9d843c04e7061762e01932f3ab98d137930e25388254ed66fd60ac4c589c5",
+      "compat/fep-lean/pyproject.toml": "e582719997ebdaeedca7682666e5cea231f4bad7b6de19d7775c2cebd6f62c28",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
       "lean/lake-manifest.json": "5b9c286d64beaaca743ef2ebe426c03807f95a9fc5409d529e085738127912a3",
       "lean/lakefile.lean": "4205c07a437fd4571744b0df609cef74982505ac531771e0f15e9c6edf38dcf3",
       "lean/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
-      "pyproject.toml": "adaa2418277d739f0ae93b414118b62d60e6eba05eb1bfaab391506fb6423346",
+      "pyproject.toml": "42387b768cde3b97168e5b29f725f9eb020de06f0a0e99136dcaf3f784df5ee2",
       "specs/gnn-bridge-p1-finite-spike/projection.py": "fbfc63d13d38a319bc8c54b4969a2fbb7c96b5bae4f2d2c80facc5cfe35a527b",
       "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py": "70d29ff7ff68df98d4fb327fcd92383b8167602e563b0d5d766f35cc9aa5b1ea",
       "src/fep_formal/__init__.py": "51234b7d27e83406d8f0e6cae1faf16fe25432289c2d223d53c9fd4085fd4853",
@@ -170,7 +170,7 @@
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "30ea0477e74d7a669fb000c719a73cc04f080c1fedbfd39252fa1b0c0032075c",
+      "src/fep_formal/output/release_bundle/_constants.py": "d11cf33cd20e75369797c26490d89b9979522fd04c7ea50021ee51c72b95e6a6",
       "src/fep_formal/output/release_bundle/_core.py": "b6865534034bd9bb6ff58dfd4a73549c7ad3de8f630e9a21fd995b94eaad3d16",
       "src/fep_formal/output/release_bundle/_identity.py": "a72f4a49bcc74d41f5c7ed5b640cdcab0f5e152627023a51d99361fb2dbd8921",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
