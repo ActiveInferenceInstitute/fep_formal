@@ -51,6 +51,70 @@ Each action costs between zero and one. A plus sign means action zero is
 cheaper. A minus sign means action one is cheaper. With one distinct
 occupied posterior, no tests are needed and the margin is undefined.
 
+## Ask for the full budget curve
+
+The [frontier solver](frontier.py) solves a fresh design problem for
+each budget, reusing the same cut inventory and search layers. A larger
+budget permits replacing any earlier test. Simply appending tests to a
+fixed menu can only leave its worst gap unchanged or decrease it.
+
+```bash
+python3 -IB frontier.py examples/near-line.json > near-line-frontier.json
+python3 -IB verify_frontier.py examples/near-line.json near-line-frontier.json
+python3 -IB test_frontier.py -v
+```
+
+For the perturbed line, the optimal three-test menu includes `+-+--`.
+Four tests can replace it with better-separated cuts. The best gap
+rises from $1/2999999999995$ to $41666666667/458333333333$.
+The [full analytical family](perturbed-line.md) identifies the change
+in the limiting pair as the displacement increases.
+
+The deterministic JSON format is `decision-frontier/v1`. Row and state
+indices start at zero. Read rational strings as exact fractions, since
+a positive margin may be smaller than any positive binary64 number.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | The literal string `decision-frontier/v1` |
+| `points` | Distinct occupied posterior vectors in first-occurrence order, as arrays of rational strings |
+| `cuts` | Every nonconstant normalized word with its `dual` vector and `margin`. Exactly the positive-margin words have a `difference` vector |
+| `minimum` | The least feasible budget |
+| `frontier` | One object for each `budget` from 0 through $m-1$, containing its `menu` and `margin`. Each menu lists word keys into `cuts` |
+| `ceiling` | First `budget` attaining the unrestricted `margin` and lexicographically first limiting `pair` of row indices |
+
+An impossible budget has `menu: null` and `margin: null`. With one
+distinct occupied row the only entry has budget zero, an empty list
+for the menu and no margin. Its ceiling has budget zero and null pair
+and margin. For larger budgets reuse the last entry. On a plateau the
+solver retains a shortest optimal menu. Both JSON verifiers accept
+alternative valid witnesses, with the frontier verifier also checking
+the shortest length for each attained margin.
+
+The [input model](decision_data.py) records the original report-to-row
+map, using `None` for a zero-mass report. The immutable Python result
+also supports direct budget queries, action costs, and the inverse
+question of how many tests certify a given perturbation bound.
+
+```python
+from fractions import Fraction
+from runpy import run_path
+
+api = run_path("frontier.py")
+design, load = api["design"], api["load"]
+curve = design(load("examples/near-line.json"))
+three = curve.select(3)
+costs = [curve.cuts[word].losses() for word in three.menu]
+four = curve.robust_to(Fraction(1, 10**10))
+print(three.margin, four.budget, curve.problem.report_to_row)
+```
+
+`losses()` returns an exact cost pair for actions zero and one at each
+state. `robust_to(e)` selects the cheapest menu with margin **strictly**
+above $e$, or `None` if none qualifies. A singleton needs no tests.
+`solve_frontier(problem)` returns the same JSON-ready data as
+`design(problem).record()`.
+
 ## What the certificate proves
 
 Fix a prior and sensor. Consider every stochastic post-processing of the
@@ -61,8 +125,9 @@ holds precisely when no output mixes different posteriors. Therefore a
 menu detects every failure of recovery exactly when **every pair of
 distinct occupied posteriors has a strict separator**. To see necessity,
 merge only a missed pair. These are the separation criteria formalized
-in `FEP.PosteriorSeparation`. The optimization and certificates here are
-an independent finite computation.
+in `FEP.PosteriorSeparation`. The [formal design results](../decision-certificates.md) prove
+the general stopping criterion and three complete instance curves.
+The optimizer supplies independently checkable evidence for other inputs.
 
 Let $m$ be the number of distinct occupied beliefs $p_i$ in $d$ states.
 The two objectives are ordered.
@@ -134,6 +199,63 @@ size $k$ and score $b$ it exhausts two searches, for a cover of size at
 most $k-1$, and for one of size at most $k$ using only cuts with score
 strictly above $b$. Either success rejects the certificate.
 
+### Why the curve is complete
+
+Let $D(s)$ be the certified margin of word $s$ and let $B_k$ be the
+best worst gap using at most $k$ tests. For $m\ge2$ the unlimited
+optimum is
+
+$$
+B_\infty = \min_{i<j}\max_{s_i\ne s_j} D(s).
+$$
+
+The inner maximum measures the best test splitting the specified pair
+**while clearing its margin on every row**. Optimizing after discarding
+the other rows can give a larger answer. Each pair admits a positive
+margin by taking a coordinate threshold between the two values and
+avoiding all row coordinates. Any menu must split every pair, giving
+the upper bound. For the reverse direction, start with all rows in one
+class. Until each class is a singleton, take two rows still in the same
+class and a word splitting them at the displayed threshold. Each test
+increases the number of classes by at least one. Thus at most $m-1$
+tests attain the bound. The [Lean saturation theorem](../DecisionFrontier.lean)
+proves this implication at any positive threshold.
+
+The dynamic program continues until the pair bound is attained, keeping
+the highest margin from all depths so far. An unchanged value at one
+step alone cannot certify saturation. For example, take the following
+seven rows divided by 12.
+
+```text
+(1,2,9) (2,3,7) (3,3,6) (4,2,6) (5,2,5) (6,2,4) (7,3,2)
+```
+
+Budgets four and five both give $1/19$, then six gives $1/13$.
+The [independent checker](verify_frontier.py) validates all cut
+witnesses and branches on uncovered pairs for each budget. It rejects
+a claim of infeasibility when any cover fits, and a claimed optimum
+when a cover using only strictly stronger words fits. It also checks
+that the limiting pair remains unsplit by **all** stronger words
+combined. This rules out improvement at any larger budget. The checker
+shares the input decoder with the optimizer and never loads its search code.
+
+For two aligned tables define $\varepsilon=\max_i\|P_i-Q_i\|_1$.
+Assign a numerical boundary of zero to infeasible budgets for the next
+statement. Then
+
+$$
+|B_k(P)-B_k(Q)|\le\varepsilon
+$$
+
+at every budget. If the first gap exceeds $\varepsilon$, the same tests
+on the second table preserve all signs and lose at most $\varepsilon$
+of margin. Otherwise nonnegativity suffices for that direction.
+Exchange the tables for the other direction. The Lean theorem
+`boundary_lipschitz` assumes the two stated finite boundaries, with
+positive ones attained. The estimate requires a fixed row correspondence.
+Deduplicating a newly merged belief or changing the occupied reports can
+alter the design problem.
+
 ## Exact results
 
 | Example | Distinct beliefs | Strict cuts / candidates | Minimum tests | Best worst gap |
@@ -160,6 +282,12 @@ quarter grid and all 63 nonempty subsets of the three-state half grid.
 They check all eight examples and reject incorrect primal and dual
 witnesses, missing cuts, missed pairs, oversized menus and a suboptimal
 margin at the correct count.
+
+The [frontier tests](test_frontier.py) compare all budgets against a
+third approach, direct subset enumeration, on the triangle grid and
+selected larger cases. They also check a closed formula on binary
+chains, sensitivity along the perturbed line and rejection of changed
+witnesses, incomplete budgets and false optima.
 
 ## Cost and scope
 
