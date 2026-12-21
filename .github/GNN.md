@@ -3,22 +3,29 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/7990ff8863ee28e75e5f025770f0a9ce897ab4b0),
+Its `gnn` entry names `66cb7e44fc17eaa669d34fc58c02bf6915daa48d`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/66cb7e44fc17eaa669d34fc58c02bf6915daa48d),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [package build review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
-binds FEP `424d80972dbe263b2a2086955e44b16a3dae220b` to the same six GNN
-owner files. The three changed FEP owners define or check the setuptools
-requirement for both distributions.
+The [GNN dependency review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
+pairs that revision with FEP `f5de96905f03070cb1bae62c1b972033aacf54af`.
+All 323 FEP owner hashes stayed fixed. Only `uv.lock` changed among the
+six GNN owners. The Q7 review also checked the scalar program emitted by
+the updated renderer.
+
+The earlier [package build review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
+paired FEP `424d80972dbe263b2a2086955e44b16a3dae220b` with GNN
+`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Three FEP owners defined or
+checked the setuptools requirement for both distributions.
 
 The earlier [Q7 toolchain patch review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
-binds FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` to the GNN revision
-above. Four FEP owner digests changed. Both model signatures were renewed.
+paired FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` with GNN
+`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Four FEP owner digests changed.
+Both model signatures were renewed.
 
 The [Q7 manuscript identity review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
 covers the earlier FEP `2ba462405ad5d7c973a5578a09c3952ac3561f36` and GNN

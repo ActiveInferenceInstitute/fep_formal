@@ -691,8 +691,8 @@ and the interpretation of other models outside the proof.
 
 ## Toolchain patch review
 
-The [W2 record](../gnn-bridge-w2-source-custody/source-pin.json) binds
-FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` to
+The W2 record at the toolchain checkpoint paired
+FEP `7825eae937e65a2aa85b9f593455f12a0cac8ef7` with
 GNN `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Compared with
 the FEP `be32b8e6` record, four of 323 FEP owner files changed.
 The Lean toolchain, Lake configuration and manifest select Lean and
@@ -728,8 +728,8 @@ uv run python "$q7/verify_native.py" --check --gnn-root "$GNN_ROOT" \
 
 ## Package build requirements
 
-The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
-pairs FEP `424d80972dbe263b2a2086955e44b16a3dae220b` with GNN
+The [W2 record at the package build checkpoint](https://github.com/ActiveInferenceInstitute/fep_formal/blob/f5de96905f03070cb1bae62c1b972033aacf54af/specs/gnn-bridge-w2-source-custody/source-pin.json)
+paired FEP `424d80972dbe263b2a2086955e44b16a3dae220b` with GNN
 `7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Compared with the
 [toolchain patch review](#toolchain-patch-review), three of 323 FEP
 owner files changed. Both `pyproject.toml` and
@@ -745,3 +745,32 @@ binds the refreshed continuous input and render provenance. To check
 the static statements for this pair, use the replay commands above
 with a new receipt path. Earlier native receipts remain tied to their
 original sources.
+
+## GNN dependency review
+
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
+pairs FEP `f5de96905f03070cb1bae62c1b972033aacf54af` with
+[GNN](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/66cb7e44fc17eaa669d34fc58c02bf6915daa48d)
+`66cb7e44fc17eaa669d34fc58c02bf6915daa48d`. All 323 FEP owner hashes
+match the package build checkpoint. Of the six GNN owners, only `uv.lock`
+changed. Its new SHA-256 is
+`0c399eabdf423933b1cda0f6ebeeacedfe15bc60c56311afcd2a58a60328f568`.
+Both model signatures changed in `source_commit`, `pipeline_commit` and
+`pipeline_owners_sha256`. The model bodies and FEP owner digest stayed fixed.
+
+The [frozen GNN source](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/28fca21c9cc9c69d58cfc01a78fa4aad1c29aadf...66cb7e44fc17eaa669d34fc58c02bf6915daa48d)
+changed only the lock relative to its base `28fca21c`. Since the earlier
+W2 checkpoint, GNN also changed how its renderer handles factored
+transitions. That code lies outside the six owners.
+
+Strict extraction and the public JAX renderer reproduced the same
+[scalar program](fixtures/continuous_ou_jax.py). CPython 3.11 through
+3.14 reproduced the same scaffold. The
+[proof manifest](generated/artifact_proof_manifest.json) records new
+input hashes only for the continuous fixture and render provenance.
+The decoded coefficients, Lean probe and twelve statements stayed fixed.
+
+Use the [replay commands](#toolchain-patch-review) with this GNN checkout
+and a new receipt path to compile and check the static bounds for this pair.
+Earlier receipts apply to their recorded sources. Executing the generated
+runner requires separate evidence.

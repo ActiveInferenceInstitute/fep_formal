@@ -208,12 +208,15 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`424d80972dbe263b2a2086955e44b16a3dae220b` and six GNN owners at
-`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. These revisions identify the
+`f5de96905f03070cb1bae62c1b972033aacf54af` and six GNN owners at
+`66cb7e44fc17eaa669d34fc58c02bf6915daa48d`. These revisions identify the
 reviewed sources. The later commit carrying the pin has a separate identity.
 
-The [package build review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
-identifies the three changed FEP owners. The [toolchain patch review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
+The [GNN dependency review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
+records the changed GNN lock, the renewed model signatures and the scalar
+render comparison. The earlier [package build review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
+identifies the three FEP owners changed at that checkpoint.
+The [toolchain patch review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
 gives the replay commands for the scalar program.
 
 The earlier [lockfile review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#lockfile-review)
