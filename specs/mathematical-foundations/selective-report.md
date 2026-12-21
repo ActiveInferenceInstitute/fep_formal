@@ -13,6 +13,9 @@ one purchase opportunity. This permits an exact comparison with **both**
 fixed schedules and a description of **all** optimal randomized purchase
 rules, with the terminal action optimized given the available information.
 
+[Switching after a second report](switch-report.md) considers any finite
+action set and compares these savings under different joint laws.
+
 ## Two applications of the same margin identity
 
 With prior $p$ and a real loss table $L$, set
@@ -56,6 +59,9 @@ maintain the purchase probability $B=\sum_y m_y q_y$, even across ties.
 If a rule is optimal at a nonnegative fee $c$, the same rule minimizes
 fee-free risk subject to usage at most its own $B$. The attained bound
 is $R^*-cB$. This certificate requires a rule attaining the given budget.
+
+This constrains expected usage. For simultaneous offers with a fixed
+number of slots, see the [hard capacity calculation](capacity-report.md).
 
 ## A fractional budget
 
