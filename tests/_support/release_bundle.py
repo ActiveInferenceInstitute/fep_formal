@@ -325,7 +325,7 @@ def _write_release_metadata_fixture(project_root: Path) -> None:
         encoding="utf-8",
     )
     (project_root / "pyproject.toml").write_text(
-        '[build-system]\nrequires = ["setuptools>=77.0.3"]\n'
+        '[build-system]\nrequires = ["setuptools>=84.1.0"]\n'
         'build-backend = "setuptools.build_meta"\n\n'
         '[project]\nname = "fixture"\nversion = "2.2.0"\n'
         'readme = "README.md"\n'
