@@ -26,7 +26,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --list
 bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution --numerical
 ```
 
-## Five extensions
+## Decision extensions
 
 | Question | Result and reproduction guide |
 | --- | --- |
@@ -35,6 +35,13 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |
 | What survives finer observations? | [Continuous observations](observation-limit.md) derive a volume correction, convergence rates and a nested interval model. The [resolution rule](resolution-to-return.md) carries the error through replanning to discounted loss. |
 | When should a second report be bought? | [Selective purchase](selective-report.md) gives the exact advantage over a fixed schedule and certifies risk at a purchase budget. |
+| What if several cases compete for limited slots? | [Hard capacity](capacity-report.md) gives a deterministic optimum, a finite price certificate and a strict loss from imposing a per-batch cap. |
+| What if the gains depend on an unknown shared condition? | [Two operating conditions](mixture-report.md) shows why a lottery over at most two subsets attains minimax regret under a hard cap. |
+| Can more worlds force larger lotteries? | [Finite shared uncertainty](simplex-report.md) gives matching prices for any finite family and examples requiring one draw per world. |
+| When does changing actions help, and can the value transfer? | [Switching after a second report](switch-report.md) relates signed savings to changed actions and bounds the effect of changing the joint law. |
+| How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
+| When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
+| What if the source itself is uncertain? | [Source error and replacement](radius-report.md) gives the sharp two-budget value and an exact test for attainable final laws. |
 
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. The [replay guide](replay/README.md)

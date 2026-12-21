@@ -33,6 +33,8 @@ ROOTS = {
     ),
     "resolution": ("ResolutionToReturn",),
     "purchase": ("JointRiskMargins", "SelectiveReport"),
+    "capacity": ("CapacityReport", "MixtureReport", "SimplexReport"),
+    "robustness": ("SwitchReport", "DriftReport", "SafeReport", "RadiusReport"),
 }
 
 # These imports predate the decision suite's 337 declarations. Keep them in
@@ -72,6 +74,17 @@ NUMERICAL = {
     ),
     "resolution": ("check_resolution_to_return.py",),
     "purchase": ("check_joint_risk_margins.py", "check_selective_report.py"),
+    "capacity": (
+        "check_capacity_report.py",
+        "check_mixture_report.py",
+        "check_simplex_report.py",
+    ),
+    "robustness": (
+        "check_switch_report.py",
+        "check_drift_report.py",
+        "check_safe_report.py",
+        "check_radius_report.py",
+    ),
 }
 
 
@@ -177,18 +190,15 @@ def inventory(src, groups):
         if name not in SUPPORT:
             for decl, line in source.declarations.items():
                 theorems.append({"name": decl, "module": name, **row, "line": line})
+    # New groups must not be able to mask a loss from the original four.
+    original = {"geometry", "design", "feedback", "observations"}
     legacy = [
         t
         for t in theorems
-        if driver(t["module"])
-        not in {
-            "ResolutionToReturnChecks",
-            "DecisionFrontierChecks",
-            "JointRiskMarginsChecks",
-            "SelectiveReportChecks",
-        }
+        if original.intersection(t["groups"])
+        and driver(t["module"])
+        not in {"DecisionFrontierChecks", "JointRiskMarginsChecks"}
     ]
-    original = {"geometry", "design", "feedback", "observations"}
     if original.issubset(groups) and len(legacy) < 337:
         raise ValueError(
             f"Historical decision coverage dropped to {len(legacy)} below 337"

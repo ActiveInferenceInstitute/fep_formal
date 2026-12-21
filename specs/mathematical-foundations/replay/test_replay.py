@@ -301,13 +301,11 @@ class Checkout(unittest.TestCase):
         legacy = sorted(
             row["name"]
             for row in data["theorems"]
-            if row["module"].removesuffix("Checks")
-            not in {
-                "ResolutionToReturn",
-                "DecisionFrontier",
-                "JointRiskMargins",
-                "SelectiveReport",
-            }
+            if {"geometry", "design", "feedback", "observations"}.intersection(
+                row["groups"]
+            )
+            and row["module"].removesuffix("Checks")
+            not in {"DecisionFrontier", "JointRiskMargins"}
         )
         self.assertEqual(len(legacy), 337)
         # Qualified declaration names at 8a3a2ead, in lexical order with LF separators.
@@ -338,6 +336,41 @@ class Checkout(unittest.TestCase):
             if row["file"] == "check_joint_risk_margins.py"
         ]
         self.assertEqual(shared, [["design", "purchase"]])
+
+    def test_full_replay_preserves_main_and_workbench_declarations(self):
+        # Union of the 525 names audited by ea0d4226 and the 412 on 6bab34e8.
+        # Include examples declared in check drivers, not only the proof modules.
+        data = inventory(HERE.parent, list(ROOTS))
+        names = sorted(t["name"] for t in data["theorems"])
+        self.assertEqual(len(names), 564)
+        self.assertEqual(
+            digest("\n".join(names).encode()),
+            "34cca636be2f662c05b660998df221f111c37307a00854c0fa56eb5635b9e925",
+        )
+        requests = sorted(
+            name
+            for module in data["modules"]
+            if module["role"] == "checks"
+            for name in module["reports"]
+        )
+        self.assertEqual(requests, names)
+
+    def test_report_groups_follow_imports_but_select_their_own_checks(self):
+        for group, reports in (
+            ("capacity", ("capacity", "mixture", "simplex")),
+            ("robustness", ("switch", "drift", "safe", "radius")),
+        ):
+            with self.subTest(group=group):
+                data = inventory(HERE.parent, arguments(["--group", group]).groups)
+                self.assertEqual(
+                    [m["name"] for m in data["modules"] if m["role"] == "checks"],
+                    [name.title() + "ReportChecks" for name in reports],
+                )
+                self.assertIn("SelectiveReport", {m["name"] for m in data["modules"]})
+                self.assertEqual(
+                    [row["file"] for row in data["numerical"]],
+                    [f"check_{name}_report.py" for name in reports],
+                )
 
     def test_group_union_and_actual_import_order(self):
         chosen = arguments(

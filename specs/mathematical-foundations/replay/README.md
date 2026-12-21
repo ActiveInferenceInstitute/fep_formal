@@ -29,13 +29,15 @@ explicitly to run its arithmetic checks alongside the resolution checks.
 | `observations` | [Policy distortion](../policy-distortion.md), [preference correction](../preference-correction.md), [cascades](../refinement-cascade.md) and [limits](../observation-limit.md) | 107 | 3 |
 | `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 170 | 1 |
 | `purchase` | [Joint margins](../joint-risk-margins.md) and [buying a second report](../selective-report.md) | 36 | 2 |
-| All groups | 52 Lean files | 412 | 18 |
+| `capacity` | [Batch limits](../capacity-report.md) and lotteries for [two](../mixture-report.md) or [many](../simplex-report.md) conditions | 89 | 3 |
+| `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md) and [source uncertainty](../radius-report.md) | 148 | 4 |
+| All groups | 66 Lean files | 564 | 25 |
 
-The groups overlap. The union preserves 337 historical names and all 36
-from [JointRiskMargins](../JointRiskMargins.lean) and
-[SelectiveReport](../SelectiveReport.lean) with their check drivers.
-It adds 13 from [DecisionFrontier](../DecisionFrontier.lean) and 26 from
-[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 27
+The groups overlap. The union covers the 337 original declarations, 36
+from the purchase group and 152 more from the seven report modules and
+their check drivers. It also covers 13 from
+[DecisionFrontier](../DecisionFrontier.lean) and 26 from
+[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 62
 proofs inside check files. Two earlier imports, `BinaryObservation` and
 `ObservationLoss`, compile as support. Their declarations stay outside
 the count. The runner still validates the axiom reports emitted by
@@ -49,6 +51,12 @@ achieves error 5/12. The general budget certificate requires a policy
 that attains the stated budget and is optimal at a nonnegative price.
 The `purchase` and `design` groups share one numerical check. Selecting
 both runs it once.
+
+To check how a hard capacity limit affects the choice of reports, run
+`bash "$proofs" --group capacity --all`. To check which changes to a
+baseline still help under uncertainty, use `--group robustness --all`.
+Both groups import the selective purchase proof. Add `--group purchase`
+to include its worked examples and arithmetic checks in the same run.
 
 ## What gets checked
 
