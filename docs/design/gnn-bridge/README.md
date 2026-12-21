@@ -9,8 +9,12 @@ The [bridge contract](bridge-contract.md) owns the shared scientific and custody
 boundaries. Current open acceptance work belongs in
 [`TODO.md`](../../../TODO.md), not a completed-stage checklist.
 
-FEP_Formal is this repository's current project name; `fep_formal` remains its
-Python namespace, serialized custody key and historical GNN mirror identity.
+FEP_Formal uses `fep_formal` for the repository and Python namespace.
+The [W2 source pin](../../../specs/gnn-bridge-w2-source-custody/source-pin.json)
+keeps the key `fep_lean`. The GNN mirror also keeps `docs/other/fep_lean/`.
+The [migration guide](../../development/identity-migration.md#preserved-identities-and-follow-through)
+explains why these names persist.
+
 The mirrored version-0.7 contract retains its 2026-09-06 source epoch and
 155-topic baseline. Use the [current source owners](../../../AGENTS.md#source-of-truth)
 for the live catalog; changing that shared contract requires coordinated
@@ -28,21 +32,11 @@ their retained receipts are current for a changed source pair.
 
 GNN is a text-based notation for Active Inference generative models. Its
 `docs/gnn/gnn_syntax.md` and `src/gnn/pipeline/step_registry.py` define its
-syntax and processing surface. FEP_Formal states and proves invariants about
-the same objects in Lean 4. The comparative manuscript chapter names the gap:
-
-> Executable Active-Inference tools and notations such as pymdp or GNN
-> occupy a different layer. They specify and run model instances; Lean
-> states and proves invariants. A useful bridge would translate a typed
-> model representation into a common Lean probability/kernel structure,
-> generate proof obligations for normalization and conditional independence,
-> and retain a provenance link back to executable parameters.
-
-(citation markers removed; `docs/manuscript/05d_comparative_analysis.md:37`.) The
-same chapter adds that a numerical implementation can be tested on data while
-a theorem is checked for deductive correctness, and that "neither subsumes
-the other" (`docs/manuscript/05d_comparative_analysis.md:39`). This program keeps
-both layers and makes their agreement checkable instead of asserted.
+syntax and processing surface. The [comparative manuscript chapter](../../manuscript/05d_comparative_analysis.md)
+traces a discrete model from a GNN document to a finite generative model in
+Lean. The matrix comparison assumes the renderer emits the specified layout
+faithfully. Applying the result to a particular program requires checking that
+assumption against its output.
 
 ## Parties and authority
 
@@ -191,6 +185,32 @@ The documented [continuous extraction boundary](../../../specs/gnn-bridge-p4-con
 and other dated slice reports remain scientific provenance. New model kinds,
 extraction policies, or semantic claims require a bounded slice and explicit
 review under the [design lifecycle](../README.md).
+
+### Finding the Lean declarations behind the emitted models
+
+The [Boolean model](../../../specs/gnn-bridge-p1-finite-spike/gnn-input/FepLeanSymmetricBool.md)
+and the [continuous OU model](../../../specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md)
+retain line references from an earlier Lean layout. For example, the Boolean
+model cites line 745 for `initialState`. At its recorded FEP revision
+`f5de9690`, that line introduces the model and the assignment is on line 748.
+Use the declaration names below to follow the sources across revisions.
+
+| Model field | Where to look in Lean |
+| --- | --- |
+| Boolean parameters | [`FEP.ActiveInference.symmetricBoolModel`](../../../lean/FepSketches/active_inference.lean) uses `fairBoolLaw` for the initial state and preferences, and `fairBoolKernel` for transition and likelihood. The projection supplies `trueBiasedPolicyPrior`. |
+| Boolean prediction and scores | In [`active_inference.lean`](../../../lean/FepSketches/active_inference.lean), follow `predictedState`, `predictedOutcome`, `variationalFreeEnergy` and `policyPosterior`. The risk and ambiguity decomposition uses `expectedFreeEnergy_eq_risk_add_ambiguity` with `symmetricBoolModel_fullSupport`. |
+| OU dynamics, prior and filter | [`FEPComposed.SmoothReferenceKernel`](../../../lean/FepSketches/compositions/smooth_reference_kernel.lean) defines `selectedDynamics`, `selectedPrior` and `selectedFilter`. The stationary variance result is `selectedDynamics_stationaryVariance`. |
+| OU transition | [`ScalarOUParameters`](../../../lean/FepSketches/scalar_gaussian_semigroup.lean) defines `decay` and `transitionVariance` for the coefficients `F` and `Q`. |
+| OU observation | [`observationKernel`](../../../lean/FepSketches/compositions/gaussian_filter.lean) uses the state as the observation mean. [`selectedGaussianFamily`](../../../lean/FepSketches/posterior_convergence.lean) supplies the noise variance. |
+
+The continuous model's `lean_structure` field and the [Q7 fixture](../../../specs/gnn-bridge-q7-continuous-ou-proof/fixtures/FepLeanContinuousOU.md)
+say `FEP.SmoothReferenceKernel`. The [Q7 probe](../../../specs/gnn-bridge-q7-continuous-ou-proof/generated/probe.lean)
+opens the declared namespace `FEPComposed.SmoothReferenceKernel`. Both model
+signatures also give the old syntax path `doc/gnn/gnn_syntax.md`. The pinned
+GNN checkout uses `docs/gnn/gnn_syntax.md`.
+
+A successful emission check establishes that the emitter reproduced the text. Correcting
+the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-canonical-order).
 
 ## Reading order
 
