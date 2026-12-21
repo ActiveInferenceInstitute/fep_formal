@@ -41,8 +41,8 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `424d80972dbe263b2a2086955e44b16a3dae220b` and GNN
-`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. The commit references and owner
+names FEP `f5de96905f03070cb1bae62c1b972033aacf54af` and GNN
+`66cb7e44fc17eaa669d34fc58c02bf6915daa48d`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
 Before treating a release candidate as a qualified pair, require matching W2
@@ -51,7 +51,7 @@ and a fresh native Q7 receipt compiled and independently verified against that
 same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
-The [Q7 package build review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
+The [Q7 GNN dependency review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
 records the projection checks for the stored pair.
 The [Q7 manuscript identity review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
 records local compilation and axiom checks for the earlier FEP
