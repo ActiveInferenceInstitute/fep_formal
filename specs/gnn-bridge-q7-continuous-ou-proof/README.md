@@ -725,3 +725,23 @@ uv run python "$q7/verify_native.py" --compile --gnn-root "$GNN_ROOT" \
 uv run python "$q7/verify_native.py" --check --gnn-root "$GNN_ROOT" \
   --receipt output/q7-toolchain-review.json
 ```
+
+## Package build requirements
+
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
+pairs FEP `424d80972dbe263b2a2086955e44b16a3dae220b` with GNN
+`7990ff8863ee28e75e5f025770f0a9ce897ab4b0`. Compared with the
+[toolchain patch review](#toolchain-patch-review), three of 323 FEP
+owner files changed. Both `pyproject.toml` and
+`compat/fep-lean/pyproject.toml` require `setuptools>=84.1.0` for builds.
+The release bundle checks that requirement using
+`src/fep_formal/output/release_bundle/_constants.py`. All six GNN
+owner digests stayed fixed.
+
+Only the FEP signatures changed in the two emitted models. The scalar
+render and the Lean probe retained the hashes in the toolchain review.
+The scaffold checks covered CPython 3.11 through 3.14. The proof manifest
+binds the refreshed continuous input and render provenance. To check
+the static statements for this pair, use the replay commands above
+with a new receipt path. Earlier native receipts remain tied to their
+original sources.
