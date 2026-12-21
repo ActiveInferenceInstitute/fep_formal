@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Require `setuptools>=84.1.0` to build both `fep-formal` and its
+  metadata-only `fep-lean` compatibility package. The release checker
+  compares both manifests with the build requirement in the release bundle
+  validator. The Python runtime requirement stays at 3.11 or later.
 - Derive the [minimax preference correction](specs/mathematical-foundations/preference-correction.md)
   for decodable reports. Characterize when a single correction preserves
   every model's policy comparisons and prove the exact KL penalty for
