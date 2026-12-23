@@ -21,21 +21,21 @@ dl div{border-bottom:1px solid var(--line);padding:.28rem 0;display:flex;gap:4px
 <body>
 <div class="intro"><div class="brand">FEP_Formal / Mathematical methods</div>
 <h1>Finite reports, budgets and uncertainty</h1>
-<p>Four finite experiments. Change the settings to test the exact worst-case saving, the capacity price certificate, the minimax lottery and the two-budget source-uncertainty guarantee. Every calculation runs locally; the linked Lean files state the hypotheses and proofs.</p>
+<p>Six finite experiments. Change the settings to test the exact worst-case saving, the capacity price certificate, the minimax lottery, the two-budget source-uncertainty guarantee, fixed-report-marginal contamination and asymmetric mismatch costs. Every calculation runs locally; the linked Lean files state the hypotheses and proofs.</p>
 <noscript>Enable JavaScript to change the settings. The figures below show the worked examples.</noscript></div>
-<nav aria-label="Experiments"><a href="#safe">01 Safe override</a><a href="#capacity">02 Report capacity</a><a href="#mixture">03 Shared uncertainty</a><a href="#radius">04 Source uncertainty</a>
+<nav aria-label="Experiments"><a href="#safe">01 Safe override</a><a href="#capacity">02 Report capacity</a><a href="#mixture">03 Shared uncertainty</a><a href="#radius">04 Source uncertainty</a><a href="#marginal">05 Marginal contamination</a><a href="#asymmetric">06 Asymmetric costs</a>
 <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/README.md">Proof guide ↗</a><button id="print">Print</button></nav>
 <main><article id="safe" aria-labelledby="title-0">
   <header><span>01 / Safe override</span><span>Safe binary decisions</span></header>
   <h2 id="title-0">When can a switch survive a contaminated population?</h2>
   <p class="lead">A fixed baseline predicts one state at two reports. At each report the edge is the nominal mass saved minus the mass lost by reversing. The adversary may replace a fraction t of the whole joint law.</p>
   <div class="controls"><div><label for="safe-0">Replacement budget t</label><output for="safe-0">4/8</output><input id="safe-0" type="range" min="0" max="8" value="4"></div><div><label for="safe-1">Edge at report A</label><output for="safe-1">3/4</output><input id="safe-1" type="range" min="-4" max="8" value="3"></div><div><label for="safe-2">Edge at report B</label><output for="safe-2">3/4</output><input id="safe-2" type="range" min="-4" max="8" value="3"></div><button aria-label="Reset safe override">Reset</button></div>
-  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="guaranteed saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">guaranteed saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-1.375</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">1.875</text><path d="M46.00,28.77 L90.75,41.08 L135.50,53.38 L180.25,65.69 L225.00,78.00 L269.75,90.31 L314.50,102.62 L359.25,114.92 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,28.77 L90.75,41.08 L135.50,53.38 L180.25,65.69 L225.00,78.00 L269.75,87.85 L314.50,87.85 L359.25,87.85 L404.00,87.85" fill="none" stroke="#a63d20" stroke-width="2" stroke-dasharray="5 4"/></svg></div><div class="details"><dl><div><dt>Nominal revised saving</dt><dd>1.5</dd></div><div><dt>Worst saving</dt><dd>0.25</dd></div><div><dt>Optimal guarantee</dt><dd>0.25</dd></div><div><dt>Surplus</dt><dd>0.25</dd></div></dl><p>The solid line is switching on every strictly profitable report; the dashed line is the maximin guarantee. They meet until the break-even budget; above it the baseline is the unique safe policy.</p></div></div>
+  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="guaranteed saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">guaranteed saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-1.375</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">1.875</text><line x1="46" y1="87.85" x2="404" y2="87.85" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/><path d="M46.00,28.77 L90.75,41.08 L135.50,53.38 L180.25,65.69 L225.00,78.00 L269.75,90.31 L314.50,102.62 L359.25,114.92 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,28.77 L90.75,41.08 L135.50,53.38 L180.25,65.69 L225.00,78.00 L269.75,87.85 L314.50,87.85 L359.25,87.85 L404.00,87.85" fill="none" stroke="#a63d20" stroke-width="2" stroke-dasharray="5 4"/></svg></div><div class="details"><dl><div><dt>Nominal revised saving</dt><dd>1.5</dd></div><div><dt>Worst saving</dt><dd>0.25</dd></div><div><dt>Optimal guarantee</dt><dd>0.25</dd></div><div><dt>Surplus</dt><dd>0.25</dd></div></dl><p>The solid line is switching on every strictly profitable report; the dashed line is the maximin guarantee. They meet until the break-even budget; above it the baseline is the unique safe policy.</p></div></div>
   <div class="rule">worst(r) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t max<sub>y</sub> r<sub>y</sub> &nbsp; · &nbsp; best = max(0, (1 − t)G − t)</div>
   <div class="notes"><div><h3>Why it holds</h3><p>At each report the nominal contribution is linear in the switching probability. The adversary places the entire replacement mass where the reversal loses most under the baseline, charging t times the largest switching probability. Scaling every profitable row can never improve the positive coefficient.</p></div><div><h3>Try this</h3><p>Set both edges to 1/4 and raise t from 1/3 to 1/2. The optimal guarantee reaches zero at t = 1/3. Make one edge negative and notice that only the positive row determines G.</p></div></div>
   <div class="check"><h3>Check by hand</h3><p>With edges 1/4, 1/4 and t = 1/4, G = 1/2 and the guarantee is (3/4)(1/2) − 1/4 = 1/8. Keeping the baseline gives zero. Switching both rows attains 1/8.</p></div>
   <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/SafeReport.lean">SafeReport</a></footer>
-  <aside>FEP_Formal / Finite report lab <span>01 / 05</span></aside>
+  <aside>FEP_Formal / Finite report lab <span>01 / 07</span></aside>
 </article>
 <article id="capacity" aria-labelledby="title-1">
   <header><span>02 / Report capacity</span><span>Hard capacity</span></header>
@@ -47,31 +47,55 @@ dl div{border-bottom:1px solid var(--line);padding:.28rem 0;display:flex;gap:4px
   <div class="notes"><div><h3>Why it holds</h3><p>For any nonnegative price t the bound holds for every feasible subset and every inclusion vector with Σq_i ≤ k. Selecting the top k positive scores makes each term tight at the largest omitted positive score. Negative offers are never bought.</p></div><div><h3>Try this</h3><p>Keep scores 2, 1, 1/2 and raise k from 0 to 3. With k=1 the price is 1 and the gap to k=2 is at most 1. At k=3 the price drops to zero.</p></div></div>
   <div class="check"><h3>Check by hand</h3><p>For scores 2, 1, 1/2 and k=1, choose A: value 2. The largest omitted positive score is 1, so U<sub>1</sub>(1) = 1 + (2−1) + 0 + 0 = 2.</p></div>
   <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/CapacityReport.lean">CapacityReport</a></footer>
-  <aside>FEP_Formal / Finite report lab <span>02 / 05</span></aside>
+  <aside>FEP_Formal / Finite report lab <span>02 / 07</span></aside>
 </article>
 <article id="mixture" aria-labelledby="title-2">
   <header><span>03 / Shared uncertainty</span><span>Two operating conditions</span></header>
   <h2 id="title-2">Should the observer randomize before learning the condition?</h2>
   <p class="lead">Two operating conditions reward two offers differently. The observer chooses one offer before learning which condition holds. An informed rival chooses after learning it. Minimax regret may require a genuine lottery.</p>
   <div class="controls"><div><label for="mixture-0">A gain in world 1</label><output for="mixture-0">1</output><input id="mixture-0" type="range" min="-4" max="8" value="4"></div><div><label for="mixture-1">B gain in world 1</label><output for="mixture-1">0</output><input id="mixture-1" type="range" min="-4" max="8" value="0"></div><div><label for="mixture-2">A gain in world 2</label><output for="mixture-2">0</output><input id="mixture-2" type="range" min="-4" max="8" value="0"></div><div><label for="mixture-3">B gain in world 2</label><output for="mixture-3">1/2</output><input id="mixture-3" type="range" min="-4" max="8" value="2"></div><button aria-label="Reset shared uncertainty">Reset</button></div>
-  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="regret"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">probability p of offer A</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">regret</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-0.15</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">1.15</text><path d="M46.00,28.77 L81.80,38.62 L117.60,48.46 L153.40,58.31 L189.20,68.15 L225.00,78.00 L260.80,87.85 L296.60,97.69 L332.40,107.54 L368.20,117.38 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,127.23 L81.80,122.31 L117.60,117.38 L153.40,112.46 L189.20,107.54 L225.00,102.62 L260.80,97.69 L296.60,92.77 L332.40,87.85 L368.20,82.92 L404.00,78.00" fill="none" stroke="#a63d20" stroke-width="2"/></svg></div><div class="details"><dl><div><dt>Optimal p</dt><dd>0.6667</dd></div><div><dt>Regret in world 1</dt><dd>0.3333</dd></div><div><dt>Regret in world 2</dt><dd>0.3333</dd></div><div><dt>Worst regret</dt><dd>0.3333</dd></div></dl><p>The two lines are the regrets in each world. The minimax lottery sits where the larger regret is smallest, at an endpoint or at the intersection.</p></div></div>
+  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="regret"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">probability p of offer A</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">regret</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-0.15</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">1.15</text><line x1="46" y1="127.23" x2="404" y2="127.23" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/><path d="M46.00,28.77 L81.80,38.62 L117.60,48.46 L153.40,58.31 L189.20,68.15 L225.00,78.00 L260.80,87.85 L296.60,97.69 L332.40,107.54 L368.20,117.38 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,127.23 L81.80,122.31 L117.60,117.38 L153.40,112.46 L189.20,107.54 L225.00,102.62 L260.80,97.69 L296.60,92.77 L332.40,87.85 L368.20,82.92 L404.00,78.00" fill="none" stroke="#a63d20" stroke-width="2"/></svg></div><div class="details"><dl><div><dt>Optimal p</dt><dd>0.6667</dd></div><div><dt>Regret in world 1</dt><dd>0.3333</dd></div><div><dt>Regret in world 2</dt><dd>0.3333</dd></div><div><dt>Worst regret</dt><dd>0.3333</dd></div></dl><p>The two lines are the regrets in each world. The minimax lottery sits where the larger regret is smallest, at an endpoint or at the intersection.</p></div></div>
   <div class="rule">min<sub>p∈[0,1]</sub> max<sub>world</sub> (best<sub>world</sub> − p v<sub>A</sub> − (1 − p) v<sub>B</sub>)</div>
   <div class="notes"><div><h3>Why it holds</h3><p>For each world the regret is affine in the lottery probability p. The maximum of two affine functions is convex and piecewise linear, so its minimum is at p=0, p=1, or the unique intersection inside the interval.</p></div><div><h3>Try this</h3><p>With world 1 gains (1,0) and world 2 gains (0,1/2), the equalizing probability is p=2/3 and worst regret is 1/3. Set p at either endpoint and watch one regret rise.</p></div></div>
   <div class="check"><h3>Check by hand</h3><p>At p=2/3, world 1 saves 2/3 against its informed value 1, so regret is 1/3. World 2 saves (1/3)(1/2)=1/6 against 1/2, also regret 1/3. No fixed choice beats 1/2.</p></div>
   <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/MixtureReport.lean">MixtureReport</a></footer>
-  <aside>FEP_Formal / Finite report lab <span>03 / 05</span></aside>
+  <aside>FEP_Formal / Finite report lab <span>03 / 07</span></aside>
 </article>
 <article id="radius" aria-labelledby="title-3">
   <header><span>04 / Source uncertainty</span><span>Source error and replacement</span></header>
   <h2 id="title-3">How much source error can a safe switch tolerate?</h2>
   <p class="lead">A nominal joint law may be wrong by total-variation radius ρ, and then an adversary may replace a fraction t of the resulting population. A fixed challenger is chosen before both changes. Only the positive nominal saving G matters.</p>
   <div class="controls"><div><label for="radius-0">Nominal saving G</label><output for="radius-0">1/2</output><input id="radius-0" type="range" min="0" max="8" value="4"></div><div><label for="radius-1">Replacement budget t</label><output for="radius-1">1/10</output><input id="radius-1" type="range" min="0" max="10" value="1"></div><div><label for="radius-2">Source-error radius ρ</label><output for="radius-2">1/8</output><input id="radius-2" type="range" min="0" max="8" value="1"></div><button aria-label="Reset source uncertainty">Reset</button></div>
-  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="guaranteed saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">guaranteed saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-0.0375</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">0.2875</text><path d="M46.00,28.77 L63.90,53.38 L81.80,78.00 L99.70,102.62 L117.60,127.23 L135.50,127.23 L153.40,127.23 L171.30,127.23 L189.20,127.23 L207.10,127.23 L225.00,127.23 L242.90,127.23 L260.80,127.23 L278.70,127.23 L296.60,127.23 L314.50,127.23 L332.40,127.23 L350.30,127.23 L368.20,127.23 L386.10,127.23 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><circle cx="81.80" cy="78.00" r="3.5" fill="#a63d20"/></svg></div><div class="details"><dl><div><dt>Robust saving</dt><dd>0.125</dd></div><div><dt>Source headroom G − 2ρ</dt><dd>0.25</dd></div><div><dt>Break-even t*</dt><dd>0.2</dd></div><div><dt>Strict improvement</dt><dd>yes</dd></div></dl><p>The line is max(0, (1 − t)(G − 2ρ) − t). The point sits at t = 0.1; the guarantee is positive exactly below t* = 0.2.</p></div></div>
+  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="guaranteed saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">guaranteed saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-0.0375</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">0.2875</text><line x1="46" y1="127.23" x2="404" y2="127.23" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/><path d="M46.00,28.77 L63.90,53.38 L81.80,78.00 L99.70,102.62 L117.60,127.23 L135.50,127.23 L153.40,127.23 L171.30,127.23 L189.20,127.23 L207.10,127.23 L225.00,127.23 L242.90,127.23 L260.80,127.23 L278.70,127.23 L296.60,127.23 L314.50,127.23 L332.40,127.23 L350.30,127.23 L368.20,127.23 L386.10,127.23 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><circle cx="81.80" cy="78.00" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/></svg></div><div class="details"><dl><div><dt>Robust saving</dt><dd>0.125</dd></div><div><dt>Source headroom G − 2ρ</dt><dd>0.25</dd></div><div><dt>Break-even t*</dt><dd>0.2</dd></div><div><dt>Strict improvement</dt><dd>yes</dd></div></dl><p>The line is max(0, (1 − t)(G − 2ρ) − t). The point sits at t = 0.1; the guarantee is positive exactly below t* = 0.2.</p></div></div>
   <div class="rule">max(0, (1 − t)(G − 2ρ) − t) &nbsp;·&nbsp; strict iff G > 2ρ and t < (G − 2ρ)/(1 + G − 2ρ)</div>
   <div class="notes"><div><h3>Why it holds</h3><p>Transporting mass to correct predictions within profitable reports keeps every report frequency unchanged and reduces the upside by at most twice the radius. A least-favorable source attains G − 2ρ; the replacement step costs the remaining upside, leaving (1 − t)(G − 2ρ) − t. Reversing at every positive report attains it, and the baseline is optimal when the expression is nonpositive.</p></div><div><h3>Try this</h3><p>Set G = 1/2, ρ = 1/8 and t = 1/10. The guarantee is 1/8; raise t to 1/5 and it reaches zero. Raise ρ to 1/4 and the guarantee vanishes for every budget.</p></div></div>
   <div class="check"><h3>Check by hand</h3><p>With G = 1/2, ρ = 1/8 and t = 1/10, G − 2ρ = 1/4, so (9/10)(1/4) − 1/10 = 1/8. At t = 1/5 the same expression is (4/5)(1/4) − 1/5 = 0.</p></div>
   <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/RadiusReport.lean">RadiusReport</a></footer>
-  <aside>FEP_Formal / Finite report lab <span>04 / 05</span></aside>
+  <aside>FEP_Formal / Finite report lab <span>04 / 07</span></aside>
+</article>
+<article id="marginal" aria-labelledby="title-4">
+  <header><span>05 / Marginal contamination</span><span>Fixed report marginals</span></header>
+  <h2 id="title-4">Which reports survive contamination that keeps the report marginal?</h2>
+  <p class="lead">At each report the contaminant keeps the nominal report mass and chooses any within-report state law. The balance is the retained nominal edge minus the charged report margin. The nominal flip rule switches on every positive edge, while the maximin switch rule keeps only reports with positive balance.</p>
+  <div class="controls"><div><label for="marginal-0">Replacement budget t</label><output for="marginal-0">3/8</output><input id="marginal-0" type="range" min="0" max="8" value="3"></div><div><label for="marginal-1">Edge at report A</label><output for="marginal-1">3/4</output><input id="marginal-1" type="range" min="-4" max="8" value="3"></div><div><label for="marginal-2">Edge at report B</label><output for="marginal-2">1/4</output><input id="marginal-2" type="range" min="-4" max="8" value="1"></div><div><label for="marginal-3">Margin at report A</label><output for="marginal-3">1/2</output><input id="marginal-3" type="range" min="0" max="4" value="2"></div><div><label for="marginal-4">Margin at report B</label><output for="marginal-4">1/2</output><input id="marginal-4" type="range" min="0" max="4" value="2"></div><button aria-label="Reset marginal contamination">Reset</button></div>
+  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="worst / maximin saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">worst / maximin saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-1.3</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">1.3</text><line x1="46" y1="78.00" x2="404" y2="78.00" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/><path d="M46.00,28.77 L68.38,34.92 L90.75,41.08 L113.13,47.23 L135.50,53.38 L157.88,59.54 L165.33,61.59 L180.25,65.69 L202.63,71.85 L225.00,78.00 L247.38,84.15 L260.80,87.85 L269.75,90.31 L292.13,96.46 L314.50,102.62 L336.88,108.77 L359.25,114.92 L381.63,121.08 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,28.77 L68.38,34.92 L90.75,41.08 L113.13,47.23 L135.50,53.38 L157.88,59.54 L165.33,61.59 L180.25,64.15 L202.63,68.00 L225.00,71.85 L247.38,75.69 L260.80,78.00 L269.75,78.00 L292.13,78.00 L314.50,78.00 L336.88,78.00 L359.25,78.00 L381.63,78.00 L404.00,78.00" fill="none" stroke="#a63d20" stroke-width="2" stroke-dasharray="5 4"/><circle cx="180.25" cy="65.69" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/><circle cx="180.25" cy="64.15" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/></svg></div><div class="details"><dl><div><dt>Baseline-attack worst</dt><dd>0.25</dd></div><div><dt>Balances A / B</dt><dd>0.2813 / -0.0313</dd></div><div><dt>Clipped maximin</dt><dd>0.2813</dd></div><div><dt>Break-even t*</dt><dd>0.6</dd></div></dl><p>The solid line is the nominal flip rule's exact baseline-attack worst saving; the dashed line clips each report's balance at zero. The clipped maximin stays positive below t* = 0.6 and separates from the nominal flip once a row's balance turns negative.</p></div></div>
+  <div class="rule">worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t Σ m<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = Σ<sub>y</sub> max((1 − t) g<sub>y</sub> − t m<sub>y</sub>, 0)</div>
+  <div class="notes"><div><h3>Why it holds</h3><p>Each contaminant differs from the baseline state by at least −1 within its report, and putting all replacement mass on the baseline label attains that bound. The worst saving charges each departure at the report margin, leaving the balance (1 − t)g<sub>y</sub> − t m<sub>y</sub> per unit departure. Since every departure rate lies in [0, 1], each row contributes at most its clipped positive balance. Switching exactly where balance is strictly positive attains the sum; equality keeps the baseline and contributes zero.</p></div><div><h3>Try this</h3><p>With edges 3/4, 1/4 and margins 1/2, 1/2, raise t from 1/4 to 3/8. Report B's balance turns negative at t = 1/3, so the nominal flip rule falls below the clipped maximin. At t = 3/5 report A reaches its tie and the clipped maximin reaches zero.</p></div></div>
+  <div class="check"><h3>Check by hand</h3><p>At t = 3/8, balance A is (5/8)(3/4) − (3/8)(1/2) = 9/32 and balance B is (5/8)(1/4) − (3/8)(1/2) = −1/32. The nominal flip rule's worst saving is 9/32 − 1/32 = 1/4; clipping report B gives maximin 9/32. At t = 1/3, balance B is (2/3)(1/4) − (1/3)(1/2) = 0.</p></div>
+  <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/SafeMarginalReport.lean">SafeMarginalReport</a></footer>
+  <aside>FEP_Formal / Finite report lab <span>05 / 07</span></aside>
+</article>
+<article id="asymmetric" aria-labelledby="title-5">
+  <header><span>06 / Asymmetric costs</span><span>Unequal mismatch costs</span></header>
+  <h2 id="title-5">How do unequal error costs reshape the safe switch?</h2>
+  <p class="lead">A false positive costs c01 and a false negative costs c10. Positive nominal edges split into class profits P0 for reports whose baseline predicts 0 and P1 for reports whose baseline predicts 1. The adversary charges the baseline's own class cost at the largest weighted departure, and the maximin is a maximum of two candidate breakpoints and the baseline.</p>
+  <div class="controls"><div><label for="asymmetric-0">False-positive cost c01</label><output for="asymmetric-0">1</output><input id="asymmetric-0" type="range" min="1" max="8" value="4"></div><div><label for="asymmetric-1">False-negative cost c10</label><output for="asymmetric-1">2</output><input id="asymmetric-1" type="range" min="1" max="8" value="8"></div><div><label for="asymmetric-2">Replacement budget t</label><output for="asymmetric-2">1/2</output><input id="asymmetric-2" type="range" min="0" max="8" value="4"></div><div><label for="asymmetric-3">Class 0 profit P0</label><output for="asymmetric-3">1</output><input id="asymmetric-3" type="range" min="0" max="8" value="4"></div><div><label for="asymmetric-4">Class 1 profit P1</label><output for="asymmetric-4">1</output><input id="asymmetric-4" type="range" min="0" max="8" value="4"></div><button aria-label="Reset asymmetric costs">Reset</button></div>
+  <div class="results" aria-live="polite" aria-atomic="true"><div class="plot"><svg viewBox="0 0 420 180" role="img" aria-label="worst / maximin saving"><line x1="46" y1="142" x2="404" y2="142" stroke="#172f41" stroke-width="1.2"/><line x1="46" y1="14" x2="46" y2="142" stroke="#172f41" stroke-width="1.2"/><text x="225" y="169" text-anchor="middle" font-size="10" fill="#546872">replacement budget t</text><text x="12" y="78" text-anchor="middle" font-size="10" fill="#546872" transform="rotate(-90 12 78)">worst / maximin saving</text><text x="46" y="156" font-size="9" fill="#546872">0</text><text x="404" y="156" font-size="9" text-anchor="end" fill="#546872">1</text><text x="41" y="145" font-size="9" text-anchor="end" fill="#546872">-2.6</text><text x="41" y="22" font-size="9" text-anchor="end" fill="#546872">2.6</text><line x1="46" y1="78.00" x2="404" y2="78.00" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/><path d="M46.00,28.77 L68.38,34.92 L90.75,41.08 L113.13,47.23 L135.50,53.38 L157.88,59.54 L165.33,61.59 L180.25,65.69 L202.63,71.85 L225.00,78.00 L247.38,84.15 L260.80,87.85 L269.75,90.31 L292.13,96.46 L314.50,102.62 L336.88,108.77 L359.25,114.92 L381.63,121.08 L404.00,127.23" fill="none" stroke="#006e68" stroke-width="2"/><path d="M46.00,28.77 L68.38,34.92 L90.75,41.08 L113.13,47.23 L135.50,53.38 L157.88,59.54 L165.33,61.59 L180.25,64.15 L202.63,68.00 L225.00,71.85 L247.38,75.69 L260.80,78.00 L269.75,78.00 L292.13,78.00 L314.50,78.00 L336.88,78.00 L359.25,78.00 L381.63,78.00 L404.00,78.00" fill="none" stroke="#a63d20" stroke-width="2" stroke-dasharray="5 4"/><circle cx="225.00" cy="78.00" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/><circle cx="225.00" cy="71.85" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/></svg></div><div class="details"><dl><div><dt>Deterministic flip worst</dt><dd>0</dd></div><div><dt>Closed-form maximin</dt><dd>0.25</dd></div><div><dt>Candidates C0 / C1</dt><dd>0.25 / 0</dd></div><div><dt>Witness departures / peak</dt><dd>1, 0.5 / 1</dd></div></dl><p>The witness at m = 1 departs with rates (1, 0.5) and weighted peak 1. Its worst saving 0.25 strictly beats deterministic flipping by 0.25.</p></div></div>
+  <div class="rule">worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t max<sub>y</sub> k<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = max(0, C<sub>0</sub>, C<sub>1</sub>)</div>
+  <div class="notes"><div><h3>Why it holds</h3><p>The charge at a report is the cost of the baseline's own predicted class, so the adversary puts replacement mass on the state where the baseline is correct at a report of largest weighted departure. Splitting positive edges into P0 and P1 makes the best guarantee over a target peak m the concave profile (1 − t)(P0 min(1, m/c01) + P1 min(1, m/c10)) − t m. Its breakpoints are c01 and c10, giving C0 and C1; the baseline guarantees zero, and the structured kernels at those breakpoints attain the maximum.</p></div><div><h3>Try this</h3><p>With c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2, deterministic flipping guarantees 0 while the mixed witness at m = 1 departs with rates 1 and 1/2 and guarantees 1/4. Lower t to 1/3 to see the mixed and deterministic values meet; at t = 3/5 the maximin returns to zero.</p></div></div>
+  <div class="check"><h3>Check by hand</h3><p>At c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2: C0 = (1/2)(1 + (1/2)·1) − 1/2 = 1/4 and C1 = (1/2)(1 + 1) − 1 = 0, so the maximin is 1/4. The witness at m = c01 has departures 1 and 1/2, weighted peak max(1·1, 2·1/2) = 1, and worst saving (1/2)(1 + 1/2) − (1/2)(1) = 1/4.</p></div>
+  <footer>Lean sources <a href="https://github.com/ActiveInferenceInstitute/fep_formal/blob/main/specs/mathematical-foundations/SafeAsymmetricReport.lean">SafeAsymmetricReport</a></footer>
+  <aside>FEP_Formal / Finite report lab <span>06 / 07</span></aside>
 </article></main>
 <script type="module">
 // Pure finite-report calculations shared by the offline lab and its tests.
@@ -224,6 +248,133 @@ function sourceAttainable({mu, nu, t, rho}) {
   return {deficit, budget, attainable: deficit <= budget + EPS};
 }
 
+/**
+ * Fixed-report-marginal contamination. edges[y] is the signed nominal edge
+ * mu(!b,y) - mu(b,y), margins[y] is the report mass mu(false,y) + mu(true,y),
+ * and rates[y] is the challenger's departure rate q(y,!b(y)).
+ * Exact worst saving for those rates under the report-proportional contaminant:
+ *   (1 - t) * sum(r_y * g_y) - t * sum(m_y * r_y)
+ *   = sum(r_y * balance_y),  balance_y = (1 - t) * g_y - t * m_y.
+ * The clipped maximin over all randomized challengers is
+ *   sum_y max((1 - t) * g_y - t * m_y, 0),
+ * attained by rate 1 exactly where balance is positive; ties keep the baseline.
+ */
+function marginalReport({t, edges, margins, rates}) {
+  probability("t", t);
+  if (!Array.isArray(edges) || !Array.isArray(margins) || !Array.isArray(rates)
+    || !edges.length || edges.length !== margins.length || edges.length !== rates.length)
+    throw new RangeError("edges, margins and rates need one entry per report");
+  edges.forEach(edge => finite("edge", edge));
+  margins.forEach(margin => {
+    finite("margin", margin);
+    if (margin < 0) throw new RangeError("margin must be nonnegative");
+  });
+  rates.forEach(rate => probability("rate", rate));
+  const rawBalances = edges.map((edge, i) => (1 - t) * edge - t * margins[i]);
+  const ties = rawBalances.map(balance => Math.abs(balance) <= EPS);
+  const balances = rawBalances.map((balance, i) => (ties[i] ? 0 : balance));
+  const nominal = sum(edges.map((edge, i) => rates[i] * edge));
+  const penalty = sum(margins.map((margin, i) => rates[i] * margin));
+  const worst = (1 - t) * nominal - t * penalty;
+  const identity = sum(rates.map((rate, i) => rate * balances[i]));
+  if (Math.abs(worst - identity) > EPS) throw new RangeError("marginal identity failed");
+  const maximin = sum(balances.map(balance => Math.max(balance, 0)));
+  const switchRates = balances.map(balance => (balance > EPS ? 1 : 0));
+  const thresholds = edges.map((edge, i) =>
+    (edge > EPS ? edge / (edge + margins[i]) : 0));
+  const threshold = Math.max(0, ...thresholds);
+  return {
+    t, edges, margins, rates, balances, nominal, penalty, worst, maximin,
+    switchRates, ties, thresholds, threshold, protectsZero: worst >= -EPS,
+  };
+}
+
+/**
+ * Exact worst saving with asymmetric mismatch costs for report rows.
+ * costs: c01 = L(false,true) > 0, c10 = L(true,false) > 0.
+ * edges[y] = aedge at report y, baselines[y] in {0,1}, rates[y] = departure.
+ * Charge k_y is c01 when the baseline predicts 0 and c10 when it predicts 1:
+ *   worst = (1 - t) * sum(r_y * g_y) - t * max_y(k_y * r_y).
+ */
+function asymmetricWorst({c01, c10, t, edges, baselines, rates}) {
+  finite("c01", c01);
+  finite("c10", c10);
+  if (!(c01 > 0) || !(c10 > 0)) throw new RangeError("costs must be positive");
+  probability("t", t);
+  if (!Array.isArray(edges) || !Array.isArray(baselines) || !Array.isArray(rates)
+    || !edges.length || edges.length !== baselines.length || edges.length !== rates.length)
+    throw new RangeError("edges, baselines and rates need one entry per report");
+  edges.forEach(edge => finite("edge", edge));
+  baselines.forEach(action => {
+    if (action !== 0 && action !== 1)
+      throw new RangeError("baselines must be 0 or 1");
+  });
+  rates.forEach(rate => probability("rate", rate));
+  const costs = baselines.map(action => (action === 0 ? c01 : c10));
+  const weighted = costs.map((cost, i) => cost * rates[i]);
+  const nominal = sum(edges.map((edge, i) => rates[i] * edge));
+  const peakIndex = weighted.indexOf(Math.max(...weighted));
+  const peak = weighted[peakIndex];
+  const worst = (1 - t) * nominal - t * peak;
+  return {nominal, peak, worst, weighted, costs, peakIndex, protectsZero: worst >= -EPS};
+}
+
+/**
+ * Closed-form asymmetric maximin from positive class profit sums profits = [P0, P1]:
+ *   C0 = (1 - t) * (P0 + min(1, c01/c10) * P1) - t * c01
+ *   C1 = (1 - t) * (P1 + min(1, c10/c01) * P0) - t * c10
+ *   maximin = max(0, C0, C1).
+ * Returns the baseline, deterministic flip on profitable classes, structured
+ * mixed kernels at m = c01 and m = c10, and an attaining witness with its exact
+ * weighted-peak worst saving.
+ */
+function asymmetricReport({c01, c10, t, profits}) {
+  finite("c01", c01);
+  finite("c10", c10);
+  if (!(c01 > 0) || !(c10 > 0)) throw new RangeError("costs must be positive");
+  probability("t", t);
+  if (!Array.isArray(profits) || profits.length !== 2)
+    throw new RangeError("profits need one entry per baseline class");
+  profits.forEach(profit => {
+    finite("profit", profit);
+    if (profit < 0) throw new RangeError("profit must be nonnegative");
+  });
+  const [P0, P1] = profits;
+  const cand0 = (1 - t) * (P0 + Math.min(1, c01 / c10) * P1) - t * c01;
+  const cand1 = (1 - t) * (P1 + Math.min(1, c10 / c01) * P0) - t * c10;
+  const maximin = Math.max(0, cand0, cand1);
+  const rule = departures => {
+    const weighted = departures.map((rate, i) => rate * (i === 0 ? c01 : c10));
+    const peak = Math.max(...weighted);
+    const nominal = departures[0] * P0 + departures[1] * P1;
+    return {departures, nominal, weighted, peak, worst: (1 - t) * nominal - t * peak};
+  };
+  const profitable0 = P0 > EPS;
+  const profitable1 = P1 > EPS;
+  const baseline = rule([0, 0]);
+  const deterministic = rule([profitable0 ? 1 : 0, profitable1 ? 1 : 0]);
+  const mixed0 = rule([
+    profitable0 ? 1 : 0,
+    profitable1 ? Math.min(1, c01 / c10) : 0,
+  ]);
+  const mixed1 = rule([
+    profitable0 ? Math.min(1, c10 / c01) : 0,
+    profitable1 ? 1 : 0,
+  ]);
+  let witness = {kind: "baseline", m: 0, ...baseline};
+  if (maximin > EPS) {
+    witness = cand0 >= cand1 - EPS
+      ? {kind: "mixed", m: c01, ...mixed0}
+      : {kind: "mixed", m: c10, ...mixed1};
+  }
+  return {
+    c01, c10, t, P0, P1, cand0, cand1, maximin,
+    baseline, deterministic, mixed0, mixed1, witness,
+    deterministicGain: maximin - deterministic.worst,
+    strictMixedGain: maximin > deterministic.worst + EPS,
+  };
+}
+
 // Browser-only rendering; pure calculations live in model.mjs.
 const fmt = value => {
   if (!Number.isFinite(value)) return "∞";
@@ -241,6 +392,9 @@ function lineChart(width, height, series, xlabel, ylabel) {
   const x0 = 46, x1 = width - 16, y0 = 14, y1 = height - 38;
   const sx = x => x0 + ((x - xlo) / (xhi - xlo || 1)) * (x1 - x0);
   const sy = y => y1 - ((y - ylo) / (yhi - ylo || 1)) * (y1 - y0);
+  const zero = ylo <= 0 && yhi >= 0
+    ? `<line x1="${x0}" y1="${sy(0).toFixed(2)}" x2="${x1}" y2="${sy(0).toFixed(2)}" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/>`
+    : "";
   const axes = `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#172f41" stroke-width="1.2"/>`
     + `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#172f41" stroke-width="1.2"/>`
     + `<text x="${(x0 + x1) / 2}" y="${y1 + 27}" text-anchor="middle" font-size="10" fill="#546872">${xlabel}</text>`
@@ -254,11 +408,11 @@ function lineChart(width, height, series, xlabel, ylabel) {
     return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"${s.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
   }).join("");
   const marks = series.flatMap(s => s.marks || []).map(([x, y]) =>
-    `<circle cx="${sx(x).toFixed(2)}" cy="${sy(y).toFixed(2)}" r="3.5" fill="#a63d20"/>`).join("");
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ylabel}">${axes}${paths}${marks}</svg>`;
+    `<circle cx="${sx(x).toFixed(2)}" cy="${sy(y).toFixed(2)}" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/>`).join("");
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ylabel}">${axes}${zero}${paths}${marks}</svg>`;
 }
 
-function barChart(width, height, values, labels) {
+function barChart(width, height, values, labels, ariaLabel = "offer values") {
   const x0 = 24, x1 = width - 12, y0 = 16, y1 = height - 32;
   const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
   const sy = y => y1 - ((y - lo) / (hi - lo || 1)) * (y1 - y0);
@@ -271,7 +425,7 @@ function barChart(width, height, values, labels) {
       + `<text x="${cx.toFixed(2)}" y="${y1 + 14}" text-anchor="middle" font-size="9" fill="#546872">${labels[i]}</text>`
       + `<text x="${cx.toFixed(2)}" y="${(top - 4).toFixed(2)}" text-anchor="middle" font-size="9" fill="#172f41">${fmt(value)}</text>`;
   }).join("");
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="offer values"><line x1="${x0}" y1="${zero}" x2="${x1}" y2="${zero}" stroke="#172f41" stroke-width="1.2"/>${bars}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ariaLabel}"><line x1="${x0}" y1="${zero}" x2="${x1}" y2="${zero}" stroke="#172f41" stroke-width="1.2"/>${bars}</svg>`;
 }
 
 function results({figure, metrics, observation}) {
@@ -453,10 +607,123 @@ function pages(model) {
       check: "With G = 1/2, ρ = 1/8 and t = 1/10, G − 2ρ = 1/4, so (9/10)(1/4) − 1/10 = 1/8. At t = 1/5 the same expression is (4/5)(1/4) − 1/5 = 0.",
       owners: [["specs/mathematical-foundations/RadiusReport.lean", "RadiusReport"]],
     },
+    {
+      id: "marginal", label: "Marginal contamination", chapter: "Fixed report marginals",
+      question: "Which reports survive contamination that keeps the report marginal?",
+      lead: "At each report the contaminant keeps the nominal report mass and chooses any within-report state law. The balance is the retained nominal edge minus the charged report margin. The nominal flip rule switches on every positive edge, while the maximin switch rule keeps only reports with positive balance.",
+      controls: [
+        range("Replacement budget t", 0, 8, 3, v => reduced(v, 8)),
+        range("Edge at report A", -4, 8, 3, quarter),
+        range("Edge at report B", -4, 8, 1, quarter),
+        range("Margin at report A", 0, 4, 2, quarter),
+        range("Margin at report B", 0, 4, 2, quarter),
+      ],
+      view([k, a, b, ma, mb]) {
+        const t = k / 8, edges = [a / 4, b / 4], margins = [ma / 4, mb / 4];
+        const nominalRates = model.safeRevise(edges);
+        const r = model.marginalReport({t, edges, margins, rates: nominalRates});
+        const xs = [...new Set([
+          ...Array.from({length: 17}, (_, i) => i / 16),
+          ...r.thresholds.filter(x => x > 1e-12 && x < 1 - 1e-12),
+        ])].sort((left, right) => left - right);
+        const curves = xs.map(tt => {
+          const q = model.marginalReport({t: tt, edges, margins, rates: nominalRates});
+          return [tt, q.worst, q.maximin];
+        });
+        const tied = r.ties.map((isTie, i) => (isTie ? "AB"[i] : null)).filter(Boolean);
+        let observation;
+        if (r.maximin <= 1e-12) {
+          observation = "No report has positive balance; keeping the baseline attains the maximin 0."
+            + (tied.length ? ` Report ${tied.join(" and ")} sits on its tie.` : "");
+        } else if (tied.length) {
+          observation = `Report ${tied.join(" and ")} sits on its tie (balance 0), where the switch rule keeps the baseline. The clipped maximin stays positive below t* = ${fmt(r.threshold)}.`;
+        } else {
+          observation = `The solid line is the nominal flip rule's exact baseline-attack worst saving; the dashed line clips each report's balance at zero. The clipped maximin stays positive below t* = ${fmt(r.threshold)} and separates from the nominal flip once a row's balance turns negative.`;
+        }
+        return {
+          figure: lineChart(420, 180, [
+            {points: curves.map(([tt, worst]) => [tt, worst]), color: "#006e68", marks: [[t, r.worst]]},
+            {points: curves.map(([tt, , best]) => [tt, best]), color: "#a63d20", dash: true, marks: [[t, r.maximin]]},
+          ], "replacement budget t", "worst / maximin saving"),
+          metrics: [
+            ["Baseline-attack worst", fmt(r.worst)],
+            ["Balances A / B", `${fmt(r.balances[0])} / ${fmt(r.balances[1])}`],
+            ["Clipped maximin", fmt(r.maximin)],
+            ["Break-even t*", r.threshold > 1e-12 ? fmt(r.threshold) : "none"],
+          ],
+          observation,
+        };
+      },
+      rule: "worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t Σ m<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = Σ<sub>y</sub> max((1 − t) g<sub>y</sub> − t m<sub>y</sub>, 0)",
+      why: "Each contaminant differs from the baseline state by at least −1 within its report, and putting all replacement mass on the baseline label attains that bound. The worst saving charges each departure at the report margin, leaving the balance (1 − t)g<sub>y</sub> − t m<sub>y</sub> per unit departure. Since every departure rate lies in [0, 1], each row contributes at most its clipped positive balance. Switching exactly where balance is strictly positive attains the sum; equality keeps the baseline and contributes zero.",
+      try: "With edges 3/4, 1/4 and margins 1/2, 1/2, raise t from 1/4 to 3/8. Report B's balance turns negative at t = 1/3, so the nominal flip rule falls below the clipped maximin. At t = 3/5 report A reaches its tie and the clipped maximin reaches zero.",
+      check: "At t = 3/8, balance A is (5/8)(3/4) − (3/8)(1/2) = 9/32 and balance B is (5/8)(1/4) − (3/8)(1/2) = −1/32. The nominal flip rule's worst saving is 9/32 − 1/32 = 1/4; clipping report B gives maximin 9/32. At t = 1/3, balance B is (2/3)(1/4) − (1/3)(1/2) = 0.",
+      owners: [["specs/mathematical-foundations/SafeMarginalReport.lean", "SafeMarginalReport"]],
+    },
+    {
+      id: "asymmetric", label: "Asymmetric costs", chapter: "Unequal mismatch costs",
+      question: "How do unequal error costs reshape the safe switch?",
+      lead: "A false positive costs c01 and a false negative costs c10. Positive nominal edges split into class profits P0 for reports whose baseline predicts 0 and P1 for reports whose baseline predicts 1. The adversary charges the baseline's own class cost at the largest weighted departure, and the maximin is a maximum of two candidate breakpoints and the baseline.",
+      controls: [
+        range("False-positive cost c01", 1, 8, 4, quarter),
+        range("False-negative cost c10", 1, 8, 8, quarter),
+        range("Replacement budget t", 0, 8, 4, v => reduced(v, 8)),
+        range("Class 0 profit P0", 0, 8, 4, quarter),
+        range("Class 1 profit P1", 0, 8, 4, quarter),
+      ],
+      view([c01i, c10i, ti, p0i, p1i]) {
+        const c01 = c01i / 4, c10 = c10i / 4, t = ti / 8, profits = [p0i / 4, p1i / 4];
+        const [P0, P1] = profits;
+        const r = model.asymmetricReport({c01, c10, t, profits});
+        const a0 = P0 + Math.min(1, c01 / c10) * P1;
+        const a1 = P1 + Math.min(1, c10 / c01) * P0;
+        const slopes = [a0 + c01, a1 + c10];
+        const breaks = [a0 / slopes[0], a1 / slopes[1]];
+        if (Math.abs(slopes[0] - slopes[1]) > 1e-12)
+          breaks.push((a0 - a1) / (slopes[0] - slopes[1]));
+        const xs = [...new Set([
+          ...Array.from({length: 17}, (_, i) => i / 16),
+          ...breaks.filter(x => x > 1e-12 && x < 1 - 1e-12),
+        ])].sort((left, right) => left - right);
+        const curves = xs.map(tt => {
+          const q = model.asymmetricReport({c01, c10, t: tt, profits});
+          return [tt, q.deterministic.worst, q.maximin];
+        });
+        let observation;
+        if (r.maximin <= 1e-12) {
+          observation = "Both candidates are nonpositive, so keeping the baseline attains the maximin 0.";
+        } else if (r.strictMixedGain) {
+          observation = `The witness at m = ${fmt(r.witness.m)} departs with rates (${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])}) and weighted peak ${fmt(r.witness.peak)}. Its worst saving ${fmt(r.witness.worst)} strictly beats deterministic flipping by ${fmt(r.deterministicGain)}.`;
+        } else {
+          observation = `The witness and deterministic flipping tie at ${fmt(r.deterministic.worst)} on the current budget; the witness departs with rates (${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])}) and weighted peak ${fmt(r.witness.peak)}.`;
+        }
+        return {
+          figure: lineChart(420, 180, [
+            {points: curves.map(([tt, det]) => [tt, det]), color: "#006e68", marks: [[t, r.deterministic.worst]]},
+            {points: curves.map(([tt, , best]) => [tt, best]), color: "#a63d20", dash: true, marks: [[t, r.maximin]]},
+          ], "replacement budget t", "worst / maximin saving"),
+          metrics: [
+            ["Deterministic flip worst", fmt(r.deterministic.worst)],
+            ["Closed-form maximin", fmt(r.maximin)],
+            ["Candidates C0 / C1", `${fmt(r.cand0)} / ${fmt(r.cand1)}`],
+            ["Witness departures / peak", `${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])} / ${fmt(r.witness.peak)}`],
+          ],
+          observation,
+        };
+      },
+      rule: "worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t max<sub>y</sub> k<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = max(0, C<sub>0</sub>, C<sub>1</sub>)",
+      why: "The charge at a report is the cost of the baseline's own predicted class, so the adversary puts replacement mass on the state where the baseline is correct at a report of largest weighted departure. Splitting positive edges into P0 and P1 makes the best guarantee over a target peak m the concave profile (1 − t)(P0 min(1, m/c01) + P1 min(1, m/c10)) − t m. Its breakpoints are c01 and c10, giving C0 and C1; the baseline guarantees zero, and the structured kernels at those breakpoints attain the maximum.",
+      try: "With c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2, deterministic flipping guarantees 0 while the mixed witness at m = 1 departs with rates 1 and 1/2 and guarantees 1/4. Lower t to 1/3 to see the mixed and deterministic values meet; at t = 3/5 the maximin returns to zero.",
+      check: "At c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2: C0 = (1/2)(1 + (1/2)·1) − 1/2 = 1/4 and C1 = (1/2)(1 + 1) − 1 = 0, so the maximin is 1/4. The witness at m = c01 has departures 1 and 1/2, weighted peak max(1·1, 2·1/2) = 1, and worst saving (1/2)(1 + 1/2) − (1/2)(1) = 1/4.",
+      owners: [["specs/mathematical-foundations/SafeAsymmetricReport.lean", "SafeAsymmetricReport"]],
+    },
   ];
 }
 
-const reportModel = {safeReport, safeRevise, capacityReport, mixtureLottery, sourceUncertainty};
+const reportModel = {
+  safeReport, safeRevise, capacityReport, mixtureLottery, sourceUncertainty,
+  radiusDeficit, sourceAttainable, marginalReport, asymmetricReport, asymmetricWorst,
+};
 activate(pages(reportModel));
 </script>
 </body>
