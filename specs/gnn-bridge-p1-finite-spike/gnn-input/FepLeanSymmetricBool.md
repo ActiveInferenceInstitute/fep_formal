@@ -2,7 +2,7 @@
 # GNN Version: 1.0
 # Deterministic projection of the compiled Lean instance
 #   FEP.ActiveInference.symmetricBoolModel trueBiasedPolicyPrior
-#   (fep_lean, lean/FepSketches/active_inference.lean:743-749).
+#   (fep_lean, lean/FepSketches/active_inference.lean:746-752).
 # Every numeric literal below is the exact Lean source value;
 # provenance file:line comments name each definition site.
 
@@ -23,16 +23,16 @@ projected deterministically to GNN v1 syntax.
 Extraction record (file:line in the fep_lean checkout at the
 commit recorded under Signature):
 - D initialState = fairBoolLaw (1/2, 1/2)
-  [def active_inference.lean:719-722; use :745]
+  [def active_inference.lean:721-725; use :748]
 - B transition = fairBoolKernel, policy-indexed, all entries 1/2
-  [def active_inference.lean:725-728; use :746]
+  [def active_inference.lean:727-731; use :749]
 - A likelihood = fairBoolKernel, all entries 1/2
-  [def active_inference.lean:725-728; use :747]
+  [def active_inference.lean:727-731; use :750]
 - C preferences = fairBoolLaw (1/2, 1/2)
-  [def active_inference.lean:719-722; use :748]
+  [def active_inference.lean:721-725; use :751]
 - E policyPrior = trueBiasedPolicyPrior: E(false)=1/4, E(true)=3/4
-  [def active_inference.lean:731-734; parameter :743,:749]
-- Timescale: one transition application [active_inference.lean:30-32]
+  [def active_inference.lean:733-737; parameter :746,:752]
+- Timescale: one transition application [active_inference.lean:33-35]
 - The Lean GenerativeModel carries no Action type, so no `u`
   variable or action edges are emitted.
 
@@ -76,14 +76,14 @@ G>π
 ## InitialParameterization
 # Rounding policy: exact Lean rationals -> exact terminating
 # decimal strings; no value is rounded.
-# A: active_inference.lean:725-728 (mass _ _ := 1 / 2), used :747.
+# A: active_inference.lean:727-731 (mass _ _ := 1 / 2), used :750.
 # Rows are observations, columns are hidden states (Bool: false, true).
 A={
   (0.5, 0.5),
   (0.5, 0.5)
 }
 
-# B: active_inference.lean:725-728, policy-indexed at :746.
+# B: active_inference.lean:727-731, policy-indexed at :749.
 # B[next_state, previous_state, policy]; per-policy slices are
 # column-stochastic 2x2 matrices (rows next, columns previous).
 B={
@@ -91,27 +91,27 @@ B={
   ( (0.5, 0.5), (0.5, 0.5) )
 }
 
-# C: active_inference.lean:719-722, used :748. Probability law
+# C: active_inference.lean:721-725, used :751. Probability law
 # over outcomes (Bool: false, true); emitted untransformed.
 C={(0.5, 0.5)}
 
-# D: active_inference.lean:719-722, used :745.
+# D: active_inference.lean:721-725, used :748.
 D={(0.5, 0.5)}
 
-# E: active_inference.lean:731-734 (mass policy := if policy then
-# 3 / 4 else 1 / 4), applied at :743,:749.
+# E: active_inference.lean:733-737 (mass policy := if policy then
+# 3 / 4 else 1 / 4), applied at :746,:752.
 E={(0.25, 0.75)}
 
 ## Equations
 # Lean-defined quantities over the projected instance
 # (file:line in lean/FepSketches/active_inference.lean):
-# predictedState  :30-32   q_π(s') = Σ_s B[s',s,π] D[s]
-# predictedOutcome:40-42   p_π(o)  = Σ_s' A[o,s'] q_π(s')
-# risk            :128-131 KL(p_π || C)
-# ambiguity       :133-135 Σ_s' q_π(s') H(A[·,s'])
-# expectedFreeEnergy :148-150 G(π) = risk(π) + ambiguity(π)
-# variationalFreeEnergy :209-214 F = KL(q||posterior) + surprisal
-# policyPosterior :475-485 Q(π) ∝ E(π) exp(-γ G(π))
+# predictedState  :33-35   q_π(s') = Σ_s B[s',s,π] D[s]
+# predictedOutcome:43-45   p_π(o)  = Σ_s' A[o,s'] q_π(s')
+# risk            :131-133 KL(p_π || C)
+# ambiguity       :136-138 Σ_s' q_π(s') H(A[·,s'])
+# expectedFreeEnergy :151-153 G(π) = risk(π) + ambiguity(π)
+# variationalFreeEnergy :212-217 F = KL(q||posterior) + surprisal
+# policyPosterior :478-488 Q(π) ∝ E(π) exp(-γ G(π))
 
 ## Time
 Time=t
@@ -147,14 +147,14 @@ no planning depth, no precision modulation.
 
 ## Signature
 source_repository: fep_lean
-source_commit: f5de96905f03070cb1bae62c1b972033aacf54af
+source_commit: ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: 66cb7e44fc17eaa669d34fc58c02bf6915daa48d
+pipeline_commit: 84d551bb293f9749dcf01dc8b31162bdd1abbb54
 lean_module: lean/FepSketches/active_inference.lean
 lean_structure: FEP.ActiveInference.GenerativeModel
 lean_instance: FEP.ActiveInference.symmetricBoolModel trueBiasedPolicyPrior
 projection_tool: fep_lean specs/gnn-bridge-p1-finite-spike/projection.py (bridge P1/P2 deterministic emitter)
-target_syntax: GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)
+target_syntax: GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: exact Lean rationals emitted as shortest exact terminating decimal strings; non-terminating expansions are a no-go, never rounded
-source_owners_sha256: 5edc16ae29c125b1cbceb3a2a678a212775adf3f3e373cbb3242e9e3590927a6
-pipeline_owners_sha256: 2a1212d4dfbddacd18d134edbe5b38ee914da68506433505c5a8610bf983d4bb
+source_owners_sha256: 6ce3d8efae1e37d1386bfa3b2186f14552d3fb955c99a53d65b2cd85b9b2f793
+pipeline_owners_sha256: 3664a5818122e3f403c6101a9aceec925f84baf394ba8b44af6b22e43d1a7207

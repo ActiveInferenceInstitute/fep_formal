@@ -663,7 +663,11 @@ def _capture_new_file(path: Path, data: bytes) -> None:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-            os.fchmod(stream.fileno(), 0o444)
+            try:
+                os.fchmod(stream.fileno(), 0o444)
+            except AttributeError:
+                # Windows has no os.fchmod; chmod the newly created journal path.
+                os.chmod(path, 0o444)
     finally:
         if file_fd is not None:
             os.close(file_fd)
