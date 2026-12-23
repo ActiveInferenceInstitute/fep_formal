@@ -20,7 +20,8 @@ from the checkout root so the result identifies its origin as `checkout`.
 
 Run `uv run fep-formal preflight`. The JSON lists the exact missing capability.
 Use `uv run fep-formal setup` only when the failure is a missing Lean/Mathlib
-build. Install OpenGauss and configure Hermes credentials separately.
+build. Configure Hermes credentials separately; the former upstream OpenGauss
+CLI is no longer installed or required.
 
 ## Catalog artifacts are stale
 

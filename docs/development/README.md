@@ -4,7 +4,7 @@ Architecture, contribution workflow, and validation for changes to the maintaine
 
 | Document | Use |
 | --- | --- |
-| [Architecture](architecture.md) | Package boundaries and the data flow between the catalog, Lean, Hermes, and OpenGauss. |
+| [Architecture](architecture.md) | Package boundaries and the data flow between the catalog, Lean, Hermes, and SQLite session state. |
 | [Pipeline](pipeline.md) | Stages, execution modes, and programmatic result contracts. |
 | [Development guide](development.md) | Local setup and change loop. |
 | [Development runtimes](runtime.md) | Validator, installed-wheel compatibility, and profiling. |

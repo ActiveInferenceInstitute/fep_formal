@@ -4,7 +4,7 @@ Subpackages
 -----------
     catalogue/     — Data model and topics YAML
     verification/  — Lean 4 checker and environment validation
-    gauss/         — OpenGauss API client, sessions, orchestrator
+    gauss/         — SQLite session store and formalization orchestrator
     llm/           — LLM backend wrapper (Hermes explainer)
     output/        — Artifact generators (figures, manuscript vars, reports)
     pipeline/      — 4-stage core DAG (Load Catalog, Environment Validation,
@@ -67,7 +67,6 @@ if TYPE_CHECKING:
         load_formalism_novelty,
         load_theorem_maturity,
     )
-    from fep_formal.gauss.cli import check_gauss_cli
     from fep_formal.gauss.client import OpenGaussClient, SessionRecord
     from fep_formal.gauss.runner import GaussRunner, TopicRunResult
     from fep_formal.llm.hermes import (
@@ -192,7 +191,6 @@ _LAZY_EXPORTS = {
     "build_manuscript_vars": "fep_formal.output.manuscript",
     "build_native_lean_receipt": "fep_formal.output.evidence",
     "build_unified_formalism_appendix_markdown": "fep_formal.output.manuscript",
-    "check_gauss_cli": "fep_formal.gauss.cli",
     "formal_kernel_dashboard_drift": "fep_formal.output.formal_kernel_dashboard",
     "latest_claim_ready_full_report": "fep_formal.output.evidence",
     "load_catalogue_metadata": "fep_formal.catalogue",
@@ -269,7 +267,6 @@ __all__ = [
     "build_native_lean_receipt",
     "build_status_report",
     "build_unified_formalism_appendix_markdown",
-    "check_gauss_cli",
     "formal_kernel_dashboard_drift",
     "latest_claim_ready_full_report",
     "load_catalogue_metadata",

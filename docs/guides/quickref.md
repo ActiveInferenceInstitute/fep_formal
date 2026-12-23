@@ -47,7 +47,7 @@ uv run --locked fep-formal verify --topic fep-001 --fail-on-warnings
 For a complete native receipt and declaration/axiom audit, follow the
 [native Lean tier](getting-started.md#native-lean-tier).
 
-## Run with Hermes and OpenGauss
+## Run with Hermes and SQLite session state
 
 Once the [external prerequisites](getting-started.md#external-full-mode-tier)
 are configured, inspect the full-mode capability checks, then run one topic.

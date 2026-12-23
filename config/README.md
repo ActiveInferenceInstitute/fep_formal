@@ -22,7 +22,7 @@ Authoritative fields live in the checked-in file. Highlights:
   default. Hermes separately reads allowlisted keys from the environment or
   `$GAUSS_HOME/.env` (`~/.gauss/.env` when unset), independently of the checkout
   `gauss.home` setting. See [configuration](../docs/configuration.md)
-  and [OpenGauss](../docs/opengauss.md) for those distinct resolution paths.
+  and [session state](../docs/opengauss.md) for those distinct resolution paths.
 - `output.root` belongs to `resolve_output_root()` in `fep_formal/_paths.py`.
   An explicit API `output_root` takes precedence over `FEP_FORMAL_OUTPUT_ROOT`,
   the checkout setting and the default. Methods projection `--output-root`

@@ -36,7 +36,7 @@ uv run fep-formal catalogue
 ```
 
 Catalog mode is offline and reports zero verified topics. It does not refresh
-Lean, Hermes/OpenGauss, browser, or publication acceptance.
+Lean, a full Hermes/Lean pipeline run, browser, or publication acceptance.
 
 ## Compatibility design
 

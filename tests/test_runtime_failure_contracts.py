@@ -14,7 +14,6 @@ from typing import Any
 
 import pytest
 
-from fep_formal.gauss import cli as gauss_cli
 from fep_formal.gauss.client import OpenGaussClient, resolve_gauss_home
 from fep_formal.verification import _subprocess, environment
 
@@ -139,7 +138,7 @@ def test_uncaptured_unlimited_process_inherits_output(
 
 
 @pytest.mark.skipif(os.name != "posix", reason="process-group probes require POSIX")
-@pytest.mark.parametrize("probe", ["gauss_required", "gauss_optional", "version"])
+@pytest.mark.parametrize("probe", ["version"])
 def test_capability_probe_deadline_kills_real_child_and_grandchild(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, probe: str
 ) -> None:
@@ -166,9 +165,7 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
     # permit bounded real startup under concurrent native compilation before
     # testing cancellation; absent sentinels never count as stopped children.
     probe_budget = 3.0
-    monkeypatch.setattr(gauss_cli, "_CLI_TIMEOUT_S", probe_budget)
     monkeypatch.setattr(environment, "_VERSION_TIMEOUT_S", probe_budget)
-    monkeypatch.setattr(gauss_cli.shutil, "which", lambda _name: str(executable))
 
     def state(pid: int) -> str:
         return subprocess.run(
@@ -181,16 +178,11 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
 
     try:
         started = time.monotonic()
-        if probe == "version":
-            ok, message = environment._version_line(str(executable), tmp_path)
-        else:
-            ok, message = gauss_cli.check_gauss_cli(
-                tmp_path, require=probe == "gauss_required"
-            )
+        ok, message = environment._version_line(str(executable), tmp_path)
         assert time.monotonic() - started < probe_budget + 2, (
             "descendants retained probe pipes beyond budget and bounded drain"
         )
-        assert ok is (probe == "gauss_optional")
+        assert ok is False
         assert "timed out" in message
         # Both real generations ran. A transient zombie counts as stopped;
         # init may reap it after the parent has been killed with its group.

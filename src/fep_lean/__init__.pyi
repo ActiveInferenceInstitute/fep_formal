@@ -47,7 +47,6 @@ from fep_formal import build_status_report as build_status_report
 from fep_formal import (
     build_unified_formalism_appendix_markdown as build_unified_formalism_appendix_markdown,
 )
-from fep_formal import check_gauss_cli as check_gauss_cli
 from fep_formal import formal_kernel_dashboard_drift as formal_kernel_dashboard_drift
 from fep_formal import latest_claim_ready_full_report as latest_claim_ready_full_report
 from fep_formal import load_catalogue_metadata as load_catalogue_metadata
@@ -134,7 +133,6 @@ __all__ = [
     "build_native_lean_receipt",
     "build_status_report",
     "build_unified_formalism_appendix_markdown",
-    "check_gauss_cli",
     "formal_kernel_dashboard_drift",
     "latest_claim_ready_full_report",
     "load_catalogue_metadata",

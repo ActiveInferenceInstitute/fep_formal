@@ -332,7 +332,7 @@ class FEPPipeline:
         return action
 
     def _run_gauss(self, workflow: str) -> dict[str, Any]:
-        runner = GaussRunner.create_default(self.project_root, require_cli=True)
+        runner = GaussRunner.create_default(self.project_root)
         try:
             if not getattr(runner.hermes, "is_live", False):
                 raise RuntimeError(

@@ -17,7 +17,6 @@ through arguments or environment variables still need local substitutions.
 
 | Surface and evidence | What the kit leaves out; what to substitute |
 | --- | --- |
-| [OpenGauss installer](../../scripts/00b_install_opengauss_cli.sh) | Uses `$HOME/.gauss_src` and pulls the service's current main. It is outside the locked kit. Install/configure the service separately for the external full-mode tier. |
 | [Publication template resolver](../../scripts/render_publication.py) (`resolve_template`) | Requires `--template` or `FEP_FORMAL_TEMPLATE_DIR`. Supply a real local template checkout and register this checkout as its active project, following the render runbook. |
 | [Browser wrapper](../../scripts/capture_browser_acceptance.py) (`build_parser`, `main`) | Browser acceptance needs a local Chrome/Chromium executable; pass `--browser` when discovery is unsuitable. The kit does not capture browser evidence. |
 | [Manuscript identifier audit](../../scripts/render_manuscript.py) (`main`) | Reads `lean/.lake/packages/mathlib`. Let guarded setup materialize the manifest's exact revisions at that layout; an arbitrary relocated or rsynced package tree is not a substitute. |

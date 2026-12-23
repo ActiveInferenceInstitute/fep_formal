@@ -3,12 +3,5 @@ from fep_formal.gauss import GaussRunner as GaussRunner
 from fep_formal.gauss import OpenGaussClient as OpenGaussClient
 from fep_formal.gauss import SessionRecord as SessionRecord
 from fep_formal.gauss import TopicRunResult as TopicRunResult
-from fep_formal.gauss import check_gauss_cli as check_gauss_cli
 
-__all__ = [
-    "GaussRunner",
-    "OpenGaussClient",
-    "SessionRecord",
-    "TopicRunResult",
-    "check_gauss_cli",
-]
+__all__ = ["GaussRunner", "OpenGaussClient", "SessionRecord", "TopicRunResult"]

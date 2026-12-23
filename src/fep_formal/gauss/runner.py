@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Self
 
 from fep_formal._paths import resolve_environment
-from fep_formal.gauss.cli import check_gauss_cli
 from fep_formal.gauss.client import OpenGaussClient, resolve_gauss_home
 from fep_formal.llm.hermes import (
     HermesConfig,
@@ -931,17 +930,8 @@ class GaussRunner:
         }
 
     @classmethod
-    def create_default(
-        cls, project_root: Path, *, require_cli: bool = False
-    ) -> GaussRunner:
-        """Convenience constructor using defaults for the FEP project.
-
-        If ``require_cli`` is True and `gauss` is missing, raises RuntimeError.
-        """
-        ok, msg = check_gauss_cli(project_root, require=require_cli)
-        if not ok:
-            raise RuntimeError(msg)
-
+    def create_default(cls, project_root: Path) -> GaussRunner:
+        """Convenience constructor using defaults for the FEP project."""
         lean = LeanVerifier(project_root / "lean", project_root)
         hermes = HermesExplainer(HermesConfig.from_settings(project_root))
         # Same resolution order the preflight validation uses, so the run

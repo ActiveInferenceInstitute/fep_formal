@@ -70,7 +70,7 @@ uv run fep-formal verify \
 A filtered receipt is diagnostic only. Native claim readiness requires the
 ordered sealed roster, clean compilation for every row, zero warnings, zero
 `sorry`, current catalogue/source digests, and the pinned Lean/Mathlib
-identity. It does not establish semantic adequacy or a Hermes/OpenGauss run.
+identity. It does not establish semantic adequacy or a full Hermes/Lean run.
 
 ## Read the maturity fields correctly
 

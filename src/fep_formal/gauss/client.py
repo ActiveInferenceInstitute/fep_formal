@@ -1,4 +1,4 @@
-"""open_gauss_client — SQLite-backed OpenGauss session store for fep_formal.
+"""open_gauss_client — SQLite-backed session store for fep_formal.
 
 Manages formalization sessions, per-topic conversation turns, artifact export
 (JSON + bulk JSONL), and structured operation logs.  All persistence uses the
@@ -136,7 +136,7 @@ class SessionRecord:
 
 
 def resolve_gauss_home(project_root: Path | None = None) -> str | None:
-    """Resolve the OpenGauss state directory the same way at every call site.
+    """Resolve the session state directory the same way at every call site.
 
     Order (highest → lowest): the ``GAUSS_HOME`` environment variable, then
     ``gauss.home`` from ``config/settings.yaml`` when a project root is
@@ -170,12 +170,12 @@ def resolve_gauss_home(project_root: Path | None = None) -> str | None:
 
 
 class OpenGaussClient:
-    """SQLite-backed session store for math-inc OpenGauss Lean formalization.
+    """SQLite-backed session store for Lean formalization runs.
 
     Parameters
     ----------
     gauss_home:
-        Root dir for all OpenGauss state.  Defaults to ``~/.gauss`` or
+        Root dir for all session state.  Defaults to ``~/.gauss`` or
         the ``GAUSS_HOME`` environment variable.
 
     Thread safety
@@ -209,7 +209,7 @@ class OpenGaussClient:
             self._conn.execute("PRAGMA busy_timeout = 30000")
         self._conn.executescript(_SCHEMA_SQL)
         self._conn.commit()
-        log.debug("OpenGaussClient ready: db=%s", self._db_path)
+        log.debug("session store ready: db=%s", self._db_path)
 
     def close(self) -> None:
         """Close the SQLite connection and release the client resources."""
