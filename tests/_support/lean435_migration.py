@@ -660,13 +660,37 @@ def _python_floor_metadata_predecessor(live: bytes) -> bytes:
     )
 
 
-def function_ratchet_metadata_predecessor(live: bytes) -> bytes:
-    """Reverse the exact reviewed P06 lint policy for historical controls only.
+_SDIST_BACKEND_LINES = (
+    b'build-backend = "fep_build_backend"\n'
+    b'backend-path = ["compat/fep-lean/build_backend"]\n'
+)
+_SDIST_BACKEND_LINES_PREDECESSOR = b'build-backend = "setuptools.build_meta"\n'
 
-    Authenticate the complete release-normalized profile first. Unknown
-    changes survive unchanged so the historical metadata gate still refuses
-    them before parsing or decoding any companion.
+
+def function_ratchet_metadata_predecessor(live: bytes) -> bytes:
+    """Reverse reviewed metadata changes for historical controls only.
+
+    The deterministic sdist backend build-system delta is reversed first only
+    when the complete remaining profile authenticates through the existing
+    sealed chain. Unknown changes survive unchanged so the historical metadata
+    gate still refuses them before parsing or decoding any companion.
     """
+    if live.count(_SDIST_BACKEND_LINES) != 1:
+        return _function_ratchet_metadata_predecessor(live)
+    candidate = _function_ratchet_metadata_predecessor(
+        live.replace(
+            _SDIST_BACKEND_LINES,
+            _SDIST_BACKEND_LINES_PREDECESSOR,
+            1,
+        )
+    )
+    if b'name = "fep-formal"\n' in candidate:
+        return live
+    return candidate
+
+
+def _function_ratchet_metadata_predecessor(live: bytes) -> bytes:
+    """Authenticate and reverse the sealed P06 lint policy before the backend."""
     live = _python_floor_metadata_predecessor(live)
     if b'name = "fep-formal"\n' in live:
         predecessor = _identity_metadata_predecessor(live)
