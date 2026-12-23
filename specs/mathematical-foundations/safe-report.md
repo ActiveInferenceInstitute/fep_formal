@@ -65,9 +65,11 @@ $$
   baseline reduces the magnitude of its risk but cannot repair the sign.
 
 A common replacement budget on the entire joint law is essential. Separate
-budgets by report, a fixed report marginal, an uncertain nominal estimate
-or asymmetric costs would require different arguments. The threshold does
-not estimate a shift or supply a confidence level.
+budgets by report, an uncertain nominal estimate or asymmetric costs would
+require different arguments; [fixed-report-marginal
+contamination](safe-marginal-report.md) gives the corresponding exact result
+when the contaminant preserves the report marginal. The threshold does not
+estimate a shift or supply a confidence level.
 
 ## Verification
 

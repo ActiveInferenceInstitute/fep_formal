@@ -10,9 +10,9 @@ derivations live under
 [`specs/mathematical-foundations/`](../../specs/mathematical-foundations/README.md).
 
 Try the [offline finite report lab](../../specs/mathematical-foundations/report-lab.html)
-for interactive versions of the safe override, capacity pricing, and two-world
-minimax lottery. Its source and rebuild instructions are in the
-[lab README](../../specs/mathematical-foundations/report-lab/README.md).
+for interactive versions of the safe override, capacity pricing, two-world
+minimax lottery, and source-error radius. Its source and rebuild instructions
+are in the [lab README](../../specs/mathematical-foundations/report-lab/README.md).
 
 ## Three evidence layers
 
@@ -20,7 +20,7 @@ minimax lottery. Its source and rebuild instructions are in the
 | --- | --- | --- |
 | Lean theorems | The exact finite proposition stated in the named module under its listed hypotheses. The replay compiles proof and check drivers with warnings as errors and audits imported axioms. | Empirical truth, population behavior, or a stronger interpretation of the symbols. |
 | Finite arithmetic | Independent Python integer or exact-rational programs and Node tests replay examples, small grids, and boundary cases. | A proof for arbitrary inputs; grid counts describe only the tested grid. |
-| Explanatory lab | [`report-lab.html`](../../specs/mathematical-foundations/report-lab.html) evaluates three worked examples in local JavaScript with editable controls. | Proof evidence, coverage of the other topics, or high-precision certification. |
+| Explanatory lab | [`report-lab.html`](../../specs/mathematical-foundations/report-lab.html) evaluates four worked examples in local JavaScript with editable controls. | Proof evidence, coverage of the other topics, or high-precision certification. |
 
 The report pages and checkers print finite-grid counts. This page does not
 duplicate those changing totals; run the commands in each section or in the
@@ -37,6 +37,7 @@ current output.
 | What does changing an action buy? | [Switching after a second report](../../specs/mathematical-foundations/switch-report.md) | [SwitchReport.lean](../../specs/mathematical-foundations/SwitchReport.lean) | [check_switch_report.py](../../specs/mathematical-foundations/check_switch_report.py) |
 | How much contamination is safe? | [Randomized rules under drift](../../specs/mathematical-foundations/drift-report.md) | [DriftReport.lean](../../specs/mathematical-foundations/DriftReport.lean) | [check_drift_report.py](../../specs/mathematical-foundations/check_drift_report.py) |
 | When may a baseline be overridden? | [Safe binary decisions](../../specs/mathematical-foundations/safe-report.md) | [SafeReport.lean](../../specs/mathematical-foundations/SafeReport.lean) | [check_safe_report.py](../../specs/mathematical-foundations/check_safe_report.py) |
+| What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](../../specs/mathematical-foundations/safe-marginal-report.md) | [SafeMarginalReport.lean](../../specs/mathematical-foundations/SafeMarginalReport.lean) | [check_safe_marginal_report.py](../../specs/mathematical-foundations/check_safe_marginal_report.py) |
 | What if the source law is uncertain? | [Source error and replacement](../../specs/mathematical-foundations/radius-report.md) | [RadiusReport.lean](../../specs/mathematical-foundations/RadiusReport.lean) | [check_radius_report.py](../../specs/mathematical-foundations/check_radius_report.py) |
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
 
@@ -74,7 +75,7 @@ Lean/Mathlib environment, rejects warnings, and reports the axioms used by
 each audited declaration. Allowed axioms are propositional extensionality,
 classical choice, and quotient soundness. Lean establishes the stated finite
 theorem, the exact arithmetic checkers test separate small instances, and
-the lab illustrates three examples. None of them validates a sampling model,
+the lab illustrates four examples. None of them validates a sampling model,
 estimates a contamination or error radius, or identifies a causal mechanism.
 
 ## Hard capacity
@@ -342,9 +343,59 @@ budget and two report edges.
 
 **Scope limits.** The replacement budget is a single common fraction of the
 entire joint law, and the baseline is fixed before the adversary acts. Separate
-per-report budgets, a fixed report marginal, uncertain nominal estimates, or
-asymmetric costs require different arguments. The threshold is an exact
-worst-case model calculation, not a confidence level or statistical test.
+per-report budgets, uncertain nominal estimates, asymmetric costs, and
+contamination constrained by a report marginal require different arguments.
+The threshold is an exact worst-case model calculation, not a confidence
+level or statistical test.
+
+## Fixed-report-marginal contamination
+
+**Question.** What changes when the contaminant must preserve the nominal
+report marginal instead of spending one common budget across the whole joint
+law?
+
+**Finite model and quantities.** Binary state, finite report type `Y`, nominal
+joint mass array `μ : Bool → Y → ℝ`, baseline `b`, challenger kernel
+`q : FiniteKernel Y Bool`, and budget `t ∈ [0,1]`. The report margin is
+`margin μ y = μ(false, y) + μ(true, y)`. For a family of contaminant laws
+`ρ : Y → FiniteLaw Bool`, the marginal contaminant is
+`marginal μ t ρ x y = (1 - t) * μ x y + t * margin μ y * (ρ y).mass x`, and
+`penalty μ b q = ∑ y, margin μ y * rate b q y`.
+
+**Main Lean declarations.** Namespace `FEP.SafeMarginalReport` in
+[SafeMarginalReport.lean](../../specs/mathematical-foundations/SafeMarginalReport.lean):
+`saving_marginal`, `saving_marginal_attack`, `saving_marginal_lower`,
+`protects`, `protects_iff`, `guarantee_eq`, `guarantee_le_upside`,
+`switch_rate`, `switch_guarantee`, and `maximin`, with the per-report
+`balance`, clipped `upside`, and deterministic `switchRule`. The worked
+one-report example at budget `1/4` is `worked` in `SafeMarginalReportChecks`.
+
+**Sharp witness and boundary.** `saving_marginal` expands the contaminated
+saving as the retained nominal saving plus a report-marginal-weighted term
+from each `ρ y`. Because the within-report difference is at least `-1` and is
+attained by putting all contaminant mass on the baseline label, `baselineLaw`
+achieves the worst saving
+`(1 - t) * saving μ b q - t * penalty μ b q` (`saving_marginal_attack`,
+`saving_marginal_lower`). `protects_iff` reduces protection against every
+contaminant family to that single inequality. Rewriting it with
+`balance μ b t y = (1 - t) * edge μ b y - t * margin μ y` gives the exact
+maximin `∑ y, max (balance μ b t y) 0`, attained by switching where the net
+edge is strictly positive and keeping the baseline on ties (`maximin`,
+`switch_guarantee`). At `t = 0` this recovers `SafeReport`; at `t = 1` keeping
+the baseline is optimal; zero-margin reports and nonpositive edges contribute
+zero. With one report of nominal true chance `3/4`, the maximin at `t = 1/4`
+is `1/8`.
+
+**Check.** `uv run python -IB specs/mathematical-foundations/check_safe_marginal_report.py`
+enumerates joint tables, baselines, challengers, contaminant families, and
+quarter-step budgets with integer arithmetic, comparing the exact formula,
+lower bound, maximin clipped sum, and deterministic witness directly.
+
+**Scope limits.** The contaminant is constrained to be report-marginal
+proportional at each report, so this is neither arbitrary joint replacement
+nor a source-error radius. Real-valued mass arrays are allowed by the linear
+identities; nonnegative report margins are an explicit hypothesis for the
+inequalities and maximin. The result is a finite worst-case model calculation.
 
 ## Source-error radius and replacement
 
@@ -495,14 +546,14 @@ remain owned by the linked report pages. The
 [replay guide](../../specs/mathematical-foundations/replay/README.md) explains
 how to select groups, record a replay receipt, and detect stale inputs. The
 [finite report lab README](../../specs/mathematical-foundations/report-lab/README.md)
-records the four lab files and their rebuild checks.
+records its modules and their rebuild checks.
 
 Across this program, the proofs establish finite statements under explicit
 hypotheses; they do not supply empirical calibration, causal identification,
 portability to infinite state spaces, or a universal decision rule. The
 finite arithmetic checks are independent sanity checks on small rational or
 integer grids, and the interactive lab is a visual and algebraic illustration
-of three results only.
+of four results only.
 
 
 

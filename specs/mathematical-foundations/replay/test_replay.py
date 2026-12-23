@@ -340,12 +340,13 @@ class Checkout(unittest.TestCase):
     def test_full_replay_preserves_main_and_workbench_declarations(self):
         # Union of the 525 names audited by ea0d4226 and the 412 on 6bab34e8.
         # Include examples declared in check drivers, not only the proof modules.
+        # The marginal contamination extension adds nine proofs and one example.
         data = inventory(HERE.parent, list(ROOTS))
         names = sorted(t["name"] for t in data["theorems"])
-        self.assertEqual(len(names), 564)
+        self.assertEqual(len(names), 574)
         self.assertEqual(
             digest("\n".join(names).encode()),
-            "34cca636be2f662c05b660998df221f111c37307a00854c0fa56eb5635b9e925",
+            "b13c4a51554b84bca0b5297a2d5b9377ea3873f7f07a56af990311852a844dbf",
         )
         requests = sorted(
             name
@@ -356,20 +357,44 @@ class Checkout(unittest.TestCase):
         self.assertEqual(requests, names)
 
     def test_report_groups_follow_imports_but_select_their_own_checks(self):
-        for group, reports in (
-            ("capacity", ("capacity", "mixture", "simplex")),
-            ("robustness", ("switch", "drift", "safe", "radius")),
+        for group, checks, programs in (
+            (
+                "capacity",
+                ["CapacityReportChecks", "MixtureReportChecks", "SimplexReportChecks"],
+                [
+                    "check_capacity_report.py",
+                    "check_mixture_report.py",
+                    "check_simplex_report.py",
+                ],
+            ),
+            (
+                "robustness",
+                [
+                    "SwitchReportChecks",
+                    "DriftReportChecks",
+                    "SafeReportChecks",
+                    "SafeMarginalReportChecks",
+                    "RadiusReportChecks",
+                ],
+                [
+                    "check_switch_report.py",
+                    "check_drift_report.py",
+                    "check_safe_report.py",
+                    "check_safe_marginal_report.py",
+                    "check_radius_report.py",
+                ],
+            ),
         ):
             with self.subTest(group=group):
                 data = inventory(HERE.parent, arguments(["--group", group]).groups)
                 self.assertEqual(
                     [m["name"] for m in data["modules"] if m["role"] == "checks"],
-                    [name.title() + "ReportChecks" for name in reports],
+                    checks,
                 )
                 self.assertIn("SelectiveReport", {m["name"] for m in data["modules"]})
                 self.assertEqual(
                     [row["file"] for row in data["numerical"]],
-                    [f"check_{name}_report.py" for name in reports],
+                    programs,
                 )
 
     def test_group_union_and_actual_import_order(self):

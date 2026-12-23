@@ -30,14 +30,14 @@ explicitly to run its arithmetic checks alongside the resolution checks.
 | `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 170 | 1 |
 | `purchase` | [Joint margins](../joint-risk-margins.md) and [buying a second report](../selective-report.md) | 36 | 2 |
 | `capacity` | [Batch limits](../capacity-report.md) and lotteries for [two](../mixture-report.md) or [many](../simplex-report.md) conditions | 89 | 3 |
-| `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md) and [source uncertainty](../radius-report.md) | 148 | 4 |
-| All groups | 66 Lean files | 564 | 25 |
+| `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md), [fixed-report-marginal contamination](../safe-marginal-report.md) and [source uncertainty](../radius-report.md) | 158 | 5 |
+| All groups | 68 Lean files | 574 | 26 |
 
 The groups overlap. The union covers the 337 original declarations, 36
-from the purchase group and 152 more from the seven report modules and
+from the purchase group and 162 more from the eight report modules and
 their check drivers. It also covers 13 from
 [DecisionFrontier](../DecisionFrontier.lean) and 26 from
-[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 62
+[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 63
 proofs inside check files. Two earlier imports, `BinaryObservation` and
 `ObservationLoss`, compile as support. Their declarations stay outside
 the count. The runner still validates the axiom reports emitted by
