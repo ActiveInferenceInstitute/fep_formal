@@ -11,8 +11,9 @@ derivations live under
 
 Try the [offline finite report lab](../../specs/mathematical-foundations/report-lab.html)
 for interactive versions of the safe override, capacity pricing, two-world
-minimax lottery, and source-error radius. Its source and rebuild instructions
-are in the [lab README](../../specs/mathematical-foundations/report-lab/README.md).
+minimax lottery, source-error radius, marginal contamination, and asymmetric
+mismatch costs. Its source and rebuild instructions are in the
+[lab README](../../specs/mathematical-foundations/report-lab/README.md).
 
 ## Three evidence layers
 
@@ -20,7 +21,7 @@ are in the [lab README](../../specs/mathematical-foundations/report-lab/README.m
 | --- | --- | --- |
 | Lean theorems | The exact finite proposition stated in the named module under its listed hypotheses. The replay compiles proof and check drivers with warnings as errors and audits imported axioms. | Empirical truth, population behavior, or a stronger interpretation of the symbols. |
 | Finite arithmetic | Independent Python integer or exact-rational programs and Node tests replay examples, small grids, and boundary cases. | A proof for arbitrary inputs; grid counts describe only the tested grid. |
-| Explanatory lab | [`report-lab.html`](../../specs/mathematical-foundations/report-lab.html) evaluates four worked examples in local JavaScript with editable controls. | Proof evidence, coverage of the other topics, or high-precision certification. |
+| Explanatory lab | [`report-lab.html`](../../specs/mathematical-foundations/report-lab.html) evaluates six worked examples in local JavaScript with editable controls. | Proof evidence, coverage of the other topics, or high-precision certification. |
 
 The report pages and checkers print finite-grid counts. This page does not
 duplicate those changing totals; run the commands in each section or in the
@@ -39,6 +40,7 @@ current output.
 | When may a baseline be overridden? | [Safe binary decisions](../../specs/mathematical-foundations/safe-report.md) | [SafeReport.lean](../../specs/mathematical-foundations/SafeReport.lean) | [check_safe_report.py](../../specs/mathematical-foundations/check_safe_report.py) |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](../../specs/mathematical-foundations/safe-marginal-report.md) | [SafeMarginalReport.lean](../../specs/mathematical-foundations/SafeMarginalReport.lean) | [check_safe_marginal_report.py](../../specs/mathematical-foundations/check_safe_marginal_report.py) |
 | What if false positives and false negatives cost differently? | [Asymmetric mismatch costs](../../specs/mathematical-foundations/safe-asymmetric-report.md) | [SafeAsymmetricReport.lean](../../specs/mathematical-foundations/SafeAsymmetricReport.lean) | [check_safe_asymmetric_report.py](../../specs/mathematical-foundations/check_safe_asymmetric_report.py) |
+| What if asymmetric costs meet report-marginal contamination? | [Asymmetric costs under marginal contamination](../../specs/mathematical-foundations/safe-asymmetric-marginal-report.md) | [SafeAsymmetricMarginalReport.lean](../../specs/mathematical-foundations/SafeAsymmetricMarginalReport.lean) | [check_safe_asymmetric_marginal_report.py](../../specs/mathematical-foundations/check_safe_asymmetric_marginal_report.py) |
 | What if the source law is uncertain? | [Source error and replacement](../../specs/mathematical-foundations/radius-report.md) | [RadiusReport.lean](../../specs/mathematical-foundations/RadiusReport.lean) | [check_radius_report.py](../../specs/mathematical-foundations/check_radius_report.py) |
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
 
@@ -76,7 +78,7 @@ Lean/Mathlib environment, rejects warnings, and reports the axioms used by
 each audited declaration. Allowed axioms are propositional extensionality,
 classical choice, and quotient soundness. Lean establishes the stated finite
 theorem, the exact arithmetic checkers test separate small instances, and
-the lab illustrates four examples. None of them validates a sampling model,
+the lab illustrates six examples. None of them validates a sampling model,
 estimates a contamination or error radius, or identifies a causal mechanism.
 
 ## Hard capacity
@@ -449,6 +451,62 @@ contamination budget, and report-independent asymmetric costs `c01, c10 > 0`.
 It does not cover report-specific budgets, fixed report marginals, unknown
 source laws, report-dependent costs, or estimating `t`.
 
+## Asymmetric costs under marginal contamination
+
+**Question.** What happens when asymmetric binary mismatch costs are combined
+with contamination that preserves the nominal report marginal?
+
+**Finite model and quantities.** Binary state and action, finite report type
+`Y`, nominal mass array `μ : Bool → Y → ℝ`, fixed deterministic baseline `b`,
+challenger `q : FiniteKernel Y Bool`, budget `t ∈ [0,1]`, and costs
+`c01, c10 > 0`. The report margin is `margin μ y = μ(false, y) + μ(true, y)`,
+and the marginal contaminant is
+`marginal μ t ρ x y = (1 - t) * μ x y + t * margin μ y * (ρ y).mass x` for a
+family `ρ : Y → FiniteLaw Bool`. The weighted report charge is
+`apenalty c01 c10 μ b q = ∑ y, margin μ y * arate c01 c10 b q y`, and the
+within-report contrast is
+`acontrast c01 c10 b y σ = ∑ x, σ.mass x * (aloss x (b y) - aloss x (!(b y)))`.
+
+**Main Lean declarations.** Namespace `FEP.SafeAsymmetricMarginalReport` in
+[SafeAsymmetricMarginalReport.lean](../../specs/mathematical-foundations/SafeAsymmetricMarginalReport.lean):
+`acontrast_ge`, `acontrast_pointMass`, `aedge_marginal`, `asaving_marginal`,
+`asaving_marginal_attack`, `asaving_marginal_lower`, `protects`, `protects_iff`,
+`balance`, `upside`, `guarantee_eq`, `guarantee_le_upside`, `switchRule`,
+`switch_rate`, `switch_guarantee`, and `maximin`, with recoveries
+`balance_zero`, `upside_zero`, `upside_zero_profit`, `upside_zero_avalue`,
+`upside_one`, `baseline_protects`, `maximin_one`, `asaving_equal`,
+`balance_equal`, `upside_equal`, `maximin_equal`, and tie/zero-margin lemmas.
+Two worked examples are `worked` and `worked_two` in
+`SafeAsymmetricMarginalReportChecks`.
+
+**Sharp witness and boundary.** `asaving_marginal` expands the contaminated
+saving into the retained nominal asymmetric saving plus a report-margin-weighted
+conditional contrast. `acontrast_ge` and `acontrast_pointMass` show the smallest
+conditional contrast is `-acost`, attained by putting the contaminant at the
+baseline label. Thus `asaving_marginal_attack` and `asaving_marginal_lower`
+give the exact worst saving
+`(1 - t) * asaving c01 c10 μ b q - t * apenalty c01 c10 μ b q`, a weighted sum
+over reports rather than a peak. `protects_iff` reduces protection against
+every `ρ` to this single inequality. With per-report balance
+`balance y = (1 - t) * aedge y - t * margin y * acost y`, `maximin` proves the
+exact value `∑ y, max (balance y) 0`, attained by switching where the balance
+is strictly positive and keeping the baseline on ties (`switch_guarantee`). At
+`t = 0` this recovers the nominal asymmetric upside (`upside_zero_avalue`), at
+`t = 1` the baseline is optimal (`maximin_one`), and equal costs `c01 = c10 = c`
+recover `c` times the `SafeMarginalReport` value (`maximin_equal`).
+
+**Check.** `uv run python -IB specs/mathematical-foundations/check_safe_asymmetric_marginal_report.py`
+uses exact integer arithmetic over two-report nominal tables, baselines, cost
+pairs, budgets, challengers, and within-report contaminant laws, comparing the
+exact formula, attack, protection threshold, clipped maximin, and switching
+witness directly.
+
+**Scope limits.** The result assumes a finite report type, binary state and
+action, deterministic baseline, known nominal array, report-independent
+positive costs, one common budget, and report-marginal-proportional
+contamination. It does not cover report-specific budgets or costs, arbitrary
+joint replacement, source-error balls, unknown laws, or estimating `t`.
+
 ## Source-error radius and replacement
 
 **Question.** What if the nominal source law itself may be wrong within a
@@ -605,7 +663,7 @@ hypotheses; they do not supply empirical calibration, causal identification,
 portability to infinite state spaces, or a universal decision rule. The
 finite arithmetic checks are independent sanity checks on small rational or
 integer grids, and the interactive lab is a visual and algebraic illustration
-of four results only.
+of six results only.
 
 
 

@@ -69,6 +69,9 @@ Lean and YAML member roster and bytes in both the archive and installed
 namespace; merely finding the expected resources is insufficient. The private
 cache regression retains orphan files and checks both build routes.
 See the [uv build contract](https://docs.astral.sh/uv/concepts/projects/build/).
+The [reproducible builds guide](reproducible-builds.md) documents the
+deterministic sdist backend, its metadata policy, clean-export verification,
+and scope limits.
 
 The development and evidence harness remains pinned to CPython 3.14 by
 `.python-version`; mypy also targets 3.14 in `pyproject.toml`.

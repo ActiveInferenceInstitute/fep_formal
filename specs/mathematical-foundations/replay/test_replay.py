@@ -126,6 +126,22 @@ class AxiomReports(unittest.TestCase):
             with self.subTest(reports=reports), self.assertRaises(ValueError):
                 validate_axioms(reports, iter(["F.x"]))
 
+    def test_wrapped_axiom_reports_are_joined_before_validation(self):
+        wrapped = (
+            "'F.long_theorem_name' depends on axioms: [propext,\n"
+            " Classical.choice,\n"
+            " Quot.sound]\n"
+            "'F.y' does not depend on any axioms\n"
+        )
+        result = parse_reports(wrapped, iter(["F.long_theorem_name", "F.y"]))
+        self.assertEqual(
+            result["F.long_theorem_name"],
+            ["propext", "Classical.choice", "Quot.sound"],
+        )
+        self.assertEqual(result["F.y"], [])
+        with self.assertRaises(ValueError):
+            parse_reports("'F.x' depends on axioms: [propext,\n", iter(["F.x"]))
+
 
 class MiniatureSuite(unittest.TestCase):
     """Construct a disposable module pair and an actual child-process program."""
@@ -340,13 +356,14 @@ class Checkout(unittest.TestCase):
     def test_full_replay_preserves_main_and_workbench_declarations(self):
         # Union of the 525 names audited by ea0d4226 and the 412 on 6bab34e8.
         # Include examples declared in check drivers, not only the proof modules.
-        # The marginal and asymmetric extensions add 41 proofs and two examples.
+        # The marginal/asymmetric extensions and their combination add 73 proofs
+        # and four worked examples.
         data = inventory(HERE.parent, list(ROOTS))
         names = sorted(t["name"] for t in data["theorems"])
-        self.assertEqual(len(names), 607)
+        self.assertEqual(len(names), 641)
         self.assertEqual(
             digest("\n".join(names).encode()),
-            "25340dac640d85bfc54a323c6cc30b82e41613a785306f36aa3dc4dac78c3ff5",
+            "a6cece5d2dfaf1b1062ab17fa5a852211abe43b3be2cefaf0c9341abc2529be2",
         )
         requests = sorted(
             name
@@ -375,6 +392,7 @@ class Checkout(unittest.TestCase):
                     "SafeReportChecks",
                     "SafeMarginalReportChecks",
                     "SafeAsymmetricReportChecks",
+                    "SafeAsymmetricMarginalReportChecks",
                     "RadiusReportChecks",
                 ],
                 [
@@ -383,6 +401,7 @@ class Checkout(unittest.TestCase):
                     "check_safe_report.py",
                     "check_safe_marginal_report.py",
                     "check_safe_asymmetric_report.py",
+                    "check_safe_asymmetric_marginal_report.py",
                     "check_radius_report.py",
                 ],
             ),

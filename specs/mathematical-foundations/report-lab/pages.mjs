@@ -148,5 +148,115 @@ export function pages(model) {
       check: "With G = 1/2, ρ = 1/8 and t = 1/10, G − 2ρ = 1/4, so (9/10)(1/4) − 1/10 = 1/8. At t = 1/5 the same expression is (4/5)(1/4) − 1/5 = 0.",
       owners: [["specs/mathematical-foundations/RadiusReport.lean", "RadiusReport"]],
     },
+    {
+      id: "marginal", label: "Marginal contamination", chapter: "Fixed report marginals",
+      question: "Which reports survive contamination that keeps the report marginal?",
+      lead: "At each report the contaminant keeps the nominal report mass and chooses any within-report state law. The balance is the retained nominal edge minus the charged report margin. The nominal flip rule switches on every positive edge, while the maximin switch rule keeps only reports with positive balance.",
+      controls: [
+        range("Replacement budget t", 0, 8, 3, v => reduced(v, 8)),
+        range("Edge at report A", -4, 8, 3, quarter),
+        range("Edge at report B", -4, 8, 1, quarter),
+        range("Margin at report A", 0, 4, 2, quarter),
+        range("Margin at report B", 0, 4, 2, quarter),
+      ],
+      view([k, a, b, ma, mb]) {
+        const t = k / 8, edges = [a / 4, b / 4], margins = [ma / 4, mb / 4];
+        const nominalRates = model.safeRevise(edges);
+        const r = model.marginalReport({t, edges, margins, rates: nominalRates});
+        const xs = [...new Set([
+          ...Array.from({length: 17}, (_, i) => i / 16),
+          ...r.thresholds.filter(x => x > 1e-12 && x < 1 - 1e-12),
+        ])].sort((left, right) => left - right);
+        const curves = xs.map(tt => {
+          const q = model.marginalReport({t: tt, edges, margins, rates: nominalRates});
+          return [tt, q.worst, q.maximin];
+        });
+        const tied = r.ties.map((isTie, i) => (isTie ? "AB"[i] : null)).filter(Boolean);
+        let observation;
+        if (r.maximin <= 1e-12) {
+          observation = "No report has positive balance; keeping the baseline attains the maximin 0."
+            + (tied.length ? ` Report ${tied.join(" and ")} sits on its tie.` : "");
+        } else if (tied.length) {
+          observation = `Report ${tied.join(" and ")} sits on its tie (balance 0), where the switch rule keeps the baseline. The clipped maximin stays positive below t* = ${fmt(r.threshold)}.`;
+        } else {
+          observation = `The solid line is the nominal flip rule's exact baseline-attack worst saving; the dashed line clips each report's balance at zero. The clipped maximin stays positive below t* = ${fmt(r.threshold)} and separates from the nominal flip once a row's balance turns negative.`;
+        }
+        return {
+          figure: lineChart(420, 180, [
+            {points: curves.map(([tt, worst]) => [tt, worst]), color: "#006e68", marks: [[t, r.worst]]},
+            {points: curves.map(([tt, , best]) => [tt, best]), color: "#a63d20", dash: true, marks: [[t, r.maximin]]},
+          ], "replacement budget t", "worst / maximin saving"),
+          metrics: [
+            ["Baseline-attack worst", fmt(r.worst)],
+            ["Balances A / B", `${fmt(r.balances[0])} / ${fmt(r.balances[1])}`],
+            ["Clipped maximin", fmt(r.maximin)],
+            ["Break-even t*", r.threshold > 1e-12 ? fmt(r.threshold) : "none"],
+          ],
+          observation,
+        };
+      },
+      rule: "worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t Σ m<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = Σ<sub>y</sub> max((1 − t) g<sub>y</sub> − t m<sub>y</sub>, 0)",
+      why: "Each contaminant differs from the baseline state by at least −1 within its report, and putting all replacement mass on the baseline label attains that bound. The worst saving charges each departure at the report margin, leaving the balance (1 − t)g<sub>y</sub> − t m<sub>y</sub> per unit departure. Since every departure rate lies in [0, 1], each row contributes at most its clipped positive balance. Switching exactly where balance is strictly positive attains the sum; equality keeps the baseline and contributes zero.",
+      try: "With edges 3/4, 1/4 and margins 1/2, 1/2, raise t from 1/4 to 3/8. Report B's balance turns negative at t = 1/3, so the nominal flip rule falls below the clipped maximin. At t = 3/5 report A reaches its tie and the clipped maximin reaches zero.",
+      check: "At t = 3/8, balance A is (5/8)(3/4) − (3/8)(1/2) = 9/32 and balance B is (5/8)(1/4) − (3/8)(1/2) = −1/32. The nominal flip rule's worst saving is 9/32 − 1/32 = 1/4; clipping report B gives maximin 9/32. At t = 1/3, balance B is (2/3)(1/4) − (1/3)(1/2) = 0.",
+      owners: [["specs/mathematical-foundations/SafeMarginalReport.lean", "SafeMarginalReport"]],
+    },
+    {
+      id: "asymmetric", label: "Asymmetric costs", chapter: "Unequal mismatch costs",
+      question: "How do unequal error costs reshape the safe switch?",
+      lead: "A false positive costs c01 and a false negative costs c10. Positive nominal edges split into class profits P0 for reports whose baseline predicts 0 and P1 for reports whose baseline predicts 1. The adversary charges the baseline's own class cost at the largest weighted departure, and the maximin is a maximum of two candidate breakpoints and the baseline.",
+      controls: [
+        range("False-positive cost c01", 1, 8, 4, quarter),
+        range("False-negative cost c10", 1, 8, 8, quarter),
+        range("Replacement budget t", 0, 8, 4, v => reduced(v, 8)),
+        range("Class 0 profit P0", 0, 8, 4, quarter),
+        range("Class 1 profit P1", 0, 8, 4, quarter),
+      ],
+      view([c01i, c10i, ti, p0i, p1i]) {
+        const c01 = c01i / 4, c10 = c10i / 4, t = ti / 8, profits = [p0i / 4, p1i / 4];
+        const [P0, P1] = profits;
+        const r = model.asymmetricReport({c01, c10, t, profits});
+        const a0 = P0 + Math.min(1, c01 / c10) * P1;
+        const a1 = P1 + Math.min(1, c10 / c01) * P0;
+        const slopes = [a0 + c01, a1 + c10];
+        const breaks = [a0 / slopes[0], a1 / slopes[1]];
+        if (Math.abs(slopes[0] - slopes[1]) > 1e-12)
+          breaks.push((a0 - a1) / (slopes[0] - slopes[1]));
+        const xs = [...new Set([
+          ...Array.from({length: 17}, (_, i) => i / 16),
+          ...breaks.filter(x => x > 1e-12 && x < 1 - 1e-12),
+        ])].sort((left, right) => left - right);
+        const curves = xs.map(tt => {
+          const q = model.asymmetricReport({c01, c10, t: tt, profits});
+          return [tt, q.deterministic.worst, q.maximin];
+        });
+        let observation;
+        if (r.maximin <= 1e-12) {
+          observation = "Both candidates are nonpositive, so keeping the baseline attains the maximin 0.";
+        } else if (r.strictMixedGain) {
+          observation = `The witness at m = ${fmt(r.witness.m)} departs with rates (${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])}) and weighted peak ${fmt(r.witness.peak)}. Its worst saving ${fmt(r.witness.worst)} strictly beats deterministic flipping by ${fmt(r.deterministicGain)}.`;
+        } else {
+          observation = `The witness and deterministic flipping tie at ${fmt(r.deterministic.worst)} on the current budget; the witness departs with rates (${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])}) and weighted peak ${fmt(r.witness.peak)}.`;
+        }
+        return {
+          figure: lineChart(420, 180, [
+            {points: curves.map(([tt, det]) => [tt, det]), color: "#006e68", marks: [[t, r.deterministic.worst]]},
+            {points: curves.map(([tt, , best]) => [tt, best]), color: "#a63d20", dash: true, marks: [[t, r.maximin]]},
+          ], "replacement budget t", "worst / maximin saving"),
+          metrics: [
+            ["Deterministic flip worst", fmt(r.deterministic.worst)],
+            ["Closed-form maximin", fmt(r.maximin)],
+            ["Candidates C0 / C1", `${fmt(r.cand0)} / ${fmt(r.cand1)}`],
+            ["Witness departures / peak", `${fmt(r.witness.departures[0])}, ${fmt(r.witness.departures[1])} / ${fmt(r.witness.peak)}`],
+          ],
+          observation,
+        };
+      },
+      rule: "worst(q) = (1 − t) Σ r<sub>y</sub> g<sub>y</sub> − t max<sub>y</sub> k<sub>y</sub> r<sub>y</sub> &nbsp;·&nbsp; maximin = max(0, C<sub>0</sub>, C<sub>1</sub>)",
+      why: "The charge at a report is the cost of the baseline's own predicted class, so the adversary puts replacement mass on the state where the baseline is correct at a report of largest weighted departure. Splitting positive edges into P0 and P1 makes the best guarantee over a target peak m the concave profile (1 − t)(P0 min(1, m/c01) + P1 min(1, m/c10)) − t m. Its breakpoints are c01 and c10, giving C0 and C1; the baseline guarantees zero, and the structured kernels at those breakpoints attain the maximum.",
+      try: "With c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2, deterministic flipping guarantees 0 while the mixed witness at m = 1 departs with rates 1 and 1/2 and guarantees 1/4. Lower t to 1/3 to see the mixed and deterministic values meet; at t = 3/5 the maximin returns to zero.",
+      check: "At c01 = 1, c10 = 2, P0 = P1 = 1 and t = 1/2: C0 = (1/2)(1 + (1/2)·1) − 1/2 = 1/4 and C1 = (1/2)(1 + 1) − 1 = 0, so the maximin is 1/4. The witness at m = c01 has departures 1 and 1/2, weighted peak max(1·1, 2·1/2) = 1, and worst saving (1/2)(1 + 1/2) − (1/2)(1) = 1/4.",
+      owners: [["specs/mathematical-foundations/SafeAsymmetricReport.lean", "SafeAsymmetricReport"]],
+    },
   ];
 }
