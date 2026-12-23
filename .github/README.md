@@ -112,8 +112,9 @@ Choose the interface that matches the work:
   publication-grade claim requires its validated, source-bound native receipt.
 - **Run configured model-assisted verification:** follow the
   [pipeline guide](../docs/development/pipeline.md) and [configuration reference](../docs/reference/configuration.md).
-  Full mode requires Hermes, OpenGauss, the pinned Lean environment and the
-  required credentials. Failed capabilities or topics prevent a successful report.
+  Full mode requires Hermes, a writable SQLite session-state directory, the
+  pinned Lean environment and the required credentials. Failed capabilities or
+  topics prevent a successful report.
 - **Audit GNN numerical semantics:** follow the
   [source-bound semantic audit guide](../src/fep_formal/bridge/README.md#independent-semantic-audit).
   It checks a retained receipt against independent finite/Gaussian calculations;

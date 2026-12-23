@@ -1,8 +1,7 @@
 # `fep_formal.gauss` contract
 
-- `cli.py` owns the bounded, isolated local `gauss --version` probe and explicit
-  required/advisory behavior. Do not automatically run upstream `doctor` or
-  infer provider/session health from CLI availability.
+- The upstream OpenGauss CLI is not a dependency. Do not reintroduce a probe,
+  `doctor` call, or install path for it.
 - `client.py` exclusively owns SQLite schema, transactions, sessions, turns,
   artifacts, logs, and cache rows.
 - `runner.py` composes Hermes and `LeanVerifier` into per-topic results; it must
@@ -19,7 +18,6 @@ from fep_formal.gauss import (
     OpenGaussClient,
     SessionRecord,
     TopicRunResult,
-    check_gauss_cli,
 )
 ```
 

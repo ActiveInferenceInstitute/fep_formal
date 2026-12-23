@@ -48,9 +48,8 @@ bridges and replays the saved deficiency certificates, including malformed
 claims. Their inputs, setup commands and expected results are in the
 [proof and replay guide](../../specs/finite-map-information/README.md#proofs-and-executable-checks).
 
-Hermes/OpenGauss full validation additionally requires external credentials;
-`fep-formal preflight` reports each missing capability without modifying the
-workspace.
+Full validation additionally requires external credentials; `fep-formal
+preflight` reports each missing capability without modifying the workspace.
 
 The atlas and dashboard tests validate deterministic projection and
 accessibility contracts. The atlas visualizes authored provenance; the
@@ -107,10 +106,10 @@ endpoint. A failed diagnostic body preserves an already observed HTTP status
 and its authentication/rate-limit policy. Failures without a known HTTP error
 status remain typed transient transport failures.
 
-The isolated `gauss --version` and Lean/Lake version checks use the existing process-group runner
+The isolated Lean/Lake version checks use the existing process-group runner
 on POSIX. Real child/grandchild probes verify that deadlines stop both
-generations and release inherited pipes, while preserving the optional-Gauss
-result policy. These process-tree probes do not establish Windows native
+generations and release inherited pipes. These process-tree probes do not
+establish Windows native
 acceptance.
 
 ## Publication capture controls

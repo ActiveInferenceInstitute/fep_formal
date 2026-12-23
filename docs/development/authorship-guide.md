@@ -119,7 +119,7 @@ Then run the full development and native acceptance commands in
 - “Formalism-audited” means every reviewed declaration resolved and its parsed
   axiom report contained no `sorryAx`; it does not judge scientific scope.
 - “Full-run claim-ready” means the independent report validator accepted a
-  complete credentialed Hermes/OpenGauss/Lean artifact bundle whose provider
+  complete credentialed full-pipeline Hermes/Lean artifact bundle whose provider
   session, model, exact compiled source, compiler identity, dependency revision,
   topic files, and redundant manifests all reconcile with the live tree.
 - “Numerically witnessed” means a deterministic finite example exhibits the

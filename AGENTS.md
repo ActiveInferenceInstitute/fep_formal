@@ -6,7 +6,7 @@ Read this guide and the closest directory guide. Choose the check tier from [CON
 
 FEP_Formal is a standalone 168-topic FEP / Active Inference / Bayesian
 Mechanics / Information Geometry / Thermodynamics catalog with Lean 4 source,
-Hermes integration, OpenGauss SQLite persistence, deterministic manuscript
+Hermes integration, SQLite session persistence, deterministic manuscript
 artifacts and strict reports. The repository is `fep_formal`; the
 Python distribution and executable are `fep-formal`, and the import namespace is
 `fep_formal`.
@@ -153,8 +153,8 @@ receipt-bound captures and generated outputs under their existing contracts.
   variables, the unified appendix, and a report. It records
   `verified_topics: 0` and `capabilities.verification: false`.
 - `uv run fep-formal verify` is the Lean-only native compile path. It requires
-  the built pinned Mathlib cache but does not call Hermes, OpenGauss, or the
-  full pipeline. Use `--receipt PATH --fail-on-warnings` for publication-grade
+  the built pinned Mathlib cache but does not call Hermes or the full
+  pipeline. Use `--receipt PATH --fail-on-warnings` for publication-grade
   native evidence. With `--receipt` it writes a typed, source-digest-bound receipt.
 - `uv run fep-formal atlas` projects the canonical coverage graph to offline SVG
   and accessible HTML; `--check` is a non-mutating freshness gate. The graph distinguishes
@@ -168,12 +168,13 @@ receipt-bound captures and generated outputs under their existing contracts.
   shared immutable model; every witness names theorem mirrors, parameters,
   typed exact checks with per-check tolerances, and boundary behavior.
 - `uv run fep-formal run` is strict full mode. It requires configured Hermes,
-  OpenGauss, Lean, Lake, and a complete pinned Mathlib build. This is the default
-  for the programmatic API. It also requires the isolated `gauss --version` availability probe,
-  writable configured output and persistence destinations, and Hermes
-  credentials as defined in [Configuration](docs/configuration.md). The
-  [OpenGauss guide](docs/opengauss.md) owns the credential-safe probe behavior. It executes one Hermes + Lean +
-  SQLite session per selected topic. Every selected row must compile without
+  Lean, Lake, and a complete pinned Mathlib build. This is the default for the
+  programmatic API. It also requires writable configured output and
+  persistence destinations, and Hermes credentials as defined in
+  [Configuration](docs/configuration.md). The
+  [session state guide](docs/opengauss.md) owns the local SQLite persistence
+  contract; the former upstream OpenGauss CLI is not a dependency. It executes
+  one Hermes + Lean + SQLite session per selected topic. Every selected row must compile without
   `sorry` or Lean warnings, and a requested review workflow must complete its
   post-compile review turn. A topic succeeds only when the Hermes-derived
   sketch compiles without proof holes. Any failed capability or topic makes the
@@ -352,7 +353,7 @@ a source re-pin; a fresh Q7 receipt establishes only its own checked native
 statements and source pair.
 
 Do not claim Lean verification from catalog mode or from generated manuscript
-values. Native compilation and full Hermes/OpenGauss execution are distinct
+values. Native compilation and a full Hermes/Lean pipeline run are distinct
 evidence planes; state exactly which validated receipt supports a claim.
 
 ## Reviewing a change to a mathematical claim

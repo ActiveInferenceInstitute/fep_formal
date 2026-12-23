@@ -20,7 +20,6 @@ from typing import Any, TextIO
 
 from fep_formal._paths import project_root as default_project_root
 from fep_formal._paths import resolve_environment, resolve_output_root
-from fep_formal.gauss.cli import check_gauss_cli
 from fep_formal.gauss.client import resolve_gauss_home
 from fep_formal.verification._subprocess import run_process_group
 from fep_formal.verification._toolchain import (
@@ -47,7 +46,6 @@ CATALOGUE_VALIDATION_CHECK_NAMES: tuple[str, ...] = (
 )
 FULL_VALIDATION_CHECK_NAMES: tuple[str, ...] = (
     *CATALOGUE_VALIDATION_CHECK_NAMES,
-    "gauss_cli",
     "gauss_state",
     "toolchain_pin",
     "lean_cli",
@@ -174,10 +172,10 @@ def _check_gauss_config(project_root: Path) -> tuple[bool, str]:
     path = Path(configured).expanduser() if configured else Path.home() / ".gauss"
     parent = path if path.is_dir() else path.parent
     if not parent.is_dir():
-        return False, f"OpenGauss state directory parent is missing: {parent}"
+        return False, f"session state directory parent is missing: {parent}"
     if not os.access(parent, os.W_OK):
-        return False, f"OpenGauss state directory is not writable: {path}"
-    return True, f"OpenGauss state directory available: {path}"
+        return False, f"session state directory is not writable: {path}"
+    return True, f"session state directory available: {path}"
 
 
 def _check_topics_yaml(project_root: Path) -> tuple[bool, str]:
@@ -301,7 +299,7 @@ def _check_hermes_credentials(project_root: Path) -> tuple[bool, str]:
     if not config.api_key:
         return (
             False,
-            "Hermes requires a provider key in the environment or OpenGauss dotenv",
+            "Hermes requires a provider key in the environment or the GAUSS_HOME dotenv",
         )
     if not config.enabled:
         return (
@@ -366,7 +364,6 @@ def run_validation_checks(
         run(name, check)
     if mode == "full":
         full_only_checks: tuple[tuple[str, Callable[[], tuple[bool, str]]], ...] = (
-            ("gauss_cli", lambda: check_gauss_cli(project_root, require=True)),
             ("gauss_state", lambda: _check_gauss_config(project_root)),
             ("toolchain_pin", lambda: _check_toolchain_pin(project_root)),
             ("lean_cli", lambda: _check_lean_cli(project_root)),

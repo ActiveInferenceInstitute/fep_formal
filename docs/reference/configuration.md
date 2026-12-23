@@ -37,7 +37,7 @@ their run-bound evidence is selected from the resolved output root.
 `fep-formal preflight` performs no download, build, database write, or report
 write. Use `fep-formal setup` when dependency acquisition is required.
 
-Full-mode credential inspection uses the same allowlisted OpenGauss dotenv,
+Full-mode credential inspection uses the same allowlisted `GAUSS_HOME` dotenv,
 process-environment precedence and endpoint-affinity rules as Hermes execution.
 It also accepts `OPENAI_API_KEY` for a configured compatible endpoint. Inspection
 uses `HermesConfig.from_settings(..., hydrate_environment=False)` and does not

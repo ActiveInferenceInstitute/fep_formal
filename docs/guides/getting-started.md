@@ -136,7 +136,7 @@ uv run --locked fep-formal verify --fail-on-warnings --receipt output/native-ver
 The build checks projected formal modules; the audit resolves declarations
 and their axioms; `verify` compiles canonical topic bodies. A one-topic smoke
 is evidence for that topic only. Full native receipt validation belongs to a
-settled source snapshot. None of these requires Hermes or OpenGauss. See
+settled source snapshot. None of these requires Hermes or the full pipeline. See
 [formal-kernel methods](../research/formal-kernel-methods.md).
 
 ### Fast repeated local verification
@@ -189,10 +189,11 @@ and generated manuscript values are not native proof.
 
 ## External full-mode tier
 
-Add configured Hermes and OpenGauss, including the provider credentials for
-`OPENROUTER_API_KEY` or the configured Anthropic-compatible Hermes endpoint.
-Keep credentials outside the checkout. Native setup alone does not provide
-these services.
+Add configured Hermes and a writable SQLite session-state directory, including
+the provider credentials for `OPENROUTER_API_KEY` or the configured
+Anthropic-compatible Hermes endpoint. Keep credentials outside the checkout.
+Native setup alone does not provide these services. The former upstream
+OpenGauss CLI is not required.
 
 ```bash
 uv run --locked fep-formal preflight

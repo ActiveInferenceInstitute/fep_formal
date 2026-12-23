@@ -1,14 +1,14 @@
-# OpenGauss and SQLite
+# Session state and SQLite
 
-Full mode requires the `gauss` executable and a successful isolated local
-`gauss --version` probe. This establishes CLI availability only. The probe uses
-a fresh temporary `GAUSS_HOME`, disabled update checks and disabled dotenv
-loading; automatic preflight
-does not run `doctor`, which can read or refresh managed account credentials.
-Provider configuration, writable session storage and pinned Lean capabilities
-remain separate required full-mode checks.
-`OpenGaussClient` is the local SQLite persistence layer used for sessions,
-turns, response cache entries, artifacts, and operation logs.
+The upstream OpenGauss CLI is no longer a dependency and is not installed or
+probed. `OpenGaussClient` is this repository's local SQLite persistence layer
+for sessions, turns, response cache entries, artifacts, and operation logs; it
+uses only the standard-library `sqlite3` module.
+
+Full mode requires a writable session-state directory, Hermes credentials, the
+pinned Lean toolchain and a complete Mathlib build. These remain separate
+required checks. The former `gauss --version` availability probe has been
+removed with the upstream integration.
 
 State is stored under `GAUSS_HOME` (default `~/.gauss`). Artifact publication is
 atomic and database rows include the exported file hash. Use a temporary
