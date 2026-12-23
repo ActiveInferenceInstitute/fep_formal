@@ -1,6 +1,7 @@
 [build-system]
 requires = ["setuptools>=84.1.0"]
-build-backend = "setuptools.build_meta"
+build-backend = "fep_build_backend"
+backend-path = ["compat/fep-lean/build_backend"]
 
 [tool.uv]
 required-version = "==0.13.7"

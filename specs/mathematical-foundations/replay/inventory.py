@@ -34,7 +34,14 @@ ROOTS = {
     "resolution": ("ResolutionToReturn",),
     "purchase": ("JointRiskMargins", "SelectiveReport"),
     "capacity": ("CapacityReport", "MixtureReport", "SimplexReport"),
-    "robustness": ("SwitchReport", "DriftReport", "SafeReport", "RadiusReport"),
+    "robustness": (
+        "SwitchReport",
+        "DriftReport",
+        "SafeReport",
+        "SafeMarginalReport",
+        "SafeAsymmetricReport",
+        "RadiusReport",
+    ),
 }
 
 # These imports predate the decision suite's 337 declarations. Keep them in
@@ -83,6 +90,8 @@ NUMERICAL = {
         "check_switch_report.py",
         "check_drift_report.py",
         "check_safe_report.py",
+        "check_safe_marginal_report.py",
+        "check_safe_asymmetric_report.py",
         "check_radius_report.py",
     ),
 }

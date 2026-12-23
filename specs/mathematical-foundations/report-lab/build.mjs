@@ -71,14 +71,14 @@ const html = `<!doctype html>
 <body>
 <div class="intro"><div class="brand">FEP_Formal / Mathematical methods</div>
 <h1>Finite reports, budgets and uncertainty</h1>
-<p>Three finite experiments. Change the settings to test the exact worst-case saving, the capacity price certificate and the minimax lottery. Every calculation runs locally; the linked Lean files state the hypotheses and proofs.</p>
+<p>Four finite experiments. Change the settings to test the exact worst-case saving, the capacity price certificate, the minimax lottery and the two-budget source-uncertainty guarantee. Every calculation runs locally; the linked Lean files state the hypotheses and proofs.</p>
 <noscript>Enable JavaScript to change the settings. The figures below show the worked examples.</noscript></div>
 <nav aria-label="Experiments">${pages.map((p, i) => `<a href="#${p.id}">${number(i)} ${p.label}</a>`).join("")}
 <a href="${guide}">Proof guide ↗</a><button id="print">Print</button></nav>
 <main>${pages.map(article).join("\n")}</main>
 <script type="module">
 ${inline}
-const reportModel = {safeReport, safeRevise, capacityReport, mixtureLottery};
+const reportModel = {safeReport, safeRevise, capacityReport, mixtureLottery, sourceUncertainty};
 activate(pages(reportModel));
 </script>
 </body>

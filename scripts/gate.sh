@@ -168,6 +168,7 @@ arm_gnn() {
     # two-party custody pin, so `--pin` and `--pin-party` name its GNN record.
     run uv run --frozen --no-sync --with "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation@$(gnn_pin_revision)" python -B -m gnn.importers check --repo . --pin specs/gnn-bridge-w2-source-custody/source-pin.json --pin-party gnn --require-pointer --workflow .github/workflows/ci.yml --job gnn-conformance
     run uv run python specs/gnn-bridge-q5-artifact-proof/generate_probe.py --check
+    run uv run python specs/gnn-bridge-q7-continuous-ou-proof/generate_probe.py --check
     run uv run python specs/cascadia-geo-act-proof/generate_probe.py --check
     run uv run python specs/geo-infer-notation-bridge/check_geo_notation_bridge.py --check
     run uv run python -B specs/gnn-runner-execution/validate_retained.py

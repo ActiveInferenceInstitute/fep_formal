@@ -39,7 +39,8 @@ knew this source could do no better against the subsequent replacement.
 Strict improvement requires both `G > 2ρ` and
 `t < (G − 2ρ)/(1 + G − 2ρ)`, as proved in `strictly_better`.
 The theorem assumes a valid radius. Estimating that radius from observations
-requires separate sampling assumptions.
+requires separate sampling assumptions. Try the [finite report
+lab](report-lab.html) offline to vary `G`, `t`, and `ρ` on rational grids.
 
 ## Testing a proposed final law
 
