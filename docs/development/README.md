@@ -8,6 +8,7 @@ Architecture, contribution workflow, and validation for changes to the maintaine
 | [Pipeline](pipeline.md) | Stages, execution modes, and programmatic result contracts. |
 | [Development guide](development.md) | Local setup and change loop. |
 | [Development runtimes](runtime.md) | Validator, installed-wheel compatibility, and profiling. |
+| [Reproducible builds](reproducible-builds.md) | Deterministic sdist metadata, clean-export checks, and scope limits. |
 | [Source ownership and catalog changes](source-ownership.md) | Package contracts, formalism ownership, and roster changes. |
 | [Development evidence workflows](evidence-workflows.md) | Documentation PRs, custody refresh, and bounded publication capture. |
 | [Testing](testing.md) | Local and CI validation, installed-wheel coverage, and evidence boundaries. |
