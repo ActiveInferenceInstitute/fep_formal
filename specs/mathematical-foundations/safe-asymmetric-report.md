@@ -138,6 +138,10 @@ $C_0=C_1=c\bigl((1-t)U-t\bigr)$ with $U=\sum_y\max(g^{\mathrm{sym}}_y,0)$.
 The maximin value becomes $c\max(0,(1-t)U-t)$. Setting $c=1$ is exactly the
 SafeReport result.
 
+Try the [finite report lab](report-lab.html) offline to vary the two mismatch
+costs, replacement budget, and class profit sums, and compare deterministic
+flipping with the structured mixed optimum and its weighted-peak witness.
+
 ## Scope
 
 The theorem assumes a finite nonempty report space, a binary state and action,
