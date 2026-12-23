@@ -32,7 +32,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
+cd "$ROOT" || exit 1
 
 # Credential-free selection unless the caller explicitly opts in.
 export FEP_FORMAL_LIVE_TESTS="${FEP_FORMAL_LIVE_TESTS-0}"
