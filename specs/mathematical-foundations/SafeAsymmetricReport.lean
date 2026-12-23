@@ -656,36 +656,3 @@ theorem avalue_equal (c : ℝ) (hc : 0 < c) :
 
 end
 end FEP.SafeAsymmetricReport
-
-#print axioms FEP.SafeAsymmetricReport.aedge_eq
-#print axioms FEP.SafeAsymmetricReport.contrast_aloss
-#print axioms FEP.SafeAsymmetricReport.asaving_eq
-#print axioms FEP.SafeAsymmetricReport.acost_pos
-#print axioms FEP.SafeAsymmetricReport.arate_mem
-#print axioms FEP.SafeAsymmetricReport.contrast_ge
-#print axioms FEP.SafeAsymmetricReport.lower
-#print axioms FEP.SafeAsymmetricReport.attack
-#print axioms FEP.SafeAsymmetricReport.aprotects_iff
-#print axioms FEP.SafeAsymmetricReport.worst
-#print axioms FEP.SafeAsymmetricReport.peak_arate
-#print axioms FEP.SafeAsymmetricReport.profit_add
-#print axioms FEP.SafeAsymmetricReport.nominal_le
-#print axioms FEP.SafeAsymmetricReport.scalar_le
-#print axioms FEP.SafeAsymmetricReport.rate_probKernel
-#print axioms FEP.SafeAsymmetricReport.tdegree_mem
-#print axioms FEP.SafeAsymmetricReport.rate_mKernel
-#print axioms FEP.SafeAsymmetricReport.asaving_mKernel
-#print axioms FEP.SafeAsymmetricReport.arate_mKernel_le
-#print axioms FEP.SafeAsymmetricReport.protects_mKernel
-#print axioms FEP.SafeAsymmetricReport.asaving_keep
-#print axioms FEP.SafeAsymmetricReport.baseline_protects
-#print axioms FEP.SafeAsymmetricReport.protects_cand0
-#print axioms FEP.SafeAsymmetricReport.protects_cand1
-#print axioms FEP.SafeAsymmetricReport.maximin
-#print axioms FEP.SafeAsymmetricReport.aloss_equal
-#print axioms FEP.SafeAsymmetricReport.aedge_equal
-#print axioms FEP.SafeAsymmetricReport.arate_equal
-#print axioms FEP.SafeAsymmetricReport.asaving_equal
-#print axioms FEP.SafeAsymmetricReport.worst_equal
-#print axioms FEP.SafeAsymmetricReport.profit_equal
-#print axioms FEP.SafeAsymmetricReport.avalue_equal

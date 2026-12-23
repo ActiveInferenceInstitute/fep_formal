@@ -42,6 +42,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](safe-marginal-report.md) derives the exact saving formula and clipped per-report maximin under report-proportional replacement. |
+| What if false positives and false negatives cost differently? | [Asymmetric mismatch costs](safe-asymmetric-report.md) proves the exact weighted-peak worst replacement and closed-form maximin with structured mixed optimizers. |
 | What if the source itself is uncertain? | [Source error and replacement](radius-report.md) gives the sharp two-budget value and an exact test for attainable final laws. |
 
 Try the [finite report lab](report-lab.html) offline for four worked

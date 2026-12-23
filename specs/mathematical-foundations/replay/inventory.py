@@ -39,6 +39,7 @@ ROOTS = {
         "DriftReport",
         "SafeReport",
         "SafeMarginalReport",
+        "SafeAsymmetricReport",
         "RadiusReport",
     ),
 }
@@ -90,6 +91,7 @@ NUMERICAL = {
         "check_drift_report.py",
         "check_safe_report.py",
         "check_safe_marginal_report.py",
+        "check_safe_asymmetric_report.py",
         "check_radius_report.py",
     ),
 }
