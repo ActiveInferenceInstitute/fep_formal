@@ -798,7 +798,9 @@ def test_capture_native_real_source_boundaries(
                 root, "commit", "--quiet", "--allow-empty", "-m", "Moved fixture HEAD"
             )
         elif scenario == "owner_after":
-            (root / ".git/info/exclude").write_text("src/fep_lean/unrostered.py\n")
+            exclude = root / ".git/info/exclude"
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            exclude.write_text("src/fep_lean/unrostered.py\n")
             (root / "src/fep_lean/unrostered.py").write_text("unrostered = True\n")
             assert refresh_module._git_dirty(root) == []
         elif scenario == "source_after":
