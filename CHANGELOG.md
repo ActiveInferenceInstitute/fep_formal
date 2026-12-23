@@ -1,5 +1,10 @@
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
+- Add the [finite report lab](specs/mathematical-foundations/report-lab.html),
+  an offline three-experiment explorer for safe binary overrides, capacity
+  price certificates, and two-world minimax lotteries. Its pure model is
+  checked by exhaustive rational-grid Node tests and a deterministic build
+  freshness check.
 - Renew the GNN bridge W2 and Q7 working projections for the release
   candidate. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
   binds FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` and GNN
