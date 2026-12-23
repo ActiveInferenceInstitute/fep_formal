@@ -260,7 +260,7 @@
       "src/fep_lean/formal/declarations.pyi": "c8af876dfaa18e335d340c295ba3284b83bbb4c0504f78e19184e471f4de83b6",
       "src/fep_lean/formal/manifest.pyi": "84de4c771a37c7454d81ec931c981cc0d6aa29be74b0684bd23250e70d9cddb3",
       "src/fep_lean/formal/projection.pyi": "5bcd880d1f1514f23b7422e552126ea09a32a6634c99738e5eef4a9639f94901",
-      "src/fep_lean/gauss/__init__.pyi": "9c13c1f415ff9195309b8c9f6f7e7a51c503a3e51334c65e99c61ba84dcf438e",
+      "src/fep_lean/gauss/__init__.pyi": "0fee14cbbe7c4629d10f208240c693046399d56b17de59346d0f861b1c20ecae",
       "src/fep_lean/gauss/client.pyi": "30d6b092df60afcafc509df76ec434b50bc0a719644e0e6655e00fe4a6462ce8",
       "src/fep_lean/gauss/runner.pyi": "bb559b2631024eca6c90292f7b39ad2088f2d923ae0066a3277d0623cde9e14b",
       "src/fep_lean/lean_source.pyi": "dc2ae88528ee9a74fab0c0b86315b5d8c8d8e42d2e64a9e86a74ff8fcbe8bf09",
