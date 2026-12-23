@@ -37,6 +37,14 @@ def test_atomic_write_creates_missing_parent_dirs(tmp_path: Path) -> None:
     assert target.read_text(encoding="utf-8") == "nested\n"
 
 
+def test_atomic_write_applies_the_umask_not_mkstemp_0600(tmp_path: Path) -> None:
+    target = tmp_path / "published.txt"
+    mask = os.umask(0)
+    os.umask(mask)
+    atomic_write_text(target, "published\n")
+    assert (os.stat(target).st_mode & 0o777) == (0o666 & ~mask)
+
+
 def test_failed_replace_leaves_target_untouched(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

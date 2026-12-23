@@ -56,6 +56,11 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
+            # mkstemp creates 0600; give the published file the ordinary umask
+            # permissions instead of leaving it owner-only.
+            mask = os.umask(0)
+            os.umask(mask)
+            os.fchmod(handle.fileno(), 0o666 & ~mask)
         os.replace(raw_path, path)
     finally:
         if os.path.exists(raw_path):
