@@ -178,7 +178,9 @@ class _Group:
 
 class _Broker:
     def __init__(self) -> None:
-        self.directory = tempfile.TemporaryDirectory(prefix="fep-pg-", dir="/tmp")
+        self.directory = tempfile.TemporaryDirectory(
+            prefix="fep-pg-", dir=tempfile.gettempdir()
+        )
         self.address = str(Path(self.directory.name) / "owner.sock")
         # Retained for compatibility with rejection controls, never allocation.
         self.token = secrets.token_hex(32)

@@ -231,7 +231,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-latest]
         # Pull requests, main pushes and full manual runs all cover the same
         # 12 cells: three operating systems and four supported Python versions.
         python: ["3.11", "3.12", "3.13", "3.14"]
