@@ -9,6 +9,7 @@ Mathematical context, Lean formalization, and the evidence that supports current
 - **Which proof supports this calculation?** [Find a mathematical result](mathematical-methods.md#find-a-mathematical-result) gives the qualified Lean names, assumptions and independent finite-decision checks.
 - **How fine must an observation be?** [Try a policy reversal](../../specs/mathematical-foundations/workbench/README.md), [choose a grid for a discounted loss target](../../specs/mathematical-foundations/resolution-to-return.md) and [replay the Lean proof](../../specs/mathematical-foundations/replay/README.md).
 - **Is an extra test worth its cost?** [Inspect the optimal margin at every budget](../../specs/mathematical-foundations/decision-design/README.md) and see [what changes as one posterior moves](../../specs/mathematical-foundations/decision-design/perturbed-line.md).
+- **How should reports be chosen under a cap or uncertain conditions?** Follow the [finite report and decision program](finite-report-program.md), from [hard capacity](../../specs/mathematical-foundations/capacity-report.md) and [minimax lotteries](../../specs/mathematical-foundations/mixture-report.md) to [contamination](../../specs/mathematical-foundations/drift-report.md), [source error](../../specs/mathematical-foundations/radius-report.md), and [observation loss](../../specs/mathematical-foundations/observation-loss.md), and try the [finite report lab](../../specs/mathematical-foundations/report-lab.html).
 - **Can I vary the example?** Use the [mathematical foundations lab](../../specs/mathematical-foundations/README.md), then [check its five examples by hand](formal-kernel-methods.md#reproduce-a-result).
 
 ## Reading guide
@@ -19,6 +20,7 @@ Mathematical context, Lean formalization, and the evidence that supports current
 | [Mathematical methods and the OpenAI mathematics context](mathematical-methods.md) | Portable contracts, topic assumptions, and mathematical transfer. |
 | [Support-aware Gibbs laws and finite Markov paths](support-aware-variational-methods.md) | Sparse Gibbs optimization, finite-path marginals, and reversible KL drop. |
 | [Finite decisions with partial information](../../specs/finite-map-information/README.md) | Compute Bayes risk from counts, choose whether to pay for another reading, or certify how closely one sensor can simulate another. |
+| [Finite report and decision program](finite-report-program.md) | Unified map of hard capacity, minimax lotteries, shared uncertainty, switching, contamination, safe overrides, source-error radius, observation loss, and finite recovery links. |
 | [Formal-kernel methods and validation](formal-kernel-methods.md) | Shared carriers, theorem scope, and numerical witness contracts. |
 | [Lean 4 workspace](lean4.md) | Pinned Lean and Mathlib workflow, domain imports, and theorem development. |
 
