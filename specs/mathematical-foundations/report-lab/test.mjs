@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   safeReport, safeRevise, capacityReport, mixtureLottery,
   sourceUncertainty, radiusDeficit, sourceAttainable,
+  marginalReport, asymmetricReport, asymmetricWorst,
 } from "./model.mjs";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
@@ -190,4 +191,306 @@ test("source uncertainty inputs fail closed", () => {
   assert.throws(() => radiusDeficit({mu: [1 / 2, 1 / 2], nu: [0, 1 / 2], t: 0}), RangeError);
   assert.throws(() => radiusDeficit({mu: [1, 0], nu: [1, 0], t: 1.5}), RangeError);
   assert.throws(() => sourceAttainable({mu: [1, 0], nu: [1, 0], t: 0, rho: -1}), RangeError);
+});
+
+test("marginalReport matches direct enumeration of contaminant laws and challengers", () => {
+  const tables = [];
+  for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4 - a; b++)
+    for (let c = 0; c <= 4 - a - b; c++) tables.push([a, b, c, 4 - a - b - c]);
+  assert.equal(tables.length, 35);
+  const rhos = [];
+  for (let r0 = 0; r0 <= 4; r0++) for (let r1 = 0; r1 <= 4; r1++) rhos.push([r0, r1]);
+  assert.equal(rhos.length, 25);
+  let games = 0, directCases = 0, formulaCases = 0, tieGames = 0, maxIdentityError = 0;
+  for (const m of tables) {
+    const marg = [m[0] + m[2], m[1] + m[3]];
+    const margins = marg.map(x => x / 4);
+    for (let bi = 0; bi < 4; bi++) {
+      const baselines = [bi & 1, (bi >> 1) & 1];
+      const edges = baselines.map((b, y) =>
+        (b === 0 ? m[2 + y] - m[y] : m[y] - m[2 + y]) / 4);
+      const pointIndex = rhos.findIndex(([r0, r1]) =>
+        r0 === (baselines[0] === 1 ? 4 : 0) && r1 === (baselines[1] === 1 ? 4 : 0));
+      for (let k = 0; k <= 4; k++) {
+        const t = k / 4;
+        const nu = rhos.map(([r0, r1]) => {
+          const rho = [r0, r1];
+          const table = new Array(4);
+          for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+            const rhoMass = x === 1 ? rho[y] : 4 - rho[y];
+            table[x * 2 + y] = 4 * (4 - k) * m[x * 2 + y] + k * marg[y] * rhoMass;
+          }
+          return table;
+        });
+        const worstByQ = [];
+        for (let r0 = 0; r0 <= 4; r0++) for (let r1 = 0; r1 <= 4; r1++) {
+          const rc = [r0, r1];
+          const rates = [r0 / 4, r1 / 4];
+          const result = marginalReport({t, edges, margins, rates});
+          let directMin = Infinity;
+          for (let ri = 0; ri < nu.length; ri++) {
+            const table = nu[ri], rho = rhos[ri];
+            let saving = 0;
+            for (let y = 0; y < 2; y++) {
+              const b = baselines[y];
+              saving += rc[y] * (table[(1 - b) * 2 + y] - table[b * 2 + y]);
+            }
+            if (saving < directMin) directMin = saving;
+            directCases++;
+            let raw = 0;
+            for (let y = 0; y < 2; y++) {
+              const b = baselines[y];
+              const diff = b === 0 ? (rho[y] - 2) / 2 : (2 - rho[y]) / 2;
+              raw += margins[y] * rates[y] * diff;
+            }
+            const expected = (1 - t) * result.nominal + t * raw;
+            const error = Math.abs(expected - saving / 256);
+            if (error > maxIdentityError) maxIdentityError = error;
+            formulaCases++;
+          }
+          close(result.worst, directMin / 256);
+          const point = nu[pointIndex];
+          let pointSaving = 0;
+          for (let y = 0; y < 2; y++) {
+            const b = baselines[y];
+            pointSaving += rc[y] * (point[(1 - b) * 2 + y] - point[b * 2 + y]);
+          }
+          close(pointSaving / 256, result.worst);
+          worstByQ.push(result.worst);
+        }
+        const probe = marginalReport({t, edges, margins, rates: [0, 0]});
+        const predicted = probe.maximin;
+        close(Math.max(...worstByQ), predicted);
+        close(marginalReport({t, edges, margins, rates: probe.switchRates}).worst, predicted);
+        if (probe.ties.some(Boolean)) tieGames++;
+        games++;
+      }
+    }
+  }
+  assert.equal(games, 700);
+  assert.equal(directCases, 437500);
+  assert.equal(formulaCases, 437500);
+  assert.ok(maxIdentityError < 1e-12, `margin identity error ${maxIdentityError}`);
+  assert.ok(tieGames > 0 && tieGames < games);
+});
+
+test("marginalReport exposes boundaries, ties, and break-even budgets", () => {
+  const edges = [3 / 4, 1 / 4], margins = [1 / 2, 1 / 2];
+  const r = marginalReport({t: 3 / 8, edges, margins, rates: safeRevise(edges)});
+  close(r.balances[0], 9 / 32);
+  close(r.balances[1], -1 / 32);
+  close(r.worst, 1 / 4);
+  close(r.maximin, 9 / 32);
+  close(r.threshold, 3 / 5);
+  assert.deepEqual(r.switchRates, [1, 0]);
+  assert.deepEqual(r.ties, [false, false]);
+
+  const tieB = marginalReport({t: 1 / 3, edges, margins, rates: [1, 1]});
+  close(tieB.balances[1], 0);
+  assert.deepEqual(tieB.switchRates, [1, 0]);
+  assert.deepEqual(tieB.ties, [false, true]);
+  close(tieB.maximin, 1 / 3);
+
+  const tieA = marginalReport({t: 3 / 5, edges, margins, rates: [1, 1]});
+  assert.equal(tieA.maximin, 0);
+  assert.deepEqual(tieA.ties, [true, false]);
+  close(tieA.worst, -1 / 5);
+
+  const zero = marginalReport({t: 0, edges, margins, rates: [1, 1]});
+  close(zero.worst, 1);
+  close(zero.maximin, 1);
+  const full = marginalReport({t: 1, edges, margins, rates: [1, 1]});
+  close(full.worst, -1);
+  assert.equal(full.maximin, 0);
+  const zeroMargin = marginalReport({
+    t: 1 / 4, edges: [1 / 2, -1], margins: [0, 1 / 2], rates: [1, 0],
+  });
+  close(zeroMargin.balances[0], 3 / 8);
+  close(zeroMargin.maximin, 3 / 8);
+  close(zeroMargin.threshold, 1);
+  assert.deepEqual(zeroMargin.ties, [false, false]);
+
+  assert.throws(() => marginalReport({t: 2, edges, margins, rates: [1, 1]}), RangeError);
+  assert.throws(() => marginalReport({t: 0, edges, margins: [1], rates: [1, 1]}), RangeError);
+  assert.throws(() => marginalReport({t: 0, edges, margins: [-1 / 2, 1], rates: [1, 1]}), RangeError);
+  assert.throws(() => marginalReport({t: 0, edges, margins, rates: [1, 1.5]}), RangeError);
+  assert.throws(() => marginalReport({t: 0, edges: [NaN, 0], margins, rates: [1, 0]}), RangeError);
+  assert.throws(() => marginalReport({t: 0, edges: [], margins: [], rates: []}), RangeError);
+});
+
+test("asymmetricReport and asymmetricWorst match direct finite enumeration", () => {
+  const sources = [];
+  for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4 - a; b++)
+    for (let c = 0; c <= 4 - a - b; c++) sources.push([a, b, c, 4 - a - b - c]);
+  assert.equal(sources.length, 35);
+  const noises = [];
+  for (let a = 0; a <= 2; a++) for (let b = 0; b <= 2 - a; b++)
+    for (let c = 0; c <= 2 - a - b; c++) noises.push([a, b, c, 2 - a - b - c]);
+  assert.equal(noises.length, 10);
+  const costs = [[1, 1], [1, 2], [2, 1], [1, 4], [4, 1]];
+  const counts = {mixed: 0, zeroCand: 0, positive: 0, shifted: 0, scans: 0, comparisons: 0};
+  for (const m of sources) {
+    for (let bi = 0; bi < 4; bi++) {
+      const baselines = [bi & 1, (bi >> 1) & 1];
+      for (const [c01, c10] of costs) {
+        const loss = (x, a) => (x === a ? 0 : (x === 0 ? c01 : c10));
+        const diff = (x, y) => loss(x, baselines[y]) - loss(x, 1 - baselines[y]);
+        const edgeCount = [0, 1].map(y => {
+          let total = 0;
+          for (let x = 0; x < 2; x++) total += m[x * 2 + y] * diff(x, y);
+          return total;
+        });
+        const edges = edgeCount.map(x => x / 4);
+        for (let k = 0; k <= 4; k++) {
+          const t = k / 4;
+          const targets = noises.map(noise => {
+            const table = new Array(4);
+            for (let i = 0; i < 4; i++) table[i] = (4 - k) * m[i] + 2 * k * noise[i];
+            return table;
+          });
+          const deltas = targets.map(table => [0, 1].map(y => {
+            let total = 0;
+            for (let x = 0; x < 2; x++) total += table[x * 2 + y] * diff(x, y);
+            return total;
+          }));
+          const observed = new Array(25);
+          let bestObserved = -Infinity;
+          for (let r0 = 0; r0 <= 4; r0++) for (let r1 = 0; r1 <= 4; r1++) {
+            const rc = [r0, r1];
+            let directMin = Infinity;
+            for (const [d0, d1] of deltas) {
+              const saving = rc[0] * d0 + rc[1] * d1;
+              if (saving < directMin) directMin = saving;
+              counts.comparisons++;
+            }
+            const model = asymmetricWorst({
+              c01, c10, t, edges, baselines, rates: [r0 / 4, r1 / 4],
+            });
+            close(model.worst, directMin / 64);
+            const value = directMin / 64;
+            observed[r0 * 5 + r1] = value;
+            if (value > bestObserved) bestObserved = value;
+            counts.scans++;
+          }
+          let bestDeterministic = -Infinity;
+          for (const r0 of [0, 4]) for (const r1 of [0, 4])
+            bestDeterministic = Math.max(bestDeterministic, observed[r0 * 5 + r1]);
+
+          const P0 = [0, 1].reduce((sum, y) =>
+            sum + (baselines[y] === 0 ? Math.max(edgeCount[y], 0) : 0), 0) / 4;
+          const P1 = [0, 1].reduce((sum, y) =>
+            sum + (baselines[y] === 1 ? Math.max(edgeCount[y], 0) : 0), 0) / 4;
+          const report = asymmetricReport({c01, c10, t, profits: [P0, P1]});
+          close(report.maximin, bestObserved);
+          close(report.witness.worst, report.maximin);
+          assert.ok(report.deterministic.worst <= report.maximin + 1e-12);
+          assert.ok(report.mixed0.worst >= report.cand0 - 1e-12);
+          assert.ok(report.mixed1.worst >= report.cand1 - 1e-12);
+
+          const ruleCounts = rule => [0, 1].map(y => {
+            const cls = baselines[y];
+            const rate = edgeCount[y] > 0 ? rule.departures[cls] : 0;
+            assert.ok(Math.abs(rate * 4 - Math.round(rate * 4)) < 1e-9);
+            return Math.round(rate * 4);
+          });
+          const lookup = rule => {
+            const rc = ruleCounts(rule);
+            return observed[rc[0] * 5 + rc[1]];
+          };
+          close(report.witness.worst, lookup(report.witness));
+          close(report.deterministic.worst, lookup(report.deterministic));
+          close(report.mixed0.worst, lookup(report.mixed0));
+          close(report.mixed1.worst, lookup(report.mixed1));
+
+          const symEdgeCount = [0, 1].map(y =>
+            baselines[y] === 0 ? m[2 + y] - m[y] : m[y] - m[2 + y]);
+          const symProfits = [0, 1].map(cls => [0, 1].reduce((sum, y) =>
+            sum + (baselines[y] === cls ? Math.max(symEdgeCount[y], 0) : 0), 0) / 4);
+          const sym = asymmetricReport({c01: 1, c10: 1, t, profits: symProfits});
+
+          if (Math.abs(report.cand0) < 1e-12 && Math.abs(report.cand1) < 1e-12)
+            counts.zeroCand++;
+          if (report.maximin > 1e-12) counts.positive++;
+          if (c01 !== c10 && (sym.maximin > 1e-12) !== (report.maximin > 1e-12))
+            counts.shifted++;
+          if (bestDeterministic < report.maximin - 1e-12) counts.mixed++;
+        }
+      }
+    }
+  }
+  assert.deepEqual(counts, {
+    mixed: 68, zeroCand: 264, positive: 930, shifted: 398,
+    scans: 87500, comparisons: 875000,
+  });
+});
+
+test("asymmetricReport exposes mixed witnesses, break-even, and equal costs", () => {
+  const base = {c01: 1, c10: 2, profits: [1, 1]};
+  const r = asymmetricReport({...base, t: 1 / 2});
+  close(r.cand0, 1 / 4);
+  close(r.cand1, 0);
+  close(r.maximin, 1 / 4);
+  close(r.deterministic.worst, 0);
+  close(r.deterministicGain, 1 / 4);
+  assert.equal(r.strictMixedGain, true);
+  assert.equal(r.witness.kind, "mixed");
+  close(r.witness.m, 1);
+  assert.deepEqual(r.witness.departures, [1, 1 / 2]);
+  close(r.witness.peak, 1);
+  close(r.witness.worst, 1 / 4);
+  close(r.mixed0.worst, 1 / 4);
+  close(r.mixed1.worst, 0);
+
+  const tie = asymmetricReport({...base, t: 1 / 3});
+  close(tie.cand0, 2 / 3);
+  close(tie.cand1, 2 / 3);
+  close(tie.maximin, 2 / 3);
+  close(tie.deterministic.worst, 2 / 3);
+  assert.equal(tie.strictMixedGain, false);
+
+  const zero = asymmetricReport({...base, t: 3 / 4});
+  close(zero.cand0, -3 / 8);
+  close(zero.cand1, -1);
+  assert.equal(zero.maximin, 0);
+  assert.equal(zero.witness.kind, "baseline");
+  assert.deepEqual(zero.witness.departures, [0, 0]);
+
+  const nominal = asymmetricReport({...base, t: 0});
+  close(nominal.cand0, 3 / 2);
+  close(nominal.cand1, 2);
+  close(nominal.maximin, 2);
+  close(nominal.deterministic.worst, 2);
+  assert.equal(nominal.strictMixedGain, false);
+
+  const oneSided = asymmetricReport({c01: 1, c10: 2, t: 1 / 4, profits: [0, 1]});
+  close(oneSided.cand0, 1 / 8);
+  close(oneSided.cand1, 1 / 4);
+  close(oneSided.maximin, 1 / 4);
+  assert.deepEqual(oneSided.witness.departures, [0, 1]);
+
+  for (let c = 1; c <= 4; c++) for (let ti = 0; ti <= 8; ti++) for (let p0 = 0; p0 <= 4; p0++)
+    for (let p1 = 0; p1 <= 4; p1++) {
+      const t = ti / 8, profits = [p0 / 4, p1 / 4];
+      const scaled = asymmetricReport({c01: c, c10: c, t, profits});
+      close(scaled.cand0, (1 - t) * (p0 + p1) / 4 - t * c);
+      close(scaled.cand1, scaled.cand0);
+      close(scaled.maximin, Math.max(0, (1 - t) * (p0 + p1) / 4 - t * c));
+    }
+
+  assert.throws(() => asymmetricReport({c01: 0, c10: 1, t: 0, profits: [1, 1]}), RangeError);
+  assert.throws(() => asymmetricReport({c01: 1, c10: NaN, t: 0, profits: [1, 1]}), RangeError);
+  assert.throws(() => asymmetricReport({c01: 1, c10: 2, t: 1.5, profits: [1, 1]}), RangeError);
+  assert.throws(() => asymmetricReport({c01: 1, c10: 2, t: 0, profits: [-1, 1]}), RangeError);
+  assert.throws(() => asymmetricReport({c01: 1, c10: 2, t: 0, profits: [1]}), RangeError);
+  const rows = {c01: 1, c10: 2, t: 1 / 4, edges: [1 / 2, -1 / 4], baselines: [0, 1], rates: [1, 1]};
+  const w = asymmetricWorst(rows);
+  close(w.nominal, 1 / 4);
+  close(w.peak, 2);
+  close(w.worst, (3 / 4) * (1 / 4) - (1 / 4) * 2);
+  assert.equal(w.peakIndex, 1);
+  assert.throws(() => asymmetricWorst({...rows, c01: -1}), RangeError);
+  assert.throws(() => asymmetricWorst({...rows, baselines: [0, 2]}), RangeError);
+  assert.throws(() => asymmetricWorst({...rows, edges: [1]}), RangeError);
+  assert.throws(() => asymmetricWorst({...rows, rates: [1, -1]}), RangeError);
+  assert.throws(() => asymmetricWorst({...rows, t: -0.1}), RangeError);
 });
