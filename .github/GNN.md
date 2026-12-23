@@ -11,11 +11,19 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [GNN dependency review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
-pairs that revision with FEP `f5de96905f03070cb1bae62c1b972033aacf54af`.
-All 323 FEP owner hashes stayed fixed. Only `uv.lock` changed among the
-six GNN owners. The Q7 review also checked the scalar program emitted by
-the updated renderer.
+The [release candidate source renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
+pairs that revision with FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0`.
+Four of 323 FEP owners changed: the two projection emitters correct their
+Lean declaration lines, namespace, and syntax path, and two output/subprocess
+owners changed after the last GNN seal. All six GNN owner digests stayed fixed.
+Both model signatures, the scalar render provenance, and the proof manifest
+were regenerated; the rendered runner and Lean probe are byte-identical.
+
+The earlier [GNN dependency review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
+paired FEP `f5de96905f03070cb1bae62c1b972033aacf54af` with GNN
+`66cb7e44fc17eaa669d34fc58c02bf6915daa48d`. All 323 FEP owner hashes stayed
+fixed, only `uv.lock` changed among the six GNN owners, and the Q7 review
+checked the scalar program emitted by the updated renderer.
 
 The earlier [package build review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
 paired FEP `424d80972dbe263b2a2086955e44b16a3dae220b` with GNN

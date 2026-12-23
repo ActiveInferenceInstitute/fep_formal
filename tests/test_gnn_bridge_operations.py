@@ -1163,6 +1163,24 @@ def snapshot(root: Path) -> dict[str, tuple[bytes, int]]:
     }
 
 
+def test_repository_pin_and_emitted_documents_match_fep_owners() -> None:
+    """Catch stale bridge emissions without requiring a sibling GNN checkout."""
+    root = Path(__file__).resolve().parents[1]
+    pin = operations.read_object(root / operations.PIN)
+    assert (
+        validate_binding(
+            root,
+            pin["fep_lean"]["owners"],
+            operations.owner_roster(root, "fep_lean"),
+        )
+        == []
+    )
+    for model, relative in operations.DOCUMENTS.items():
+        assert (root / relative).read_text(encoding="utf-8") == (
+            operations.projected_document(root, model, pin)
+        )
+
+
 def test_status_and_checks_do_not_write(pair: tuple[Path, Path]) -> None:
     root, gnn = pair
     before = snapshot(root), snapshot(gnn)

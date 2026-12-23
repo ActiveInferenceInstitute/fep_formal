@@ -43,7 +43,7 @@ INPUTS = (
 SYSTEMS = {
     "Darwin": ("macos-latest", "darwin"),
     "Windows": ("windows-latest", "win32"),
-    "Linux": ("ubuntu-latest", "linux"),
+    "Linux": ("ubuntu-24.04", "linux"),
 }
 RECORD = "cell.json"
 SEAL = "sha256.json"

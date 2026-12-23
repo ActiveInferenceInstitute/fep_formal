@@ -2,7 +2,7 @@
 # GNN Version: 1.0
 # Deterministic projection of the compiled Lean scalar-OU
 #   instance (fep_lean,
-#   lean/FepSketches/compositions/smooth_reference_kernel.lean:49-75).
+#   lean/FepSketches/compositions/smooth_reference_kernel.lean:58-84).
 # Contract v0.2 rounding: F and Q are non-terminating exact
 #   Lean reals emitted as float64 (shortest round-trip repr);
 #   their exact formulas are recorded in Signature. Terminating
@@ -25,14 +25,15 @@ GNN v1 continuous linear-Gaussian syntax under contract v0.2
 rounding. Extraction record (file:line in the fep_lean
 checkout at the commit recorded under Signature):
 - F one-step decay = exp(-rate*t) = exp(-1)
-  [scalar_gaussian_semigroup.lean:42-43]
+  [scalar_gaussian_semigroup.lean:45-46]
 - Q one-step transition covariance = rate^-1*(1 - exp(-2*rate*t))
-  = 1 - exp(-2) [linear_gaussian_semigroup.lean:1217-1233]
-- H identity readout [gaussian_filter.lean:46-49]
+  = 1 - exp(-2) [scalar_gaussian_semigroup.lean:93-98;
+  linear_gaussian_semigroup.lean:1260-1277]
+- H identity readout [gaussian_filter.lean:104-112]
 - R observation noise variance = 1
-  [posterior_convergence.lean:38-40]
+  [posterior_convergence.lean:43-45]
 - prior_mean = 0, prior_cov = stationary variance = 1 (proved)
-  [smooth_reference_kernel.lean:66-68, 96-101]
+  [smooth_reference_kernel.lean:75-77, 105-109]
 
 ## StateSpaceBlock
 # Linear-Gaussian state-space (continuous family)
@@ -62,14 +63,14 @@ prior_cov>x
 # non-terminating exact Lean reals as float64 shortest
 # round-trip repr, exact formula in Signature.
 # F: one-step decay, exact Lean value exp(-1) [Real.exp(-1),
-#    scalar_gaussian_semigroup.lean:42-43]; float64 emission.
+#    scalar_gaussian_semigroup.lean:45-46]; float64 emission.
 F={
   ((0.36787944117144233))
 }
 
 # Q: one-step transition covariance, exact Lean value
-#    1 - exp(-2) [linear_gaussian_semigroup.lean:1217-1233];
-#    float64 emission.
+#    1 - exp(-2) [scalar_gaussian_semigroup.lean:93-98;
+#    linear_gaussian_semigroup.lean:1260-1277]; float64 emission.
 Q={
   ((0.8646647167633873))
 }
@@ -98,9 +99,10 @@ prior_cov={
 # Lean-defined one-step linear-Gaussian dynamics (file:line in
 # lean/FepSketches/):
 # decay(model, t) = Real.exp(-rate*t)
-#   [scalar_gaussian_semigroup.lean:42-43]
+#   [scalar_gaussian_semigroup.lean:45-46]
 # transitionVariance(t) = rate^-1 * (1 - Real.exp(-2*rate*t))
-#   [linear_gaussian_semigroup.lean:1217-1233]
+#   [scalar_gaussian_semigroup.lean:93-98]
+#   [linear_gaussian_semigroup.lean:1260-1277]
 # x_t = F x_{t-1} + u_{t-1} + N(0, Q)
 # y_t = H x_t + N(0, R)
 
@@ -137,15 +139,15 @@ v0.2 rounding. One-step horizon, passive (no control input).
 
 ## Signature
 source_repository: fep_lean
-source_commit: f5de96905f03070cb1bae62c1b972033aacf54af
+source_commit: af7b4fc00882059257a2998b5bdc4e966350f5e0
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: 66cb7e44fc17eaa669d34fc58c02bf6915daa48d
+pipeline_commit: 84d551bb293f9749dcf01dc8b31162bdd1abbb54
 lean_module: lean/FepSketches/compositions/smooth_reference_kernel.lean
-lean_structure: FEP.SmoothReferenceKernel composition instance
+lean_structure: FEPComposed.SmoothReferenceKernel composition instance
 lean_instance: selectedDynamics/selectedPrior/selectedFilter
 exact_formulas: F = exp(-1); Q = 1 - exp(-2)  # recorded verbatim per contract v0.2
 projection_tool: specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py (bridge P4b, contract v0.2)
-target_syntax: GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)
+target_syntax: GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: contract v0.2: terminating decimals emit exactly; non-terminating exact Lean reals emit as float64 (shortest round-trip repr) with the exact formula recorded verbatim in provenance; consumers treat the float as an approximation, never as the Lean value
-source_owners_sha256: 5edc16ae29c125b1cbceb3a2a678a212775adf3f3e373cbb3242e9e3590927a6
-pipeline_owners_sha256: 2a1212d4dfbddacd18d134edbe5b38ee914da68506433505c5a8610bf983d4bb
+source_owners_sha256: c3747bb1d35d10276396953ed94d1be0b5efc24c85f1f64774106a8c4531a298
+pipeline_owners_sha256: 3664a5818122e3f403c6101a9aceec925f84baf394ba8b44af6b22e43d1a7207

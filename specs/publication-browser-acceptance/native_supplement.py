@@ -40,7 +40,7 @@ ROLE_NAMES = {
     "gnn conformance (pinned)",
 } | {
     f"distribution ({system}, {version})"
-    for system in ("ubuntu-latest", "macos-latest", "windows-latest")
+    for system in ("ubuntu-24.04", "macos-latest", "windows-latest")
     for version in ("3.11", "3.12", "3.13", "3.14")
 }
 

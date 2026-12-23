@@ -188,12 +188,14 @@ review under the [design lifecycle](../README.md).
 
 ### Finding the Lean declarations behind the emitted models
 
-The [Boolean model](../../../specs/gnn-bridge-p1-finite-spike/gnn-input/FepLeanSymmetricBool.md)
-and the [continuous OU model](../../../specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md)
-retain line references from an earlier Lean layout. For example, the Boolean
-model cites line 745 for `initialState`. At its recorded FEP revision
-`f5de9690`, that line introduces the model and the assignment is on line 748.
-Use the declaration names below to follow the sources across revisions.
+The emitted [Boolean model](../../../specs/gnn-bridge-p1-finite-spike/gnn-input/FepLeanSymmetricBool.md)
+and [continuous OU model](../../../specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md)
+cite current workspace lines and declarations. The earlier
+[P1 report](../../../specs/gnn-bridge-p1-finite-spike/REPORT.md) and
+[P4b report](../../../specs/gnn-bridge-p4b-continuous-emission/REPORT.md)
+retain line references from their own 2026-09-03 and 2026-09-04 runs as
+historical bytes. Use the declaration names below to locate fields if the
+Lean layout moves again.
 
 | Model field | Where to look in Lean |
 | --- | --- |
@@ -203,11 +205,11 @@ Use the declaration names below to follow the sources across revisions.
 | OU transition | [`ScalarOUParameters`](../../../lean/FepSketches/scalar_gaussian_semigroup.lean) defines `decay` and `transitionVariance` for the coefficients `F` and `Q`. |
 | OU observation | [`observationKernel`](../../../lean/FepSketches/compositions/gaussian_filter.lean) uses the state as the observation mean. [`selectedGaussianFamily`](../../../lean/FepSketches/posterior_convergence.lean) supplies the noise variance. |
 
-The continuous model's `lean_structure` field and the [Q7 fixture](../../../specs/gnn-bridge-q7-continuous-ou-proof/fixtures/FepLeanContinuousOU.md)
-say `FEP.SmoothReferenceKernel`. The [Q7 probe](../../../specs/gnn-bridge-q7-continuous-ou-proof/generated/probe.lean)
-opens the declared namespace `FEPComposed.SmoothReferenceKernel`. Both model
-signatures also give the old syntax path `doc/gnn/gnn_syntax.md`. The pinned
-GNN checkout uses `docs/gnn/gnn_syntax.md`.
+The current continuous model's `lean_structure` field, the [Q7 fixture](../../../specs/gnn-bridge-q7-continuous-ou-proof/fixtures/FepLeanContinuousOU.md),
+and the [Q7 probe](../../../specs/gnn-bridge-q7-continuous-ou-proof/generated/probe.lean)
+use the declared `FEPComposed.SmoothReferenceKernel` namespace. Both model
+signatures name `docs/gnn/gnn_syntax.md`. Earlier retained slice reports and
+receipts preserve their original spellings as historical bytes.
 
 A successful emission check establishes that the emitter reproduced the text. Correcting
 the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-canonical-order).
@@ -227,14 +229,17 @@ the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-c
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-which uses `schema_version: 1`. The current pair binds 323 FEP owners at
-`f5de96905f03070cb1bae62c1b972033aacf54af` and six GNN owners at
-`66cb7e44fc17eaa669d34fc58c02bf6915daa48d`. These revisions identify the
-reviewed sources. The later commit carrying the pin has a separate identity.
+which uses `schema_version: 1`. The current paired-source renewal binds 323
+FEP owners at `af7b4fc00882059257a2998b5bdc4e966350f5e0` and six GNN owners at
+`84d551bb293f9749dcf01dc8b31162bdd1abbb54`. These revisions identify the
+reviewed sources. The later commits carrying the pin have separate identities.
 
-The [GNN dependency review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
-records the changed GNN lock, the renewed model signatures and the scalar
-render comparison. The earlier [package build review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
+The [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
+records the four changed FEP owners, the refreshed model signatures, the
+renewed scalar render provenance and proof manifest, and the correction of
+stale emitter annotations. The earlier [GNN dependency review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
+records the GNN lock update to `66cb7e44`; the pin later moved to `84d551bb`
+for the docutils floor in #439. The earlier [package build review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#package-build-requirements)
 identifies the three FEP owners changed at that checkpoint.
 The [toolchain patch review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#toolchain-patch-review)
 gives the replay commands for the scalar program.
