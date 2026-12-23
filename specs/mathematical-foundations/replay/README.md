@@ -30,14 +30,14 @@ explicitly to run its arithmetic checks alongside the resolution checks.
 | `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 170 | 1 |
 | `purchase` | [Joint margins](../joint-risk-margins.md) and [buying a second report](../selective-report.md) | 36 | 2 |
 | `capacity` | [Batch limits](../capacity-report.md) and lotteries for [two](../mixture-report.md) or [many](../simplex-report.md) conditions | 89 | 3 |
-| `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md), [fixed-report-marginal contamination](../safe-marginal-report.md), [asymmetric costs](../safe-asymmetric-report.md) and [source uncertainty](../radius-report.md) | 191 | 6 |
-| All groups | 70 Lean files | 607 | 27 |
+| `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md), [fixed-report-marginal contamination](../safe-marginal-report.md), [asymmetric costs](../safe-asymmetric-report.md), [asymmetric marginal contamination](../safe-asymmetric-marginal-report.md) and [source uncertainty](../radius-report.md) | 225 | 7 |
+| All groups | 72 Lean files | 641 | 28 |
 
 The groups overlap. The union covers the 337 original declarations, 36
-from the purchase group and 195 more from the nine report modules and
+from the purchase group and 229 more from the ten report modules and
 their check drivers. It also covers 13 from
 [DecisionFrontier](../DecisionFrontier.lean) and 26 from
-[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 64
+[ResolutionToReturn](../ResolutionToReturn.lean). The total includes 66
 proofs inside check files. Two earlier imports, `BinaryObservation` and
 `ObservationLoss`, compile as support. Their declarations stay outside
 the count. The runner still validates the axiom reports emitted by
@@ -80,9 +80,10 @@ the proof. It does not import the examples inside their check drivers.
 A second Lean file generated in the temporary directory imports the selected
 drivers and asks for every audited declaration in their combined closure.
 This catches dependencies whose usual drivers lie outside the selection.
-The runner rejects missing, extra, duplicate or malformed reports and compares
-the two runs wherever both report the same theorem. Allowed axioms are
-`propext`, `Classical.choice` and `Quot.sound`. An axiom-free proof is valid.
+The runner joins pretty-printer line wraps inside axiom lists, rejects missing,
+extra, duplicate or malformed reports, and compares the two runs wherever both
+report the same theorem. Allowed axioms are `propext`, `Classical.choice` and
+`Quot.sound`. An axiom-free proof is valid.
 
 ## Static inventory
 

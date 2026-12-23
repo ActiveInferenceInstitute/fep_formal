@@ -70,8 +70,9 @@ arguments; [fixed-report-marginal contamination](safe-marginal-report.md)
 gives the exact result when the contaminant preserves the report marginal,
 and [asymmetric mismatch costs](safe-asymmetric-report.md) generalizes the
 worst replacement and maximin when false positives and false negatives have
-different costs. The threshold does not estimate a shift or supply a
-confidence level.
+different costs. Their [combined extension](safe-asymmetric-marginal-report.md)
+covers asymmetric costs under report-marginal contamination. The threshold
+does not estimate a shift or supply a confidence level.
 
 ## Verification
 
