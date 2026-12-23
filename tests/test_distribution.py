@@ -596,8 +596,19 @@ def test_default_build_excludes_stale_cache_without_deleting_it(tmp_path: Path) 
     assert uv is not None, "the project test contract requires uv"
     project = tmp_path / "project"
     project.mkdir()
-    for name in ("pyproject.toml", "README.md", "LICENSE", ".python-version"):
+    for name in (
+        "pyproject.toml",
+        "README.md",
+        "LICENSE",
+        ".python-version",
+        "MANIFEST.in",
+    ):
         shutil.copyfile(PROJECT_ROOT / name, project / name)
+    shutil.copytree(
+        PROJECT_ROOT / "compat/fep-lean/build_backend",
+        project / "compat/fep-lean/build_backend",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     shutil.copytree(
         PROJECT_ROOT / "src/fep_formal",
         project / "src/fep_formal",
