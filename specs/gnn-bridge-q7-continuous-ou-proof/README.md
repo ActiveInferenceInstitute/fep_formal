@@ -778,15 +778,16 @@ runner requires separate evidence.
 ## Release candidate source renewal (2026-12-23)
 
 The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
-pairs FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0` with GNN
+pairs FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` with GNN
 `84d551bb293f9749dcf01dc8b31162bdd1abbb54`. Relative to the previous W2
-seal at FEP `f5de96905f03070cb1bae62c1b972033aacf54af`, four of 323 FEP
-owner files changed: `src/fep_formal/output/fsutil.py` and
-`src/fep_formal/verification/_subprocess.py` from the output-guard repair,
-plus the finite and continuous projection emitters. The emitters now cite the
-current Lean declaration lines, use the declared
-`FEPComposed.SmoothReferenceKernel` namespace, and name
-`docs/gnn/gnn_syntax.md`. All six GNN owner hashes stayed fixed at the
+seal at FEP `f5de96905f03070cb1bae62c1b972033aacf54af`, five of 323 FEP
+owner files changed: `src/fep_formal/output/fsutil.py`,
+`src/fep_formal/verification/_subprocess.py`, and
+`src/fep_formal/output/release_bundle/_core.py` from the output-guard and
+portable Windows atomic-write repairs, plus the finite and continuous
+projection emitters. The emitters now cite the current Lean declaration
+lines, use the declared `FEPComposed.SmoothReferenceKernel` namespace, and
+name `docs/gnn/gnn_syntax.md`. All six GNN owner hashes stayed fixed at the
 `84d551bb` pin.
 
 Both emitted model documents were regenerated from the same pair. Their
