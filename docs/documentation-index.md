@@ -30,6 +30,7 @@ Alphabetical paths to authored documentation and public evidence views. The
 - [development/identity-migration.md](development/identity-migration.md)
 - [development/pipeline.md](development/pipeline.md)
 - [development/quality.md](development/quality.md)
+- [development/reproducible-builds.md](development/reproducible-builds.md)
 - [development/runtime.md](development/runtime.md)
 - [development/scaffold-portability.md](development/scaffold-portability.md)
 - [development/source-ownership.md](development/source-ownership.md)
