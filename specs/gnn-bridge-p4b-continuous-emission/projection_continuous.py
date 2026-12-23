@@ -29,13 +29,13 @@ ARTIFACT_PATH = SCRIPT_DIR / "gnn-input" / "FepLeanContinuousOU.md"
 FEP_LEAN_LEAN_MODULE = "lean/FepSketches/compositions/smooth_reference_kernel.lean"
 LEAN_DEFINITION = (
     "selectedDynamics / selectedPrior / selectedFilter"
-    " (smooth_reference_kernel.lean:49-75)"
+    " (smooth_reference_kernel.lean:58-84)"
 )
 GENERATOR_IDENTITY = (
     "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py"
     " (bridge P4b, contract v0.2)"
 )
-SYNTAX_TARGET = "GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)"
+SYNTAX_TARGET = "GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)"
 ROUNDING_POLICY = (
     "contract v0.2: terminating decimals emit exactly;"
     " non-terminating exact Lean reals emit as float64 (shortest"
@@ -46,22 +46,23 @@ ROUNDING_POLICY = (
 
 # --- Lean-extracted values (exact; see README extraction table) ---
 #
-# lean/FepSketches/compositions/smooth_reference_kernel.lean:49-54 —
+# lean/FepSketches/compositions/smooth_reference_kernel.lean:58-63 —
 # selectedDynamics: rate := 1, center := 0, diffusionVarianceRate := 2.
-# :66-68 — selectedPrior: mean := 0.
-# :72-75 — selectedFilter: stepDuration := 1, observationNoise :=
-# selectedGaussianFamily (posterior_convergence.lean:38-40, variance 1).
+# :75-77 — selectedPrior: mean := 0.
+# :81-84 — selectedFilter: stepDuration := 1, observationNoise :=
+# selectedGaussianFamily (posterior_convergence.lean:43-45, variance 1).
 #
 # One-step fields (t = 1, rate = 1):
 #   F = decay(1) = exp(-rate*t) = exp(-1)
-#     [scalar_gaussian_semigroup.lean:42-43]
+#     [scalar_gaussian_semigroup.lean:45-46]
 #   Q = transitionVariance(1) = rate^-1 * (1 - exp(-2*rate*t))
-#     = 1 - exp(-2) [linear_gaussian_semigroup.lean:1217-1233]
-#   H = identity readout [gaussian_filter.lean:46-49]
+#     = 1 - exp(-2) [scalar_gaussian_semigroup.lean:93-98;
+#       linear_gaussian_semigroup.lean:1260-1277]
+#   H = identity readout [gaussian_filter.lean:104-112]
 #   R = observation noise variance = 1
-#     [posterior_convergence.lean:38-40]
+#     [posterior_convergence.lean:43-45]
 #   prior_cov = stationary variance = 1 (proved,
-#     smooth_reference_kernel.lean:96-101)
+#     smooth_reference_kernel.lean:105-109)
 #
 # Contract v0.2 rounding: F and Q are non-terminating exact reals ->
 # float64 shortest round-trip repr of the exact Lean value
@@ -94,7 +95,7 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "# GNN Version: 1.0",
         "# Deterministic projection of the compiled Lean scalar-OU",
         "#   instance (fep_lean,",
-        "#   lean/FepSketches/compositions/smooth_reference_kernel.lean:49-75).",
+        "#   lean/FepSketches/compositions/smooth_reference_kernel.lean:58-84).",
         "# Contract v0.2 rounding: F and Q are non-terminating exact",
         "#   Lean reals emitted as float64 (shortest round-trip repr);",
         "#   their exact formulas are recorded in Signature. Terminating",
@@ -117,14 +118,15 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "rounding. Extraction record (file:line in the fep_lean",
         "checkout at the commit recorded under Signature):",
         "- F one-step decay = exp(-rate*t) = exp(-1)",
-        "  [scalar_gaussian_semigroup.lean:42-43]",
+        "  [scalar_gaussian_semigroup.lean:45-46]",
         "- Q one-step transition covariance = rate^-1*(1 - exp(-2*rate*t))",
-        "  = 1 - exp(-2) [linear_gaussian_semigroup.lean:1217-1233]",
-        "- H identity readout [gaussian_filter.lean:46-49]",
+        "  = 1 - exp(-2) [scalar_gaussian_semigroup.lean:93-98;",
+        "  linear_gaussian_semigroup.lean:1260-1277]",
+        "- H identity readout [gaussian_filter.lean:104-112]",
         "- R observation noise variance = 1",
-        "  [posterior_convergence.lean:38-40]",
+        "  [posterior_convergence.lean:43-45]",
         "- prior_mean = 0, prior_cov = stationary variance = 1 (proved)",
-        "  [smooth_reference_kernel.lean:66-68, 96-101]",
+        "  [smooth_reference_kernel.lean:75-77, 105-109]",
         "",
         "## StateSpaceBlock",
         "# Linear-Gaussian state-space (continuous family)",
@@ -154,14 +156,14 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "# non-terminating exact Lean reals as float64 shortest",
         "# round-trip repr, exact formula in Signature.",
         "# F: one-step decay, exact Lean value exp(-1) [Real.exp(-1),",
-        "#    scalar_gaussian_semigroup.lean:42-43]; float64 emission.",
+        "#    scalar_gaussian_semigroup.lean:45-46]; float64 emission.",
         "F={",
         f"  (({F_VALUE}))",
         "}",
         "",
         "# Q: one-step transition covariance, exact Lean value",
-        "#    1 - exp(-2) [linear_gaussian_semigroup.lean:1217-1233];",
-        "#    float64 emission.",
+        "#    1 - exp(-2) [scalar_gaussian_semigroup.lean:93-98;",
+        "#    linear_gaussian_semigroup.lean:1260-1277]; float64 emission.",
         "Q={",
         f"  (({Q_VALUE}))",
         "}",
@@ -190,9 +192,10 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "# Lean-defined one-step linear-Gaussian dynamics (file:line in",
         "# lean/FepSketches/):",
         "# decay(model, t) = Real.exp(-rate*t)",
-        "#   [scalar_gaussian_semigroup.lean:42-43]",
+        "#   [scalar_gaussian_semigroup.lean:45-46]",
         "# transitionVariance(t) = rate^-1 * (1 - Real.exp(-2*rate*t))",
-        "#   [linear_gaussian_semigroup.lean:1217-1233]",
+        "#   [scalar_gaussian_semigroup.lean:93-98]",
+        "#   [linear_gaussian_semigroup.lean:1260-1277]",
         "# x_t = F x_{t-1} + u_{t-1} + N(0, Q)",
         "# y_t = H x_t + N(0, R)",
         "",
@@ -233,7 +236,7 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "pipeline_repository: GeneralizedNotationNotation",
         f"pipeline_commit: {gnn_head}",
         f"lean_module: {FEP_LEAN_LEAN_MODULE}",
-        "lean_structure: FEP.SmoothReferenceKernel composition instance",
+        "lean_structure: FEPComposed.SmoothReferenceKernel composition instance",
         "lean_instance: selectedDynamics/selectedPrior/selectedFilter",
         "exact_formulas: F = exp(-1); Q = 1 - exp(-2)  # recorded verbatim per contract v0.2",
         "projection_tool: " + GENERATOR_IDENTITY,
