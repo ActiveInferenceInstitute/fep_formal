@@ -12,7 +12,7 @@ execution interfaces, and evidence contracts.
 - <a id="manuscript-and-reports"></a>[Manuscript and reports](python/outputs.md#manuscript-and-reports)
 - <a id="formalism-atlas"></a>[Formalism atlas](python/outputs.md#formalism-atlas)
 - <a id="formal-kernel-dashboard"></a>[Formal-kernel dashboard](python/outputs.md#formal-kernel-dashboard)
-- <a id="hermes-and-opengauss"></a>[Hermes and OpenGauss](python/execution.md#hermes-and-opengauss)
+- <a id="hermes-and-session-state"></a>[Hermes and session state](python/execution.md#hermes-and-session-state)
 - <a id="readiness-snapshots"></a>[Readiness snapshots](python/evidence.md#readiness-snapshots)
 - <a id="explicit-caller-roots-and-native-operations"></a>[Explicit caller roots and native operations](python/verification.md#explicit-caller-roots-and-native-operations)
 - <a id="operational-errors"></a>[Operational errors](python/execution.md#operational-errors)

@@ -104,7 +104,7 @@ def test_run_preflight_happy_path(
 def test_preflight_full_checks_preserve_environment(monkeypatch, capsys, tmp_path):
     from fep_formal.verification import preflight
 
-    monkeypatch.setenv("FEP_FORMAL_REQUIRE_GAUSS", "preserved-sentinel")
+    monkeypatch.setenv("GAUSS_HOME", "preserved-sentinel")
     monkeypatch.setattr(preflight, "project_root", lambda: tmp_path)
     calls = []
     payload = {"status": "error", "mode": "full", "checks": [], "failed_count": 1}

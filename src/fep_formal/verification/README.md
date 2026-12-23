@@ -103,6 +103,7 @@ captured output, while the verifier independently checks the command, input
 and artifact bindings.
 
 
-Full-mode preflight always checks every required capability, including OpenGauss.
+Full-mode preflight always checks every required capability, including the
+writable SQLite session-state directory.
 Use `run_preflight(root=...)` or `fep-formal preflight`; capability inspection
 does not change the process environment. Workspace setup remains explicit.

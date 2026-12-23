@@ -66,7 +66,7 @@ The [configuration guide](../configuration.md) defines relative-path semantics.
 Validation, figures, reports and run-bound manuscript evidence use that same
 selected root; the paired authored projections remain under `docs/manuscript/`.
 
-## Hermes and OpenGauss
+## Hermes and session state
 
 `fep_formal.llm` exports `HermesConfig`, `HermesExplainer`, `HermesResult`, and
 `HermesAPIError`. Configuration is loaded from environment and the canonical

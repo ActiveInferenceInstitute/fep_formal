@@ -5,7 +5,7 @@ Configure external providers and persistence used by the documented execution ti
 | Document | Use |
 | --- | --- |
 | [Hermes](hermes.md) | HTTP client setup, requests, retries, caching, and response validation. |
-| [OpenGauss and SQLite](opengauss.md) | OpenGauss setup, SQLite state, and artifact persistence. |
+| [Session state and SQLite](opengauss.md) | SQLite session state and artifact persistence; the upstream OpenGauss CLI is not a dependency. |
 | [Prove2me](prove2me.md) | Credentials, Lean missions, proposals, and proof verification. |
 | [GNN bridge operations](../design/gnn-bridge/README.md#operating-the-bridge) | Source custody, document emission, and the order for updating pins. |
 

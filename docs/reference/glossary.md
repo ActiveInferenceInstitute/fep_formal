@@ -2,7 +2,7 @@
 
 - **Catalog mode** — deterministic offline validation and artifact generation;
   it reports zero verified topics.
-- **Full mode** — strict Hermes, Lean, OpenGauss, and artifact execution.
+- **Full mode** — strict Hermes, Lean, SQLite session, and artifact execution.
 - **Formal kernel** — manifested reusable foundations and leaf cross-topic
   compositions plus their import-only aggregate; the Lake projection is
   generated.
@@ -13,8 +13,9 @@
   holes outside comments.
 - **Numerical witness** — a deterministic finite example used to expose a
   theorem's qualitative behavior; it is not deductive or empirical evidence.
-- **OpenGauss** — the configured `gauss` command plus this project's SQLite
-  session client; it is not a database server dependency.
+- **Session state** — this project's SQLite session client under `GAUSS_HOME`;
+  it is not a database server dependency and no longer includes an upstream
+  `gauss` command.
 - **Run manifest** — JSON record containing mode, capabilities, per-topic
   outcomes, source/configuration digests, and artifact hashes.
 

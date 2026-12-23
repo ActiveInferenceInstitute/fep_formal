@@ -92,8 +92,8 @@ It recomputes the listed artifact hashes, reconciles the summary, run, and
 verification manifests, and always compares stored source/config digests with
 a live checkout. The default live root is this repository; `--project-root`
 selects another checkout. `--require-complete` additionally requires a
-non-empty, zero-warning full-mode receipt; the adapter never runs Hermes,
-OpenGauss, or Lean.
+non-empty, zero-warning full-mode receipt; the adapter never runs Hermes or
+Lean.
 
 Global options are `--project-root PATH` and `--verbose`. `catalogue`, `verify`,
 `run`, and `topic` accept topic/area filters where applicable. `run` and `topic` also
@@ -118,7 +118,7 @@ predicate checks with its own tolerance, and panel acceptance is their
 conjunction plus a boundary observation. These are explanatory visualizations,
 not Lean proof receipts or empirical validation.
 
-`verify` never calls Hermes, OpenGauss, or the full pipeline. It requires the
+`verify` never calls Hermes or the full pipeline. It requires the
 already-built pinned Mathlib cache and returns one native `lake env lean` result
 per selected topic. `--receipt PATH` atomically writes a typed native-Lean
 verification receipt for the run; `--fail-on-warnings` treats any Lean warning
@@ -145,7 +145,7 @@ operation runs. Installed help remains available outside a checkout.
 | --- | --- | --- | --- | --- |
 | `status` | Checkout and existing evidence; optional `--gnn-root PATH` | Reads existing inputs; no dependency acquisition, test collection, compiler or provider process, or evidence repair | Static inspection on supported Python platforms | 0 means the report composed, including missing/stale/unverified sections. Inspect each finding and explicitly run its owning operation after reviewing the inputs. Omitting GNN leaves that side unverified; pin presence alone never compares an omitted checkout. |
 | `preflight` | Checkout plus full-mode tool/settings configuration | Read-only capability inspection, including bounded executable availability/version probes; no build, database creation, report or provider request | Platforms supported by the configured tools | 0 means capability checks report `ok`; 1 means a capability failed. Inspect its reason; use explicit `setup` only when acquisition is intended. Preflight success is no topic verification. |
-| `verify` | Checkout and built pinned Lean/Mathlib workspace; optional topic/area filters | Starts native Lean compilation with temporary probe files; `--receipt PATH` writes the requested receipt. No Hermes or OpenGauss | Platforms supported by the pinned Lean workspace | 0 means every selected body passed the requested policy. Use `--fail-on-warnings` for publication and independently validate the receipt; a filtered run does not establish the full sealed roster. |
+| `verify` | Checkout and built pinned Lean/Mathlib workspace; optional topic/area filters | Starts native Lean compilation with temporary probe files; `--receipt PATH` writes the requested receipt. No Hermes or full pipeline | Platforms supported by the pinned Lean workspace | 0 means every selected body passed the requested policy. Use `--fail-on-warnings` for publication and independently validate the receipt; a filtered run does not establish the full sealed roster. |
 | `bridge status`, `bridge emit --check`, `bridge verify-certificate` | Explicit `--gnn-root PATH`, current source bindings and the verb's identified document/result/receipt inputs | Read-only source/projection or certificate comparison; no model, compiler or emitting subprocess | Static inspection with the named checkout's Python dependencies | 0 means the named check passed; stale/malformed custody or failed comparison returns nonzero. Review changed owners before any explicit re-pin. Numerical certificate agreement does not prove generated-runner execution. |
 | `bridge verify-document` | Explicit GNN checkout, `--document PATH` and built Lean workspace | Imports the named extraction route and starts a temporary native Lean probe; writes a receipt only when requested | Named GNN/Python and pinned Lean runtime | 0 means the selected route passed and the extracted Lean projection is well formed. Model-specific conformance and runner execution require separate evidence. |
 | `bridge audit-semantic` | Explicit `--gnn-root PATH` and `--results WITNESS.json` with a self-contained `gnn-semantic-witness-v2` receipt | Reads both live source-owner sets and replays the supported numerical quantities. Writes audit JSON when `--receipt PATH` is supplied. | Python with both named source checkouts | 0 means the audit passed. Inspect the per-quantity outcomes and evidence scope in the audit receipt. |
