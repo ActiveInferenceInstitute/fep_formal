@@ -247,6 +247,11 @@ tested, replace the hosted gate or owner approval, or grant release authority.
    (cd compat/fep-lean && uv build --out-dir ../../dist)
    ```
 
+   The [reproducible builds guide](../development/reproducible-builds.md)
+   documents the deterministic sdist backend, local clean-export verification
+   of both wheel/sdist pairs, and their scope limits. Reproducible local bytes
+   do not replace the hosted gate or owner approval.
+
    Record the exact upload inventory as a mapping from unique asset filenames
    to their SHA-256 digests, including any assets beyond the distributions.
    A passing installed-wheel test on the same source does not identify these
