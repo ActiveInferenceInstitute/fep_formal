@@ -12,12 +12,13 @@ repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
 The [release candidate source renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
-pairs that revision with FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0`.
-Four of 323 FEP owners changed: the two projection emitters correct their
-Lean declaration lines, namespace, and syntax path, and two output/subprocess
-owners changed after the last GNN seal. All six GNN owner digests stayed fixed.
-Both model signatures, the scalar render provenance, and the proof manifest
-were regenerated; the rendered runner and Lean probe are byte-identical.
+pairs that revision with FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7`.
+Five of 323 FEP owners changed: the two projection emitters correct their
+Lean declaration lines, namespace, and syntax path; two output/subprocess
+owners and the capture-journal core gained portable Windows atomic-write
+fallbacks. All six GNN owner digests stayed fixed. Both model signatures, the
+scalar render provenance, and the proof manifest were regenerated; the
+rendered runner and Lean probe are byte-identical.
 
 The earlier [GNN dependency review](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
 paired FEP `f5de96905f03070cb1bae62c1b972033aacf54af` with GNN

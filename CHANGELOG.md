@@ -2,10 +2,11 @@
 
 - Renew the GNN bridge W2 and Q7 working projections for the release
   candidate. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
-  binds FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0` and GNN
-  `84d551bb293f9749dcf01dc8b31162bdd1abbb54`; four FEP owners changed,
+  binds FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` and GNN
+  `84d551bb293f9749dcf01dc8b31162bdd1abbb54`; five FEP owners changed,
   including emitter corrections for current Lean declaration lines,
-  `FEPComposed.SmoothReferenceKernel`, and `docs/gnn/gnn_syntax.md`.
+  `FEPComposed.SmoothReferenceKernel`, and `docs/gnn/gnn_syntax.md`, plus
+  portable Windows fallbacks for atomic writes without `os.fchmod`.
   Both model signatures, the scalar render provenance and the proof
   manifest were regenerated through their owners. The rendered JAX
   runner, scaffold and Lean probe retained their bytes. Earlier receipts
