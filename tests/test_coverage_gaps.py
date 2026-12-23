@@ -203,7 +203,7 @@ def test_run_validation_checks_catalogue_mode_on_skeleton_reports_failures(
     assert result["failed_count"] > 0
     names = {check["name"] for check in result["checks"]}
     assert "topics_yaml" in names
-    assert "gauss_cli" not in names  # full-only checks stay out of catalogue mode
+    assert "gauss_state" not in names  # full-only checks stay out of catalogue mode
     for check in result["checks"]:
         assert check["duration_s"] >= 0.0
         assert isinstance(check["ok"], bool)

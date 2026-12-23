@@ -74,7 +74,7 @@ def pytest_collection_modifyitems(
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Warn (not hard-exit) when gauss / lake / lean are not on PATH.
+    """Warn (not hard-exit) when lake / lean are not on PATH.
 
     Missing-tool handling is deliberately two-stance, not uniform: boundary
     probes use ``pytest.skip`` (see ``tests/_support/lake.py::
@@ -82,15 +82,13 @@ def pytest_configure(config: pytest.Config) -> None:
     ``RuntimeError`` and fail closed. Both stances are intentional.
     Sets FEP_FORMAL_TOOLS_MISSING env var listing any absent tools.
     """
-    missing = [name for name in ("gauss", "lake", "lean") if not shutil.which(name)]
+    missing = [name for name in ("lake", "lean") if not shutil.which(name)]
     # Also probe ~/.elan/bin (elan-managed lean may not be on PATH in sandboxed shells)
     elan_bin = Path.home() / ".elan" / "bin"
     still_missing = [m for m in missing if not (elan_bin / m).is_file()]
     if still_missing:
         # Don't hard-exit — let tests that gracefully handle missing tools still run.
         os.environ["FEP_FORMAL_TOOLS_MISSING"] = ",".join(still_missing)
-    else:
-        os.environ.setdefault("FEP_FORMAL_REQUIRE_GAUSS", "1")
 
 
 @pytest.fixture(autouse=True, scope="session")

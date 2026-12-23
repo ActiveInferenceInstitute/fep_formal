@@ -17,7 +17,6 @@ from fep_formal._paths import (
     resolve_environment,
     resolve_output_root,
 )
-from fep_formal.gauss.cli import _require_gauss_from_env
 from fep_formal.gauss.runner import _prefetch_enabled
 from fep_formal.pipeline.core import _max_topics_from_env
 from fep_formal.verification.lean_verifier import _get_retry_killed, _get_timeout
@@ -93,7 +92,6 @@ def test_paths_and_child_context(monkeypatch, tmp_path):
         ("MAX_TOPICS", _max_topics_from_env, "3", 3),
         ("VERIFY_TIMEOUT", _get_timeout, "17", 17),
         ("VERIFY_RETRY_KILLED", _get_retry_killed, "1", 1),
-        ("REQUIRE_GAUSS", _require_gauss_from_env, "yes", True),
         ("PREFETCH", _prefetch_enabled, "true", True),
     ],
 )

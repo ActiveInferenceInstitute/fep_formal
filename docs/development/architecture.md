@@ -52,8 +52,8 @@ dependencies in purple, outside the authored scientific-edge collection. The
 dashboard renders deterministic finite witnesses for selected laws; it is an
 explanatory projection, not proof evidence.
 
-Catalog generation, native Lean verification, and credentialed full
-Hermes/OpenGauss execution are separate evidence planes. No completion flag is
+Catalog generation, native Lean verification, and a credentialed full
+Hermes/Lean pipeline run are separate evidence planes. No completion flag is
 reused across those boundaries without independent receipt validation.
 
 The shared mathematical contracts and the distinction between structural,

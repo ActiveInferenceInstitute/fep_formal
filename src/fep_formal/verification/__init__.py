@@ -1,8 +1,8 @@
 """verification — Lean 4 compilation checking and environment validation.
 
 Provides the tools to verify Lean 4 theorem sketches through `lake env lean`
-and to validate the overall fep_formal environment (OpenGauss, Lean CLI,
-Mathlib caching).
+and to validate the overall fep_formal environment (SQLite session state,
+Lean CLI, Mathlib caching).
 
 `preflight.run_preflight` backs the `fep-formal preflight` command and is not
 re-exported here.
