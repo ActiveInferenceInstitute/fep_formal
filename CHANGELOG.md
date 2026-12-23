@@ -1,11 +1,13 @@
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
 - Add the [finite report lab](specs/mathematical-foundations/report-lab.html),
-  an offline four-experiment explorer for safe binary overrides, capacity
-  price certificates, two-world minimax lotteries, and source-error radius
-  with replacement. Its pure model is checked by exhaustive rational-grid
-  Node tests and a deterministic build freshness check, with a Python
-  contract test for self-containment and deterministic rebuilds.
+  an offline six-experiment explorer for safe binary overrides, capacity
+  price certificates, two-world minimax lotteries, source-error radius with
+  replacement, fixed-report-marginal contamination, and asymmetric mismatch
+  costs. Its pure model is checked by exhaustive rational-grid and direct
+  finite-enumeration Node tests and a deterministic build freshness check,
+  with a Python contract test for self-containment, deterministic rebuilds,
+  and the six Lean source links.
 - Prove a [fixed-report-marginal contamination
   extension](specs/mathematical-foundations/safe-marginal-report.md) of
   `SafeReport` in Lean: exact saving formula, sharp baseline-label attack,
@@ -19,6 +21,13 @@
   kernels or the baseline, and equal-cost recovery of `SafeReport`. Add an
   independent integer-grid check and include the module in the `robustness`
   replay group.
+- Prove the [combined asymmetric-cost and fixed-report-marginal
+  extension](specs/mathematical-foundations/safe-asymmetric-marginal-report.md)
+  in Lean: exact contaminated saving, weighted-sum baseline-label attack,
+  protects-iff characterization, per-report balance and deterministic
+  switching maximin, plus boundary and equal-cost recovery theorems. Add two
+  worked examples, an exact integer-grid checker, and `robustness` replay
+  integration.
 - Add the maintained [finite report and decision
   program](docs/research/finite-report-program.md) synthesis linking the
   report, contamination, source-error, and observation-loss results to their
@@ -29,7 +38,10 @@
   ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
   Default source-archive member mtimes become `SOURCE_DATE_EPOCH` (or zero
   when unset), with deterministic member order, owner fields, gzip header,
-  and mode policy while preserving payload bytes.
+  and mode policy while preserving payload bytes. Document clean-export
+  verification and scope limits in the [reproducible builds
+  guide](docs/development/reproducible-builds.md), and cover the unset epoch
+  default plus backend manifest selections with regression tests.
 - Renew the GNN bridge W2 and Q7 working projections for the release
   candidate. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
   binds the current reviewed FEP owner commit and GNN

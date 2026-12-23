@@ -43,12 +43,14 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](safe-marginal-report.md) derives the exact saving formula and clipped per-report maximin under report-proportional replacement. |
 | What if false positives and false negatives cost differently? | [Asymmetric mismatch costs](safe-asymmetric-report.md) proves the exact weighted-peak worst replacement and closed-form maximin with structured mixed optimizers. |
+| What if asymmetric costs meet report-marginal contamination? | [Asymmetric costs under marginal contamination](safe-asymmetric-marginal-report.md) combines both extensions into a weighted-sum attack and clipped per-report maximin. |
 | What if the source itself is uncertain? | [Source error and replacement](radius-report.md) gives the sharp two-budget value and an exact test for attainable final laws. |
 
-Try the [finite report lab](report-lab.html) offline for four worked
+Try the [finite report lab](report-lab.html) offline for six worked
 calculations: a safe binary override under a common contamination budget,
 hard capacity with a supporting price certificate, a two-world minimax
-report lottery, and source-error radius with replacement. The lab names the
+report lottery, source-error radius with replacement, fixed-report-marginal
+contamination, and asymmetric mismatch costs. The lab names the
 corresponding Lean files and can be rebuilt
 and tested from the repository root with
 `node specs/mathematical-foundations/report-lab/build.mjs` and

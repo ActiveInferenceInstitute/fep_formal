@@ -9,6 +9,7 @@ import shutil
 import struct
 import subprocess
 import tarfile
+import tomllib
 from pathlib import Path
 from types import ModuleType
 
@@ -142,6 +143,95 @@ def test_build_backend_rejects_invalid_source_date_epoch(
     assert backend._source_date_epoch() == 123
     monkeypatch.delenv("SOURCE_DATE_EPOCH")
     assert backend._source_date_epoch() == 0
+
+
+def test_build_sdist_defaults_to_epoch_zero_when_source_date_epoch_unset(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    backend = _load_backend()
+    raw_archive = tmp_path / "raw.tar.gz"
+    _write_tar(
+        raw_archive,
+        [
+            ("pkg-1.0/", "dir", b""),
+            ("pkg-1.0/README.md", "file", b"readme bytes\n"),
+        ],
+    )
+    raw_bytes = raw_archive.read_bytes()
+    filename = "pkg-1.0.tar.gz"
+    fake_meta = ModuleType("fake_setuptools_build_meta")
+
+    def build_sdist(
+        sdist_directory: str, config_settings: dict[str, object] | None = None
+    ) -> str:
+        (Path(sdist_directory) / filename).write_bytes(raw_bytes)
+        return filename
+
+    fake_meta.build_sdist = build_sdist  # type: ignore[attr-defined]
+    monkeypatch.setattr(backend, "_build_meta", lambda: fake_meta)
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    destination = tmp_path / "out"
+    destination.mkdir()
+    assert backend.build_sdist(str(destination)) == filename
+    output = destination / filename
+    raw = output.read_bytes()
+    assert raw[3] & 0x08 == 0  # gzip filename flag is clear
+    assert struct.unpack("<I", raw[4:8])[0] == 0
+    with tarfile.open(output, "r:gz") as archive:
+        members = archive.getmembers()
+        assert [member.name for member in members] == [
+            "pkg-1.0",
+            "pkg-1.0/README.md",
+        ]
+        assert all(member.mtime == 0 for member in members)
+        assert all(
+            (member.uid, member.gid, member.uname, member.gname) == (0, 0, "", "")
+            for member in members
+        )
+        assert archive.extractfile("pkg-1.0/README.md").read() == b"readme bytes\n"  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize(
+    ("manifest_path", "backend_path"),
+    [
+        ("pyproject.toml", "compat/fep-lean/build_backend"),
+        ("compat/fep-lean/pyproject.toml", "build_backend"),
+    ],
+    ids=["canonical", "compatibility"],
+)
+def test_distribution_manifests_select_packaged_deterministic_backend(
+    manifest_path: str, backend_path: str
+) -> None:
+    manifest = tomllib.loads((PROJECT_ROOT / manifest_path).read_text(encoding="utf-8"))
+    build_system = manifest["build-system"]
+    assert build_system["build-backend"] == "fep_build_backend"
+    assert build_system["backend-path"] == [backend_path]
+    manifest_dir = (PROJECT_ROOT / manifest_path).parent
+    assert (manifest_dir / backend_path / "fep_build_backend.py").resolve() == BACKEND
+
+
+@pytest.mark.parametrize(
+    ("manifest", "project_dir", "backend_directory"),
+    [
+        ("MANIFEST.in", PROJECT_ROOT, "compat/fep-lean/build_backend"),
+        (
+            "compat/fep-lean/MANIFEST.in",
+            PROJECT_ROOT / "compat/fep-lean",
+            "build_backend",
+        ),
+    ],
+    ids=["canonical", "compatibility"],
+)
+def test_sdist_manifests_include_deterministic_backend_sources(
+    manifest: str, project_dir: Path, backend_directory: str
+) -> None:
+    directives = [
+        parts
+        for line in (PROJECT_ROOT / manifest).read_text(encoding="utf-8").splitlines()
+        if (parts := line.split("#", 1)[0].split())
+    ]
+    assert ["recursive-include", backend_directory, "*.py"] in directives
+    assert (project_dir / backend_directory / BACKEND.name).resolve() == BACKEND
 
 
 def _copy_export(destination: Path, *, compatibility: bool) -> Path:

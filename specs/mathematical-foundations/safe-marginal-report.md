@@ -101,6 +101,10 @@ Let `rate y = q(y, !(b y))` and `edge y = μ(!(b y), y) - μ(b y, y)`.
 - Zero/negative `μ` arrays are outside the probabilistic reading; the `margin`
   nonnegativity hypothesis is explicit in the lower-bound and maximin theorems.
 
+Try the [finite report lab](report-lab.html) offline to vary the replacement
+budget, two report edges, and two report margins, and compare the nominal flip
+rule's exact worst saving with the clipped per-report maximin and its ties.
+
 ## Reproduction
 
 From the repository root with the pinned Lean toolchain and Mathlib cache, the

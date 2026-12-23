@@ -34,7 +34,23 @@ def validate_axioms(reports, expected):
 
 def parse_reports(output, expected):
     reports = {}
-    for line in output.split("\n"):
+    pending = None
+    lines = output.split("\n")
+    for raw in lines:
+        line = raw
+        if pending is not None:
+            line = pending + " " + raw.strip()
+            if not line.rstrip().endswith("]"):
+                pending = line
+                continue
+            pending = None
+        elif (
+            line.startswith("'")
+            and " depends on axioms: [" in line
+            and not line.rstrip().endswith("]")
+        ):
+            pending = line
+            continue
         if not line:
             continue
         if match := REPORT.fullmatch(line):
@@ -47,6 +63,8 @@ def parse_reports(output, expected):
         if name in reports:
             raise ValueError(f"Duplicate report for {name}")
         reports[name] = axioms
+    if pending is not None:
+        raise ValueError(f"Malformed Lean response: {pending!r}")
     validate_axioms(reports, expected)
     return reports
 
