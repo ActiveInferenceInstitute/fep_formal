@@ -311,6 +311,7 @@ uv run python docs/xref_audit.py
 uv run python docs/check_orphan_compiles.py
 uv run --frozen --no-sync --with "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation@$(gnn_pin_revision)" python -B -m gnn.importers check --repo . --pin specs/gnn-bridge-w2-source-custody/source-pin.json --pin-party gnn --require-pointer --workflow .github/workflows/ci.yml --job gnn-conformance
 uv run python specs/gnn-bridge-q5-artifact-proof/generate_probe.py --check
+uv run python specs/gnn-bridge-q7-continuous-ou-proof/generate_probe.py --check
 uv run python specs/cascadia-geo-act-proof/generate_probe.py --check
 uv run python specs/geo-infer-notation-bridge/check_geo_notation_bridge.py --check
 ```
@@ -336,8 +337,8 @@ Run the isolated live Chrome pair and its exact membership aggregate of
 and the `distribution` installed-wheel matrix. See [the test
 contract](docs/testing.md) for their evidence boundaries.
 
-The listed Q5 `generate_probe.py --check` and GEO notation checks validate
-retained static artifacts without a sibling checkout. CI runs both. Q5
+The listed Q5/Q7 `generate_probe.py --check` and GEO notation checks validate
+retained static artifacts without a sibling checkout. CI runs all four. Q5/Q7
 generation establishes fixture/probe/manifest freshness, not current
 GNN-renderer custody or native evidence.
 

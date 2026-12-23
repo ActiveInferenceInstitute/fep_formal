@@ -7,6 +7,7 @@ import json
 import os
 import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -1420,6 +1421,20 @@ def test_publication_capture_descriptor_reads_refuse_real_symlink_swaps(
         _core._capture_regular_file(source)
     assert swapped
     assert (outside / "source.txt").read_bytes() == b"synthetic outside"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX descriptor-relative journal")
+def test_publication_capture_new_file_falls_back_when_fchmod_is_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fep_formal.output.release_bundle import _core
+
+    monkeypatch.delattr(os, "fchmod", raising=False)
+    target = tmp_path / "journal" / "receipt.json"
+    _core._capture_new_file(target, b"retained evidence")
+    assert target.parent.is_dir()
+    assert target.read_bytes() == b"retained evidence"
+    assert stat.S_IMODE(target.stat().st_mode) == 0o444
 
 
 def test_publication_capture_descriptor_writes_refuse_ancestor_swap(

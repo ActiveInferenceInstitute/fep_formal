@@ -1,21 +1,49 @@
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
 - Add the [finite report lab](specs/mathematical-foundations/report-lab.html),
-  an offline three-experiment explorer for safe binary overrides, capacity
-  price certificates, and two-world minimax lotteries. Its pure model is
-  checked by exhaustive rational-grid Node tests and a deterministic build
-  freshness check.
+  an offline four-experiment explorer for safe binary overrides, capacity
+  price certificates, two-world minimax lotteries, and source-error radius
+  with replacement. Its pure model is checked by exhaustive rational-grid
+  Node tests and a deterministic build freshness check, with a Python
+  contract test for self-containment and deterministic rebuilds.
+- Prove a [fixed-report-marginal contamination
+  extension](specs/mathematical-foundations/safe-marginal-report.md) of
+  `SafeReport` in Lean: exact saving formula, sharp baseline-label attack,
+  protects-iff characterization, and exact clipped per-report maximin with
+  deterministic switching witness. Add an independent exhaustive check and
+  include the module in the `robustness` replay group.
+- Prove an [asymmetric mismatch-cost
+  extension](specs/mathematical-foundations/safe-asymmetric-report.md) of
+  `SafeReport` in Lean: exact weighted-peak worst replacement, finite report
+  scan, closed-form two-breakpoint maximin attained by structured mixed
+  kernels or the baseline, and equal-cost recovery of `SafeReport`. Add an
+  independent integer-grid check and include the module in the `robustness`
+  replay group.
+- Add the maintained [finite report and decision
+  program](docs/research/finite-report-program.md) synthesis linking the
+  report, contamination, source-error, and observation-loss results to their
+  Lean declarations, checkers, and offline lab.
+- Normalize sdist tar/gzip metadata through a reviewed PEP 517 backend
+  wrapper so independent clean builds produce byte-identical wheel and sdist
+  pairs for both the canonical and compatibility distributions
+  ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
+  Default source-archive member mtimes become `SOURCE_DATE_EPOCH` (or zero
+  when unset), with deterministic member order, owner fields, gzip header,
+  and mode policy while preserving payload bytes.
 - Renew the GNN bridge W2 and Q7 working projections for the release
   candidate. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
-  binds FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` and GNN
-  `84d551bb293f9749dcf01dc8b31162bdd1abbb54`; five FEP owners changed,
-  including emitter corrections for current Lean declaration lines,
-  `FEPComposed.SmoothReferenceKernel`, and `docs/gnn/gnn_syntax.md`, plus
-  portable Windows fallbacks for atomic writes without `os.fchmod`.
-  Both model signatures, the scalar render provenance and the proof
-  manifest were regenerated through their owners. The rendered JAX
-  runner, scaffold and Lean probe retained their bytes. Earlier receipts
-  retain their recorded source pairs.
+  binds the current reviewed FEP owner commit and GNN
+  `84d551bb293f9749dcf01dc8b31162bdd1abbb54`; owners include emitter
+  corrections for current Lean declaration lines,
+  `FEPComposed.SmoothReferenceKernel`, `docs/gnn/gnn_syntax.md`, portable
+  Windows fallbacks for atomic writes without `os.fchmod`, and the
+  deterministic sdist backend configuration. Both model signatures, the
+  scalar render provenance and the proof manifest were regenerated through
+  their owners. The rendered JAX runner, scaffold and Lean probe retained
+  their bytes. Earlier receipts retain their recorded source pairs.
+- Gate Q7 continuous-OU probe freshness in the `gnn` arm and required-check
+  inventory, and cover the capture-journal `os.fchmod` fallback and
+  custody-refresh fixtures without a global `.git/info/exclude` template.
 - Reconcile the pinned `ubuntu-24.04` distribution job label across the
   release checker, the local distribution-matrix contract, the native
   supplement role inventory, and their tests. The earlier workflow-only pin

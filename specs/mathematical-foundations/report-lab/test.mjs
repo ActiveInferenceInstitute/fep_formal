@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {safeReport, safeRevise, capacityReport, mixtureLottery} from "./model.mjs";
+import {
+  safeReport, safeRevise, capacityReport, mixtureLottery,
+  sourceUncertainty, radiusDeficit, sourceAttainable,
+} from "./model.mjs";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
 
@@ -104,4 +107,87 @@ test("invalid mixture and lottery inputs fail closed", () => {
   assert.throws(() => mixtureLottery({a: [1], b: [0]}), RangeError);
   assert.throws(() => mixtureLottery({a: [1, 0], b: [0, NaN]}), RangeError);
   assert.throws(() => safeRevise([]), RangeError);
+});
+
+test("sourceUncertainty matches the exact two-budget formula on a rational grid", () => {
+  let checked = 0;
+  for (let gi = 0; gi <= 8; gi++) for (let ri = 0; ri <= 8; ri++)
+    for (let ti = 0; ti <= 10; ti++) {
+      const G = gi / 8, rho = ri / 8, t = ti / 10;
+      const r = sourceUncertainty({G, t, rho});
+      const excess = G - 2 * rho;
+      close(r.robust, Math.max(0, (1 - t) * excess - t));
+      close(r.excess, excess);
+      const feasible = gi > 2 * ri;
+      const strict = feasible && ti * (8 + gi - 2 * ri) < 10 * (gi - 2 * ri);
+      assert.equal(r.feasible, feasible);
+      assert.equal(r.strictlyBetter, strict);
+      close(r.rhoThreshold, G / 2);
+      if (feasible) close(r.threshold, excess / (1 + excess));
+      else assert.equal(r.threshold, 0);
+      assert.equal(r.robust > 0, strict);
+      checked++;
+    }
+  assert.equal(checked, 9 * 9 * 11);
+});
+
+test("sourceUncertainty reproduces the opening example and break-even budget", () => {
+  const base = {G: 1 / 2, rho: 1 / 8};
+  const r = sourceUncertainty({...base, t: 1 / 10});
+  close(r.robust, 1 / 8);
+  close(r.excess, 1 / 4);
+  close(r.threshold, 1 / 5);
+  assert.equal(r.strictlyBetter, true);
+  const zero = sourceUncertainty({...base, t: 1 / 5});
+  close(zero.robust, 0);
+  assert.equal(zero.strictlyBetter, false);
+  const dead = sourceUncertainty({G: 1 / 2, rho: 1 / 4, t: 0});
+  close(dead.robust, 0);
+  assert.equal(dead.feasible, false);
+  close(sourceUncertainty({G: 1 / 2, rho: 3 / 8, t: 0}).robust, 0);
+  close(sourceUncertainty({G: 1 / 2, rho: 0, t: 1}).robust, 0);
+});
+
+test("sourceAttainable matches direct enumeration of attainable binary laws", () => {
+  let checked = 0, attainableCount = 0;
+  for (const muTrue of [0, 1 / 4, 1 / 2, 3 / 4, 1])
+    for (const rho of [0, 1 / 8, 1 / 4, 3 / 8, 1 / 2])
+      for (const t of [0, 1 / 10, 1 / 4, 1 / 2, 3 / 4, 1]) {
+        const mu = [1 - muTrue, muTrue];
+        const lo = (1 - t) * Math.max(0, muTrue - rho);
+        const hi = Math.min(1, (1 - t) * Math.min(1, muTrue + rho) + t);
+        for (let qi = 0; qi <= 16; qi++) {
+          const q = qi / 16;
+          const r = sourceAttainable({mu, nu: [1 - q, q], t, rho});
+          const direct = q >= lo - 1e-12 && q <= hi + 1e-12;
+          assert.equal(r.attainable, direct, `mu=${muTrue} rho=${rho} t=${t} q=${q}`);
+          close(r.budget, (1 - t) * rho);
+          if (direct) attainableCount++; else assert.ok(r.deficit > r.budget + 1e-12);
+          checked++;
+        }
+      }
+  assert.equal(checked, 5 * 5 * 6 * 17);
+  assert.ok(attainableCount > 0 && attainableCount < checked);
+});
+
+test("sourceAttainable matches the documented impossible target at half replacement", () => {
+  const target = {mu: [1 / 4, 3 / 4], nu: [0, 1], t: 1 / 2};
+  const fail = sourceAttainable({...target, rho: 1 / 8});
+  close(fail.deficit, 1 / 8);
+  close(fail.budget, 1 / 16);
+  assert.equal(fail.attainable, false);
+  assert.equal(sourceAttainable({...target, rho: 1 / 4}).attainable, true);
+  assert.equal(sourceAttainable({mu: [1 / 4, 3 / 4], nu: [0, 1], t: 1, rho: 0}).attainable, true);
+  close(radiusDeficit({mu: [1 / 4, 3 / 4], nu: [1 / 4, 3 / 4], t: 0}), 0);
+});
+
+test("source uncertainty inputs fail closed", () => {
+  assert.throws(() => sourceUncertainty({G: -1, t: 0, rho: 0}), RangeError);
+  assert.throws(() => sourceUncertainty({G: 1, t: 2, rho: 0}), RangeError);
+  assert.throws(() => sourceUncertainty({G: 1, t: 0, rho: -1}), RangeError);
+  assert.throws(() => sourceUncertainty({G: NaN, t: 0, rho: 0}), RangeError);
+  assert.throws(() => radiusDeficit({mu: [1, 0], nu: [1], t: 0}), RangeError);
+  assert.throws(() => radiusDeficit({mu: [1 / 2, 1 / 2], nu: [0, 1 / 2], t: 0}), RangeError);
+  assert.throws(() => radiusDeficit({mu: [1, 0], nu: [1, 0], t: 1.5}), RangeError);
+  assert.throws(() => sourceAttainable({mu: [1, 0], nu: [1, 0], t: 0, rho: -1}), RangeError);
 });

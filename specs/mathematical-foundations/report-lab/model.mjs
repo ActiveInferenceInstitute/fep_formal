@@ -98,3 +98,52 @@ export function mixtureLottery({a, b}) {
     worst: value(p), candidates,
   };
 }
+
+/**
+ * Sharp two-budget guarantee for a nominal saving G, replacement budget t and
+ * source total-variation radius rho:
+ *   max(0, (1 - t) * (G - 2 * rho) - t).
+ * Strict improvement holds exactly when G > 2 * rho and
+ * t < (G - 2 * rho) / (1 + G - 2 * rho).
+ */
+export function sourceUncertainty({G, t, rho}) {
+  finite("G", G);
+  finite("rho", rho);
+  probability("t", t);
+  if (G < 0) throw new RangeError("G must be nonnegative");
+  if (rho < 0) throw new RangeError("rho must be nonnegative");
+  const excess = G - 2 * rho;
+  const raw = (1 - t) * excess - t;
+  const robust = Math.abs(raw) <= EPS ? 0 : Math.max(0, raw);
+  const feasible = excess > EPS;
+  const threshold = feasible ? excess / (1 + excess) : 0;
+  const strictlyBetter = feasible && (1 - t) * excess - t > EPS;
+  return {
+    G, t, rho, excess, raw, robust, feasible,
+    rhoThreshold: G / 2, threshold, strictlyBetter,
+  };
+}
+
+/**
+ * RadiusReport.deficit: mass that must leave the nominal-retained table
+ * (1 - t) * mu before the replacement step can reach nu.
+ */
+export function radiusDeficit({mu, nu, t}) {
+  probability("t", t);
+  if (!Array.isArray(mu) || !Array.isArray(nu) || !mu.length || mu.length !== nu.length)
+    throw new RangeError("mu and nu need one mass per cell");
+  mu.forEach(mass => probability("mu", mass));
+  nu.forEach(mass => probability("nu", mass));
+  if (Math.abs(sum(mu) - 1) > EPS) throw new RangeError("mu must sum to 1");
+  if (Math.abs(sum(nu) - 1) > EPS) throw new RangeError("nu must sum to 1");
+  return sum(mu.map((mass, i) => Math.max((1 - t) * mass - nu[i], 0)));
+}
+
+/** RadiusReport.possible_iff: a final law is attainable iff deficit <= (1 - t) * rho. */
+export function sourceAttainable({mu, nu, t, rho}) {
+  finite("rho", rho);
+  if (rho < 0) throw new RangeError("rho must be nonnegative");
+  const deficit = radiusDeficit({mu, nu, t});
+  const budget = (1 - t) * rho;
+  return {deficit, budget, attainable: deficit <= budget + EPS};
+}

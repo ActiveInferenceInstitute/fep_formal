@@ -1,12 +1,12 @@
 import {fmt, lineChart, barChart} from "./reader.mjs";
 
 const range = (label, min, max, value, show) => ({label, min, max, value, show});
-const quarter = v => {
-  const n = v, d = 4;
+const reduced = (n, d) => {
   const g = (a, b) => (b === 0 ? a : g(b, a % b));
   const k = g(n, d);
   return k === d ? String(n / d) : `${n / k}/${d / k}`;
 };
+const quarter = v => reduced(v, 4);
 export function pages(model) {
   return [
     {
@@ -110,6 +110,43 @@ export function pages(model) {
       try: "With world 1 gains (1,0) and world 2 gains (0,1/2), the equalizing probability is p=2/3 and worst regret is 1/3. Set p at either endpoint and watch one regret rise.",
       check: "At p=2/3, world 1 saves 2/3 against its informed value 1, so regret is 1/3. World 2 saves (1/3)(1/2)=1/6 against 1/2, also regret 1/3. No fixed choice beats 1/2.",
       owners: [["specs/mathematical-foundations/MixtureReport.lean", "MixtureReport"]],
+    },
+    {
+      id: "radius", label: "Source uncertainty", chapter: "Source error and replacement",
+      question: "How much source error can a safe switch tolerate?",
+      lead: "A nominal joint law may be wrong by total-variation radius ρ, and then an adversary may replace a fraction t of the resulting population. A fixed challenger is chosen before both changes. Only the positive nominal saving G matters.",
+      controls: [
+        range("Nominal saving G", 0, 8, 4, v => reduced(v, 8)),
+        range("Replacement budget t", 0, 10, 1, v => reduced(v, 10)),
+        range("Source-error radius ρ", 0, 8, 1, v => reduced(v, 8)),
+      ],
+      view([g, ti, ri]) {
+        const G = g / 8, t = ti / 10, rho = ri / 8;
+        const r = model.sourceUncertainty({G, t, rho});
+        const points = Array.from({length: 21}, (_, i) => {
+          const tt = i / 20;
+          return [tt, model.sourceUncertainty({G, t: tt, rho}).robust];
+        });
+        return {
+          figure: lineChart(420, 180, [
+            {points, color: "#006e68", marks: [[t, r.robust]]},
+          ], "replacement budget t", "guaranteed saving"),
+          metrics: [
+            ["Robust saving", fmt(r.robust)],
+            ["Source headroom G − 2ρ", fmt(r.excess)],
+            ["Break-even t*", r.feasible ? fmt(r.threshold) : "none"],
+            ["Strict improvement", r.strictlyBetter ? "yes" : "no"],
+          ],
+          observation: r.feasible
+            ? `The line is max(0, (1 − t)(G − 2ρ) − t). The point sits at t = ${fmt(t)}; the guarantee is positive exactly below t* = ${fmt(r.threshold)}.`
+            : "Because G − 2ρ ≤ 0, the worst-case source leaves no upside for any replacement budget: the best guarantee is zero at every t.",
+        };
+      },
+      rule: "max(0, (1 − t)(G − 2ρ) − t) &nbsp;·&nbsp; strict iff G > 2ρ and t < (G − 2ρ)/(1 + G − 2ρ)",
+      why: "Transporting mass to correct predictions within profitable reports keeps every report frequency unchanged and reduces the upside by at most twice the radius. A least-favorable source attains G − 2ρ; the replacement step costs the remaining upside, leaving (1 − t)(G − 2ρ) − t. Reversing at every positive report attains it, and the baseline is optimal when the expression is nonpositive.",
+      try: "Set G = 1/2, ρ = 1/8 and t = 1/10. The guarantee is 1/8; raise t to 1/5 and it reaches zero. Raise ρ to 1/4 and the guarantee vanishes for every budget.",
+      check: "With G = 1/2, ρ = 1/8 and t = 1/10, G − 2ρ = 1/4, so (9/10)(1/4) − 1/10 = 1/8. At t = 1/5 the same expression is (4/5)(1/4) − 1/5 = 0.",
+      owners: [["specs/mathematical-foundations/RadiusReport.lean", "RadiusReport"]],
     },
   ];
 }
