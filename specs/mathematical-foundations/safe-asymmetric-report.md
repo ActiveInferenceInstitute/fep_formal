@@ -154,9 +154,9 @@ depends on there being only two actions.
 [SafeAsymmetricReport.lean](SafeAsymmetricReport.lean) proves the exact
 worst-saving formula, the finite scan over reports, the one-dimensional
 profile bound, the attaining structured rules and the closed-form maximin, and
-recovers the symmetric theorem. The module ends with axiom reports for its
-public theorem declarations; all use only `propext`, `Classical.choice` and
-`Quot.sound`.
+recovers the symmetric theorem. [SafeAsymmetricReportChecks.lean](SafeAsymmetricReportChecks.lean)
+holds the worked example and requests the axiom reports for its public theorem
+declarations; all use only `propext`, `Classical.choice` and `Quot.sound`.
 
 | Claim | Lean declarations |
 | --- | --- |
@@ -185,20 +185,6 @@ From the repository root with pinned dependencies prepared, run
 ~~~bash
 uv sync --locked --extra dev
 uv run python -IB specs/mathematical-foundations/check_safe_asymmetric_report.py
-~~~
-
-For the warning-free Lean build with the pinned Mathlib cache, run from the
-`lean` directory with the temporary module directory on `LEAN_PATH`:
-
-~~~bash
-mkdir -p /tmp/safe-asym-oleans
-export LEAN_PATH="/tmp/safe-asym-oleans:$(lake env printenv LEAN_PATH)"
-for module in BinaryObservation JointRiskMargins FiniteActions SelectiveReport SwitchReport DriftReport SafeReport; do
-  lean -DwarningAsError=true -R ../specs/mathematical-foundations -o \
-    "/tmp/safe-asym-oleans/$module.olean" \
-    "../specs/mathematical-foundations/$module.lean"
-done
-lean -DwarningAsError=true -R ../specs/mathematical-foundations -o \
-  /tmp/safe-asym-oleans/SafeAsymmetricReport.olean \
-  ../specs/mathematical-foundations/SafeAsymmetricReport.lean
+bash specs/mathematical-foundations/verify_decision_policy.sh \
+  --group robustness --all
 ~~~

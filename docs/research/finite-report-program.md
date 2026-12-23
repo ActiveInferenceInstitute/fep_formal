@@ -38,6 +38,7 @@ current output.
 | How much contamination is safe? | [Randomized rules under drift](../../specs/mathematical-foundations/drift-report.md) | [DriftReport.lean](../../specs/mathematical-foundations/DriftReport.lean) | [check_drift_report.py](../../specs/mathematical-foundations/check_drift_report.py) |
 | When may a baseline be overridden? | [Safe binary decisions](../../specs/mathematical-foundations/safe-report.md) | [SafeReport.lean](../../specs/mathematical-foundations/SafeReport.lean) | [check_safe_report.py](../../specs/mathematical-foundations/check_safe_report.py) |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](../../specs/mathematical-foundations/safe-marginal-report.md) | [SafeMarginalReport.lean](../../specs/mathematical-foundations/SafeMarginalReport.lean) | [check_safe_marginal_report.py](../../specs/mathematical-foundations/check_safe_marginal_report.py) |
+| What if false positives and false negatives cost differently? | [Asymmetric mismatch costs](../../specs/mathematical-foundations/safe-asymmetric-report.md) | [SafeAsymmetricReport.lean](../../specs/mathematical-foundations/SafeAsymmetricReport.lean) | [check_safe_asymmetric_report.py](../../specs/mathematical-foundations/check_safe_asymmetric_report.py) |
 | What if the source law is uncertain? | [Source error and replacement](../../specs/mathematical-foundations/radius-report.md) | [RadiusReport.lean](../../specs/mathematical-foundations/RadiusReport.lean) | [check_radius_report.py](../../specs/mathematical-foundations/check_radius_report.py) |
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
 
@@ -396,6 +397,57 @@ proportional at each report, so this is neither arbitrary joint replacement
 nor a source-error radius. Real-valued mass arrays are allowed by the linear
 identities; nonnegative report margins are an explicit hypothesis for the
 inequalities and maximin. The result is a finite worst-case model calculation.
+
+## Asymmetric mismatch costs
+
+**Question.** How do the worst replacement, break-even threshold, and optimal
+challenger change when one binary error costs more than the other?
+
+**Finite model and quantities.** Binary state and action, finite nonempty
+report type `Y`, deterministic baseline `b`, and randomized challenger
+`q : FiniteKernel Y Bool`. The mismatch costs are `c01 = L(false, true) > 0`
+and `c10 = L(true, false) > 0`, with zero correct cost and `aloss`. At report
+`y`, `aedge c01 c10 μ b y = ∑ x, μ x y * (aloss x (b y) - aloss x (!(b y)))`,
+and the baseline-class charge is `acost c01 c10 b y = c10` if `b y = true`
+and `c01` otherwise. The weighted departure is
+`arate c01 c10 b q y = acost c01 c10 b y * rate b q y`. Define the positive
+class profits `profit c01 c10 a = ∑ y, if b y = a then max (aedge y) 0 else 0`.
+
+**Main Lean declarations.** Namespace `FEP.SafeAsymmetricReport` in
+[SafeAsymmetricReport.lean](../../specs/mathematical-foundations/SafeAsymmetricReport.lean):
+`aedge_eq`, `asaving_eq`, `contrast_ge`, `lower`, `attack`, `worst`,
+`peak_arate`, `aprotects_iff`, `profit_add`, `nominal_le`, `scalar_le`,
+`probKernel`, `mKernel`, `protects_mKernel`, `protects_cand0`,
+`protects_cand1`, `maximin`, and the equal-cost recovery `aloss_equal`,
+`aedge_equal`, `arate_equal`, `asaving_equal`, `worst_equal`, `profit_equal`,
+and `avalue_equal`. The worked one-report example is `worked` in
+`SafeAsymmetricReportChecks`.
+
+**Sharp witness and boundary.** For every fixed challenger, `worst` and
+`aprotects_iff` give the exact worst saving
+`(1 - t) * asaving ε μ b q - t * max_y arate ε b q y`: an adversary places the
+replacement mass at the weighted peak report together with the state where
+the baseline is correct. Maximizing over challengers reduces to the concave
+one-dimensional profile in the weighted peak `m`, whose breakpoints are the
+two costs. `maximin` proves the closed-form value `max 0 (cand0) (cand1)` with
+`cand0 = (1 - t)(P0 + min 1 (c01/c10) P1) - t c01` and the symmetric `cand1`,
+where `P0` and `P1` are positive edges grouped by baseline action. It is
+attained by the baseline or one of the structured mixed kernels `mKernel` at
+`m = c01` or `m = c10`. At `t = 0` the value is the nominal positive-edge sum;
+at `t = 1` only the baseline is optimal; equal costs `c01 = c10 = c > 0`
+recover `c` times the `SafeReport` value.
+
+**Check.** `uv run python -IB specs/mathematical-foundations/check_safe_asymmetric_report.py`
+directly computes integer risks over joint source tables, baselines, cost
+pairs, budgets, randomized challengers, and finite replacement tables,
+comparing the exact worst formula, discrete maximin, structured witnesses,
+and equal-cost/unequal-cost sign changes.
+
+**Scope limits.** The result assumes a finite nonempty report space, binary
+state and action, deterministic baseline, known nominal law, one common
+contamination budget, and report-independent asymmetric costs `c01, c10 > 0`.
+It does not cover report-specific budgets, fixed report marginals, unknown
+source laws, report-dependent costs, or estimating `t`.
 
 ## Source-error radius and replacement
 

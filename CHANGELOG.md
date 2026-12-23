@@ -12,6 +12,13 @@
   protects-iff characterization, and exact clipped per-report maximin with
   deterministic switching witness. Add an independent exhaustive check and
   include the module in the `robustness` replay group.
+- Prove an [asymmetric mismatch-cost
+  extension](specs/mathematical-foundations/safe-asymmetric-report.md) of
+  `SafeReport` in Lean: exact weighted-peak worst replacement, finite report
+  scan, closed-form two-breakpoint maximin attained by structured mixed
+  kernels or the baseline, and equal-cost recovery of `SafeReport`. Add an
+  independent integer-grid check and include the module in the `robustness`
+  replay group.
 - Add the maintained [finite report and decision
   program](docs/research/finite-report-program.md) synthesis linking the
   report, contamination, source-error, and observation-loss results to their

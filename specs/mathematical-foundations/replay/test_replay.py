@@ -340,13 +340,13 @@ class Checkout(unittest.TestCase):
     def test_full_replay_preserves_main_and_workbench_declarations(self):
         # Union of the 525 names audited by ea0d4226 and the 412 on 6bab34e8.
         # Include examples declared in check drivers, not only the proof modules.
-        # The marginal contamination extension adds nine proofs and one example.
+        # The marginal and asymmetric extensions add 41 proofs and two examples.
         data = inventory(HERE.parent, list(ROOTS))
         names = sorted(t["name"] for t in data["theorems"])
-        self.assertEqual(len(names), 574)
+        self.assertEqual(len(names), 607)
         self.assertEqual(
             digest("\n".join(names).encode()),
-            "b13c4a51554b84bca0b5297a2d5b9377ea3873f7f07a56af990311852a844dbf",
+            "25340dac640d85bfc54a323c6cc30b82e41613a785306f36aa3dc4dac78c3ff5",
         )
         requests = sorted(
             name
@@ -374,6 +374,7 @@ class Checkout(unittest.TestCase):
                     "DriftReportChecks",
                     "SafeReportChecks",
                     "SafeMarginalReportChecks",
+                    "SafeAsymmetricReportChecks",
                     "RadiusReportChecks",
                 ],
                 [
@@ -381,6 +382,7 @@ class Checkout(unittest.TestCase):
                     "check_drift_report.py",
                     "check_safe_report.py",
                     "check_safe_marginal_report.py",
+                    "check_safe_asymmetric_report.py",
                     "check_radius_report.py",
                 ],
             ),
