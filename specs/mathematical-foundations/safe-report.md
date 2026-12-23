@@ -78,6 +78,10 @@ As in the parent module, the linear identities accept real arrays for
 the nominal weights. The probability interpretation assumes nonnegative
 weights summing to one.
 
+The [finite report lab](report-lab.html) lets you vary the replacement budget
+and report edges to compare the revised policy's worst saving with the
+maximin guarantee.
+
 From the repository root with pinned dependencies prepared, run
 
 ~~~bash
