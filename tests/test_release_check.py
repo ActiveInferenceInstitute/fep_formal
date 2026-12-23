@@ -222,7 +222,7 @@ def _jobs(sha: str = _SHA, **overrides: str) -> list[dict[str, object]]:
     check = _module()
     names = ["changes", "python", "static", "lean", "render-deps", "render"] + [
         f"distribution ({os}, 3.{minor})"
-        for os in ("ubuntu-latest", "macos-latest", "windows-latest")
+        for os in ("ubuntu-24.04", "macos-latest", "windows-latest")
         for minor in range(11, 15)
     ]
     jobs: list[dict[str, object]] = []
@@ -1101,7 +1101,7 @@ def test_hosted_ci_rejects_invalid_or_repeated_record_identifiers(
     ("name", "step_name"),
     [
         (
-            "distribution (ubuntu-latest, 3.11)",
+            "distribution (ubuntu-24.04, 3.11)",
             "Exercise the installed wheel outside the checkout",
         ),
         (

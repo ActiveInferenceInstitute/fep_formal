@@ -46,7 +46,7 @@ GENERATOR_IDENTITY = (
     "fep_lean specs/gnn-bridge-p1-finite-spike/projection.py"
     " (bridge P1/P2 deterministic emitter)"
 )
-SYNTAX_TARGET = "GNN v1 (doc/gnn/gnn_syntax.md v1.1 surface)"
+SYNTAX_TARGET = "GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)"
 ROUNDING_POLICY = (
     "exact Lean rationals emitted as shortest exact terminating decimal"
     " strings; non-terminating expansions are a no-go, never rounded"
@@ -54,27 +54,27 @@ ROUNDING_POLICY = (
 
 # --- Lean-extracted values (exact; see spec README extraction record) ---
 
-# lean/FepSketches/active_inference.lean:743-744 — carrier types
+# lean/FepSketches/active_inference.lean:746-747 — carrier types
 # Policy = Bool, State = Bool, Outcome = Bool.
 NUM_POLICIES = 2
 NUM_STATES = 2
 NUM_OBS = 2
 
-# lean/FepSketches/active_inference.lean:719-722 (mass _ := 1 / 2, line
-# 720), used at lines 745 (initialState) and 748 (preferences).
+# lean/FepSketches/active_inference.lean:721-725 (mass _ := 1 / 2, line
+# 723), used at lines 748 (initialState) and 751 (preferences).
 # Bool index order is (false, true).
 D_VALUES = ("0.5", "0.5")
 C_VALUES = ("0.5", "0.5")
 
-# lean/FepSketches/active_inference.lean:725-728 (mass _ _ := 1 / 2,
-# line 726). Likelihood := fairBoolKernel (line 747): A[obs, state],
+# lean/FepSketches/active_inference.lean:727-731 (mass _ _ := 1 / 2,
+# line 729). Likelihood := fairBoolKernel (line 750): A[obs, state],
 # all entries 1/2.
 A_VALUES: tuple[tuple[str, str], tuple[str, str]] = (
     ("0.5", "0.5"),
     ("0.5", "0.5"),
 )
 
-# Same definition, used policy-indexed at line 746 (`transition _ :=
+# Same definition, used policy-indexed at line 749 (`transition _ :=
 # fairBoolKernel`): B[next_state, previous_state, policy], both policy
 # slices identical, every entry 1/2.
 B_SLICES: tuple[
@@ -85,8 +85,8 @@ B_SLICES: tuple[
     (("0.5", "0.5"), ("0.5", "0.5")),
 )
 
-# lean/FepSketches/active_inference.lean:731-734 (mass policy :=
-# if policy then 3 / 4 else 1 / 4, line 732) applied at lines 743/749:
+# lean/FepSketches/active_inference.lean:733-737 (mass policy :=
+# if policy then 3 / 4 else 1 / 4, line 735) applied at lines 746/752:
 # E(false) = 1/4, E(true) = 3/4.
 E_VALUES = ("0.25", "0.75")
 
@@ -118,7 +118,7 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "# GNN Version: 1.0",
         "# Deterministic projection of the compiled Lean instance",
         "#   FEP.ActiveInference.symmetricBoolModel trueBiasedPolicyPrior",
-        "#   (fep_lean, lean/FepSketches/active_inference.lean:743-749).",
+        "#   (fep_lean, lean/FepSketches/active_inference.lean:746-752).",
         "# Every numeric literal below is the exact Lean source value;",
         "# provenance file:line comments name each definition site.",
         "",
@@ -139,16 +139,16 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "Extraction record (file:line in the fep_lean checkout at the",
         "commit recorded under Signature):",
         "- D initialState = fairBoolLaw (1/2, 1/2)",
-        "  [def active_inference.lean:719-722; use :745]",
+        "  [def active_inference.lean:721-725; use :748]",
         "- B transition = fairBoolKernel, policy-indexed, all entries 1/2",
-        "  [def active_inference.lean:725-728; use :746]",
+        "  [def active_inference.lean:727-731; use :749]",
         "- A likelihood = fairBoolKernel, all entries 1/2",
-        "  [def active_inference.lean:725-728; use :747]",
+        "  [def active_inference.lean:727-731; use :750]",
         "- C preferences = fairBoolLaw (1/2, 1/2)",
-        "  [def active_inference.lean:719-722; use :748]",
+        "  [def active_inference.lean:721-725; use :751]",
         "- E policyPrior = trueBiasedPolicyPrior: E(false)=1/4, E(true)=3/4",
-        "  [def active_inference.lean:731-734; parameter :743,:749]",
-        "- Timescale: one transition application [active_inference.lean:30-32]",
+        "  [def active_inference.lean:733-737; parameter :746,:752]",
+        "- Timescale: one transition application [active_inference.lean:33-35]",
         "- The Lean GenerativeModel carries no Action type, so no `u`",
         "  variable or action edges are emitted.",
         "",
@@ -192,14 +192,14 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "## InitialParameterization",
         "# Rounding policy: exact Lean rationals -> exact terminating",
         "# decimal strings; no value is rounded.",
-        "# A: active_inference.lean:725-728 (mass _ _ := 1 / 2), used :747.",
+        "# A: active_inference.lean:727-731 (mass _ _ := 1 / 2), used :750.",
         "# Rows are observations, columns are hidden states (Bool: false, true).",
         "A={",
         "  " + _row(A_VALUES[0]) + ",",
         "  " + _row(A_VALUES[1]),
         "}",
         "",
-        "# B: active_inference.lean:725-728, policy-indexed at :746.",
+        "# B: active_inference.lean:727-731, policy-indexed at :749.",
         "# B[next_state, previous_state, policy]; per-policy slices are",
         "# column-stochastic 2x2 matrices (rows next, columns previous).",
         "B={",
@@ -207,27 +207,27 @@ def build_document(fep_lean_head: str, gnn_head: str) -> str:
         "  " + _slice(B_SLICES[1]),
         "}",
         "",
-        "# C: active_inference.lean:719-722, used :748. Probability law",
+        "# C: active_inference.lean:721-725, used :751. Probability law",
         "# over outcomes (Bool: false, true); emitted untransformed.",
         "C={" + _row(C_VALUES) + "}",
         "",
-        "# D: active_inference.lean:719-722, used :745.",
+        "# D: active_inference.lean:721-725, used :748.",
         "D={" + _row(D_VALUES) + "}",
         "",
-        "# E: active_inference.lean:731-734 (mass policy := if policy then",
-        "# 3 / 4 else 1 / 4), applied at :743,:749.",
+        "# E: active_inference.lean:733-737 (mass policy := if policy then",
+        "# 3 / 4 else 1 / 4), applied at :746,:752.",
         "E={" + _row(E_VALUES) + "}",
         "",
         "## Equations",
         "# Lean-defined quantities over the projected instance",
         "# (file:line in lean/FepSketches/active_inference.lean):",
-        "# predictedState  :30-32   q_π(s') = Σ_s B[s',s,π] D[s]",
-        "# predictedOutcome:40-42   p_π(o)  = Σ_s' A[o,s'] q_π(s')",
-        "# risk            :128-131 KL(p_π || C)",
-        "# ambiguity       :133-135 Σ_s' q_π(s') H(A[·,s'])",
-        "# expectedFreeEnergy :148-150 G(π) = risk(π) + ambiguity(π)",
-        "# variationalFreeEnergy :209-214 F = KL(q||posterior) + surprisal",
-        "# policyPosterior :475-485 Q(π) ∝ E(π) exp(-γ G(π))",
+        "# predictedState  :33-35   q_π(s') = Σ_s B[s',s,π] D[s]",
+        "# predictedOutcome:43-45   p_π(o)  = Σ_s' A[o,s'] q_π(s')",
+        "# risk            :131-133 KL(p_π || C)",
+        "# ambiguity       :136-138 Σ_s' q_π(s') H(A[·,s'])",
+        "# expectedFreeEnergy :151-153 G(π) = risk(π) + ambiguity(π)",
+        "# variationalFreeEnergy :212-217 F = KL(q||posterior) + surprisal",
+        "# policyPosterior :478-488 Q(π) ∝ E(π) exp(-γ G(π))",
         "",
         "## Time",
         "Time=t",

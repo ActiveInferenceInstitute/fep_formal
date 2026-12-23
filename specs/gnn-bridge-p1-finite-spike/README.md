@@ -30,20 +30,20 @@ GeneralizedNotationNotation `12a565b2f18db7f18c3a799568ad057834ba0358`.
 
 | Bridge field | Lean source | file:line | Exact value |
 | --- | --- | --- | --- |
-| Carrier types Policy/State/Outcome = `Bool` | `symmetricBoolModel` signature | `lean/FepSketches/active_inference.lean:743-744` | 2 policies, 2 states, 2 observations |
-| `D` initialState | `fairBoolLaw` (def) via `initialState := fairBoolLaw` | def `lean/FepSketches/active_inference.lean:719-722` (`mass _ := 1 / 2`, line 720); use line 745 | (1/2, 1/2) |
-| `B` transition | `fairBoolKernel`, policy-indexed `transition _ := fairBoolKernel` | def `lean/FepSketches/active_inference.lean:725-728` (`mass _ _ := 1 / 2`, line 726); use line 746 | all 8 entries 1/2; both policy slices identical |
-| `A` likelihood | `fairBoolKernel` via `likelihood := fairBoolKernel` | def `lean/FepSketches/active_inference.lean:725-728`; use line 747 | all 4 entries 1/2 |
-| `C` preferences | `fairBoolLaw` via `preferences := fairBoolLaw` | def `lean/FepSketches/active_inference.lean:719-722`; use line 748 | (1/2, 1/2) |
-| `E` policyPrior | `trueBiasedPolicyPrior` applied to `symmetricBoolModel (prior : FiniteLaw Bool)` | def `lean/FepSketches/active_inference.lean:731-734` (`mass policy := if policy then 3 / 4 else 1 / 4`, line 732); parameter site lines 743, 749 | E(false)=1/4, E(true)=3/4 |
-| One-step timescale | `predictedState` applies `transition policy` once to `initialState` | `lean/FepSketches/active_inference.lean:30-32` | horizon 1 |
+| Carrier types Policy/State/Outcome = `Bool` | `symmetricBoolModel` signature | `lean/FepSketches/active_inference.lean:746-747` | 2 policies, 2 states, 2 observations |
+| `D` initialState | `fairBoolLaw` (def) via `initialState := fairBoolLaw` | def `lean/FepSketches/active_inference.lean:721-725` (`mass _ := 1 / 2`, line 723); use line 748 | (1/2, 1/2) |
+| `B` transition | `fairBoolKernel`, policy-indexed `transition _ := fairBoolKernel` | def `lean/FepSketches/active_inference.lean:727-731` (`mass _ _ := 1 / 2`, line 729); use line 749 | all 8 entries 1/2; both policy slices identical |
+| `A` likelihood | `fairBoolKernel` via `likelihood := fairBoolKernel` | def `lean/FepSketches/active_inference.lean:727-731`; use line 750 | all 4 entries 1/2 |
+| `C` preferences | `fairBoolLaw` via `preferences := fairBoolLaw` | def `lean/FepSketches/active_inference.lean:721-725`; use line 751 | (1/2, 1/2) |
+| `E` policyPrior | `trueBiasedPolicyPrior` applied to `symmetricBoolModel (prior : FiniteLaw Bool)` | def `lean/FepSketches/active_inference.lean:733-737` (`mass policy := if policy then 3 / 4 else 1 / 4`, line 735); parameter site lines 746, 752 | E(false)=1/4, E(true)=3/4 |
+| One-step timescale | `predictedState` applies `transition policy` once to `initialState` | `lean/FepSketches/active_inference.lean:33-35` | horizon 1 |
 
 The `GenerativeModel` carrier itself is
-`lean/FepSketches/active_inference.lean:21-27`. Both
+`lean/FepSketches/active_inference.lean:24-30`. Both
 `expectedFreeEnergy_eq_risk_add_ambiguity`
-(`lean/FepSketches/active_inference.lean:300`) and
+(`lean/FepSketches/active_inference.lean:303`) and
 `symmetricBoolModel_expectedFreeEnergy`
-(`lean/FepSketches/active_inference.lean:807-812`) are compiled
+(`lean/FepSketches/active_inference.lean:810`) are compiled
 declarations over this instance.
 
 **No Lean compilation was performed or required** (task constraint).
@@ -87,7 +87,7 @@ has no `Action` type (that is `ActionInterface`'s role,
 `lean/FepSketches/active_inference.lean`; separate structure, not part
 of the projected instance), so no `u` variable or `u`-edges are emitted.
 `F`/`G` are the compiled EFE/VFE readouts
-(`lean/FepSketches/active_inference.lean:148-150, 209-214`).
+(`lean/FepSketches/active_inference.lean:151-153, 212-217`).
 
 ## Document inventory
 
@@ -96,7 +96,7 @@ Emitted by `projection.py` into `gnn-input/FepLeanSymmetricBool.md`:
 - `GNNSection` `FepLeanSymmetricBool` — `FepLean` prefix, no spaces,
   no `continuous` keyword (mechanical discrete-kind detection).
 - `GNNVersionAndFlags` `GNN v1` — pins the
-  `GeneralizedNotationNotation/doc/gnn/gnn_syntax.md` v1.1 surface, same
+  `GeneralizedNotationNotation/docs/gnn/gnn_syntax.md` v1.1 surface, same
   pin string as the discrete exemplar.
 - `ModelName`, `ModelAnnotation` (extraction table with file:line).
 - `StateSpaceBlock`: `A[2,2]`, `B[2,2,2]` (next, previous, policy),
@@ -168,7 +168,7 @@ P2 (required for the freshness gate):
   `stale` (artifact custody, bridge contract section 9); that is
   drift reporting, not script failure.
 - GNN-side parser inconsistency (recorded, not repaired here): the
-  v1.1 syntax (doc/gnn/gnn_syntax.md section 3) allows `A>B:label`
+  v1.1 syntax (docs/gnn/gnn_syntax.md section 3) allows `A>B:label`
   connection annotations and requires parsers to accept them, but the
   pipeline markdown parser (src/gnn/parsers/markdown_parser.py
   `_parse_connection_definition`, lines 314-357) never strips the

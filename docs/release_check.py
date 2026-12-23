@@ -35,7 +35,7 @@ DISTRIBUTION_PREFIX = "distribution ("
 # Keep the release inventory aligned with the installed-wheel matrix in ci.yml.
 DISTRIBUTION_CELLS = tuple(
     f"distribution ({os}, {python})"
-    for os in ("ubuntu-latest", "macos-latest", "windows-latest")
+    for os in ("ubuntu-24.04", "macos-latest", "windows-latest")
     for python in ("3.11", "3.12", "3.13", "3.14")
 )
 
