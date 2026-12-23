@@ -15,6 +15,9 @@ export function lineChart(width, height, series, xlabel, ylabel) {
   const x0 = 46, x1 = width - 16, y0 = 14, y1 = height - 38;
   const sx = x => x0 + ((x - xlo) / (xhi - xlo || 1)) * (x1 - x0);
   const sy = y => y1 - ((y - ylo) / (yhi - ylo || 1)) * (y1 - y0);
+  const zero = ylo <= 0 && yhi >= 0
+    ? `<line x1="${x0}" y1="${sy(0).toFixed(2)}" x2="${x1}" y2="${sy(0).toFixed(2)}" stroke="#c6d5d5" stroke-width="1" stroke-dasharray="2 4"/>`
+    : "";
   const axes = `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#172f41" stroke-width="1.2"/>`
     + `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#172f41" stroke-width="1.2"/>`
     + `<text x="${(x0 + x1) / 2}" y="${y1 + 27}" text-anchor="middle" font-size="10" fill="#546872">${xlabel}</text>`
@@ -28,11 +31,11 @@ export function lineChart(width, height, series, xlabel, ylabel) {
     return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"${s.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
   }).join("");
   const marks = series.flatMap(s => s.marks || []).map(([x, y]) =>
-    `<circle cx="${sx(x).toFixed(2)}" cy="${sy(y).toFixed(2)}" r="3.5" fill="#a63d20"/>`).join("");
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ylabel}">${axes}${paths}${marks}</svg>`;
+    `<circle cx="${sx(x).toFixed(2)}" cy="${sy(y).toFixed(2)}" r="3.5" fill="#a63d20" stroke="#fff" stroke-width="1.5"/>`).join("");
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ylabel}">${axes}${zero}${paths}${marks}</svg>`;
 }
 
-export function barChart(width, height, values, labels) {
+export function barChart(width, height, values, labels, ariaLabel = "offer values") {
   const x0 = 24, x1 = width - 12, y0 = 16, y1 = height - 32;
   const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
   const sy = y => y1 - ((y - lo) / (hi - lo || 1)) * (y1 - y0);
@@ -45,7 +48,7 @@ export function barChart(width, height, values, labels) {
       + `<text x="${cx.toFixed(2)}" y="${y1 + 14}" text-anchor="middle" font-size="9" fill="#546872">${labels[i]}</text>`
       + `<text x="${cx.toFixed(2)}" y="${(top - 4).toFixed(2)}" text-anchor="middle" font-size="9" fill="#172f41">${fmt(value)}</text>`;
   }).join("");
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="offer values"><line x1="${x0}" y1="${zero}" x2="${x1}" y2="${zero}" stroke="#172f41" stroke-width="1.2"/>${bars}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${ariaLabel}"><line x1="${x0}" y1="${zero}" x2="${x1}" y2="${zero}" stroke="#172f41" stroke-width="1.2"/>${bars}</svg>`;
 }
 
 export function results({figure, metrics, observation}) {

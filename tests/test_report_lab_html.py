@@ -22,6 +22,11 @@ EXPECTED_LEAN_LINKS = (
     ("CapacityReport", "specs/mathematical-foundations/CapacityReport.lean"),
     ("MixtureReport", "specs/mathematical-foundations/MixtureReport.lean"),
     ("RadiusReport", "specs/mathematical-foundations/RadiusReport.lean"),
+    ("SafeMarginalReport", "specs/mathematical-foundations/SafeMarginalReport.lean"),
+    (
+        "SafeAsymmetricReport",
+        "specs/mathematical-foundations/SafeAsymmetricReport.lean",
+    ),
 )
 _EXTERNAL_URL = re.compile(r"https?://[^\s\"'<>)]+")
 _FORBIDDEN_SCRIPT_LOAD = re.compile(
