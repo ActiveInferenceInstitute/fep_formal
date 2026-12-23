@@ -111,6 +111,7 @@ Alphabetical paths to authored documentation and public evidence views. The
 - [render-acceptance.json](render-acceptance.json)
 - [research/README.md](research/README.md)
 - [research/fep-background.md](research/fep-background.md)
+- [research/finite-report-program.md](research/finite-report-program.md)
 - [research/formal-kernel-methods.md](research/formal-kernel-methods.md)
 - [research/lean4.md](research/lean4.md)
 - [research/mathematical-methods.md](research/mathematical-methods.md)
