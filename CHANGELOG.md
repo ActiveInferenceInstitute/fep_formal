@@ -1,4 +1,20 @@
-## Unreleased
+## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
+
+- Renew the GNN bridge W2 and Q7 working projections for the release
+  candidate. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
+  binds FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0` and GNN
+  `84d551bb293f9749dcf01dc8b31162bdd1abbb54`; four FEP owners changed,
+  including emitter corrections for current Lean declaration lines,
+  `FEPComposed.SmoothReferenceKernel`, and `docs/gnn/gnn_syntax.md`.
+  Both model signatures, the scalar render provenance and the proof
+  manifest were regenerated through their owners. The rendered JAX
+  runner, scaffold and Lean probe retained their bytes. Earlier receipts
+  retain their recorded source pairs.
+- Reconcile the pinned `ubuntu-24.04` distribution job label across the
+  release checker, the local distribution-matrix contract, the native
+  supplement role inventory, and their tests. The earlier workflow-only pin
+  left those consumers expecting `ubuntu-latest`, which blocked both the
+  hosted release gate and local matrix tests.
 
 - Require `setuptools>=84.1.0` to build both `fep-formal` and its
   metadata-only `fep-lean` compatibility package. The release checker
@@ -313,8 +329,6 @@
   and lexical refusal behavior. Python 3.14 remains the validation runtime;
   local Python 3.15 timing observations do not establish CI or release speedups.
 
-## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
-
 - Qualify the FEP source merged in [#307](https://github.com/ActiveInferenceInstitute/fep_formal/pull/307)
   against the frozen [GNN 6.0.0 source and manuscript checkpoint](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/034c41ba4347bda17a7908d5b7870559f9ce6772).
   The [W2 source pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
@@ -325,9 +339,10 @@
 - Prepare the 2.2.0 metadata during the initial GNN 5.4.1 pairing. The
   version and date move across every release-gated file with
   `docs/release_check.py --bump`; `uv.lock` records the new package version,
-  and the citation abstract names the pinned Lean 4.36.0 / Mathlib 4.36.0
-  profile. The InstituteOS sidecar describes the prepared 2.2.0 metadata
-  and its `provenance.current_release` points to [published FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0).
+  The initial preparation used Lean 4.36.0 / Mathlib 4.36.0; the final
+  2.2.0 source profile is Lean 4.37.1 / Mathlib 4.37.1. The InstituteOS
+  sidecar describes the prepared 2.2.0 metadata and its
+  `provenance.current_release` points to [published FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0).
   Tagging, the GitHub release and Zenodo archival
   remain maintainer actions after hosted CI on the merged commit.
   The release-identity fixtures move to 2.2.0, and the historical custody

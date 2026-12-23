@@ -24,23 +24,23 @@ that README before coding):
 
 | Field | Lean source | file:line | Exact value |
 | --- | --- | --- | --- |
-| OU rate | `selectedDynamics.rate := 1` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:49-54` | 1 |
-| OU center | `selectedDynamics.center := 0` | same, :52 | 0 |
-| Diffusion variance rate | `selectedDynamics.diffusionVarianceRate := 2` | same, :53 | 2 |
-| Prior mean | `selectedPrior.mean := 0` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:66-68` | 0 |
-| Step duration | `selectedFilter.stepDuration := 1` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:72-75` | 1 |
-| Observation noise | `selectedFilter.observationNoise := selectedGaussianFamily` | same (:75); family at `lean/FepSketches/posterior_convergence.lean:38-40` | variance = 1 |
-| Stationary variance | `selectedDynamics_stationaryVariance` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:96-101` | 1 |
+| OU rate | `selectedDynamics.rate := 1` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:58-63` | 1 |
+| OU center | `selectedDynamics.center := 0` | same, :61 | 0 |
+| Diffusion variance rate | `selectedDynamics.diffusionVarianceRate := 2` | same, :62 | 2 |
+| Prior mean | `selectedPrior.mean := 0` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:75-77` | 0 |
+| Step duration | `selectedFilter.stepDuration := 1` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:81-84` | 1 |
+| Observation noise | `selectedFilter.observationNoise := selectedGaussianFamily` | same (:84); family at `lean/FepSketches/posterior_convergence.lean:43-45` | variance = 1 |
+| Stationary variance | `selectedDynamics_stationaryVariance` | `lean/FepSketches/compositions/smooth_reference_kernel.lean:105-109` | 1 |
 
 Derived one-step fields (the formulas the contract v0.2 rounding row
 governs; step duration `t = 1`, rate `λ = 1`):
 
 | Field | Formula (recorded verbatim in provenance) | Exact form | float64 (shortest round-trip repr) |
 | --- | --- | --- | --- |
-| `F` | one-step decay `decay(1) = exp(-rate·t)` (`lean/FepSketches/scalar_gaussian_semigroup.lean:42-43`) | `exp(-1)` | `0.36787944117144233` |
-| `Q` | one-step transition covariance `transitionVariance(1) = rate⁻¹(1 − e^{-2·rate·1})` (`lean/FepSketches/linear_gaussian_semigroup.lean:1217-1233`) | `1 - exp(-2)` | `0.8646647167633873` |
-| `H` | identity readout (additive observation noise on the state; `lean/FepSketches/compositions/gaussian_filter.lean:46-49`) | `1` | `1.0` |
-| `R` | `selectedGaussianFamily.variance` (`lean/FepSketches/posterior_convergence.lean:38-40`) | `1` | `1.0` |
+| `F` | one-step decay `decay(1) = exp(-rate·t)` (`lean/FepSketches/scalar_gaussian_semigroup.lean:45-46`) | `exp(-1)` | `0.36787944117144233` |
+| `Q` | one-step transition covariance `transitionVariance(1) = rate⁻¹(1 − e^{-2·rate·1})` (`lean/FepSketches/scalar_gaussian_semigroup.lean:93-98`; scalar transport in `lean/FepSketches/linear_gaussian_semigroup.lean:1260-1277`) | `1 - exp(-2)` | `0.8646647167633873` |
+| `H` | identity readout (additive observation noise on the state; `lean/FepSketches/compositions/gaussian_filter.lean:104-112`) | `1` | `1.0` |
+| `R` | `selectedGaussianFamily.variance` (`lean/FepSketches/posterior_convergence.lean:43-45`) | `1` | `1.0` |
 | `prior_mean` | `selectedPrior.mean` | `0` | `0.0` |
 | `prior_cov` | proved stationary variance (P4 table, `selectedDynamics_stationaryVariance`) | `1` | `1.0` |
 

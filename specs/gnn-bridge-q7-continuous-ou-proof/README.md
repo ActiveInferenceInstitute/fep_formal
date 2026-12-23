@@ -774,3 +774,27 @@ Use the [replay commands](#toolchain-patch-review) with this GNN checkout
 and a new receipt path to compile and check the static bounds for this pair.
 Earlier receipts apply to their recorded sources. Executing the generated
 runner requires separate evidence.
+
+## Release candidate source renewal (2026-12-23)
+
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
+pairs FEP `af7b4fc00882059257a2998b5bdc4e966350f5e0` with GNN
+`84d551bb293f9749dcf01dc8b31162bdd1abbb54`. Relative to the previous W2
+seal at FEP `f5de96905f03070cb1bae62c1b972033aacf54af`, four of 323 FEP
+owner files changed: `src/fep_formal/output/fsutil.py` and
+`src/fep_formal/verification/_subprocess.py` from the output-guard repair,
+plus the finite and continuous projection emitters. The emitters now cite the
+current Lean declaration lines, use the declared
+`FEPComposed.SmoothReferenceKernel` namespace, and name
+`docs/gnn/gnn_syntax.md`. All six GNN owner hashes stayed fixed at the
+`84d551bb` pin.
+
+Both emitted model documents were regenerated from the same pair. Their
+numeric content is unchanged, while each Signature records the new source
+commit, GNN commit, and owner digests. The canonical scalar JAX render
+reproduced byte-for-byte, the four-interpreter scaffold stayed fixed, and the
+Lean probe retained its historical bytes. The proof manifest binds the
+regenerated continuous input and render provenance. Earlier native receipts
+remain bound to their source pairs. To compile and check the static bounds for
+this pair, use the [replay commands](#toolchain-patch-review) with a GNN
+checkout at `84d551bb` and a new receipt path. No generated runner was executed.

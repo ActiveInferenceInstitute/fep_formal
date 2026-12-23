@@ -150,7 +150,7 @@ def _cell(
     cell.mkdir()
     os_label, platform, distro, machine, compiler = {
         "Darwin": ("macos-latest", "darwin", "", "arm64", "Clang 17.0.0"),
-        "Linux": ("ubuntu-latest", "linux", "ubuntu", "x86_64", "GCC 13.3.0"),
+        "Linux": ("ubuntu-24.04", "linux", "ubuntu", "x86_64", "GCC 13.3.0"),
         "Windows": (
             "windows-latest",
             "win32",
@@ -292,7 +292,7 @@ def test_review_full_matrix_is_local_only(
     assert report["status"] == "complete_local_matrix"
     assert report["missing"] == report["errors"] == []
     assert {item["os"] for item in report["cells"]} == {
-        "ubuntu-latest",
+        "ubuntu-24.04",
         "macos-latest",
         "windows-latest",
     }

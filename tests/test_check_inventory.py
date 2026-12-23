@@ -765,7 +765,7 @@ def _full_profile_distribution_cells(workflow):
     """Closed full matrix for automatic PR/default push and manual shadow profiles."""
     matrix = workflow["jobs"]["distribution"]["strategy"]["matrix"]
     assert set(matrix) == {"os", "python"}
-    assert matrix["os"] == ["ubuntu-latest", "macos-latest", "windows-latest"]
+    assert matrix["os"] == ["ubuntu-24.04", "macos-latest", "windows-latest"]
     assert matrix["python"] == ["3.11", "3.12", "3.13", "3.14"]
     cells = [
         (os_name, version) for os_name in matrix["os"] for version in matrix["python"]
@@ -800,7 +800,7 @@ def test_full_pr12_matrix_refuses_reduced_missing_duplicate_extra_versions(versi
 
 
 @pytest.mark.parametrize(
-    "key,value", [("os", ["ubuntu-latest", "macos-latest"]), ("exclude", [])]
+    "key,value", [("os", ["ubuntu-24.04", "macos-latest"]), ("exclude", [])]
 )
 def test_full_pr12_matrix_refuses_platform_loss_or_filter(key, value):
     workflow = yaml.safe_load(CI.read_text())
