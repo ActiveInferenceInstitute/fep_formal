@@ -43,6 +43,14 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if the source itself is uncertain? | [Source error and replacement](radius-report.md) gives the sharp two-budget value and an exact test for attainable final laws. |
 
+Try the [finite report lab](report-lab.html) offline for three worked
+calculations: a safe binary override under a common contamination budget,
+hard capacity with a supporting price certificate, and a two-world minimax
+report lottery. The lab names the corresponding Lean files and can be rebuilt
+and tested from the repository root with
+`node specs/mathematical-foundations/report-lab/build.mjs` and
+`node --test specs/mathematical-foundations/report-lab/test.mjs`.
+
 Run `bash specs/mathematical-foundations/verify_decision_policy.sh` from
 the repository root for the common Lean replay. The [replay guide](replay/README.md)
 explains how to select proof groups, include independent arithmetic checks,

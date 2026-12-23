@@ -114,6 +114,10 @@ all pooled subsets. A hard cap lowered the optimum in 42 of the 768
 ordered batch-pair and capacity settings. These are finite comparisons.
 The proportions have no population interpretation.
 
+The [finite report lab](report-lab.html) lets you vary three scores and the
+hard capacity to inspect the selected offers, supporting price, and tight
+dual bound.
+
 From the repository root with the pinned Mathlib cache available, run
 
 ```bash
