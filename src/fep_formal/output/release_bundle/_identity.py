@@ -24,7 +24,7 @@ from fep_formal.output.formalism_presentation import FormalismPresentation
 from fep_formal.output.publication_metadata import (
     PublicationMetadataError,
     load_publication_author,
-    preview_edition_errors,
+    manuscript_edition_errors,
 )
 from fep_formal.output.release_bundle._constants import (
     _CANONICAL_LICENSE,
@@ -202,7 +202,7 @@ def _license_metadata_errors(project_root: Path) -> tuple[str, ...]:
             manuscript.get("publication") if isinstance(manuscript, dict) else None
         )
         errors.extend(
-            preview_edition_errors(
+            manuscript_edition_errors(
                 manuscript if isinstance(manuscript, dict) else {},
                 _CANONICAL_RELEASE_VERSION,
             )

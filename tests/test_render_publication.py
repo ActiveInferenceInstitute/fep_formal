@@ -22,6 +22,8 @@ import yaml
 
 from fep_formal._paths import resolve_environment
 from fep_formal.output.publication_metadata import (
+    FINAL_MANUSCRIPT_DOI,
+    FINAL_MANUSCRIPT_VERSION,
     project_cover_author,
     publication_cover_defects,
 )
@@ -948,6 +950,49 @@ def test_article_and_chapters_use_print_math_operators(tmp_path: Path) -> None:
             assert html.count(r'"EFE": "\\operatorname{G}"') == 1
             assert html.count(r'"R": "\\mathbb{R}"') == 1
             assert "textbf" not in html
+
+
+def _final_cover(project: Path) -> tuple[Path, str]:
+    """Give the fixture the reserved DOI and the template's own DOI line."""
+    source = project / "docs/manuscript/config.yaml"
+    source.write_bytes(
+        source.read_bytes()
+        + f'  version: "{FINAL_MANUSCRIPT_VERSION}"\n'.encode()
+        + f"publication:\n  status: final\n  doi: {FINAL_MANUSCRIPT_DOI}\n".encode()
+    )
+    (project / "output/manuscript/config.yaml").write_bytes(
+        project_cover_author(source.read_bytes(), project)
+    )
+    line = (
+        r"{\small\sffamily DOI: \href{https://doi.org/"
+        + FINAL_MANUSCRIPT_DOI
+        + "}{"
+        + FINAL_MANUSCRIPT_DOI
+        + r"}\par}"
+    )
+    return project / "output/pdf/_combined_manuscript.tex", line
+
+
+def test_final_cover_requires_exactly_its_reserved_doi(tmp_path: Path) -> None:
+    project = _project(tmp_path, CLEAN_LOG)
+    tex, line = _final_cover(project)
+    manuscript, bare = project / "docs/manuscript", tex.read_text()
+    assert publication_cover_defects(manuscript, tex.parent) == (
+        "the final manuscript titlepage must display its reserved DOI",
+    )
+    opening = "\\vspace{0.08em}\n"
+    final = bare.replace(opening, opening + line + "\n")
+    tex.write_text(final)
+    assert publication_cover_defects(manuscript, tex.parent) == ()
+    tex.write_text(final.replace(FINAL_MANUSCRIPT_DOI, "10.5281/zenodo.23607007"))
+    assert publication_cover_defects(manuscript, tex.parent)
+    for extra in (line, "DOI: 10.5281/zenodo.23607007"):
+        tex.write_text(
+            final.replace(r"\end{titlepage}", extra + "\n" + r"\end{titlepage}")
+        )
+        assert publication_cover_defects(manuscript, tex.parent) == (
+            "the manuscript titlepage displays an unexpected DOI",
+        )
 
 
 @pytest.mark.parametrize(
