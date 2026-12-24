@@ -6,7 +6,7 @@ repo:
   name: fep_formal
   slug: fep-formal
   full_name: ActiveInferenceInstitute/fep_formal
-  description: 'Release v2.2.0 preparation (2026-12-01; tag pending) · Concept DOI
+  description: 'Release v2.2.0 (2026-12-01) · Concept DOI
     [10.5281/zenodo.19699233](https://doi.org/10.5281/zenodo.19699233) · License CC
     BY 4.0. FEP_Formal is a standalone catalog of 168 Free Energy Principle, Active
     Inference, Bayesian Mechanics, Information Geometry, and Thermodynamics topics.
@@ -60,7 +60,7 @@ artifacts:
   description: Changelog.
 provenance:
   license: CC-BY-4.0
-  current_release: v2.1.0
+  current_release: v2.2.0
   citation:
     doi: 10.5281/zenodo.19699233
     text: Active Inference Institute — fep_formal.
