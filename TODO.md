@@ -43,14 +43,11 @@ The [release procedure](docs/release.md) requires one version and date across
 the version-bearing files, a dated changelog section, and a successful hosted
 `ci.yml` run on the exact `main` commit. The checker verifies the original
 Linux, macOS and Windows installed-wheel matrix on the four supported CPython
-versions. FEP Formal 2.1.0 is published. The 2.2.0 source is prepared and its
-release qualification is tracked in [issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308).
-
-GitHub reports that `ci.yml` is disabled manually. An earlier hosted run at
-`0cf22ab` stopped at the organization billing lock. Issue #308 describes a
-runner-independent proposal with all 12 platform cells, the native and render
-evidence, and exact-source attestation. The authored release checker still
-requires hosted evidence. [Historical hosted run](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/43258439685)
+versions. [FEP Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0)
+is published from `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb` after
+[hosted run 51624859242](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51624859242)
+passed. Its scholarly deposit and closure review remain open in
+[issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308).
 
 ## Retired production-capture dependencies
 
