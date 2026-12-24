@@ -191,24 +191,61 @@ def _cover_orcid_identifier(canonical_url: str) -> str:
     return identifier
 
 
-def preview_edition_errors(config: dict[str, Any], version: str) -> tuple[str, ...]:
-    """Check the unassigned preview before projecting or bundling it.
+# The one final edition this source may render: its version and the DOI reserved
+# for it under the scholarly concept. A later edition needs its own reviewed pair.
+FINAL_MANUSCRIPT_VERSION = "2.2.0"
+FINAL_MANUSCRIPT_DOI = "10.5281/zenodo.25614386"
 
-    The template prints either a linked DOI or a free-text DOI status. A
-    future reservation or published edition needs its own reviewed binding.
-    A citation to the previous edition belongs only in the CFF reference.
+
+def manuscript_edition_errors(config: dict[str, Any], version: str) -> tuple[str, ...]:
+    """Check the declared edition before projecting or bundling it.
+
+    A preview carries no identifier and names its planned version in the
+    subtitle. The final edition carries exactly the DOI reserved for that
+    version. The template prints ``publication.doi`` as a link, so no other
+    DOI or status field may accompany it. A citation to the previous edition
+    belongs only in the CFF reference.
     """
     publication = config.get("publication")
     paper = config.get("paper")
-    errors = []
-    if not isinstance(publication, dict) or publication.get("status") != "preview":
-        errors.append("manuscript publication status must be preview")
-    if any(
-        isinstance(block, dict) and {"doi", "doi_status", "reserved_doi"} & block.keys()
-        for block in (config, publication, paper, config.get("metadata"))
-    ):
-        errors.append("the manuscript preview must omit DOI and reservation fields")
+    status, doi = (
+        (publication.get("status"), publication.get("doi"))
+        if isinstance(publication, dict)
+        else (None, None)
+    )
     subtitle = paper.get("subtitle") if isinstance(paper, dict) else None
+    blocks = [
+        block
+        for block in (config, publication, paper, config.get("metadata"))
+        if isinstance(block, dict)
+    ]
+    errors = []
+    if status == "final":
+        if version != FINAL_MANUSCRIPT_VERSION:
+            errors.append(
+                f"the final manuscript edition must be {FINAL_MANUSCRIPT_VERSION}"
+            )
+        if doi != FINAL_MANUSCRIPT_DOI:
+            errors.append(
+                f"the final manuscript edition DOI must be {FINAL_MANUSCRIPT_DOI}"
+            )
+        if any(
+            {"doi_status", "reserved_doi"} & block.keys()
+            or (block is not publication and "doi" in block)
+            for block in blocks
+        ):
+            errors.append("the final manuscript edition must declare one DOI field")
+        if (
+            not isinstance(subtitle, str)
+            or not subtitle.strip()
+            or re.search(r"\bpreview\b", subtitle, re.IGNORECASE)
+        ):
+            errors.append("the final manuscript subtitle must not be a preview label")
+        return tuple(errors)
+    if status != "preview":
+        errors.append("manuscript publication status must be preview or final")
+    if any({"doi", "doi_status", "reserved_doi"} & block.keys() for block in blocks):
+        errors.append("the manuscript preview must omit DOI and reservation fields")
     prefix = f"Preview {version} — "
     if not isinstance(subtitle, str) or not subtitle.startswith(prefix):
         errors.append(f"manuscript preview subtitle must start with {prefix!r}")
@@ -238,8 +275,8 @@ def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
     paper = _mapping(config.get("paper"), label="manuscript cover paper")
     # Also support author-only projections without a versioned publication.
     if "version" in paper or "publication" in config:
-        version = _required_text(paper, "version", label="manuscript preview")
-        if errors := preview_edition_errors(config, version):
+        version = _required_text(paper, "version", label="manuscript edition")
+        if errors := manuscript_edition_errors(config, version):
             raise PublicationMetadataError("; ".join(errors))
     author = load_publication_author(project_root)
     cover_author = author.manuscript_variables()
@@ -468,6 +505,8 @@ def publication_cover_defects(manuscript_dir: Path, pdf_dir: Path) -> tuple[str,
         paper = _mapping(config.get("paper"), label="publication paper")
         title = _required_text(paper, "title", label="publication paper")
         subtitle = _required_text(paper, "subtitle", label="publication paper")
+        publication = config.get("publication")
+        cover_doi = publication.get("doi") if isinstance(publication, dict) else None
         author = load_publication_author(root)
         orcid_identifier = _cover_orcid_identifier(author.orcid)
         tex = (pdf_dir / "_combined_manuscript.tex").read_text(encoding="utf-8")
@@ -536,8 +575,21 @@ def publication_cover_defects(manuscript_dir: Path, pdf_dir: Path) -> tuple[str,
         )
     # Inspect the rest of the visible cover too. The template puts its DOI
     # below the verified ORCID block, outside the opening matched above.
-    if re.search(r"\bDOI\s*:|doi\.org/|\b10\.\d{4,9}/", covers[0], re.IGNORECASE):
-        return ("the manuscript preview titlepage must not display a DOI",)
+    # The final edition shows its reserved DOI there, once; a preview shows none.
+    cover = covers[0]
+    if cover_doi is not None:
+        line = (
+            r"{\small\sffamily DOI: \href{https://doi.org/"
+            + cover_doi
+            + "}{"
+            + cover_doi
+            + r"}\par}"
+        )
+        if not cover.startswith(expected_opening + "\n" + line + "\n"):
+            return ("the final manuscript titlepage must display its reserved DOI",)
+        cover = cover.replace(line, "", 1)
+    if re.search(r"\bDOI\s*:|doi\.org/|\b10\.\d{4,9}/", cover, re.IGNORECASE):
+        return ("the manuscript titlepage displays an unexpected DOI",)
     # A matching block inside a comment/verbatim/body section is not a cover.
     if body[: body.index(covers[0])].strip():
         return ("publication titlepage is not the document opening",)

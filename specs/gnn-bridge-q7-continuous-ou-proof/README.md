@@ -799,3 +799,18 @@ regenerated continuous input and render provenance. Earlier native receipts
 remain bound to their source pairs. To compile and check the static bounds for
 this pair, use the [replay commands](#toolchain-patch-review) with a GNN
 checkout at `84d551bb` and a new receipt path. No generated runner was executed.
+
+## Manuscript edition renewal (2026-12-24)
+
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) pairs
+FEP `01072bc54e487fc73393e746852c670b406a9558` with GNN
+`84d551bb293f9749dcf01dc8b31162bdd1abbb54`. Two of 323 FEP owner files changed
+from the previous record: `src/fep_formal/output/publication_metadata.py` and
+`src/fep_formal/output/release_bundle/_identity.py`, which check the final
+2.2.0 manuscript edition and its reserved DOI. All six GNN owner hashes stayed
+fixed.
+
+Both emitted model documents differ only in their FEP source signatures. The
+scalar JAX render and the Lean probe are byte-identical. The proof manifest
+binds the new input and render provenance. Earlier native receipts remain
+bound to their source pairs. No generated runner was executed.

@@ -217,6 +217,9 @@ _VERSION_RE = re.compile(r"\d+\.\d+\.\d+")
 _DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
+_PREVIEW_LABEL = r"(?:Preview \d+\.\d+\.\d+ — )?"
+
+
 def _sub_once(text: str, pattern: str, replacement: str) -> str:
     new, count = re.subn(pattern, replacement, text, count=1, flags=re.MULTILINE)
     if count != 1:
@@ -261,10 +264,15 @@ def bump(root: Path, version: str, date: str) -> tuple[str, ...]:
             (r"^date-released:.*$", f"date-released: {qd}"),
         ],
         "docs/manuscript/preamble.md": [
-            (r"^(  pdfsubject=\{Preview )\d+\.\d+\.\d+ ", rf"\g<1>{version} "),
+            (rf"^(  pdfsubject=\{{){_PREVIEW_LABEL}", rf"\g<1>Preview {version} — "),
         ],
         "docs/manuscript/config.yaml": [
-            (r'^(  subtitle: "Preview )\d+\.\d+\.\d+ ', rf"\g<1>{version} "),
+            (rf'^(  subtitle: "){_PREVIEW_LABEL}', rf"\g<1>Preview {version} — "),
+            # A new version is a preview until its own DOI is reserved.
+            (
+                r"^(?:  #.*\n)*  status: (?:final|preview)\n(?:  doi: .*\n)?",
+                "  status: preview\n",
+            ),
             (r"^(  version:\s*).*$", rf"\g<1>{qv}"),
             (r"^(  date:\s*).*$", rf"\g<1>{qd}"),
         ],
