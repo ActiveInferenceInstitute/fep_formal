@@ -23,10 +23,12 @@ and the archive identity check both compare it with the prepared release
 date. A later change to this field requires a coordinated release update.
 
 The version-gated files, manuscript title page and InstituteOS sidecar's
-description and `meta.updated` carry the prepared 2.2.0 identity dated
+description and `meta.updated` carry the 2.2.0 identity dated
 2026-12-01. The sidecar's `provenance.current_release` points to
-[published FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0)
-until a maintainer completes Steps 4 to 7 below for `v2.2.0`.
+[published FEP_Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0),
+released on 2026-12-24 from source `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb`.
+Its software archive is [10.5281/zenodo.25609060](https://doi.org/10.5281/zenodo.25609060).
+The scholarly deposit in Step 8 has not been made for this edition.
 
 The initial preparation recorded GNN 5.4.1 checkpoint
 `3f507ea140987e07da39f7b25aef9d3d29d8423f`. The

@@ -206,7 +206,8 @@ validation behavior. [Pipeline usage](docs/development/pipeline.md) gives operat
 
 ## Release
 
-The published [**2.1.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0) coordinates with
+The current software release is [**2.2.0**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0).
+The earlier [**2.1.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0) coordinates with
 [GNN 5.0.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1)
 and [GEO-INFER 0.4.0](https://github.com/ActiveInferenceInstitute/GEO_INFER/releases/tag/v0.4.0). It includes seven
 bounded composition proofs, updated formal relations, and fail-fast Mathlib
