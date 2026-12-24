@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
 from PIL import Image
 
 from fep_formal.output.publication_metadata import (
+    FINAL_MANUSCRIPT_DOI,
+    FINAL_MANUSCRIPT_VERSION,
     PublicationMetadataError,
     load_graphical_abstract,
     load_repository_url,
@@ -148,8 +151,23 @@ def test_cover_projection_rejects_invalid_yaml_before_owner_lookup(
         project_cover_author(payload, tmp_path)
 
 
-def test_preview_cannot_claim_the_archived_edition() -> None:
-    """The published scholarly DOI identifies those 2.1.0 bytes only."""
+def _live_config() -> tuple[Path, dict[str, Any]]:
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / "docs/manuscript/config.yaml").read_bytes())
+    return root, config
+
+
+def _preview_config() -> tuple[Path, dict[str, Any]]:
+    root, config = _live_config()
+    config["publication"]["status"] = "preview"
+    config["publication"].pop("doi")
+    paper = config["paper"]
+    paper["subtitle"] = f"Preview {paper['version']} — {paper['subtitle']}"
+    return root, config
+
+
+def test_final_edition_carries_only_its_reserved_doi() -> None:
+    """The archived 2.1.0 DOI and the reserved 2.2.0 DOI stay separate."""
     import json
 
     root = Path(__file__).resolve().parents[1]
@@ -162,15 +180,16 @@ def test_preview_cannot_claim_the_archived_edition() -> None:
     assert archive["anonymous_downloads_match_accepted_payload"]
     assert archive["version"] == "2.1.0"
     assert archive["doi"] == "10.5281/zenodo.23607007"
-    assert paper["version"] == citation["version"] != archive["version"]
+    assert paper["version"] == citation["version"] == FINAL_MANUSCRIPT_VERSION
     preferred = citation["preferred-citation"]
     assert preferred["doi"] == archive["doi"]
     assert preferred["url"] == f"https://doi.org/{archive['doi']}"
     assert preferred["version"] == archive["version"]
     assert citation["doi"] == "10.5281/zenodo.23196891"
-    assert config["publication"]["status"] == "preview"
-    assert paper["subtitle"].startswith(f"Preview {paper['version']} — ")
-    assert "doi" not in config["publication"]
+    assert config["publication"]["status"] == "final"
+    assert config["publication"]["doi"] == FINAL_MANUSCRIPT_DOI
+    assert FINAL_MANUSCRIPT_DOI == "10.5281/zenodo.25614386"
+    assert "Preview" not in paper["subtitle"]
     for identifier in (
         archive["doi"],
         archive["scholarly_concept_doi"],
@@ -181,9 +200,36 @@ def test_preview_cannot_claim_the_archived_edition() -> None:
 
 
 @pytest.mark.parametrize(
+    ("block", "field", "value"),
+    [
+        ("publication", "doi", None),
+        ("publication", "doi", "10.5281/zenodo.23607007"),
+        ("publication", "doi", "10.5281/zenodo.19699233"),
+        ("publication", "doi", "10.5281/zenodo.25609060"),
+        ("publication", "doi_status", "reserved"),
+        ("publication", "reserved_doi", "10.5281/zenodo.25614386"),
+        ("publication", "status", "published"),
+        ("publication", "status", None),
+        ("paper", "doi", "10.5281/zenodo.25614386"),
+        ("paper", "version", "2.3.0"),
+        ("paper", "subtitle", "Preview 2.2.0 — Still a preview"),
+        ("paper", "subtitle", " "),
+    ],
+)
+def test_final_edition_rejects_another_identity(
+    block: str, field: str, value: str | None
+) -> None:
+    root, config = _live_config()
+    config[block][field] = value
+    with pytest.raises(PublicationMetadataError, match="manuscript"):
+        project_cover_author(yaml.safe_dump(config).encode(), root)
+
+
+@pytest.mark.parametrize(
     ("field", "value"),
     [
         ("doi", "10.5281/zenodo.23607007"),
+        ("doi", "10.5281/zenodo.25614386"),
         ("doi", "10.5281/zenodo.23196891"),
         ("doi_status", "10.5281/zenodo.23607007"),
         ("reserved_doi", "10.5281/zenodo.99999999"),
@@ -194,8 +240,8 @@ def test_preview_cannot_claim_the_archived_edition() -> None:
 def test_preview_rejects_a_supplied_identifier_or_wrong_status(
     field: str, value: str | None
 ) -> None:
-    root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load((root / "docs/manuscript/config.yaml").read_bytes())
+    root, config = _preview_config()
+    project_cover_author(yaml.safe_dump(config).encode(), root)
     config["publication"][field] = value
     with pytest.raises(PublicationMetadataError, match="preview"):
         project_cover_author(yaml.safe_dump(config).encode(), root)
@@ -205,8 +251,7 @@ def test_preview_rejects_a_supplied_identifier_or_wrong_status(
     "subtitle", ["AI-Driven Theorem Sketching", "Preview 2.1.0 — Old edition"]
 )
 def test_versioned_cover_requires_matching_preview_label(subtitle: str) -> None:
-    root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load((root / "docs/manuscript/config.yaml").read_bytes())
+    root, config = _preview_config()
     config["paper"]["subtitle"] = subtitle
     with pytest.raises(PublicationMetadataError, match="preview subtitle"):
         project_cover_author(yaml.safe_dump(config).encode(), root)

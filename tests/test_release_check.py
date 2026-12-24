@@ -1255,6 +1255,9 @@ def test_bump_rewrites_every_gated_file_and_leaves_only_expected_gaps(
     assert set(dates.values()) == {"2031-02-03"}
     for name in ("config.yaml", "preamble.md"):
         assert "Preview 9.8.7 — " in (root / "docs/manuscript" / name).read_text()
+    config = yaml.safe_load((root / "docs/manuscript/config.yaml").read_text())
+    assert config["publication"]["status"] == "preview"
+    assert "doi" not in config["publication"]
     citation = yaml.safe_load((root / "CITATION.cff").read_text(encoding="utf-8"))
     preferred = citation["preferred-citation"]
     assert preferred["version"] == "2.1.0"

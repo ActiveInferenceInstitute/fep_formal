@@ -28,7 +28,8 @@ description and `meta.updated` carry the 2.2.0 identity dated
 [published FEP_Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0),
 released on 2026-12-24 from source `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb`.
 Its software archive is [10.5281/zenodo.25609060](https://doi.org/10.5281/zenodo.25609060).
-The scholarly deposit in Step 8 has not been made for this edition.
+The scholarly deposit in Step 8 is an unpublished draft with the reserved DOI
+`10.5281/zenodo.25614386`. Publishing it needs separate owner approval.
 
 The initial preparation recorded GNN 5.4.1 checkpoint
 `3f507ea140987e07da39f7b25aef9d3d29d8423f`. The
@@ -43,7 +44,7 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` and GNN
+names FEP `01072bc54e487fc73393e746852c670b406a9558` and GNN
 `84d551bb293f9749dcf01dc8b31162bdd1abbb54`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
@@ -53,8 +54,10 @@ and a fresh native Q7 receipt compiled and independently verified against that
 same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
-The [Q7 release candidate source renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
-records the projection checks for the stored pair. The earlier
+The [Q7 manuscript edition renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-edition-renewal-2026-12-24)
+records the projection checks for the stored pair. The
+[release candidate source renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
+records an earlier pair, and the earlier
 [Q7 GNN dependency review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
 records the projection checks for its predecessor pair.
 The [Q7 manuscript identity review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)
@@ -78,7 +81,17 @@ The software version, its citation and the paper have separate owners.
 | --- | --- |
 | Software | The top-level fields of [CITATION.cff](../../CITATION.cff) identify the prepared version and the [software concept](https://doi.org/10.5281/zenodo.23196891). |
 | Published paper | The preferred citation pairs version 2.1.0 with the [verified scholarly record](../fep_2_1_0_manuscript_archive.json). |
-| Preview | [config.yaml](../manuscript/config.yaml) declares `publication.status: preview`. The subtitle and the PDF subject identify the planned version. No DOI has been assigned or reserved for this edition. |
+| Final 2.2.0 edition | [config.yaml](../manuscript/config.yaml) declares `publication.status: final` and the reserved DOI `10.5281/zenodo.25614386`, a draft new version of the [scholarly concept](https://doi.org/10.5281/zenodo.19699233). The DOI resolves only after publication. |
+
+The PDF and offline companion attached to the `v2.2.0` GitHub release are the
+earlier preview. The release keeps those bytes. The scholarly deposit uses the
+final edition, rendered from the later commit that sets the DOI, together with
+the unchanged distributions and source archive of the tag.
+
+`FINAL_MANUSCRIPT_VERSION` and `FINAL_MANUSCRIPT_DOI` in
+[publication_metadata.py](../../src/fep_formal/output/publication_metadata.py)
+fix the only pair a final edition may declare. The version bump returns the
+manuscript to a preview without a DOI.
 
 When preparing a preview, keep `doi`, `doi_status` and `reserved_doi` out of
 the render configuration. The pinned template can print both a linked

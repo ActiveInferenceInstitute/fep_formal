@@ -1,3 +1,12 @@
+## Unreleased
+
+- Set the final 2.2.0 manuscript edition with the reserved, unpublished
+  scholarly DOI `10.5281/zenodo.25614386`. The edition checks accept only
+  that version and DOI on a final cover, still reject any DOI on a preview,
+  and the version bump returns the manuscript to a preview. The `v2.2.0` tag,
+  its release files and the preferred 2.1.0 citation are unchanged
+  ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
+
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
 - Add the [finite report lab](specs/mathematical-foundations/report-lab.html),

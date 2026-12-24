@@ -28,7 +28,7 @@ a:focus-visible, .table-scroll:focus-visible, .figure-full-size-link:focus-visib
 
 {{publication.author.affiliation}} · [{{publication.author.email}}](mailto:{{publication.author.email}}) · [ORCID]({{publication.author.orcid}})
 
-Every count in this document is computed at render time from one checkout. That checkout is `{{source.short_commit}}` (`git describe`: `{{source.describe}}`, committed {{source.commit_date}}, uncommitted changes present: `{{source.dirty}}`), rendered {{source.render_date}}, and its sources are browsable at [`{{source.published_ref}}`]({{publication.repository_url}}/tree/{{source.published_ref}}). This preview has no assigned manuscript DOI. The version and date on the title page describe the planned edition. Use the source commit above to reproduce the results. {{source.published_note}}
+Every count in this document is computed at render time from one checkout. That checkout is `{{source.short_commit}}` (`git describe`: `{{source.describe}}`, committed {{source.commit_date}}, uncommitted changes present: `{{source.dirty}}`), rendered {{source.render_date}}, and its sources are browsable at [`{{source.published_ref}}`]({{publication.repository_url}}/tree/{{source.published_ref}}). This is the 2.2.0 edition of the manuscript, identified by DOI [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). The date on the title page is the version date recorded for 2.2.0 in `CITATION.cff`. The edition was rendered from the source commit above, which follows the `v2.2.0` software release; use that commit to reproduce the results. {{source.published_note}}
 
 # Graphical Abstract {#sec:graphical_abstract}
 

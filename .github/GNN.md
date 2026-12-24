@@ -11,8 +11,12 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [release candidate source renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
-pairs that revision with FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7`.
+The [manuscript edition renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-edition-renewal-2026-12-24)
+pairs that revision with FEP `01072bc54e487fc73393e746852c670b406a9558`.
+Two of 323 FEP owners changed, both edition checks.
+
+The earlier [release candidate source renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
+paired it with FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7`.
 Five of 323 FEP owners changed: the two projection emitters correct their
 Lean declaration lines, namespace, and syntax path; two output/subprocess
 owners and the capture-journal core gained portable Windows atomic-write

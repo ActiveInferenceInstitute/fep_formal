@@ -230,11 +230,13 @@ The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
 which uses `schema_version: 1`. The current paired-source renewal binds 323
-FEP owners at `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7` and six GNN owners at
+FEP owners at `01072bc54e487fc73393e746852c670b406a9558` and six GNN owners at
 `84d551bb293f9749dcf01dc8b31162bdd1abbb54`. These revisions identify the
 reviewed sources. The later commits carrying the pin have separate identities.
 
-The [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
+The [manuscript edition renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-edition-renewal-2026-12-24)
+records the two owners changed for the final 2.2.0 manuscript.
+The earlier [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
 records the five changed FEP owners, the refreshed model signatures, the
 renewed scalar render provenance and proof manifest, and the correction of
 stale emitter annotations. The earlier [GNN dependency review](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
