@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/tmp/q7-render-30fk7xdz/FepLeanContinuousOU.md",
-    "/tmp/q7-render-30fk7xdz/rendered"
+    "/tmp/q7-render-45hah57t/FepLeanContinuousOU.md",
+    "/tmp/q7-render-45hah57t/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "4a09fe46ee5f93d78fdac552057d664fc9389a864fb9a3c7f88f6f28352113b2"
+    "sha256": "80778eb7025fc24d55be91b3039568db08eecf1161f440a5a1a0c3dbb5642674"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -188,7 +188,7 @@
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "d11cf33cd20e75369797c26490d89b9979522fd04c7ea50021ee51c72b95e6a6",
+      "src/fep_formal/output/release_bundle/_constants.py": "7ef59aafc88156ac25de7577e87a6bef52fda7c7248e22dc0b4b1b1f640e657d",
       "src/fep_formal/output/release_bundle/_core.py": "ba5476cd797690b1da802e66d99f160c562909192b572f5173adf2ccea71d962",
       "src/fep_formal/output/release_bundle/_identity.py": "30aaf981eb20d6cf74200f2f33f80dd64ff80e3a6466ed15ef9c13a6640fd0c6",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
@@ -521,7 +521,7 @@
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "d11cf33cd20e75369797c26490d89b9979522fd04c7ea50021ee51c72b95e6a6",
+      "src/fep_formal/output/release_bundle/_constants.py": "7ef59aafc88156ac25de7577e87a6bef52fda7c7248e22dc0b4b1b1f640e657d",
       "src/fep_formal/output/release_bundle/_core.py": "ba5476cd797690b1da802e66d99f160c562909192b572f5173adf2ccea71d962",
       "src/fep_formal/output/release_bundle/_identity.py": "30aaf981eb20d6cf74200f2f33f80dd64ff80e3a6466ed15ef9c13a6640fd0c6",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
@@ -692,7 +692,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "8073c3e3bc9040cbebfe6c69933f025c07129e44efc56c3fd51a5ad94b23cd29",
+  "source_pin_sha256": "4ef90da4eb0c20839ebe29f74770403eed722f443fabce11ba149f68814ec4a3",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }
