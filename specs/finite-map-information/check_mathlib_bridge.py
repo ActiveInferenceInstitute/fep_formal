@@ -157,7 +157,6 @@ BRIDGES = {
         "FEP.DeficiencyCertificate.rectangular_dual",
         "FEP.DeficiencyCertificate.blind_bit_dual",
     ),
-
     "MathlibRandomization": (
         "FEP.DeficiencyCertificate.actionCost_nonneg",
         "FEP.DeficiencyCertificate.decisionRisk_nonneg",
@@ -180,7 +179,6 @@ BRIDGES = {
         "FEP.DeficiencyCertificate.point_prior_is_insufficient",
         "FEP.DeficiencyCertificate.rectangular_risk_gap",
     ),
-
     "MathlibPosteriorOrder": (
         "FEP.DeficiencyCertificate.posteriorMean_fallback",
         "FEP.DeficiencyCertificate.simplexSet_convex",
@@ -200,7 +198,6 @@ BRIDGES = {
         "FEP.DeficiencyCertificate.fair_bits_incomparable",
         "FEP.DeficiencyCertificate.point_prior_obstruction",
     ),
-
     "MathlibRepeatedObservation": (
         "FEP.RepeatedObservation.forget_pair",
         "FEP.RepeatedObservation.bayesRisk_pair_le",
