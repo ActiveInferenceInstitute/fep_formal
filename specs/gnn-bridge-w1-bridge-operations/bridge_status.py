@@ -4,6 +4,7 @@
 Default: no writes. --refresh-digests is guarded Signature-only emission.
 The source pin is changed only by `fep-formal bridge pin --gnn-root PATH`.
 """
+
 from __future__ import annotations
 
 import argparse

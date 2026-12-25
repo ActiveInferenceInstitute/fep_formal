@@ -67,9 +67,13 @@ def repository_operation(project: dict):
 
     root = Path(project["repository_path"]).resolve(strict=True)
     top = execute(["git", "rev-parse", "--show-toplevel"], root)
-    if Path(top).resolve() != root or not Path(project["directory"]).resolve().is_relative_to(root):
+    if Path(top).resolve() != root or not Path(
+        project["directory"]
+    ).resolve().is_relative_to(root):
         raise ValueError("package is outside its repository")
-    common = execute(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], root)
+    common = execute(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], root
+    )
     path = Path(common) / "lean-workspace.lock"
     fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "r+") as lock:
