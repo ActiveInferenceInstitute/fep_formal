@@ -155,12 +155,12 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
     citation_path = tmp_path / "CITATION.cff"
     citation_path.write_text(
         citation_path.read_text(encoding="utf-8").replace(
-            "doi: 10.5281/zenodo.23607007", "doi: 10.0000/wrong"
+            "doi: 10.5281/zenodo.25614386", "doi: 10.0000/wrong"
         ),
         encoding="utf-8",
     )
     assert bundle_module._license_metadata_errors(tmp_path) == (
-        "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.23607007",
+        "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.25614386",
     )
 
     _write_release_metadata_fixture(tmp_path)
@@ -181,11 +181,12 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
         ("software", None),
         ("software", "10.5281/zenodo.19699233"),
         ("software", "10.5281/zenodo.23220027"),
-        ("software", "10.5281/zenodo.23607007"),
+        ("software", "10.5281/zenodo.25614386"),
         ("software", "10.5281/zenodo.23196892"),
         ("preferred", None),
         ("preferred", "10.5281/zenodo.19699233"),
         ("preferred", "10.5281/zenodo.23220027"),
+        ("preferred", "10.5281/zenodo.23607007"),
         ("preferred", "10.5281/zenodo.23196891"),
         ("preferred", "10.5281/zenodo.22072956"),
         ("preferred_url", None),
@@ -193,10 +194,10 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
         ("preferred_url", "https://doi.org/10.5281/zenodo.23220027"),
         ("preferred_url", "https://doi.org/10.5281/zenodo.23196891"),
         ("preferred_url", "https://doi.org/10.5281/zenodo.22072956"),
-        ("preferred_url", "http://doi.org/10.5281/zenodo.23607007"),
+        ("preferred_url", "http://doi.org/10.5281/zenodo.25614386"),
         ("preferred_version", None),
-        ("preferred_version", "2.2.0"),
-        ("manuscript", "10.5281/zenodo.23607007"),
+        ("preferred_version", "2.1.0"),
+        ("manuscript", "10.5281/zenodo.25614386"),
         ("manuscript", "10.5281/zenodo.19699233"),
         ("manuscript", "10.5281/zenodo.23220027"),
         ("manuscript", "10.5281/zenodo.23196891"),
@@ -217,7 +218,7 @@ def test_release_metadata_rejects_swapped_or_absent_doi_identity(
         error = "CITATION.cff software concept DOI must be 10.5281/zenodo.23196891"
     elif plane == "preferred_version":
         record, field = document["preferred-citation"], "version"
-        error = "CITATION.cff preferred-citation version must be 2.1.0"
+        error = "CITATION.cff preferred-citation version must be 2.2.0"
     elif plane == "manuscript":
         record, field = document["publication"], "doi"
         error = "the manuscript preview must omit DOI and reservation fields"
@@ -226,9 +227,9 @@ def test_release_metadata_rejects_swapped_or_absent_doi_identity(
         field = "url" if plane == "preferred_url" else "doi"
         error = (
             "CITATION.cff preferred-citation URL must be "
-            "https://doi.org/10.5281/zenodo.23607007"
+            "https://doi.org/10.5281/zenodo.25614386"
             if field == "url"
-            else "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.23607007"
+            else "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.25614386"
         )
     if replacement is None:
         record.pop(field)
@@ -269,8 +270,8 @@ def test_release_metadata_rejects_matching_but_wrong_manuscript_version(
     )
 
     assert bundle_module._license_metadata_errors(tmp_path) == (
-        "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.23607007",
-        "CITATION.cff preferred-citation URL must be https://doi.org/10.5281/zenodo.23607007",
+        "CITATION.cff preferred-citation DOI must be 10.5281/zenodo.25614386",
+        "CITATION.cff preferred-citation URL must be https://doi.org/10.5281/zenodo.25614386",
         "the manuscript preview must omit DOI and reservation fields",
     )
 

@@ -304,12 +304,12 @@ def _write_release_metadata_fixture(project_root: Path) -> None:
         "    affiliation: Active Inference Institute\n"
         "preferred-citation:\n"
         "  type: article\n"
-        '  version: "2.1.0"\n'
+        '  version: "2.2.0"\n'
         "  authors:\n"
         "    - *canonical-author\n"
         "  journal: Active Inference Journal\n"
-        "  doi: 10.5281/zenodo.23607007\n"
-        "  url: https://doi.org/10.5281/zenodo.23607007\n",
+        "  doi: 10.5281/zenodo.25614386\n"
+        "  url: https://doi.org/10.5281/zenodo.25614386\n",
         encoding="utf-8",
     )
     (project_root / "docs/manuscript/config.yaml").write_text(

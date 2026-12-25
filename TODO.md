@@ -22,7 +22,8 @@ size and predecessors are carried in the columns below.
 
 | ID | Outcome | Acceptance probe | Dependencies | Priority | Evidence source |
 | --- | --- | --- | --- | --- | --- |
-| REL-2.2 | Qualify and publish FEP Formal 2.2.0 from exact `main`. | Retain exact-source wheel and sdist pairs, the native manuscript and offline companion, all required platform evidence, and verified tag and release asset digests. | Patched build floor, source-bound custody and the required release matrix | P1 | [Issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308) · [Release procedure](docs/release.md) |
+
+No release row is open. New work enters as a linked Issue and row.
 
 The [mathematical work packages](specs/mathematical-foundations/README.md)
 describe the first lemma and boundary case for each proposed proof. Start
@@ -46,8 +47,9 @@ Linux, macOS and Windows installed-wheel matrix on the four supported CPython
 versions. [FEP Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0)
 is published from `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb` after
 [hosted run 51624859242](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51624859242)
-passed. Its scholarly deposit and closure review remain open in
-[issue #308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308).
+passed. Its manuscript is archived as
+[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386)
+([verified inventory](docs/fep_2_2_0_manuscript_archive.json)).
 
 ## Retired production-capture dependencies
 

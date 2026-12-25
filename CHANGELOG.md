@@ -1,6 +1,11 @@
 ## Unreleased
 
-- Set the final 2.2.0 manuscript edition with the reserved, unpublished
+- Record the published 2.2.0 scholarly archive
+  [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386) and its verified
+  11-file public inventory, and move the preferred citation from 2.1.0 to 2.2.0
+  ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
+
+- Set the final 2.2.0 manuscript edition with the then-reserved
   scholarly DOI `10.5281/zenodo.25614386`. The edition checks accept only
   that version and DOI on a final cover, still reject any DOI on a preview,
   and the version bump returns the manuscript to a preview. The `v2.2.0` tag,
