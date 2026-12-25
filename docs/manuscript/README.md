@@ -29,12 +29,12 @@ proofs have their own [source map](../../specs/mathematical-foundations/README.m
 
 ## Build and identify the manuscript
 
-This checkout renders the **final 2.2.0 edition**, dated 2026-12-01, with the
-reserved DOI `10.5281/zenodo.25614386`. That DOI resolves only after the
-owner publishes the scholarly deposit. Until then, cite the [published 2.1.0
-paper](https://doi.org/10.5281/zenodo.23607007) with the versioned
-`preferred-citation` in [CITATION.cff](../../CITATION.cff). The PDF attached
-to the `v2.2.0` GitHub release is the earlier preview without a DOI.
+This checkout renders the **final 2.2.0 edition**, dated 2026-12-01, with DOI
+[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). Cite the
+[published paper](../fep_2_2_0_manuscript_archive.json) with the versioned
+`preferred-citation` in [CITATION.cff](../../CITATION.cff). A later render has
+its own source commit and bytes; the archive holds the published PDF. The PDF
+attached to the `v2.2.0` GitHub release is the earlier preview without a DOI.
 
 `publication.status` and `publication.doi` in [config.yaml](config.yaml)
 declare the edition, and the PDF subject in [preamble.md](preamble.md) repeats

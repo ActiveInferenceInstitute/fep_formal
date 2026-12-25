@@ -1,0 +1,103 @@
+{
+  "annotated_tag_object": "533a1c1e1868ca2b43139b43fb9252533cfd0183",
+  "anonymous_downloads_match_accepted_payload": true,
+  "checked_date": "2026-12-24",
+  "claim_boundary": "Archival verification of existing accepted source and manuscript bytes only. No new proof, strict provider execution, production capture or generated-runner execution is established.",
+  "doi": "10.5281/zenodo.25614386",
+  "doi_resolution_verified": true,
+  "file_count": 11,
+  "files": [
+    {
+      "bytes": 2112,
+      "filename": "CITATION.cff",
+      "md5": "b36d0ad949fa4e2d5aa87d523a869c64",
+      "sha256": "44426ab3e73a08b92c8766405ea61c5932208171bc147a8b545bc17c2a2de540",
+      "source_url": "https://zenodo.org/records/25614386/files/CITATION.cff?download=1"
+    },
+    {
+      "bytes": 42501265,
+      "filename": "FEP_Formal-2.2.0-offline-companion.zip",
+      "md5": "4fe8c2a715906177a62fc1d8bcc47a52",
+      "sha256": "75fde73384afce9f3255cd2f856ccde56885fa9ca10e49c12027326d8de68706",
+      "source_url": "https://zenodo.org/records/25614386/files/FEP_Formal-2.2.0-offline-companion.zip?download=1"
+    },
+    {
+      "bytes": 36960362,
+      "filename": "FEP_Formal-2.2.0-source.zip",
+      "md5": "134c839451901b66e15ac445196a0bd6",
+      "sha256": "17ce150b765203bd59bb3d57c8cb473d4c0890c4722077fe60e40549b53d639c",
+      "source_url": "https://zenodo.org/records/25614386/files/FEP_Formal-2.2.0-source.zip?download=1"
+    },
+    {
+      "bytes": 9458266,
+      "filename": "FEP_Formal-2.2.0.pdf",
+      "md5": "7d217637c5d51f8cd7b8e52d190853ac",
+      "sha256": "64dbad3f3cc9ac4712eb9daac8617f4194d853816e2e5bf2e9fdb54bf4589118",
+      "source_url": "https://zenodo.org/records/25614386/files/FEP_Formal-2.2.0.pdf?download=1"
+    },
+    {
+      "bytes": 2215,
+      "filename": "LICENSE",
+      "md5": "5a8b2c503ef835b86bfbb11d95d4bfdc",
+      "sha256": "f32d813f7c6c5dcb85ee1713942b7b14a581526bf46a6be6950c02aaf33a467e",
+      "source_url": "https://zenodo.org/records/25614386/files/LICENSE?download=1"
+    },
+    {
+      "bytes": 910,
+      "filename": "SHA256SUMS",
+      "md5": "870f6048742703f5a3ae6b395aaf207c",
+      "sha256": "3a434c9461232921f3d4002603d93118809578add45de6d7574e0312d60f9b86",
+      "source_url": "https://zenodo.org/records/25614386/files/SHA256SUMS?download=1"
+    },
+    {
+      "bytes": 1512343,
+      "filename": "fep_formal-2.2.0-py3-none-any.whl",
+      "md5": "5f92af1d3a4e9890f517b4c6a65a72da",
+      "sha256": "45ec4a50a5f2e38902a37c59c9168b744ef635c62e09a7c3203ffd29b14d7764",
+      "source_url": "https://zenodo.org/records/25614386/files/fep_formal-2.2.0-py3-none-any.whl?download=1"
+    },
+    {
+      "bytes": 2055631,
+      "filename": "fep_formal-2.2.0.tar.gz",
+      "md5": "d85eb2489a530a6e42ba8cca6db15277",
+      "sha256": "47e734e2bf0c75b5982816e65211bd3d7b64fa5e654c02de74082efd88ccf02b",
+      "source_url": "https://zenodo.org/records/25614386/files/fep_formal-2.2.0.tar.gz?download=1"
+    },
+    {
+      "bytes": 1447,
+      "filename": "fep_lean-2.2.0-py3-none-any.whl",
+      "md5": "0019c1d095f1ffe34a11aad41ba9be6f",
+      "sha256": "470c0d00a0292d852253fe8d960195ffd36258745afa752eb79049ebb8a25100",
+      "source_url": "https://zenodo.org/records/25614386/files/fep_lean-2.2.0-py3-none-any.whl?download=1"
+    },
+    {
+      "bytes": 3249,
+      "filename": "fep_lean-2.2.0.tar.gz",
+      "md5": "f4794264e6564b09052db94e1f25f180",
+      "sha256": "d08d7719ce6be34c32facecdf23dbdcbc6fc9b8250b1cf2d1c80085b2681a827",
+      "source_url": "https://zenodo.org/records/25614386/files/fep_lean-2.2.0.tar.gz?download=1"
+    },
+    {
+      "bytes": 1111,
+      "filename": "publication-observation.json",
+      "md5": "80f585e3253ff346c428d4648b115986",
+      "sha256": "24bbab73754c5517ae1a5623610d184e90f498eca1f8a0150c60a4a5e3543b4b",
+      "source_url": "https://zenodo.org/records/25614386/files/publication-observation.json?download=1"
+    }
+  ],
+  "historical_manuscript_records_preserved": true,
+  "manuscript_commit": "b9148a529d7c8f26430a3ed2c4577424abbbcd8c",
+  "manuscript_tree": "e526c44413617f083230e4ab24942c434a353998",
+  "metadata_bookends_equal": true,
+  "publication_date": "2026-12-01",
+  "record": "https://zenodo.org/records/25614386",
+  "release": "https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0",
+  "schema": "fep-formal-public-scholarly-archive-v1",
+  "scholarly_concept_doi": "10.5281/zenodo.19699233",
+  "software_source_doi": "10.5281/zenodo.25609060",
+  "source_commit": "1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb",
+  "source_tree": "ca1544dacdc7c86ccdf4fa9bee94bdc2c555bafe",
+  "status": "published_public_metadata_doi_and_all_files_verified",
+  "total_bytes": 92498911,
+  "version": "2.2.0"
+}

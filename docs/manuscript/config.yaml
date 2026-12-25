@@ -25,8 +25,7 @@ paper:
 # The canonical cover author is projected from CITATION.cff during rendering.
 
 publication:
-  # Final 2.2.0 edition with the DOI reserved under the scholarly concept.
-  # CITATION.cff cites the published edition until this deposit is verified.
+  # Published 2.2.0 edition under the scholarly concept DOI.
   status: final
   doi: "10.5281/zenodo.25614386"
   journal: "Active Inference Journal"

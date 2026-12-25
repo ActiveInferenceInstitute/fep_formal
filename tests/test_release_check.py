@@ -1260,8 +1260,8 @@ def test_bump_rewrites_every_gated_file_and_leaves_only_expected_gaps(
     assert "doi" not in config["publication"]
     citation = yaml.safe_load((root / "CITATION.cff").read_text(encoding="utf-8"))
     preferred = citation["preferred-citation"]
-    assert preferred["version"] == "2.1.0"
-    assert preferred["doi"] == "10.5281/zenodo.23607007"
+    assert preferred["version"] == "2.2.0"
+    assert preferred["doi"] == "10.5281/zenodo.25614386"
     errors = check.metadata_errors(root)
     # Only the maintainer-owned steps remain: uv.lock and the changelog section.
     assert len(errors) == 2

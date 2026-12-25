@@ -35,9 +35,9 @@ _CANONICAL_LICENSE = "CC-BY-4.0"
 _CANONICAL_PUBLICATION_DOI = "10.5281/zenodo.19699233"
 
 # Preferred scholarly citation, fixed to the edition in
-# docs/fep_2_1_0_manuscript_archive.json independently of software bumps.
-_PUBLISHED_MANUSCRIPT_VERSION = "2.1.0"
-_PUBLISHED_MANUSCRIPT_DOI = "10.5281/zenodo.23607007"
+# docs/fep_2_2_0_manuscript_archive.json independently of software bumps.
+_PUBLISHED_MANUSCRIPT_VERSION = "2.2.0"
+_PUBLISHED_MANUSCRIPT_DOI = "10.5281/zenodo.25614386"
 
 _CANONICAL_SOFTWARE_CONCEPT_DOI = "10.5281/zenodo.23196891"
 
