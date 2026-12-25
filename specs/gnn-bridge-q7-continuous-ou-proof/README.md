@@ -814,3 +814,14 @@ Both emitted model documents differ only in their FEP source signatures. The
 scalar JAX render and the Lean probe are byte-identical. The proof manifest
 binds the new input and render provenance. Earlier native receipts remain
 bound to their source pairs. No generated runner was executed.
+
+## Manuscript citation renewal (2026-12-24)
+
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) now
+pairs FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` with GNN
+`84d551bb293f9749dcf01dc8b31162bdd1abbb54`. One of 323 FEP owner files changed:
+`src/fep_formal/output/release_bundle/_constants.py`, which names the published
+2.2.0 manuscript as the preferred citation. All six GNN owner hashes stayed
+fixed. The scalar JAX render and the Lean probe are byte-identical, and earlier
+native receipts remain bound to their source pairs. No generated runner was
+executed.

@@ -224,7 +224,12 @@ and distribution evidence. Later source changes require fresh qualification.
 The [current GNN source-pair guide](docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)
 records the later source revisions and the scope of their qualification.
 
-The published [2.1.0 manuscript archive](https://doi.org/10.5281/zenodo.23607007)
+The published [2.2.0 manuscript archive](https://doi.org/10.5281/zenodo.25614386)
+contains the final PDF, offline companion, wheel and source distributions,
+exact tagged source, citation, license, checksums and publication observation.
+All 11 public downloads match the [recorded inventory](docs/fep_2_2_0_manuscript_archive.json).
+
+The earlier [2.1.0 manuscript archive](https://doi.org/10.5281/zenodo.23607007)
 contains the accepted PDF, offline companion, ordinary wheel/source
 distributions, exact tagged source, citation, license, checksums and publication
 observation. All nine anonymous public downloads were verified against their

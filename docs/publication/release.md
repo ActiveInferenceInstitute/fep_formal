@@ -28,8 +28,8 @@ description and `meta.updated` carry the 2.2.0 identity dated
 [published FEP_Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0),
 released on 2026-12-24 from source `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb`.
 Its software archive is [10.5281/zenodo.25609060](https://doi.org/10.5281/zenodo.25609060).
-The scholarly deposit in Step 8 is an unpublished draft with the reserved DOI
-`10.5281/zenodo.25614386`. Publishing it needs separate owner approval.
+The scholarly deposit in Step 8 was published on 2026-12-24 as
+[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386).
 
 The initial preparation recorded GNN 5.4.1 checkpoint
 `3f507ea140987e07da39f7b25aef9d3d29d8423f`. The
@@ -44,7 +44,7 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `01072bc54e487fc73393e746852c670b406a9558` and GNN
+names FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` and GNN
 `84d551bb293f9749dcf01dc8b31162bdd1abbb54`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
@@ -54,7 +54,7 @@ and a fresh native Q7 receipt compiled and independently verified against that
 same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
-The [Q7 manuscript edition renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-edition-renewal-2026-12-24)
+The [Q7 manuscript citation renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 records the projection checks for the stored pair. The
 [release candidate source renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
 records an earlier pair, and the earlier
@@ -80,11 +80,11 @@ The software version, its citation and the paper have separate owners.
 | Record | Identity for this source |
 | --- | --- |
 | Software | The top-level fields of [CITATION.cff](../../CITATION.cff) identify the prepared version and the [software concept](https://doi.org/10.5281/zenodo.23196891). |
-| Published paper | The preferred citation pairs version 2.1.0 with the [verified scholarly record](../fep_2_1_0_manuscript_archive.json). |
-| Final 2.2.0 edition | [config.yaml](../manuscript/config.yaml) declares `publication.status: final` and the reserved DOI `10.5281/zenodo.25614386`, a draft new version of the [scholarly concept](https://doi.org/10.5281/zenodo.19699233). The DOI resolves only after publication. |
+| Published paper | The preferred citation pairs version 2.2.0 with the [verified scholarly record](../fep_2_2_0_manuscript_archive.json). |
+| Final 2.2.0 edition | [config.yaml](../manuscript/config.yaml) declares `publication.status: final` and DOI [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386), a version of the [scholarly concept](https://doi.org/10.5281/zenodo.19699233). |
 
 The PDF and offline companion attached to the `v2.2.0` GitHub release are the
-earlier preview. The release keeps those bytes. The scholarly deposit uses the
+earlier preview. The release keeps those bytes. The scholarly deposit holds the
 final edition, rendered from the later commit that sets the DOI, together with
 the unchanged distributions and source archive of the tag.
 
@@ -357,6 +357,15 @@ citation. The manuscript DOI identifies its exact scholarly version under the
 scholarly concept. For v1.6.0 the published version is
 `10.5281/zenodo.23220027`. Keep the scholarly concept, scholarly version and
 software concept distinct; do not describe the two histories as one version chain.
+The [2.2.0 scholarly record](https://doi.org/10.5281/zenodo.25614386)
+was published and independently checked on 2026-12-24. All 11 public files
+(92,498,911 bytes) match the accepted payload, and DOI resolution, version
+metadata and the checksum inventory passed. The 412-page PDF has SHA-256
+`64dbad3f3cc9ac4712eb9daac8617f4194d853816e2e5bf2e9fdb54bf4589118`.
+The [2.2.0 archive verification](../fep_2_2_0_manuscript_archive.json)
+records all filenames, sizes and SHA-256 hashes. Its software source archive is
+[10.5281/zenodo.25609060](https://doi.org/10.5281/zenodo.25609060).
+
 The [2.1.0 scholarly record](https://doi.org/10.5281/zenodo.23607007)
 was published and independently checked on 2026-10-26. All nine public files
 (57,016,395 bytes) match the accepted source `96bf714` payload; DOI resolution,

@@ -43,11 +43,11 @@ keywords:
   - continuous-time Markov chains
 preferred-citation:
   type: article
-  version: "2.1.0"
+  version: "2.2.0"
   title: "Towards Lean 4 Formalization of the Free Energy Principle: AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics"
   authors:
     - *canonical-author
   year: 2026
   journal: "Active Inference Journal"
-  doi: "10.5281/zenodo.23607007"
-  url: "https://doi.org/10.5281/zenodo.23607007"
+  doi: "10.5281/zenodo.25614386"
+  url: "https://doi.org/10.5281/zenodo.25614386"

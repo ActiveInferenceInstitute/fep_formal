@@ -166,20 +166,20 @@ def _preview_config() -> tuple[Path, dict[str, Any]]:
     return root, config
 
 
-def test_final_edition_carries_only_its_reserved_doi() -> None:
-    """The archived 2.1.0 DOI and the reserved 2.2.0 DOI stay separate."""
+def test_final_edition_matches_its_verified_archive() -> None:
+    """The final edition, its archive and the preferred citation share one DOI."""
     import json
 
     root = Path(__file__).resolve().parents[1]
-    archive = json.loads((root / "docs/fep_2_1_0_manuscript_archive.json").read_bytes())
+    archive = json.loads((root / "docs/fep_2_2_0_manuscript_archive.json").read_bytes())
     citation = yaml.safe_load((root / "CITATION.cff").read_bytes())
     source = (root / "docs/manuscript/config.yaml").read_bytes()
     config = yaml.safe_load(project_cover_author(source, root))
     paper = config["paper"]
     assert archive["doi_resolution_verified"]
     assert archive["anonymous_downloads_match_accepted_payload"]
-    assert archive["version"] == "2.1.0"
-    assert archive["doi"] == "10.5281/zenodo.23607007"
+    assert archive["version"] == FINAL_MANUSCRIPT_VERSION
+    assert archive["doi"] == FINAL_MANUSCRIPT_DOI
     assert paper["version"] == citation["version"] == FINAL_MANUSCRIPT_VERSION
     preferred = citation["preferred-citation"]
     assert preferred["doi"] == archive["doi"]
@@ -191,7 +191,7 @@ def test_final_edition_carries_only_its_reserved_doi() -> None:
     assert FINAL_MANUSCRIPT_DOI == "10.5281/zenodo.25614386"
     assert "Preview" not in paper["subtitle"]
     for identifier in (
-        archive["doi"],
+        "10.5281/zenodo.23607007",
         archive["scholarly_concept_doi"],
         archive["software_source_doi"],
         citation["doi"],

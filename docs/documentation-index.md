@@ -37,6 +37,7 @@ Alphabetical paths to authored documentation and public evidence views. The
 - [development/testing.md](development/testing.md)
 - [documentation-index.md](documentation-index.md)
 - [fep_2_1_0_manuscript_archive.json](fep_2_1_0_manuscript_archive.json)
+- [fep_2_2_0_manuscript_archive.json](fep_2_2_0_manuscript_archive.json)
 - [formal-kernel-dashboard.html](formal-kernel-dashboard.html)
 - [formal-kernel-dashboard.svg](formal-kernel-dashboard.svg)
 - [formalism-atlas.html](formalism-atlas.html)
