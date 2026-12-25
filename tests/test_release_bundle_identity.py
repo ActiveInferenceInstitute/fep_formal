@@ -322,8 +322,8 @@ def test_release_metadata_retains_each_scholarly_concept_guard(
     [
         (
             "CITATION.cff",
-            'version: "2.2.0"',
-            'version: "1.2.0"',
+            '\nversion: "2.2.0"',
+            '\nversion: "1.2.0"',
             "CITATION.cff version must be 2.2.0",
         ),
         (
