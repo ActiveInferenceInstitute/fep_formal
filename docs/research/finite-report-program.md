@@ -43,6 +43,7 @@ current output.
 | What if asymmetric costs meet report-marginal contamination? | [Asymmetric costs under marginal contamination](../../specs/mathematical-foundations/safe-asymmetric-marginal-report.md) | [SafeAsymmetricMarginalReport.lean](../../specs/mathematical-foundations/SafeAsymmetricMarginalReport.lean) | [check_safe_asymmetric_marginal_report.py](../../specs/mathematical-foundations/check_safe_asymmetric_marginal_report.py) |
 | What if the source law is uncertain? | [Source error and replacement](../../specs/mathematical-foundations/radius-report.md) | [RadiusReport.lean](../../specs/mathematical-foundations/RadiusReport.lean) | [check_radius_report.py](../../specs/mathematical-foundations/check_radius_report.py) |
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
+| When does reporting preserve policy selection? | [Lossless report selection](../../specs/mathematical-foundations/report-selection.md) | [ReportSelection.lean](../../specs/mathematical-foundations/ReportSelection.lean) | [ReportSelectionChecks.lean](../../specs/mathematical-foundations/ReportSelectionChecks.lean) |
 
 The [finite recovery and feedback links](#finite-recovery-and-feedback-links)
 connect the same primitives to reconstruction tests, adaptive simulation, and
@@ -624,6 +625,42 @@ only that pair of laws. The path comparison concerns forward and aligned
 reverse experiments with a separately specified physical reversal; it does
 not assign a heat interpretation. A local report channel does not imply that a
 quantized encoder of a continuous flow inherits its exponential decay rate.
+
+## Lossless report selection
+
+**Question.** When does a finite report preserve the policy comparisons and
+selection of the original model?
+
+**Finite model and assumptions.** `FEP.ReportSelection.LosslessReport M G`
+requires full support of a finite generative model, preservation of every
+policy's predicted outcome law and the preference law by the report kernel,
+and a deterministic decoder recovering each policy's predicted state
+experiment. The carrier and report kernel are finite throughout.
+
+**Main Lean declarations.** Namespace `FEP.ReportSelection` in
+[ReportSelection.lean](../../specs/mathematical-foundations/ReportSelection.lean):
+`fullSupport_report_of_lossless`, `efe_report_eq`,
+`report_preserves_efe_order`, `report_preserves_policy_posterior`, and
+`report_preserves_selected_policy`.
+
+**Sharp boundary.** A lossless report has zero distortion: preference change
+vanishes because both outcome and preference laws are fixed, and information
+loss vanishes because each state experiment is recoverable. Therefore expected
+free energy, pairwise order, the Boltzmann posterior at every precision, and
+every finite minimizer are preserved exactly. The companion
+[policy distortion](../../specs/mathematical-foundations/policy-distortion.md)
+guide supplies the lossy counterexample: preserving state decisions alone
+does not preserve expected free energy or policy odds.
+
+**Check.** [ReportSelectionChecks.lean](../../specs/mathematical-foundations/ReportSelectionChecks.lean)
+requests the axioms of all five public theorems, and the module is part of the
+`observations` replay group. The expected dependency set is `propext`,
+`Classical.choice`, and `Quot.sound`, with no `sorryAx`.
+
+**Scope limits.** The theorem is a finite exact preservation statement under
+its explicit full-support, law-preservation, and recovery assumptions. It does
+not classify lossy reports, establish a stochastic-process limit, or change
+the repository's external registration or confirmation gates.
 
 ## Finite recovery and feedback links
 

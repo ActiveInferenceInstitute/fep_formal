@@ -208,7 +208,10 @@ validation behavior. [Pipeline usage](../docs/development/pipeline.md) gives ope
 
 ## Release
 
-The current software release is [**2.2.0**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0).
+The current software release is [**2.3.0**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.3.0).
+It adds the lossless finite report-selection bridge and the associated replay
+and axiom-audit coverage; the previous [**2.2.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0)
+remains available.
 The earlier [**2.1.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0) coordinates with
 [GNN 5.0.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1)
 and [GEO-INFER 0.4.0](https://github.com/ActiveInferenceInstitute/GEO_INFER/releases/tag/v0.4.0). It includes seven
