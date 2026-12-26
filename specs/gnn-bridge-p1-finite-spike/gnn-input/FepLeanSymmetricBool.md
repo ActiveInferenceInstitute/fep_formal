@@ -147,7 +147,7 @@ no planning depth, no precision modulation.
 
 ## Signature
 source_repository: fep_lean
-source_commit: 18c9657eeaa9244808ddef15d2da3fcfd05ea1e5
+source_commit: 0e32b259fee25c537d9a9d9d49ad995cee2163a8
 pipeline_repository: GeneralizedNotationNotation
 pipeline_commit: 16188499178b1c6249eb16315900a8961108b850
 lean_module: lean/FepSketches/active_inference.lean

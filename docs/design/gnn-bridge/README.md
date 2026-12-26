@@ -229,14 +229,15 @@ the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-c
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-which uses `schema_version: 1`. The current paired-source renewal binds 323
-FEP owners at `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` and six GNN owners at
-`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`. These revisions identify the
+which uses `schema_version: 1`. The current paired-source renewal binds 321
+FEP owners at `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and six GNN owners at
+`16188499178b1c6249eb16315900a8961108b850`. These revisions identify the
 reviewed sources. The later commits carrying the pin have separate identities.
 
 The [rewritten history renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
 maps the previous pair to the commits that replaced it on 24 December 2026 and
-links the hosted Lean run for the current pair. No owner hash changed.
+links the hosted Lean run for the current pair. It also records the section
+added to the GNN syntax reference, the one owner whose hash changed.
 The earlier [manuscript citation renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 records the one owner changed for the published 2.2.0 citation.
 The earlier [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)

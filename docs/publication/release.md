@@ -44,8 +44,8 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` and GNN
-`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`. The commit references and owner
+names FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and GNN
+`16188499178b1c6249eb16315900a8961108b850`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
 Before treating a release candidate as a qualified pair, require matching W2

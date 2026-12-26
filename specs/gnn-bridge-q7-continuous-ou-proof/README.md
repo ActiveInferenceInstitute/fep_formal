@@ -829,32 +829,44 @@ executed.
 ## Rewritten history renewal (2026-12-25)
 
 Both repositories rewrote their Git history on 24 December 2026, so the two
-commits in the previous record are no longer on either `main` branch. The
-[W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) now pairs
-FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` with GNN
-`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`.
+commits in the previous record are no longer on either `main` branch.
 
 | Repository | Commit before the rewrite | Same files after the rewrite |
 | --- | --- | --- |
 | FEP_Formal | `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` | `0f72f18ab9a8311c1d9286d840717b8a1d5a156e` |
 | GNN | `84d551bb293f9749dcf01dc8b31162bdd1abbb54` | `fa2562186e62a7ec8061a18c09edf4bf2ea776d7` |
 
-The FEP half of the pin moves on to a later commit on `main`. None of the 323
-FEP owner hashes or the six GNN owner hashes changed. Both model documents
-differ only in their source signatures. The scalar JAX render, the scaffold
-and the Lean probe are byte-identical. The proof manifest binds the new input
-and render provenance.
+The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) now
+pairs FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` with GNN
+`16188499178b1c6249eb16315900a8961108b850`, GNN's `main` on 25 December.
+Compared with the previous record:
 
-[Source-pair qualification run 51874802281](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51874802281)
-checked out this pair on a GitHub-hosted Linux runner. It
-installed Lean 4.37.1 with the pinned Mathlib, compiled the twelve static
-statements and checked the new native receipt in a separate step. The verifier rejects errors, warnings,
-`sorry` and any axiom outside its allowed list. The runner recorded its own
-four-interpreter observation in its workspace; the committed observation is
-unchanged.
+- **FEP:** none of the 321 owner hashes changed. The record has held 321 files
+  since the OpenGauss client was removed on 23 December; the two sections above
+  still say 323.
+- **GNN:** one of six owner hashes changed, `docs/gnn/gnn_syntax.md`. GNN added
+  a section on matrices kept in a separate NumPy file, written `@file(...)`.
+  Neither bridge model uses that form, and no existing line of the page
+  changed. The [W1 syntax pin](../gnn-bridge-w1-bridge-operations/syntax-pin.json)
+  records the new hash.
+
+Both model documents differ only in their source signatures. The scalar JAX
+render, the scaffold and the Lean probe are byte-identical. The proof manifest
+binds the new input and render provenance.
+
+[Source-pair qualification run 51875888436](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51875888436)
+checked out this pair on a GitHub-hosted Linux runner. It installed Lean 4.37.1
+with the pinned Mathlib, compiled the twelve static statements and checked the
+new native receipt with a second command. The verifier rejects errors,
+warnings, `sorry` and any axiom outside its allowed list. The runner recorded
+its own four-interpreter observation in its workspace; the committed
+observation is unchanged.
+[Run 51874802281](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51874802281)
+passed the same steps for FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` and
+the renamed GNN commit in the table.
 
 The receipt is `native-q7.json` in the run's artifact, which GitHub keeps until
 26 March 2027. The artifact's SHA-256 is
-`54ed3cbb13c210d8ea1b6eaaf6a8dff8db65734e6560ad084472edd4f501f0fc`.
+`a64d0cc423730d75cda7bb9b1c14078ae7d664fa91f44f4071202171e660c693`.
 Earlier receipts and sections keep the commit names they recorded. No
 generated runner was executed.
