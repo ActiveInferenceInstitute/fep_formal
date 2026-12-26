@@ -893,16 +893,8 @@ def test_native_shadow_selection_refuses_nonboolean_or_default_enabled_input(
         _assert_native_shadow_selection_is_explicit(workflow)
 
 
-_FORMAT_SPEC_ROOTS = (
-    "specs/openai-math-methods",
-    "specs/cascadia-experiments",
-    "specs/gnn-runner-execution",
-    "specs/publication-browser-acceptance",
-    "specs/identity-cutover",
-)
-_FORMAT_COMMAND = "uv run ruff format --check src tests scripts docs " + " ".join(
-    _FORMAT_SPEC_ROOTS
-)
+_FORMAT_SPEC_ROOTS = (".",)
+_FORMAT_COMMAND = "uv run ruff format --check ."
 
 
 def _gate_command_flat(commands: dict[str, list[str]] | None = None) -> list[str]:
@@ -1142,3 +1134,41 @@ def test_source_pair_checks_committed_pin_before_refresh(tmp_path, drift) -> Non
         for path in tmp_path.rglob("*")
         if path.is_file()
     }
+
+
+def test_format_gate_covers_every_non_vendored_python_tree(tmp_path: Path) -> None:
+    """The format arm scans the repository root, so active spec tooling is covered."""
+    config = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "run uv run ruff format --check ." in (
+        PROJECT_ROOT / "scripts/gate.sh"
+    ).read_text(encoding="utf-8")
+    # An unformatted file in a slice-local specs tree must fail the same root scan.
+    (tmp_path / "pyproject.toml").write_text(config, encoding="utf-8")
+    active = tmp_path / "specs/capture-roster-guard/unformatted.py"
+    active.parent.mkdir(parents=True)
+    active.write_text("value = [1,2,3]\n", encoding="utf-8")
+    command = [
+        sys.executable,
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        ".",
+        "--no-cache",
+    ]
+    result = subprocess.run(
+        command, cwd=tmp_path, capture_output=True, text=True, timeout=60, check=False
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    # The checked-in tree passes under the same command.
+    clean = subprocess.run(
+        command,
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert clean.returncode == 0, clean.stdout + clean.stderr

@@ -30,9 +30,7 @@ DEFAULT_STORE = Path("~/.cache/fep-lean/lean-build")
 CACHE_MISS_VERDICT = "some files were not found in the cache"
 TOOLCHAIN_PIN_RE = re.compile(r"^leanprover/lean4:v(?P<version>\d+\.\d+\.\d+)$")
 MATHLIB_TAG_RE = re.compile(r"^v(?P<version>\d+\.\d+\.\d+)$")
-MATHLIB_REQUIRE_RE = re.compile(
-    r'mathlib4\.git"\s*@\s*"(?P<tag>v\d+\.\d+\.\d+)"'
-)
+MATHLIB_REQUIRE_RE = re.compile(r'mathlib4\.git"\s*@\s*"(?P<tag>v\d+\.\d+\.\d+)"')
 REPAIR = (
     "Inspect git diff -- lean/lean-toolchain lean/lakefile.lean "
     "lean/lake-manifest.json uv.lock; preserve intentional edits, then restore "
@@ -151,7 +149,9 @@ def validate_pins(snapshot: dict[Path, bytes]) -> str:
         raise PinError("lakefile.lean does not pin exactly one Mathlib release tag")
     tag = tags[0]
     if tag != "v" + pinned_semver:
-        raise PinError(f"toolchain pin {pinned_semver} does not match Mathlib tag {tag}")
+        raise PinError(
+            f"toolchain pin {pinned_semver} does not match Mathlib tag {tag}"
+        )
     try:
         manifest = json.loads(snapshot[lean_dir / "lake-manifest.json"].decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError) as exc:
@@ -167,7 +167,9 @@ def validate_pins(snapshot: dict[Path, bytes]) -> str:
             or package.get("type") != "git"
             or not re.fullmatch(r"[0-9a-f]{40}", str(package.get("rev", "")))
         ):
-            raise PinError(f"manifest package is not a pinned git revision: {package!r}")
+            raise PinError(
+                f"manifest package is not a pinned git revision: {package!r}"
+            )
     mathlib = [package for package in packages if package.get("name") == "mathlib"]
     if len(mathlib) != 1 or mathlib[0].get("inputRev") != tag:
         raise PinError(
@@ -333,7 +335,9 @@ def run_build_aggregate(
     if result.returncode != 0:
         combined = ((result.stdout or "") + (result.stderr or "")).strip()
         print(combined[-2000:], file=sys.stderr)
-        raise PinError("`lake --wfail build FepSketches` failed; not starting the wrapped command")
+        raise PinError(
+            "`lake --wfail build FepSketches` failed; not starting the wrapped command"
+        )
 
 
 def fail(message: str) -> int:
@@ -382,7 +386,9 @@ def main(argv: list[str]) -> int:
             pinned_semver,
         )
         run_cache_get(
-            run_lake(["lake", "--wfail", "exe", "cache", "get"], lean_dir, env, snapshot)
+            run_lake(
+                ["lake", "--wfail", "exe", "cache", "get"], lean_dir, env, snapshot
+            )
         )
         if not args.skip_build:
             run_build_aggregate(lean_dir, env, snapshot)

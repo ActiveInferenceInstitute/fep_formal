@@ -99,7 +99,10 @@ to a GitHub Issue; file one when the owner wants the work scheduled.
   `specs/gnn-bridge-p3-certificates/certify.py`,
   `specs/gnn-bridge-w1-bridge-operations/bridge_status.py` and
   `specs/h3-reference-study/bundle_study.py`, all outside the arm's directory
-  list; widening that list would turn the arm red.
+  list. **Resolved 2026-12-25 (#455):** those files (and the other active spec
+  files the whole-tree check found) are formatted, and the lint arm now runs
+  `ruff format --check .` over the repository root, using only the declared
+  historical/generated/pinned-input exclusions in `pyproject.toml`.
 - **Coverage-table mapping corrected.** The [original requirement
   coverage](#original-requirement-coverage-and-closure) table now separates
   historical dependencies, accepted scope, and remaining owners/evidence.

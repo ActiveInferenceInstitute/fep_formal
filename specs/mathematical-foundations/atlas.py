@@ -324,7 +324,9 @@ def paths(fig, data):
 def choice(fig, data):
     ax = axes(fig, (0.118, 0.19, 0.802, 0.713))
     ax.set(xlim=(-0.116, 1.12), ylim=(-0.045, 1.05))
-    for row, name, color in zip(data["choices"], ("A", "B"), (INK, ACCENT), strict=True):
+    for row, name, color in zip(
+        data["choices"], ("A", "B"), (INK, ACCENT), strict=True
+    ):
         values = [row["fine"], row["coarse"]]
         ax.plot([0, 1], values, color=color, lw=2.7, marker="o", markersize=8)
         for x, v in enumerate(values):

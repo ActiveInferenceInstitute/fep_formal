@@ -982,7 +982,9 @@ def reproduce(
             # without rewriting original source keys in a historical bundle.
             package_root, namespace = (
                 Path(location["purelib"]),
-                "fep_formal" if "src/fep_formal/__init__.py" in installed_sources else "fep_lean",
+                "fep_formal"
+                if "src/fep_formal/__init__.py" in installed_sources
+                else "fep_lean",
             )
             require(
                 package_root.is_relative_to(environment)
@@ -1016,7 +1018,8 @@ def reproduce(
                 and bool(runtime["package"])
                 and runtime.get("python") == original["execution_environment"]["python"]
                 and runtime.get("numpy") == original["execution_environment"]["numpy"]
-                and runtime.get("package") == str(package_root / namespace / "__init__.py"),
+                and runtime.get("package")
+                == str(package_root / namespace / "__init__.py"),
                 "installed runtime source evidence mismatch",
             )
             simulated = output / "synthetic"

@@ -303,7 +303,7 @@ uv run python docs/check_coverage_floors.py --coverage coverage.xml
 uv run mypy src scripts docs specs/publication-browser-acceptance/wait_render_dependencies.py specs/publication-browser-acceptance/native_supplement.py
 uv run python -m mypy --no-incremental src/fep_lean/__init__.py
 uv run ruff check .
-uv run ruff format --check src tests scripts docs specs/openai-math-methods specs/cascadia-experiments specs/gnn-runner-execution specs/publication-browser-acceptance specs/identity-cutover
+uv run ruff format --check .
 git diff --check
 uv run python docs/check_links.py --strict --include-root
 uv run python docs/md_hygiene.py --strict --include-root

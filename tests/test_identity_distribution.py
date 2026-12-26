@@ -184,6 +184,7 @@ print('installed identities, resources, and ownership passed')
     assert not (scripts / "fep-lean").exists()
 
     # Upgrade from the actual retained pre-cutover source, never a fake wheel.
+    # This commit was 7dcc30bc before the 2026-12-24 history rewrite (same tree).
     baseline = tmp_path / "baseline"
     baseline.mkdir()
     archive = tmp_path / "baseline.tar"
@@ -193,7 +194,7 @@ print('installed identities, resources, and ownership passed')
         "--format=tar",
         "--output",
         str(archive),
-        "7dcc30bc54d00988f3daa420d72f76e38be134b0",
+        "0e44f9080ed6ea788f12abdb2ae87868e578418c",
         cwd=ROOT,
     )
     run("tar", "-xf", str(archive), "-C", str(baseline))

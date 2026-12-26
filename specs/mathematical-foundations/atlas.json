@@ -104,7 +104,7 @@
   "sources": {
     "specs/mathematical-foundations/GaussianFlow.lean": "cb1c43f33945bfad389efecbb7601d7c20d88d1a1c879fbfc084681306dd6ef7",
     "specs/mathematical-foundations/ObservationLoss.lean": "8d1516b86dfee5fe1f36ac751ae62b60ae3fe0a9a34c3847e8411fa2f20e6ea3",
-    "specs/mathematical-foundations/atlas.py": "322aae0392938e7d32fabf5da9e6f88853a8c420743a04e00d4425f02d483377",
+    "specs/mathematical-foundations/atlas.py": "c762e5be45db20298509492cdb7d4db9f1698da568889fe1360ef7e4067cf43e",
     "specs/mathematical-foundations/test-flow-mixture.mjs": "01b7643151b6e13455a242bfbc7dd5338259efaee949dff57c4c673a36b90416",
     "specs/mathematical-foundations/test-observation-loss.mjs": "4017e24e2be2290027811d280f35c4e6fc68050649e1ced31344d343e588c5b6"
   }

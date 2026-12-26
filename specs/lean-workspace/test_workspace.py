@@ -56,7 +56,9 @@ class WorkspaceTests(unittest.TestCase):
     def test_explicit_scope_keeps_unavailable_repositories(self):
         manifest = self.root / "repos.json"
         entry = dict(self.repo, visibility="private")
-        absent = dict(entry, nameWithOwner="example/other", path=str(self.root / "missing"))
+        absent = dict(
+            entry, nameWithOwner="example/other", path=str(self.root / "missing")
+        )
         manifest.write_text(json.dumps({"repos": [entry, absent]}))
         result = workspace.inventory(manifest)
         self.assertEqual(result["manifest_sha256"], workspace.digest(manifest))

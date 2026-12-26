@@ -139,9 +139,9 @@ v0.2 rounding. One-step horizon, passive (no control input).
 
 ## Signature
 source_repository: fep_lean
-source_commit: f90f3bd3f0cbed4fc3243954a5241242df9ecdfd
+source_commit: 0e32b259fee25c537d9a9d9d49ad995cee2163a8
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: 84d551bb293f9749dcf01dc8b31162bdd1abbb54
+pipeline_commit: 16188499178b1c6249eb16315900a8961108b850
 lean_module: lean/FepSketches/compositions/smooth_reference_kernel.lean
 lean_structure: FEPComposed.SmoothReferenceKernel composition instance
 lean_instance: selectedDynamics/selectedPrior/selectedFilter
@@ -150,4 +150,4 @@ projection_tool: specs/gnn-bridge-p4b-continuous-emission/projection_continuous.
 target_syntax: GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: contract v0.2: terminating decimals emit exactly; non-terminating exact Lean reals emit as float64 (shortest round-trip repr) with the exact formula recorded verbatim in provenance; consumers treat the float as an approximation, never as the Lean value
 source_owners_sha256: c4a514685b6f6c60802aa7a644beafcd89d65ef28b176a6a96dcc35be54a368d
-pipeline_owners_sha256: 3664a5818122e3f403c6101a9aceec925f84baf394ba8b44af6b22e43d1a7207
+pipeline_owners_sha256: e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8

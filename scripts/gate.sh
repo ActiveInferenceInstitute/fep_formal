@@ -111,7 +111,7 @@ arm_full() {
 
 arm_lint() {
     run uv run ruff check .
-    run uv run ruff format --check src tests scripts docs specs/openai-math-methods specs/cascadia-experiments specs/gnn-runner-execution specs/publication-browser-acceptance specs/identity-cutover
+    run uv run ruff format --check .
 }
 
 arm_types() {
