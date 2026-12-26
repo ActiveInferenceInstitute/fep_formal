@@ -22,6 +22,27 @@
   its release files and the preferred 2.1.0 citation are unchanged
   ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
 
+## 2.3.0 — 2026-12-26 — Lossless report selection
+
+- Prove the lossless finite report-selection bridge in
+  [ReportSelection.lean](specs/mathematical-foundations/ReportSelection.lean)
+  under namespace `FEP.ReportSelection`. A `LosslessReport` has full support,
+  preserves each policy's predicted outcome and the preference law, and
+  recovers each policy's predicted state experiment. The five public theorems
+  `fullSupport_report_of_lossless`, `efe_report_eq`,
+  `report_preserves_efe_order`, `report_preserves_policy_posterior`, and
+  `report_preserves_selected_policy` establish preservation of full support,
+  expected free energy, every pairwise policy ordering, the Boltzmann policy
+  posterior at every precision, and the selected finite minimizer.
+- Add the [report-selection proof guide](specs/mathematical-foundations/report-selection.md),
+  the `ReportSelectionChecks` axiom audit, and `observations` replay coverage
+  in [inventory.py](specs/mathematical-foundations/replay/inventory.py).
+  The module compiles with Lean 4.37.1 and Mathlib 4.37.1 without warnings or
+  `sorry`; the printed axiom dependencies are `propext`, `Classical.choice`,
+  and `Quot.sound`. This is a finite exact preservation result; it does not
+  change the repository's external registration, confirmation, or broader
+  scientific-claim gates.
+
 ## 2.2.0 — 2026-12-01 — Factorized GNN denotation and GNN 6.0.0 source qualification
 
 - Add the [finite report lab](specs/mathematical-foundations/report-lab.html),

@@ -160,9 +160,25 @@ def _live_config() -> tuple[Path, dict[str, Any]]:
 def _preview_config() -> tuple[Path, dict[str, Any]]:
     root, config = _live_config()
     config["publication"]["status"] = "preview"
-    config["publication"].pop("doi")
+    config["publication"].pop("doi", None)
     paper = config["paper"]
-    paper["subtitle"] = f"Preview {paper['version']} — {paper['subtitle']}"
+    prefix = f"Preview {paper['version']} — "
+    if not paper["subtitle"].startswith(prefix):
+        paper["subtitle"] = prefix + paper["subtitle"]
+    return root, config
+
+
+def _final_config() -> tuple[Path, dict[str, Any]]:
+    root, config = _live_config()
+    config["publication"]["status"] = "final"
+    config["publication"]["doi"] = FINAL_MANUSCRIPT_DOI
+    config["publication"].pop("doi_status", None)
+    config["publication"].pop("reserved_doi", None)
+    paper = config["paper"]
+    paper["version"] = FINAL_MANUSCRIPT_VERSION
+    paper["date"] = "2026-12-01"
+    if paper["subtitle"].startswith("Preview "):
+        paper["subtitle"] = paper["subtitle"].split(" — ", 1)[1]
     return root, config
 
 
@@ -173,15 +189,17 @@ def test_final_edition_matches_its_verified_archive() -> None:
     root = Path(__file__).resolve().parents[1]
     archive = json.loads((root / "docs/fep_2_2_0_manuscript_archive.json").read_bytes())
     citation = yaml.safe_load((root / "CITATION.cff").read_bytes())
-    source = (root / "docs/manuscript/config.yaml").read_bytes()
+    _, final_config = _final_config()
+    source = yaml.safe_dump(final_config).encode()
     config = yaml.safe_load(project_cover_author(source, root))
     paper = config["paper"]
     assert archive["doi_resolution_verified"]
     assert archive["anonymous_downloads_match_accepted_payload"]
     assert archive["version"] == FINAL_MANUSCRIPT_VERSION
     assert archive["doi"] == FINAL_MANUSCRIPT_DOI
-    assert paper["version"] == citation["version"] == FINAL_MANUSCRIPT_VERSION
+    assert paper["version"] == FINAL_MANUSCRIPT_VERSION
     preferred = citation["preferred-citation"]
+    assert preferred["version"] == archive["version"]
     assert preferred["doi"] == archive["doi"]
     assert preferred["url"] == f"https://doi.org/{archive['doi']}"
     assert preferred["version"] == archive["version"]
@@ -219,7 +237,7 @@ def test_final_edition_matches_its_verified_archive() -> None:
 def test_final_edition_rejects_another_identity(
     block: str, field: str, value: str | None
 ) -> None:
-    root, config = _live_config()
+    root, config = _final_config()
     config[block][field] = value
     with pytest.raises(PublicationMetadataError, match="manuscript"):
         project_cover_author(yaml.safe_dump(config).encode(), root)

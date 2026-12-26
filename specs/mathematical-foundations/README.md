@@ -39,6 +39,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | What if the gains depend on an unknown shared condition? | [Two operating conditions](mixture-report.md) shows why a lottery over at most two subsets attains minimax regret under a hard cap. |
 | Can more worlds force larger lotteries? | [Finite shared uncertainty](simplex-report.md) gives matching prices for any finite family and examples requiring one draw per world. |
 | When does changing actions help, and can the value transfer? | [Switching after a second report](switch-report.md) relates signed savings to changed actions and bounds the effect of changing the joint law. |
+| When does reporting preserve policy selection? | [Lossless report selection](report-selection.md) proves that full support, preserved outcome and preference laws, and a recoverable state experiment preserve each policy's expected free energy, order, posterior and selected minimizer. |
 | How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](safe-marginal-report.md) derives the exact saving formula and clipped per-report maximin under report-proportional replacement. |
@@ -77,6 +78,10 @@ compares count and robustness on small higher-dimensional examples. The
 policy at any finite depth. A [policy reversal](policy-distortion.md)
 shows why preserving every state decision can still change the one-step
 expected free energy and posterior policy odds. The
+[lossless-report bridge](report-selection.md) proves the complementary
+positive case: full support, preserved outcome and preference laws, and a
+recoverable state experiment preserve every policy's expected free energy,
+order, posterior and selected minimizer. The
 [joint bound](mixture-recovery.md) controls the resulting change in
 terminal risk when a sampled plan is then executed under feedback.
 [Online replanning](replanning.md) lets each policy randomize again

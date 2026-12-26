@@ -1,16 +1,16 @@
 {
   "fep_lean": {
-    "commit": "0e32b259fee25c537d9a9d9d49ad995cee2163a8",
+    "commit": "40a98da745dce31481493c699115d73cc921ad99",
     "owners": {
-      "compat/fep-lean/pyproject.toml": "0d366c778554d2ac12dfd3dcaefd0ba57ac171761071cf3f3039b031e46c5783",
+      "compat/fep-lean/pyproject.toml": "f0a865bfdc30dce2d6966edf6abf230f0cce66b9c60de4bc9cedcf4420cd2f4d",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
       "lean/lake-manifest.json": "5b9c286d64beaaca743ef2ebe426c03807f95a9fc5409d529e085738127912a3",
       "lean/lakefile.lean": "4205c07a437fd4571744b0df609cef74982505ac531771e0f15e9c6edf38dcf3",
       "lean/lean-toolchain": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
-      "pyproject.toml": "cf30d6ec904fb9f45851a1395fd2b48bc5860604e4705011f2c2c8cc409dadd1",
+      "pyproject.toml": "1599e5d61c4f9b54a504860b38cca7dc3ace16a3835d3b461f490dbb3930dd95",
       "specs/gnn-bridge-p1-finite-spike/projection.py": "f30d27d529bd5f3b5030caa50e909fd6a28cfc7eb0f98b2cae80c266b3febd09",
       "specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py": "7c31fc7709d1bfe3fd4e0e9226ebb71e50197df7597c8ddb07757e6be3fba96e",
-      "src/fep_formal/__init__.py": "f41ca65b1057a80a0b5a01eabb4424c03c51e7672329bbe18a2080a531d7be96",
+      "src/fep_formal/__init__.py": "db81d9b60e86e9d27966cdfd8fa47cc260ae725eb1c709e26a78c91f6b8e095b",
       "src/fep_formal/__main__.py": "7be6447f21ab6d3d43fcda455cb871976e7b268da03010d5eb01459e9336fa78",
       "src/fep_formal/_paths.py": "0f2f2addcc8c73447226e8ed17d691501e5d8764dd8179660313c08a60833aa3",
       "src/fep_formal/bridge/__init__.py": "a1abe46e10df0b3091ff02095c95833481db6bca36c35901e02bda03469f89be",
@@ -169,7 +169,7 @@
       "src/fep_formal/output/release_bundle/_acceptance.py": "92f882ae313492f7cdfa0875a20747d2be993abcb039a69b5574b0f26998a34d",
       "src/fep_formal/output/release_bundle/_assemble.py": "8eea4b6c444e5ddcf1cb4b1a50f110f604b2dcfbee43960302e5fcd86f6caad2",
       "src/fep_formal/output/release_bundle/_browser.py": "a6bd36284a51c326e47dbd1de998bb58d843a57694a0dbcb5b0fb5af4c64a5da",
-      "src/fep_formal/output/release_bundle/_constants.py": "7ef59aafc88156ac25de7577e87a6bef52fda7c7248e22dc0b4b1b1f640e657d",
+      "src/fep_formal/output/release_bundle/_constants.py": "ae570825ecfc9b5ceccd6fbd9973c180856079fecb6b2b952264a8fd73e91238",
       "src/fep_formal/output/release_bundle/_core.py": "ba5476cd797690b1da802e66d99f160c562909192b572f5173adf2ccea71d962",
       "src/fep_formal/output/release_bundle/_identity.py": "30aaf981eb20d6cf74200f2f33f80dd64ff80e3a6466ed15ef9c13a6640fd0c6",
       "src/fep_formal/output/release_bundle/_manuscript.py": "92acf5ddd37d650053e01f72f9eef93e58eaef36492cfc12805b549aa2e6faaf",
@@ -322,7 +322,7 @@
       "src/fep_lean/verification/lean_verifier.pyi": "3a18cd80bb63ef80cfeb97319e52f02ed4abb70c517ddf8e7ce9b9b109a96c1c",
       "src/fep_lean/verification/numerical_witnesses.pyi": "0608768dd3a54348dba67f8a35d97bdb27740017c4ac7fcb5520d688a7d14c23",
       "src/fep_lean/verification/preflight.pyi": "1b16e7f0352372becb1459555f154db5ee36568946613a5815f6f45c190866ca",
-      "uv.lock": "fd69e74d51f01cd8dab70c225b8f30d717c9ceb3c14d29c2b7c1e309dd184874"
+      "uv.lock": "0b2c810ce6b50ae678353caa682e7c0021547001e95f91f9cf2854d094e38750"
     }
   },
   "gnn": {
