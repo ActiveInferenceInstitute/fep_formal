@@ -44,8 +44,8 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` and GNN
-`84d551bb293f9749dcf01dc8b31162bdd1abbb54`. The commit references and owner
+names FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` and GNN
+`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`. The commit references and owner
 hashes identify the stored snapshot; matching the live source bytes still
 requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
 Before treating a release candidate as a qualified pair, require matching W2
@@ -54,10 +54,12 @@ and a fresh native Q7 receipt compiled and independently verified against that
 same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
-The [Q7 manuscript citation renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
-records the projection checks for the stored pair. The
+The [Q7 rewritten history renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
+records the projection checks and the hosted Lean run for the stored pair. The
+[manuscript citation renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
+and the
 [release candidate source renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
-records an earlier pair, and the earlier
+record earlier pairs, and the earlier
 [Q7 GNN dependency review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#gnn-dependency-review)
 records the projection checks for its predecessor pair.
 The [Q7 manuscript identity review](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-identity-review)

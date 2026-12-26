@@ -7,13 +7,13 @@
     "python",
     "-c",
     "\nimport sys\nfrom pathlib import Path\nfrom gnn.extract.pomdp_extractor import extract_pomdp_from_file\nfrom gnn.render.pomdp_processor import POMDPRenderProcessor\nfrom gnn.render.processor import render_gnn_spec\nsource, output = map(Path, sys.argv[1:])\nmodel = extract_pomdp_from_file(source, strict_validation=True)\nif model is None:\n    raise RuntimeError('canonical extraction failed')\nspec = POMDPRenderProcessor(output)._pomdp_to_gnn_spec(model)\nok, message, artifacts = render_gnn_spec(spec, 'jax', output)\nif not ok:\n    raise RuntimeError(message)\nprint(message)\n",
-    "/tmp/q7-render-45hah57t/FepLeanContinuousOU.md",
-    "/tmp/q7-render-45hah57t/rendered"
+    "/tmp/q7-render-gr401rzz/FepLeanContinuousOU.md",
+    "/tmp/q7-render-gr401rzz/rendered"
   ],
   "evidence_plane": "canonical GNN render (no runner execution)",
   "input": {
     "path": "specs/gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md",
-    "sha256": "80778eb7025fc24d55be91b3039568db08eecf1161f440a5a1a0c3dbb5642674"
+    "sha256": "b32bc7ca581830258b70ad37a303a3651ba51fb68aeaa7dbe67db6ee737a957f"
   },
   "output": {
     "path": "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py",
@@ -692,7 +692,7 @@
   ],
   "returncode": 0,
   "schema_version": 1,
-  "source_pin_sha256": "4ef90da4eb0c20839ebe29f74770403eed722f443fabce11ba149f68814ec4a3",
+  "source_pin_sha256": "0d99eeb0db603d24b59ead8600423290efd062653718f00a4a82924c5d305024",
   "stderr": "warning: Found both a `uv.toml` file and a `[tool.uv]` section in an adjacent `pyproject.toml`. The following fields from `[tool.uv]` will be ignored in favor of the `uv.toml` file:\n- constraint-dependencies\n",
   "stdout": "JAX continuous LGSSM generated successfully.\n"
 }

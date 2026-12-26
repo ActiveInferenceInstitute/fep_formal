@@ -3,20 +3,27 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `84d551bb293f9749dcf01dc8b31162bdd1abbb54`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/84d551bb293f9749dcf01dc8b31162bdd1abbb54),
+Its `gnn` entry names `fa2562186e62a7ec8061a18c09edf4bf2ea776d7`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/fa2562186e62a7ec8061a18c09edf4bf2ea776d7),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
-The [manuscript citation renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
-pairs that revision with FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd`.
+The [rewritten history renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
+pairs that revision with FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29`.
+Both repositories rewrote their history on 24 December 2026. The pin now names
+commits on both `main` branches, and no owner hash changed. The commits named
+below come from before the rewrite.
+
+The earlier [manuscript citation renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
+paired GNN `84d551bb293f9749dcf01dc8b31162bdd1abbb54`
+with FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd`.
 One of 323 FEP owners changed, the citation constants.
 
 The earlier [release candidate source renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
-paired it with FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7`.
+paired the same GNN source with FEP `ed2dff000bc1b26a4a64d63f4ce6c4e6ed68c2d7`.
 Five of 323 FEP owners changed: the two projection emitters correct their
 Lean declaration lines, namespace, and syntax path; two output/subprocess
 owners and the capture-journal core gained portable Windows atomic-write

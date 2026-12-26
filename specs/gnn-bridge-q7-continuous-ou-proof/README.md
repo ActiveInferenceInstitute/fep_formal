@@ -825,3 +825,36 @@ pairs FEP `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` with GNN
 fixed. The scalar JAX render and the Lean probe are byte-identical, and earlier
 native receipts remain bound to their source pairs. No generated runner was
 executed.
+
+## Rewritten history renewal (2026-12-25)
+
+Both repositories rewrote their Git history on 24 December 2026, so the two
+commits in the previous record are no longer on either `main` branch. The
+[W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) now pairs
+FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` with GNN
+`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`.
+
+| Repository | Commit before the rewrite | Same files after the rewrite |
+| --- | --- | --- |
+| FEP_Formal | `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` | `0f72f18ab9a8311c1d9286d840717b8a1d5a156e` |
+| GNN | `84d551bb293f9749dcf01dc8b31162bdd1abbb54` | `fa2562186e62a7ec8061a18c09edf4bf2ea776d7` |
+
+The FEP half of the pin moves on to a later commit on `main`. None of the 323
+FEP owner hashes or the six GNN owner hashes changed. Both model documents
+differ only in their source signatures. The scalar JAX render, the scaffold
+and the Lean probe are byte-identical. The proof manifest binds the new input
+and render provenance.
+
+[Source-pair qualification run 51874802281](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51874802281)
+checked out this pair on a GitHub-hosted Linux runner. It
+installed Lean 4.37.1 with the pinned Mathlib, compiled the twelve static
+statements and checked the new native receipt in a separate step. The verifier rejects errors, warnings,
+`sorry` and any axiom outside its allowed list. The runner recorded its own
+four-interpreter observation in its workspace; the committed observation is
+unchanged.
+
+The receipt is `native-q7.json` in the run's artifact, which GitHub keeps until
+26 March 2027. The artifact's SHA-256 is
+`54ed3cbb13c210d8ea1b6eaaf6a8dff8db65734e6560ad084472edd4f501f0fc`.
+Earlier receipts and sections keep the commit names they recorded. No
+generated runner was executed.

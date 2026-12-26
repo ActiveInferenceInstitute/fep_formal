@@ -139,9 +139,9 @@ v0.2 rounding. One-step horizon, passive (no control input).
 
 ## Signature
 source_repository: fep_lean
-source_commit: f90f3bd3f0cbed4fc3243954a5241242df9ecdfd
+source_commit: c35fe0c55ef1f214e4510577279b0e2fd28c0b29
 pipeline_repository: GeneralizedNotationNotation
-pipeline_commit: 84d551bb293f9749dcf01dc8b31162bdd1abbb54
+pipeline_commit: fa2562186e62a7ec8061a18c09edf4bf2ea776d7
 lean_module: lean/FepSketches/compositions/smooth_reference_kernel.lean
 lean_structure: FEPComposed.SmoothReferenceKernel composition instance
 lean_instance: selectedDynamics/selectedPrior/selectedFilter

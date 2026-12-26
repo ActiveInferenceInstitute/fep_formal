@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Renew the GNN bridge source pin after both repositories rewrote their history
+  on 24 December 2026. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
+  names FEP `c35fe0c55ef1f214e4510577279b0e2fd28c0b29` and GNN
+  `fa2562186e62a7ec8061a18c09edf4bf2ea776d7`; no owner hash changed. A
+  [hosted Lean run](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51874802281)
+  compiled and checked the twelve static Q7 statements for this pair.
+
 - Record the published 2.2.0 scholarly archive
   [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386) and its verified
   11-file public inventory, and move the preferred citation from 2.1.0 to 2.2.0
