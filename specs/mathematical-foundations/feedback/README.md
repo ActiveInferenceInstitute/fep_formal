@@ -323,3 +323,36 @@ The block guarantee concerns complete experimental draws. Repeated
 readings of the same hidden command may improve knowledge of that
 command while contributing only one draw from its policy. A known
 delivery time alone does not establish the sampling assumption.
+
+## How few report sequences need extra metadata?
+
+[Recorder](../Recorder.lean) gives a criterion for preserving optimal
+power at a specified positive likelihood cutoff. No public class may
+mix strict acceptance and strict rejection. Even then, the comparator
+mass of classes forced to accept must be low enough to fit the budget.
+The mass of classes free of a forced rejection must also be high enough.
+If both conditions hold, randomizing on free classes fills the budget.
+
+For the four-slot experiment in the chapter, write a blank as a dash.
+A visible word has four symbols. The observer sees the word, then gets
+an extra bit only if the word is on a predetermined list. Which lists
+preserve the optimum at size 1/10 with the fewest entries?
+
+The four words `0001`, `0010`, `0100` and `1000` each mix strict
+decisions. Even revealing every refresh flag on these words forces
+acceptance on comparator mass 3805/32768, above the budget. Adding
+`--00` or `00--` releases tie mass 21/1024. The new feasible interval
+is [3133/32768, 7165/32768]. The free classes use probability 719/20160.
+For the four mandatory words report whether all three refreshes took
+place. For the fifth report the coin between the two zeros. A single
+bit on those five words recovers power 482359/2560000. The criterion
+counts words requiring a message, without optimizing a general code.
+
+Run `python specs/mathematical-foundations/feedback/recorder.py` from
+the project root. The [rational audit](recorder.py) enumerates all 192
+supported histories. Only ten words mix strict decisions or ties.
+It checks all 638 subsets of up to five such words, even allowing
+full flags on those selected for the lower bound. The optional argument
+`--study study.json` compares the marked and hidden four-slot decisions
+with the GNN example. The Lean proof covers the general criterion and
+the interval arithmetic. History enumeration is a separate calculation.

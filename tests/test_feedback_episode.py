@@ -336,3 +336,37 @@ def test_replaying_a_draw_breaks_the_independent_budget() -> None:
     assert sum(p[z] * nominal[z] for z in reports) == Fraction(1, 5)
     assert sum(q[z] * robust[z] for z in reports) == Fraction(1, 10)
     assert sum(p[z] * robust[z] for z in reports) == Fraction(4, 25)
+
+
+def test_sparse_metadata_minimum_and_cross_check() -> None:
+    from fractions import Fraction
+
+    calc = runpy.run_path(str(SPEC / "recorder.py"))["calculate"]
+    study = {
+        "schema": "observable-evidence/v1",
+        "four": {
+            "marked": {
+                "false_positive": "1/10",
+                "cutoff": "8/5",
+                "power": "482359/2560000",
+                "tie_probability": "11919/31360",
+            },
+            "hidden": {
+                "false_positive": "1/10",
+                "cutoff": "128/75",
+                "power": "89621/480000",
+                "tie_probability": "6559/9180",
+            },
+        },
+    }
+    data = calc(study)
+    assert data == calc()
+    assert data["subsets_checked"] == 638
+    assert data["minimum_words"] == 5
+    assert sum(data["penalties"].values()) == Fraction(13141, 7680000)
+    assert set(data["restorations"]) == {"--00", "00--"}
+    for result in data["restorations"].values():
+        assert result["flagged_mass"] == [Fraction(1743, 40000), Fraction(117, 4096)]
+    study["four"]["hidden"]["power"] = "1/2"
+    with pytest.raises(ValueError, match="hidden"):
+        calc(study)

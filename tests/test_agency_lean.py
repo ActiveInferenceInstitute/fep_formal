@@ -278,6 +278,19 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         for name in ("gap", "nonneg", "lossless", "crossing", "retry_pair")
     )
     names += tuple(
+        "FEP.Recorder." + name
+        for name in (
+            "forced_one",
+            "banned_zero",
+            "interval",
+            "fill_bounds",
+            "fill_respects",
+            "fill_mass",
+            "recovery_iff",
+            "retry_budget",
+        )
+    )
+    names += tuple(
         "FEP.PrivateObserver." + name
         for name in (
             "advance_nonneg",
@@ -323,6 +336,7 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         "Regeneration",
         "RobustThreshold",
         "MaskLoss",
+        "Recorder",
         "PrivateObserver",
         "JetEvidence",
     ):
@@ -337,7 +351,7 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         assert result.returncode == 0 and "warning:" not in output.lower(), output
     probe = tmp_path / "SparseRecords.lean"
     probe.write_text(
-        "import MaskLoss\nimport PrivateObserver\nimport JetEvidence\n"
+        "import Recorder\nimport PrivateObserver\nimport JetEvidence\n"
         + "".join(f"#print axioms {n}\n" for n in names),
         encoding="utf-8",
     )
