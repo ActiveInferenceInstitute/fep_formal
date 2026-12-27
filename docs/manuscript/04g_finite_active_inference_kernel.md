@@ -1040,6 +1040,109 @@ impact level (`late_trade_odds`). The impact term cancels in this
 difference. It still affects the absolute odds. These are synthetic
 loss comparisons under specified dynamics.
 
+#### How many fresh blocks are enough? {#sec:feedback_regeneration}
+
+Suppose a recorder groups observations into $k$ labelled blocks of
+$m$ entries each. Under either hypothesis, every **fixed** choice of
+one entry per block must have the corresponding independent $k$-draw
+law. Independent blocks with arbitrary internal correlations and the
+right marginals suffice. This assumption concerns the joint law of
+the selected entries. It cannot be read off a file length or inferred
+from a data-dependent choice of the best looking entry.
+
+The sharp uniform power at each false-positive budget equals the
+optimal power for $k$ fresh episodes. Taking the first entry from
+each block attains it. Conversely, duplicating each fresh draw $m$
+times is an admissible joint law. Composing any test with this
+duplication gives a test on $k$ draws with exactly its performance on
+that law. Thus 192 stored entries can certify the retry target if
+they consist of 64 such blocks of three. With 48 blocks of four,
+the same record length cannot guarantee the target. These claims
+follow from `Regeneration.reliable_iff` and `exact_blocks`.
+
+Now let $P,Q$ be candidate and comparator episode laws. A statistic
+$S$ suffices for the entire power curve if $P(x)=s(S(x))Q(x)$ for a
+nonnegative score $s$. Among the finitely many scores, take the
+largest whose inclusive upper tail under $Q$ covers the budget.
+Accept strictly larger scores and fill the remaining budget by
+randomization on the tie. The strict tail cannot exceed the budget,
+since the next larger score would then qualify. The construction
+also covers zero-mass ties at an attained budget.
+`RobustThreshold.compression` compares this rule to every randomized
+test on raw outcomes.
+
+How sensitive is the result to uncertain calibration? Write
+$d(P,P')=\tfrac12\sum_x|P(x)-P'(x)|$. For a test with nominal size
+at most $\alpha$ and power at least $\beta$, under perturbed laws
+the block design admits guarantees
+$$
+\alpha'=\alpha+k d(Q',Q),\qquad \beta'=\beta-k d(P,P').
+$$ {#eq:feedback_robust}
+One may clip the bounds to $[0,1]$. Change one draw at a time.
+Averaging the rule over the other draws leaves a function in $[0,1]$,
+so the change at that draw is bounded by its total variation.
+`approximate_blocks` charges errors for $k$ fresh blocks. For
+the 64-block threshold, a candidate error of $10^{-5}$ per block
+already exceeds the nominal power margin after accumulation.
+The bound then loses the guarantee. It does not prove failure.
+
+#### Private queues and the evidence of control {#sec:feedback_private}
+
+Suppose the report $o$ is public and the command $a$ is private.
+Write $\mu(x)$ for the joint mass of the observed prefix and current
+memory $x$. The memory can include packets waiting to be delivered.
+With $i$ further choices after this step, the update is
+$$
+\mu_o(y)=\sum_x \mu(x)\sum_a \pi_i(a\mid x) P(o\mid x,a)
+                       \mathbf{1}\{T(x,a,o)=y\}.
+$$ {#eq:feedback_filter}
+Summing over $y$ gives the mass of the extended prefix. Summing
+also over $o$ gives the original mass. Normalize only for a
+positive-mass prefix. Starting at the known initial memory and
+iterating gives exactly the projection of the complete history law,
+even for zero-mass strings (`PrivateObserver.filter_exact`).
+
+For a delay of one step, let the sensor report the old memory and
+let the update store the current command. The first reading is
+constant. The second has the command law. A one-step observer
+therefore misses an identifiable distinction (`identified_after_delay`).
+More generally, if the initial memory and successive reports permit
+decoding every supported command, any nonzero regularized optimality
+gap admits a binary decision with strictly different acceptance
+rates (`witness`). This is a comparison with a specified optimizer
+in a shared model. It does not identify an unknown objective.
+
+#### From derivative error to control cost {#sec:feedback_jet_bound}
+
+For packet $j$, let $a_j$ be the expansion time, $s_j$ the acquisition
+time and $r_j$ its arrival. Approximate a smooth coordinate by its
+degree-$d_j$ Taylor polynomial. Suppose its next derivative is bounded
+by $M_j$ on the intervening segment and the likelihood in $[0,1]$
+is $K_j$-Lipschitz. The available error budget is
+$$
+E(t)=\sum_{j:r_j\le t} K_j M_j
+       \frac{|s_j-a_j|^{d_j+1}}{(d_j+1)!}.
+$$ {#eq:feedback_jet}
+The acquisition time determines the remainder. Arrival controls when
+it enters. For a product of packet likelihoods, telescoping the
+product bounds its error by $E(t)$ since all other factors are at
+most one. Use a joint likelihood for dependent measurements.
+Exclude jumps from a smooth segment.
+
+Suppose uniformly at every backup the exact evidence is at least
+$\delta$ and $E(t)\le\varepsilon<\delta$. The approximate evidence
+is positive, and the posterior $L^1$ error is at most
+$2\varepsilon/\delta$. If both backups at the surrogate continuation
+integrate the same cost bounded in magnitude by $C$, their difference
+lies in an interval of width $4C\varepsilon/\delta$. Applying the
+transfer theorem at positive precision gives
+$$
+J_n(\widetilde\pi)-V_n \le 4n C\varepsilon/\delta .
+$$ {#eq:feedback_jet_regret}
+The independent Lean consumer JetEvidence proves `product_error`,
+`safe`, `posterior` and `control`. A small normalizer or an unmodelled
+change in the cost can invalidate this use of the bound.
+
 ### Blanket factorization and dynamics {#sec:finite_kernel_blankets}
 
 The static blanket carrier constructs

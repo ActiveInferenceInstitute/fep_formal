@@ -297,3 +297,26 @@ of zero, giving 20% power at **12.5% false positives**. This violates
 the nominal budget. The separate executable test
 `test_replaying_a_draw_breaks_the_independent_budget` evaluates all
 nine raw report pairs under both rules.
+
+## How much evidence survives dependence and delay?
+
+* [Regeneration](../Regeneration.lean) proves that a fixed selection of
+  one entry per block suffices when every such selection has the product
+  law. Repeating each fresh draw within its block proves the converse.
+  In the retry experiment the exact boundary is 64 fresh blocks.
+* [RobustThreshold](../RobustThreshold.lean) constructs the optimal
+  randomized test from any finite statistic that preserves the likelihood
+  ratio. It bounds drift in power and size separately by the number of
+  fresh blocks times the corresponding one-block total variation error.
+* [PrivateObserver](../PrivateObserver.lean) projects hidden command
+  histories by a forward recursion. It separates the initial blind step
+  from the informative second step and gives a sufficient decoder
+  condition for witnessing a regularized optimality gap.
+* [JetEvidence](../JetEvidence.lean) charges a Taylor remainder for each
+  arrived packet, then bounds posterior error and finite-horizon regret
+  under a strict evidence floor and a common bounded continuation cost.
+
+The block guarantee concerns complete experimental draws. Repeated
+readings of the same hidden command may improve knowledge of that
+command while contributing only one draw from its policy. A known
+delivery time alone does not establish the sampling assumption.

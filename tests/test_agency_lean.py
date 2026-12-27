@@ -243,6 +243,70 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
             "robust_retry",
         )
     )
+    names += tuple(
+        "FEP.Regeneration." + name
+        for name in (
+            "recover",
+            "diagonal_mean",
+            "copies_admissible",
+            "sample_cons",
+            "blocks",
+            "reliable_iff",
+            "exact_blocks",
+        )
+    )
+    names += tuple(
+        "FEP.RobustThreshold." + name
+        for name in (
+            "bracket",
+            "coin",
+            "calibrate",
+            "rule_unit",
+            "threshold",
+            "compression",
+            "drift",
+            "transport",
+            "advantage",
+            "indistinguishable",
+            "sample_drift",
+            "approximate",
+            "approximate_blocks",
+        )
+    )
+    names += tuple(
+        "FEP.PrivateObserver." + name
+        for name in (
+            "advance_nonneg",
+            "dual",
+            "mass",
+            "conserve",
+            "conditional",
+            "cons_observed",
+            "unroll",
+            "filter_exact",
+            "public_memory",
+            "no_test",
+            "identifies_optimum",
+            "decoded",
+            "first",
+            "second",
+            "identified_after_delay",
+            "witness",
+        )
+    )
+    names += tuple(
+        "FEP.JetEvidence." + name
+        for name in (
+            "single",
+            "small",
+            "bounded_product",
+            "product_error",
+            "raw",
+            "safe",
+            "posterior",
+            "control",
+        )
+    )
     monkeypatch.setenv("LEAN_PATH", str(tmp_path))
     for module in (
         "FeedbackPaths",
@@ -252,6 +316,10 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         "RetryCounts",
         "RetryDecision",
         "FeedbackDependence",
+        "Regeneration",
+        "RobustThreshold",
+        "PrivateObserver",
+        "JetEvidence",
     ):
         result = run_lean_compile_probe(
             source / f"{module}.lean",
@@ -264,7 +332,8 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         assert result.returncode == 0 and "warning:" not in output.lower(), output
     probe = tmp_path / "SparseRecords.lean"
     probe.write_text(
-        "import FeedbackDependence\n" + "".join(f"#print axioms {n}\n" for n in names),
+        "import PrivateObserver\nimport JetEvidence\n"
+        + "".join(f"#print axioms {n}\n" for n in names),
         encoding="utf-8",
     )
     result = run_lean_probe(
