@@ -29,6 +29,7 @@ ROOTS = {
         "PolicyDistortion",
         "ReportSelection",
         "ReportSufficiency",
+        "StochasticReport",
         "PreferenceCorrection",
         "RefinementCascade",
         "ObservationLimit",
@@ -108,7 +109,7 @@ def driver(name):
 
 
 def external(name):
-    return name.startswith(("FepSketches.", "Mathlib."))
+    return name == "Std" or name.startswith(("Std.", "FepSketches.", "Mathlib."))
 
 
 def graph(src: Path, groups):

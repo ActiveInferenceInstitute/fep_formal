@@ -43,6 +43,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | When does changing actions help, and can the value transfer? | [Switching after a second report](switch-report.md) relates signed savings to changed actions and bounds the effect of changing the joint law. |
 | When does reporting preserve policy selection? | [Lossless report selection](report-selection.md) proves that full support, preserved outcome and preference laws, and a recoverable state experiment preserve each policy's expected free energy, order, posterior and selected minimizer. |
 | When does a finite report preserve every policy score? | [Report sufficiency](report-sufficiency.md) characterizes exact score preservation for every nonnegative integer weight function by preference measurability on each report fibre; measurable preferences preserve order and finite argmin, and a one-cell lossy report shows that measurability is strictly weaker than injectivity. |
+| When does a rational stochastic report preserve a score, and how stable is it? | [Stochastic report sufficiency](stochastic-report-sufficiency.md) characterizes exact finite rational-channel score preservation by a conditional-expectation equation, supplies nondeterministic and uniform-lossy witnesses, and bounds score displacement and stable argmin margins under pointwise discrepancy. |
 | How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](safe-marginal-report.md) derives the exact saving formula and clipped per-report maximin under report-proportional replacement. |
@@ -91,6 +92,10 @@ score preservation for every weight function holds exactly when the preference
 is measurable on every fibre. A measurable preference preserves policy order
 and any finite argmin, and a one-cell lossy report shows that measurability is
 strictly weaker than injectivity. The
+[stochastic report-channel extension](stochastic-report-sufficiency.md) keeps
+integer-scaled rational weights, characterizes exact preservation by a
+conditional-expectation equation at every outcome, and gives sharp
+`δ * totalWeight` stability bounds. The
 [joint bound](mixture-recovery.md) controls the resulting change in
 terminal risk when a sampled plan is then executed under feedback.
 [Online replanning](replanning.md) lets each policy randomize again

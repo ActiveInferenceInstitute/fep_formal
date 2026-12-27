@@ -1,0 +1,19 @@
+import StochasticReport
+
+/-! Axiom audit for finite stochastic report-channel sufficiency and stability. -/
+
+#print axioms FEP.StochasticReport.stochastic_report_sufficiency
+#print axioms FEP.StochasticReport.stochastic_constant_preference_preserved
+#print axioms FEP.StochasticReport.stochastic_originalScore_eq_scale_mul
+#print axioms FEP.StochasticReport.stochastic_report_sufficiency_converse
+#print axioms FEP.StochasticReport.stochastic_report_score_preservation_iff_conditional
+#print axioms FEP.StochasticReport.stochastic_channel_report_preserves_score
+#print axioms FEP.StochasticReport.stochastic_channel_report_preserves_order
+#print axioms FEP.StochasticReport.stochastic_channel_report_preserves_argmin
+#print axioms FEP.StochasticReport.stochastic_report_stability_bound
+#print axioms FEP.StochasticReport.stochastic_report_stable_argmin
+#print axioms FEP.StochasticReport.stochastic_channel_preserves_nonconstant_preference
+#print axioms FEP.StochasticReport.stochastic_channel_has_nondeterministic_row
+#print axioms FEP.StochasticReport.uniform_channel_preserves_constant_preference
+#print axioms FEP.StochasticReport.stochastic_stability_bound_sharp_reverse
+#print axioms FEP.StochasticReport.uniform_lossy_channel_boundary
