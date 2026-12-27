@@ -5,8 +5,8 @@
 
 paper:
   title: "Towards Lean 4 Formalization of the Free Energy Principle"
-  subtitle: "Preview 2.3.0 — AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics"
-  version: "2.3.0"
+  subtitle: "Preview 2.4.0 — AI-Driven Theorem Sketching and Verification for Active Inference and Bayesian Mechanics"
+  version: "2.4.0"
   date: "2026-12-26"
   # The template's title-page cover slot points at the published graphical
   # abstract, so the cover page and the Graphical Abstract section carry one

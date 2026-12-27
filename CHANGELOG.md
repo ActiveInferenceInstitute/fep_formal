@@ -22,6 +22,27 @@
   its release files and the preferred 2.1.0 citation are unchanged
   ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
 
+## 2.4.0 — 2026-12-26 — Finite report sufficiency
+
+- Prove the finite-fibre characterization of exact report-score preservation in
+  [ReportSufficiency.lean](specs/mathematical-foundations/ReportSufficiency.lean)
+  under namespace `FEP.ReportSufficiency`. A deterministic finite report
+  partitions a finite outcome carrier into report fibres; exact preservation of
+  weighted scores for every nonnegative integer policy weight function holds
+  if and only if the preference is measurable on every nonempty report fibre.
+  Measurable preferences preserve each policy's exact score, every pairwise
+  policy ordering, and every selected finite argmin. A one-cell `Bool` report
+  shows measurability is strictly weaker than losslessness: it preserves a
+  constant preference but not a nonconstant one, with an explicit point-mass
+  counterexample.
+- Add the
+  [report-sufficiency proof guide](specs/mathematical-foundations/report-sufficiency.md),
+  the `ReportSufficiencyChecks` axiom report, and upstream replay coverage in
+  the `observations` group of
+  [inventory.py](specs/mathematical-foundations/replay/inventory.py). This is a
+  finite exact characterization; it does not claim independent review, a
+  published tag, a software DOI, or a scholarly deposit.
+
 ## 2.3.0 — 2026-12-26 — Lossless report selection
 
 - Prove the lossless finite report-selection bridge in

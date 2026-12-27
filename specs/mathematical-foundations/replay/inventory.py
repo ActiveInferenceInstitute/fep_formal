@@ -28,6 +28,7 @@ ROOTS = {
     "observations": (
         "PolicyDistortion",
         "ReportSelection",
+        "ReportSufficiency",
         "PreferenceCorrection",
         "RefinementCascade",
         "ObservationLimit",

@@ -313,13 +313,13 @@ def test_independent_clean_exports_reproduce_raw_distributions(
     assert builds[0] == builds[1]
     assert sorted(builds[0]) == sorted(
         [
-            "fep_lean-2.3.0-py3-none-any.whl",
-            "fep_lean-2.3.0.tar.gz",
+            "fep_lean-2.4.0-py3-none-any.whl",
+            "fep_lean-2.4.0.tar.gz",
         ]
         if compatibility
         else [
-            "fep_formal-2.3.0-py3-none-any.whl",
-            "fep_formal-2.3.0.tar.gz",
+            "fep_formal-2.4.0-py3-none-any.whl",
+            "fep_formal-2.4.0.tar.gz",
         ]
     )
     archive_name = next(name for name in builds[0] if name.endswith(".tar.gz"))

@@ -16,6 +16,18 @@ actually ships, and it is fully checked by
 | Clean working tree; `HEAD` matches the live `refs/heads/main` advertised by `origin` and the canonical `ActiveInferenceInstitute/fep_formal` GitHub `refs/heads/main` commit. | `release_check.py --hosted` |
 | The newest hosted `ci.yml` run triggered by a `main` push on that exact commit completed successfully. Its latest attempt has exactly one successful `python`, `static`, `lean`, `render-deps` and `render` job and exactly one successful `distribution` job per workflow cell. Each required step must be present once and successful, including both installed test suites in each distribution job. After job validation, the successful run and attempt, clean checkout and both live `main` refs must still agree. | `release_check.py --hosted` |
 
+## Prepared 2.4.0 release
+
+The version-gated files, manuscript title page, and InstituteOS sidecar carry
+the 2.4.0 identity dated 2026-12-26. The manuscript is a preview without a DOI;
+the published 2.2.0 scholarly record and its verification remain unchanged.
+This release adds the [finite-fibre characterization of exact report-score
+preservation](../../specs/mathematical-foundations/report-sufficiency.md) and
+upstream replay coverage for the report-sufficiency module. The result is a
+finite exact characterization; independent review, a published 2.4.0 tag,
+software DOI, and scholarly deposit require separate owner-approved publication
+evidence after the hosted release gate.
+
 ## Prepared 2.3.0 release
 
 The version-gated files, manuscript title page, and InstituteOS sidecar carry

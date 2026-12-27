@@ -323,11 +323,11 @@ class Checkout(unittest.TestCase):
             and row["module"].removesuffix("Checks")
             not in {"DecisionFrontier", "JointRiskMargins"}
         )
-        self.assertEqual(len(legacy), 342)
+        self.assertEqual(len(legacy), 351)
         # Qualified declaration names at 8a3a2ead, in lexical order with LF separators.
         self.assertEqual(
             digest("\n".join(legacy).encode()),
-            "009c5740a061b7dc73d3314731ae1463ab110e169aedf9830cf15d7c0325c81c",
+            "a97b5148363a0d8465709ba6040abc4e651a1ffd55373b8f33d0723ae052bf98",
         )
         for row in data["theorems"]:
             line = (HERE.parent / row["file"]).read_text().splitlines()[row["line"] - 1]
@@ -360,10 +360,10 @@ class Checkout(unittest.TestCase):
         # and four worked examples.
         data = inventory(HERE.parent, list(ROOTS))
         names = sorted(t["name"] for t in data["theorems"])
-        self.assertEqual(len(names), 646)
+        self.assertEqual(len(names), 655)
         self.assertEqual(
             digest("\n".join(names).encode()),
-            "07852602c4961e439e5537467cde7ebf235a6f5a380a6c571c4512f7d71ea593",
+            "86ef0afd7f526c1a1d88748176bc993387d7c3d7ed783a27b125b2e329aa2ce5",
         )
         requests = sorted(
             name

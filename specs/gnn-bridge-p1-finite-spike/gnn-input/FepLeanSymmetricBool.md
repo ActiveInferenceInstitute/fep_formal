@@ -156,5 +156,5 @@ lean_instance: FEP.ActiveInference.symmetricBoolModel trueBiasedPolicyPrior
 projection_tool: fep_lean specs/gnn-bridge-p1-finite-spike/projection.py (bridge P1/P2 deterministic emitter)
 target_syntax: GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: exact Lean rationals emitted as shortest exact terminating decimal strings; non-terminating expansions are a no-go, never rounded
-source_owners_sha256: e2b9ae9ee3c0c9be023d56ece13c6be376607b15287d45a60131bdb8d79cfa03
+source_owners_sha256: 836101680d9a75bd77f125432d7de1f12754f91a35569e171cdad8ca0915795a
 pipeline_owners_sha256: e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8
