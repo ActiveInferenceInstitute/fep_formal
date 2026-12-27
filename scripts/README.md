@@ -281,7 +281,19 @@ Prerequisites, all matching CI's render job in `.github/workflows/ci.yml`:
   checkout registered as its active project. Use an isolated template
   checkout; do not re-point the `projects/active/fep_lean` symlink of a shared
   template checkout that another checkout depends on.
-- XeLaTeX, pandoc, `rsvg-convert`, the mermaid CLI and the two preamble faces
+- XeLaTeX with `ucharclasses`, pandoc, `rsvg-convert`, the Mermaid CLI
+  revision pinned by the render workflow and a Chrome executable visible
+  to Puppeteer. Set `PUPPETEER_EXECUTABLE_PATH` if discovery fails. Check
+  the template log for the rendered diagram count. The acceptance check
+  rejects Mermaid source left as highlighted code or verbatim figures,
+  including diagrams with YAML configuration blocks. For a rasterized
+  fence the freshness check compares the projected body with the exact
+  generated Mermaid input, checks the PNG signature and dimensions, and
+  verifies the numbered image references in combined Markdown and TeX.
+  Use render-ready Mermaid syntax. If a template rewrites a diagram body,
+  review that transformation before accepting the new representation.
+  These checks do not establish the visual correctness of the pixels.
+- The two preamble faces
   at the versions the workflow installs; `build_render_fonts.py --probe`
   confirms the faces cover the manuscript.
 

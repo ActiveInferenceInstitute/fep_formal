@@ -7,6 +7,7 @@ successful.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -338,6 +339,45 @@ def test_highlighted_mermaid_accepts_pandoc_options_and_skips_mermaid_comments(
     assert ":1:" in defects[0]
 
 
+def test_configured_mermaid_cannot_hide_a_failed_rasterization(tmp_path: Path) -> None:
+    """The renderer can leave either raw figure source or highlighted YAML."""
+    highlighted = HIGHLIGHTED_MERMAID_FALLBACK.replace(
+        r"\KeywordTok{flowchart}",
+        r"""\CommentTok{{-}{-}{-}}
+\FunctionTok{config}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{theme}\KeywordTok{:}\AttributeTok{ base}
+\CommentTok{{-}{-}{-}}
+\KeywordTok{flowchart}""",
+    )
+    verbatim = MERMAID_FALLBACK.replace(
+        "flowchart LR", "---\nconfig:\n  theme: base\n---\nflowchart LR"
+    )
+    _write(tmp_path, "_combined_manuscript.tex", highlighted + verbatim)
+    errors = mermaid_fallback_defects(tmp_path)
+    assert len(errors) == 2
+    assert "highlighted source" in errors[0]
+    assert "verbatim source" in errors[1]
+    assert all("'flowchart LR'" in line for line in errors)
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        "---\nconfig:\n  theme: base\n",  # No closing delimiter.
+        "---\ntitle: flowchart LR\n---\nprint(1)\n",
+        "some_prose\n---\nsettings\n---\n",
+    ],
+)
+def test_mermaid_detector_does_not_scan_arbitrary_code_for_headers(
+    tmp_path: Path, opening: str
+) -> None:
+    specimen = HIGHLIGHTED_MERMAID_FALLBACK.replace(
+        r"\KeywordTok{flowchart}", opening + r"\KeywordTok{flowchart}"
+    )
+    _write(tmp_path, "_combined_manuscript.tex", specimen)
+    assert mermaid_fallback_defects(tmp_path) == ()
+
+
 def test_mixed_fallback_formats_report_each_diagram_in_document_order(
     tmp_path: Path,
 ) -> None:
@@ -412,6 +452,56 @@ def _stale_tree(tmp_path: Path, chapter: str, rendered: str) -> tuple[Path, Path
     (manuscript / "02b_background.md").write_text(chapter, encoding="utf-8")
     os.utime(manuscript / "02b_background.md", (2_000, 2_000))
     return manuscript, pdf
+
+
+def test_mermaid_prose_check_requires_the_exact_ordered_assets(tmp_path: Path) -> None:
+    """A correctly consumed long edge passes. Even a short edit must fail."""
+    edge = (
+        '    A["A sufficiently long label to exercise the ordinary prose filter"] --> B'
+    )
+    body = f"---\nconfig:\n  theme: base\n---\nflowchart LR\n{edge}\n    B --> C"
+    second = "flowchart LR\n    D --> E"
+    chapter = f"```mermaid\n{body}\n```\n\n```mermaid\n{second}\n```\n"
+    folder = tmp_path / "figures/mermaid_inline"
+    folder.mkdir(parents=True)
+    images = []
+    for i, code in enumerate((body, second), 1):
+        digest = hashlib.sha256(code.encode()).hexdigest()[:12]
+        stem = f"inline_mermaid_{i:04d}_{digest}"
+        (folder / f"{stem}.mmd").write_text(code + "\n", encoding="utf-8")
+        (folder / f"{stem}.png").write_bytes(
+            b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + b"\0\0\0\1" * 2
+        )
+        images.append(
+            r"\includegraphics[width=1in]{../figures/mermaid_inline/" + stem + ".png}"
+        )
+    rendered = "\n".join(images) + "\n"
+    manuscript, pdf = _stale_tree(tmp_path, chapter, rendered)
+    tex = _write(pdf, "_combined_manuscript.tex", rendered)
+    assert stale_render_defects(manuscript, pdf) == ()
+    source = manuscript / "02b_background.md"
+    source.write_text(chapter.replace("B --> C", "C --> B"), encoding="utf-8")
+    assert "Mermaid input" in stale_render_defects(manuscript, pdf)[0]
+    source.write_text(chapter, encoding="utf-8")
+    tex.write_text("\n".join(reversed(images)), encoding="utf-8")
+    assert "figure sequence" in stale_render_defects(manuscript, pdf)[0]
+    tex.write_text(rendered, encoding="utf-8")
+    combined = pdf / "_combined_manuscript.md"
+    combined.write_text(images[0] + "\n", encoding="utf-8")
+    assert "combined Markdown" in stale_render_defects(manuscript, pdf)[0]
+    combined.write_text(rendered, encoding="utf-8")
+    source.write_text(
+        chapter
+        + "A new sentence from the manuscript missing from this particular typeset copy.\n",
+        encoding="utf-8",
+    )
+    assert "1 line(s) absent" in stale_render_defects(manuscript, pdf)[0]
+    source.write_text(chapter, encoding="utf-8")
+    (folder / f"{stem}.mmd").write_text("graph TD\n", encoding="utf-8")
+    assert "Mermaid input" in stale_render_defects(manuscript, pdf)[0]
+    (folder / f"{stem}.mmd").write_text(second + "\n", encoding="utf-8")
+    (folder / f"{stem}.png").write_bytes(b"not a PNG")
+    assert "invalid Mermaid image" in stale_render_defects(manuscript, pdf)[0]
 
 
 def test_a_newer_source_with_identical_content_is_not_stale(tmp_path: Path) -> None:

@@ -30,6 +30,8 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 
 | Question | Result and reproduction guide |
 | --- | --- |
+| When does greater control increase the value of sensing? | [Delayed evidence and authority](agency.md) derives a break-even information budget and compares tracking with a position subject to adverse impact. |
+| When can incomplete records identify an optimal policy? | [Finite feedback](feedback/README.md) connects path regret to dropout, delayed evidence and repeated weak interventions. The [interactive study](feedback/figure.html) includes a retry where improved transmission can hide a policy difference. |
 | How much reconstruction error can binary decisions miss? | [Geometric calibration](geometric-calibration.md) gives a universal lower bound and sharp factors 3 and 4 for two four-report geometries. |
 | How many binary tests suffice, and how stable are they? | [Decision certificates](decision-certificates.md) verify exact minima and optimal margins against real-valued competitors. The [budget curve](decision-design/perturbed-line.md) shows what a fourth test can buy. |
 | Does physical mixing erase accumulated decision error? | [Discounted control](discounted-control.md) bounds the infinite sum and exhibits persistent history error under total state reset. |

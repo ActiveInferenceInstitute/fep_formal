@@ -125,6 +125,12 @@ def test_synthetic_epoch_uses_real_isolated_historical_validator(
     current_by_resource = {owner["resource"]: owner for owner in current_owners}
     assert current_by_resource.keys() == old_by_resource.keys() | {
         "h3_reference_model.lean",
+        "jet_transport.lean",
+        "packet_fusion.lean",
+        "intervention.lean",
+        "adaptive_value.lean",
+        "agency_witness.lean",
+        "inventory_control.lean",
         "gnn_denotation_factorized.lean",
         "compositions/h3_case_study.lean",
         "compositions/finite_kernel_category.lean",

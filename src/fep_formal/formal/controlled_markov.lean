@@ -685,4 +685,117 @@ theorem twoStageFeedback_beats_openLoop (action : Bool) :
     twoStageOpenLoopExpectedCost_eq_half]
   norm_num
 
+/-- Probability of applying the command instead of autonomous dynamics.
+The state can include a pending command queue. -/
+noncomputable def authority (base : FiniteKernel State State)
+    (drive : ControlledKernel State Action) (w : ℝ) (lo : 0 ≤ w) (hi : w ≤ 1) :
+    ControlledKernel State Action := fun a => {
+  mass := fun x y => (1-w) * base x y + w * drive a x y
+  nonneg := fun x y => add_nonneg
+    (mul_nonneg (sub_nonneg.mpr hi) (base.nonneg x y))
+    (mul_nonneg lo ((drive a).nonneg x y))
+  sum_one := by
+    intro x
+    rw [sum_add_distrib, ← mul_sum, ← mul_sum, base.sum_one, (drive a).sum_one]
+    ring }
+
+section Authority
+
+variable (p : FiniteLaw State) (b : FiniteKernel State State)
+  (d : ControlledKernel State Action) (w : ℝ) (l : 0 ≤ w) (h : w ≤ 1)
+  (e : FiniteKernel State Observation) (a : Action) (o : Observation)
+
+theorem authority_prediction (y : State) :
+    actionPrediction p (authority b d w l h) a y =
+      (1-w) * b.predictive p y + w * actionPrediction p d a y := by
+  unfold actionPrediction
+  simp only [FiniteKernel.predictive_mass, mul_sum]
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
+  intro x _
+  change p x * ((1-w) * b x y + w * d a x y) = _
+  ring
+
+theorem authority_evidence :
+    actionEvidence p (authority b d w l h) e a o =
+      (1-w) * e.predictive (b.predictive p) o + w * actionEvidence p d e a o := by
+  unfold actionEvidence actionObservationLaw
+  rw [FiniteKernel.predictive_mass, FiniteKernel.predictive_mass, FiniteKernel.predictive_mass,
+    mul_sum, mul_sum]
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
+  intro x _
+  rw [authority_prediction]
+  ring
+
+/-- Exact posterior displacement. The full-control branch may assign zero
+evidence. Rare observations can amplify a small intervention. -/
+theorem authority_posterior_shift
+    (hb : 0 < e.predictive (b.predictive p) o)
+    (hm : 0 < actionEvidence p (authority b d w l h) e a o) (y : State) :
+    (actionBeliefUpdate p (authority b d w l h) e a o hm y -
+      e.posterior (b.predictive p) o hb y) *
+      actionEvidence p (authority b d w l h) e a o =
+    w * (actionPrediction p d a y * e y o -
+      e.posterior (b.predictive p) o hb y * actionEvidence p d e a o) := by
+  rw [sub_mul, actionBeliefUpdate_reconstruction, authority_prediction,
+    authority_evidence]
+  have hr := FiniteKernel.posterior_mul_predictive (b.predictive p) e o hb y
+  linear_combination (w - 1) * hr
+
+/-- Uniform small-effect control requires an evidence floor. -/
+theorem authority_posterior_bound
+    (hb : 0 < e.predictive (b.predictive p) o)
+    (hm : 0 < actionEvidence p (authority b d w l h) e a o) (y : State) :
+    |actionBeliefUpdate p (authority b d w l h) e a o hm y -
+      e.posterior (b.predictive p) o hb y| ≤
+      w / actionEvidence p (authority b d w l h) e a o := by
+  apply (le_div_iff₀ hm).mpr
+  rw [← abs_of_pos hm, ← abs_mul, authority_posterior_shift, abs_mul, abs_of_nonneg l]
+  have hj : actionPrediction p d a y * e y o ≤ 1 :=
+    (e.joint (actionPrediction p d a)).mass_le_one (y,o)
+  have hj0 := mul_nonneg ((actionPrediction p d a).nonneg y) (e.nonneg y o)
+  have he : actionEvidence p d e a o ≤ 1 :=
+    (actionObservationLaw p d e a).mass_le_one o
+  have he0 : 0 ≤ actionEvidence p d e a o :=
+    (actionObservationLaw p d e a).nonneg o
+  have hu := (mul_le_mul_of_nonneg_right ((e.posterior (b.predictive p) o hb).mass_le_one y) he0).trans
+    (by rw [one_mul]; exact he : 1 * actionEvidence p d e a o ≤ 1)
+  have hl := mul_nonneg ((e.posterior (b.predictive p) o hb).nonneg y) he0
+  apply mul_le_of_le_one_right l
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+end Authority
+
+/-- Constant acceleration segment between two actuator events. -/
+structure Motion where
+  position : ℝ
+  velocity : ℝ
+  acceleration : ℝ
+
+namespace Motion
+
+noncomputable def advance (x : Motion) (t : ℝ) : Motion :=
+  ⟨x.position + t*x.velocity + t^2*x.acceleration/2,
+    x.velocity + t*x.acceleration, x.acceleration⟩
+
+/-- Inserting an unobserved timestamp cannot change the trajectory. -/
+theorem advance_add (x : Motion) (s t : ℝ) :
+    (x.advance s).advance t = x.advance (s+t) := by
+  unfold advance
+  congr 1 <;> ring
+
+/-- Nonlinear feedback reads the state at execution. Position sensitivity
+vanishes quadratically in time remaining after the switch. -/
+theorem delayed_shift (x : Motion) (delay remaining : ℝ)
+    (feedback : Motion → ℝ) :
+    (({ x.advance delay with acceleration := feedback (x.advance delay) } : Motion).advance
+      remaining).position - (x.advance (delay + remaining)).position =
+    remaining^2 * (feedback (x.advance delay) - x.acceleration) / 2 := by
+  rw [← advance_add]
+  simp only [advance]
+  ring
+
+end Motion
+
 end FEP.ControlledMarkov

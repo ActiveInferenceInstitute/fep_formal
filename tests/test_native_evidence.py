@@ -193,12 +193,21 @@ def test_self_consistent_minimal_root_cannot_claim_native_source_binding(
     )
 
 
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "src/fep_formal/gauss/client.py",
+        "src/fep_formal/methods/jet_control.py",
+        "src/fep_lean/methods/jet_control.pyi",
+    ],
+)
 def test_deleted_python_owner_cannot_disappear_from_native_source_universe(
     tmp_path: Path,
+    relative: str,
 ) -> None:
     checkout = tmp_path / "checkout"
     _copy_complete_owner_tree(checkout)
-    deleted_owner = checkout / "src" / "fep_formal" / "gauss" / "client.py"
+    deleted_owner = checkout / relative
     deleted_owner.unlink()
     topic_ids = _topic_ids()
     results = [
@@ -221,7 +230,7 @@ def test_deleted_python_owner_cannot_disappear_from_native_source_universe(
     assert validation["source_bound"] is False
     assert validation["native_claim_ready"] is False
     assert any(
-        "canonical report owner is missing: src/fep_formal/gauss/client.py" in error
+        f"canonical report owner is missing: {relative}" in error
         for error in validation["errors"]
     )
 

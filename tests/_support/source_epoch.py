@@ -36,8 +36,26 @@ def current_source_path(relative: str) -> str:
     return relative.replace("src/fep_lean/", "src/fep_formal/", 1)
 
 
+def before_agency_manifest(raw: bytes) -> bytes:
+    """Reverse only the exact six-foundation addition in historical test views."""
+    if _sha(raw) != "03562ac1f521e619f55a8f1b0fba3610cf33a44d0e240a46ccc48abbcb8fe547":
+        return raw
+    start = raw.index(b'    FormalModule(\n        resource="jet_transport.lean"')
+    stop = raw.index(
+        b'    FormalModule(\n        resource="compositions/core.lean"', start
+    )
+    prior = raw[:start] + raw[stop:]
+    assert (
+        _sha(prior)
+        == "6dc70d9154cc4362df3cc9f450771aea124d2ceb876c4e81c8013bdd963b6b75"
+    )
+    return prior
+
+
 def _epoch_postimage(relative: str, raw: bytes) -> bytes:
     """Reverse the package move and subsequent reviewed Lean 4.36 and 4.37 edits."""
+    if relative == MANIFEST:
+        raw = before_agency_manifest(raw)
     digest = _sha(raw)
     if relative == _SCALAR and digest == (
         "cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff"

@@ -11,23 +11,23 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Metric | Count |
 | --- | ---: |
 | Stable topics | 168 |
-| Maintained formal modules | 76 |
-| Foundation modules | 46 |
+| Maintained formal modules | 82 |
+| Foundation modules | 52 |
 | Topic theorem declarations | 590 |
-| Formal-resource theorem declarations | 2184 |
-| Foundation theorem declarations | 1792 |
-| Total theorem declarations | 2774 |
+| Formal-resource theorem declarations | 2321 |
+| Foundation theorem declarations | 1929 |
+| Total theorem declarations | 2911 |
 | Topic definitions | 95 |
-| Formal-resource definitions | 1109 |
-| Total definitions | 1204 |
+| Formal-resource definitions | 1181 |
+| Total definitions | 1276 |
 | Topic abbreviations | 7 |
-| Formal-resource abbreviations | 40 |
-| Total abbreviations | 47 |
-| Formal-resource structures | 63 |
+| Formal-resource abbreviations | 42 |
+| Total abbreviations | 49 |
+| Formal-resource structures | 68 |
 | Distinct Mathlib imports | 80 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 461 |
-| Internal formal-module dependencies | 210 |
+| Formal-resource import edges | 476 |
+| Internal formal-module dependencies | 219 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
 | Checked formal pairings | 118 |
@@ -241,7 +241,7 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.statistical_convergence` | `foundation` | 7 | 8 | 0 | — |
 | `FepSketches.measure_bayes` | `foundation` | 12 | 0 | 0 | `FepSketches.finite_probability` |
 | `FepSketches.variational_duality` | `foundation` | 192 | 65 | 3 | `FepSketches.finite_information` |
-| `FepSketches.controlled_markov` | `foundation` | 33 | 28 | 2 | `FepSketches.active_inference` |
+| `FepSketches.controlled_markov` | `foundation` | 39 | 30 | 3 | `FepSketches.active_inference` |
 | `FepSketches.temporal_inference` | `foundation` | 126 | 68 | 1 | `FepSketches.controlled_markov`, `FepSketches.decision_risk`, `FepSketches.variational_duality` |
 | `FepSketches.finite_markov_dynamics` | `foundation` | 24 | 11 | 0 | `FepSketches.finite_probability` |
 | `FepSketches.causal_dynamics` | `foundation` | 34 | 18 | 2 | `FepSketches.markov_blanket` |
@@ -279,6 +279,12 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.geometric_mechanics` | `foundation` | 37 | 23 | 0 | — |
 | `FepSketches.law_weighted_split` | `foundation` | 7 | 5 | 0 | `FepSketches.helmholtz_ao_ness` |
 | `FepSketches.h3_reference_model` | `foundation` | 53 | 48 | 2 | `FepSketches.fin4_gaussian_semigroup`, `FepSketches.markov_semigroup` |
+| `FepSketches.jet_transport` | `foundation` | 8 | 3 | 0 | `FepSketches.controlled_markov` |
+| `FepSketches.packet_fusion` | `foundation` | 14 | 6 | 1 | `FepSketches.jet_transport`, `FepSketches.temporal_inference` |
+| `FepSketches.intervention` | `foundation` | 19 | 10 | 1 | `FepSketches.controlled_markov` |
+| `FepSketches.adaptive_value` | `foundation` | 50 | 26 | 0 | `FepSketches.efe_policy_selection`, `FepSketches.intervention`, `FepSketches.packet_fusion` |
+| `FepSketches.inventory_control` | `foundation` | 9 | 9 | 2 | `FepSketches.adaptive_value` |
+| `FepSketches.agency_witness` | `foundation` | 31 | 16 | 0 | `FepSketches.inventory_control` |
 | `FepSketches.compositions.core` | `composition` | 44 | 1 | 0 | `FepSketches.active_inference`, `FepSketches.controlled_markov`, `FepSketches.geometric_optimization`, `FepSketches.information_geometry`, `FepSketches.markov_blanket`, `FepSketches.path_thermodynamics`, `FepSketches.statistical_convergence`, `FepSketches.temporal_inference`, `FepSketches.variational_duality` |
 | `FepSketches.compositions.measure_variational` | `composition` | 14 | 0 | 0 | `FepSketches.measure_bayes`, `FepSketches.variational_duality` |
 | `FepSketches.compositions.control_temporal` | `composition` | 15 | 0 | 0 | `FepSketches.controlled_markov`, `FepSketches.temporal_inference` |

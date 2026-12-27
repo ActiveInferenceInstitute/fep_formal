@@ -457,6 +457,9 @@ def historical_manifest_bytes(project_root: Path, live: bytes) -> bytes:
     fail before decoding, and a changed companion fails before decoding too.
     The historical validator and every existing archive remain unchanged.
     """
+    from tests._support.source_epoch import before_agency_manifest
+
+    live = before_agency_manifest(live)
     if b"fep_formal" in live:
         assert live.count(b"from fep_formal.lean_source import ") == 1
         assert live.count(b'"fep_formal"') == 3
