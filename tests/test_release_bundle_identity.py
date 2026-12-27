@@ -27,12 +27,12 @@ def test_release_metadata_rejects_a_stale_institute_sidecar(tmp_path: Path) -> N
     _write_release_metadata_fixture(tmp_path)
     sidecar = tmp_path / ".aii/config.yaml"
     sidecar.write_text(
-        sidecar.read_text(encoding="utf-8").replace("v2.4.0", "v1.0.0"),
+        sidecar.read_text(encoding="utf-8").replace("v2.5.0", "v1.0.0"),
         encoding="utf-8",
     )
 
     assert bundle_module._license_metadata_errors(tmp_path) == (
-        "InstituteOS sidecar description must identify release v2.4.0",
+        "InstituteOS sidecar description must identify release v2.5.0",
     )
 
 
@@ -148,7 +148,7 @@ def test_release_metadata_is_consistent_and_fail_closed(tmp_path: Path) -> None:
     assert bundle_module._license_metadata_errors(tmp_path) == (
         "Python build system must require setuptools>=84.1.0",
         "Python package license must be CC-BY-4.0",
-        "Python package version must be 2.4.0",
+        "Python package version must be 2.5.0",
     )
 
     _write_release_metadata_fixture(tmp_path)
@@ -322,45 +322,45 @@ def test_release_metadata_retains_each_scholarly_concept_guard(
     [
         (
             "CITATION.cff",
-            '\nversion: "2.4.0"',
+            '\nversion: "2.5.0"',
             '\nversion: "1.2.0"',
-            "CITATION.cff version must be 2.4.0",
+            "CITATION.cff version must be 2.5.0",
         ),
         (
             "CITATION.cff",
-            'date-released: "2026-12-26"',
+            'date-released: "2026-12-27"',
             'date-released: "2026-09-16"',
-            "CITATION.cff date-released must be 2026-12-26",
+            "CITATION.cff date-released must be 2026-12-27",
         ),
         (
             "docs/manuscript/config.yaml",
-            'version: "2.4.0"',
+            'version: "2.5.0"',
             'version: "1.2.0"',
-            "manuscript paper version must be 2.4.0",
+            "manuscript paper version must be 2.5.0",
         ),
         (
             "docs/manuscript/config.yaml",
-            'date: "2026-12-26"',
+            'date: "2026-12-27"',
             'date: "2026-09-16"',
-            "manuscript paper date must be 2026-12-26",
+            "manuscript paper date must be 2026-12-27",
         ),
         (
             "pyproject.toml",
-            'version = "2.4.0"',
+            'version = "2.5.0"',
             'version = "1.2.0"',
-            "Python package version must be 2.4.0",
+            "Python package version must be 2.5.0",
         ),
         (
             "src/fep_formal/__init__.py",
-            '__version__ = "2.4.0"',
+            '__version__ = "2.5.0"',
             '__version__ = "1.2.0"',
-            "Python runtime version must be 2.4.0",
+            "Python runtime version must be 2.5.0",
         ),
         (
             "config/settings.yaml",
-            'version: "2.4.0"',
+            'version: "2.5.0"',
             'version: "1.2.0"',
-            "runtime settings version must be 2.4.0",
+            "runtime settings version must be 2.5.0",
         ),
     ],
 )
@@ -386,12 +386,12 @@ def test_release_metadata_rejects_each_version_and_date_plane_independently(
         (
             "pyproject.toml",
             'version = "1.2.0"\n',
-            "Python package version must be 2.4.0",
+            "Python package version must be 2.5.0",
         ),
         (
             "src/fep_formal/__init__.py",
             '__version__ = "1.2.0"\n',
-            "Python runtime version must be 2.4.0",
+            "Python runtime version must be 2.5.0",
         ),
     ],
 )
@@ -406,8 +406,8 @@ def test_release_metadata_rejects_ambiguous_duplicate_runtime_versions(
     contents = path.read_text(encoding="utf-8")
     if relative == "pyproject.toml":
         contents = contents.replace(
-            'version = "2.4.0"\n',
-            'version = "2.4.0"\n' + duplicate,
+            'version = "2.5.0"\n',
+            'version = "2.5.0"\n' + duplicate,
             1,
         )
     else:

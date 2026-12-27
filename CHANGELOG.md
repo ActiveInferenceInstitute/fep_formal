@@ -22,6 +22,29 @@
   its release files and the preferred 2.1.0 citation are unchanged
   ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
 
+## 2.5.0 — 2026-12-27 — Finite stochastic report channels
+
+- Prove finite integer-scaled stochastic report-channel sufficiency and
+  stability in
+  [StochasticReport.lean](specs/mathematical-foundations/StochasticReport.lean)
+  under namespace `FEP.StochasticReport`. Exact score preservation for every
+  nonnegative integer policy weight is equivalent to the conditional-expectation
+  identity `conditionalScore r v y = r.scale * s y` at every outcome. The
+  module preserves policy scores, pairwise order and finite argmin, gives
+  explicit nondeterministic and uniform-lossy Boolean witnesses, and bounds
+  score displacement by `δ * totalWeight` with strict-argmin persistence above a
+  `2 * (δ * W)` margin and a sharp equality witness.
+- Add the
+  [stochastic report proof guide](specs/mathematical-foundations/stochastic-report-sufficiency.md),
+  the `StochasticReportChecks` axiom audit, and `observations` replay coverage in
+  [inventory.py](specs/mathematical-foundations/replay/inventory.py). This is a
+  finite exact characterization; it does not claim independent review, a
+  software DOI, a scholarly deposit, real-valued probability measures,
+  continuous channels, or external claim promotion.
+- Raise the prepared release identity to 2.5.0 and refresh the release metadata,
+  documentation projections, bridge owner binding, and preview render
+  acceptance. The 2.4.0 scholarly record and prior releases remain unchanged.
+
 ## 2.4.0 — 2026-12-26 — Finite report sufficiency
 
 - Prove the finite-fibre characterization of exact report-score preservation in

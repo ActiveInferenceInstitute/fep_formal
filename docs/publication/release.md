@@ -16,6 +16,19 @@ actually ships, and it is fully checked by
 | Clean working tree; `HEAD` matches the live `refs/heads/main` advertised by `origin` and the canonical `ActiveInferenceInstitute/fep_formal` GitHub `refs/heads/main` commit. | `release_check.py --hosted` |
 | The newest hosted `ci.yml` run triggered by a `main` push on that exact commit completed successfully. Its latest attempt has exactly one successful `python`, `static`, `lean`, `render-deps` and `render` job and exactly one successful `distribution` job per workflow cell. Each required step must be present once and successful, including both installed test suites in each distribution job. After job validation, the successful run and attempt, clean checkout and both live `main` refs must still agree. | `release_check.py --hosted` |
 
+## Prepared 2.5.0 release
+
+The version-gated files, manuscript title page, and InstituteOS sidecar carry
+the 2.5.0 identity dated 2026-12-27. The manuscript is a preview without a DOI;
+the published 2.2.0 scholarly record and its verification remain unchanged.
+This release adds the [finite stochastic report-channel sufficiency and
+stability theorem](../../specs/mathematical-foundations/stochastic-report-sufficiency.md)
+and its replay coverage, extending the deterministic 2.4.0 finite report
+sufficiency characterization. The result is a finite integer-scaled
+characterization; independent review, a published 2.5.0 tag, software DOI, and
+scholarly deposit require separate owner-approved publication evidence after the
+hosted release gate.
+
 ## Prepared 2.4.0 release
 
 The version-gated files, manuscript title page, and InstituteOS sidecar carry

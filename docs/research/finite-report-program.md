@@ -7,7 +7,8 @@ loss. Most results use a finite set equipped with a normalized law and a finite
 kernel, sharing the probability foundation and decision-risk definitions in
 [`src/fep_formal/formal/`](../../src/fep_formal/formal/). The report-sufficiency
 characterization uses finite lists of report cells and nonnegative integer
-weights. The proofs and worked derivations live under
+weights; its stochastic extension uses finite integer-scaled channel rows. The
+proofs and worked derivations live under
 [`specs/mathematical-foundations/`](../../specs/mathematical-foundations/README.md).
 
 Try the [offline finite report lab](../../specs/mathematical-foundations/report-lab.html)
@@ -46,6 +47,7 @@ current output.
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
 | When does reporting preserve policy selection? | [Lossless report selection](../../specs/mathematical-foundations/report-selection.md) | [ReportSelection.lean](../../specs/mathematical-foundations/ReportSelection.lean) | [ReportSelectionChecks.lean](../../specs/mathematical-foundations/ReportSelectionChecks.lean) |
 | When does a finite report preserve a policy score? | [Report sufficiency](../../specs/mathematical-foundations/report-sufficiency.md) | [ReportSufficiency.lean](../../specs/mathematical-foundations/ReportSufficiency.lean) | [ReportSufficiencyChecks.lean](../../specs/mathematical-foundations/ReportSufficiencyChecks.lean) |
+| When does a rational stochastic report preserve a score? | [Stochastic report sufficiency](../../specs/mathematical-foundations/stochastic-report-sufficiency.md) | [StochasticReport.lean](../../specs/mathematical-foundations/StochasticReport.lean) | [StochasticReportChecks.lean](../../specs/mathematical-foundations/StochasticReportChecks.lean) |
 
 The [finite recovery and feedback links](#finite-recovery-and-feedback-links)
 connect the same primitives to reconstruction tests, adaptive simulation, and
@@ -663,9 +665,10 @@ requests the axioms of all five public theorems, and the module is part of the
 its explicit full-support, law-preservation, and recovery assumptions. The
 [report-sufficiency characterization](#report-sufficiency) covers deterministic
 finite report fibres with nonnegative integer weights and permits lossy cells
-where the preference is measurable on each fibre. Neither result establishes a
-stochastic-process limit or changes the repository's external registration or
-confirmation gates.
+where the preference is measurable on each fibre; the
+[stochastic report extension](#stochastic-report-sufficiency) covers finite
+integer-scaled rational channels. Neither result establishes a stochastic-process
+limit or changes the repository's external registration or confirmation gates.
 
 ## Report sufficiency
 
@@ -713,11 +716,71 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group observatio
 
 **Scope limits.** The characterization concerns deterministic finite report
 fibres and nonnegative integer weights with exact scores. It does not cover
-normalized probability laws, real logarithms, continuous observation channels,
-or stochastic report kernels. The
+normalized real-valued probability measures, real logarithms, or continuous
+observation channels. The
+[stochastic report-channel extension](#stochastic-report-sufficiency) treats
+finite integer-scaled rational channels and their exact stability bounds, not
+real-valued measures or continuous kernels. The
 [lossless report selection](#lossless-report-selection) result handles
 real-valued expected-free-energy preservation under full-support,
 law-preservation, and recovery assumptions.
+
+## Stochastic report sufficiency
+
+**Question.** When does a finite integer-scaled stochastic report channel
+preserve every policy's exact score, and how much can a pointwise discrepancy
+move that score?
+
+**Finite model and assumptions.** A `FiniteChannel Y X` supplies duplicate-free
+finite outcome and report lists, nonnegative integer row weights
+`channel : Y → X → Nat`, a positive denominator `scale`, and the row-sum
+identity `∑ x, channel y x = scale` for every outcome. `conditionalScore`
+computes the scaled report expectation at each outcome; `originalScore` and
+`reportedScore` compare policy-weighted scaled scores, and `totalWeight` is
+the policy-weight sum. Scores stay in exact natural-number units.
+
+**Main Lean declarations.** Namespace `FEP.StochasticReport` in
+[StochasticReport.lean](../../specs/mathematical-foundations/StochasticReport.lean):
+`stochastic_report_sufficiency`,
+`stochastic_report_sufficiency_converse`,
+`stochastic_report_score_preservation_iff_conditional`,
+`stochastic_constant_preference_preserved`,
+`stochastic_originalScore_eq_scale_mul`,
+`stochastic_channel_report_preserves_score`,
+`stochastic_channel_report_preserves_order`,
+`stochastic_channel_report_preserves_argmin`,
+`stochastic_report_stability_bound`, `stochastic_report_stable_argmin`,
+`stochastic_channel_preserves_nonconstant_preference`,
+`stochastic_channel_has_nondeterministic_row`,
+`uniform_channel_preserves_constant_preference`,
+`stochastic_stability_bound_sharp_reverse`, and
+`uniform_lossy_channel_boundary`.
+
+**Sharp boundary.** Exact preservation for every nonnegative integer policy
+weight is equivalent to the conditional-expectation identity
+`conditionalScore r v y = r.scale * s y` at every outcome. The concrete
+two-report channel `stochasticBoolFiniteChannel` has a genuinely
+nondeterministic row and preserves a nonconstant preference for every policy.
+The uniform channel preserves constant preferences but cannot preserve the
+nonconstant preference `false ↦ 1, true ↦ 3`. Under
+`natAbsDiff (conditionalScore r v y) (r.scale * s y) ≤ δ`, both score
+directions move by at most `δ * totalWeight r w`, and an original strict argmin
+margin larger than `2 * (δ * W)` survives under a uniform weight bound `W`;
+the sharp equality witness shows the stability constant is attained.
+
+**Check.** [StochasticReportChecks.lean](../../specs/mathematical-foundations/StochasticReportChecks.lean)
+requests the axioms of all 15 public theorem declarations, and the module
+belongs to the `observations` replay group. Every public theorem depends only
+on `propext` and/or `Quot.sound`: `stochastic_originalScore_eq_scale_mul`
+depends only on `propext`, and the concrete nondeterministic-row witness has no
+axioms. No declaration may reach `Classical.choice` or `sorryAx`.
+
+**Scope limits.** This is a finite-list, natural-number and rational-channel
+result. It does not formalize normalized real-valued probability measures, real
+expected free energy, continuous observation channels, stochastic-kernel
+composition, production Python refinement, or a behavioral Axiom-of-Choice
+dependency. It does not establish independent review or any external
+scientific-claim promotion.
 
 ## Finite recovery and feedback links
 

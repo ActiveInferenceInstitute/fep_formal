@@ -323,11 +323,12 @@ class Checkout(unittest.TestCase):
             and row["module"].removesuffix("Checks")
             not in {"DecisionFrontier", "JointRiskMargins"}
         )
-        self.assertEqual(len(legacy), 351)
-        # Qualified declaration names at 8a3a2ead, in lexical order with LF separators.
+        self.assertEqual(len(legacy), 366)
+        # Qualified declaration names at the stochastic report extension, in lexical
+        # order with LF separators.
         self.assertEqual(
             digest("\n".join(legacy).encode()),
-            "a97b5148363a0d8465709ba6040abc4e651a1ffd55373b8f33d0723ae052bf98",
+            "974a6776ccc614e0cb5926a002b86d8cdc03ad3d9df16c85087fea53e69157b8",
         )
         for row in data["theorems"]:
             line = (HERE.parent / row["file"]).read_text().splitlines()[row["line"] - 1]
@@ -360,10 +361,10 @@ class Checkout(unittest.TestCase):
         # and four worked examples.
         data = inventory(HERE.parent, list(ROOTS))
         names = sorted(t["name"] for t in data["theorems"])
-        self.assertEqual(len(names), 655)
+        self.assertEqual(len(names), 670)
         self.assertEqual(
             digest("\n".join(names).encode()),
-            "86ef0afd7f526c1a1d88748176bc993387d7c3d7ed783a27b125b2e329aa2ce5",
+            "a1eb842fb070959675825e84becd545c340e19fe0902ccfa4f1e1fa8bda25a2a",
         )
         requests = sorted(
             name

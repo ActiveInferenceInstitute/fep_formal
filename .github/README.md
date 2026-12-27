@@ -208,10 +208,12 @@ validation behavior. [Pipeline usage](../docs/development/pipeline.md) gives ope
 
 ## Release
 
-The current software release is [**2.4.0**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.4.0).
-It adds the [finite report-sufficiency characterization](../specs/mathematical-foundations/report-sufficiency.md)
+The current software release is [**2.5.0**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.5.0).
+It adds the [finite stochastic report-channel sufficiency and stability theorem](../specs/mathematical-foundations/stochastic-report-sufficiency.md)
 and its replay coverage. Release notes are available in [CHANGELOG.md](../CHANGELOG.md).
-The previous [**2.3.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.3.0)
+The previous [**2.4.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.4.0)
+added the finite report-sufficiency characterization and its replay coverage.
+The earlier [**2.3.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.3.0)
 added the lossless finite report-selection bridge and the associated replay
 and axiom-audit coverage. The earlier [**2.2.0 software release**](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0)
 remains available.
