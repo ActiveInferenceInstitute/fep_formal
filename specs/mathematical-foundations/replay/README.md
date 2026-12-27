@@ -26,14 +26,14 @@ explicitly to run its arithmetic checks alongside the resolution checks.
 | `geometry` | [Sharp calibration](../sharp-calibration.md) and [four-report geometries](../geometric-calibration.md) | 132 | 2 |
 | `design` | [Finite tests](../fixed-posterior-tests.md), [certificates](../decision-certificates.md) and [exact solver](../decision-design/README.md) | 171 | 7 |
 | `feedback` | [Adaptive recovery](../adaptive-recovery.md), [replanning](../replanning.md) and [discounted control](../discounted-control.md) | 116 | 4 |
-| `observations` | [Policy distortion](../policy-distortion.md), [lossless report selection](../report-selection.md), [preference correction](../preference-correction.md), [cascades](../refinement-cascade.md) and [limits](../observation-limit.md) | 112 | 3 |
+| `observations` | [Policy distortion](../policy-distortion.md), [lossless report selection](../report-selection.md), [report sufficiency](../report-sufficiency.md), [preference correction](../preference-correction.md), [cascades](../refinement-cascade.md) and [limits](../observation-limit.md) | 121 | 3 |
 | `resolution` | [Observation resolution for a discounted return target](../ResolutionToReturn.lean) | 170 | 1 |
 | `purchase` | [Joint margins](../joint-risk-margins.md) and [buying a second report](../selective-report.md) | 36 | 2 |
 | `capacity` | [Batch limits](../capacity-report.md) and lotteries for [two](../mixture-report.md) or [many](../simplex-report.md) conditions | 89 | 3 |
 | `robustness` | [Switching](../switch-report.md), [drift](../drift-report.md), [safe improvement](../safe-report.md), [fixed-report-marginal contamination](../safe-marginal-report.md), [asymmetric costs](../safe-asymmetric-report.md), [asymmetric marginal contamination](../safe-asymmetric-marginal-report.md) and [source uncertainty](../radius-report.md) | 225 | 7 |
-| All groups | 74 Lean files | 646 | 28 |
+| All groups | 76 Lean files | 655 | 28 |
 
-The groups overlap. The union covers the 342 original declarations, 36
+The groups overlap. The union covers the 351 original declarations, 36
 from the purchase group and 229 more from the report modules and
 their check drivers. It also covers 13 from
 [DecisionFrontier](../DecisionFrontier.lean) and 26 from

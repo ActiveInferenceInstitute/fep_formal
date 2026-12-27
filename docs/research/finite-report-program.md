@@ -2,11 +2,12 @@
 
 How much is a second report worth when time, slots, or truth itself are
 uncertain? This page maps a connected set of finite results about report
-selection, decision value, contamination, and observation loss. Every carrier
-is a finite set equipped with a normalized law and a finite kernel, using the
-shared probability foundation and decision-risk definitions in
-[`src/fep_formal/formal/`](../../src/fep_formal/formal/). The proofs and worked
-derivations live under
+selection, report sufficiency, decision value, contamination, and observation
+loss. Most results use a finite set equipped with a normalized law and a finite
+kernel, sharing the probability foundation and decision-risk definitions in
+[`src/fep_formal/formal/`](../../src/fep_formal/formal/). The report-sufficiency
+characterization uses finite lists of report cells and nonnegative integer
+weights. The proofs and worked derivations live under
 [`specs/mathematical-foundations/`](../../specs/mathematical-foundations/README.md).
 
 Try the [offline finite report lab](../../specs/mathematical-foundations/report-lab.html)
@@ -44,6 +45,7 @@ current output.
 | What if the source law is uncertain? | [Source error and replacement](../../specs/mathematical-foundations/radius-report.md) | [RadiusReport.lean](../../specs/mathematical-foundations/RadiusReport.lean) | [check_radius_report.py](../../specs/mathematical-foundations/check_radius_report.py) |
 | What is lost by reporting? | [Observation loss and policy choice](../../specs/mathematical-foundations/observation-loss.md) | [ObservationLoss.lean](../../specs/mathematical-foundations/ObservationLoss.lean) | [test-observation-loss.mjs](../../specs/mathematical-foundations/test-observation-loss.mjs) |
 | When does reporting preserve policy selection? | [Lossless report selection](../../specs/mathematical-foundations/report-selection.md) | [ReportSelection.lean](../../specs/mathematical-foundations/ReportSelection.lean) | [ReportSelectionChecks.lean](../../specs/mathematical-foundations/ReportSelectionChecks.lean) |
+| When does a finite report preserve a policy score? | [Report sufficiency](../../specs/mathematical-foundations/report-sufficiency.md) | [ReportSufficiency.lean](../../specs/mathematical-foundations/ReportSufficiency.lean) | [ReportSufficiencyChecks.lean](../../specs/mathematical-foundations/ReportSufficiencyChecks.lean) |
 
 The [finite recovery and feedback links](#finite-recovery-and-feedback-links)
 connect the same primitives to reconstruction tests, adaptive simulation, and
@@ -658,9 +660,64 @@ requests the axioms of all five public theorems, and the module is part of the
 `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
 
 **Scope limits.** The theorem is a finite exact preservation statement under
-its explicit full-support, law-preservation, and recovery assumptions. It does
-not classify lossy reports, establish a stochastic-process limit, or change
-the repository's external registration or confirmation gates.
+its explicit full-support, law-preservation, and recovery assumptions. The
+[report-sufficiency characterization](#report-sufficiency) covers deterministic
+finite report fibres with nonnegative integer weights and permits lossy cells
+where the preference is measurable on each fibre. Neither result establishes a
+stochastic-process limit or changes the repository's external registration or
+confirmation gates.
+
+## Report sufficiency
+
+**Question.** When does a deterministic finite report preserve every policy's
+exact score for a preference function?
+
+**Finite model and assumptions.** A `FiniteReport Y X` carries duplicate-free
+report cells `reports : List X` and duplicate-free, pairwise-disjoint fibres
+`fiber : X → List Y`, empty off `reports`. Policy weights `w : Y → Nat` and
+preferences `s : Y → Nat`, `v : X → Nat` are nonnegative integers.
+`originalScore` sums `w y * s y` over the reported fibres; `reportedScore`
+aggregates policy weights within each fibre and multiplies by `v x`.
+
+**Main Lean declarations.** Namespace `FEP.ReportSufficiency` in
+[ReportSufficiency.lean](../../specs/mathematical-foundations/ReportSufficiency.lean):
+`report_sufficiency`, `report_sufficiency_converse`,
+`report_score_preservation_iff_measurable`, `report_measurable_score`,
+`report_measurable_preserves_order`, `report_measurable_preserves_argmin`,
+`constant_preference_preserved_by_lossy_report`,
+`constant_report_cannot_preserve_nonconstant_preference`, and
+`nonmeasurable_point_mass_counterexample`.
+
+**Sharp boundary.** Exact score preservation for every nonnegative integer
+weight function is equivalent to measurability of the preference on every
+report fibre: `s y = v x` whenever `y ∈ fiber x`. A measurable preference
+preserves every policy score, pairwise score order, and any selected finite
+argmin with its global bound. The one-cell Boolean report with fibre
+`[false, true]` preserves the constant preference `3` for every weight
+function; no scalar preference on that cell preserves the nonconstant
+preference `false ↦ 1, true ↦ 5` for every weight function. Thus a one-cell
+lossy report witnesses that measurability is strictly weaker than injectivity,
+and `nonmeasurable_point_mass_counterexample` records the failing score for a
+point-mass weight.
+
+**Check.** [ReportSufficiencyChecks.lean](../../specs/mathematical-foundations/ReportSufficiencyChecks.lean)
+requests the axioms of all public theorem declarations, and the module belongs
+to the `observations` replay group. The expected dependency set is `propext`
+and `Quot.sound`, with no `Classical.choice` or `sorryAx`. From the repository
+root with the pinned Lean workspace prepared, run:
+
+```bash
+bash specs/mathematical-foundations/verify_decision_policy.sh --group observations --list
+bash specs/mathematical-foundations/verify_decision_policy.sh --group observations
+```
+
+**Scope limits.** The characterization concerns deterministic finite report
+fibres and nonnegative integer weights with exact scores. It does not cover
+normalized probability laws, real logarithms, continuous observation channels,
+or stochastic report kernels. The
+[lossless report selection](#lossless-report-selection) result handles
+real-valued expected-free-energy preservation under full-support,
+law-preservation, and recovery assumptions.
 
 ## Finite recovery and feedback links
 

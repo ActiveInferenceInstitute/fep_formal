@@ -229,7 +229,7 @@ def test_final_edition_matches_its_verified_archive() -> None:
         ("publication", "status", "published"),
         ("publication", "status", None),
         ("paper", "doi", "10.5281/zenodo.25614386"),
-        ("paper", "version", "2.3.0"),
+        ("paper", "version", "2.4.0"),
         ("paper", "subtitle", "Preview 2.2.0 — Still a preview"),
         ("paper", "subtitle", " "),
     ],
