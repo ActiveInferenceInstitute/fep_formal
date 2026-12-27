@@ -308,6 +308,9 @@ nine raw report pairs under both rules.
   randomized test from any finite statistic that preserves the likelihood
   ratio. It bounds drift in power and size separately by the number of
   fresh blocks times the corresponding one-block total variation error.
+* [MaskLoss](../MaskLoss.lean) characterizes equality at a fixed size
+  and gives a lower bound for the power lost when a single visible word
+  combines two histories on opposite sides of the threshold.
 * [PrivateObserver](../PrivateObserver.lean) projects hidden command
   histories by a forward recursion. It separates the initial blind step
   from the informative second step and gives a sufficient decoder

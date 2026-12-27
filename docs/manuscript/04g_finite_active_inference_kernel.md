@@ -1086,6 +1086,37 @@ the 64-block threshold, a candidate error of $10^{-5}$ per block
 already exceeds the nominal power margin after accumulation.
 The bound then loses the guarantee. It does not prove failure.
 
+#### What is lost when the recorder hides a refresh? {#sec:feedback_flags}
+
+A sequence of repeated reports may be a series of independent draws
+or copies. Even if the probability of a fresh draw is known, the
+actual refresh flags can be valuable. Consider an optimal threshold
+rule $u$ on marked histories with cutoff $c\ge0$. For any rule $v$
+of no larger size, its power deficit is
+$$
+E_P u-E_P v=c(E_Q u-E_Q v)
+   +\sum_x (P(x)-cQ(x))(u(x)-v(x)).
+$$ {#eq:feedback_mask}
+Every term is nonnegative. The deficit vanishes precisely when $v$
+respects every strict threshold comparison and either spends the
+same size or $c=0$. Suppose the recorder merges histories $x,y$ with
+$P(x)>cQ(x)$ and $P(y)<cQ(y)$. The two decisions must then agree.
+Their contributions together cost at least the smaller of
+$P(x)-cQ(x)$ and $cQ(y)-P(y)$, even with randomization.
+`MaskLoss.lossless` and `crossing` prove both statements.
+
+For example, draw one retry report, then at each of three more
+ticks independently draw a fresh report with probability $1/2$,
+otherwise copy the preceding report. With a size budget of $1/10$,
+enumerating the marked histories gives a cutoff of $8/5$ and power
+$482359/2560000$. Summing over hidden flags before testing gives
+$89621/480000$. The word zero, zero, zero, one can arise with all
+three refreshes or with only the last refresh. The smaller margin
+for this pair is $3/2560000$ (`retry_pair`). This local certificate
+explains part of the loss. The two optimal powers and the marked
+cutoff in this example come from finite enumeration, separately
+from the general proof.
+
 #### Private queues and the evidence of control {#sec:feedback_private}
 
 Suppose the report $o$ is public and the command $a$ is private.
