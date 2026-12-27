@@ -15,6 +15,15 @@ free energy](efe_policy_selection.lean). The [imported examples](../../../specs/
 exercise the shared public declarations. Keep the distinction between
 support-restricted real identities and extended loss at impossible events.
 
+## Delayed evidence and control
+
+The [agency guide](../../../specs/mathematical-foundations/agency.md) connects
+[polynomial jets](jet_transport.lean) and [sensor replay](packet_fusion.lean)
+to [interventions](intervention.lean), [adaptive decisions](adaptive_value.lean)
+and [inventory accounting](inventory_control.lean). Import
+`FepSketches.agency_witness` for the [closed examples](agency_witness.lean)
+and the six-module chain.
+
 ## Proof ownership
 
 Foundations own reusable finite and measure-theoretic carriers and laws.

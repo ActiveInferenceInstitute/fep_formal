@@ -122,3 +122,68 @@ print(inspect_topic(model, "fep-038")["primary_theorem_qualified"])
 See the [guide](../../../docs/mathematical-methods.md), the
 [slice README](../../../specs/openai-math-methods/README.md), and the
 [generated outputs](../../../docs/mathematical-positioning/positioning.md).
+
+## From delayed reports to decisions
+
+The offline [jet control module](jet_control.py) uses exact rational arithmetic.
+Each hypothesis is a tuple of position, velocity, acceleration and optionally
+higher derivatives at a common origin. Translation by t sends component i to
+the sum of `x[i+j] * t^j / j!` over available indices j. This assumes polynomial motion
+between events. The highest derivative is constant within a segment.
+
+```python
+from fractions import Fraction as Q
+from fep_formal.methods.jet_control import Packet, fuse, trade_risk
+
+prior = {(100, 1, 0): Q(1, 2), (100, -1, 0): Q(1, 2)}
+reports = [
+    Packet("position", 1, 4, lambda x: Q(3 if x[0] > 100 else 1, 4)),
+    Packet("velocity", 2, 2, lambda x: Q(2 if x[1] > 0 else 1, 3)),
+]
+belief, evidence = fuse(prior, reports, now=4)
+assert belief[(104, 1, 0)] == Q(6, 7) and evidence == Q(7, 24)
+
+
+def impact(x, q):
+    return x[0], x[1], -q * x[1] ** 2
+
+
+def loss(w):
+    return trade_risk(belief, 1, 1, 3, w, impact, Q(1, 4), 0)
+
+
+assert loss(0) == -Q(33, 28)
+assert loss(Q(33, 56)) == 0
+assert loss(1) == Q(23, 28)
+```
+
+At time 2 only velocity has arrived. The odds are 2 to 1. At time 4
+the late position factor triples those odds. Replay the entire packet set
+from the original prior. Omission assumes uninformative missingness.
+Encode informative absence as a likelihood and correlated reports as a
+joint packet. Do not replay across a control event without modeling its
+history in the hypotheses. Inference here precedes the forecast.
+
+Forecast time starts at the decision. The unit position opens one time unit
+later and is marked two units after that. Its expected change before costs
+is 10/7 without impact. The illustrative acceleration response subtracts
+2 on execution, so the expected loss is −33/28 + 2w. Flat has zero loss.
+The crossing depends on this model. There is no calibration, slippage,
+liquidation feedback or empirical trading claim. The optional penalty
+weights squared negative net payoff separately on each path.
+
+The [controlled Markov foundation](../formal/controlled_markov.lean) proves
+the one-step mixture and posterior identities. For autonomous posterior B,
+driven joint mass J and driven evidence D, the mixed posterior shift at a
+state times mixed evidence M is w(J − BD). Thus an evidence floor controls
+sensitivity. A rare signal can defeat a uniform small-effect approximation.
+Full authority selects the entire driven kernel, which can still be stochastic.
+Independent repeated gates can yield higher powers of w and exponentially
+many paths. A response sees the execution state, so replacing random gates
+by their mean before nonlinear feedback generally changes the result.
+
+The [Lean development](../../../specs/mathematical-foundations/agency.md)
+now covers arbitrary-order polynomial transport, asynchronous replay,
+conditional policy costs, gated rollouts and the worked trade thresholds.
+The proofs concern mathematical models. The Python implementation has its
+own [exact regression tests](../../../tests/test_jet_control.py).

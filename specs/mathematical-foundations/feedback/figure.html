@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does sensing pay? · Finite active inference</title>
+<style>
+:root{--paper:#fcfaf5;--ink:#152e38;--cool:#007369;--warm:#b54122;--line:#ccd4ce;--quiet:#496068}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:2.3rem 4.5% 4rem;margin:auto}
+header,section{border-top:2px solid var(--ink);padding-top:1.1rem;margin-bottom:2.25rem}
+.tag,small,button,th{font-size:.77rem;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
+.tag{color:var(--cool)}h1,h2,.number{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.033em}
+h1{font-size:clamp(2.3rem,6vw,4.3rem);margin:1rem 0 .6rem}
+h2{font-size:clamp(1.8rem,4vw,2.55rem);margin:.7rem 0}
+p{max-width:78ch;margin:.55rem 0 1rem}
+.grid{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2.15fr);gap:2.6rem;margin-top:1.3rem}
+.inputs{padding-top:.65rem}
+label{display:flex;justify-content:space-between;gap:.4rem;font-weight:550}
+output{color:var(--cool);font-weight:650}
+input{display:block;width:100%;accent-color:var(--cool);margin:.45rem 0 1.2rem;height:21px}
+button{background:transparent;color:var(--ink);border:1px solid #7c908d;border-radius:4px;padding:.55rem .75rem;cursor:pointer}
+button:hover,button:focus-visible{background:var(--ink);color:white}
+.buttons{display:flex;flex-wrap:wrap;gap:.45rem}
+figure{margin:0}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--quiet);font:14px -apple-system,sans-serif}
+figcaption,.small{color:var(--quiet);font-size:.9rem}
+.row{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.65rem 0 .9rem}
+.row div{flex:1}small{display:block;font-size:.7rem;color:var(--quiet)}
+.number{font-size:clamp(1.6rem,3vw,2.35rem);display:block;color:var(--cool);margin-top:.24rem}
+.note{background:#e5f0ea;padding:1rem 1.25rem;border-left:3px solid var(--cool);margin-top:1.3rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;margin:1rem 0 .3rem}
+.legend b:before{content:"";display:inline-block;width:21px;vertical-align:middle;margin-right:.4rem;border-top:3px solid}
+.legend .hard:before{border-top-style:dashed}.replay{color:#684285}.legend .replay:before{border-top-style:dotted}
+.green{color:var(--cool)}.orange{color:var(--warm)}
+table{width:100%;border-collapse:collapse;text-align:right;margin:.5rem 0 1rem}
+th,td{padding:.55rem .25rem;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}td:last-child{color:var(--cool);font-weight:650}
+.bar{height:14px;background:#e1e6e3;margin:.35rem 0 .8rem}
+.bar i{display:block;height:100%;background:var(--cool)}
+.bar i.cost{background:var(--warm)}
+details{border-top:1px solid var(--line);padding:.9rem 0;margin-top:1.6rem}
+summary{font-weight:600;cursor:pointer}
+code{overflow-wrap:anywhere;font-size:.9em}
+@media(max-width:740px){main{padding:1.2rem 5%}.grid{grid-template-columns:1fr;gap:1.1rem}.inputs{padding:0}small,th{font-size:.64rem}svg text{font-size:17px}.row{flex-wrap:wrap}.row div{min-width:85px}}
+@media print{body{background:white;font-size:11pt}main{padding:0}.buttons,input{display:none}section{break-inside:avoid}#recognition{break-before:page}label{padding-bottom:.9rem}.bar i{print-color-adjust:exact}}
+</style>
+<main>
+<header>
+<div class="tag">FEP Formal · finite feedback · interactive research figure</div>
+<h1>When does sensing pay?</h1>
+<p>A report must arrive in time. The agent must also be able to act on it. Explore how these two constraints shape a decision, then see why a lower inference error can be misleading.</p>
+</header>
+<section>
+<div class="tag">01 &nbsp; / &nbsp; Two decisions</div>
+<h2>A sensor with a deadline</h2>
+<p>A fair bit sets the target. A paid sensor reveals it perfectly if the report arrives in time. The final command costs one unit for a mismatch when the actuator succeeds, and zero otherwise. Departures from fair choice carry a KL penalty.</p>
+<div class="grid">
+<div class="inputs">
+<label for="w">Actuator success · w <output id="wo"></output></label><input type="range" id="w" min="0" max="1" step=".01" value=".8">
+<label for="p">Timely arrival · p <output id="po"></output></label><input type="range" id="p" min="0" max="1" step=".01" value=".75">
+<label for="c">Request fee · c <output id="co"></output></label><input type="range" id="c" min="0" max=".5" step=".005" value=".12">
+<label for="g">Precision · γ <output id="go"></output></label><input type="range" id="g" min=".25" max="20" step=".25" value="4">
+<div class="buttons"><button data-w="0">Passive</button><button data-w="1">Full effect</button><button id="reset">Reset</button></div>
+<p class="small">Both decisions use the same precision. Higher precision reduces the penalty for changing the action distribution.</p>
+</div>
+<figure>
+<div class="row" aria-live="polite">
+<div><small>Critical fee</small><span class="number" id="fee"></span></div>
+<div><small>Request chance</small><span class="number" id="buy"></span></div>
+<div><small>Myopic chance</small><span class="number" id="short"></span></div>
+</div>
+<div class="legend"><b class="green">Critical fee</b><b class="hard">Hard decision limit</b><b class="orange">Asking price</b></div>
+<svg id="plot" viewBox="0 0 560 300" role="img" aria-label="Critical fee against actuator success, with hard decision limit and current price"></svg>
+<figcaption id="decision"></figcaption>
+</figure>
+</div>
+<div class="note">The informed continuation saves Δ = log cosh(γw/2) / γ. Request odds exceed one when c &lt; pΔ. At zero effect the slope is zero. The curvature is γ/4 before weighting by arrival. The dashed line is pw/2.</div>
+</section>
+<section id="recognition">
+<div class="tag">02 &nbsp; / &nbsp; Three decisions</div>
+<h2>Did inference improve, or did the agent look elsewhere?</h2>
+<p>This separate experiment fixes the recognizer and changes the price of its errors. After action zero it returns the exact posterior. After action one it relies partly on stale beliefs. The controller can change which reports it encounters.</p>
+<div class="grid">
+<div>
+<label for="eta">Error price · η <output id="etao"></output></label>
+<input id="eta" type="range" min="0" max="4" step=".25" value="2">
+<div class="buttons"><button id="ignore">Ignore errors</button><button id="priced">Price at 2</button></div>
+<p class="small">Each setting solves the finite planning problem again. Forward enumeration then sums all 216 action and report histories for each controller. Numbers are rounded after evaluation.</p>
+<div class="tag">Net improvement</div><span id="saving" class="number"></span>
+<p id="readout" class="small" aria-live="polite"></p>
+</div>
+<figure>
+<table><thead><tr><th>Expected quantity</th><th>Original</th><th>Adapted</th></tr></thead>
+<tbody id="compare"></tbody></table>
+<div class="row"><b class="green">Priced recognition saving</b><span id="recover"></span></div><div class="bar"><i id="recovered"></i></div>
+<div class="row"><b class="orange">Extra control cost</b><span id="spend"></span></div><div class="bar"><i id="spent" class="cost"></i></div>
+<figcaption>Common scale in weighted cost units. The extra control cost cannot exceed the recognition saving when the controller minimizes the joint score.</figcaption>
+</figure>
+</div>
+<details><summary>Model, proof boundaries and reproduction</summary>
+<p>In the second experiment the previous report sets the prior on bit one to 0.15, 0.85 or 0.50 after zero, one or a miss. The initial prior is fair. With probability 0.8 the chosen bit is targeted with 90% accuracy. Otherwise the state persists with probability 0.85. Arrival probability is 0.75 and conditional accuracy is 0.90. Preferences are (0.19, 0.64, 0.17). After action one the recognizer mixes 65% old prior with 35% posterior. Precision is 4.</p>
+<p>Control cost sums one-step expected free energy and KL to the fair action law divided by precision. Recognition excess is expected KL to the state posterior. The memory update remains fixed as the price varies. The first experiment uses mismatch loss. The two experiments have different objectives and independent controls.</p>
+<p>Lean anchors include <code>FEP.AdaptiveValue.Dynamic.adaptation_budget</code> and <code>FEP.AgencyWitness.Deadline.threshold</code>. These numerical illustrations are synthetic. Rebuild the second panel with <code>python specs/mathematical-foundations/feedback/render.py</code> in the repository.</p>
+</details>
+</section>
+<section>
+<div class="tag">03 &nbsp; / &nbsp; Observing the controller</div>
+<h2>How much regret can a patchy record reveal?</h2>
+<p>Compare the two policies above through the same logging scheme. The full history includes every choice and every report. Its divergence in nats equals four times the extra control cost. A partial record can hide some of the difference.</p>
+<div class="grid">
+<div>
+<label for="rate">Independent retention <output id="rateo"></output></label>
+<input id="rate" type="range" min="0" max="1" step=".01" value=".5">
+<p class="small">Use the same probability for a whole episode or independently at each time. A slot holds both choice and report. “Complete only” discards all partial records. These logs are made after the episode.</p>
+<div class="tag">Hidden under whole-record loss</div>
+<span class="number" id="lost"></span>
+</div>
+<figure>
+<table><thead><tr><th>Record</th><th>Visible KL</th><th>Hidden KL</th></tr></thead>
+<tbody id="logs"></tbody></table>
+<figcaption>All values are in nats. The biased logger keeps 90% of histories starting with action one and 20% of the rest. Both controllers face exactly this rule. The missing symbol is included in both laws.</figcaption>
+</figure>
+</div>
+<div class="note" id="bias" aria-live="polite"></div>
+<details><summary>What the bounds require</summary>
+<p>For the same environment and the same recording channel, the hidden divergence equals the expected KL between the two conditional laws of the unobserved histories given the record. Retaining each whole history independently at rate a gives exactly a times the full divergence. If all retention probabilities are at least a, observed KL is at least a times the full divergence. This guarantee need not apply to losing individual time points.</p>
+<p>With conditionally independent slots and a lower bound a on the chance to keep each slot, the lower bound becomes a cubed for this three-step example. Marginal probabilities alone are insufficient. See the independent Lean consumer <code>FEP.FeedbackPaths</code> and its results <code>path_regret</code>, <code>hidden_regret</code>, <code>regret_interval</code> and <code>random_logging</code>. The values compare distributions assumed known. They carry no finite-sample confidence guarantee.</p>
+</details>
+</section>
+<section>
+<div class="tag">04 &nbsp; / &nbsp; A hidden intervention</div>
+<h2>Can a weak effect be seen?</h2>
+<p>Two active sources give the first outcome with probabilities 0.8 and 0.5. Otherwise they give the second. With probability 1 − w the receiver gets a passive sample instead. Only the background changes between rows.</p>
+<div class="grid">
+<div>
+<label for="transmit">Active share · w <output id="transmito"></output></label>
+<input id="transmit" type="range" min="0" max="1" step=".01" value=".2">
+<div class="buttons"><button data-t="0">Passive</button><button data-t=".2">20%</button><button data-t="1">Total</button></div>
+<p class="small">The passive source can resemble the second active law, always give outcome one, or give a third outcome. A third outcome reveals that transmission failed.</p>
+<div class="tag">If the branch is revealed</div>
+<span class="number" id="shown"></span>
+</div>
+<figure aria-live="polite">
+<div id="responses"></div>
+<figcaption>Visible divergence in nats. Each track extends to the full active divergence of 0.1927 nats. Slope and curvature are evaluated at zero.</figcaption>
+</figure>
+</div>
+<div class="note" id="support"></div>
+<details><summary>How to interpret this experiment</summary>
+<p>Let P and Q be the active laws and S the background. The divergence compares (1 − w)S + wP with (1 − w)S + wQ. We mask a sample once. Applying the mixture at every step of a controlled process would change the trajectories.</p>
+<p>The slope comes from outcomes absent under S. The curvature comes from outcomes in its support. Both vanish together only if P and Q agree, assuming P is supported by Q. See <code>FEP.FeedbackImpact.weak_response</code>, <code>mixed_bound</code> and <code>path_flat_iff</code>. Reproduce the numbers with <code>python specs/mathematical-foundations/feedback/impact.py</code>.</p>
+</details>
+</section>
+<section>
+<div class="tag">05 &nbsp; / &nbsp; Repeated intervention</div>
+<h2>When a reliable link hides a difference</h2>
+<p>Two controllers send two commands. A working link echoes the command. A failure returns a miss. Both choose fairly unless the first command was missed. On that retry one controller favors the first choice with probability 0.8. The other still chooses fairly.</p>
+<div class="grid">
+<div>
+<label for="link">Link reliability · w <output id="linko"></output></label>
+<input id="link" type="range" min="0" max="1" value=".5" step=".01">
+<div class="buttons"><button data-link="0">None</button><button data-link=".5">Peak</button><button data-link="1">Perfect</button></div>
+<p class="small">Only a miss followed by a successful retry exposes the policy difference. Its probability is w(1 − w). The link participates in the decisions at both steps.</p>
+<div class="tag">Chance of seeing the retry</div>
+<span class="number" id="retry"></span>
+</div>
+<figure>
+<div class="row" aria-live="polite">
+<div><small>Full history · nats</small><span class="number" id="fullkl"></span></div>
+<div><small>Reports only · nats</small><span class="number" id="tracekl"></span></div>
+</div>
+<div class="legend"><b class="hard">Full history</b><b class="green">Reports only</b></div>
+<svg id="curve" viewBox="0 0 570 284" role="img" aria-label="Full divergence decreases linearly. Report divergence follows a parabola with maximum at one half."></svg>
+<figcaption>The information available from the reports peaks at 0.0482 nats. This compares the distributions produced by two fixed policies. It does not measure how well a command achieves its objective.</figcaption>
+</figure>
+</div>
+<div class="note" id="retryreason"></div>
+<details><summary>Why the single-record result does not apply</summary>
+<p>When a whole record passes through one channel, improving transmission leaves the source laws fixed. Acknowledgments here change whether the second command is a retry. Full history divergence shrinks in proportion to 1 − w, while the share reaching the observer is w.</p>
+<p>See <code>FEP.FeedbackLoop.link_exact</code>, <code>retry_visible</code> and <code>retry_peak</code>. The numerical check enumerates all 36 possible two-step action and report paths at each of 101 settings.</p>
+</details>
+</section>
+<section>
+<div class="tag">06 &nbsp; / &nbsp; Finite evidence</div>
+<h2>How many episodes would you need?</h2>
+<p>Fix the link at 50% reliability. Compare fresh draws with records whose dependence is unknown. Given only the reports, test the fair controller against the one that changes its retry. Allow at most 10% false positives. Power is the chance of correctly identifying the changed policy when it is present.</p>
+<div class="grid">
+<div>
+<label for="runs">Episodes <output id="runso"></output></label>
+<input id="runs" type="range" min="0" max="80" value="64" step="1">
+<div class="buttons"><button data-n="37">KL floor</button><button data-n="63">63</button><button data-n="64">64</button></div>
+<p class="small">A divergence bound rules out counts below 37. The exact likelihood-ratio calculation determines which larger counts work.</p>
+<div class="tag">Independent resets</div>
+<span class="number" id="power"></span>
+<div class="tag" style="margin-top:1.1rem">Unknown dependence</div>
+<span class="number replay" id="guaranteed"></span>
+</div>
+<figure>
+<div class="legend"><b class="green">Independent</b><b class="replay">Guaranteed under any dependence</b><b class="orange">90% target</b><b class="hard">KL floor</b></div>
+<svg id="samples" viewBox="0 0 570 284" role="img" aria-label="With independent resets, power first reaches 90 percent at episode 64. With unknown dependence, the sharp guarantee at every positive count is 16 percent."></svg>
+<figcaption>The green curve uses independent resets and an exact likelihood threshold with randomized ties. The dotted line allows any dependence. A complete replay of one draw always fits the same per-episode probabilities.</figcaption>
+</figure>
+</div>
+<div class="note" id="result" aria-live="polite"></div>
+<details><summary>Assumptions and verification</summary>
+<p>The observations fall into three classes. In 75% of episodes no retry is visible under either rule. Seeing a retry of command zero or one has probability 20% or 5% under the candidate and 12.5% each under the comparator. All other report patterns have likelihood ratio one.</p>
+<p>The bound uses independent resets and two known laws. Lean proves the general test bound, the optimality of a threshold, and the consecutive-count criterion in <code>FEP.FeedbackTesting</code>. The theorem <code>FEP.RetryDecision.exact_minimum</code> proves the boundary for all randomized tests on full reports. Lean checks the power intervals at 63 and 64 episodes. The plotted curve comes from exact rational arithmetic in Python, with an independent convolution check at the boundary. Under arbitrary dependence the sharp guarantee equals the one-draw optimum. Use just the first entry and accept a visible retry of zero with probability 4/5. The theorem <code>FEP.FeedbackDependence.robust_retry</code> proves both directions. A separate check replays one draw 64 times. On this record the rule designed for independent observations has 12.5% false positives, exceeding its 10% budget. The two laws are assumed known.</p>
+</details>
+</section>
+</main>
+<script type="application/json" id="cases">[
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.0,
+    "mask_2": 0.0,
+    "mask_3": 0.0,
+    "external": 0.0,
+    "exposure": 0.0,
+    "curvature_budget": 0.0,
+    "patch_half": 0.0,
+    "complete_half": 0.0,
+    "patch_selective": 0.0,
+    "complete_selective": 0.0,
+    "path_kl": 0.0,
+    "last_report": 0.0,
+    "biased_seen": 0.0,
+    "biased_hidden": 0.0,
+    "biased_retained": 0.809042879269,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 0.0,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.870061256098,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 2.88960229334,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.905239462212,
+    "control_regret": 0.0,
+    "recognition_saving": 0.0,
+    "joint_saving": 0.0,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.002834967636,
+    "mask_2": 0.009362918015,
+    "mask_3": 0.019566283684,
+    "external": 0.00201171106,
+    "exposure": 0.015653026947,
+    "curvature_budget": 0.006414682368,
+    "patch_half": 0.00701999258,
+    "complete_half": 0.002445785461,
+    "patch_selective": 0.005888845539,
+    "complete_selective": 0.002477680017,
+    "path_kl": 0.019566283684,
+    "last_report": 0.00084617363,
+    "biased_seen": 0.014638234535,
+    "biased_hidden": 0.004928049149,
+    "biased_retained": 0.796824655432,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 0.25,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.852606650617,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 2.894493864261,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.868817903282,
+    "control_regret": 0.004891570921,
+    "recognition_saving": 0.009105389732,
+    "joint_saving": 0.004213818811,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.016171085416,
+    "mask_2": 0.051205924692,
+    "mask_3": 0.104859558486,
+    "external": 0.01223696842,
+    "exposure": 0.083887646788,
+    "curvature_budget": 0.0402940867,
+    "patch_half": 0.038373823601,
+    "complete_half": 0.013107444811,
+    "patch_selective": 0.033701487117,
+    "complete_selective": 0.013107567672,
+    "path_kl": 0.104859558486,
+    "last_report": 0.005030559291,
+    "biased_seen": 0.076050483838,
+    "biased_hidden": 0.028809074647,
+    "biased_retained": 0.781370940859,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 0.5,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.830529915513,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 2.915817182961,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.813165666735,
+    "control_regret": 0.026214889621,
+    "recognition_saving": 0.046036897738,
+    "joint_saving": 0.019822008117,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.049857332785,
+    "mask_2": 0.150677852452,
+    "mask_3": 0.300934216729,
+    "external": 0.039200477296,
+    "exposure": 0.240747373383,
+    "curvature_budget": 0.132244005713,
+    "patch_half": 0.112817471555,
+    "complete_half": 0.037616777091,
+    "patch_selective": 0.103655938425,
+    "complete_selective": 0.036577933111,
+    "path_kl": 0.300934216729,
+    "last_report": 0.015634874445,
+    "biased_seen": 0.208564874271,
+    "biased_hidden": 0.092369342458,
+    "biased_retained": 0.760360910081,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 0.75,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.800515585829,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 2.964835847522,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.73544254951,
+    "control_regret": 0.075233554182,
+    "recognition_saving": 0.127347684527,
+    "joint_saving": 0.052114130344,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.11316443442,
+    "mask_2": 0.326232353163,
+    "mask_3": 0.633687221593,
+    "external": 0.088986068615,
+    "exposure": 0.506949777275,
+    "curvature_budget": 0.303190016868,
+    "patch_half": 0.243984698043,
+    "complete_half": 0.079210902699,
+    "patch_selective": 0.23199331075,
+    "complete_selective": 0.073345134822,
+    "path_kl": 0.633687221593,
+    "last_report": 0.034440486741,
+    "biased_seen": 0.412221157444,
+    "biased_hidden": 0.22146606415,
+    "biased_retained": 0.730272306413,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 1.0,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.757531866305,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.048024098738,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.640654535355,
+    "control_regret": 0.158421805398,
+    "recognition_saving": 0.264584926857,
+    "joint_saving": 0.106163121458,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.209172388873,
+    "mask_2": 0.575311836153,
+    "mask_3": 1.085616984123,
+    "external": 0.1588502956,
+    "exposure": 0.868493587298,
+    "curvature_budget": 0.539794234532,
+    "patch_half": 0.4298837074,
+    "complete_half": 0.135702123015,
+    "patch_selective": 0.417087562002,
+    "complete_selective": 0.117783406204,
+    "path_kl": 1.085616984123,
+    "last_report": 0.059868158059,
+    "biased_seen": 0.651805655435,
+    "biased_hidden": 0.433811328687,
+    "biased_retained": 0.687568980378,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 1.25,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.696527114825,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.161006539371,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.540218083478,
+    "control_regret": 0.271404246031,
+    "recognition_saving": 0.456276723418,
+    "joint_saving": 0.184872477387,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.33478000914,
+    "mask_2": 0.879311615443,
+    "mask_3": 1.612450922488,
+    "external": 0.240350368593,
+    "exposure": 1.28996073799,
+    "curvature_budget": 0.809074505013,
+    "patch_half": 0.656840724529,
+    "complete_half": 0.201556365311,
+    "patch_selective": 0.643264188994,
+    "complete_selective": 0.162927379895,
+    "path_kl": 1.612450922488,
+    "last_report": 0.088324477911,
+    "biased_seen": 0.885400673599,
+    "biased_hidden": 0.727050248889,
+    "biased_retained": 0.631197688709,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 1.5,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.615996698156,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.292715023962,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.444312985452,
+    "control_regret": 0.403112730622,
+    "recognition_saving": 0.69138971514,
+    "joint_saving": 0.288276984518,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.484473425784,
+    "mask_2": 1.219249593908,
+    "mask_3": 2.176631580916,
+    "external": 0.327364439334,
+    "exposure": 1.741305264733,
+    "curvature_budget": 1.090142019154,
+    "patch_half": 0.910975079999,
+    "complete_half": 0.272078947614,
+    "patch_selective": 0.896195629349,
+    "complete_selective": 0.205062236742,
+    "path_kl": 2.176631580916,
+    "last_report": 0.116780183881,
+    "biased_seen": 1.095982863854,
+    "biased_hidden": 1.080648717062,
+    "biased_retained": 0.5642544178,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 1.75,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.520363454001,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.433760188569,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.357389739778,
+    "control_regret": 0.544157895229,
+    "recognition_saving": 0.95873701426,
+    "joint_saving": 0.414579119031,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": -0.0,
+    "mask_1": 0.650076424029,
+    "mask_2": 1.577222036303,
+    "mask_3": 2.750055312567,
+    "external": 0.416584597769,
+    "exposure": 2.200044250053,
+    "curvature_budget": 1.374269121679,
+    "patch_half": 1.178993836695,
+    "complete_half": 0.343756914071,
+    "patch_selective": 1.164757324827,
+    "complete_selective": 0.243242228782,
+    "path_kl": 2.750055312567,
+    "last_report": 0.143392121137,
+    "biased_seen": 1.286338591548,
+    "biased_hidden": 1.463716721019,
+    "biased_retained": 0.493209303666,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 2.0,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.418870433809,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.577116121482,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.280812477145,
+    "control_regret": 0.687513828142,
+    "recognition_saving": 1.248853970134,
+    "joint_saving": 0.561340141992,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.819617925096,
+    "mask_2": 1.9313967833,
+    "mask_3": 3.302761779036,
+    "external": 0.503825623196,
+    "exposure": 2.642209423229,
+    "curvature_budget": 1.649705999607,
+    "patch_half": 1.444475738028,
+    "complete_half": 0.41284522238,
+    "patch_selective": 1.434756779889,
+    "complete_selective": 0.27710713709,
+    "path_kl": 3.302761779036,
+    "last_report": 0.167024405331,
+    "biased_seen": 1.460895372859,
+    "biased_hidden": 1.841866406177,
+    "biased_retained": 0.425380657282,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 2.25,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.321972367546,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.715292738099,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.215670875659,
+    "control_regret": 0.825690444759,
+    "recognition_saving": 1.551529319745,
+    "joint_saving": 0.725838874986,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 0.98008443005,
+    "mask_2": 2.258998514142,
+    "mask_3": 3.804630705628,
+    "external": 0.583695670744,
+    "exposure": 3.043704564503,
+    "curvature_budget": 1.900046618336,
+    "patch_half": 1.690234942276,
+    "complete_half": 0.475578838204,
+    "patch_selective": 1.689469040953,
+    "complete_selective": 0.306182658135,
+    "path_kl": 3.804630705628,
+    "last_report": 0.187067860559,
+    "biased_seen": 1.619283750127,
+    "biased_hidden": 2.185346955501,
+    "biased_retained": 0.366372971826,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 2.5,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.237675674037,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.840759969747,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.162734784846,
+    "control_regret": 0.951157676407,
+    "recognition_saving": 1.856261693414,
+    "joint_saving": 0.905104017007,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 1.121633200015,
+    "mask_2": 2.543380039733,
+    "mask_3": 4.234492441933,
+    "external": 0.651820425771,
+    "exposure": 3.387593953547,
+    "curvature_budget": 2.111987548119,
+    "patch_half": 1.903691520147,
+    "complete_half": 0.529311555242,
+    "patch_selective": 1.915191709185,
+    "complete_selective": 0.330177665057,
+    "path_kl": 4.234492441933,
+    "last_report": 0.203460808881,
+    "biased_seen": 1.758583596766,
+    "biased_hidden": 2.475908845167,
+    "biased_retained": 0.318842524904,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 2.75,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.169775035577,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 3.948225403823,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.121705341312,
+    "control_regret": 1.058623110483,
+    "recognition_saving": 2.154718832474,
+    "joint_saving": 1.09609572199,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": -0.0,
+    "mask_1": 1.239683998501,
+    "mask_2": 2.777614828066,
+    "mask_3": 4.584795529598,
+    "external": 0.706381630794,
+    "exposure": 3.667836423679,
+    "curvature_budget": 2.280507480531,
+    "patch_half": 2.079586501162,
+    "complete_half": 0.5730994412,
+    "patch_selective": 2.10498143026,
+    "complete_selective": 0.349224803493,
+    "path_kl": 4.584795529598,
+    "last_report": 0.216586945773,
+    "biased_seen": 1.876527483754,
+    "biased_hidden": 2.708268045844,
+    "biased_retained": 0.2827936329,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 3.0,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.118276618428,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 4.03580117574,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.091175000866,
+    "control_regret": 1.1461988824,
+    "recognition_saving": 2.442193384038,
+    "joint_saving": 1.295994501638,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 1.334327362288,
+    "mask_2": 2.963249170602,
+    "mask_3": 4.859625043694,
+    "external": 0.747997224945,
+    "exposure": 3.887700034955,
+    "curvature_budget": 2.408273642123,
+    "patch_half": 2.219044330295,
+    "complete_half": 0.607453130462,
+    "patch_selective": 2.258511379182,
+    "complete_selective": 0.363832169679,
+    "path_kl": 4.859625043694,
+    "last_report": 0.227060327134,
+    "biased_seen": 1.972890760991,
+    "biased_hidden": 2.886734282703,
+    "biased_retained": 0.256649069014,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 3.25,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.080927241449,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 4.104508554263,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.069139065769,
+    "control_regret": 1.214906260923,
+    "recognition_saving": 2.717326288439,
+    "joint_saving": 1.502420027516,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": -0.0,
+    "mask_1": 1.408472492173,
+    "mask_2": 3.106821712518,
+    "mask_3": 5.069741055561,
+    "external": 0.778711490638,
+    "exposure": 4.055792844449,
+    "curvature_budget": 2.502207475491,
+    "patch_half": 2.326952958705,
+    "complete_half": 0.633717631945,
+    "patch_selective": 2.379748642826,
+    "complete_selective": 0.374707718532,
+    "path_kl": 5.069741055561,
+    "last_report": 0.235526916209,
+    "biased_seen": 2.049340509799,
+    "biased_hidden": 3.020400545761,
+    "biased_retained": 0.238282389307,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 3.5,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.054689127582,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 4.15703755723,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.053541088663,
+    "control_regret": 1.26743526389,
+    "recognition_saving": 2.980944307421,
+    "joint_saving": 1.713509043531,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 1.466090993751,
+    "mask_2": 3.216625808646,
+    "mask_3": 5.228061128536,
+    "external": 0.800995215868,
+    "exposure": 4.182448902829,
+    "curvature_budget": 2.570287579788,
+    "patch_half": 2.409526441966,
+    "complete_half": 0.653507641067,
+    "patch_selective": 2.474482070962,
+    "complete_selective": 0.382598547971,
+    "path_kl": 5.228061128536,
+    "last_report": 0.242548485669,
+    "biased_seen": 2.10866765872,
+    "biased_hidden": 3.119393469816,
+    "biased_retained": 0.225659471403,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 3.75,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.036656387719,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 4.196617575474,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.042600121675,
+    "control_regret": 1.307015282134,
+    "recognition_saving": 3.234897527011,
+    "joint_saving": 1.927882244877,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  },
+  {
+    "mask_0": 0.0,
+    "mask_1": 1.511095910331,
+    "mask_2": 3.300668071062,
+    "mask_3": 5.346851973906,
+    "external": 0.817131718657,
+    "exposure": 4.277481579125,
+    "curvature_budget": 2.619703703709,
+    "patch_half": 2.47276798976,
+    "complete_half": 0.668356496738,
+    "patch_selective": 2.548631378491,
+    "complete_selective": 0.388191001775,
+    "path_kl": 5.346851973906,
+    "last_report": 0.24856231205,
+    "biased_seen": 2.154030805529,
+    "biased_hidden": 3.192821168377,
+    "biased_retained": 0.217110105648,
+    "horizon": 3,
+    "paths_per_policy": 216,
+    "precision": 4.0,
+    "recognition_price": 4.0,
+    "base_action": 0.870061256098,
+    "adapted_action": 0.024443008069,
+    "base_cost": 2.88960229334,
+    "adapted_cost": 4.226315286817,
+    "base_error": 0.905239462212,
+    "adapted_error": 0.034921745672,
+    "control_regret": 1.336712993477,
+    "recognition_saving": 3.481270866157,
+    "joint_saving": 2.144557872681,
+    "transfer_regret": 0.154003640454,
+    "transfer_bound": 1.489354711712
+  }
+]</script>
+<script type="application/json" id="power-data">[
+  0.1,
+  0.16,
+  0.175,
+  0.198625,
+  0.226496875,
+  0.2558059375,
+  0.284815,
+  0.307093578906,
+  0.325000155654,
+  0.343828568192,
+  0.363076896219,
+  0.382384130453,
+  0.401506068021,
+  0.420287871721,
+  0.438638967739,
+  0.456512579312,
+  0.47389028627,
+  0.490771061823,
+  0.507163887905,
+  0.522943257711,
+  0.538288583788,
+  0.553228316289,
+  0.567775672244,
+  0.581943402164,
+  0.595743731037,
+  0.609188389022,
+  0.622288669142,
+  0.635055482155,
+  0.64749939751,
+  0.659630669002,
+  0.671459247937,
+  0.682994787795,
+  0.694233761265,
+  0.704757207408,
+  0.714081164801,
+  0.723160234635,
+  0.731967987748,
+  0.740553565191,
+  0.7489254833,
+  0.757091702898,
+  0.765059676923,
+  0.772836394737,
+  0.780428423189,
+  0.787841944529,
+  0.795082791187,
+  0.802156477536,
+  0.809068228689,
+  0.815823006478,
+  0.822425532751,
+  0.828880310152,
+  0.835191640565,
+  0.841363641433,
+  0.847380613533,
+  0.853227112324,
+  0.858504186344,
+  0.86312870162,
+  0.867653343869,
+  0.8720522899,
+  0.876353932957,
+  0.880565651408,
+  0.884689920956,
+  0.888729108242,
+  0.89268547764,
+  0.896561197756,
+  0.900358347601,
+  0.904078922437,
+  0.907710520716,
+  0.911251340208,
+  0.91472062632,
+  0.91812013099,
+  0.921375454292,
+  0.924010317248,
+  0.926574711705,
+  0.929077761741,
+  0.931532961278,
+  0.933941459797,
+  0.936304366106,
+  0.938621639217,
+  0.940876788817,
+  0.943089577409,
+  0.945260923787
+]</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s;
+const num=id=>Number(el(id).value), fmt=v=>v.toFixed(4), pct=v=>(100*v).toFixed(2)+"%";
+function deadline(w,p,c,g){
+ const critical=x=>p*Math.log(Math.cosh(g*x/2))/g;
+ const f=critical(w), buy=1/(1+Math.exp(g*(c-f)));
+ return {critical,f,buy,short:1/(1+Math.exp(g*c))};
+}
+function draw(){
+ const [w,p,c,g]=["w","p","c","g"].map(num);
+ for(const k of ["w","p","c","g"])put(k+"o",num(k).toFixed(k==="c"?3:2));
+ const {critical,f,buy,short}=deadline(w,p,c,g);
+ put("fee",fmt(f));put("buy",pct(buy));put("short",pct(short));
+ const X=x=>53+487*x,Y=y=>250-440*y;
+ const line=(a,b,c,d,color,dash="",width=1)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+ const label=(x,y,s,anchor="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>';
+ let svg="";
+ for(let i=0;i<=5;i++){
+  svg+=line(53,Y(i/10),540,Y(i/10),"#d3dad5")+label(44,Y(i/10)+5,(i/10).toFixed(1),"end")+label(X(i/5),272,(i/5).toFixed(1));
+ }
+ svg+=label(53,17,"Fee","start")+label(296,295,"Actuator success");
+ svg+=line(53,250,540,Y(p/2),"#152e38","6 5",2)+line(53,Y(c),540,Y(c),"#b54122","",2);
+ const points=Array.from({length:161},(_,i)=>X(i/160)+","+Y(critical(i/160))).join(" ");
+ svg+='<polyline points="'+points+'" fill="none" stroke="#007369" stroke-width="3.4"/>';
+ svg+=line(X(w),250,X(w),Y(f),"#007369","3 3",1.5)+'<circle cx="'+X(w)+'" cy="'+Y(f)+'" r="6" fill="#007369" stroke="white" stroke-width="2"/>';
+ el("plot").innerHTML=svg;
+ const sign=Math.abs(f-c)<1e-10?"At the boundary, both options have equal odds.":f>c?"Requesting is more likely than skipping.":"Skipping is more likely than requesting.";
+ const hint=p===0?" No report can arrive before the action.":w===0?" The target cannot affect the loss.":c>0&&f>c?" The continuation reverses the myopic preference.":"";
+ put("decision",sign+hint);
+}
+const rows=JSON.parse(el("cases").textContent);
+function logging(r){
+ const rate=num("rate"), full=r.path_kl;
+ put("rateo",pct(rate));put("lost",fmt(Math.max(0,(1-rate)*full))+" nats");
+ const u=1-rate, patch=u**3*r.mask_0+3*u*u*rate*r.mask_1+3*u*rate*rate*r.mask_2+rate**3*r.mask_3;
+ el("logs").innerHTML=[["Complete history",full],["Whole episode",rate*full],["Each time",patch],["Complete only",rate**3*full],["Biased",r.biased_seen],["All reports only",r.external],["Last report only",r.last_report]].map(([label,n])=>"<tr><td>"+label+"</td><td>"+fmt(Math.max(0,n))+"</td><td>"+fmt(Math.max(0,full-n))+"</td></tr>").join("");
+ put("bias",full<1e-10?"The policies agree. None of these records distinguishes them.":"The biased logger retains "+pct(r.biased_retained)+" under the adapted policy. Dividing visible KL by this average would give "+fmt(r.biased_seen/r.biased_retained)+" nats. The full divergence is "+fmt(full)+" nats. The constant-rate formula requires independent retention.");
+}
+el("rate").oninput=adapt;
+function adapt(){
+ const eta=num("eta"),r=rows[Math.round(4*eta)];
+ logging(r);
+ put("etao",eta.toFixed(2));put("saving",fmt(r.joint_saving));
+ put("recover",fmt(r.recognition_saving));put("spend",fmt(r.control_regret));
+ const scale=Math.max(.001,r.recognition_saving);
+ el("recovered").style.width=(100*r.recognition_saving/scale)+"%";
+ el("spent").style.width=(100*r.control_regret/scale)+"%";
+ put("readout",eta===0?"Both controllers have the same objective.":"At this price the agent encounters less recognition error with the same recognizer.");
+ el("compare").innerHTML=[["First choice of action 1","action",pct],["Recognition excess (nats)","error",fmt],["Control cost","cost",fmt]].map(([name,k,f])=>"<tr><td>"+name+"</td><td>"+f(r["base_"+k])+"</td><td>"+f(r["adapted_"+k])+"</td></tr>").join("");
+}
+for(const id of ["w","p","c","g"])el(id).oninput=draw;
+for(const button of document.querySelectorAll("[data-w]"))button.onclick=()=>{el("w").value=button.dataset.w;draw()};
+el("reset").onclick=()=>{for(const id of ["w","p","c","g"])el(id).value=el(id).defaultValue;draw()};
+el("eta").oninput=adapt;
+el("priced").onclick=()=>{el("eta").value=2;adapt()};
+el("ignore").onclick=()=>{el("eta").value=0;adapt()};
+function transmission(){
+ const t=num("transmit"), kl=(x,y)=>x===0?0:x*Math.log(x/y);
+ const full=kl(.8,.5)+kl(.2,.5);
+ put("transmito",pct(t));put("shown",fmt(t*full)+" nats");
+ const data=[
+  ["Same as reference",kl(.5+.3*t,.5)+kl(.5-.3*t,.5),0,.36],
+  ["First outcome only",kl(1-.2*t,1-.5*t)+t*kl(.2,.5),.3+kl(.2,.5),.09],
+  ["Third outcome only",t*full,full,0]
+ ];
+ el("responses").innerHTML=data.map(([name,d,l,h])=>'<div style="display:flex;justify-content:space-between;gap:.5rem"><b>'+name+'</b><b class="green">'+fmt(d)+'</b></div><div class="small">Slope '+fmt(l)+' &nbsp; · &nbsp; Curvature '+fmt(h)+'</div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,100*d/full))+'%"></i></div>').join("");
+ put("support",t===0?"At zero the receiver sees the same passive law under either source.":t===1?"At full transmission the background disappears. All three records carry the complete divergence.":"The first row grows quadratically near zero. In the other two, some outcomes are impossible under the passive law. Those outcomes reveal the active branch and contribute a linear term.");
+}
+el("transmit").oninput=transmission;
+for(const button of document.querySelectorAll("[data-t]"))button.onclick=()=>{el("transmit").value=button.dataset.t;transmission()};
+function retry(){
+ const w=num("link"), d=.8*Math.log(1.6)+.2*Math.log(.4);
+ put("linko",pct(w));put("retry",pct(w*(1-w)));put("fullkl",fmt((1-w)*d));put("tracekl",fmt(w*(1-w)*d));
+ const X=x=>59+484*x, Y=y=>227-1030*y;
+ let svg="";
+ for(let i=0;i<=4;i++){
+  let y=Y(i/20);
+  svg+='<path d="M59 '+y+' H543" stroke="#ccd4ce"/><text x="50" y="'+(y+5)+'" text-anchor="end">'+(i/20).toFixed(2)+'</text><text x="'+X(i/4)+'" y="249" text-anchor="middle">'+(i/4).toFixed(2)+'</text>';
+ }
+ svg+='<text x="301" y="276" text-anchor="middle">Link reliability</text><path d="M59 '+Y(d)+' L543 227" stroke="#152e38" stroke-width="2.4" stroke-dasharray="6 5"/>';
+ const points=Array.from({length:101},(_,i)=>X(i/100)+","+Y(i/100*(1-i/100)*d)).join(" ");
+ svg+='<polyline points="'+points+'" fill="none" stroke="#007369" stroke-width="3.5"/><path d="M'+X(w)+' 227 V'+Y((1-w)*d)+'" stroke="#496068" stroke-width="1.4" stroke-dasharray="4 4"/>';
+ for(const [y,col] of [[(1-w)*d,"#152e38"],[w*(1-w)*d,"#007369"]])svg+='<circle cx="'+X(w)+'" cy="'+Y(y)+'" r="5.6" fill="'+col+'" stroke="white" stroke-width="1.6"/>';
+ el("curve").innerHTML=svg;
+ put("retryreason",w===0?"The policies differ on every retry. The observer receives two misses.":w===1?"A perfect link makes the retry unreachable. The policies agree on every branch that can occur.":w===.5?"At half reliability, retries occur often enough and reach the observer often enough to maximize the visible difference.":w<.5?"Improving the link here increases the chance of seeing a retry.":"Improving the link here removes retries faster than it reveals them.");
+}
+el("link").oninput=retry;
+for(const button of document.querySelectorAll("[data-link]"))button.onclick=()=>{el("link").value=button.dataset.link;retry()};
+const powers=JSON.parse(el("power-data").textContent);
+function powerTest(){
+ const k=num("runs"), X=x=>59+484*x/80, Y=y=>227-203*y;
+ put("runso",String(k)); put("power",(100*powers[k]).toFixed(4)+"%");
+ const floor=k===0 ? .1 : 4/25;
+ put("guaranteed",(100*floor).toFixed(2)+"%");
+ let svg="";
+ for(let i=0;i<=4;i++){
+  const y=Y(i/4);
+  svg+='<path d="M59 '+y+' H543" stroke="#ccd4ce"/><text x="50" y="'+(y+5)+'" text-anchor="end">'+(25*i)+'%</text><text x="'+X(i*20)+'" y="249" text-anchor="middle">'+(i*20)+'</text>';
+ }
+ const points=powers.map((p,i)=>X(i)+","+Y(p)).join(" ");
+ svg+='<text x="301" y="276" text-anchor="middle">Episodes</text><path d="M59 '+Y(.9)+' H543" stroke="#b54122" stroke-width="2"/><path d="M'+X(37)+' 24 V227" stroke="#152e38" stroke-dasharray="6 5" stroke-width="1.8"/><polyline points="'+points+'" fill="none" stroke="#007369" stroke-width="3"/><path d="M'+X(k)+' 227 V'+Y(powers[k])+'" stroke="#007369" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="'+X(k)+'" cy="'+Y(powers[k])+'" r="6" fill="#007369" stroke="white" stroke-width="1.6"/>';
+ svg+='<path d="M'+X(1)+' '+Y(4/25)+' H543" stroke="#684285" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><circle cx="'+X(k)+'" cy="'+Y(floor)+'" r="5" fill="white" stroke="#684285" stroke-width="2.2"/>';
+ el("samples").innerHTML=svg;
+ put("result",k<37?"Even with independent resets, the information bound rules out the target here.":k<64?"The divergence bound permits this count, but even the best randomized test still falls below 90% power.":"With independent resets the target is attainable. Power rises from 89.6561% at 63 episodes to 90.0358% at 64. Additional independent observations can always be ignored.");
+}
+el("runs").oninput=powerTest;
+for(const button of document.querySelectorAll("[data-n]"))button.onclick=()=>{el("runs").value=button.dataset.n;powerTest()};
+draw();adapt();transmission();retry();powerTest();
+</script>
+</html>

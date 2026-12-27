@@ -68,7 +68,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `native_blanket` | foundation | `FEP.NativeBlanket` | markov_blanket |
 | `path_thermodynamics` | foundation | `FEP.PathThermodynamics` | finite_markov_dynamics, variational_duality |
 
-## Layer 4 (10 modules)
+## Layer 4 (12 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -81,6 +81,8 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `empirical_risk` | foundation | `FEP.EmpiricalRisk` | learning_theory |
 | `gnn_denotation_factorized` | foundation | `FEP.GnnFactorized` | gnn_denotation |
 | `gnn_render_statements` | foundation | `FEP.GnnRenderStatements` | gnn_document, gnn_denotation, active_inference, finite_probability, finite_markov_dynamics |
+| `intervention` | foundation | `FEP.Intervention` | controlled_markov |
+| `jet_transport` | foundation | `FEP.JetTransport` | controlled_markov |
 | `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov, variational_duality |
 
 ## Layer 5 (7 modules)
@@ -95,7 +97,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `finite_posterior_learning` | foundation | `FEP.FinitePosteriorLearning` | learning_theory, statistical_convergence, native_blanket, decision_risk |
 | `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov, variational_duality, decision_risk |
 
-## Layer 6 (11 modules)
+## Layer 6 (12 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -108,13 +110,15 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `efe_time_scale_separation` | foundation | `FEP.TimeScaleEFE` | continuous_time_markov, path_thermodynamics, active_inference, ness_flow |
 | `helmholtz_ao_ness` | foundation | `FEP.HelmholtzAoNess` | continuous_time_markov, geometric_mechanics |
 | `markov_semigroup` | foundation | `FEP.MarkovSemigroup` | continuous_time_markov, native_blanket |
+| `packet_fusion` | foundation | `FEP.PacketFusion` | jet_transport, temporal_inference |
 | `perception_action_loop` | foundation | `FEP.PerceptionActionLoop` | active_inference, controlled_markov, finite_markov_dynamics, policy_tree, temporal_inference, continuous_time_markov |
 | `posterior_convergence` | foundation | `FEP.PosteriorConvergence` | gaussian_information_geometry, finite_posterior_learning, measure_bayes |
 
-## Layer 7 (6 modules)
+## Layer 7 (7 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `adaptive_value` | foundation | `FEP.AdaptiveValue` | intervention, packet_fusion, efe_policy_selection |
 | `compositions.efe_time_scale_separation` | composition | `FEPComposed` | families.continuous_time_thermodynamics, families.standalone_efe_formalizations, efe_time_scale_separation |
 | `compositions.finite_reference_agent` | composition | `FEPComposed.FiniteReferenceAgent` | finite_posterior_learning, compositions.finite_policy_action, compositions.finite_scientific_implications, native_blanket, continuous_time_markov |
 | `compositions.helmholtz_ao_ness` | composition | `FEPComposed` | families.core_thermodynamics, families.standalone_efe_formalizations, helmholtz_ao_ness |
@@ -122,18 +126,20 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `law_weighted_split` | foundation | `FEP.LawWeightedSplit` | helmholtz_ao_ness |
 | `scalar_gaussian_semigroup` | foundation | `FEP.ScalarGaussianSemigroup` | gaussian_information_geometry, markov_semigroup |
 
-## Layer 8 (3 modules)
+## Layer 8 (4 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `compositions.gaussian_filter` | composition | `FEPComposed.GaussianFilter` | gaussian_information_geometry, scalar_gaussian_semigroup |
 | `compositions.gaussian_grid_path` | composition | `FEPComposed.GaussianGridPath` | scalar_gaussian_semigroup |
+| `inventory_control` | foundation | `FEP.InventoryControl` | adaptive_value |
 | `linear_gaussian_semigroup` | foundation | `FEP.LinearGaussianSemigroup` | markov_semigroup, scalar_gaussian_semigroup |
 
-## Layer 9 (3 modules)
+## Layer 9 (4 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `agency_witness` | foundation | `FEP.AgencyWitness` | inventory_control |
 | `compositions.gaussian_control` | composition | `FEPComposed.GaussianControl` | compositions.gaussian_filter, controlled_markov, gaussian_information_geometry, markov_semigroup, scalar_gaussian_semigroup |
 | `fin4_gaussian_semigroup` | foundation | `FEP.Fin4GaussianSemigroup` | linear_gaussian_semigroup |
 | `gnn_denotation_continuous` | foundation | `FEP.GnnContinuous` | gnn_document, linear_gaussian_semigroup |
@@ -177,7 +183,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `composed` | aggregate | `—` | compositions.core, compositions.measure_variational, compositions.control_temporal, compositions.causal_predictive, compositions.thermo_geometry, compositions.collective_learning, compositions.risk_calibration, compositions.policy_trees, compositions.native_blanket_transfer, compositions.exponential_family, compositions.continuous_time, compositions.finite_scientific_implications, compositions.finite_policy_action, compositions.finite_reference_agent, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.smooth_reference_kernel, compositions.finite_kernel_category, compositions.efe_policy_selection, compositions.perception_action_loop, compositions.bayesian_model_reduction, compositions.efe_time_scale_separation, compositions.helmholtz_ao_ness, compositions.geometric_mechanics, compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
 | `compositions.h3_case_study` | aggregate | `—` | compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
 
-Total maintained formal modules: **76** across **16** dependency layers.
+Total maintained formal modules: **82** across **16** dependency layers.
 
 
 ## Reading order

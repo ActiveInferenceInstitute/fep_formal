@@ -323,9 +323,19 @@ _HIGHLIGHTED_MERMAID_HEADER_RE = re.compile(
 DEFAULT_TEX_NAME = "_combined_manuscript.tex"
 
 
-def _highlighted_mermaid_header(body: str) -> str | None:
-    """Read an opening Mermaid header through reviewed Pandoc token wrappers."""
+def _diagram_body(body: str) -> str:
+    """Skip one complete opening Mermaid YAML block without parsing its contents."""
+    lines = body.lstrip().splitlines()
+    if lines and lines[0].strip() == "---":
+        for i, line in enumerate(lines[1:], start=1):
+            if line.strip() == "---":
+                return "\n".join(lines[i + 1 :]).lstrip()
+    return body.lstrip()
 
+
+def _highlighted_mermaid_header(body: str) -> str | None:
+    """Read the opening header after unwrapping tokens, including YAML fences."""
+    decoded = []
     for raw_line in body.splitlines():
         line = raw_line.replace("{-}", "-")
         while True:
@@ -334,10 +344,10 @@ def _highlighted_mermaid_header(body: str) -> str | None:
                 break
             line = unwrapped
         line = line.replace(r"\%", "%").replace(r"\{", "{").replace(r"\}", "}").strip()
-        if not line or line.startswith("%%"):
-            continue
-        return line if _HIGHLIGHTED_MERMAID_HEADER_RE.fullmatch(line) else None
-    return None
+        if line and not line.startswith("%%"):
+            decoded.append(line)
+    header = _diagram_body("\n".join(decoded)).partition("\n")[0]
+    return header if _HIGHLIGHTED_MERMAID_HEADER_RE.fullmatch(header) else None
 
 
 def mermaid_fallback_defects(
@@ -358,7 +368,7 @@ def mermaid_fallback_defects(
     content = tex_path.read_text(encoding="utf-8", errors="replace")
     failures: list[tuple[int, str]] = []
     for match in _MERMAID_FALLBACK_RE.finditer(content):
-        body = match.group("body")
+        body = _diagram_body(match.group("body"))
         caption = match.group("caption").strip()
         if not _MERMAID_SOURCE_RE.match(body):
             continue
@@ -550,6 +560,71 @@ def _is_rendered(line: str, rendered_lines: set[str], rendered_text: str) -> boo
     return bool(core) and core in rendered_text
 
 
+# The pinned producer replaces each fenced source by a figure. A long edge
+# need not survive in prose, and a short change must still invalidate the
+# render. Check *all* body bytes against the renderer input and bind the
+# ordered, content-addressed filenames to both intermediate documents.
+_MERMAID_FENCE = re.compile(
+    r"^```[ \t]*mermaid[ \t]*\n(?P<body>.*?)^```[ \t]*$",
+    re.MULTILINE | re.DOTALL | re.IGNORECASE,
+)
+_MERMAID_IMAGE = re.compile(
+    r"^[ \t]*\\includegraphics(?:\[[^\n]*\])?"
+    r"\{\.\./figures/mermaid_inline/(inline_mermaid_[\w-]+\.png)\}[ \t]*$",
+    re.MULTILINE,
+)
+
+
+def _diagram_provenance(
+    bodies: list[tuple[Path, str]], rendered_text: str, pdf_dir: Path
+) -> list[str]:
+    """Match the pinned writer. Reject unreviewed source normalizations."""
+    folder = pdf_dir.parent / "figures" / "mermaid_inline"
+    expected: list[str] = []
+    defects: list[str] = []
+    for number, (owner, body) in enumerate(bodies, 1):
+        digest = sha256_bytes(body.encode("utf-8"))[:12]
+        stem = f"inline_mermaid_{number:04d}_{digest}"
+        expected.append(f"{stem}.png")
+        source = folder / f"{stem}.mmd"
+        image = folder / f"{stem}.png"
+        if (
+            not body
+            or not source.is_file()
+            or source.read_bytes() != (body + "\n").encode()
+        ):
+            defects.append(f"{owner}: Mermaid input missing or stale: {source.name}")
+        if not image.is_file() or not _has_png_header(image):
+            defects.append(f"{owner}: missing or invalid Mermaid image: {image.name}")
+    tex = pdf_dir / DEFAULT_TEX_NAME
+    for name, text in (
+        ("combined Markdown", rendered_text),
+        (
+            tex.name,
+            tex.read_text(encoding="utf-8", errors="replace") if tex.is_file() else "",
+        ),
+    ):
+        actual = _MERMAID_IMAGE.findall(text)
+        if actual != expected:
+            defects.append(
+                f"{name}: Mermaid figure sequence differs from source: "
+                f"expected {expected!r}, found {actual!r}"
+            )
+    return defects
+
+
+def _has_png_header(image: Path) -> bool:
+    """Check the PNG signature and nonempty IHDR dimensions, without decoding."""
+    with image.open("rb") as stream:
+        header = stream.read(24)
+    return (
+        len(header) == 24
+        and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+        and int.from_bytes(header[16:20], "big") > 0
+        and int.from_bytes(header[20:24], "big") > 0
+    )
+
+
 def stale_render_defects(
     manuscript_dir: Path,
     pdf_dir: Path,
@@ -600,12 +675,24 @@ def stale_render_defects(
         else Path(pdf_dir).parent / "manuscript"
     ).resolve()
     stale: list[str] = []
+    diagrams: list[tuple[Path, str]] = []
     for source in sorted(manuscript.glob("*.md")):
         if source.name in _NON_RENDERED_MANUSCRIPT_FILES:
             continue
         text = source.read_text(encoding="utf-8", errors="replace")
+        for fence in _MERMAID_FENCE.finditer(text):
+            body, _ = _project_with_provenance(
+                fence.group("body"),
+                variables,
+                destination,
+                verbatim=source.name in VERBATIM_SOURCES,
+            )
+            diagrams.append((source, body.strip()))
         authored = _comparison_lines(
-            text, variables, destination, verbatim=source.name in VERBATIM_SOURCES
+            _MERMAID_FENCE.sub("", text),
+            variables,
+            destination,
+            verbatim=source.name in VERBATIM_SOURCES,
         )
         missing = [
             line
@@ -621,6 +708,7 @@ def stale_render_defects(
             f"{source}: {len(missing)} line(s) absent from {combined.name}; "
             f"the render describes an older tree: {detail}"
         )
+    stale.extend(_diagram_provenance(diagrams, rendered_text, Path(pdf_dir)))
     return tuple(stale)
 
 

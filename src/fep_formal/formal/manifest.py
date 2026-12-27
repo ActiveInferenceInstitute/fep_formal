@@ -347,6 +347,42 @@ FORMAL_MODULES: tuple[FormalModule, ...] = (
         declaration_namespace="FEP.H3ReferenceModel",
     ),
     FormalModule(
+        resource="jet_transport.lean",
+        lean_module="FepSketches.jet_transport",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.JetTransport",
+    ),
+    FormalModule(
+        resource="packet_fusion.lean",
+        lean_module="FepSketches.packet_fusion",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.PacketFusion",
+    ),
+    FormalModule(
+        resource="intervention.lean",
+        lean_module="FepSketches.intervention",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.Intervention",
+    ),
+    FormalModule(
+        resource="adaptive_value.lean",
+        lean_module="FepSketches.adaptive_value",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.AdaptiveValue",
+    ),
+    FormalModule(
+        resource="inventory_control.lean",
+        lean_module="FepSketches.inventory_control",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.InventoryControl",
+    ),
+    FormalModule(
+        resource="agency_witness.lean",
+        lean_module="FepSketches.agency_witness",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.AgencyWitness",
+    ),
+    FormalModule(
         resource="compositions/core.lean",
         lean_module="FepSketches.compositions.core",
         role=FormalModuleRole.COMPOSITION,

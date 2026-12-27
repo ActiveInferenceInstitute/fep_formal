@@ -41,6 +41,7 @@ from fep_formal.methods import (
     positioning_neighbors,
 )
 from fep_formal.methods import model as model_module
+from tests._support.agency_review import AGENCY_OWNERS, check_agency_statements
 from tests._support.fast_relaxation_review import fast_relaxation_theorem_extension
 from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
 from tests._support.feedback_review import feedback_extension
@@ -56,6 +57,10 @@ from tests._support.lean_module_contract import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_delayed_control_owner(packaged):
+    check_agency_statements(packaged.as_dict()["theorem_analysis"]["declarations"])
 
 
 def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
@@ -288,6 +293,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
         len(
             declarations.keys()
             - transport_owners.keys()
+            - AGENCY_OWNERS.keys()
             - exposed_support
             - variational_extension
             - measure_entropy_extension

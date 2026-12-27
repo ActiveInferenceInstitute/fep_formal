@@ -19,7 +19,7 @@ from fep_formal.catalogue.registry import (
 )
 from fep_formal.formal.manifest import FORMAL_MODULES, formal_resource_relative_paths
 
-OWNER_MANIFEST_VERSION = 27
+OWNER_MANIFEST_VERSION = 28
 
 # Globs are discovery rules only. They must never define the digest roster:
 # deleting a source file would otherwise silently delete it from the claimed
@@ -122,6 +122,7 @@ SOURCE_OWNER_ROSTER: tuple[str, ...] = (
     "src/fep_lean/llm/__init__.pyi",
     "src/fep_lean/llm/hermes.pyi",
     "src/fep_lean/methods/__init__.pyi",
+    "src/fep_lean/methods/jet_control.pyi",
     "src/fep_lean/methods/model.pyi",
     "src/fep_lean/methods/probes.pyi",
     "src/fep_lean/methods/projection.pyi",
@@ -216,6 +217,7 @@ SOURCE_OWNER_ROSTER: tuple[str, ...] = (
     "src/fep_formal/llm/__init__.py",
     "src/fep_formal/llm/hermes.py",
     "src/fep_formal/methods/__init__.py",
+    "src/fep_formal/methods/jet_control.py",
     "src/fep_formal/methods/model.py",
     "src/fep_formal/methods/probes.py",
     "src/fep_formal/methods/projection.py",

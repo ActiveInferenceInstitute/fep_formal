@@ -57,6 +57,14 @@ The Bellman proof establishes optimality in the two policy classes
 [@sec:finite_adaptive_prices]. These values use purchase prices and
 zero-one report loss. They are distinct from the EFE calculation.
 
+The same distinction matters when evaluating a learning agent.
+In [@sec:feedback_recognition] an agent can reduce its measured
+recognition error while using exactly the same inference rule.
+The policy changes which reports it encounters. A comparison under
+a common report distribution would isolate recognition performance.
+Evaluating both controllers under their own trajectories answers the
+separate question of how much the change is worth in use.
+
 There is a related choice in path optimization. Weighting a passive
 path law by an exponential of its total cost and normalizing globally
 can change the initial marginal. If an experimenter fixes that marginal,

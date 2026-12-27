@@ -18,6 +18,7 @@ from fep_formal.formal.manifest import (
     formal_resource_paths,
 )
 from fep_formal.lean_source import lean_code_without_comments
+from tests._support.agency_review import AGENCY_OWNERS
 from tests._support.feedback_review import NEW_THEOREMS as FEEDBACK_THEOREMS
 from tests._support.lean_module_contract import (
     OBSERVATION_TRANSPORT_THEOREM_OWNERS,
@@ -150,6 +151,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
     assert {
         name for name in owners if name.startswith("FEPComposed.H3CaseStudy.")
     } == set(relocations)
+    assert {name: owners[name] for name in AGENCY_OWNERS} == AGENCY_OWNERS
     historical_owners = dict(owners)
     for name, move in relocations.items():
         current_module = (
@@ -180,6 +182,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         if name not in TERMINAL_COARSE_THEOREM_OWNERS
         and name not in OBSERVATION_TRANSPORT_THEOREM_OWNERS
         and name not in PAIRED_READ_THEOREM_OWNERS
+        and name not in AGENCY_OWNERS
         and name not in feedback
         and name not in shared_action
         and name not in scalar_bridges
