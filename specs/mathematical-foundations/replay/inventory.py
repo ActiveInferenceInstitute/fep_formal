@@ -30,6 +30,7 @@ ROOTS = {
         "ReportSelection",
         "ReportSufficiency",
         "StochasticReport",
+        "StochasticComposition",
         "PreferenceCorrection",
         "RefinementCascade",
         "ObservationLimit",

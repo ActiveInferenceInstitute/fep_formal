@@ -22,6 +22,29 @@
   its release files and the preferred 2.1.0 citation are unchanged
   ([#308](https://github.com/ActiveInferenceInstitute/fep_formal/issues/308)).
 
+## 2.6.0 — 2026-12-27 — Finite stochastic report-channel composition
+
+- Prove finite stochastic report-channel composition, data processing, and
+  additive discrepancy bounds in
+  [StochasticComposition.lean](specs/mathematical-foundations/StochasticComposition.lean)
+  under namespace `FEP.StochasticComposition`. The composite channel aligns
+  upstream report and downstream outcome lists, composes conditional
+  expectations, preserves exact scores, satisfies the finite tower property
+  (`compose_sufficiency_iff`), supplies identity and deterministic channels,
+  and proves deterministic post-processing cannot rescue an insufficient
+  upstream channel. Discrepancy budgets add as
+  `δg * r.scale + δr * g.scale`, with the matching score-level bound.
+- Add the
+  [stochastic composition proof guide](specs/mathematical-foundations/stochastic-report-composition.md),
+  the `StochasticCompositionChecks` axiom audit, and `observations` replay
+  coverage in [inventory.py](specs/mathematical-foundations/replay/inventory.py).
+  This remains a finite integer-scaled characterization; it does not claim
+  normalized real-valued measures, continuous kernels, independent review, a
+  software DOI, or external claim promotion.
+- Raise the prepared release identity to 2.6.0 and refresh the release metadata,
+  documentation projections, bridge owner binding, and preview render
+  acceptance. The 2.5.0 release and prior scholarly records remain unchanged.
+
 ## 2.5.0 — 2026-12-27 — Finite stochastic report channels
 
 - Prove finite integer-scaled stochastic report-channel sufficiency and

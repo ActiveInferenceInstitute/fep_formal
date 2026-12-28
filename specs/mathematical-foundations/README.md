@@ -44,6 +44,7 @@ bash specs/mathematical-foundations/verify_decision_policy.sh --group resolution
 | When does reporting preserve policy selection? | [Lossless report selection](report-selection.md) proves that full support, preserved outcome and preference laws, and a recoverable state experiment preserve each policy's expected free energy, order, posterior and selected minimizer. |
 | When does a finite report preserve every policy score? | [Report sufficiency](report-sufficiency.md) characterizes exact score preservation for every nonnegative integer weight function by preference measurability on each report fibre; measurable preferences preserve order and finite argmin, and a one-cell lossy report shows that measurability is strictly weaker than injectivity. |
 | When does a rational stochastic report preserve a score, and how stable is it? | [Stochastic report sufficiency](stochastic-report-sufficiency.md) characterizes exact finite rational-channel score preservation by a conditional-expectation equation, supplies nondeterministic and uniform-lossy witnesses, and bounds score displacement and stable argmin margins under pointwise discrepancy. |
+| What happens when stochastic report channels compose? | [Stochastic report composition](stochastic-report-composition.md) composes conditional expectations and sufficient channels, proves the finite tower property and deterministic no-rescue, and adds discrepancy budgets under aligned channel composition. |
 | How much contamination can a decision tolerate? | [Randomized rules under drift](drift-report.md) derives an exact finite test for worst regret and a transfer bound weighted by action overlap. |
 | When may we safely override a baseline? | [Safe binary decisions](safe-report.md) solves the maximin comparison against a fixed rule and shows how to pool individually unsafe switches. |
 | What if contamination preserves the report marginal? | [Fixed-report-marginal contamination](safe-marginal-report.md) derives the exact saving formula and clipped per-report maximin under report-proportional replacement. |
@@ -96,6 +97,10 @@ strictly weaker than injectivity. The
 integer-scaled rational weights, characterizes exact preservation by a
 conditional-expectation equation at every outcome, and gives sharp
 `δ * totalWeight` stability bounds. The
+[stochastic composition theorem](stochastic-report-composition.md) aligns
+channel carriers, composes sufficient channels, proves a finite tower property
+with deterministic no-rescue, and adds discrepancy budgets as
+`δg * r.scale + δr * g.scale`. The
 [joint bound](mixture-recovery.md) controls the resulting change in
 terminal risk when a sampled plan is then executed under feedback.
 [Online replanning](replanning.md) lets each policy randomize again

@@ -48,6 +48,7 @@ current output.
 | When does reporting preserve policy selection? | [Lossless report selection](../../specs/mathematical-foundations/report-selection.md) | [ReportSelection.lean](../../specs/mathematical-foundations/ReportSelection.lean) | [ReportSelectionChecks.lean](../../specs/mathematical-foundations/ReportSelectionChecks.lean) |
 | When does a finite report preserve a policy score? | [Report sufficiency](../../specs/mathematical-foundations/report-sufficiency.md) | [ReportSufficiency.lean](../../specs/mathematical-foundations/ReportSufficiency.lean) | [ReportSufficiencyChecks.lean](../../specs/mathematical-foundations/ReportSufficiencyChecks.lean) |
 | When does a rational stochastic report preserve a score? | [Stochastic report sufficiency](../../specs/mathematical-foundations/stochastic-report-sufficiency.md) | [StochasticReport.lean](../../specs/mathematical-foundations/StochasticReport.lean) | [StochasticReportChecks.lean](../../specs/mathematical-foundations/StochasticReportChecks.lean) |
+| What happens when rational stochastic reports compose? | [Stochastic report composition](../../specs/mathematical-foundations/stochastic-report-composition.md) | [StochasticComposition.lean](../../specs/mathematical-foundations/StochasticComposition.lean) | [StochasticCompositionChecks.lean](../../specs/mathematical-foundations/StochasticCompositionChecks.lean) |
 
 The [finite recovery and feedback links](#finite-recovery-and-feedback-links)
 connect the same primitives to reconstruction tests, adaptive simulation, and
@@ -667,8 +668,11 @@ its explicit full-support, law-preservation, and recovery assumptions. The
 finite report fibres with nonnegative integer weights and permits lossy cells
 where the preference is measurable on each fibre; the
 [stochastic report extension](#stochastic-report-sufficiency) covers finite
-integer-scaled rational channels. Neither result establishes a stochastic-process
-limit or changes the repository's external registration or confirmation gates.
+integer-scaled rational channels, and the
+[composition extension](#stochastic-report-composition) covers aligned finite
+channel composition, the tower property, deterministic no-rescue, and additive
+discrepancy budgets. These results do not establish a stochastic-process limit
+or change the repository's external registration or confirmation gates.
 
 ## Report sufficiency
 
@@ -777,10 +781,63 @@ axioms. No declaration may reach `Classical.choice` or `sorryAx`.
 
 **Scope limits.** This is a finite-list, natural-number and rational-channel
 result. It does not formalize normalized real-valued probability measures, real
-expected free energy, continuous observation channels, stochastic-kernel
-composition, production Python refinement, or a behavioral Axiom-of-Choice
-dependency. It does not establish independent review or any external
-scientific-claim promotion.
+expected free energy, continuous observation channels, or measure-theoretic
+stochastic-kernel composition. The [composition extension](#stochastic-report-composition)
+treats aligned finite integer-scaled channels only. It does not formalize
+production Python refinement or a behavioral Axiom-of-Choice dependency, and
+does not establish independent review or any external scientific-claim
+promotion.
+
+## Stochastic report composition
+
+**Question.** What happens to conditional expectations, exact sufficiency, and
+discrepancy bounds when two finite integer-scaled report channels are composed
+along an aligned middle carrier?
+
+**Finite model and assumptions.** For `r : FiniteChannel Y X` and
+`g : FiniteChannel X Z` with `r.reports = g.outcomes`, the composite
+`compose r g hmid : FiniteChannel Y Z` has the matrix product channel
+`∑ x, r.channel y x * g.channel x z` and denominator `r.scale * g.scale`.
+The same finite record lists, positive scales, and row-sum assumptions apply.
+
+**Main Lean declarations.** Namespace `FEP.StochasticComposition` in
+[StochasticComposition.lean](../../specs/mathematical-foundations/StochasticComposition.lean):
+`natAbsDiff_le_iff`, `natAbsDiff_le_left`, `natAbsDiff_le_right`,
+`natAbsDiff_triangle`, `natAbsDiff_mul_left_le`,
+`conditionalScore_compose`, `compose_preserves_score`,
+`compose_sufficiency_left_of_right`, `compose_sufficiency_iff`,
+`identity_channel_preserves`, `identity_channel_sufficient`,
+`deterministic_channel_preserves`,
+`deterministic_postprocessing_cannot_rescue`, `compose_stability_bound`, and
+`compose_score_stability_bound`.
+
+**Sharp boundary.** `conditionalScore_compose` identifies the composite
+conditional expectation as the upstream channel applied to the downstream
+conditional score. Exact upstream and downstream preservation imply composite
+score preservation. When the downstream channel already preserves `v` through
+`u`, `compose_sufficiency_iff` proves the finite tower property: composite
+sufficiency for `s` is equivalent to upstream sufficiency for `s`; equivalently,
+sufficient stochastic post-processing cannot create sufficiency upstream.
+Deterministic post-processing cannot rescue an insufficient upstream channel
+through any pulled-back preference. Discrepancy bounds add as
+`δg * r.scale + δr * g.scale` at every outcome, with the matching score-level
+`totalWeight` bound. The module also proves identity and deterministic channel
+preservation.
+
+**Check.** [StochasticCompositionChecks.lean](../../specs/mathematical-foundations/StochasticCompositionChecks.lean)
+requests the axioms of all 15 public theorem declarations, and the module
+belongs to the `observations` replay group. Every theorem depends only on
+`propext` and/or `Quot.sound`; the arithmetic helpers
+`natAbsDiff_le_iff`, `natAbsDiff_le_left`, `natAbsDiff_le_right`, and
+`natAbsDiff_mul_left_le` depend only on `propext`. No declaration reaches
+`Classical.choice` or `sorryAx`.
+
+**Scope limits.** This is finite integer-scaled channel composition with
+exact natural-number arithmetic. It does not formalize normalized real-valued
+probability measures, real expected free energy, continuous channels,
+Blackwell order for arbitrary kernels, production Python refinement, or a
+behavioral Axiom-of-Choice dependency. It does not establish independent review
+or any external scientific-claim promotion.
 
 ## Finite recovery and feedback links
 
