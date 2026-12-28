@@ -45,7 +45,7 @@ _CANONICAL_PUBLICATION_JOURNAL = "Active Inference Journal"
 
 _CANONICAL_REPOSITORY_URL = "https://github.com/ActiveInferenceInstitute/fep_formal"
 
-_CANONICAL_RELEASE_VERSION = "2.5.0"
+_CANONICAL_RELEASE_VERSION = "2.6.0"
 
 _CANONICAL_RELEASE_DATE = "2026-12-27"
 
