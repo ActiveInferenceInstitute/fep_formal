@@ -6,13 +6,14 @@ Use the pinned validator and profile an installed wheel with a separate interpre
 
 ## Profile an isolated runtime
 
-The canonical validator stays Python 3.14. Python 3.15 profiling is a separate,
-explicit performance experiment; it does not replace the required checks or
-claim another hosted compatibility cell. Build an installed wheel and target
-load_packaged_formalism_query explicitly to include its resource and RECORD
-validation. The CLI uses the canonical builder; this library workload also
-exercises the stricter installed-distribution gate. This POSIX example keeps
-the profiling environment outside the checkout:
+The canonical validator stays Python 3.14. The installed-wheel matrix covers
+CPython 3.11--3.15, and Q7 canonical scaffold serialization covers CPython
+3.11--3.15; Python 3.15 profiling remains a separate, explicit performance
+experiment that does not replace the required validation checks. Build an
+installed wheel and target load_packaged_formalism_query explicitly to include
+its resource and RECORD validation. The CLI uses the canonical builder; this
+library workload also exercises the stricter installed-distribution gate.
+This POSIX example keeps the profiling environment outside the checkout:
 
 ```bash
 fep_profile_dir="$(mktemp -d)"
@@ -52,14 +53,14 @@ their own evidence boundaries.
 ## Interpreter contract
 
 `requires-python = ">=3.11"` declares the packaging floor. CI tests fresh
-installed wheels on CPython 3.11, 3.12, 3.13, and 3.14 on Ubuntu, macOS,
+installed wheels on CPython 3.11, 3.12, 3.13, 3.14, and 3.15 on Ubuntu, macOS,
 and Windows. Each target environment resolves the wheel's declared runtime
 dependencies, imports the public API and catalog, verifies every packaged
 Lean/YAML resource against the built sources, and exercises the console script
 outside the checkout. It has no editable install, parent site-packages,
 `PYTHONPATH`, or `PYTHONHOME`. This matrix is a package compatibility gate;
 its hosted results, rather than the declared floor, supply platform evidence.
-Future Python versions and alternate interpreters remain untested.
+Python versions after 3.15 and alternate interpreters remain untested.
 
 Build distributions with `uv build --out-dir dist`. Its default route builds
 a source distribution first, then a wheel from that fresh source distribution.
@@ -80,9 +81,10 @@ Q7's `scaffold_digest` uses the reviewed canonical
 AST serialization and accepts evidence validation only on CPython 3.14.
 Unsupported validator interpreters refuse before parsing with a
 `ContinuousArtifactError` naming the accepted set and running interpreter.
-The wheel matrix exercises that
-refusal on 3.11--3.13, while the separate static Q7 source-parity lane retains
-the canonical serializer's actual byte parity across 3.10--3.14. See the
+The installed-wheel matrix covers CPython 3.11--3.15 and exercises that
+refusal on 3.11--3.13 and 3.15, while Q7 canonical scaffold serialization
+accepts CPython 3.11--3.15 and retains byte parity across those reviewed
+runtimes. See the
 [serialization protocol](../../specs/gnn-bridge-q7-continuous-ou-proof/scaffold-serialization.md).
 That static parity does not extend validator acceptance or replace the new
 source-bound native/custody capture required by a serializer change. The retained

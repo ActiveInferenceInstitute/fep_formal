@@ -77,19 +77,21 @@ THEOREMS = (
 )
 NAMESPACE = "FEPProbe.Q7ContinuousOU"
 
-# Canonical candidate bytes are portable across the reviewed CPython versions;
+# Canonical candidate bytes are portable across CPython 3.11--3.15;
 # actual extraction/receipt validation still accepts only the pinned validator.
 ACCEPTED_SCAFFOLD_INTERPRETERS: tuple[tuple[str, tuple[int, int]], ...] = (
     ("cpython", (3, 14)),
 )
 CANONICAL_SCAFFOLD_INTERPRETERS: tuple[tuple[str, tuple[int, int]], ...] = tuple(
-    ("cpython", (3, minor)) for minor in range(11, 15)
+    ("cpython", (3, minor)) for minor in range(11, 16)
 )
 SCAFFOLD_AST_SCHEMA_VERSION = 1
 
 # Frozen from the actual runner, never inferred from a new runtime's AST.
-# Every field is serialized, including empty/None fields. The sole normalized
-# schema difference is FunctionDef's absent/empty type_params in 3.10--3.14.
+# Every field is serialized, including empty/None fields. Two reviewed
+# compatibility normalizations exist: FunctionDef's absent/empty type_params
+# (absent before 3.12, present from 3.12) and Import/ImportFrom's 3.15
+# is_lazy field, accepted only when normal/absent and never serialized.
 _SCAFFOLD_AST_FIELDS: dict[str, tuple[str, ...]] = {
     "Add": (),
     "Assign": ("targets", "value", "type_comment"),
@@ -156,6 +158,7 @@ _SCAFFOLD_AST_FIELDS: dict[str, tuple[str, ...]] = {
 _SCAFFOLD_LOCATION_ATTRIBUTES = frozenset(
     {"lineno", "col_offset", "end_lineno", "end_col_offset"}
 )
+_SCAFFOLD_IMPORT_NODES = frozenset({"Import", "ImportFrom"})
 
 
 class ContinuousArtifactError(ValueError, FepFormalError):
@@ -327,16 +330,26 @@ def _canonical_scaffold_value(value: object) -> list[Any]:
         if fields is None or type(value) is not getattr(ast, name, None):
             _fail("scaffold_schema", f"unreviewed AST node: {name}")
         observed = tuple(value._fields)
-        if observed != fields and not (
+        reviewed = fields
+        if name in _SCAFFOLD_IMPORT_NODES and observed == (*fields, "is_lazy"):
+            reviewed = observed
+        if observed != reviewed and not (
             name == "FunctionDef" and observed == fields[:-1]
         ):
             _fail("scaffold_schema", f"unreviewed AST fields/order: {name}.{observed}")
-        unknown = set(vars(value)) - set(fields) - _SCAFFOLD_LOCATION_ATTRIBUTES
+        unknown = set(vars(value)) - set(reviewed) - _SCAFFOLD_LOCATION_ATTRIBUTES
         if unknown:
             _fail(
                 "scaffold_schema",
                 f"unreviewed AST attributes: {name}.{sorted(unknown)}",
             )
+        if name in _SCAFFOLD_IMPORT_NODES:
+            lazy = getattr(value, "is_lazy", None)
+            if lazy is not None and (type(lazy) is not int or lazy != 0):
+                _fail(
+                    "scaffold_schema",
+                    f"{name}.is_lazy must be absent or 0; lazy imports are unreviewed",
+                )
         serialized = []
         for field in fields:
             if name == "FunctionDef" and field == "type_params":
@@ -374,15 +387,17 @@ def _canonical_scaffold_value(value: object) -> list[Any]:
 def canonical_scaffold_bytes(source: str) -> bytes:
     """Portable candidate syntax bytes, never approval or runner execution.
 
-    Schema 1 retains all reviewed AST fields; only absent/empty FunctionDef
-    type_params is normalized. Extraction keeps its separate 3.14 validator
-    guard. See the slice's scaffold-serialization.md for the frozen protocol.
+    Schema 1 retains all reviewed AST fields; absent/empty FunctionDef
+    type_params is normalized, and 3.15 Import/ImportFrom.is_lazy is accepted
+    only when normal/absent and never serialized. Extraction keeps its separate
+    3.14 validator guard. See the slice's scaffold-serialization.md for the
+    frozen protocol.
     """
     running = (sys.implementation.name.lower(), sys.version_info[:2])
     if running not in CANONICAL_SCAFFOLD_INTERPRETERS:
         _fail(
             "interpreter",
-            "canonical scaffold serialization accepts only CPython 3.11--3.14",
+            "canonical scaffold serialization accepts only CPython 3.11--3.15",
         )
     tree = _parse(source, type_comments=True)
     assignments = _assignments(tree)

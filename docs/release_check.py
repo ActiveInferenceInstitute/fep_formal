@@ -36,7 +36,7 @@ DISTRIBUTION_PREFIX = "distribution ("
 DISTRIBUTION_CELLS = tuple(
     f"distribution ({os}, {python})"
     for os in ("ubuntu-24.04", "macos-latest", "windows-latest")
-    for python in ("3.11", "3.12", "3.13", "3.14")
+    for python in ("3.11", "3.12", "3.13", "3.14", "3.15")
 )
 
 # Actions reports these workflow labels verbatim. Require the main-push

@@ -216,11 +216,11 @@ without transforming filters or line-ending conversion (for example, clone
 with `--config core.autocrlf=false`); CRLF substitution is rejected even when
 Git reports a clean checkout.
 Run one collection per operating system and Python minor in the
-[hosted distribution matrix](../../.github/workflows/ci.yml). For example,
-on Ubuntu for Python 3.14:
+[hosted distribution matrix](../../.github/workflows/ci.yml), which covers
+CPython 3.11--3.15. For example, on Ubuntu for Python 3.15:
 
 ```bash
-python docs/distribution_matrix.py collect --root CLEAN_CHECKOUT --python 3.14 --output CELLS_DIR/ubuntu-py314
+python docs/distribution_matrix.py collect --root CLEAN_CHECKOUT --python 3.15 --output CELLS_DIR/ubuntu-py315
 ```
 
 Choose a new output directory for each cell. Its parent must already exist,
