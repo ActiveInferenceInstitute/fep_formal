@@ -166,7 +166,7 @@ packaged namespace, resources, typing, API, and console scripts.
 `tests/test_identity_distribution.py` builds and installs both the canonical
 and compatibility distributions, checks canonical ownership and the deprecated
 aliases, and exercises install/uninstall transitions. Hosted CI runs the
-distribution contract for CPython 3.11--3.14 on Ubuntu, macOS, and Windows;
+distribution contract for CPython 3.11--3.15 on Ubuntu, macOS, and Windows;
 the [release procedure](../publication/release.md#independent-distribution-observations)
 owns independent runner collection (`docs/distribution_matrix.py collect`) and
 review (`review`) for every required cell. A local single-cell run does not

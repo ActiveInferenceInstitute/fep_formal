@@ -258,7 +258,7 @@ def test_review_partial_claims_only_the_observed_cell(
     assert exit_code == 1
     assert report["status"] == "partial"
     assert report["errors"] == []
-    assert len(report["missing"]) == 11
+    assert len(report["missing"]) == 14
     assert "distribution (macos-latest, 3.14)" not in report["missing"]
     assert "distribution (windows-latest, 3.14)" in report["missing"]
     cell = report["cells"][0]
@@ -285,7 +285,7 @@ def test_review_full_matrix_is_local_only(
     root, cells = checkout
     contract = matrix._contract(root)
     for system in ("Linux", "Darwin", "Windows"):
-        for minor in ("3.11", "3.12", "3.13", "3.14"):
+        for minor in ("3.11", "3.12", "3.13", "3.14", "3.15"):
             _cell(contract, cells / f"{system}-{minor}", system=system, minor=minor)
     assert matrix.main(["review", "--root", str(root), "--cells", str(cells)]) == 0
     report = json.loads(capsys.readouterr().out)

@@ -80,7 +80,9 @@ use native container storage, as required by the t-0058 filesystem finding.
 
 Q7 candidate scaffold portability has a separate
 [reviewed serialization protocol](../../specs/gnn-bridge-q7-continuous-ou-proof/scaffold-serialization.md)
-and five-runtime byte-parity record. Its strict validator remains CPython 3.14;
+and retained five-runtime byte-parity record covering CPython 3.11--3.15. Its
+strict validator remains CPython 3.14 while canonical scaffold serialization
+accepts CPython 3.11--3.15 and the installed-wheel matrix covers 3.11--3.15;
 the serializer change requires fresh source-bound native/custody evidence.
 This checkout kit continues to use Python 3.14. Prepared dependencies,
 candidate serialization parity, and publication receipts are separate results.

@@ -107,11 +107,13 @@ fresh capture; the current-Q7 paired gate only checks read-only source freshness
 ## Interpreter contract for the frozen scaffold
 
 The [schema-1 serialization protocol](scaffold-serialization.md) retains all
-reviewed AST fields, types and order, with only absent/empty
-`FunctionDef.type_params` normalized. Ordinary comments and locations are
-excluded; type comments are retained. Unknown grammar, fields and nonempty
-type parameters fail closed. The schema-2 expected contract explicitly binds
-this serialization and the independently reviewed new scaffold digest.
+reviewed AST fields, types and order, with absent/empty
+`FunctionDef.type_params` normalized and CPython 3.15's normal/absent
+`Import.is_lazy` and `ImportFrom.is_lazy` accepted without serialization.
+Ordinary comments and locations are excluded; type comments are retained.
+Unknown grammar, fields, nonempty type parameters and non-default lazy imports
+fail closed. The schema-2 expected contract explicitly binds this serialization
+and the independently reviewed new scaffold digest.
 
 The [dated 2026-10-02 capture](../comprehensive-science-improvement/evidence/public-q7-final-source-20261002-r1/summary.json)
 recorded 56,968 identical candidate bytes on real CPython 3.10.20, 3.11.15,
@@ -347,9 +349,11 @@ release acceptance. Earlier source and native receipts remain unchanged.
 
 ## Supported portability refresh (2026-11-16)
 
-The active static capture now checks four real CPython runtimes, 3.11–3.14,
-and drops EOL Python 3.10 from candidate serialization and source-pair CI.
-The accepted serialization schema and canonical bytes are unchanged. Historical
+The active static capture now checks five real CPython runtimes, 3.11–3.15.
+The 2026-11-16 refresh dropped EOL Python 3.10 from candidate serialization
+and source-pair CI; the 3.15 observation records the normal/absent
+`Import.is_lazy` and `ImportFrom.is_lazy` observed fields while the accepted
+serialization schema and canonical bytes stay unchanged. Historical
 five-runtime observations above retain their dates and evidence boundaries.
 Current native qualification remains separate from these static observations.
 

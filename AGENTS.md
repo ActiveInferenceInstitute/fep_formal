@@ -245,8 +245,8 @@ historical/generated/pinned-input exclusions in `pyproject.toml` follow
 `specs/AGENTS.md`; their bytes remain unchanged. Strict mypy covers the package,
 scripts, docs, and the render-dependency and native-supplement helpers at the
 Python 3.14 validator target. Ruff uses the Python 3.11 packaging floor. The static Q7 parser/serializer
-parity capture covers the supported Python 3.11–3.14 range. The installed-wheel matrix checks
-Python 3.11–3.14 compatibility separately. Exceptions preserve
+parity capture covers the supported Python 3.11–3.15 range. The installed-wheel matrix checks
+Python 3.11–3.15 compatibility separately. Exceptions preserve
 declared error or compatibility contracts and must be justified at the affected
 line.
 

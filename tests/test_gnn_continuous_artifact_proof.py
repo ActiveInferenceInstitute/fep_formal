@@ -39,6 +39,21 @@ ROOT = Path(__file__).resolve().parents[1]
 SLICE = ROOT / "specs/gnn-bridge-q7-continuous-ou-proof"
 RUNNER = SLICE / "fixtures/continuous_ou_jax.py"
 SOURCE = SLICE / "fixtures/FepLeanContinuousOU.md"
+_HOST_INTERPRETER = (sys.implementation.name.lower(), sys.version_info[:2])
+
+
+@pytest.fixture(autouse=True)
+def _pinned_scaffold_validator(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Simulate the pinned CPython 3.14 validator for accepted-evidence tests.
+
+    Production digest and extraction validation still refuses every other
+    interpreter before parsing; the interpreter-boundary and refusal tests
+    replace these attributes explicitly to prove that guard. The real
+    ``sys.implementation`` object stays intact so importlib keeps its cache tag.
+    """
+    if _HOST_INTERPRETER[0] != "cpython" or _HOST_INTERPRETER[1] == (3, 14):
+        return
+    monkeypatch.setattr(sys, "version_info", (3, 14, 2, "final", 0), raising=True)
 
 
 @pytest.fixture
@@ -430,11 +445,12 @@ def test_frozen_scaffold_digest_reproduces_the_pinned_interpreter_contract(
 
     Candidate canonical bytes have a separate portability contract. Actual
     scaffold/extraction validation keeps the pinned CPython 3.14 guard and
-    refuses before parsing under an unsupported interpreter.
+    refuses before parsing under an unsupported interpreter, including 3.15.
     """
     pinned = (ROOT / ".python-version").read_text().strip()
     assert pinned == "3.14"
-    assert ".".join(str(part) for part in sys.version_info[:2]) == pinned
+    assert _HOST_INTERPRETER in q7.CANONICAL_SCAFFOLD_INTERPRETERS
+    assert q7.ACCEPTED_SCAFFOLD_INTERPRETERS == (("cpython", (3, 14)),)
     monkeypatch.setattr(
         sys, "implementation", types.SimpleNamespace(name="pypy"), raising=True
     )
@@ -447,13 +463,20 @@ def test_frozen_scaffold_digest_reproduces_the_pinned_interpreter_contract(
     monkeypatch.setattr(
         sys, "implementation", types.SimpleNamespace(name="cpython"), raising=True
     )
+    for unsupported in ((3, 15, 2, "final", 0), (3, 11, 9, "final", 0)):
+        monkeypatch.setattr(sys, "version_info", unsupported, raising=True)
+        with pytest.raises(ContinuousArtifactError) as refused:
+            scaffold_digest("invalid syntax !!!")
+        assert refused.value.reason == "interpreter"
+        assert "cpython 3.14" in str(refused.value)
     monkeypatch.setattr(sys, "version_info", (3, 14, 2, "final", 0), raising=True)
-    accepted_digest = scaffold_digest(RUNNER.read_text())
-    monkeypatch.undo()
+    expected_digest = json.loads((SLICE / "expected.json").read_text())[
+        "runner_ast_sha256"
+    ]
+    assert scaffold_digest(RUNNER.read_text()) == expected_digest
     assert (
-        accepted_digest
-        == scaffold_digest(RUNNER.read_text())
-        == json.loads((SLICE / "expected.json").read_text())["runner_ast_sha256"]
+        hashlib.sha256(canonical_scaffold_bytes(RUNNER.read_text())).hexdigest()
+        == expected_digest
     )
 
 
@@ -520,6 +543,29 @@ def test_canonical_scaffold_normalizes_only_absent_empty_function_type_params(
         q7._canonical_scaffold_value(absent)
 
 
+@pytest.mark.parametrize("kind", ["Import", "ImportFrom"])
+def test_canonical_scaffold_accepts_only_normal_import_is_lazy(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    node_type = getattr(ast, kind)
+    if "is_lazy" not in node_type._fields:
+        monkeypatch.setattr(node_type, "_fields", (*node_type._fields, "is_lazy"))
+    node = (
+        ast.Import(names=[ast.alias(name="x")])
+        if kind == "Import"
+        else ast.ImportFrom(module="x", names=[ast.alias(name="y")], level=0)
+    )
+    expected = q7._canonical_scaffold_value(node)
+    for normal in (0, None):
+        node.is_lazy = normal
+        assert q7._canonical_scaffold_value(node) == expected
+    for lazy in (1, -1, True, "0"):
+        node.is_lazy = lazy
+        with pytest.raises(ContinuousArtifactError) as error:
+            q7._canonical_scaffold_value(node)
+        assert error.value.reason == "scaffold_schema"
+
+
 @pytest.mark.parametrize(
     "defect", ["unknown_field", "field_order", "attribute", "missing"]
 )
@@ -563,7 +609,7 @@ def test_canonical_scaffold_rejects_unreviewed_or_nonfinite_scalars(
 def test_canonical_candidate_interpreter_guard_runs_before_parse(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 15, 0, "final", 0))
+    monkeypatch.setattr(sys, "version_info", (3, 16, 0, "final", 0))
     with pytest.raises(ContinuousArtifactError) as error:
         canonical_scaffold_bytes("invalid syntax !!!")
     assert error.value.reason == "interpreter"
@@ -584,6 +630,8 @@ def test_canonical_candidate_interpreter_guard_runs_before_parse(
         "missing_present_node",
         "absent_allowed_node",
         "extra_absent_node",
+        "missing_is_lazy",
+        "unexpected_is_lazy",
     ],
 )
 def test_synthetic_portability_schema_refuses_stale_or_rejecting_inputs(
@@ -645,6 +693,11 @@ def test_synthetic_portability_schema_refuses_stale_or_rejecting_inputs(
         evidence["runtimes"][0]["observed_fields"]["FunctionDef"].append("future")
     elif defect == "missing_present_node":
         evidence["runtimes"][0]["observed_fields"].pop("Call")
+    elif defect == "missing_is_lazy":
+        for node_name in ("Import", "ImportFrom"):
+            evidence["runtimes"][-1]["observed_fields"][node_name].remove("is_lazy")
+    elif defect == "unexpected_is_lazy":
+        evidence["runtimes"][0]["observed_fields"]["Import"].append("is_lazy")
     evidence_path.write_text(json.dumps(evidence))
     watched = [path for path in tmp_path.rglob("*") if path.is_file()]
     before = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in watched}
@@ -892,7 +945,7 @@ def test_publication_rejects_malformed_stored_recipe(tmp_path, recipe):
     assert not list(destination.parent.glob(".generated-*"))
 
 
-@pytest.mark.parametrize("minor", (10, 15))
+@pytest.mark.parametrize("minor", (10, 16))
 def test_candidate_scaffold_refuses_unsupported_python_before_parsing(
     monkeypatch: pytest.MonkeyPatch, minor: int
 ) -> None:
@@ -906,7 +959,7 @@ def test_candidate_scaffold_refuses_unsupported_python_before_parsing(
     assert refused.value.reason == "interpreter"
 
 
-@pytest.mark.parametrize("minor", (11, 14))
+@pytest.mark.parametrize("minor", (11, 15))
 def test_supported_scaffold_boundary_reaches_parser(
     monkeypatch: pytest.MonkeyPatch, minor: int
 ) -> None:

@@ -60,13 +60,13 @@ See [formal-kernel methods](../research/formal-kernel-methods.md) for the eviden
 ## Installed-wheel runtime matrix
 
 The `distribution` CI job uses a CPython 3.14 test harness and fresh target
-environments for CPython 3.11--3.14 on Ubuntu, macOS, and Windows. It tests
+environments for CPython 3.11--3.15 on Ubuntu, macOS, and Windows. It tests
 installed API/catalog loading, complete Lean/YAML resource parity, isolated
 imports, CLI help, explicit checkout selection, and Q7's refusal before parsing
 on unsupported validator interpreters. Runtime dependency resolution is
 independent of the validator's locked environment. It does not reuse the
 checkout or parent site-packages and does not compile Lean. Automatic code
-pull requests, pushes to `main` and manual full runs execute all 12 cells;
+pull requests, pushes to `main` and manual full runs execute all 15 cells;
 the release gate requires every one of them.
 
 ```bash
@@ -75,7 +75,7 @@ FEP_DISTRIBUTION_PYTHON=3.12 \
 ```
 
 The hosted matrix must pass before claiming its platform compatibility; a local
-macOS run does not establish Linux or Windows acceptance. Versions after 3.14,
+macOS run does not establish Linux or Windows acceptance. Versions after 3.15,
 alternate interpreters, and native/full-mode acceptance on Windows remain
 outside this matrix's evidence.
 
