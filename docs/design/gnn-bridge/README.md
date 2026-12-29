@@ -214,6 +214,27 @@ receipts preserve their original spellings as historical bytes.
 A successful emission check establishes that the emitter reproduced the text. Correcting
 the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-canonical-order).
 
+### Which ontology does a GNN label use?
+
+In the December 29 state-resolution update, the FEP source reference is
+`b0d9300b1955621dfed9ae042c2f07c85bef5f45`. The
+[owner inventory](../../../specs/gnn-bridge-w2-source-custody/source-pin.json)
+grew from 329 files to 331 with the addition of
+[state resolution](../../../src/fep_formal/formal/state_resolution.lean) and
+[generalized inference](../../../src/fep_formal/formal/generalized_inference.lean).
+All six GNN owner digests stayed fixed. Both model signatures changed.
+The numerical fields are identical to those at the previous checkpoint.
+
+The six GNN files cover notation and its dependencies. To check the
+vocabulary, the [ontology replay](../../../specs/ontology-bridge/README.md#compare-the-ontology-export-with-the-copy-bundled-in-gnn)
+also reads three files from the GNN ontology module. Of 64 labels, 15
+resolve to the same term in both snapshots and 47 remain unresolved in
+both. The current ontology also maps `LikelihoodMatrix` to `term-likelihood`
+and `PriorOverHiddenStates` to `term-prior`. Run
+`fep-formal methods ontology term-likelihood` and follow the
+[reviewed links](../../../specs/ontology-bridge/links.yaml) to read the
+Lean hypotheses.
+
 ## Reading order
 
 1. This README.
@@ -229,15 +250,21 @@ the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-c
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-which uses `schema_version: 1`. The current paired-source renewal binds 321
-FEP owners at `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and six GNN owners at
-`16188499178b1c6249eb16315900a8961108b850`. These revisions identify the
-reviewed sources. The later commits carrying the pin have separate identities.
+which uses `schema_version: 1`. Read the `commit` and `owners` fields in both
+`fep_lean` and `gnn` for the stored pair. The commits identify source
+references. The owner hashes identify the exact files, which can change
+while a reference stays fixed.
+
+For the 2.6.0 release the pin recorded 329 FEP owners with reference
+`0cd1da6bf52933524d8aa216d98715e82932e736` and six GNN owners with reference
+`16188499178b1c6249eb16315900a8961108b850`. The FEP roster had expanded to
+include six Lean modules and the implementation and compatibility stub for
+`jet_control`. Use the linked record for later snapshots.
 
 The [rewritten history renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
-maps the previous pair to the commits that replaced it on 24 December 2026 and
-links the hosted Lean run for the current pair. It also records the section
-added to the GNN syntax reference, the one owner whose hash changed.
+documents a different pair. Hosted Q7 run 51875888436 checked the twelve
+static statements for FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8`
+and the same GNN reference. Each later pair needs its own qualification.
 The earlier [manuscript citation renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 records the one owner changed for the published 2.2.0 citation.
 The earlier [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)

@@ -11,13 +11,14 @@ and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
 
+Read `fep_lean.commit` and `fep_lean.owners` in that file together. The
+[2.6.0 snapshot](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)
+retained the GNN revision above and used a later FEP reference and owner set.
+
 The [rewritten history renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
-pairs that revision with FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8`.
-Both repositories rewrote their history on 24 December 2026, and the pin now
-names commits from the current histories. None of the 321 FEP owner hashes
-changed. One of six GNN owners changed, the syntax reference, which gained a
-section on matrices kept in a separate file. The commits named below come from
-before the rewrite.
+records the earlier FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` pair.
+Hosted Q7 run 51875888436 checked the twelve static statements for that
+pair only. The following checkpoints predate the history rewrite.
 
 The earlier [manuscript citation renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 paired GNN `84d551bb293f9749dcf01dc8b31162bdd1abbb54`

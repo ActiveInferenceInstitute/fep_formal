@@ -92,10 +92,10 @@ has its own release checks and names the accepted FEP source in its reciprocal
 pin.
 
 The [stored W2 source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json)
-names FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and GNN
-`16188499178b1c6249eb16315900a8961108b850`. The commit references and owner
-hashes identify the stored snapshot; matching the live source bytes still
-requires the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
+owns both commit references and both owner inventories. See the
+[2.6.0 snapshot](../design/gnn-bridge/README.md#source-pin-and-conformance-job)
+for the change in FEP ownership. Matching the live source bytes requires
+the [W2 custody checks](../../specs/gnn-bridge-w2-source-custody/README.md#decisions).
 Before treating a release candidate as a qualified pair, require matching W2
 custody for the exact selected sources, officially adopted Q7 projections,
 and a fresh native Q7 receipt compiled and independently verified against that
@@ -103,7 +103,9 @@ same pair. Neither the stored pin nor a Q7 qualification substitutes for the
 release's separate hosted gate.
 
 The [Q7 rewritten history renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
-records the projection checks and the hosted Lean run for the stored pair. The
+records hosted Lean run 51875888436 for the earlier pair with FEP
+`0e32b259fee25c537d9a9d9d49ad995cee2163a8`. Its qualification does not
+extend to the later W2 owner inventory. The
 [manuscript citation renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 and the
 [release candidate source renewal](../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)
