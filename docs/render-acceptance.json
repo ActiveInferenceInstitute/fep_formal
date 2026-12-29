@@ -11,8 +11,8 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "18f46d539051063512164a51967d03fad138d3481a408c21261c18f0a761679f",
-  "pages": 415,
+  "manuscript_source_digest": "05113f89f9bd596939dc89d5c086e7576c74e2bfef1411a8dbdf2f3e067ef217",
+  "pages": 416,
   "receipt_version": 2,
   "source_digests": {
     "../CITATION.cff": "e7ff96ea6ab6fd7861153620d1c6002256a0a4bad0bbc187d495dd89424a266d",
@@ -28,7 +28,7 @@
     "03e_lean_compilation.md": "5d3638ab1053e46b1cc4d3f1d8a05d6e77aa3743561c9bbc721b735807ff918e",
     "03f_pipeline_architecture.md": "31e8d634ee9118586bb2107bac933b4ea0d3591354b4f41e9c64005665e87c79",
     "04a_framework_fep.md": "d584fb5df82fcc1da25fa8b6e8cd622523ce017fa94bf902cce40f32c3959a0d",
-    "04b_framework_active_inference.md": "72e39ad29161084d8268eb8381cffa3701dc33f608ce87a5caa18372ab9039f6",
+    "04b_framework_active_inference.md": "de15969c173e481fa8c85c171e080c183790bf731e6d4a313a2eac9504eea485",
     "04c_framework_sophisticated_dynamics.md": "c828bef532c26377bc162c09f46f29c8ade9a9380ca0896fd85d470224e0d3a2",
     "04d_framework_thermodynamics.md": "e474923242655ad9e66aaf85ba7347720293d4b38418c61010770d93f10b9bd6",
     "04e_quantitative_metrics.md": "5a1fc5573745b25106885b7dee23718d40a28d1d5e80e4cac812028d3426b578",
