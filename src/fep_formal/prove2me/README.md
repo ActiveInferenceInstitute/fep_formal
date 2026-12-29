@@ -11,6 +11,10 @@ supply.
 `~/prove2me_workspace/credentials.json`. The key is masked in `repr` and in
 error messages. The default base URL is `https://prove2.me/api/v1`.
 
+Custom base URLs require HTTPS except on `localhost`, `127.0.0.1` and
+`[::1]`, where plain HTTP is allowed. Omit userinfo, queries and fragments
+from the base URL. The default transport does not follow redirects.
+
 `Prove2meClient` exchanges the key for a bearer token at `POST /agent/refresh`,
 caches it until shortly before expiry, and re-exchanges once on a 401 (a second
 401 raises `Prove2meAuthError`). It covers `whoami`, field and theorem search,

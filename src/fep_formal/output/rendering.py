@@ -15,6 +15,7 @@ from fep_formal._paths import FepFormalError
 from fep_formal.output.fsutil import atomic_write_bytes, atomic_write_text
 from fep_formal.output.publication_metadata import (
     PublicationMetadataError,
+    _cover_edition,
     load_graphical_abstract,
     load_publication_author,
     project_cover_author,
@@ -145,22 +146,27 @@ class ManuscriptRenderError(ValueError, FepFormalError):
 
 
 def flatten_variables(data: Any, prefix: str = "") -> dict[str, str]:
-    """Flatten nested manuscript data to deterministic dotted keys."""
+    """Give every placeholder a single owner, including already-dotted keys."""
     flat: dict[str, str] = {}
-    if not isinstance(data, Mapping):
-        return flat
-    for raw_key, value in data.items():
-        key = f"{prefix}.{raw_key}" if prefix else str(raw_key)
-        if isinstance(value, Mapping):
-            flat.update(flatten_variables(value, key))
-        elif isinstance(value, list):
-            flat[key] = ", ".join(str(item) for item in value)
-        elif isinstance(value, bool):
-            flat[key] = str(value).lower()
-        elif value is None:
-            flat[key] = ""
-        else:
-            flat[key] = str(value)
+
+    def visit(values: Mapping[Any, Any], parent: str) -> None:
+        for raw_key, value in values.items():
+            key = f"{parent}.{raw_key}" if parent else str(raw_key)
+            if isinstance(value, Mapping):
+                visit(value, key)
+            elif key in flat:
+                raise ManuscriptRenderError(f"duplicate manuscript variable: {key}")
+            elif isinstance(value, list):
+                flat[key] = ", ".join(str(item) for item in value)
+            elif isinstance(value, bool):
+                flat[key] = str(value).lower()
+            elif value is None:
+                flat[key] = ""
+            else:
+                flat[key] = str(value)
+
+    if isinstance(data, Mapping):
+        visit(data, prefix)
     return flat
 
 
@@ -370,7 +376,9 @@ def render_manuscript(
         )
     if destination.exists() and not destination.is_dir():
         raise ManuscriptRenderError("destination must be a directory")
-    unresolved = unresolved_placeholders(source, variables)
+    # Validate the exact strings substituted below, including flat inputs.
+    flat = flatten_variables(variables)
+    unresolved = unresolved_placeholders(source, flat)
     if unresolved:
         raise ManuscriptRenderError(
             "unresolved manuscript placeholders:\n" + "\n".join(unresolved)
@@ -380,7 +388,7 @@ def render_manuscript(
         for source_path in manuscript_source_files(source)
     }
     rendered_contents: dict[Path, str] = {
-        source_path: substitute_placeholders(content, variables)
+        source_path: substitute_placeholders(content, flat)
         for source_path, content in source_contents.items()
     }
 
@@ -417,21 +425,32 @@ def render_manuscript(
         if metadata_path.is_file():
             asset_contents[Path(metadata_name)] = metadata_path.read_bytes()
     publication = variables.get("publication")
-    if isinstance(publication, Mapping) and "author" in publication:
+    metadata = publication if isinstance(publication, Mapping) else {}
+    check_edition = "publication.edition" in flat or "edition" in metadata
+    if check_edition or "author" in metadata:
+        cover = Path("config.yaml")
+        config_bytes = asset_contents.get(cover)
+        if config_bytes is None:
+            raise ManuscriptRenderError("publication cover config is missing")
         try:
-            author = load_publication_author(project)
-            if publication["author"] != author.manuscript_variables():
+            if "author" in metadata:
+                author = load_publication_author(project)
+                if metadata["author"] != author.manuscript_variables():
+                    raise PublicationMetadataError(
+                        "publication author variables do not match CITATION.cff"
+                    )
+                config_bytes = project_cover_author(config_bytes, project)
+            # An alternate source directory can supply a different cover.
+            # Check exactly what will be written, including any author projection.
+            if check_edition and flat.get("publication.edition") != _cover_edition(
+                config_bytes
+            ):
                 raise PublicationMetadataError(
-                    "publication author variables do not match CITATION.cff"
+                    "publication edition does not match the manuscript cover"
                 )
-            config_bytes = asset_contents.get(Path("config.yaml"))
-            if config_bytes is None:
-                raise PublicationMetadataError("publication cover config is missing")
-            asset_contents[Path("config.yaml")] = project_cover_author(
-                config_bytes, project
-            )
         except PublicationMetadataError as exc:
             raise ManuscriptRenderError(str(exc)) from exc
+        asset_contents[cover] = config_bytes
     graphical_abstract_requested = any(
         "publication.graphical_abstract." in content
         for content in source_contents.values()

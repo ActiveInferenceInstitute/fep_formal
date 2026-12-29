@@ -141,7 +141,7 @@ def _verify(
     area: str | None,
     *,
     receipt_path: Path | None = None,
-    fail_on_warnings: bool = False,
+    fail_on_warnings: bool = True,
 ) -> int:
     outcome = verify_catalogue(
         root,

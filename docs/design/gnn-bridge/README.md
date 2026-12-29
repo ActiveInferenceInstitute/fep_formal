@@ -229,15 +229,21 @@ the text itself requires [reviewing and regenerating the pair](#re-pin-runbook-c
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`
 record. The canonical custody file is
 [`specs/gnn-bridge-w2-source-custody/source-pin.json`](../../../specs/gnn-bridge-w2-source-custody/source-pin.json),
-which uses `schema_version: 1`. The current paired-source renewal binds 321
-FEP owners at `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and six GNN owners at
-`16188499178b1c6249eb16315900a8961108b850`. These revisions identify the
-reviewed sources. The later commits carrying the pin have separate identities.
+which uses `schema_version: 1`. Read the `commit` and `owners` fields in both
+`fep_lean` and `gnn` for the stored pair. The commits identify source
+references. The owner hashes identify the exact files, which can change
+while a reference stays fixed.
+
+For the 2.6.0 release the pin recorded 329 FEP owners with reference
+`0cd1da6bf52933524d8aa216d98715e82932e736` and six GNN owners with reference
+`16188499178b1c6249eb16315900a8961108b850`. The FEP roster had expanded to
+include six Lean modules and the implementation and compatibility stub for
+`jet_control`. Use the linked record for later snapshots.
 
 The [rewritten history renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
-maps the previous pair to the commits that replaced it on 24 December 2026 and
-links the hosted Lean run for the current pair. It also records the section
-added to the GNN syntax reference, the one owner whose hash changed.
+documents a different pair. Hosted Q7 run 51875888436 checked the twelve
+static statements for FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8`
+and the same GNN reference. Each later pair needs its own qualification.
 The earlier [manuscript citation renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#manuscript-citation-renewal-2026-12-24)
 records the one owner changed for the published 2.2.0 citation.
 The earlier [release candidate source renewal](../../../specs/gnn-bridge-q7-continuous-ou-proof/README.md#release-candidate-source-renewal-2026-12-23)

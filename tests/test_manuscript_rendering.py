@@ -247,6 +247,15 @@ def test_live_render_includes_author_block_and_canonical_graphical_abstract(
 
     assert rendered[0].name == "00_front_matter.md"
     front_matter = rendered[0].read_text(encoding="utf-8")
+    assert variables["publication"]["edition"] in front_matter
+    cover = yaml.safe_load(
+        (catalogue_project / "docs/manuscript/config.yaml").read_text()
+    )
+    if cover["publication"]["status"] == "preview":
+        assert cover["paper"]["version"] in front_matter
+        assert "preview" in front_matter.lower()
+        assert "doi.org/" not in front_matter
+        assert "final " not in front_matter.lower()
     assert "Daniel Ari Friedman" in front_matter
     assert "Active Inference Institute" in front_matter
     assert "https://orcid.org/0000-0001-6232-9096" in front_matter
@@ -601,6 +610,132 @@ def test_missing_mathematical_asset_preserves_the_previous_build(
 
     assert old_chapter.read_text(encoding="utf-8") == "Accepted previous chapter\n"
     assert set(destination.iterdir()) == {old_chapter}
+
+
+def _edition_inputs(tmp_path: Path) -> tuple[Path, Path, str]:
+    from fep_formal.output.publication_metadata import load_manuscript_edition
+
+    source = tmp_path / "docs/manuscript"
+    source.mkdir(parents=True)
+    config = {
+        "paper": {"version": "9.8.7", "subtitle": "Preview 9.8.7 — Example"},
+        "publication": {"status": "preview"},
+    }
+    (source / "config.yaml").write_text(yaml.safe_dump(config))
+    (source / "00_front_matter.md").write_text("{{publication.edition}}\n")
+    _stage_asset_roster(tmp_path)
+    return source, tmp_path / "build", load_manuscript_edition(tmp_path)
+
+
+@pytest.mark.parametrize("dotted", [False, True])
+def test_render_rejects_stale_edition_before_replacing_output(
+    tmp_path: Path, dotted: bool
+) -> None:
+    source, destination, edition = _edition_inputs(tmp_path)
+    valid = (
+        {"publication.edition": edition}
+        if dotted
+        else {"publication": {"edition": edition}}
+    )
+    stale = (
+        {"publication.edition": "Stale edition"}
+        if dotted
+        else {"publication": {"edition": "Stale edition"}}
+    )
+    render_manuscript(source, destination, valid)
+    rendered = destination / "00_front_matter.md"
+    assert rendered.read_text() == edition + "\n"
+    with pytest.raises(ManuscriptRenderError, match="publication edition"):
+        render_manuscript(source, destination, stale)
+    assert rendered.read_text() == edition + "\n"
+
+
+@pytest.mark.parametrize("with_author", [False, True])
+def test_render_binds_edition_to_the_alternate_cover(
+    tmp_path: Path, with_author: bool
+) -> None:
+    from fep_formal.output.publication_metadata import load_publication_author
+
+    canonical, destination, canonical_edition = _edition_inputs(tmp_path)
+    alternate = canonical.with_name("alternate")
+    alternate.mkdir()
+    chapter = "00_front_matter.md"
+    shutil.copyfile(canonical / chapter, alternate / chapter)
+    cover = alternate / "config.yaml"
+    authored = (canonical / "config.yaml").read_bytes().replace(b"9.8.7", b"9.8.8")
+    cover.write_bytes(authored)
+    edition = "This manuscript is a preview of version 9.8.8."
+    if with_author:
+        shutil.copyfile(PROJ / "CITATION.cff", tmp_path / "CITATION.cff")
+        author = load_publication_author(tmp_path).manuscript_variables()
+        valid = {"publication": {"author": author, "edition": edition}}
+        stale = {"publication": {"author": author, "edition": canonical_edition}}
+    else:
+        valid = {"publication.edition": edition}
+        stale = {"publication.edition": canonical_edition}
+
+    render_manuscript(alternate, destination, valid)
+    rendered = (destination / "config.yaml").read_bytes()
+    assert rendered.startswith(authored)
+    assert ("authors" in yaml.safe_load(rendered)) is with_author
+    assert (destination / chapter).read_text() == edition + "\n"
+    with pytest.raises(ManuscriptRenderError, match="publication edition"):
+        render_manuscript(alternate, destination, stale)
+    assert (destination / "config.yaml").read_bytes() == rendered
+    assert (destination / chapter).read_text() == edition + "\n"
+    assert cover.read_bytes() == authored
+    assert (alternate / chapter).read_text() == "{{publication.edition}}\n"
+
+
+@pytest.mark.parametrize(
+    "payload, diagnostic",
+    [
+        (None, "cover config is missing"),
+        (b"\xff", "invalid manuscript cover config"),
+        (b"paper: [", "invalid manuscript cover config"),
+        (b"paper: {version: 9.8.7}\npublication: {status: final}", "final manuscript"),
+    ],
+)
+def test_render_rejects_missing_or_invalid_alternate_cover(
+    tmp_path: Path, payload: bytes | None, diagnostic: str
+) -> None:
+    source, destination, edition = _edition_inputs(tmp_path)
+    alternate = tmp_path / "alternate"
+    alternate.mkdir()
+    (alternate / "chapter.md").write_text("{{publication.edition}}\n")
+    if payload is not None:
+        (alternate / "config.yaml").write_bytes(payload)
+    variables = {"publication": {"edition": edition}}
+    render_manuscript(source, destination, variables)
+    with pytest.raises(ManuscriptRenderError, match=diagnostic):
+        render_manuscript(alternate, destination, variables)
+    assert (destination / "00_front_matter.md").read_text() == edition + "\n"
+    assert not (destination / "chapter.md").exists()
+
+
+@pytest.mark.parametrize("dotted_first", [False, True])
+def test_render_rejects_ambiguous_edition_without_replacing_output(
+    tmp_path: Path, dotted_first: bool
+) -> None:
+    source, destination, edition = _edition_inputs(tmp_path)
+    chapter = source / "00_front_matter.md"
+    nested = {"publication": {"edition": edition}}
+    dotted = {"publication.edition": "Stale edition"}
+    variables = dotted | nested if dotted_first else nested | dotted
+    render_manuscript(source, destination, nested)
+    with pytest.raises(ManuscriptRenderError, match=r"duplicate.*publication\.edition"):
+        render_manuscript(source, destination, variables)
+    assert (destination / chapter.name).read_text() == edition + "\n"
+    assert chapter.read_text() == "{{publication.edition}}\n"
+
+
+def test_substitution_rejects_nested_collisions_even_in_drift_checks() -> None:
+    data = {"publication": {"author.name": "other", "author": {"name": "valid"}}}
+    with pytest.raises(
+        ManuscriptRenderError, match=r"duplicate.*publication\.author\.name"
+    ):
+        substitute_placeholders("{{publication.author.name}}", data, strict=False)
+    assert substitute_placeholders("{{flat.key}}", {"flat.key": "value"}) == "value"
 
 
 def test_render_projects_canonical_cover_author_and_rejects_stale_variables(

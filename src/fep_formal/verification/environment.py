@@ -295,7 +295,11 @@ def _check_references_bib(project_root: Path) -> tuple[bool, str]:
 def _check_hermes_credentials(project_root: Path) -> tuple[bool, str]:
     from fep_formal.llm.hermes import HermesConfig
 
-    config = HermesConfig.from_settings(project_root, hydrate_environment=False)
+    try:
+        config = HermesConfig.from_settings(project_root, hydrate_environment=False)
+        config.runtime_policy()
+    except ValueError:
+        return False, "Hermes endpoint or settings configuration is invalid"
     if not config.api_key:
         return (
             False,
@@ -306,10 +310,6 @@ def _check_hermes_credentials(project_root: Path) -> tuple[bool, str]:
             False,
             "Hermes is disabled or the credential/endpoint configuration is incompatible",
         )
-    try:
-        config.runtime_policy()
-    except ValueError:
-        return False, "Hermes endpoint configuration is invalid"
     return True, "Hermes credentials configured (authentication not checked)"
 
 

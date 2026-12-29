@@ -46,13 +46,12 @@ import socket
 import threading
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from fep_formal._paths import FepFormalError
+from fep_formal._paths import FepFormalError, _provider_endpoint, _provider_opener
 
 if TYPE_CHECKING:
     from fep_formal.catalogue.topics import TopicEntry
@@ -274,27 +273,11 @@ class HermesConfig:
         Endpoint URLs with userinfo, query or fragment components cannot be
         projected: those components may carry credentials even without an API key.
         """
-        error = "Hermes runtime policy requires an HTTP(S) endpoint without userinfo, query or fragment"
-        try:
-            parsed = urllib.parse.urlsplit(self.base_url)
-            if (
-                parsed.scheme not in {"http", "https"}
-                or not parsed.hostname
-                or parsed.username is not None
-                or parsed.password is not None
-                or parsed.query
-                or parsed.fragment
-            ):
-                raise ValueError(error)
-            _ = parsed.port
-        except ValueError:
-            raise ValueError(error) from None
+        parsed = _provider_endpoint(self.base_url)
         return {
             "schema_version": 1,
             "model": self.model,
-            "base_url": urllib.parse.urlunsplit(
-                (parsed.scheme, parsed.netloc, parsed.path, "", "")
-            ),
+            "base_url": parsed.geturl(),
             "fallback_models": list(self.fallback_models),
             "max_tokens": self.max_tokens,
             "timeout_s": self.timeout_s,
@@ -437,6 +420,8 @@ class HermesConfig:
         elif not cfg.get("base_url") and environment.get("OPENAI_BASE_URL"):
             inst.base_url = environment["OPENAI_BASE_URL"]
 
+        endpoint = _provider_endpoint(inst.base_url)
+
         # ── Step 3: resolve API key with provenance logging ───────────────
         key_source = "none"
         api_key = environment.get("OPENROUTER_API_KEY", "")
@@ -467,12 +452,12 @@ class HermesConfig:
             log.info("Hermes API key resolved from %s", key_source)
 
         # ── Step 4: validate key ↔ endpoint affinity ──────────────────────
-        if "api.anthropic.com" in inst.base_url:
+        if endpoint.hostname == "api.anthropic.com":
             inst.base_url = "https://api.anthropic.com/v1"
 
         if inst.api_key and inst.enabled:
-            is_openrouter = "openrouter.ai" in inst.base_url
-            is_anthropic_url = "api.anthropic.com" in inst.base_url
+            is_openrouter = endpoint.hostname == "openrouter.ai"
+            is_anthropic_url = endpoint.hostname == "api.anthropic.com"
 
             if is_openrouter and inst.api_key.startswith("sk-ant-"):
                 log.error(
@@ -559,7 +544,7 @@ class HermesExplainer:
 
     When the primary model fails (4xx/5xx or transient error), the client tries
     models from ``fallback_models`` (from settings) or ``_FREE_MODEL_CHAIN``
-    (when base_url contains openrouter.ai).
+    (when the base URL host is openrouter.ai).
 
     Parameters
     ----------
@@ -615,6 +600,11 @@ class HermesExplainer:
                 self._cfg.base_url,
             )
             return True
+        except ValueError:
+            with self._cfg._enabled_lock:
+                self._cfg.enabled = False
+            log.error("Hermes endpoint configuration is invalid. Disabling Hermes.")
+            return False
         except HermesAPIError as exc:
             if (
                 exc.status_code
@@ -929,7 +919,7 @@ class HermesExplainer:
         Anthropic-direct endpoints ignore any chain (single model).
         """
         chain = [self._cfg.model]
-        if "openrouter.ai" in self._cfg.base_url:
+        if _provider_endpoint(self._cfg.base_url).hostname == "openrouter.ai":
             fallbacks = self._cfg.fallback_models or _FREE_MODEL_CHAIN
             for m in fallbacks:
                 if m not in chain:
@@ -948,7 +938,9 @@ class HermesExplainer:
         call alone — preflight uses probe-sized budgets without mutating the
         shared config, so a concurrent real request keeps its full budgets.
         """
-        url = self._cfg.base_url.rstrip("/") + "/chat/completions"
+        # Directly constructed and mutable configs bypass settings resolution.
+        endpoint = _provider_endpoint(self._cfg.base_url)
+        url = endpoint.geturl().rstrip("/") + "/chat/completions"
         is_reasoning = model in _REASONING_MODELS
         if budgets is not None:
             max_tokens, timeout = budgets
@@ -970,7 +962,7 @@ class HermesExplainer:
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self._cfg.api_key}",
         }
-        if "openrouter.ai" in self._cfg.base_url:
+        if endpoint.hostname == "openrouter.ai":
             headers["HTTP-Referer"] = self._cfg.http_referer
             headers["X-Title"] = self._cfg.x_title
 
@@ -981,7 +973,7 @@ class HermesExplainer:
         # (connect, each read), not total wall time. Slow streamed responses
         # can exceed it many-fold (observed: a 150 s timeout taking 10+ min on
         # GLM-5.1). Enforce a hard wall-clock deadline by running the blocking
-        # urlopen+read in a worker thread and giving up at ``timeout`` seconds.
+        # open+read in a worker thread and giving up at ``timeout`` seconds.
         result: dict[str, Any] = {}
 
         response_holder: list[Any] = []
@@ -1009,7 +1001,7 @@ class HermesExplainer:
         def _do_request() -> None:
             try:
                 try:
-                    resp = urllib.request.urlopen(req, timeout=timeout)
+                    resp = _provider_opener(req).open(req, timeout=timeout)
                 except urllib.error.HTTPError as exc:
                     response_holder.append(exc)
                     try:
@@ -1052,7 +1044,7 @@ class HermesExplainer:
                 with contextlib.suppress(OSError, ValueError, AttributeError):
                     stream = resp_obj
                     # HTTPError wraps HTTPResponse, which adds one fp layer
-                    # compared with a successful urlopen result.
+                    # compared with a successful response.
                     for _ in range(6):
                         sock_obj = getattr(stream, "_sock", None)
                         if sock_obj is not None:

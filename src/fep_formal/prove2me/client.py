@@ -36,6 +36,7 @@ import uuid
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Protocol
 
+from fep_formal._paths import _provider_opener
 from fep_formal.prove2me.config import (
     Prove2meAPIError,
     Prove2meAuthError,
@@ -79,7 +80,7 @@ class _UrllibTransport:
     """Default transport: stdlib urllib with hermes-style wall-clock guards.
 
     ``urllib``'s ``timeout`` argument bounds individual socket operations
-    (connect, each read), not total wall time, so the blocking ``urlopen``
+    (connect, each read), not total wall time, so the blocking request
     plus bounded read run in a daemon worker thread that is abandoned — and
     whose open response socket is shut down — at the deadline.  Reads are
     capped at 8 MiB in 64 KiB chunks so a misbehaving endpoint cannot stream
@@ -104,7 +105,7 @@ class _UrllibTransport:
         def _do_request() -> None:
             try:
                 try:
-                    response = urllib.request.urlopen(req, timeout=timeout_s)
+                    response = _provider_opener(req).open(req, timeout=timeout_s)
                 except urllib.error.HTTPError as error_response:
                     # HTTPError is also an open response. Consume it under
                     # the same deadline, byte cap and cleanup as a 2xx body.
@@ -540,7 +541,7 @@ class Prove2meClient:
 
     def _build_url(self, path: str, params: Mapping[str, Any] | None = None) -> str:
         """Join base_url and path, appending non-empty query parameters."""
-        url = self._config.base_url.rstrip("/") + "/" + path.lstrip("/")
+        url = self._config._validated_base_url().rstrip("/") + "/" + path.lstrip("/")
         if not params:
             return url
         filtered: list[tuple[str, Any]] = []

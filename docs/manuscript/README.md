@@ -29,17 +29,18 @@ proofs have their own [source map](../../specs/mathematical-foundations/README.m
 
 ## Build and identify the manuscript
 
-This checkout renders the **final 2.2.0 edition**, dated 2026-12-01, with DOI
-[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). Cite the
-[published paper](../fep_2_2_0_manuscript_archive.json) with the versioned
-`preferred-citation` in [CITATION.cff](../../CITATION.cff). A later render has
-its own source commit and bytes; the archive holds the published PDF. The PDF
-attached to the `v2.2.0` GitHub release is the earlier preview without a DOI.
+This checkout renders the **2.6.0 preview**, dated 2026-12-27, without a DOI.
+The [published paper](../fep_2_2_0_manuscript_archive.json) is the final
+2.2.0 edition with DOI
+[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). Cite that
+edition using `preferred-citation` in [CITATION.cff](../../CITATION.cff).
+The PDF attached to the `v2.2.0` GitHub release is an earlier preview.
 
-`publication.status` and `publication.doi` in [config.yaml](config.yaml)
-declare the edition, and the PDF subject in [preamble.md](preamble.md) repeats
-its subtitle. The renderer checks the projected cover and the release bundle
-checks the separate citation.
+The cover and the front matter use the same [config.yaml](config.yaml)
+edition. The renderer validates `paper.version`, `paper.subtitle` and
+`publication.status` before projecting `publication.edition`. Only the
+approved final version may carry its matching `publication.doi`. The PDF
+subject in [preamble.md](preamble.md) repeats the subtitle.
 The InstituteOS sidecar keeps the prepared date in `meta.updated` and the
 last published tag in `provenance.current_release`. Follow the
 [edition checks](../publication/release.md#manuscript-edition-checks)

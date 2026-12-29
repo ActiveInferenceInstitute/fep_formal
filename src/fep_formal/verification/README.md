@@ -40,6 +40,22 @@ warnings, records `sorry`, and removes the temporary source before returning.
 `verify_batch(items)` is deliberately serial because every item shares the same
 Lake build tree.
 
+An explicit Lean module retains its header and import visibility. For bare
+sketches the verifier drops simple misplaced imports before adding its preamble.
+The shared scanner preserves raw literals through their matching closing
+delimiter, including lines that look like imports. The proof scan counts
+complete `sorry` tokens in executable terms, including interpolation arguments
+in `s!`, `f!`, `m!`, `throwErrorAt ref`, named diagnostics and `trace[category]`.
+It ignores ordinary string contents, comments and names such as `sorry'` and
+`sorry?`. This lexical scan follows the pinned syntax and cannot infer the
+grammar of arbitrary user-defined macros.
+Lean's declaration warning also sets `has_sorry` when a macro introduces an
+admission. `sorry_occurrences` counts explicit source tokens only.
+`fep-formal verify` fails on warnings by default. For diagnostic runs,
+`--no-fail-on-warnings` allows warnings to pass the command while keeping
+those topics out of `verified_topics`. It cannot admit a detected `sorry` or
+make a warning-bearing native receipt claim-ready.
+
 `check_mathlib_built()` returns `(ok, message)`, not compilation evidence. The
 native CLI receipt is the full-catalog evidence boundary. Its invocation and
 the independent axiom audit are owned by the

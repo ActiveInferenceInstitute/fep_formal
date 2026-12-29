@@ -36,91 +36,227 @@ _LEAN_IMPORT_PREFIX_RE = re.compile(
     r"import[ \t]+(?=[^ \t\r\n])"
 )
 
+# Lean 4.37.1, Init/Meta/Defs.lean (isIdFirst and isIdRest). In particular
+# primes, ! and ? can occur anywhere after the first character of a name.
+_ID_FIRST = (
+    r"A-Za-z_\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f"
+    r"\u0391-\u039f\u03a1-\u03a2\u03a4-\u03a9\u03b1-\u03ba\u03bc-\u03fb"
+    r"\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f"
+)
+_ID_REST = _ID_FIRST + r"0-9'!?\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a\u2c7c"
+_ID_PART = rf"(?:[{_ID_FIRST}][{_ID_REST}]*|«[^»]*»)"
+_IDENTIFIER = re.compile(rf"{_ID_PART}(?:\.{_ID_PART})*")
+# Lean.Parser.fieldIdxFn accepts a positive decimal index with no leading zero.
+_FIELD_INDEX = re.compile(r"[1-9][0-9]*")
+_LEAN_TOKEN = re.compile(
+    r'--[^\n]*|/-|r#*"'
+    r"|'(?:\\(?:x[\da-fA-F]{2}|u[\da-fA-F]{4}|u\{[\da-fA-F]+\}|.)|[^'\\\n])'"
+    rf"|`?{_IDENTIFIER.pattern}|{_FIELD_INDEX.pattern}|\S"
+)
+_COMMENT_DELIMITER = re.compile(r"/-|-/")
+_STRING_DELIMITER = re.compile(r'\\[\s\S]|["{]')
 
-def _lean_source_mask(source: str) -> tuple[str, list[tuple[int, int | None]]]:
-    """Mask comments/strings and locate outer block-comment boundaries."""
+# Lean 4.37.1 uses interpolatedStr(term) either immediately or after a
+# reference, a diagnostic name, or a bracketed trace category. Match whole
+# tokens only. Qualified names, quoted identifiers and Name literals differ.
+_INTERPOLATORS = frozenset(
+    {
+        "s!",
+        "f!",
+        "m!",
+        "println!",
+        "dbg_trace",
+        "throwError",
+        "reportIssue!",
+        "reportDbgIssue!",
+        "reportEMatchIssue!",
+    }
+)
+_NAMED_DIAGNOSTICS = frozenset({"throwNamedError", "logNamedError", "logNamedWarning"})
+_NAMED_AT = frozenset(name + "At" for name in _NAMED_DIAGNOSTICS)
+_TRACE_HEADS = frozenset({"trace", "Macro.trace", "trace_goal"})
+_GROUPS = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
+# These markers cannot occur as single source tokens.
+_GROUPED_TERM = "(term)"
+_PENDING_PROJECTION = "(term)."
+_TRACE_MESSAGE = "trace[category]"
+
+
+def _is_reference(token: str) -> bool:
+    return token == _GROUPED_TERM or _IDENTIFIER.fullmatch(token) is not None
+
+
+def _interpolates(recent: list[str], *, adjacent: bool) -> bool:
+    """Recognize only the message argument of a pinned interpolation form."""
+    if not recent:
+        return False
+    last = recent[-1]
+    if last in _INTERPOLATORS or last == _TRACE_MESSAGE:
+        return True
+    if last == "v!" and adjacent:  # Lake's version literal requires noWs
+        return True
+    if len(recent) < 2:
+        return False
+    if recent[-2] == "throwErrorAt":
+        return _is_reference(last)
+    if not _IDENTIFIER.fullmatch(last):
+        return False
+    return recent[-2] in _NAMED_DIAGNOSTICS or (
+        len(recent) == 3 and recent[0] in _NAMED_AT and _is_reference(recent[1])
+    )
+
+
+class _StringContext:
+    """Keep the last three arguments at the current delimiter depth."""
+
+    def __init__(self) -> None:
+        self.recent: list[str] = []
+        self.groups: list[tuple[str, str, list[str]]] = []
+
+    def record(self, token: str, *, adjacent: bool) -> None:
+        if token in _GROUPS:
+            kind = "group"
+            if token == "[" and adjacent and self.recent:
+                # The opening bracket is part of the trace keyword. A space
+                # before it denotes a separate argument, as in trace [xs].
+                if self.recent[-1] in _TRACE_HEADS:
+                    kind = "trace"
+                elif _is_reference(self.recent[-1]):
+                    kind = "index"
+            self.groups.append((_GROUPS[token], kind, self.recent))
+            self.recent = []
+            return
+        if self.groups and token == self.groups[-1][0]:
+            _, kind, outer = self.groups.pop()
+            if (
+                kind == "trace"
+                and len(self.recent) == 1
+                and _IDENTIFIER.fullmatch(self.recent[0])
+            ):
+                token = _TRACE_MESSAGE
+            else:
+                token = _GROUPED_TERM
+            if kind in {"trace", "index"}:
+                outer.pop()
+            self.recent = outer
+        elif adjacent and self.recent:
+            # A leading dot in the reference slot introduces a constructor
+            # such as .missing. Only the identifier must touch the dot.
+            if (
+                len(self.recent) >= 2
+                and self.recent[-1] == "."
+                and (self.recent[-2] == "throwErrorAt" or self.recent[-2] in _NAMED_AT)
+                and _IDENTIFIER.fullmatch(token)
+            ):
+                self.recent[-1] = _GROUPED_TERM
+                return
+            # Keep refs.2.1 and refs[i]!.raw in one argument slot. Lean's
+            # projection parser requires adjacency on both sides of the dot.
+            if self.recent[-1] == _GROUPED_TERM and token in {"!", "?"}:
+                return
+            if token == "." and _is_reference(self.recent[-1]):
+                self.recent[-1] = _PENDING_PROJECTION
+                return
+            if self.recent[-1] == _PENDING_PROJECTION and (
+                _IDENTIFIER.fullmatch(token) or _FIELD_INDEX.fullmatch(token)
+            ):
+                self.recent[-1] = _GROUPED_TERM
+                return
+        self.recent.append(token)
+        if len(self.recent) > 3:
+            self.recent.pop(0)
+
+
+def _block_comment_end(source: str, start: int) -> int | None:
+    depth = 1
+    for delimiter in _COMMENT_DELIMITER.finditer(source, start):
+        depth += 1 if delimiter[0] == "/-" else -1
+        if not depth:
+            return delimiter.end()
+    return None
+
+
+def _string_chunk(source: str, start: int, *, interpolated: bool) -> tuple[int, bool]:
+    """Find the closing quote or the next unescaped interpolation opener."""
+    for delimiter in _STRING_DELIMITER.finditer(source, start):
+        if delimiter[0] == '"':
+            return delimiter.end(), False
+        if interpolated and delimiter[0] == "{":
+            return delimiter.end(), True
+    return len(source), False
+
+
+def _lean_source_mask(
+    source: str, *, expose_interpolations: bool = False
+) -> tuple[str, list[tuple[int, int | None]]]:
+    """Mask literals and comments, optionally keeping executable string terms."""
     output: list[str] = []
     block_comments: list[tuple[int, int | None]] = []
-    block_start = 0
-    index = 0
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-    escaped = False
-    while index < len(source):
-        current = source[index]
-        following = source[index : index + 2]
-        if in_line_comment:
-            if current == "\n":
-                in_line_comment = False
-                output.append(current)
-            else:
-                output.append(" ")
-            index += 1
-            continue
-        if block_depth:
-            if following == "/-":
-                block_depth += 1
-                output.extend((" ", " "))
-                index += 2
-                continue
-            if following == "-/":
-                block_depth -= 1
-                if not block_depth:
-                    block_comments.append((block_start, index + 2))
-                output.extend((" ", " "))
-                index += 2
-                continue
-            output.append(current if current == "\n" else " ")
-            index += 1
-            continue
-        if in_string:
-            output.append(current if current == "\n" else " ")
-            if escaped:
-                escaped = False
-            elif current == "\\":
-                escaped = True
-            elif current == '"':
-                in_string = False
-            index += 1
-            continue
-        if current == "'" and (
-            index == 0 or not (source[index - 1].isalnum() or source[index - 1] in "_'")
+    context = _StringContext()
+    # Track the delimiter depth at each interpolation opener. Ordinary braces
+    # in a term (e.g. structure literals) must not resume the enclosing string.
+    interpolations: list[int] = []
+    outer_start = copied = pos = previous_end = 0
+    has_strings = '"' in source
+    while match := _LEAN_TOKEN.search(source, pos):
+        token = match[0]
+        start, pos = match.span()
+        adjacent = start == previous_end
+        if token == "/-":
+            stop = _block_comment_end(source, pos)
+            if not interpolations:
+                block_comments.append((start, stop))
+            pos = len(source) if stop is None else stop
+        elif token.startswith("--"):
+            pass  # The token already covers the whole line comment.
+        elif token.startswith("r") and token.endswith('"'):
+            # Lean.Parser.rawStrLitFnAux permits zero or more hashes. Quotes
+            # followed by too few hashes and backslashes are ordinary text.
+            closing = '"' + token[1:-1]
+            end = source.find(closing, pos)
+            pos = len(source) if end < 0 else end + len(closing)
+            context.recent.clear()
+        elif token == '"' or (
+            token == "}"
+            and interpolations
+            and len(context.groups) == interpolations[-1]
         ):
-            literal = re.match(
-                r"'(?:\\(?:u\{[0-9a-fA-F]+\}|.)|[^'\\\n])'", source[index:]
-            )
-            if literal is not None:
-                output.extend(" " * len(literal[0]))
-                index += len(literal[0])
-                continue
-        if current == "«":
-            quoted_end = source.find("»", index + 1)
-            if quoted_end >= 0:
-                output.extend(source[index : quoted_end + 1])
-                index = quoted_end + 1
-                continue
-        if following == "--":
-            in_line_comment = True
-            output.extend((" ", " "))
-            index += 2
+            if token == "}":
+                interpolations.pop()
+                interpolated = True
+            else:
+                if not interpolations:
+                    outer_start = start
+                interpolated = _interpolates(context.recent, adjacent=adjacent)
+            context.recent.clear()
+            pos, opens_term = _string_chunk(source, pos, interpolated=interpolated)
+            if opens_term:
+                interpolations.append(len(context.groups))
+            if not expose_interpolations:
+                start = outer_start
+        elif token.startswith("'") and len(token) > 1:
+            context.recent.clear()
+        else:
+            if has_strings:
+                context.record(token, adjacent=adjacent)
+            previous_end = pos
             continue
-        if following == "/-":
-            block_start = index
-            block_depth = 1
-            output.extend((" ", " "))
-            index += 2
-            continue
-        if current == '"':
-            in_string = True
-            output.append(" ")
-            index += 1
-            continue
-        output.append(current)
-        index += 1
-    if block_depth:
-        block_comments.append((block_start, None))
+        if not interpolations or expose_interpolations:
+            output.append(source[copied:start])
+            output.append(re.sub(r"[^\n]", " ", source[start:pos]))
+            copied = pos
+    if interpolations and not expose_interpolations:
+        output.append(source[copied:outer_start])
+        output.append(re.sub(r"[^\n]", " ", source[outer_start:]))
+    else:
+        output.append(source[copied:])
     return "".join(output), block_comments
+
+
+def _lean_proof_tokens(source: str) -> Iterator[str]:
+    """Keep complete identifiers, including quoted names and primes."""
+    masked, _ = _lean_source_mask(source, expose_interpolations=True)
+    return (token[0] for token in _LEAN_TOKEN.finditer(masked))
 
 
 # Content identity, never filesystem identity. Bound both entry count and each
@@ -265,9 +401,10 @@ __all__ = [
 def lean_syntax_mask(source: str) -> str:
     """Mask comments and literals while preserving every source offset."""
     code = lean_code_without_comments(source)
-    # Character literals and quoted identifiers must not contribute syntax.
-    literals = re.compile(r"«[^»]*»|'(?:\\(?:u\{[0-9a-fA-F]+\}|.)|[^'\\\n])'")
-    code = literals.sub(
+    # The shared lexer already masked character literals at token boundaries.
+    # Matching them again here would also erase the primes in names like x'a'.
+    quoted_identifiers = re.compile(r"«[^»]*»")
+    code = quoted_identifiers.sub(
         lambda match: "".join("\n" if c == "\n" else " " for c in match[0]), code
     )
     if "«" in code or "»" in code:

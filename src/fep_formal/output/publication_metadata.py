@@ -252,6 +252,47 @@ def manuscript_edition_errors(config: dict[str, Any], version: str) -> tuple[str
     return tuple(errors)
 
 
+def _edition_statement(config: dict[str, Any]) -> str:
+    """Derive front matter from the same edition policy as the title page."""
+    paper = _mapping(config.get("paper"), label="manuscript cover paper")
+    version = _required_text(paper, "version", label="manuscript edition")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise PublicationMetadataError("manuscript edition requires an X.Y.Z version")
+    if errors := manuscript_edition_errors(config, version):
+        raise PublicationMetadataError("; ".join(errors))
+    publication = config["publication"]
+    if publication["status"] == "preview":
+        return f"This manuscript is a preview of version {version}."
+    doi = publication["doi"]
+    return (
+        f"This is the final {version} edition of the manuscript, "
+        f"identified by DOI [{doi}](https://doi.org/{doi})."
+    )
+
+
+def load_manuscript_edition(project_root: Path) -> str:
+    """Return the validated edition statement for the manuscript variables."""
+    config = _load_yaml_owner(
+        project_root, "docs/manuscript/config.yaml", label="docs/manuscript/config.yaml"
+    )
+    return _edition_statement(config)
+
+
+def _cover_config(config_bytes: bytes) -> dict[str, Any]:
+    try:
+        return _mapping(
+            yaml.safe_load(config_bytes.decode("utf-8")),
+            label="manuscript cover config",
+        )
+    except (UnicodeError, yaml.YAMLError) as exc:
+        raise PublicationMetadataError("invalid manuscript cover config") from exc
+
+
+def _cover_edition(config_bytes: bytes) -> str:
+    """Validate the edition of the exact cover staged for publication."""
+    return _edition_statement(_cover_config(config_bytes))
+
+
 def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
     """Project the canonical CFF author into the template's cover metadata.
 
@@ -261,13 +302,7 @@ def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
     Only this projection uses the bare ORCID identifier: the template supplies
     the URL prefix, while CFF and manuscript variables retain the canonical URL.
     """
-    try:
-        config = _mapping(
-            yaml.safe_load(config_bytes.decode("utf-8")),
-            label="manuscript cover config",
-        )
-    except (UnicodeError, yaml.YAMLError) as exc:
-        raise PublicationMetadataError("invalid manuscript cover config") from exc
+    config = _cover_config(config_bytes)
     if "authors" in config or "author" in config:
         raise PublicationMetadataError(
             "manuscript cover config must not duplicate the CITATION.cff author"
@@ -275,9 +310,7 @@ def project_cover_author(config_bytes: bytes, project_root: Path) -> bytes:
     paper = _mapping(config.get("paper"), label="manuscript cover paper")
     # Also support author-only projections without a versioned publication.
     if "version" in paper or "publication" in config:
-        version = _required_text(paper, "version", label="manuscript edition")
-        if errors := manuscript_edition_errors(config, version):
-            raise PublicationMetadataError("; ".join(errors))
+        _edition_statement(config)
     author = load_publication_author(project_root)
     cover_author = author.manuscript_variables()
     cover_author["orcid"] = _cover_orcid_identifier(author.orcid)

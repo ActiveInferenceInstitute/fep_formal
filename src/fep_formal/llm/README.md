@@ -24,6 +24,10 @@ Its default hydration can fill missing process-environment values;
 `hydrate_environment=False` uses a private effective mapping for read-only
 configuration inspection. Neither configuration path sends a provider request.
 
+Use HTTPS for remote endpoints. Plain HTTP is available only for
+`localhost`, `127.0.0.1` and `[::1]`. Supply the final base URL without
+userinfo, a query or a fragment. Requests do not follow redirects.
+
 `HermesExplainer.explain_topic(topic, preamble=...)` returns a result containing
 the explanation, refined Lean block, reasoning text, model, token count,
 duration, error, topic ID, and cache flag. A disabled or credential-free client

@@ -840,14 +840,15 @@ commits in the previous record are no longer on either `main` branch.
 | FEP_Formal | `f90f3bd3f0cbed4fc3243954a5241242df9ecdfd` | `0f72f18ab9a8311c1d9286d840717b8a1d5a156e` |
 | GNN | `84d551bb293f9749dcf01dc8b31162bdd1abbb54` | `fa2562186e62a7ec8061a18c09edf4bf2ea776d7` |
 
-The [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json) now
-pairs FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` with GNN
+On 25 December the [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
+paired FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` with GNN
 `16188499178b1c6249eb16315900a8961108b850`, GNN's `main` on 25 December.
 Compared with the previous record:
 
-- **FEP:** none of the 321 owner hashes changed. The record has held 321 files
-  since the OpenGauss client was removed on 23 December; the two sections above
-  still say 323.
+- **FEP:** none of the 321 owner hashes changed in this renewal. The
+  [later W2 snapshot](../../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)
+  includes additional owners and a different FEP reference. The hosted
+  qualification below applies only to the December 25 pair.
 - **GNN:** one of six owner hashes changed, `docs/gnn/gnn_syntax.md`. GNN added
   a section on matrices kept in a separate NumPy file, written `@file(...)`.
   Neither bridge model uses that form, and no existing line of the page

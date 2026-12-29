@@ -1,14 +1,11 @@
 ## Unreleased
 
-- Renew the GNN bridge source pin after both repositories rewrote their history
-  on 24 December 2026. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
-  names FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and GNN
-  `16188499178b1c6249eb16315900a8961108b850`. No FEP owner hash changed. The
-  [W1 syntax pin](specs/gnn-bridge-w1-bridge-operations/syntax-pin.json) follows
-  GNN's syntax reference, which gained a section on matrices kept in a separate
-  file. A
-  [hosted Lean run](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51875888436)
-  compiled and checked the twelve static Q7 statements for this pair.
+- Require HTTPS for remote Hermes and Prove2me endpoints and block redirects.
+  Preserve explicit Lean module imports, count proof holes outside comments
+  and literals, and require warning-free catalog verification by default.
+- Derive the front matter from the validated manuscript edition, clarify
+  historical Q7 custody, and correct the citation abstract and published
+  InstituteOS tag. Honor the release bundle timestamp on build and check.
 
 - Record the published 2.2.0 scholarly archive
   [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386) and its verified
@@ -47,6 +44,13 @@
 
 ## 2.5.0 — 2026-12-27 — Finite stochastic report channels
 
+- Expand the [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
+  to include six Lean modules and both `jet_control` files. The earlier
+  [December 25 renewal](specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
+  followed the history rewrite and updated the
+  [W1 syntax pin](specs/gnn-bridge-w1-bridge-operations/syntax-pin.json).
+  [Hosted Lean run 51875888436](https://github.com/ActiveInferenceInstitute/fep_formal/actions/runs/51875888436)
+  checked the twelve static Q7 statements only for that earlier pair.
 - Prove finite integer-scaled stochastic report-channel sufficiency and
   stability in
   [StochasticReport.lean](specs/mathematical-foundations/StochasticReport.lean)

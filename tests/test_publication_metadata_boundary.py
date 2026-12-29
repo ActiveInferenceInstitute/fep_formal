@@ -15,6 +15,7 @@ from fep_formal.output.publication_metadata import (
     FINAL_MANUSCRIPT_VERSION,
     PublicationMetadataError,
     load_graphical_abstract,
+    load_manuscript_edition,
     load_repository_url,
     project_cover_author,
 )
@@ -180,6 +181,45 @@ def _final_config() -> tuple[Path, dict[str, Any]]:
     if paper["subtitle"].startswith("Preview "):
         paper["subtitle"] = paper["subtitle"].split(" — ", 1)[1]
     return root, config
+
+
+def test_edition_statement_follows_validated_preview_and_final_metadata(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "docs/manuscript/config.yaml"
+    source.parent.mkdir(parents=True)
+    preview = {
+        "paper": {"version": "9.8.7", "subtitle": "Preview 9.8.7 — Example"},
+        "publication": {"status": "preview"},
+    }
+    source.write_text(yaml.safe_dump(preview))
+    statement = load_manuscript_edition(tmp_path)
+    assert "preview" in statement and "9.8.7" in statement
+    assert "doi" not in statement.lower() and "10.5281/" not in statement
+    preview["publication"]["doi"] = FINAL_MANUSCRIPT_DOI
+    source.write_text(yaml.safe_dump(preview))
+    with pytest.raises(PublicationMetadataError, match="preview"):
+        load_manuscript_edition(tmp_path)
+
+    final = {
+        "paper": {"version": FINAL_MANUSCRIPT_VERSION, "subtitle": "Example"},
+        "publication": {"status": "final", "doi": FINAL_MANUSCRIPT_DOI},
+    }
+    source.write_text(yaml.safe_dump(final))
+    statement = load_manuscript_edition(tmp_path)
+    assert f"final {FINAL_MANUSCRIPT_VERSION}" in statement
+    assert (
+        f"[{FINAL_MANUSCRIPT_DOI}](https://doi.org/{FINAL_MANUSCRIPT_DOI})" in statement
+    )
+    for block, field, bad in [
+        ("paper", "version", "9.8.7"),
+        ("publication", "doi", "10.5281/zenodo.19699233"),
+    ]:
+        source.write_text(
+            yaml.safe_dump({**final, block: {**final[block], field: bad}})
+        )
+        with pytest.raises(PublicationMetadataError, match="final manuscript"):
+            load_manuscript_edition(tmp_path)
 
 
 def test_final_edition_matches_its_verified_archive() -> None:

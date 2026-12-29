@@ -94,7 +94,7 @@ def _png_bytes(width: int, height: int) -> bytes:
     )
 
 
-def _valid_contents(payload: dict[str, bytes]) -> dict[str, bytes]:
+def _valid_contents(payload: dict[str, bytes], *, epoch: int = 0) -> dict[str, bytes]:
     complete_payload = {
         path: f"fixture {path}\n".encode()
         for path in bundle_module._STATIC_REQUIRED_BUNDLE_PATHS
@@ -116,7 +116,7 @@ def _valid_contents(payload: dict[str, bytes]) -> dict[str, bytes]:
     manifest = {
         "schema_version": 1,
         "kind": "fep-lean-evidence-bundle",
-        "source_date_epoch": 0,
+        "source_date_epoch": epoch,
         "catalogue": {
             "topics": 168,
             "families": 22,
