@@ -17,6 +17,7 @@ from decimal import (
     Underflow,
     localcontext,
 )
+from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -46,7 +47,6 @@ def test_full_contracts_and_authored_edges_preserved_without_promotion(source, m
     assert model["authored_relations"] == source["authored_relations"]
     assert model["capabilities"] == source["authored_relations"]["capabilities"]
     assert len(model["capabilities"]) == model["counts"]["capabilities"] == 51
-    assert model["ontology"] == source["ontology"]
     assert sum(row["count"] for row in model["family_relation_summary"]) == len(
         model["relations"]
     )
@@ -59,6 +59,43 @@ def test_full_contracts_and_authored_edges_preserved_without_promotion(source, m
     original = copy.deepcopy(source)
     visual.build_visual_model(source)
     assert source == original
+
+
+def test_ontology_view_adds_only_the_grid_and_display_values(source, model):
+    """Check the extra chart fields, then compare every source field and type."""
+    ontology = copy.deepcopy(model["ontology"])
+    experiments = ontology["experiments"]
+    grid = experiments.pop("prior_grid")
+    assert len(grid) == 61
+    for i, row in enumerate(grid):
+        assert Fraction(row["habit"]) == Fraction(i, 60)
+        for level in ("fine", "coarse"):
+            percent = 100 * Fraction(row[level])
+            assert row[level + "_percent"] == f"{float(percent):.4f}"
+
+    def nats(certificate):
+        ratio = Fraction(certificate["ratio"])
+        return f"{math.log(float(ratio)) / certificate['denominator']:.4f}"
+
+    terms = {
+        "VFE": "term-variational-free-energy",
+        "EFE": "term-expected-free-energy",
+        "GFE": "term-generalized-free-energy",
+    }
+    assert len(experiments["cases"]) == 8
+    for case in experiments["cases"].values():
+        display = case.pop("display")
+        assert set(display) == {"title", "scores", "gain"}
+        assert display["title"].strip()
+        assert display["gain"] == nats(case["posterior_gain"]["mean_kl"])
+        for name, score in zip(terms, display["scores"], strict=True):
+            assert (score["name"], score["term"]) == (name, terms[name])
+            for level in ("fine", "coarse"):
+                assert score[level] == nats(case["costs"][level][name])
+
+    assert json.dumps(ontology, sort_keys=True) == json.dumps(
+        source["ontology"], sort_keys=True
+    )
 
 
 def test_capability_blockers_remain_separate_from_topic_relation_matrices(source):
