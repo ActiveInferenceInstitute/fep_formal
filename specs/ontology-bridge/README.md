@@ -1,0 +1,476 @@
+# From ontology terms to finite proofs
+
+How much can a model forget about hidden states before it chooses a
+different policy? The [state-resolution proofs](../../src/fep_formal/formal/state_resolution.lean)
+give a sufficient margin. The [imported examples](Controls.lean) also
+exhibit a strict reversal. Both calculations keep the predicted report
+distribution fixed for each policy. What changes is how much the report
+tells us about the state.
+
+## Start with a term
+
+Open the [offline mathematical map](../../docs/mathematical-positioning/mathematical-map.html#ontology)
+or use the installed package. An exact lookup returns the published text
+next to a separate formal interpretation, related topic IDs and the full
+qualified declaration names. A topic ID gives reading context. Only the
+listed declarations supply mathematical statements.
+
+```sh
+fep-formal methods ontology term-epistemic-value
+fep-formal methods ontology fep-041
+fep-formal methods ontology FEP.StateResolution.policy_regret_le
+fep-formal methods ontology FEP.GeneralizedInference.total_gap
+fep-formal methods ontology --example overlap-asymmetric
+fep-formal methods theorem FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue
+```
+
+Read `statement` together with `namespace_variable_context`. Follow
+`source_owner` and `source_line` to see the proof. The [link policy](links.yaml)
+selects 19 stable IDs and 74 distinct Lean declarations. Each link has one role.
+
+| Role | Reading | Example |
+| --- | --- | --- |
+| `specialization` | The finite law under the stated hypotheses | Epistemic value for one policy |
+| `component` | A mathematical ingredient | The likelihood as a row-stochastic sensor |
+| `convention` | A choice that needs to be named | Ambiguity as report entropy conditional on state |
+| `boundary` | A distinction a shared word could obscure | Surprisal versus posterior-to-prior KL |
+
+An observation can have probability $1/2$ independently of the state.
+Its surprisal is $\log 2$, and the Bayesian update leaves the prior unchanged.
+Its information gain is zero. In particular, empty v5 definition fields for
+`term-bayesian-surprise` remain null. The formal interpretation lives in
+FEP_Formal. No term creates a scientific dependency or changes a topic's
+review status.
+
+### Check GNN spelling independently
+
+| Exact query | Result for the selected vocabulary |
+| --- | --- |
+| `ExpectedFreeEnergy` | `term-expected-free-energy` |
+| `ExpectedFreeEnergyPerPolicy` | Declared, unresolved |
+| `GeneralizedFreeEnergy` | Absent from the declarations |
+| `Action` | Resolves to `term-action` outside the 19 linked terms |
+| `term-generalized-free-energy` | Published v5 term, available by ID |
+| `LikelihoodMapping` and `LikelihoodMatrix` | Both resolve to `term-likelihood` |
+
+The lookup reads all 64 declared spellings from the
+[exchange](fixtures/formal-exchange.json) plus the explicitly checked absence
+of `GeneralizedFreeEnergy`. Other unknown spellings fail. For an exact
+GNN query, `gnn_match.status` distinguishes `linked`, `outside-selection`,
+`unresolved` and `absent`. Nine spellings reach the selected terms.
+Eight resolve to other published IDs and return no Lean links.
+
+The exchange records the declarations
+from the ontology's GNN revision `fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`.
+Its 17 resolutions and 47 nulls come from an exact, unique normalized
+term-or-alias match. The live check reconstructs that rule over the complete
+export. FEP_Formal's separate [GNN reader](../../.github/GNN.md) has its own
+pin and conformance checks. A vocabulary match alone says nothing about the
+orientation, normalization or time index of a GNN matrix.
+
+## Follow the three costs
+
+Use row vectors, natural logs and minimization. The eight experiments
+condition on one policy of unit mass and one future step. An observed
+joint slice $j$ has positive evidence $e=\sum_i j_i$ and posterior
+$p=j/e$. The recognition law is $q$. The future prediction $r$ can differ
+from $p$. Sensor row $A_i$ is the report law given state $i$, and $c$ is
+the preference law on reports. For future candidate $u$, write
+
+$$
+V(q)=D(q\Vert p)-\log e,\qquad
+G(u)=D(uA\Vert c)+\sum_i u_i H(A_i),\qquad
+F(u)=V(q)+D(u\Vert r)+G(u).
+$$
+
+Here $D$ is KL and $H$ is Shannon entropy. VFE is $V(q)$, EFE is $G(r)$,
+and conditional GFE is $F(u)$. Substituting $u=r$ gives VFE plus EFE.
+For another candidate the state complexity and the sensor mixture can
+both change. The [joint objective](#infer-the-policy-law) adds the policy
+term and allows a different future state law for each policy.
+
+Require $q\ll p$, $u\ll r$ and $rA\ll c$. The exact exchange uses
+strictly positive preferences. The Lean equalities for EFE only need
+positive preferences on reachable reports. Keep $e$ when normalizing
+$j$. Dropping it shifts both absolute observed scores by the same amount
+and leaves their difference unchanged.
+
+The [finite-to-measure proof](../../src/fep_formal/formal/decision_risk.lean)
+identifies mean Bayesian posterior-to-prior KL with mutual information.
+A null report has no canonical posterior. Its fallback can have infinite
+pointwise divergence and still contribute zero to the integral. By contrast,
+a recognition law charging a posterior zero really does have infinite
+native divergence. The [topic bridge](../../src/fep_formal/formal/compositions/finite_policy_action.lean)
+checks the support condition in both directions for `fep-002` and connects
+`fep-041` to the policy's epistemic value.
+
+### Change the resolution of the state
+
+Let $C$ send states to cells and let $t=rC$. Expand each occupied cell
+using $R_{zi}=r_iC_{iz}/t_z$. On a null cell choose any law. Require a
+candidate $b\ll t$ and compare it with $u=bR$. Then $tR=r$ and the pooled
+sensor $RA$ gives the same report law as the corresponding fine experiment.
+Set
+
+$$
+L(x,y,K)=D(x\Vert y)-D(xK\Vert yK),\qquad
+W(w)=\sum_z w_z I_{R_z,A}(S;Y).
+$$
+
+$L$ is the distinguishability lost under a channel. $W$ is the information
+about the fine state still available in the report after learning the cell.
+Both are nonnegative. The signs below are **coarse minus fine**.
+
+| Quantity | Change | Theorem under `FEP.StateResolution` |
+| --- | --- | --- |
+| VFE | $-L(q,p,C)$ | `observed_gap` |
+| EFE | $W(t)$ | `predictive_gap` |
+| Conditional GFE | $W(b)+L(b,t,R)-L(q,p,C)$ | `generalized_gap` |
+
+In a partition the cell can be read back after expansion, so the middle
+term $L(b,t,R)$ vanishes. Overlapping cells need this correction.
+In `overlap-blind` both expansion rows are identical. A point candidate
+against a fair cell prediction loses $\log 2$ of state KL, while both
+information gain and observed KL loss are zero.
+
+The `partition-posterior` and `partition-mismatch` examples differ only in
+$q$. EFE increases by $\tfrac12\log 2$ in each. GFE changes by
+$+\tfrac14\log 2$ and $-\tfrac34\log 2$ respectively. There is no universal
+sign for the last row.
+
+### Protect a policy choice
+
+For policy $a$ let $\bar G_a$ be its pooled score and
+$B_a=H(S_a)-I(S_a;Z_a)$ its remaining state uncertainty after grouping.
+The theorem `pooled_bounds` gives $0\le\bar G_a-G_a\le B_a$.
+A perfect state sensor attains the upper bound. Therefore
+
+$$
+G_a-G_b\le \bar G_a-\bar G_b+B_b.
+$$
+
+The **competitor's** uncertainty controls the error. If
+$\bar G_a+B_b\le\bar G_b$ for every other policy $b$, then $a$ minimizes
+fine EFE. See `policy_regret_le` and `optimal_of_pooled_margin`.
+Failure of the test leaves the ordering undetermined.
+
+For a strict reversal, let one policy reset a bit to false and the other
+preserve a fair bit. Report the state exactly, prefer false and true with
+probabilities $(2/3,1/3)$, and pool both states into one occupied cell.
+The fair policy wins by $\tfrac12\log 2$ before pooling and loses by the
+same amount afterward. Only that policy loses a bit of epistemic value.
+
+### Check an optimum without running an optimizer
+
+Fix a proposed report mixture $v$. With cross-entropy denoted by
+$\operatorname{CE}$, set
+$\ell_i=H(A_i)+\operatorname{CE}(A_i,c)-\operatorname{CE}(A_i,v)$.
+For conventional cross-entropy, require $rA\ll v$ and compute these row
+costs only on states with $r_i>0$. Set $\tau_i=r_i\exp(-\ell_i)/Z$ on
+that support and zero elsewhere, with $Z$ the normalizing sum.
+The Lean real-log version uses $\log 0=0$ and needs only $uA\ll v$.
+For a row reaching a zero of $v$, this totalized score can change the
+tilt and $Z$. It has no conventional infinite-cost interpretation.
+With the respective hypotheses, `generalized_certificate` gives
+
+$$
+F(u)=V(q)-\log Z+D(u\Vert\tau)+D(uA\Vert v).
+$$
+
+At $v=aA$ and $\tau=a$, the last two divergences give the exact excess
+over $F(a)$ for every supported competitor. This proves uniqueness.
+Without a fixed point, `generalized_sub_le_residual` bounds the possible
+improvement by $D(a\Vert\tau)$ for competitors with reports supported on
+$aA$. Neither statement assumes that iterating a tilt converges.
+
+For a perfect sensor, fair prediction and preferences $(1/5,4/5)$,
+$a_i$ is proportional to $\sqrt{r_i c_i}$. Thus $a=(1/3,2/3)$.
+The [Lean control](Controls.lean) proves strict optimality. The rational
+replay verifies $F(r)-F(a)=\log(9/8)$ exactly.
+
+### Find the optimum and check the answer
+
+For the same perfect sensor, substituting the last report law into the
+tilt sends the fair prediction to the preferences and back again. The
+two-cycle and the exact optimum coexist. The [imported proofs](Controls.lean)
+also check that a geometric half step reaches the optimum in one step.
+
+The [general result](../../src/fep_formal/formal/generalized_inference.lean)
+fixes a finite observed cost $V$ and applies to any finite sensor with
+$rA\ll c$. The minimum exists on the
+closed face $b\ll r$. A minimizer $a$ cannot omit a state charged by $r$.
+For $b_t=(1-t)a+tr$ and $0<t<1$, optimality implies
+$D(r\Vert b_t)\le F(r)-F(a)$. An omitted state would make the left side
+unbounded as $t$ decreases to zero. The minimizer satisfies the state
+tilt equation, and the exact excess formula gives uniqueness.
+
+Start at $x_0=r$. For an occupied state set
+
+$$
+L_i(x)=\log(x_i/r_i)+\sum_{y:A_{iy}>0} A_{iy}
+  \log\frac{(xA)_y}{A_{iy}c_y},
+\qquad d_i\ \propto\ x_i\exp(-L_i(x)/2).
+$$
+
+Keep every impossible state at zero. Set $x_{n+1}=d$ at $x=x_n$.
+The same loss of distinguishability used in the resolution calculation
+controls each step. Write $\Delta_A(b,x)=D(b\Vert x)-D(bA\Vert xA)$.
+The theorem `damped_identity` gives
+
+$$
+F(d)-F(b)+2D(b\Vert d)+\Delta_A(d,x)=\Delta_A(b,x).
+$$
+
+Taking $b=x$ proves descent. Weighting the successive inequalities by
+$2^k$ gives `damped_rate`. For every $b\ll r$,
+
+$$
+(2^n-1)(F(x_n)-F(b))+2^n D(b\Vert x_n)\le D(b\Vert r).
+$$
+
+In particular, for the optimum $a$, the divergence $D(a\Vert x_n)$ is
+at most $2^{-n}D(a\Vert r)$. This statement refers to the exact half step.
+The [executable example](optimize.py) rounds its proposals to a finite
+grid. The following command checks a separate bound on what it actually
+returns, for the fine and coarse problems independently.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.optimize
+```
+
+Take rational $r,A,c$ and a rational candidate $x$ with the same support
+as $r$. Choose a positive common denominator $D$ of the sensor entries.
+For each state with $r_i>0$, form
+
+$$
+P_i=(x_i/r_i)^D\prod_{y:A_{iy}>0}
+  \left(\frac{(xA)_y}{A_{iy}c_y}\right)^{D A_{iy}}.
+$$
+
+The products use integer powers of positive rationals. Lean proves
+$\log P_i=D L_i(x)$. If $\max_i P_i\le (1+D\varepsilon)\min_i P_i$ over
+occupied states, then $F(x)-F(b)\le\varepsilon$ for **every** $b\ll r$.
+This follows from the two nonnegative KL remainders in `generalized_expansion`
+and $\log t\le t-1$. Equal products certify zero excess. The other returned
+laws are certified to within $10^{-12}$ nats. Neither the numerical path
+nor a floating-point stopping test is needed to verify that claim.
+
+### Infer the policy law
+
+Suppose we can choose a future state law $x_i$ independently for each
+policy $i$. Write $F_i(x_i)$ for the conditional cost above, with its own
+finite observed cost and prediction $r_i$. Fix a habit law $h$ and common
+sensor and preferences. Require $r_i A\ll c$ when $h_i>0$. With unit
+precision, minimize
+
+$$
+J(w,x)=D(w\Vert h)+\sum_{i:w_i>0} w_i F_i(x_i)
+$$
+
+over $w\ll h$ and $x_i\ll r_i$ on policies charged by $w$. For each
+$h_i>0$, take the unique conditional minimizer $a_i$ and set
+$v_i\propto h_i\exp[-F_i(a_i)]$. Set $v_i=0$ for $h_i=0$.
+The theorem `FEP.GeneralizedInference.total_gap` gives
+
+$$
+J(w,x)-J(v,a)=D(w\Vert v)+
+\sum_{i:w_i>0} w_i [D(x_i\Vert a_i)+D(x_i A\Vert a_i A)].
+$$
+
+The first term forces any minimizing policy law to equal $v$. Since
+$v_i>0$ exactly when $h_i>0$, the second term forces $x_i=a_i$ on that
+support. A policy with zero habit mass can have arbitrary future beliefs.
+The [imported controls](Controls.lean) check this even with a forbidden
+report under the excluded policy. This argument does not allow a forbidden
+report on a policy charged by the habit.
+
+With equal past costs, using the forecasts gives the unit-precision EFE
+tilt. Optimizing the state laws can change which policy is most probable.
+Use the perfect sensor and preferences $(1/5,4/5)$ from `revealing-optimum`.
+Give a reset-to-zero policy and a fair-bit preservation policy habit odds
+of 17 to 4. Suppress the common past in the table.
+
+| Policy | Forecast | Optimum | $\exp(-F)$ at forecast | $\exp(-F)$ at optimum |
+| --- | --- | --- | --- | --- |
+| Reset | $(1,0)$ | $(1,0)$ | $1/5$ | $1/5$ |
+| Preserve | $(1/2,1/2)$ | $(1/3,2/3)$ | $4/5$ | $9/10$ |
+
+Multiply the last two columns by the habit masses and normalize each.
+Preservation moves from $16/33$ to $18/35$, changing the posterior mode.
+Lean checks both fractions and joint optimality. These two policies are
+an additional FEP_Formal control. Each exchanged experiment still concerns
+one policy.
+
+Take approximate state laws $x_i\ll r_i$ for every $h_i>0$. Normalize
+$v(x)_i\propto h_i\exp[-F_i(x_i)]$ over these policies and set $v(x)_i=0$
+elsewhere. For any admissible competitor $(w,b)$,
+`total_comparison` gives
+
+$$
+J(v(x),x)-J(w,b)+D(w\Vert v(x))=\sum_{i:w_i>0} w_i[F_i(x_i)-F_i(b_i)].
+$$
+
+For each policy with $h_i>0$, suppose $x_i$ has exactly the support of
+$r_i$ and passes the rational product test with budget $\varepsilon$.
+Then the left side is at most $\varepsilon$ by
+`total_sub_le_product_bound`. The result uses exact policy normalization.
+It does not bound error introduced by rounding the policy weights.
+For $n$ exact half steps from each prediction, `total_damped_rate` bounds
+$(2^n-1)$ times the same left side plus $2^n\sum_{i:w_i>0} w_iD(b_i\Vert x_i)$
+by $\sum_{i:w_i>0} w_iD(b_i\Vert r_i)$. Take $(w,b)=(v,a)$ and call this
+last sum $B$. For $n\ge 1$ the joint excess plus the reverse policy KL is
+at most $B/(2^n-1)$. The mean reverse state KL is at most $2^{-n}B$.
+Starting at a point mass instead of the prediction can exclude a state
+forever. No positive reweighting can restore a missing atom.
+
+### Compare a grouped choice with the fine optimum
+
+Use a common grouping $C$ but reconstruct the state with each policy's own
+Bayes reverse $R_i$ under $r_i$. Even a shared fine sensor can induce
+different cell sensors $R_i A$. Take any admissible policy law $w$ and
+cell laws $b_i\ll r_i C$ on its support. Write $J_C$ for their grouped
+objective, with the same evidence offset for each observed pair.
+The theorem `grouped_total_lower_bound` gives
+
+$$
+J(v,a)+D(w\Vert v)\le J_C(w,b)+\sum_{i:w_i>0} w_i L(q_i,p_i,C).
+$$
+
+The exact residual in `grouped_total_gap` is the $w$-average of four
+nonnegative terms. Two come from changing resolution, $W_i(b_i)$ and
+$L(b_i,r_i C,R_i)$. Two measure the deviation of the lifted trial from
+the optimum, $D(b_iR_i\Vert a_i)$ and $D(b_iR_iA\Vert a_iA)$.
+With exact recognition, grouping cannot beat the joint fine optimum.
+
+For a reversal, interpret `partition-mismatch` and `partition-posterior`
+as two policy-conditioned trials. Give the first habit probability $3/4$.
+Both have the same evidence, forecast, sensor and preferences. At either
+resolution every policy has the same future optimization problem, so its
+minimum cancels from the policy odds. Only the recognition law differs.
+
+| Resolution | First VFE | Second VFE | Optimal odds | First policy mass |
+| --- | --- | --- | --- | --- |
+| Fine | $\log 8$ | $\log 2$ | $3/4$ | $3/7$ |
+| Grouped | $\log 4$ | $\log 2$ | $3/2$ | $3/5$ |
+
+The mode flips even after optimizing the future laws. This is a controlled
+comparison of fixed recognition laws. Allowing the two recognition laws
+to vary freely would remove the difference. The two-policy interpretation
+and habit are supplied by FEP_Formal. The exchanged records supply the
+input laws and absolute costs. The native probe uses those exact costs,
+proves both optimal policy masses, and bounds the joint excess using
+the rational state candidates even against policy-dependent alternatives.
+
+### Vary the policy prior
+
+The [interactive comparison](../../docs/mathematical-positioning/mathematical-map.html#policy-comparison)
+calls the first policy **Mismatch** and the second **Posterior**. Set the
+prior of Mismatch to $h$. At unit precision, its two exact optimal masses are
+
+$$
+m_{\rm fine}=\frac{h}{h+4(1-h)},\qquad
+m_{\rm grouped}=\frac{h}{h+2(1-h)}.
+$$
+
+The most probable policy changes strictly for $2/3<h<4/5$. At $2/3$
+the grouped laws tie and at $4/5$ the fine laws tie. The endpoints $0$
+and $1$ keep an excluded policy at zero. The slider selects one of 61
+precomputed rows $h=i/60$, including both ties. Expand the table to
+read the exact fractions without JavaScript.
+
+### Inspect one calculation
+
+The [experiment cards](../../docs/mathematical-positioning/mathematical-map.html#resolution)
+show each grouped cost minus its fine value. Every bar has the same scale
+in nats. Use `fep-formal methods ontology` without a selector to list
+`experiments.cases`. To inspect one case from an installed wheel, run
+`fep-formal methods ontology --example overlap-asymmetric` or use Python.
+
+```python
+from fep_formal.methods import build_mathematical_positioning, inspect_ontology
+
+model = build_mathematical_positioning()
+sample = inspect_ontology(model, example="overlap-asymmetric")
+case = sample["calculation"]
+assert case["derived"]["coarse_prediction"] == ["3/8", "5/8"]
+assert case["posterior_gain"]["reports"][1]["posterior"] == ["3/13", "6/13", "4/13"]
+```
+
+`inputs` uses state-by-report and state-by-cell rows. `derived` reconstructs
+the predictive reverse, sensor on cells, lifted candidate and report laws.
+An unoccupied cell has no preferred reverse or sensor row. An impossible
+report has no preferred posterior. Both appear as `null` in JSON. The
+products in `costs` each encode $\log(\text{ratio})/\text{denominator}$.
+The exact rational checker runs when building the model. Only
+`partition-mismatch` and `partition-posterior` return a `joint_policy`
+comparison. Neither the package query nor the map calls Lean or reads a
+sibling repository.
+
+## Reproduce the checks
+
+From the prepared FEP_Formal checkout, run the following commands.
+
+```sh
+uv run --locked python specs/ontology-bridge/replay.py
+uv run --locked python specs/ontology-bridge/replay.py --ontology-root ../Active_Inference_Ontology
+uv run --locked pytest -q -n 0 --no-cov tests/test_ontology_bridge.py
+(cd lean && lake --wfail build FepSketches)
+uv run --locked pytest -q -n 1 --no-cov -m serial_lean tests/test_state_resolution.py
+```
+
+The first command needs no sibling or network. The [replay](replay.py)
+uses the [installed checker](../../src/fep_formal/methods/probes.py) to
+score the eight experiments independently of the producer using posterior KL plus
+surprisal and pragmatic cost minus joint mutual information. It checks 14
+logarithmic products per experiment by clearing rational exponents and
+comparing exact products. It also reconstructs each positive-mass posterior
+and requires null entries on impossible reports. The calculation is bounded
+to this exchange format. It does not evaluate arbitrary symbolic expressions.
+
+The second command additionally reads 13 fixed owners as data. It refuses
+missing, symlinked or changed owners, checks the source, export and release
+manifest, reconstructs the GNN resolutions and compares both definition
+fields and aliases. It never executes code from the sibling. To verify the
+other direction, run the producer in the ontology checkout using its own
+[installation instructions](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology).
+
+```sh
+.venv/bin/python -m scripts.formal_exchange --check ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
+```
+
+The comparison is read-only. For a deliberate update, emit a new file
+with the ontology producer, review the source and definition changes,
+then replace the fixture with those exact bytes. Review the assignments,
+GNN matches and the Lean statements including their owners and enclosing
+variables before changing the corresponding digests. The binding hashes
+compact, sorted-key JSON containing the policy without `bindings_sha256`
+and the qualified-name map to owner, statement and variable context.
+Rebuild package resources and the [mathematical map](../../docs/research/mathematical-methods.md).
+Retain the previous acceptance evidence.
+
+The serial tests build on the Lean workspace and import the public
+theorems in a separate consumer. The [probe generator](lean_probe.py)
+also turns the eight reviewed experiments into Lean terms. For each one,
+Lean checks the evidence slice, Bayes reverse joint and forecast recovery.
+It derives all six absolute scores directly from `observed`,
+`predictiveCost` and `generalized`. Python suggests integer powers.
+Lean must prove each rational product and the corresponding log identity.
+Inspect the generated source with `uv run --locked python -m specs.ontology-bridge.lean_probe`.
+Lean also proves the 16 optimization bounds against universally quantified
+competitors. The test checks the axiom report for each new declaration and
+all 80 generated theorems, including the eight joint comparison results.
+The `priorThresholds` theorem derives both ties and the strict reversal
+interval from the two observed costs for every real-valued binary prior.
+A negative control replaces the perfect-sensor
+optimum with the fair prediction and requires rejection. The independent
+arithmetic replay checks the signed component certificates and posterior lists.
+
+## Attribution
+
+The fixture contains selected unmodified definitions and aliases from the
+Active Inference Institute, [Active Inference Ontology v5](https://doi.org/10.5281/zenodo.7972289),
+`ontology.json` ([source revision](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/8ae7cd4bbf15c62954419ec55d04055c1d828956/ontology.json)),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The source revision identifies the vocabulary. The exchange separately binds
+the producer and its inputs by digest. FEP_Formal authors the formal scopes,
+theorem links and independent calculations.

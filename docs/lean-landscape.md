@@ -97,7 +97,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `finite_posterior_learning` | foundation | `FEP.FinitePosteriorLearning` | learning_theory, statistical_convergence, native_blanket, decision_risk |
 | `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov, variational_duality, decision_risk |
 
-## Layer 6 (12 modules)
+## Layer 6 (13 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -106,15 +106,16 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `compositions.core` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, active_inference, information_geometry, markov_blanket, statistical_convergence, controlled_markov, temporal_inference, path_thermodynamics, geometric_optimization, variational_duality |
 | `compositions.efe_policy_selection` | composition | `FEPComposed` | families.core_active_inference, families.standalone_efe_formalizations, efe_policy_selection |
 | `compositions.exponential_family` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.exponential_family_geometry, families.geometric_optimization, exponential_family |
-| `compositions.finite_policy_action` | composition | `FEPComposed.FinitePolicyAction` | policy_tree, active_inference, controlled_markov, decision_risk, finite_posterior_learning |
+| `compositions.finite_policy_action` | composition | `FEPComposed.FinitePolicyAction` | policy_tree, active_inference, controlled_markov, decision_risk, finite_posterior_learning, families.core_active_inference, families.core_free_energy |
 | `efe_time_scale_separation` | foundation | `FEP.TimeScaleEFE` | continuous_time_markov, path_thermodynamics, active_inference, ness_flow |
 | `helmholtz_ao_ness` | foundation | `FEP.HelmholtzAoNess` | continuous_time_markov, geometric_mechanics |
 | `markov_semigroup` | foundation | `FEP.MarkovSemigroup` | continuous_time_markov, native_blanket |
 | `packet_fusion` | foundation | `FEP.PacketFusion` | jet_transport, temporal_inference |
 | `perception_action_loop` | foundation | `FEP.PerceptionActionLoop` | active_inference, controlled_markov, finite_markov_dynamics, policy_tree, temporal_inference, continuous_time_markov |
 | `posterior_convergence` | foundation | `FEP.PosteriorConvergence` | gaussian_information_geometry, finite_posterior_learning, measure_bayes |
+| `state_resolution` | foundation | `FEP.StateResolution` | decision_risk, efe_policy_selection |
 
-## Layer 7 (7 modules)
+## Layer 7 (8 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
@@ -123,6 +124,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `compositions.finite_reference_agent` | composition | `FEPComposed.FiniteReferenceAgent` | finite_posterior_learning, compositions.finite_policy_action, compositions.finite_scientific_implications, native_blanket, continuous_time_markov |
 | `compositions.helmholtz_ao_ness` | composition | `FEPComposed` | families.core_thermodynamics, families.standalone_efe_formalizations, helmholtz_ao_ness |
 | `compositions.perception_action_loop` | composition | `FEPComposed` | families.controlled_markov, families.standalone_efe_formalizations, perception_action_loop |
+| `generalized_inference` | foundation | `FEP.GeneralizedInference` | state_resolution |
 | `law_weighted_split` | foundation | `FEP.LawWeightedSplit` | helmholtz_ao_ness |
 | `scalar_gaussian_semigroup` | foundation | `FEP.ScalarGaussianSemigroup` | gaussian_information_geometry, markov_semigroup |
 
@@ -183,7 +185,7 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `composed` | aggregate | `—` | compositions.core, compositions.measure_variational, compositions.control_temporal, compositions.causal_predictive, compositions.thermo_geometry, compositions.collective_learning, compositions.risk_calibration, compositions.policy_trees, compositions.native_blanket_transfer, compositions.exponential_family, compositions.continuous_time, compositions.finite_scientific_implications, compositions.finite_policy_action, compositions.finite_reference_agent, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.smooth_reference_kernel, compositions.finite_kernel_category, compositions.efe_policy_selection, compositions.perception_action_loop, compositions.bayesian_model_reduction, compositions.efe_time_scale_separation, compositions.helmholtz_ao_ness, compositions.geometric_mechanics, compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
 | `compositions.h3_case_study` | aggregate | `—` | compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
 
-Total maintained formal modules: **82** across **16** dependency layers.
+Total maintained formal modules: **84** across **16** dependency layers.
 
 
 ## Reading order

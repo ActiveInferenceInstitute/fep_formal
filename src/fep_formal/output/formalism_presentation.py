@@ -40,7 +40,7 @@ RELEASE_FAMILIES: Final = 22
 RELEASE_AREAS: Final = 5
 RELEASE_WITNESSES: Final = 22
 RELEASE_RELATIONS: Final = 156
-RELEASE_CAPABILITIES: Final = 50
+RELEASE_CAPABILITIES: Final = 51
 
 RELEASE_SEAL: Final[Mapping[str, int | str]] = MappingProxyType(
     {

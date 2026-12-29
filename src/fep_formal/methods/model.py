@@ -6,11 +6,12 @@ import ast
 import hashlib
 import json
 import re
+from bisect import bisect_left
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from importlib.resources import files
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
@@ -54,7 +55,12 @@ from fep_formal.lean_source import (
     lean_syntax_mask,
 )
 
-from .probes import classical_mds, evaluate_boundary_probes
+from .probes import (
+    BoundaryProbeError,
+    _resolution_examples,
+    classical_mds,
+    evaluate_boundary_probes,
+)
 
 POLICY_FIELDS = {
     "family",
@@ -72,6 +78,8 @@ RESOURCE_OWNERS = {
     "theorem_maturity.yaml": "config/theorem_maturity.yaml",
     "formalism_relations.yaml": "config/formalism_relations.yaml",
     "positioning.yaml": "specs/openai-math-methods/positioning.yaml",
+    "ontology.yaml": "specs/ontology-bridge/links.yaml",
+    "formal-exchange.json": "specs/ontology-bridge/fixtures/formal-exchange.json",
 }
 _VALIDATOR_OWNERS = (
     "__init__.py",
@@ -84,6 +92,7 @@ _VALIDATOR_OWNERS = (
     "formal/manifest.py",
     "formal/declarations.py",
     "lean_source.py",
+    "verification/_jsonutil.py",
 )
 _METHODS_OWNERS = (
     "methods/__init__.py",
@@ -815,6 +824,46 @@ class MathematicalPositioning:
         result: dict[str, Any] = json.loads(self._json)
         return result
 
+    @cached_property
+    def _query_rows(self) -> tuple[tuple[str, str, bytes], ...]:
+        """Index this validated snapshot once, without retaining mutable rows.
+
+        Reading one topic can follow several statements. Repeatedly decoding
+        the whole catalogue for each lookup was especially costly for this
+        operation. The index is private, immutable and local to this model.
+        Its construction never consults a path or a different model.
+        """
+        data = self.as_dict()
+        rows: list[tuple[str, str, bytes]] = []
+
+        def add(kind: str, key: str, value: dict[str, Any]) -> None:
+            encoded = json.dumps(
+                value, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+            ).encode("utf-8")
+            rows.append((kind, key, encoded))
+
+        by_family: dict[str, list[str]] = {}
+        for topic in data["topics"]:
+            add("topic", topic["id"], topic)
+            by_family.setdefault(topic["family"], []).append(topic["id"])
+        for row in data["family_positions"]:
+            name = row["family"]
+            add("family", name, {**row, "topic_ids": by_family.get(name, [])})
+        for name, declaration in data["theorem_analysis"]["declarations"].items():
+            add("fully qualified theorem", name, declaration)
+        add("ontology", "", data["ontology"])
+        return tuple(sorted(rows))
+
+    def _read_row(self, kind: str, key: str) -> dict[str, Any]:
+        """Decode just the requested row. Each caller receives its own copy."""
+        rows = self._query_rows
+        if isinstance(key, str):
+            i = bisect_left(rows, (kind, key, b""))
+            if i < len(rows) and rows[i][:2] == (kind, key):
+                result: dict[str, Any] = json.loads(rows[i][2])
+                return result
+        raise PositioningError(f"unknown {kind}: {key}")
+
 
 def _input_paths(project_root: Path | None) -> dict[str, Path]:
     if project_root is None:
@@ -1007,7 +1056,9 @@ def build_mathematical_positioning(
     paths = _source_paths(project_root, inputs)
     before = _hashes(paths)
     _validate_runtime_owners(before)
-    raw = {name: load_yaml(path) for name, path in inputs.items()}
+    raw = {
+        name: load_yaml(path) for name, path in inputs.items() if name.endswith(".yaml")
+    }
     _validate_body_literals(paths)
     metadata = load_catalogue_metadata(inputs["catalogue_metadata.yaml"])
     validate_body_roster(_registry.BODIES, metadata.topic_ids)
@@ -1046,6 +1097,12 @@ def build_mathematical_positioning(
     reviews = {row["id"]: row for row in raw["theorem_maturity.yaml"]["topics"]}
     contexts = {row["family"]: row for row in policy["families"]}
     theorem_analysis = _theorem_analysis_index(paths)
+    ontology = _ontology_index(
+        raw["ontology.yaml"],
+        set(metadata.topic_ids),
+        theorem_analysis,
+        inputs["formal-exchange.json"].read_bytes(),
+    )
     if set(theorem_analysis) != all_formal_theorem_declarations(project_root):
         raise PositioningError(
             "theorem-analysis declaration roster disagrees with canonical resolution"
@@ -1144,6 +1201,7 @@ def build_mathematical_positioning(
             "reviewed_topic_count": len(topics),
         },
         "authored_relations": raw["formalism_relations.yaml"],
+        "ontology": ontology,
         "feature_embedding": embedding,
         "cross_corpus_embedding": cross_corpus,
         "retrieval_candidates": {
@@ -1161,22 +1219,323 @@ def build_mathematical_positioning(
     )
 
 
+_ONTOLOGY_OWNERS = (
+    ".github/gnn-pin.json",
+    "GNN/act_inf_ontology_terms.json",
+    "GNN/declared-labels.json",
+    "ontology.json",
+    "ontology.source.json",
+    "ontology.toml",
+    "releases.json",
+    "schemas/gnn-terms-v1.json",
+    "scripts/formal_exchange.py",
+    "scripts/free_energy_example.py",
+    "scripts/functional_projection.py",
+    "scripts/ontology.py",
+    "scripts/validate_gnn_conformance.py",
+)
+
+
+def _exchange_labels(
+    gnn: Mapping[str, Any], policy: Mapping[str, Any]
+) -> dict[str, str]:
+    """Resolve every recorded spelling. Check the additional explicit absences."""
+    if (
+        set(gnn) != {"revision", "vocabulary_sha256", "declared"}
+        or gnn["revision"] != policy["gnn_revision"]
+        or not isinstance(gnn["vocabulary_sha256"], str)
+        or not re.fullmatch(r"[a-f0-9]{64}", gnn["vocabulary_sha256"])
+        or not isinstance(gnn["declared"], dict)
+    ):
+        raise PositioningError("invalid ontology GNN provenance")
+    labels: dict[str, str] = {}
+    for label, term_id in gnn["declared"].items():
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9]+", label) or (
+            term_id is not None
+            and (
+                not isinstance(term_id, str)
+                or not re.fullmatch(r"term-[a-z0-9]+(?:-[a-z0-9]+)*", term_id)
+            )
+        ):
+            raise PositioningError(f"malformed GNN declaration: {label}")
+        labels[label] = "unresolved" if term_id is None else term_id
+    for label, expected in policy["gnn_labels"].items():
+        if labels.get(label, "absent") != expected:
+            raise PositioningError(f"GNN binding drift: {label}")
+    if (
+        len(labels) != 64
+        or sum(value != "unresolved" for value in labels.values()) != 17
+    ):
+        raise PositioningError("unexpected GNN declaration counts")
+    # Only a reviewed absence can be queried as such. Unknown input may be a typo.
+    labels.update(policy["gnn_labels"])
+    return dict(sorted(labels.items()))
+
+
+def _ontology_exchange(policy: Mapping[str, Any], raw: bytes) -> dict[str, Any]:
+    """Read the pinned selection, retain blanks and check all finite examples."""
+    from fep_formal.verification._jsonutil import load_strict_json
+
+    if (
+        len(raw) > 256 * 1024
+        or hashlib.sha256(raw).hexdigest() != policy["exchange_sha256"]
+    ):
+        raise PositioningError("unreviewed ontology exchange bytes")
+    try:
+        exchange = load_strict_json(raw)
+        terms = exchange["terms"]
+        owners = exchange["owners_sha256"]
+        gnn = exchange["gnn"]
+        if (
+            set(exchange)
+            != {
+                "schema",
+                "release",
+                "owners_sha256",
+                "gnn",
+                "terms",
+                "convention",
+                "examples",
+            }
+            or exchange["schema"] != "active-inference-ontology/formal-exchange/v1"
+            or not isinstance(exchange["release"], dict)
+            or set(exchange["release"]) != {"version", "date", "label"}
+            or not all(
+                isinstance(x, str) and x.strip() for x in exchange["release"].values()
+            )
+            or not isinstance(owners, dict)
+            or owners.keys() != set(_ONTOLOGY_OWNERS)
+            or not all(
+                isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v)
+                for v in owners.values()
+            )
+            or exchange["release"]["version"] != policy["release"]
+            or owners["ontology.source.json"] != policy["source_sha256"]
+            or owners["ontology.json"] != policy["export_sha256"]
+            or not isinstance(gnn, dict)
+            or not isinstance(terms, dict)
+            or terms.keys() != policy["links"].keys()
+        ):
+            raise PositioningError("ontology exchange provenance or selection changed")
+        for key, record in terms.items():
+            definitions = record["definitions"]
+            aliases = record["aliases"]
+            if (
+                set(record) != {"status", "term", "definitions", "aliases"}
+                or record["status"] != "published"
+                or record["term"] != policy["links"][key]["label"]
+                or not isinstance(definitions, dict)
+                or set(definitions) != {"primary", "secondary"}
+                or any(
+                    x is not None and not isinstance(x, str)
+                    for x in definitions.values()
+                )
+                or not isinstance(aliases, list)
+                or not all(isinstance(x, str) and x.strip() for x in aliases)
+            ):
+                raise PositioningError(f"published term drift: {key}")
+        labels = _exchange_labels(gnn, policy)
+        experiments = _resolution_examples(exchange["convention"], exchange["examples"])
+    except PositioningError:
+        raise
+    except BoundaryProbeError as error:
+        raise PositioningError(f"invalid ontology experiment: {error}") from error
+    except (TypeError, ValueError, KeyError, ArithmeticError) as error:
+        raise PositioningError("malformed ontology exchange") from error
+    return {
+        "vocabulary": terms,
+        "gnn_labels": labels,
+        "gnn_vocabulary_sha256": gnn["vocabulary_sha256"],
+        "gnn_declared_count": len(gnn["declared"]),
+        "experiments": experiments,
+    }
+
+
+def _ontology_index(
+    policy: dict[str, Any],
+    topics: set[str],
+    declarations: dict[str, dict[str, Any]],
+    exchange: bytes,
+) -> dict[str, Any]:
+    """Bind curated term links to exact sources without adding graph edges."""
+    required = {
+        "schema",
+        "repository",
+        "release",
+        "exchange_sha256",
+        "source_sha256",
+        "export_sha256",
+        "gnn_revision",
+        "bindings_sha256",
+        "links",
+        "gnn_labels",
+    }
+    if (
+        set(policy) != required
+        or policy["schema"] != "fep-formal/ontology-links/v1"
+        or policy["repository"] != "ActiveInferenceInstitute/Active_Inference_Ontology"
+        or policy["release"] != "v5"
+    ):
+        raise PositioningError("invalid ontology link contract")
+    for field in ("exchange_sha256", "source_sha256", "export_sha256", "gnn_revision"):
+        value = policy[field]
+        width = 40 if field == "gnn_revision" else 64
+        if (
+            not isinstance(value, str)
+            or len(value) != width
+            or not re.fullmatch(r"[0-9a-f]+", value)
+        ):
+            raise PositioningError(f"invalid ontology identity: {field}")
+    links = policy["links"]
+    if not isinstance(links, dict) or not links:
+        raise PositioningError("empty ontology link selection")
+    bound: dict[str, Any] = {}
+    for term_id, row in links.items():
+        if (
+            not isinstance(term_id, str)
+            or not re.fullmatch(r"term-[a-z0-9]+(?:-[a-z0-9]+)*", term_id)
+            or not isinstance(row, dict)
+            or set(row) != {"label", "role", "scope", "topics", "declarations"}
+            or row["role"]
+            not in ("component", "convention", "boundary", "specialization")
+            or not all(
+                isinstance(row[k], str) and row[k].strip() for k in ("label", "scope")
+            )
+        ):
+            raise PositioningError(f"invalid ontology link: {term_id}")
+        if set(_unique_texts(row["topics"], term_id)) - topics:
+            raise PositioningError(f"unknown ontology topic for {term_id}")
+        for name in _unique_texts(row["declarations"], term_id):
+            if name not in declarations:
+                raise PositioningError(
+                    f"unknown ontology declaration for {term_id}: {name}"
+                )
+            source = declarations[name]
+            bound[name] = [
+                source["source_owner"],
+                source["statement"],
+                source["namespace_variable_context"],
+            ]
+    labels = policy["gnn_labels"]
+    if not isinstance(labels, dict) or not labels:
+        raise PositioningError("empty ontology GNN label selection")
+    for label, target in labels.items():
+        if (
+            not isinstance(label, str)
+            or not re.fullmatch("[A-Z][A-Za-z0-9]+", label)
+            or not isinstance(target, str)
+            or (target not in ("absent", "unresolved") and target not in links)
+        ):
+            raise PositioningError(f"invalid ontology GNN resolution for {label}")
+    # The declaration union stays unchanged if two terms exchange witnesses.
+    # Authenticate assignments, scopes and lexical provenance as well.
+    reviewed = {k: v for k, v in policy.items() if k != "bindings_sha256"}
+    binding = json.dumps(
+        {"policy": reviewed, "declarations": bound},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    if hashlib.sha256(binding).hexdigest() != policy["bindings_sha256"]:
+        raise PositioningError("ontology assignment, statement or source owner changed")
+    return {
+        **policy,
+        **_ontology_exchange(policy, exchange),
+        "attribution": (
+            "Active Inference Institute, Active Inference Ontology v5, ontology.json "
+            "(https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases "
+            "reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). "
+            "FEP_Formal supplies the interpretations and mathematical links."
+        ),
+        "scope": (
+            "Curated finite interpretations of selected published IDs. Topics are reading "
+            "context. A link implies neither equivalence nor a new scientific dependency."
+        ),
+        "declaration_count": len(bound),
+    }
+
+
+def inspect_ontology(
+    model: MathematicalPositioning,
+    selector: str | None = None,
+    *,
+    example: str | None = None,
+) -> dict[str, Any]:
+    """Select a term link by identity or retrieve a checked experiment by name."""
+    index = model._read_row("ontology", "")
+    if example is not None:
+        if selector is not None:
+            raise PositioningError("choose an ontology selector or an example")
+        experiments = index["experiments"]
+        if not isinstance(example, str) or example not in experiments["cases"]:
+            raise PositioningError(f"unknown ontology example: {example}")
+        choice = experiments["joint_policy"]
+        return {
+            "example": example,
+            "exchange_sha256": index["exchange_sha256"],
+            "release": index["release"],
+            "attribution": index["attribution"],
+            "scope": experiments["scope"],
+            "convention": experiments["convention"],
+            "calculation": experiments["cases"][example],
+            "joint_policy": choice
+            if example in (choice["trial"], choice["alternative"])
+            else None,
+        }
+    if selector is None:
+        return index
+    del index["experiments"]
+    labels = index["gnn_labels"]
+    if not isinstance(selector, str):
+        raise PositioningError(f"unknown ontology selector: {selector}")
+    selected = labels.get(selector, selector)
+    links = {
+        key: row
+        for key, row in index["links"].items()
+        if selected == key
+        or selected in row["topics"]
+        or selected in row["declarations"]
+    }
+    if not links and selector not in labels:
+        raise PositioningError(f"unknown ontology selector: {selector}")
+    match = None
+    if selector in labels:
+        unresolved = selected in ("absent", "unresolved")
+        match = {
+            "label": selector,
+            "status": selected
+            if unresolved
+            else "linked"
+            if links
+            else "outside-selection",
+            "term_id": None if unresolved else selected,
+        }
+    return {
+        **index,
+        "selector": selector,
+        "gnn_match": match,
+        "vocabulary": {key: index["vocabulary"][key] for key in links},
+        "declaration_count": len(
+            {name for link in links.values() for name in link["declarations"]}
+        ),
+        "links": links,
+        "gnn_labels": {
+            k: v
+            for k, v in labels.items()
+            if k == selector or (selector not in labels and v in links)
+        },
+    }
+
+
 def inspect_topic(model: MathematicalPositioning, topic_id: str) -> dict[str, Any]:
     """Read one exact contract; reject unknown identities."""
-    for row in model.as_dict()["topics"]:
-        if row["id"] == topic_id:
-            return cast(dict[str, Any], row)
-    raise PositioningError(f"unknown topic: {topic_id}")
+    return model._read_row("topic", topic_id)
 
 
 def inspect_theorem(
     model: MathematicalPositioning, qualified_name: str
 ) -> dict[str, Any]:
     """Read one unambiguous exact source declaration; never guess short-name scope."""
-    declarations = model.as_dict()["theorem_analysis"]["declarations"]
-    if qualified_name not in declarations:
-        raise PositioningError(f"unknown fully qualified theorem: {qualified_name}")
-    return cast(dict[str, Any], declarations[qualified_name])
+    return model._read_row("fully qualified theorem", qualified_name)
 
 
 def analyze_topic(model: MathematicalPositioning, topic_id: str) -> dict[str, Any]:
@@ -1218,16 +1577,7 @@ def cross_corpus_embedding(model: MathematicalPositioning) -> dict[str, Any]:
 
 def inspect_family(model: MathematicalPositioning, family: str) -> dict[str, Any]:
     """Read authored family context together with its exact topic IDs."""
-    data = model.as_dict()
-    for row in data["family_positions"]:
-        if row["family"] == family:
-            return {
-                **row,
-                "topic_ids": [
-                    topic["id"] for topic in data["topics"] if topic["family"] == family
-                ],
-            }
-    raise PositioningError(f"unknown family: {family}")
+    return model._read_row("family", family)
 
 
 def positioning_neighbors(

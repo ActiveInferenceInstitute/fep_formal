@@ -3364,6 +3364,41 @@ Each family is a binary vector in the ordered domain vocabulary. Similarity is s
 | standalone-efe-formalizations | core-thermodynamics | 7 / 8 |
 | geometric-mechanics-notation | predictive-coding-and-generalized-coordinates | 4 / 5 |
 
+## Active Inference Ontology
+
+Curated finite interpretations of selected published IDs. Topics are reading context. A link implies neither equivalence nor a new scientific dependency.
+
+Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.
+
+Release `v5`, export SHA-256 `7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228`.
+The exchange connects 19 stable IDs to 74 distinct source declarations.
+
+Run `fep-formal methods ontology TERM_ID` for all declarations and `fep-formal methods theorem QUALIFIED_NAME` for the exact statement.
+
+Use `fep-formal methods ontology --example overlap-asymmetric` to trace one calculation. [Compare eight experiments](mathematical-map.html#resolution) or [vary the policy prior](mathematical-map.html#policy-comparison).
+
+| Published ID | Role | Scope | First declaration |
+| --- | --- | --- | --- |
+| `term-ambiguity` | convention | Conditional entropy of the report given state. Multiple plausible state interpretations of a report concern the reverse conditional. | `FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass` |
+| `term-bayesian-inference` | specialization | Finite Bayesian inversion recovers the predictive state law when averaged over its own observations. | `FEP.DecisionRisk.bayesReverse_joint` |
+| `term-bayesian-surprise` | convention | Posterior-to-prior KL for a possible report. Its predictive average is mutual information. The v5 definition fields are empty. | `FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL` |
+| `term-conditional-probability` | component | Posterior times evidence reconstructs the state and outcome joint mass on a positive-evidence event. | `FEP.ActiveInference.posteriorState_mul_evidence` |
+| `term-entropy` | component | Finite Shannon entropy in nats. Information is prior entropy minus mean posterior entropy for a Bayesian inverse. | `FEP.FiniteInformation.entropy_joint_eq_add_conditional` |
+| `term-epistemic-value` | specialization | Fix a policy. Average Bayesian posterior-to-prior KL over predicted reports on finite discrete spaces. Null reports permit any fallback. | `FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue` |
+| `term-expected-free-energy` | specialization | One-step cost under the predictive law. Risk plus ambiguity equals pragmatic cost minus epistemic value with preferences positive at reachable reports. | `FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport` |
+| `term-generalized-free-energy` | specialization | One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. Direct substitution can cycle. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates. | `FEP.StateResolution.generalized_at_prediction` |
+| `term-kullback-leibler-divergence` | boundary | On finite discrete spaces native KL is finite exactly under relative support. The real totalized formula alone cannot diagnose forbidden atoms. | `FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff` |
+| `term-likelihood` | component | A finite stochastic kernel with a report law per state. A GNN table with reports in rows needs transposition before this calculation. | `FEP.ActiveInference.posteriorState_mul_evidence` |
+| `term-policy` | component | With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. Optimizing state laws can change its mode. Even at a joint minimum, grouping observed states can reverse policy odds when it discards unequal recognition errors. | `FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity` |
+| `term-posterior` | component | Bayesian posterior on possible outcomes. A conditional law on a null event depends on the chosen version. | `FEP.DecisionRisk.bayesReverse_joint` |
+| `term-preference` | convention | Normalized distribution on future reports. Positive forecast mass on a forbidden report requires the extended cost. | `FEP.EFEPolicy.extendedExpectedFreeEnergy_eq_of_relativeSupport` |
+| `term-prior` | component | The reference for one information update is the predicted state law before seeing that report. It can differ from the model's initial state law. In the separate one-step joint objective the habit prior sets the support of the optimal policy law. | `FEP.GeneralizedInference.policyTilt_pos_iff` |
+| `term-recognition-density` | convention | Trial probability masses on finite states. Finiteness requires support inside the posterior. The v5 definition fields are empty. | `FEPComposed.FinitePolicyAction.fep002_vfe_ne_top_iff` |
+| `term-risk` | convention | KL from the forecast report law to normalized preferences. This choice is specific to the EFE decomposition. The v5 primary text only repeats the label. | `FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport` |
+| `term-surprisal` | component | Negative log evidence on a positive-probability observation. Normalizing a joint slice drops this offset. | `FEP.StateResolution.observed_eq_joint_log_ratio` |
+| `term-surprise` | boundary | Only the negative-log-evidence reading is used. Recognition-to-posterior KL equals the excess of VFE over surprisal. Bayesian information gain alone can be zero at positive surprisal. | `FEP.ActiveInference.variationalFreeEnergy_eq_surprisal_iff` |
+| `term-variational-free-energy` | specialization | At positive evidence, observed surprisal plus recognition-to-posterior KL. Equality with the real score holds precisely on posterior support. | `FEPComposed.FinitePolicyAction.fep002_vfe_eq_ofReal_iff` |
+
 ## Numerical boundary probes
 
 ### bernoulli-interior
@@ -20100,7 +20135,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/efe_time_scale_separation.lean` | `f6d33fb0958a85b7d0885a28fc397a15a7de327e675834dbd2682a6f9e581eb5` |
 | `formal/compositions/exponential_family.lean` | `f9597994791db5f07d770aedee8d9972851f1954fc59deb39b6a4b74b505c3bc` |
 | `formal/compositions/finite_kernel_category.lean` | `b47e8ae41f53b96e0b6f53b8dbfbd850f401d98c45bc80531bfc2be891457e47` |
-| `formal/compositions/finite_policy_action.lean` | `106954b5d9ae27f1f37e472cda108526bc9b5937ac272616ac35daab37dae566` |
+| `formal/compositions/finite_policy_action.lean` | `25f4bec435db845832cae0ff9a3ada4017bac2845aba922bbe96a96d4ca34507` |
 | `formal/compositions/finite_reference_agent.lean` | `af13e798f61a038f9760b2f019ddcfb01e1c86a5fa0f324c6be0e76edeff8f00` |
 | `formal/compositions/finite_scientific_implications.lean` | `e45a35a2de0b1b746b07daca1d675b840a26d276f47646025592773be19147b0` |
 | `formal/compositions/gaussian_control.lean` | `5d0100081de0c1e67b8a2e0f521c2c73bfe461a3140a684311eb82440c54a1d6` |
@@ -20121,7 +20156,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/thermo_geometry.lean` | `a08d505814b95a1109db7de96a8c74fb7252a3dfeebc16ad15d7467ec04e9ed5` |
 | `formal/continuous_time_markov.lean` | `778fa045dacc5d60140560042fe71b422b4ab122e3cf99c57b82b9bb63e45a5b` |
 | `formal/controlled_markov.lean` | `ac2d26fd847b86185a3e981cfbaa24107209093bc767733027752ad0bc9610e8` |
-| `formal/decision_risk.lean` | `0e7d1b306be7328b90245cabf0ce273b7a4208128ac81a61d1146b9ee3841530` |
+| `formal/decision_risk.lean` | `2a17712653ed2671a93dfd9562316d2587cbf8355bf8873a94f8621586e359e9` |
 | `formal/declarations.py` | `f06d0f2d10edca4b4ef6eb8c96a924b0c6c1b8251055e1d40fa18fe278b774c6` |
 | `formal/efe_policy_selection.lean` | `66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f` |
 | `formal/efe_time_scale_separation.lean` | `d0ff527a45a6d74cad08b128b9c480a76d6e7dcafbb1cffdf86d5dc854a33b1c` |
@@ -20134,6 +20169,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/finite_probability.lean` | `5e56d40d623ac93653c89f0fa9e2502ecd7207f0dfc06a4afe97ed999eea45b2` |
 | `formal/gaussian_information_geometry.lean` | `42ff2ada4248b9ecaa9aa9df2b77c6473918adc0126401b7c6aa4bfe1049f31e` |
 | `formal/gaussian_precision_conditioning.lean` | `b77f3f9187f93d15a359df5c22d4b28ee5ccfc6290d8c4bb9d59a8fadb87b93a` |
+| `formal/generalized_inference.lean` | `ca17418f919a65fa3384db7fcdb31282e71777c53a64179c198d6028f561b1f5` |
 | `formal/geometric_mechanics.lean` | `db8b3193566e100ace144840145bcbe2db912e3cd125ac894d75feb9315bc792` |
 | `formal/geometric_optimization.lean` | `3226fd4ec390454c12e6b6404dbba7e5b482986667562b48b2caeadd8d3fe873` |
 | `formal/gnn_denotation.lean` | `4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc` |
@@ -20150,7 +20186,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/law_weighted_split.lean` | `8f3337e433c93828fb1a5185c962b47e2d521b4cd3792e75f3a484e5ca14bc35` |
 | `formal/learning_theory.lean` | `987187b003b488347da44b6ce865d91e9c5c6ee91b2f29d5c52ac980ce7958c5` |
 | `formal/linear_gaussian_semigroup.lean` | `b546a626b35d3c9a8b7e3f6f139c2ce22d7208c67f7f05064cf02c253facf55e` |
-| `formal/manifest.py` | `03562ac1f521e619f55a8f1b0fba3610cf33a44d0e240a46ccc48abbcb8fe547` |
+| `formal/manifest.py` | `11f5ab56def02426d0c8a297788212369e8be052662fed6f9a5e74289aebd401` |
 | `formal/markov_blanket.lean` | `6e214ee37ba6525d1ca5b44130ceaf4b410e03a0bb18d9b3070c4f8b90280011` |
 | `formal/markov_semigroup.lean` | `78553d0eff3e8588b62faeef9cf2c96cc1a9c8356e411cad76342ba35ae3730c` |
 | `formal/measure_bayes.lean` | `e2fa1b071381bbf684625e7317a02a357337df80596f95d9084d6e721a719c51` |
@@ -20164,16 +20200,20 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/predictive_coding.lean` | `ef30d3fbe10511613f48bf6ec165d03c1ba89c356deaa47d61ed285ee4f814d0` |
 | `formal/scalar_gaussian_semigroup.lean` | `cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff` |
 | `formal/smooth_information_geometry.lean` | `1b6f54ef3516af317b2af2cd615f9c26aeb589b236a12e567facad1832431c04` |
+| `formal/state_resolution.lean` | `13d5e16b47d11f2f4a043af64ecaa6de381dbe4ee8368ed3764c8cf52ddd2a57` |
 | `formal/statistical_convergence.lean` | `6ff46d028d91e8fb7473bd2ef83bfa54dd51dd9a2e500a4ee63c8b782e3485cf` |
 | `formal/temporal_inference.lean` | `1bd6137e5a72efd84f71ab8be5cc4586d077ca6829dac02d626a9a0eccc78613` |
 | `formal/variational_duality.lean` | `60961b3fff6918884f9144d805e5f0b619561052b4e8f50bf0d4b61741579f9f` |
 | `inputs/catalogue_metadata.yaml` | `b0af8b16513084cffc6eff8176ba5b1a9a524591a51acbe652256489e698974d` |
-| `inputs/formalism_relations.yaml` | `7c3334ef66f8a2a94071dc7cc27471a0e6122ff49e19d90c926427daa331ba80` |
+| `inputs/formal-exchange.json` | `756a70050cf2fb8e92a7bbd29d703e4f2a7d7ed69a09dea161736d5e8c813c6d` |
+| `inputs/formalism_relations.yaml` | `74dfd8e7a5c785619dd7d0be399344fa3d0e4405868a1233cf27bdae20429c25` |
+| `inputs/ontology.yaml` | `bfb68082f7d7f9056195b5a986457bde0613936f9f65d21a0b29453f45aabd03` |
 | `inputs/positioning.yaml` | `d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d` |
 | `inputs/theorem_maturity.yaml` | `ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c` |
 | `lean_source.py` | `fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473` |
-| `methods/__init__.py` | `e5547368750311a5800c8fc4bdeea7a13ca08e754e9913ca362f54b0e8f54509` |
-| `methods/model.py` | `a0cbe623dfc4ff07ca256690afc61c3b8482fa4fecb73597253985335edd7fa5` |
-| `methods/probes.py` | `10653921e323fbdeeb202c011a3192de30751a33ee0f6a5a43a01fc6df711e33` |
-| `methods/projection.py` | `fe13f02fcb239c5d6fb913ca4a430257ec2ef21c8ca2735ffd7166474b1dec0c` |
-| `methods/visualization.py` | `f9243b9a7cc9420073fa0632954f33280449250b8e14fdfe74290c5e9546bc1c` |
+| `methods/__init__.py` | `7cc748a7d04142a7b8d5624b2aefb45418c9b3a1ea97df852ae29eb89a7a6802` |
+| `methods/model.py` | `d76e9511d9e7219a2ec5dfabc2c5d154071e21808ba75a64bdd277a5436cea74` |
+| `methods/probes.py` | `8f8a26be29d3d8a6ec2e857f2d8920e3ab8eecad23c913b5d4c9ac68c0ace3ea` |
+| `methods/projection.py` | `c3cb30df6995ad1e2b698d5eb3db4644755ae774460061d036c8f7731afd1cdf` |
+| `methods/visualization.py` | `6119daef3196249927296ad3d08008b8549c713c79de44e660525d04aee21e39` |
+| `verification/_jsonutil.py` | `8e389db30143881d795eecc8786df2ff5d9c21dd2fc1592e92e501991cee8e9d` |

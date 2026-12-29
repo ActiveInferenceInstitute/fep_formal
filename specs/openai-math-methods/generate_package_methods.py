@@ -1,4 +1,4 @@
-"""Copy canonical methods inputs into generated installable YAML resources."""
+"""Copy canonical methods inputs into generated installable resources."""
 
 from __future__ import annotations
 
@@ -7,22 +7,23 @@ import json
 import sys
 from pathlib import Path
 
+from fep_formal.methods.model import (
+    RESOURCE_OWNERS,
+    PositioningError,
+    _ontology_exchange,
+    load_yaml,
+    package_resource_drift,
+)
+
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[2]
-RESOURCES = {
-    "catalogue_metadata.yaml": "config/catalogue_metadata.yaml",
-    "theorem_maturity.yaml": "config/theorem_maturity.yaml",
-    "formalism_relations.yaml": "config/formalism_relations.yaml",
-    "positioning.yaml": "specs/openai-math-methods/positioning.yaml",
-}
+RESOURCES = RESOURCE_OWNERS
 
 
 def validate_upstream_passports(root: Path) -> None:
     """Bind authored result identities to the reviewed lock without a corpus checkout."""
-    from fep_formal.methods.model import PositioningError, load_yaml
-
     policy = load_yaml(root / RESOURCES["positioning.yaml"])
     table = policy.get("cross_corpus")
     if table is None:
@@ -68,13 +69,7 @@ def validate_upstream_passports(root: Path) -> None:
 
 def resource_projection_drift(root: Path) -> tuple[Path, ...]:
     """Compare exact authored bytes; never repair a drifted generated copy."""
-    return tuple(
-        root / "src/fep_formal/data" / name
-        for name, owner in RESOURCES.items()
-        if not (root / "src/fep_formal/data" / name).is_file()
-        or (root / "src/fep_formal/data" / name).read_bytes()
-        != (root / owner).read_bytes()
-    )
+    return package_resource_drift(root)
 
 
 def main() -> int:
@@ -82,6 +77,10 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     validate_upstream_passports(ROOT)
+    _ontology_exchange(
+        load_yaml(ROOT / RESOURCES["ontology.yaml"]),
+        (ROOT / RESOURCES["formal-exchange.json"]).read_bytes(),
+    )
     if args.check:
         drift = resource_projection_drift(ROOT)
         if drift:

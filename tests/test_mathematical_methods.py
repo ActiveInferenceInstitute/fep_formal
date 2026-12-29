@@ -55,6 +55,7 @@ from tests._support.lean_module_contract import (
     primary_alignment_theorem_extension,
     proof_performance_theorem_extension,
 )
+from tests._support.resolution_review import RESOLUTION_OWNERS, before_resolution
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -218,7 +219,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
     from tests._support.landauer_epoch import theorem_extension
 
     math_extension = finite_math_extension(declarations)
-    feedback = feedback_extension(declarations)
+    feedback = feedback_extension(before_resolution(declarations))
     assert math_extension.isdisjoint(feedback)
     landauer_extension = theorem_extension(declarations)
     kernel_action_extension = gaussian_kernel_action_theorem_extension(declarations)
@@ -310,6 +311,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - landauer_extension
             - math_extension
             - feedback
+            - RESOLUTION_OWNERS.keys()
             - {factorized_vector_law}
         )
         == 2196
@@ -380,7 +382,9 @@ def test_finite_math_extension_rejects_missing_moved_or_changed_types(packaged):
 
 
 def test_feedback_review_rejects_owner_and_statement_drift(packaged):
-    declarations = packaged.as_dict()["theorem_analysis"]["declarations"]
+    declarations = before_resolution(
+        packaged.as_dict()["theorem_analysis"]["declarations"]
+    )
     feedback = feedback_extension(declarations)
     assert len(feedback) == 84
     for owner, names in FEEDBACK_THEOREMS.items():
@@ -724,7 +728,13 @@ def test_installed_and_checkout_models_preserve_canonical_values_and_explicit_or
 
 
 @pytest.mark.parametrize(
-    "owner", ["catalogue/registry.py", "catalogue/schema.py", "formal/manifest.py"]
+    "owner",
+    [
+        "catalogue/registry.py",
+        "catalogue/schema.py",
+        "formal/manifest.py",
+        "verification/_jsonutil.py",
+    ],
 )
 def test_foreign_checkout_refuses_changed_source_defining_python(tmp_path, owner):
     """Hashing a foreign owner never licenses applying different imported code."""
@@ -744,8 +754,12 @@ def test_foreign_checkout_refuses_changed_source_defining_python(tmp_path, owner
         build_mathematical_positioning(tmp_path)
 
 
+@pytest.mark.parametrize(
+    "validator", ["catalogue/semantics.py", "verification/_jsonutil.py"]
+)
 def test_previously_imported_validator_cannot_be_rebound_to_changed_owner_bytes(
     tmp_path,
+    validator,
 ):
     """Use a real copied package, cached import, and subsequent executable mutation."""
     source_root = tmp_path / "isolated-source"
@@ -758,14 +772,15 @@ def test_previously_imported_validator_cannot_be_rebound_to_changed_owner_bytes(
     probe = f"""
 import pathlib, sys
 sys.path.insert(0, {str(source_root)!r})
-import fep_formal.catalogue.semantics
-owner = pathlib.Path({str(copied / "catalogue/semantics.py")!r})
+import importlib
+importlib.import_module("fep_formal." + {validator.removesuffix(".py").replace("/", ".")!r})
+owner = pathlib.Path({str(copied / validator)!r})
 owner.write_bytes(owner.read_bytes() + b"\\nraise RuntimeError('changed validator executed')\\n")
 from fep_formal.methods import PositioningError, build_mathematical_positioning
 try:
     build_mathematical_positioning()
 except PositioningError as error:
-    assert 'catalogue/semantics.py' in str(error)
+    assert {validator!r} in str(error)
     assert 'disagree with imported runtime' in str(error)
 else:
     raise AssertionError('cached validator was labeled with changed owner bytes')
@@ -777,6 +792,37 @@ else:
         capture_output=True,
         text=True,
     )
+
+
+def test_exact_query_index_replays_and_detaches_every_row(packaged):
+    source = packaged.as_dict()
+    for topic in source["topics"]:
+        assert inspect_topic(packaged, topic["id"]) == topic
+    for family in source["family_positions"]:
+        key = family["family"]
+        actual = inspect_family(packaged, key)
+        assert actual == {
+            **family,
+            "topic_ids": [
+                row["id"] for row in source["topics"] if row["family"] == key
+            ],
+        }
+    for name, statement in source["theorem_analysis"]["declarations"].items():
+        actual = inspect_theorem(packaged, name)
+        assert actual == statement
+        actual["binders"].clear()
+    sample = inspect_topic(packaged, "fep-038")
+    sample["semantic_review"].clear()
+    sample_name = sample["primary_theorem_qualified"]
+    assert (
+        inspect_theorem(packaged, sample_name)
+        == source["theorem_analysis"]["declarations"][sample_name]
+    )
+    assert inspect_topic(packaged, "fep-038")["semantic_review"]
+    assert model_module.inspect_ontology(packaged) == source["ontology"]
+    assert packaged.as_dict() == source
+    with pytest.raises(PositioningError, match="unknown fully qualified"):
+        inspect_theorem(packaged, "zzzzzzzzzz")
 
 
 def test_detached_views_and_exact_queries_do_not_mutate_retained_model(packaged):
@@ -862,7 +908,7 @@ def test_package_resources_refuse_malformed_or_drifting_inputs(
         build_mathematical_positioning()
 
 
-def test_four_package_copies_have_exact_read_only_canonical_parity(tmp_path):
+def test_package_copies_have_exact_read_only_canonical_parity(tmp_path):
     assert package_resource_drift(ROOT) == ()
     for name, owner in model_module.RESOURCE_OWNERS.items():
         source, generated = tmp_path / owner, tmp_path / "src/fep_formal/data" / name
@@ -1199,6 +1245,14 @@ assert not any(p and pathlib.Path(p).is_relative_to(pathlib.Path({str(ROOT)!r}))
 model = build_mathematical_positioning()
 assert model.origin.value == 'installed_package'
 assert load_packaged_formalism_query().as_dict() == model.as_dict()
+from fep_formal.methods import inspect_ontology
+links = inspect_ontology(model, 'ExpectedFreeEnergy')
+assert set(links['links']) == {{'term-expected-free-energy'}}
+assert links['vocabulary']['term-expected-free-energy']['term'] == 'Expected Free Energy'
+assert len(inspect_ontology(model)['vocabulary']) == 19
+assert inspect_ontology(model)['experiments']['verified_products'] == 112
+assert inspect_ontology(model, example='null-cell')['calculation']['derived']['bayes_reverse'][1] is None
+assert inspect_ontology(model, 'GeneralizedFreeEnergy')['gnn_labels'] == dict(GeneralizedFreeEnergy='absent')
 assert len(model.metadata.topic_ids) == 168
 assert inspect_topic(model, 'fep-038')['primary_theorem_qualified'].startswith('fep_fep038.FEP038.')
 assert finite_expectation((0.25, 0.75), (0.0, 4.0)) == 3.0

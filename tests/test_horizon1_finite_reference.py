@@ -91,10 +91,15 @@ H14_IMPORTS = (
     "FepSketches.controlled_markov",
     "FepSketches.decision_risk",
     "FepSketches.finite_posterior_learning",
+    "FepSketches.families.core_active_inference",
+    "FepSketches.families.core_free_energy",
 )
 
 H14_THEOREMS = frozenset(
     {
+        "fep002_vfe_ne_top_iff",
+        "fep002_vfe_eq_ofReal_iff",
+        "fep041_expectedInformationGain_eq_epistemicValue",
         "vfeGap_eq_finiteKL_recognition_posterior",
         "finiteTreeGibbsPosterior_sum_one",
         "selectedBeliefInterpret_learned_exact",
@@ -234,6 +239,9 @@ def test_h12_public_theorem_owner_boundary_is_exact() -> None:
     }
 
     relative_support_extension = {
+        "weightedDirac_klDiv_ne_top_iff",
+        "mutualInformation_eq_mean_posterior_KL",
+        "lintegral_posterior_klDiv_eq_mutualInformation",
         "embeddedLaw_withDensity_ratio_of_relativeSupport",
         "weightedDirac_klDiv_eq_finiteKL_of_relativeSupport",
         "finiteKL_mono_under_channel_of_relativeSupport",

@@ -73,6 +73,27 @@ theorem weightedDirac_klDiv_eq_top_of_not_absolutelyContinuous
     InformationTheory.klDiv (embeddedLaw p) (embeddedLaw q) = ∞ :=
   InformationTheory.klDiv_of_not_ac hNotAC
 
+/-- The exact boundary of the real-valued formula. A shared null atom
+does no harm, but one unmatched atom makes native KL infinite. -/
+theorem weightedDirac_klDiv_ne_top_iff (p q : FiniteLaw α) :
+    InformationTheory.klDiv (embeddedLaw p) (embeddedLaw q) ≠ ∞ ↔
+      ∀ x, p x ≠ 0 → 0 < q x := by
+  constructor
+  · intro hfinite x hx
+    by_contra! hq
+    apply hfinite
+    apply weightedDirac_klDiv_eq_top_of_not_absolutelyContinuous
+    intro hac
+    have hzero : embeddedLaw q {x} = 0 := by
+      rw [embeddedLaw_apply_singleton, ENNReal.ofReal_eq_zero]
+      exact hq
+    have := hac hzero
+    rw [embeddedLaw_apply_singleton, ENNReal.ofReal_eq_zero] at this
+    exact hx (le_antisymm this (p.nonneg x))
+  · intro h
+    rw [weightedDirac_klDiv_eq_finiteKL_of_relativeSupport p q h]
+    exact ENNReal.ofReal_ne_top
+
 /-- Disjoint Boolean point masses exercise the singular native-KL boundary. -/
 theorem boolPointMass_klDiv_eq_top :
     InformationTheory.klDiv
@@ -904,6 +925,48 @@ theorem mutualInformation_eq_mean_row_KL (p : FiniteLaw X) (K : FiniteKernel X Y
     finiteKL_self, zero_add]
   rfl
 
+/-- Bayesian information gain averages posterior-to-prior KL. The reverse
+joint is fixed even when an impossible output has an arbitrary posterior. -/
+theorem mutualInformation_eq_mean_posterior_KL (p : FiniteLaw X) (K : FiniteKernel X Y)
+    (f : Y → FiniteLaw X) :
+    mutualInformation (K.joint p) =
+      ∑ y, K.predictive p y * finiteKL ((bayesReverse p K f).row y) p := by
+  have h := mutualInformation_eq_mean_row_KL (K.predictive p) (bayesReverse p K f)
+  rw [bayesReverse_recovers] at h
+  rw [← h, mutualInformation, mutualInformation, channelJoint_fstMarginal,
+    channelJoint_fstMarginal]
+  change _ = finiteKL ((bayesReverse p K f).joint (K.predictive p))
+    ((K.predictive p).product ((bayesReverse p K f).predictive (K.predictive p)))
+  rw [bayesReverse_recovers]
+  simp only [finiteKL, Fintype.sum_prod_type, FiniteKernel.joint, bayesReverse_joint,
+    FiniteLaw.product]
+  rw [Finset.sum_comm]
+  simp only [FiniteKernel.predictive, FiniteKernel.joint, mul_comm]
+
+/-- The same average in Mathlib's extended reals. On supported outputs
+the posterior can only charge states of positive prior mass. On the other
+outputs the integral assigns weight zero even to infinite divergences. -/
+theorem lintegral_posterior_klDiv_eq_mutualInformation
+    [MeasurableSpace X] [DiscreteMeasurableSpace X]
+    [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
+    (p : FiniteLaw X) (K : FiniteKernel X Y) (f : Y → FiniteLaw X) :
+    (∫⁻ y, InformationTheory.klDiv (embeddedLaw ((bayesReverse p K f).row y))
+      (embeddedLaw p) ∂embeddedLaw (K.predictive p)) =
+        ENNReal.ofReal (mutualInformation (K.joint p)) := by
+  rw [lintegral_fintype, mutualInformation_eq_mean_posterior_KL p K f,
+    ENNReal.ofReal_sum_of_nonneg (fun y _ =>
+      mul_nonneg ((K.predictive p).nonneg y) (finiteKL_nonneg _ _))]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [embeddedLaw_apply_singleton]
+  by_cases hy : K.predictive p y = 0
+  · rw [hy, ENNReal.ofReal_zero, mul_zero, zero_mul, ENNReal.ofReal_zero]
+  have supported (x : X) (hx : (bayesReverse p K f).row y x ≠ 0) : 0 < p x := by
+    have joint : K.predictive p y * bayesReverse p K f y x ≠ 0 := mul_ne_zero hy hx
+    rw [bayesReverse_joint] at joint
+    exact lt_of_le_of_ne (p.nonneg x) (mul_ne_zero_iff.mp joint).1.symm
+  rw [weightedDirac_klDiv_eq_finiteKL_of_relativeSupport _ _ supported,
+    ENNReal.ofReal_mul ((K.predictive p).nonneg y), mul_comm]
+
 /-- Truthful posterior prediction reduces expected surprise from prior
 entropy by exactly the mutual information of the experiment. -/
 theorem posteriorLogLoss_bayesReverse (p : FiniteLaw X) (K : FiniteKernel X Y)
@@ -919,18 +982,7 @@ theorem posteriorLogLoss_bayesReverse (p : FiniteLaw X) (K : FiniteKernel X Y)
     rw [← Finset.sum_mul, ← Finset.mul_sum, K.sum_one, mul_one, mul_neg, neg_mul]
   have hI : conditionalKL (K.predictive p) (bayesReverse p K f) D =
       mutualInformation (K.joint p) := by
-    have h := mutualInformation_eq_mean_row_KL (K.predictive p) (bayesReverse p K f)
-    rw [bayesReverse_recovers] at h
-    change (∑ y, K.predictive p y * finiteKL ((bayesReverse p K f).row y) p) = _
-    rw [← h, mutualInformation, mutualInformation, channelJoint_fstMarginal,
-      channelJoint_fstMarginal]
-    change finiteKL ((bayesReverse p K f).joint (K.predictive p))
-      ((K.predictive p).product ((bayesReverse p K f).predictive (K.predictive p))) = _
-    rw [bayesReverse_recovers]
-    simp only [finiteKL, Fintype.sum_prod_type, FiniteKernel.joint, bayesReverse_joint,
-      FiniteLaw.product]
-    rw [Finset.sum_comm]
-    simp only [FiniteKernel.predictive, FiniteKernel.joint, mul_comm]
+    exact (mutualInformation_eq_mean_posterior_KL p K f).symm
   rw [← hI, ← posteriorLogLoss_regret p K D hs f, hD, sub_sub_cancel]
 
 

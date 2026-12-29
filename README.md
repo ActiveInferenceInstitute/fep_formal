@@ -45,6 +45,7 @@ can share notation and still have different arguments.
 | [Research workbench](specs/mathematical-foundations/research-workbench.html) | Download and open offline to reverse a policy choice, design a sensor, vary the time horizon and search the Lean proofs. Start with the [worked example](specs/mathematical-foundations/workbench/README.md). |
 | [Interactive finite experiments](specs/mathematical-foundations/README.md#six-experiments) | Download one offline lab, vary the assumptions and print a six-page companion to the paper |
 | [Mathematical methods](docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
+| [Active Inference Ontology](specs/ontology-bridge/README.md) | Look up a published term, read the Lean assumptions and replay eight finite examples |
 | [GNN interoperability](docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
 | [Manuscript sources](docs/manuscript/README.md) | Authored chapters and bibliographic inputs |
 | [Publication](docs/publication/README.md) | Rendering and release procedures, qualification and archived artifacts |
@@ -117,6 +118,14 @@ Choose the interface that matches the work:
   [source-bound semantic audit guide](src/fep_formal/bridge/README.md#independent-semantic-audit).
   It checks a retained receipt against independent finite/Gaussian calculations;
   actual execution and native proof require separate evidence.
+- **Trace an ontology term to a result.** Run `fep-formal methods ontology term-epistemic-value`
+  or search the [offline map](docs/mathematical-positioning/mathematical-map.html#ontology).
+  Run `fep-formal methods ontology --example partition-mismatch` to see
+  the exact probabilities, then [vary the prior](docs/mathematical-positioning/mathematical-map.html#policy-comparison)
+  to find when grouping changes the most probable policy.
+  See [when grouping hidden states changes a choice](specs/ontology-bridge/README.md#protect-a-policy-choice),
+  [how optimizing future beliefs can change the most probable policy](specs/ontology-bridge/README.md#infer-the-policy-law)
+  and [how to replay the calculations](specs/ontology-bridge/README.md#reproduce-the-checks).
 - **Inspect mathematical methods:** use the [methods guide](docs/research/mathematical-methods.md),
   including stable finite expectations, log partitions, exponential tilts and
   Gibbs diagnostics. Numerical agreement is explanatory evidence.

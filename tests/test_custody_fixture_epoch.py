@@ -131,6 +131,8 @@ def test_synthetic_epoch_uses_real_isolated_historical_validator(
         "adaptive_value.lean",
         "agency_witness.lean",
         "inventory_control.lean",
+        "state_resolution.lean",
+        "generalized_inference.lean",
         "gnn_denotation_factorized.lean",
         "compositions/h3_case_study.lean",
         "compositions/finite_kernel_category.lean",

@@ -1,5 +1,24 @@
 ## Unreleased
 
+- Connect selected [Active Inference Ontology terms](specs/ontology-bridge/README.md)
+  to exact Lean declarations through `methods ontology`, the Python query API
+  and the offline mathematical map. Ship the reviewed v5 definitions and an
+  independently replayable exchange. Keep GNN lexical matches separate from
+  theorem evidence.
+- Recompute 112 log products across eight finite experiments in the installed
+  package. Use `methods ontology --example overlap-asymmetric` to trace each
+  probability or [compare both resolutions](docs/mathematical-positioning/mathematical-map.html#resolution)
+  in the map. The policy comparison includes both exact ties.
+- Relate Bayesian information gain to finite policy epistemic value and
+  characterize when native VFE is finite. The [state-resolution module](src/fep_formal/formal/state_resolution.lean)
+  gives signed changes to three costs and a policy margin bound.
+- Prove existence and uniqueness of the [one-step conditional GFE optimizer](src/fep_formal/formal/generalized_inference.lean)
+  and a geometric bound for a damped update. Check rounded candidates against
+  every supported competitor with exact rational products. For the
+  [joint objective](specs/ontology-bridge/README.md#infer-the-policy-law),
+  separate policy, state and report divergences and show a change in the
+  most probable policy when its future state law is optimized.
+
 - Renew the GNN bridge source pin after both repositories rewrote their history
   on 24 December 2026. The [W2 pin](specs/gnn-bridge-w2-source-custody/source-pin.json)
   names FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` and GNN

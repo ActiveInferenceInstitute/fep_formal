@@ -10,6 +10,7 @@ Load portable contracts and use finite numerical methods.
 from fep_formal.methods import (
     build_mathematical_positioning,
     inspect_topic,
+    inspect_ontology,
     analyze_topic,
     inspect_theorem,
     cross_corpus_embedding,
@@ -20,6 +21,46 @@ contract = inspect_topic(model, "fep-001")
 analysis = analyze_topic(model, "fep-001")
 statement = inspect_theorem(model, contract["primary_theorem_qualified"])
 embedding = cross_corpus_embedding(model)
+```
+
+`inspect_ontology` returns a detached selection by stable term ID, topic,
+qualified theorem or reviewed GNN spelling. Keep the published definition,
+formal scope and exact statement together when interpreting a result.
+
+```python
+from fep_formal.methods import (
+    build_mathematical_positioning,
+    inspect_ontology,
+    inspect_theorem,
+)
+
+model = build_mathematical_positioning()
+term = "term-epistemic-value"
+result = inspect_ontology(model, term)
+print(result["vocabulary"][term]["definitions"])
+print(result["links"][term]["scope"])
+for name in result["links"][term]["declarations"]:
+    proof = inspect_theorem(model, name)
+    print(proof["namespace_variable_context"], proof["statement"])
+```
+
+For GNN spellings, `result["gnn_match"]` distinguishes a linked ID, a
+resolved ID outside the selection, an unresolved declaration and a
+reviewed absence. See the
+[vocabulary checks](../../../specs/ontology-bridge/README.md#check-gnn-spelling-independently).
+
+Pass only the keyword `example` to inspect a named finite case. The
+full index includes all names under `experiments.cases`. Rational masses
+are strings. `None` represents a conditional with zero conditioning mass.
+
+```python
+from fep_formal.methods import build_mathematical_positioning, inspect_ontology
+
+model = build_mathematical_positioning()
+choice = inspect_ontology(model, example="partition-mismatch")
+assert choice["joint_policy"]["optimal_trial_mass"] == {"fine": "3/7", "coarse": "3/5"}
+empty = inspect_ontology(model, example="null-cell")
+assert empty["calculation"]["derived"]["bayes_reverse"][1] is None
 ```
 
 `build_mathematical_positioning()` validates the installed metadata, semantic

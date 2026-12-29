@@ -1,16 +1,20 @@
 # FEP_Formal packaged data
 
-These YAML resources let the installed package load the catalog and portable
+These YAML and JSON resources let the installed package load the catalog and portable
 methods inputs without relying on a checkout.
 
 - `topics.yaml` is the byte-identical generated projection of
   `config/topics.yaml`. Its canonical metadata, semantic review, novelty ledger
   and family-owned bodies are joined by
   [`_maint_build_topics_catalogue.py`](../../../scripts/_maint_build_topics_catalogue.py).
-- The remaining portable methods inputs are exact copies of maintained
-  configuration and positioning policy. Their complete owner mapping is
-  `RESOURCES` in
-  [`generate_package_methods.py`](../../../specs/openai-math-methods/generate_package_methods.py).
+- `ontology.yaml` and `formal-exchange.json` are exact copies of the
+  [link policy and exchange](../../../specs/ontology-bridge/README.md).
+  The selected v5 definitions and aliases are from the Active Inference
+  Institute's [Active Inference Ontology](https://doi.org/10.5281/zenodo.7972289)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The remaining portable inputs copy maintained configuration and positioning
+  policy. [`generate_package_methods.py`](../../../specs/openai-math-methods/generate_package_methods.py)
+  uses the same `RESOURCE_OWNERS` as the [methods model](../methods/model.py).
 
 Use each generator's `--check` mode to inspect freshness. Never edit a package
 copy to hide drift in its canonical input.

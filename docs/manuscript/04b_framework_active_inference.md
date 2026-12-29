@@ -96,7 +96,56 @@ $$
 \mathrm{IG}(\pi) \;=\; \mathbb{E}_{q(o\mid\pi)}\!\bigl[\mathrm{KL}\bigl[q(s \mid o, \pi) \,\big\|\, q(s \mid \pi)\bigr]\bigr] \;=\; I(s; o \mid \pi) \;\ge\; 0.
 $$ {#eq:ai_information_gain}
 
-fep-041 proves nonnegativity, finite-measure separation, and vanishing expected information gain when a posterior kernel equals the prior almost everywhere under the predictive observation measure. The maintained finite carrier now builds the policy-conditioned predictive joint and defines epistemic value as its mutual information. The remaining bridge is a theorem identifying that finite joint-KL definition with fep-041's measure-valued posterior-averaged KL under matched embeddings and support assumptions. Claims about epistemic foraging also require a behavioral or dynamical model beyond either information identity.
+For a fixed policy, take the finite predictive joint and embed its marginals and Bayesian posterior rows as weighted Dirac measures on discrete spaces. `FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue` identifies fep-041's expected posterior-to-prior KL with the joint mutual information in [@eq:ai_information_gain]. A possible observation can put posterior mass only on a state of positive prior mass. An impossible observation has zero weight in the integral, even if its arbitrary fallback posterior has infinite divergence.
+
+Recognition error uses a different pair of laws. At positive evidence, `FEPComposed.FinitePolicyAction.fep002_vfe_eq_ofReal_iff` identifies the finite variational free energy with fep-002's native value exactly when every state charged by the recognition law has positive posterior mass. Otherwise native KL is infinite. For example, a perfect reading of a fair bit gives $\log 2$ nats of information gain, while retaining the uniform recognition law after that reading gives infinite native variational free energy. Claims about epistemic foraging also require a behavioral or dynamical model beyond either information identity.
+
+#### State Resolution and Conditional Generalized Free Energy {#sec:ai_state_resolution}
+
+Consider two policies for a fair bit. One resets it to zero and the other preserves it. The sensor reports the bit exactly, and the preferred probabilities of zero and one are $2/3$ and $1/3$. Before grouping the states, preservation minimizes expected free energy by a margin of $\tfrac12\log 2$ nats. Pool the states into a single cell and use the conditional distribution of the state given the cell to reconstruct each policy's sensor. The outcome law of each policy stays fixed. Preservation loses $\log 2$ nats of epistemic value and now loses the comparison by $\tfrac12\log 2$ nats.
+
+More generally, let $Z$ be a stochastic grouping of the predicted state $S$, and assume positive preferences on reachable outcomes. In `FEP.StateResolution.pooled_bounds` the increase in expected free energy lies between zero and $H(S\mid Z)$ for each policy. A perfect sensor attains the upper bound. A pooled winner remains optimal if its advantage over each competitor covers that competitor's remaining state entropy.
+
+For the observed cost assume positive evidence and a recognition law $q$ supported by the posterior $p$, written $q\ll p$. Grouping both laws while holding the evidence fixed reduces VFE by exactly the KL discarded by the grouping. The observed and predictive corrections can therefore have opposite signs.
+
+Now fix one policy and one future step. Write $V$ for the finite observed cost, $r$ for the prediction, $A$ for the sensor and $c$ for the preferred report law. Here we write laws as row vectors, so $xA$ denotes the same operation as $A b_\pi$ in [@eq:gfe_future]. Assume $rA\ll c$. For $x\ll r$, add $V$ to that future contribution.
+
+$$
+F(x)=V+D_{\mathrm{KL}}(x\Vert r)+D_{\mathrm{KL}}(xA\Vert c)+\sum_i x_i H(A_i).
+$$ {#eq:ai_conditional_gfe}
+
+Substitution of $x=r$ gives observed VFE plus predictive EFE. Minimization over $x$ can give a different answer. With a fair prediction, perfect sensor and preferences $(1/5,4/5)$, the unique optimum is $(1/3,2/3)$, improving the forecast score by $\log(9/8)$. Direct substitution of the new report mixture into the state tilt cycles between the forecast and preferences.
+
+The general optimizer exists and has exactly the support of $r$. Start at $x_0=r$ and, on this support, take half a step in log weights using
+
+$$
+x_{n+1,i}\ \propto\ x_{n,i}\exp\!\left[-\frac12\left(
+\log\frac{x_{n,i}}{r_i}+\sum_{y:A_{iy}>0}A_{iy}\log\frac{(x_n A)_y}{A_{iy}c_y}
+\right)\right].
+$$ {#eq:ai_damped_step}
+
+For the optimum $a$, `FEP.GeneralizedInference.damped_optimum_rate` gives $D_{\mathrm{KL}}(a\Vert x_n)\le 2^{-n}D_{\mathrm{KL}}(a\Vert r)$. This rate concerns the exact update in [@eq:ai_damped_step]. A separate test bounds the excess cost of rounded candidates using rational products.
+
+#### Inferring Policies and Future States Together {#sec:ai_joint_gfe}
+
+Return to [@eq:gfe_total]. For each policy $\pi$ with positive habit mass $e_\pi$, let $a_\pi$ minimize its own cost $F_\pi$ in [@eq:ai_conditional_gfe]. Allow the future laws to vary independently, with the same sensor and preferences across policies. Put $v_\pi\propto e_\pi\exp[-F_\pi(a_\pi)]$. Write $D$ for KL. For $w\ll e$ and $x_\pi\ll r_\pi$ whenever $w_\pi>0$, `FEP.GeneralizedInference.total_gap` gives
+
+$$
+\begin{aligned}
+\mathcal F(w,x)-\mathcal F(v,a)
+&=D(w\Vert v)\\
+&\quad+\sum_{\pi:w_\pi>0}w_\pi
+\left[D(x_\pi\Vert a_\pi)+D(x_\pi A\Vert a_\pi A)\right].
+\end{aligned}
+$$ {#eq:ai_joint_gap}
+
+The unique optimal policy law is $v$. Equality in cost fixes the future state law on every policy with positive habit mass. On a policy with zero habit mass, the future law is undetermined.
+
+Optimizing the future laws can change the most probable policy. Let one policy reset a bit to zero and the other preserve a fair bit. Use a perfect sensor, preferences $(1/5,4/5)$, equal past costs and habit odds of $17$ to $4$ in favor of reset. At the forecasts, preservation has posterior mass $16/33$. Reset admits only its point forecast. Changing the future law of preservation to $(1/3,2/3)$ lowers its cost by $\log(9/8)$, raising its posterior mass to $18/35$. This change crosses $1/2$ without any change to the sensor or habit.
+
+Grouping can also change the most probable policy at a joint optimum. Consider two policies with identical future problems but different fixed recognition laws. Both have evidence $1/2$ and posterior $(1/4,1/4,1/2)$. The first recognition law concentrates on the first state, and the second equals the posterior. Give the first policy habit mass $3/4$. Its excess observed cost drops from $\log 4$ to $\log 2$ when the first two states merge. The common minimum future cost cancels from the odds at each resolution. The optimal mass of the first policy rises from $3/7$ to $3/5$. More generally, if its prior mass is $h$, the mode changes strictly for $2/3<h<4/5$. The two trials come from the ontology exchange. The habit and the policy comparison are additional modeling choices.
+
+More generally, `FEP.GeneralizedInference.grouped_total_lower_bound` bounds any improvement over the fine optimum by the mean observed KL discarded under the trial policy law. With exact recognition this allowance is zero. The calculation covers one future step with fixed predictions and finite past costs. It leaves the problem of conditioning later predictions on earlier optimized beliefs open.
 
 #### Markov Decision Processes as a Special Case {#sec:ai_mdp_limit}
 
@@ -196,7 +245,7 @@ The {{areas.ActiveInference.count}} rows can be grouped by intended role. At top
 2. **Inference operators** — fep-007 provides normalized local messages, fep-047 exact finite operator composition, and fep-017/fep-034 native posterior/filter kernels.
 3. **Policy selection** — fep-008 and fep-028 cover deterministic finite argmin existence and stochastic softmax normalization; fep-012 adds the finite Shannon entropy regularizer.
 4. **Multi-step planning** — fep-033 proves an exact deterministic Bellman recursion and boundary laws in `ENNReal`; the finite kernel composes policy-conditioned transitions, updates the predicted state law stage by stage, accumulates real-valued EFE, and proves prefix--suffix decomposition and support-qualified nonnegativity.
-5. **Information value** — fep-041 proves KL nonnegativity, finite-measure separation, and a zero expected-information boundary; the finite kernel defines policy-conditioned mutual information, while equivalence to the native posterior-averaged KL remains bridge work.
+5. **Information value** — for a finite discrete model, fep-041 evaluated with its Bayesian reverse equals policy-conditioned mutual information in the extended nonnegative reals. A report of probability zero contributes zero for every fallback posterior, even one with infinite divergence from the prior.
 6. **Optimization dynamics** — fep-032/fep-043 provide exact stable quadratic gradient dynamics, while fep-048 packages a global contraction interface.
 7. **Stochastic dynamics** — fep-020 gives a normalized two-state Markov evolution with stationarity, exact iterates, and convergence.
 8. **Distributional reachability** — fep-023 makes policies reach probability laws and transfers normalization, without yet supplying embodiment or an optimization theorem over that set.

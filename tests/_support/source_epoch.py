@@ -37,7 +37,18 @@ def current_source_path(relative: str) -> str:
 
 
 def before_agency_manifest(raw: bytes) -> bytes:
-    """Reverse only the exact six-foundation addition in historical test views."""
+    """Reverse authenticated foundation additions in historical test views."""
+    if _sha(raw) == "11f5ab56def02426d0c8a297788212369e8be052662fed6f9a5e74289aebd401":
+        start = raw.index(
+            b'    FormalModule(\n        resource="state_resolution.lean"'
+        )
+        stop = raw.index(
+            b'    FormalModule(\n        resource="compositions/core.lean"', start
+        )
+        raw = raw[:start] + raw[stop:]
+        assert _sha(raw) == (
+            "03562ac1f521e619f55a8f1b0fba3610cf33a44d0e240a46ccc48abbcb8fe547"
+        )
     if _sha(raw) != "03562ac1f521e619f55a8f1b0fba3610cf33a44d0e240a46ccc48abbcb8fe547":
         return raw
     start = raw.index(b'    FormalModule(\n        resource="jet_transport.lean"')

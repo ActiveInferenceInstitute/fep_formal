@@ -99,7 +99,7 @@ def test_browser_receipt_is_bound_to_canonical_projections_and_screenshots(
         "families": 22,
         "witnesses": 22,
         "relations": 156,
-        "capabilities": 50,
+        "capabilities": 51,
         "external_requests": [],
         "atlas": {
             "areas": 5,
@@ -224,7 +224,7 @@ def test_browser_receipt_is_bound_to_canonical_projections_and_screenshots(
             families=(None,) * 22,
             witnesses=(None,) * 22,
             relations=(None,) * 156,
-            capabilities=(None,) * 50,
+            capabilities=(None,) * 51,
         ),
     )
     captured_screenshots = {

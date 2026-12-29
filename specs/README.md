@@ -72,6 +72,10 @@ minor, medium and major continuation graph. Its package matrix records exact
 go/no-go clauses and preserves the distinct capture, source, proof and H3
 acceptance planes. Planning and feasibility reviews are not execution receipts.
 
+[`ontology-bridge`](ontology-bridge/README.md) links selected v5 ontology
+terms to finite Lean statements. Its producer-owned fixture, independent
+exact arithmetic replay and native imported controls cover different checks.
+
 [`openai-math-methods`](openai-math-methods/README.md) is an active, slice-local
 research analysis module. It owns a pinned upstream source review, authored
 mathematical family context, deterministic canonical contract projections,

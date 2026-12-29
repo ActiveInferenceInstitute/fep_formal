@@ -681,6 +681,15 @@ def function_ratchet_metadata_predecessor(live: bytes) -> bytes:
     sealed chain. Unknown changes survive unchanged so the historical metadata
     gate still refuses them before parsing or decoding any companion.
     """
+    # Accept the one additional packaged JSON file only if the entire
+    # predecessor still authenticates against the sealed metadata profiles.
+    exchange = b'fep_formal = ["data/*.yaml", "data/formal-exchange.json", "formal/*.lean", "formal/compositions/*.lean"]\n'
+    if live.count(exchange) == 1:
+        previous = live.replace(
+            exchange, exchange.replace(b'"data/formal-exchange.json", ', b""), 1
+        )
+        candidate = function_ratchet_metadata_predecessor(previous)
+        return live if candidate == previous else candidate
     if live.count(_SDIST_BACKEND_LINES) != 1:
         return _function_ratchet_metadata_predecessor(live)
     candidate = _function_ratchet_metadata_predecessor(

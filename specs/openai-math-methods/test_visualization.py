@@ -45,7 +45,8 @@ def test_full_contracts_and_authored_edges_preserved_without_promotion(source, m
     assert model["relations"] == source["authored_relations"]["edges"]
     assert model["authored_relations"] == source["authored_relations"]
     assert model["capabilities"] == source["authored_relations"]["capabilities"]
-    assert len(model["capabilities"]) == model["counts"]["capabilities"] == 50
+    assert len(model["capabilities"]) == model["counts"]["capabilities"] == 51
+    assert model["ontology"] == source["ontology"]
     assert sum(row["count"] for row in model["family_relation_summary"]) == len(
         model["relations"]
     )
@@ -94,7 +95,7 @@ def test_capability_html_preserves_all_evidence_and_control_names(model):
         for witness in capability.get("evidence", []):
             assert visual.escape(witness) in output
     rows = [attrs for tag, attrs in tags.tags if tag == "tr" and "data-status" in attrs]
-    assert len(rows) == 50
+    assert len(rows) == 51
     controls = {
         attrs["id"]: attrs for tag, attrs in tags.tags if tag in {"input", "select"}
     }

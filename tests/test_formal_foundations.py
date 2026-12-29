@@ -29,6 +29,7 @@ from tests._support.lean_module_contract import (
     obligation_theorem_extension,
     primary_alignment_review,
 )
+from tests._support.resolution_review import RESOLUTION_OWNERS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -176,6 +177,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         for name in names
     }
     assert {name: owners[name] for name in feedback} == feedback
+    assert {name: owners[name] for name in RESOLUTION_OWNERS} == RESOLUTION_OWNERS
     assert Counter(
         owner
         for name, owner in historical_owners.items()
@@ -184,6 +186,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         and name not in PAIRED_READ_THEOREM_OWNERS
         and name not in AGENCY_OWNERS
         and name not in feedback
+        and name not in RESOLUTION_OWNERS
         and name not in shared_action
         and name not in scalar_bridges
         and name not in information_bridges

@@ -638,9 +638,44 @@ def _reverse_scalar_edges(edges: list[dict[str, object]]) -> list[dict[str, obje
     return result
 
 
+def _before_state_resolution(
+    caps: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Authenticate both complete reviewed rows, then undo just this change."""
+    model = "cap-active-inference-generative-model"
+    grouping = "cap-state-resolution"
+    delta = [row for row in caps if row["id"] in (model, grouping)]
+    assert hashlib.sha256(_canonical(delta).encode()).hexdigest() == (
+        "9b0a30b8a3d75574978348a483b44af97babb579e387d77fa6e52135ad5466a7"
+    )
+    restored = [copy.deepcopy(row) for row in caps if row["id"] != grouping]
+    original = next(row for row in restored if row["id"] == model)
+    original["description"] = (
+        "One normalized finite carrier owns policy-conditioned state prediction, "
+        "outcome generation, exact posterior state, preferences, pragmatic cost, "
+        "epistemic value, and expected free energy."
+    )
+    original["evidence"] = original["evidence"][:3]
+    return restored
+
+
+@pytest.mark.parametrize(
+    "target", ["cap-active-inference-generative-model", "cap-state-resolution"]
+)
+def test_state_resolution_review_rejects_unapproved_evidence(target):
+    caps = _yaml("formalism_relations.yaml")["capabilities"]
+    snapshot = copy.deepcopy(caps)
+    _before_state_resolution(caps)
+    assert caps == snapshot
+    next(row for row in caps if row["id"] == target)["evidence"].pop()
+    with pytest.raises(AssertionError):
+        _before_state_resolution(caps)
+
+
 def _reverse_scalar_capabilities(
     caps: list[dict[str, object]],
 ) -> list[dict[str, object]]:
+    caps = _before_state_resolution(caps)
     caps = reverse_finite_rate_distortion_capabilities(caps, PROJECT_ROOT)
     caps = reverse_fast_relaxation_rows(caps, PROJECT_ROOT, capability=True)
     caps = _restore_reviewed_native_conditional_capability(caps)
@@ -911,9 +946,9 @@ def test_relation_rationale_review_authenticates_fixture_bytes(
         _assert_released_relation_rows(_yaml("formalism_relations.yaml")["edges"])
 
 
-def test_exact_information_review_preserves_complete_prior_model_and_owner_bytes():
-    review = exact_information_review(PROJECT_ROOT)
+def _information_review_model():
     model = reverse_obligation_model(_yaml("formalism_relations.yaml"), PROJECT_ROOT)
+    model["capabilities"] = _before_state_resolution(model["capabilities"])
     model["capabilities"] = reverse_finite_rate_distortion_capabilities(
         model["capabilities"], PROJECT_ROOT
     )
@@ -923,6 +958,12 @@ def test_exact_information_review_preserves_complete_prior_model_and_owner_bytes
             model["capabilities"], PROJECT_ROOT, capability=True
         )
     )
+    return model
+
+
+def test_exact_information_review_preserves_complete_prior_model_and_owner_bytes():
+    review = exact_information_review(PROJECT_ROOT)
+    model = _information_review_model()
     assert (
         hashlib.sha256(_canonical(model).encode()).hexdigest()
         == review["reviewed_model_canonical_sha256"]
@@ -982,16 +1023,7 @@ def test_exact_information_review_rejects_unapproved_changes(mutation):
                 source.replace(name, "unreviewed", 1), owner, PROJECT_ROOT
             )
         return
-    model = reverse_obligation_model(_yaml("formalism_relations.yaml"), PROJECT_ROOT)
-    model["capabilities"] = reverse_finite_rate_distortion_capabilities(
-        model["capabilities"], PROJECT_ROOT
-    )
-    model["edges"] = _restore_reviewed_conjugacy_rationale(model["edges"])
-    model["capabilities"] = _restore_reviewed_native_conditional_capability(
-        reverse_fast_relaxation_rows(
-            model["capabilities"], PROJECT_ROOT, capability=True
-        )
-    )
+    model = _information_review_model()
     if mutation == "capability":
         identity = review["capability_changes"][0]["reviewed"]["id"]
         next(row for row in model["capabilities"] if row["id"] == identity)["evidence"][

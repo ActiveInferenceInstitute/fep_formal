@@ -277,6 +277,21 @@ def build_parser() -> argparse.ArgumentParser:
         "theorem", help="inspect one exact qualified Lean declaration contract"
     )
     theorem.add_argument("qualified_name")
+    ontology = methods_sub.add_parser(
+        "ontology",
+        help="look up reviewed links from ontology terms to finite Lean results",
+    )
+    query = ontology.add_mutually_exclusive_group()
+    query.add_argument(
+        "selector",
+        nargs="?",
+        help="exact term ID, topic ID, qualified theorem or reviewed GNN spelling",
+    )
+    query.add_argument(
+        "--example",
+        metavar="NAME",
+        help="replay a named finite case with exact probabilities and log products",
+    )
     methods_sub.add_parser(
         "embedding", help="inspect interpretable FEP/OpenAI corpus coordinates"
     )
@@ -445,6 +460,7 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
         find_channel_garbling,
         gibbs_duality_diagnostics,
         inspect_family,
+        inspect_ontology,
         inspect_theorem,
         inspect_topic,
         mathematical_positioning_drift,
@@ -584,6 +600,8 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
             payload = analyze_topic(model, args.topic)
         elif args.methods_operation == "theorem":
             payload = inspect_theorem(model, args.qualified_name)
+        elif args.methods_operation == "ontology":
+            payload = inspect_ontology(model, args.selector, example=args.example)
         elif args.methods_operation == "embedding":
             payload = cross_corpus_embedding(model)
         elif args.methods_operation == "probe":

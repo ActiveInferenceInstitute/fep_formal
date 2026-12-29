@@ -186,6 +186,8 @@ fep-formal methods inspect --family core-information-geometry
 fep-formal methods neighbors core-information-geometry --limit 5
 fep-formal methods probe
 fep-formal methods analyze fep-001
+fep-formal methods ontology term-expected-free-energy
+fep-formal methods ontology --example overlap-asymmetric
 fep-formal methods theorem fep_fep001.FEP001.fep001_variationalUpperBound_eq_iff
 fep-formal methods embedding
 fep-formal methods export --output-root ./mathematical-methods
@@ -200,6 +202,29 @@ interpreting input hashes. `check` compares existing export bytes without
 repair; generation and probes establish neither native proof nor scientific
 acceptance. [The guide](../research/mathematical-methods.md) explains the interfaces and
 mathematical transfer rules.
+
+### Trace an ontology link
+
+`fep-formal methods ontology [SELECTOR | --example NAME]` accepts an exact published term ID,
+catalog topic ID, qualified declaration or reviewed GNN spelling. Omit the
+selector to list the index. Inspect `result.vocabulary` for unmodified
+upstream fields and `result.links` for FEP_Formal roles and scope. The
+declaration count refers to distinct names in the selection.
+
+`ExpectedFreeEnergyPerPolicy` returns `unresolved` while
+`GeneralizedFreeEnergy` returns `absent`. Both have an empty selection.
+For `Action`, `result.gnn_match` records `term-action` and the status
+`outside-selection`. That label has a lexical match without a linked proof.
+Unknown selectors exit with status 1. The published ID
+`term-generalized-free-energy` still gives a result. See the
+[portable exchange and live checks](../../specs/ontology-bridge/README.md#reproduce-the-checks).
+
+Use `--example NAME` on its own to inspect one of the eight calculations
+listed under `result.experiments.cases` in the full index. The result
+includes the inputs, reconstructed laws, posterior gain and log products.
+For `partition-mismatch` and `partition-posterior`, `result.joint_policy`
+also gives the odds multipliers and optimal policy masses in the
+[two-policy example](../../specs/ontology-bridge/README.md#vary-the-policy-prior).
 
 ### Locate a theorem in a checkout
 

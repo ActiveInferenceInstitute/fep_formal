@@ -15,6 +15,18 @@ free energy](efe_policy_selection.lean). The [imported examples](../../../specs/
 exercise the shared public declarations. Keep the distinction between
 support-restricted real identities and extended loss at impossible events.
 
+## Grouping hidden states
+
+[State resolution](state_resolution.lean) compares observed, predictive and
+one-policy generalized costs before and after a stochastic grouping. The
+[ontology guide](../../../specs/ontology-bridge/README.md) gives the support
+conditions, a policy reversal and an optimum distinct from the prediction.
+[Generalized inference](generalized_inference.lean) proves that the optimum
+exists on the support of the prediction and gives a geometric error bound
+for the damped update. A direct substitution can cycle.
+The [topic bridge](compositions/finite_policy_action.lean) relates policy
+epistemic value and observed free energy to the native discrete measures.
+
 ## Delayed evidence and control
 
 The [agency guide](../../../specs/mathematical-foundations/agency.md) connects

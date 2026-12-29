@@ -7,12 +7,18 @@ schema_version: 3
 capabilities:
   - id: cap-active-inference-generative-model
     title: Policy-conditioned active-inference model
-    description: One normalized finite carrier owns policy-conditioned state prediction, outcome generation, exact posterior state, preferences, pragmatic cost, epistemic value, and expected free energy.
+    description: One normalized finite carrier owns policy-conditioned state prediction, outcome generation, exact posterior state, preferences, pragmatic cost, epistemic value, and expected free energy. For its discrete measure embedding, native VFE agrees exactly on posterior support and expected posterior-to-prior KL equals epistemic value even with impossible outcomes.
     status: satisfied
     evidence:
       - FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity
       - FEP.ActiveInference.posteriorState_mul_evidence
       - FEP.ActiveInference.predictedJoint_fstMarginal_mass
+      - FEP.DecisionRisk.lintegral_posterior_klDiv_eq_mutualInformation
+      - FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL
+      - FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff
+      - FEPComposed.FinitePolicyAction.fep002_vfe_eq_ofReal_iff
+      - FEPComposed.FinitePolicyAction.fep002_vfe_ne_top_iff
+      - FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue
   - id: cap-causal-intervention-invariants
     title: Finite causal-blanket and intervention invariants
     description: Finite normalized carriers prove blanket factorization equivalent to zero conditional mutual information, intervention-kernel normalization, non-descendant invariance in the stated four-node model, a correlated non-factorizing witness, and an explicit zero-evidence boundary. These results do not assert a measure-theoretic do-calculus or causal identification beyond the encoded finite graph.
@@ -484,6 +490,63 @@ capabilities:
       - fep_fep159.FEP159.fep159_epistemic_gain_bounded_by_affinity
       - fep_fep159.FEP159.fep159_fastRelaxation_eventually_small
       - fep_fep159.FEP159.fep159_fastRelaxation_tendsto
+  - id: cap-state-resolution
+    title: Hidden-state resolution and finite one-step inference
+    description: Grouping loses observed KL and can reverse an EFE choice. A competitor's unresolved entropy bounds its correction. For one future step, finite past costs and preferences positive on reachable reports of prior-supported policies, minimizing GFE gives a unique policy law and identifies the future state laws on those policies. An exact gap separates policy, state and report KL. Half steps from the forecasts give geometric error bounds. Integer powers certify rounded candidates with rational inputs. For any grouped trial, restoring discarded observed KL bounds the shift away from the optimal fine policy.
+    status: satisfied
+    evidence:
+      - FEP.GeneralizedInference.common_future_bound
+      - FEP.GeneralizedInference.common_future_minimum
+      - FEP.GeneralizedInference.dampedStep_pos_iff
+      - FEP.GeneralizedInference.damped_descent
+      - FEP.GeneralizedInference.damped_identity
+      - FEP.GeneralizedInference.damped_optimum_rate
+      - FEP.GeneralizedInference.damped_rate
+      - FEP.GeneralizedInference.damped_support
+      - FEP.GeneralizedInference.existsUnique_fixed_point
+      - FEP.GeneralizedInference.exists_minimizer
+      - FEP.GeneralizedInference.exists_policy_fixed_points
+      - FEP.GeneralizedInference.generalized_expansion
+      - FEP.GeneralizedInference.generalized_sub_le_product_bound
+      - FEP.GeneralizedInference.grouped_total_gap
+      - FEP.GeneralizedInference.grouped_total_lower_bound
+      - FEP.GeneralizedInference.marginalProduct_spec
+      - FEP.GeneralizedInference.minimizer_is_fixed_point
+      - FEP.GeneralizedInference.minimizer_support
+      - FEP.GeneralizedInference.policyTilt_at_prediction
+      - FEP.GeneralizedInference.policyTilt_common_future
+      - FEP.GeneralizedInference.policyTilt_pos_iff
+      - FEP.GeneralizedInference.total_comparison
+      - FEP.GeneralizedInference.total_damped_rate
+      - FEP.GeneralizedInference.total_gap
+      - FEP.GeneralizedInference.total_minimum
+      - FEP.GeneralizedInference.total_sub_le_product_bound
+      - FEP.StateResolution.ambiguity_gap
+      - FEP.StateResolution.discarded_eq_zero_iff
+      - FEP.StateResolution.generalized_at_prediction
+      - FEP.StateResolution.generalized_certificate
+      - FEP.StateResolution.generalized_fixed_point_gap
+      - FEP.StateResolution.generalized_fixed_point_strict
+      - FEP.StateResolution.generalized_gap
+      - FEP.StateResolution.generalized_sub_le_residual
+      - FEP.StateResolution.grouping_gap
+      - FEP.StateResolution.observed_eq_joint_log_ratio
+      - FEP.StateResolution.observed_eq_variationalFreeEnergy
+      - FEP.StateResolution.observed_gap
+      - FEP.StateResolution.optimal_of_pooled_margin
+      - FEP.StateResolution.partition_gap
+      - FEP.StateResolution.policy_regret_le
+      - FEP.StateResolution.pooled_bounds
+      - FEP.StateResolution.pooled_gap
+      - FEP.StateResolution.predictiveCost_eq_expectedFreeEnergy
+      - FEP.StateResolution.predictiveCost_eq_rowCost_add_KL
+      - FEP.StateResolution.predictive_gap
+      - FEP.StateResolution.read_back
+      - FEP.StateResolution.within_cascade
+      - FEP.StateResolution.within_eq_zero_iff
+      - FEP.StateResolution.within_identity
+      - FEP.StateResolution.within_le_conditionalEntropy
+      - FEP.StateResolution.within_nonneg
   - id: cap-statistical-manifold
     title: Statistical-manifold geometry
     description: The differentiable one-parameter Bernoulli family, its zero-mean score, Fisher information and positive tangent metric, inverse-metric natural gradient, Fisher--Rao coordinate distance, and pullback law.

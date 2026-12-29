@@ -16,8 +16,18 @@ installed data or explicit checkout → validated MathematicalPositioning
 `build_mathematical_positioning(project_root=None)` uses the installed package
 data; passing a checkout root reads the canonical owners instead. The result
 records its `SourceOrigin` and the SHA-256 of every byte read. Queries
-(`inspect_topic`, `inspect_family`, `inspect_theorem`, `analyze_topic`,
+(`inspect_topic`, `inspect_family`, `inspect_ontology`, `inspect_theorem`, `analyze_topic`,
 `positioning_neighbors`, `cross_corpus_embedding`) return detached copies.
+
+Use `inspect_ontology(model, "term-epistemic-value")` for published v5
+definitions, aliases, the finite scope and qualified declaration names.
+Use `inspect_ontology(model, example="overlap-asymmetric")` for a checked
+calculation. `calculation.derived` includes the predictive Bayes reverse,
+the grouped sensor and the lifted candidate. A missing conditional at an
+unoccupied cell is `None`. The `joint_policy` field applies only to the
+two named recognition trials. Omit both selectors for the full index.
+The [exchange guide](../../../specs/ontology-bridge/README.md) explains
+the exact example replay and the optional upstream check.
 
 `load_packaged_formalism_query()` returns that same immutable model after
 checking its consumed resources and package Python files against the installed
@@ -30,7 +40,7 @@ subprocess, network operation or native receipt is introduced. See the
 [installed query API](../../../docs/api.md#mathematical-methods).
 
 Use `uv run fep-formal methods --help`. `inspect`, `neighbors`, `probe`, `gibbs`, `map-value`, `decision-value`,
-`analyze`, `theorem`, `embedding`, and `check` perform no writes; `export`
+`analyze`, `ontology`, `theorem`, `embedding` and `check` perform no writes. `export`
 writes the artifact tree under `--output-root` (default
 `output/mathematical-methods`). Failures print a JSON error and exit 1.
 

@@ -5,7 +5,8 @@
   immutable `MathematicalPositioning` model, the exact-query functions and
   installed-wheel `RECORD` integrity checks.
 - `probes.py` owns deterministic numerical boundary probes, reusable finite
-  Gibbs methods, exact count-table decision values and the fixed-precision
+  Gibbs methods, exact count-table decision values, rational replay of
+  the finite ontology experiments and the fixed-precision
   `classical_mds`. It uses the shared `FepFormalError` base and the strict JSON loader
   for serialized deficiency certificates.
 - `projection.py` owns the JSON and Markdown renderers, the combined artifact
@@ -25,9 +26,23 @@ loader. Exports go through `atomic_write_bytes`; `mathematical_positioning_drift
 must stay read-only and must not create the output directory.
 
 Generated copies under `src/fep_formal/data/` are byte copies of the canonical
-`config/` and `specs/openai-math-methods/positioning.yaml` owners; refresh them
+`config/`, `specs/openai-math-methods/positioning.yaml` and
+[ontology exchange](../../../specs/ontology-bridge/README.md) owners. Refresh them
 with `specs/openai-math-methods/generate_package_methods.py`, never by hand.
 Changing any `methods/*.py` file changes the owner hashes it validates against.
+
+Keep published definitions, aliases and nulls verbatim. `inspect_ontology`
+uses exact selectors. Labels that are absent from the GNN declarations differ
+from those present with no unique match. Keep a resolved ID outside the
+selection distinct from either case. A topic link provides context only.
+Review the declaration owner, statement and namespace variables before any
+digest change. Keep live sibling reads in the opt-in spec replay.
+Keep exact query indexes local to a validated model. Retain only immutable
+row bytes. Never cache a successful file or wheel integrity decision.
+Validate the experiment roster and recompute all products when building
+the model. Preserve null conditionals in the output. Derive signs and
+policy modes from exact fractions. Round only the display and chart
+geometry. Include the static results when scripting is disabled.
 
 ```python
 from fep_formal.methods import (
@@ -73,6 +88,7 @@ from fep_formal.methods import (
     finite_map_value,
     gibbs_duality_diagnostics,
     inspect_family,
+    inspect_ontology,
     inspect_theorem,
     inspect_topic,
     load_packaged_formalism_query,

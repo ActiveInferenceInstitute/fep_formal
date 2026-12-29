@@ -103,6 +103,7 @@ def test_mathematical_methods_public_import_surface():
         "finite_map_value",
         "gibbs_duality_diagnostics",
         "inspect_family",
+        "inspect_ontology",
         "inspect_topic",
         "load_packaged_formalism_query",
         "log_partition",

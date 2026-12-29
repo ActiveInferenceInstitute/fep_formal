@@ -25,6 +25,7 @@ from decimal import (
     Overflow,
     localcontext,
 )
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -209,9 +210,8 @@ def _numerical_method() -> dict[str, Any]:
     }
 
 
-def numerical_panels() -> list[dict[str, Any]]:
-    """Evaluate finite display grids without platform libm or ambient Decimal state."""
-    arithmetic = Context(
+def _display_context() -> Context:
+    return Context(
         prec=80,
         rounding=ROUND_HALF_EVEN,
         Emin=-999999,
@@ -220,7 +220,11 @@ def numerical_panels() -> list[dict[str, Any]]:
         clamp=0,
         traps=[InvalidOperation, DivisionByZero, Overflow],
     )
-    with localcontext(arithmetic):
+
+
+def numerical_panels() -> list[dict[str, Any]]:
+    """Evaluate finite display grids without platform libm or ambient Decimal state."""
+    with localcontext(_display_context()):
         one = Decimal(1)
         pi = 16 * _atan_series(one / 5) - 4 * _atan_series(one / 239)
         support = []
@@ -337,6 +341,92 @@ def numerical_panels() -> list[dict[str, Any]]:
     ]
 
 
+_EXAMPLE_TITLES = {
+    "partition-mismatch": "Merging states hides recognition error",
+    "partition-posterior": "The same grouping with exact recognition",
+    "partition-predictive": "The trial equals the forecast",
+    "overlap-blind": "An uninformative sensor",
+    "overlap-revealing": "The same report probabilities with a perfect sensor",
+    "overlap-asymmetric": "Three states and two overlapping cells",
+    "null-cell": "An impossible report and an empty cell",
+    "revealing-optimum": "The optimal trial differs from the forecast",
+}
+_COST_TERMS = {
+    "VFE": "term-variational-free-energy",
+    "EFE": "term-expected-free-energy",
+    "GFE": "term-generalized-free-energy",
+}
+
+
+def _log_value(certificate: Mapping[str, Any]) -> Decimal:
+    ratio = Fraction(certificate["ratio"])
+    return (Decimal(ratio.numerator).ln() - Decimal(ratio.denominator).ln()) / Decimal(
+        certificate["denominator"]
+    )
+
+
+def _prior_grid(choice: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The 1/60 grid includes both ties and the checked 3/4 habit."""
+    rows = []
+    for i in range(61):
+        h = Fraction(i, 60)
+        row: dict[str, Any] = {"habit": str(h)}
+        for level in ("fine", "coarse"):
+            favored = h * Fraction(choice["odds_multipliers"][level])
+            mass = favored / (favored + 1 - h)
+            row[level] = str(mass)
+            row[level + "_percent"] = (
+                f"{100 * Decimal(mass.numerator) / mass.denominator:.4f}"
+            )
+            row[level + "_mode"] = (
+                "Tie" if 2 * mass == 1 else "Mismatch" if 2 * mass > 1 else "Posterior"
+            )
+        rows.append(row)
+    return rows
+
+
+def _ontology_view(source: Mapping[str, Any]) -> dict[str, Any] | None:
+    if not source.get("ontology"):
+        return None
+    view: dict[str, Any] = copy.deepcopy(source["ontology"])
+    experiments = view["experiments"]
+    if experiments["cases"].keys() != _EXAMPLE_TITLES.keys():
+        raise ValueError("unexpected ontology experiment selection")
+    # Keep all comparisons exact. Only chart geometry and nats are rounded.
+    with localcontext(_display_context()):
+        experiments["prior_grid"] = _prior_grid(experiments["joint_policy"])
+        for key, case in experiments["cases"].items():
+            scores = []
+            for name, term in _COST_TERMS.items():
+                costs = case["costs"]
+                cert = costs["coarse_minus_fine"][name]
+                ratio = Fraction(cert["ratio"])
+                delta = _log_value(cert)
+                if abs(delta) > Decimal("1.5"):
+                    raise ValueError("resolution change exceeds the shared chart scale")
+                scores.append(
+                    {
+                        "name": name,
+                        "term": term,
+                        "fine": f"{_log_value(costs['fine'][name]):.4f}",
+                        "coarse": f"{_log_value(costs['coarse'][name]):.4f}",
+                        "change": f"{delta:+.4f}" if ratio != 1 else "0",
+                        "direction": "higher"
+                        if ratio > 1
+                        else "lower"
+                        if ratio < 1
+                        else "equal",
+                        "bar_percent": f"{abs(delta) * 100 / 3:.4f}",
+                    }
+                )
+            case["display"] = {
+                "title": _EXAMPLE_TITLES[key],
+                "scores": scores,
+                "gain": f"{_log_value(case['posterior_gain']['mean_kl']):.4f}",
+            }
+    return view
+
+
 def build_visual_model(source: Mapping[str, Any]) -> dict[str, Any]:
     families = copy.deepcopy(source["family_positions"])
     topics = copy.deepcopy(source["topics"])
@@ -428,6 +518,7 @@ def build_visual_model(source: Mapping[str, Any]) -> dict[str, Any]:
         ],
         "upstream_affinities": affinities,
         "theorem_analysis": copy.deepcopy(source.get("theorem_analysis")),
+        "ontology": _ontology_view(source),
         "cross_corpus_embedding": copy.deepcopy(source.get("cross_corpus_embedding")),
         "numerical_method": _numerical_method(),
         "numerical_panels": numerical_panels(),
@@ -1300,6 +1391,422 @@ def table(rows: Sequence[Mapping[str, Any]], caption: str) -> str:
     return "".join(chunks)
 
 
+def _resolution_case_html(name: str, case: Mapping[str, Any]) -> str:
+    """Three signed changes with one shared axis and exact accessible values."""
+    derived = case["derived"]
+    inputs = case["inputs"]
+    display = case["display"]
+    rows = [
+        f'<article class="resolution-case" id="example-{escape(name)}">',
+        f"<h3>{escape(display['title'])}</h3>",
+        (
+            '<p class="small">Predicted report law at both resolutions · '
+            f"<code>({escape(', '.join(derived['predicted_reports']))})</code> · "
+            f"Fine information gain ≈ {escape(display['gain'])} nats</p>"
+        ),
+        (
+            '<div class="resolution-row small"><span>Cost</span>'
+            "<span>Fine → grouped</span><span>Change</span>"
+            '<span class="resolution-axis" aria-hidden="true"><span>−1.5</span><span>0</span><span>+1.5</span></span></div>'
+        ),
+    ]
+    for score in display["scores"]:
+        rows.append(
+            '<div class="resolution-row">'
+            f'<a href="#{escape(score["term"])}">{escape(score["name"])}</a>'
+            f"<span>{escape(score['fine'])} → {escape(score['coarse'])}</span>"
+            f"<strong>{escape(score['change'])}</strong>"
+            '<span class="resolution-track" aria-hidden="true">'
+            f'<i class="{escape(score["direction"])}" style="width:{escape(score["bar_percent"])}%"></i>'
+            "</span></div>"
+        )
+    rows.extend(
+        (
+            "<details><summary>Compare the four probability laws</summary>",
+            (
+                '<div class="table-scroll"><table><caption>Exact masses in state or cell order · '
+                f"Observed evidence {escape(derived['evidence'])}</caption>"
+            ),
+            (
+                '<thead><tr><th scope="col">Law</th><th scope="col">Fine</th>'
+                '<th scope="col">Grouped</th></tr></thead><tbody>'
+            ),
+        )
+    )
+    for label, fine, coarse in (
+        ("Observed posterior", derived["posterior"], derived["coarse_posterior"]),
+        ("Recognition", inputs["recognition"], derived["coarse_recognition"]),
+        ("Prediction", inputs["prediction"], derived["coarse_prediction"]),
+        ("Future candidate", derived["fine_candidate"], inputs["candidate"]),
+    ):
+        rows.append(
+            f'<tr><th scope="row">{label}</th><td>{escape(", ".join(fine))}</td>'
+            f"<td>{escape(', '.join(coarse))}</td></tr>"
+        )
+    rows.extend(
+        (
+            (
+                "</tbody></table></div><p>For the first three rows, group a fine law. "
+                "For the last row, lift a law on cells using the prediction. "
+                "The lifted candidate and the cell candidate produce the same report law "
+                f"<code>({escape(', '.join(derived['candidate_reports']))})</code>.</p></details>"
+            ),
+            "<details><summary>Exact probabilities and logarithms</summary>",
+            (
+                "<p>Each cost is ln(ratio) divided by denominator. Null entries mark "
+                "unoccupied conditionals. Sensor rows are indexed by state and grouping "
+                "rows map states to cells. The candidate is a law on cells.</p>"
+            ),
+            f"<p>Reproduce with <code>fep-formal methods ontology --example {escape(name)}</code></p>",
+            '<pre tabindex="0" aria-label="Exact experiment data"><code>'
+            + escape(
+                json.dumps(
+                    {k: v for k, v in case.items() if k != "display"},
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    indent=2,
+                )
+            )
+            + "</code></pre>",
+            "</details></article>",
+        )
+    )
+    return "".join(rows)
+
+
+def _resolution_html(index: Mapping[str, Any]) -> str:
+    data = index["experiments"]
+    choice = data["joint_policy"]
+    grid = data["prior_grid"]
+    start = next(
+        i for i, row in enumerate(grid) if row["habit"] == choice["habit_mass"]
+    )
+    default = grid[start]
+    parts = [
+        '<section id="resolution"><h2>What changes when states are grouped?</h2>',
+        (
+            "<p>Read each change as grouped minus fine, in nats. The midpoint is zero. "
+            "The sensor on cells is reconstructed from the forecast. "
+            "The observed evidence stays fixed. GFE includes the observed cost and one future step.</p>"
+        ),
+        (
+            f'<p class="small">{escape(data["verified_products"])} exact products checked. '
+            "Only the displayed decimal values and bar lengths are rounded. "
+            f"{escape(data['scope'])}</p>"
+        ),
+        (
+            '<div id="resolution-select" class="controls" hidden><label>Experiment'
+            '<select id="resolution-case">'
+        ),
+        *(
+            f'<option value="{escape(key)}">{escape(key)}</option>'
+            for key in _EXAMPLE_TITLES
+        ),
+        '</select></label><a id="resolution-link" href="#resolution">Link to this experiment</a></div>',
+        *(_resolution_case_html(name, data["cases"][name]) for name in _EXAMPLE_TITLES),
+        '<div class="resolution-policy" id="policy-comparison">',
+        "<h3>Which policy is more probable?</h3>",
+        (
+            "<p>Give two policies the same prediction, sensor and preferences. "
+            f'<a href="#example-{escape(choice["trial"])}">Mismatch</a> concentrates recognition '
+            "on the first state. "
+            f'<a href="#example-{escape(choice["alternative"])}">Posterior</a> uses the exact posterior. '
+            "At the joint minimum the common future cost cancels. Grouping reduces "
+            "the observed penalty on Mismatch from ln 4 to ln 2. The two policies "
+            "tie at a prior of 4/5 on fine states and 2/3 on grouped states.</p>"
+        ),
+        (
+            '<div class="controls" id="resolution-slider" hidden><label for="resolution-habit">'
+            "Prior mass of Mismatch</label>"
+            f'<input id="resolution-habit" type="range" min="0" max="{len(grid) - 1}" step="1" value="{start}">'
+            f'<output id="resolution-prior" for="resolution-habit">{escape(default["habit"])}</output></div>'
+        ),
+        '<div id="resolution-comparison" role="status" aria-live="polite">',
+        '<p class="small">Optimal mass of Mismatch · marker at ½</p>',
+    ]
+    for level, label in (("fine", "Fine"), ("coarse", "Grouped")):
+        parts.append(
+            f'<div class="resolution-result" id="resolution-{level}"><strong>{label}</strong>'
+            f'<span class="mass">{escape(default[level])}</span>'
+            f'<span class="mode">{escape(default[level + "_mode"])} leads</span>'
+            f'<span class="resolution-track" aria-hidden="true"><i style="width:{escape(default[level + "_percent"])}%"></i></span></div>'
+        )
+    parts.extend(
+        (
+            "</div><p>At prior mass "
+            + escape(choice["habit_mass"])
+            + ", the optimal mass of Mismatch moves from "
+            + escape(choice["optimal_trial_mass"]["fine"])
+            + " to "
+            + escape(choice["optimal_trial_mass"]["coarse"])
+            + ". "
+            'Read the <a href="#term-policy">policy assumptions</a> and '
+            '<a href="#term-generalized-free-energy">joint minimum theorem</a>.</p>',
+            "<details><summary>All prior settings and exact policy masses</summary>",
+            (
+                '<div class="table-scroll"><table id="resolution-grid"><caption>Optimal mass of Mismatch and most probable policy</caption>'
+                '<thead><tr><th scope="col">Prior</th><th scope="col">Fine</th><th scope="col">Mode</th>'
+                '<th scope="col">Grouped</th><th scope="col">Mode</th></tr></thead><tbody>'
+            ),
+        )
+    )
+    for row in grid:
+        parts.append(f'<tr><th scope="row">{escape(row["habit"])}</th>')
+        for level in ("fine", "coarse"):
+            parts.append(
+                f'<td data-percent="{escape(row[level + "_percent"])}">{escape(row[level])}</td>'
+                f"<td>{escape(row[level + '_mode'])}</td>"
+            )
+        parts.append("</tr>")
+    parts.append("</tbody></table></div></details></div></section>")
+    return "".join(parts)
+
+
+_RESOLUTION_STYLE = """
+#resolution pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;
+  padding:1rem;max-height:28rem;overflow:auto;background:#f3f7fa;border-radius:5px}
+#resolution pre:focus-visible {outline:3px solid #d69521}
+#resolution .controls {align-items:center}
+#resolution td {font-variant-numeric:tabular-nums}
+#resolution-select {margin:1.2rem 0}
+#resolution-select a {align-self:end;padding-bottom:.65rem}
+#resolution-slider {border-top:1px solid #cad8de;padding:.8rem 0}
+#resolution-slider input {accent-color:#126767;min-width:0;flex:1;padding:0}
+#resolution-slider output {min-width:4rem;text-align:right;font-weight:650}
+.resolution-case,.resolution-policy {scroll-margin:1rem}
+.resolution-policy {border-top:1px solid #9bb6c2;padding-top:.35rem}
+.resolution-row,.resolution-result {display:grid;align-items:center;gap:1rem;
+  grid-template-columns:4rem 11rem 5rem minmax(0,1fr);
+  font-variant-numeric:tabular-nums;padding:.48rem 0;border-bottom:1px solid #e4ecef}
+.resolution-result {grid-template-columns:5rem 5rem 9rem minmax(0,1fr)}
+.resolution-row strong,.resolution-result .mass {text-align:right;font-weight:650}
+.resolution-axis {display:flex;justify-content:space-between}
+.resolution-track {height:1.05rem;background:#edf2f5;position:relative;border-radius:3px}
+.resolution-track::after {content:"";position:absolute;width:1px;background:#153345;
+  height:calc(100% + 6px);left:50%;top:-3px}
+.resolution-track i {display:block;height:100%;position:absolute;background:#176766}
+.resolution-track i.higher {left:50%;background:#a34a17}
+.resolution-track i.lower {right:50%}
+#resolution-grid td,#resolution-grid th {font-variant-numeric:tabular-nums}
+@media(max-width:760px) {
+  .resolution-row,.resolution-result {grid-template-columns:3rem 1fr auto;gap:.45rem;font-size:.88rem}
+  .resolution-result {grid-template-columns:4.5rem 1fr auto}
+  .resolution-track {grid-column:1/-1}
+  .resolution-axis {display:none}
+  #resolution-select label,#resolution-slider label {width:100%;min-width:0}
+  #resolution-select select {max-width:100%}
+  #resolution-select a {padding:0}
+}
+@media print {
+  #resolution .resolution-case[hidden] {display:block!important}
+  #resolution-grid {font-size:.75rem}
+  #resolution pre {max-height:none;overflow:visible}
+}
+"""
+
+_RESOLUTION_SCRIPT = """
+{
+  const cases = [...document.querySelectorAll(".resolution-case")];
+  const selector = document.getElementById("resolution-case");
+  const link = document.getElementById("resolution-link");
+  function showCase() {
+    const id = "example-" + selector.value;
+    for (const card of cases) card.hidden = card.id !== id;
+    link.hash = id;
+  }
+  function linkedCase(scroll) {
+    const target = cases.find(item => "#" + item.id === location.hash);
+    if (target) {
+      selector.value = target.id.slice("example-".length);
+      showCase();
+      if (scroll) target.scrollIntoView({block:"start"});
+    }
+  }
+  selector.addEventListener("change", () => {
+    showCase();
+    if (location.hash.startsWith("#example-")) history.replaceState(null, "", link.hash);
+  });
+  document.getElementById("resolution-select").hidden = false;
+
+
+  const grid = document.querySelector("#resolution-grid tbody");
+  const slider = document.getElementById("resolution-habit");
+  function choosePrior() {
+    const cells = grid.rows[slider.valueAsNumber].cells;
+    const habit = cells[0].textContent;
+    slider.setAttribute("aria-valuetext", habit);
+    document.getElementById("resolution-prior").textContent = habit;
+    for (const [level, col] of [["fine", 1], ["coarse", 3]]) {
+      const row = document.getElementById("resolution-" + level);
+      row.querySelector(".mass").textContent = cells[col].textContent;
+      const mode = cells[col+1].textContent;
+      row.querySelector(".mode").textContent = mode === "Tie" ? mode : mode + " leads";
+      row.querySelector("i").style.width = cells[col].dataset.percent + "%";
+    }
+  }
+  slider.addEventListener("input",choosePrior);
+  bindMapAnchor(linkedCase, () => { showCase(); choosePrior(); });
+  document.getElementById("resolution-slider").hidden = false;
+}
+"""
+
+
+def _ontology_html(index: Mapping[str, Any], analysis: Mapping[str, Any]) -> str:
+    """Keep a term's assumptions and source statements adjacent and searchable."""
+    roles = sorted({row["role"] for row in index["links"].values()})
+    labels = index["gnn_labels"]
+    parts = [
+        '<section id="ontology"><h2>Active Inference Ontology</h2>',
+        f'<p class="boundary">{escape(index["scope"])}</p>',
+        f'<p class="small">{escape(index["attribution"])}</p>',
+        (
+            '<p><a href="#resolution">Explore eight experiments</a> · '
+            '<a href="#policy-comparison">Vary the policy prior</a></p>'
+        ),
+        (
+            f"<p>Vocabulary {escape(index['release'])} · {len(index['links'])} terms · "
+            f"{index['declaration_count']} distinct Lean statements</p>"
+        ),
+        (
+            '<div class="controls" id="ontology-controls" hidden><label>Find a term or declaration'
+            '<input id="ontology-query" type="search" list="ontology-gnn" '
+            'placeholder="ID, topic, GNN label, statement…"></label>'
+        ),
+        '<datalist id="ontology-gnn">',
+        *(
+            f'<option value="{escape(label)}" label="{escape(target)}"></option>'
+            for label, target in labels.items()
+        ),
+        "</datalist>",
+        '<label>Role<select id="ontology-role"><option value="">All roles</option>',
+        *(f"<option>{escape(role)}</option>" for role in roles),
+        '</select></label></div><p id="ontology-count" role="status" aria-live="polite"></p>',
+    ]
+    for key, row in index["links"].items():
+        parts.append(
+            f'<details class="ontology-term" id="{escape(key)}" data-role="{escape(row["role"])}">'
+            f"<summary>{escape(row['label'])} · <code>{escape(key)}</code> · {escape(row['role'])}</summary>"
+            f"<p><strong>Formal scope</strong> · {escape(row['scope'])}</p><p>Related topics · "
+            + " · ".join(
+                f'<a href="#{escape(x)}">{escape(x)}</a>' for x in row["topics"]
+            )
+            + "</p>"
+        )
+        vocabulary = index["vocabulary"][key]
+        if vocabulary["aliases"]:
+            parts.append(
+                "<p>Published aliases · "
+                + escape(", ".join(vocabulary["aliases"]))
+                + "</p>"
+            )
+        parts.append("<dl>")
+        for field, definition in vocabulary["definitions"].items():
+            text = (
+                escape(definition)
+                if definition is not None
+                else "<em>No definition supplied</em>"
+            )
+            parts.append(f"<dt>Ontology · {escape(field)}</dt><dd>{text}</dd>")
+        parts.append("</dl>")
+        resolved = [name for name, target in labels.items() if target == key]
+        if resolved:
+            parts.append("<p>GNN labels · " + escape(", ".join(resolved)) + "</p>")
+        for name in row["declarations"]:
+            source = analysis["declarations"][name]
+            context = "\n".join(
+                "variable " + item for item in source["namespace_variable_context"]
+            )
+            statement = "\n".join(filter(None, (context, source["statement"])))
+            parts.append(
+                f"<details><summary><code>{escape(name)}</code></summary>"
+                f'<p class="small">{escape(source["source_owner"])} · line {source["source_line"]}</p>'
+                f'<pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>{escape(statement)}</code></pre></details>'
+            )
+        parts.append("</details>")
+    parts.append(
+        "<details><summary>Vocabulary provenance and GNN labels without a link</summary>"
+        f"<p>Exchange SHA-256 · <code>{escape(index['exchange_sha256'])}</code></p>"
+        f"<p>Ontology export SHA-256 · <code>{escape(index['export_sha256'])}</code></p>"
+        f"<p>GNN revision · <code>{escape(index['gnn_revision'])}</code></p>"
+        f"<p>GNN vocabulary SHA-256 · <code>{escape(index['gnn_vocabulary_sha256'])}</code></p>"
+        f"<p>{index['gnn_declared_count']} declared spellings. A label can resolve to a "
+        "published term outside this selection. Such a match supplies no Lean link.</p>"
+        "<p>Unresolved labels occur in the declarations without a unique match. "
+        "Absent labels have no entry in this revision.</p><ul>"
+    )
+    for label, target in labels.items():
+        if target in ("unresolved", "absent"):
+            parts.append(f"<li><code>{escape(label)}</code> · {escape(target)}</li>")
+        elif target not in index["links"]:
+            parts.append(
+                f"<li><code>{escape(label)}</code> · <code>{escape(target)}</code> "
+                "· outside the selected terms</li>"
+            )
+    parts.append("</ul></details></section>")
+    return "".join(parts)
+
+
+_ONTOLOGY_SCRIPT = """
+function bindMapAnchor(activate, refresh) {
+  // Form controls can be restored after the history event without input events.
+  function restore() {
+    setTimeout(() => { refresh(); activate(false); }, 0);
+  }
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("popstate", restore);
+  window.addEventListener("hashchange", () => activate(true));
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash) activate(true);
+  });
+  refresh();
+  activate(true);
+}
+{
+  const input = document.getElementById("ontology-query");
+  const role = document.getElementById("ontology-role");
+  const terms = [...document.querySelectorAll(".ontology-term")];
+  const labels = new Map([...document.querySelectorAll("#ontology-gnn option")]
+    .map(option => [option.value, option.label]));
+  function showTerms() {
+    const raw = input.value.trim();
+    const query = raw.toLowerCase();
+    const target = labels.get(raw);
+    let shown = 0;
+    for (const item of terms) {
+      const matches = !role.value || item.dataset.role === role.value;
+      const found = target ? item.id === target : item.textContent.toLowerCase().includes(query);
+      item.hidden = !matches || !found;
+      shown += Number(!item.hidden);
+    }
+    let note = "";
+    if (target === "absent") note = raw + " is absent from this GNN revision. ";
+    else if (target === "unresolved") note = raw + " has no unique ontology match. ";
+    else if (target && !terms.some(item => item.id === target))
+      note = raw + " resolves to " + target + " outside the selected terms. ";
+    else if (target) note = raw + " resolves to " + target + ". ";
+    document.getElementById("ontology-count").textContent =
+      note + shown + " of " + terms.length + " terms shown";
+  }
+  function openTerm(scroll) {
+    const term = terms.find(row => "#" + row.id === location.hash);
+    if (term) {
+      input.value = role.value = "";
+      showTerms();
+      term.open = true;
+      if (scroll) term.scrollIntoView({block: "start"});
+    }
+  }
+  input.addEventListener("input", showTerms);
+  role.addEventListener("change", showTerms);
+  bindMapAnchor(openTerm, showTerms);
+  document.getElementById("ontology-controls").hidden = false;
+}
+"""
+
+
 def render_html(model: Mapping[str, Any]) -> bytes:
     topic_count = len(model["topics"])
     origin = json.dumps(model["source_origin"], ensure_ascii=False, sort_keys=True)
@@ -1345,6 +1852,9 @@ def render_html(model: Mapping[str, Any]) -> bytes:
     )
     if model.get("cross_corpus_embedding"):
         chunks.append(_cross_corpus_html(model["cross_corpus_embedding"]))
+    if model.get("ontology") and model.get("theorem_analysis"):
+        chunks.append(_ontology_html(model["ontology"], model["theorem_analysis"]))
+        chunks.append(_resolution_html(model["ontology"]))
     if model.get("theorem_analysis"):
         chunks.append(
             '<section id="statement-analysis"><h2>Source-grounded theorem analysis</h2><p class="boundary">'
@@ -1401,6 +1911,16 @@ def render_html(model: Mapping[str, Any]) -> bytes:
             chunks.append(
                 "<dt>" + escape(label) + "</dt><dd>" + escape(value) + "</dd>"
             )
+        if model.get("ontology") and model.get("theorem_analysis"):
+            terms = [
+                f'<a href="#{escape(key)}">{escape(link["label"])}</a>'
+                for key, link in model["ontology"]["links"].items()
+                if topic["id"] in link["topics"]
+            ]
+            if terms:
+                chunks.append(
+                    "<dt>Ontology context</dt><dd>" + " · ".join(terms) + "</dd>"
+                )
         if model.get("theorem_analysis"):
             record = model["theorem_analysis"]["declarations"][
                 topic["primary_theorem_qualified"]
@@ -1524,6 +2044,25 @@ def render_html(model: Mapping[str, Any]) -> bytes:
         result = result.replace(
             "</script>",
             'const cq=document.getElementById("cross-query"),ck=document.getElementById("cross-kind"),cf=document.getElementById("cross-feature");const cr=[...document.querySelectorAll("#cross-row-table tbody tr")];function crossFilter(){let shown=0;for(const row of cr){row.hidden=!!ck.value&&row.dataset.kind!==ck.value||!!cf.value&&!row.dataset.features.split("|").includes(cf.value)||!row.textContent.toLocaleLowerCase().includes(cq.value.toLocaleLowerCase());shown+=Number(!row.hidden);}document.getElementById("cross-status").textContent=shown+" of "+cr.length+" source records shown";}for(const c of [cq,ck,cf])c.addEventListener("input",crossFilter);crossFilter();</script>',
+        )
+    if model.get("ontology") and model.get("theorem_analysis"):
+        result = (
+            result.replace(
+                '<a href="#contracts">',
+                '<a href="#ontology">Ontology</a><a href="#resolution">Experiments</a><a href="#contracts">',
+                1,
+            )
+            .replace(
+                "</style>",
+                "#ontology pre{white-space:pre-wrap;overflow-wrap:anywhere}"
+                "#ontology .ontology-term{scroll-margin:1rem}"
+                + _RESOLUTION_STYLE
+                + "</style>",
+                1,
+            )
+            .replace(
+                "</script>", _ONTOLOGY_SCRIPT + _RESOLUTION_SCRIPT + "</script>", 1
+            )
         )
     return result.encode()
 

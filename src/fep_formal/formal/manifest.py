@@ -383,6 +383,18 @@ FORMAL_MODULES: tuple[FormalModule, ...] = (
         declaration_namespace="FEP.AgencyWitness",
     ),
     FormalModule(
+        resource="state_resolution.lean",
+        lean_module="FepSketches.state_resolution",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.StateResolution",
+    ),
+    FormalModule(
+        resource="generalized_inference.lean",
+        lean_module="FepSketches.generalized_inference",
+        role=FormalModuleRole.FOUNDATION,
+        declaration_namespace="FEP.GeneralizedInference",
+    ),
+    FormalModule(
         resource="compositions/core.lean",
         lean_module="FepSketches.compositions.core",
         role=FormalModuleRole.COMPOSITION,

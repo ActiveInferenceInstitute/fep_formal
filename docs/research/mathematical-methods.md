@@ -32,6 +32,40 @@ topic labels its domains as inherited family context and retains its exact
 review contract. A union of family features does not certify every member as
 a theorem in every listed domain.
 
+## Look up an ontology term
+
+Run `fep-formal methods ontology term-epistemic-value` or open the
+[ontology section of the mathematical map](../mathematical-positioning/mathematical-map.html#ontology).
+Read the published text alongside the local scope and expand each Lean
+declaration to see its assumptions. The reverse lookup
+`fep-formal methods ontology FEP.StateResolution.pooled_gap` finds the
+term from the statement. The [worked examples](../../specs/ontology-bridge/README.md)
+explain why the same report probabilities can give zero or one bit of
+information, how a coarser state changes policy selection and when the
+forecast fails to minimize conditional generalized free energy.
+
+Try `fep-formal methods ontology Action`. Its GNN label resolves to
+`term-action`, outside the selection of 19 terms. The result preserves
+that ID and returns no Lean links. Of 64 declared GNN spellings, nine
+reach linked terms, eight resolve elsewhere and 47 have no unique match.
+`GeneralizedFreeEnergy` is explicitly absent at the pinned revision.
+
+## Trace a change in policy
+
+Open the [two-policy comparison](../mathematical-positioning/mathematical-map.html#policy-comparison)
+and give **Mismatch** prior mass 3/4. This policy assigns all recognition
+mass to the first state. **Posterior** uses the exact posterior. The
+future problem is identical for both policies. Merging two states halves
+the odds penalty from 4 to 2, so the optimal mass of Mismatch moves from
+3/7 to 3/5. Try 2/3 and 4/5 to see one tie at each resolution.
+
+To inspect the arithmetic, run `fep-formal methods ontology --example partition-mismatch`.
+Compare `calculation.costs` with the `partition-posterior` result. Each
+cost is the natural logarithm of a positive rational `ratio` divided by
+`denominator`. The [eight experiments](../mathematical-positioning/mathematical-map.html#resolution)
+share a signed scale in nats. A negative change means the grouped cost
+is lower. Expand any case for its exact probabilities and products.
+
 ## Find a mathematical result
 
 Start with the quantity you want to compare. For example, a sensor may

@@ -100,7 +100,7 @@ import hashlib, importlib.metadata, json, math, pathlib, platform, sys
 import fep_formal
 from fep_formal.methods import (
     SourceOrigin, analyze_topic, bernoulli_fisher, build_mathematical_positioning,
-    cross_corpus_embedding, inspect_theorem,
+    cross_corpus_embedding, inspect_theorem, inspect_ontology,
     evaluate_boundary_probes, export_mathematical_positioning, extended_kl,
     finite_kl_totalized, inspect_family, inspect_topic,
     mathematical_positioning_drift, positioning_neighbors,
@@ -117,7 +117,9 @@ assert data['package_version'] == {expected_version!r}
 assert data['counts']['topics'] == len(model.metadata.topic_ids) == 168
 assert data['counts']['families'] == 22
 assert data['counts']['authored_edges'] == 156
-assert data['counts']['capabilities'] == 50
+assert data['counts']['capabilities'] == 51
+assert inspect_ontology(model)['experiments']['verified_products'] == 112
+assert inspect_ontology(model, example='partition-mismatch')['joint_policy']['optimal_trial_mass'] == dict(fine='3/7',coarse='3/5')
 assert inspect_topic(model, 'fep-038')['primary_theorem_qualified'].startswith('fep_fep038.FEP038.')
 analysis = analyze_topic(model, 'fep-038')
 assert analysis['primary']['conclusion'] == 'fep038_fisherInformation p = 1 / (p * (1 - p))'
@@ -185,6 +187,17 @@ print(json.dumps({{'runtime':runtime, 'version':data['package_version'],
         return payload
 
     assert cli("inspect", "--topic", "fep-038")["result"]["id"] == "fep-038"
+    checked = cli("ontology", "--example", "overlap-asymmetric")["result"]
+    row = checked["calculation"]["posterior_gain"]["reports"][1]
+    assert row == {"mass": "13/24", "posterior": ["3/13", "6/13", "4/13"]}
+    assert checked["joint_policy"] is None
+    action = cli("ontology", "Action")["result"]
+    assert action["gnn_match"] == {
+        "label": "Action",
+        "term_id": "term-action",
+        "status": "outside-selection",
+    }
+    assert action["links"] == {}
     analysis = cli("analyze", "fep-038")["result"]
     assert (
         analysis["primary"]["qualified_name"]

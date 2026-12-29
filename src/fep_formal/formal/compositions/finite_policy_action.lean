@@ -4,6 +4,8 @@ public import FepSketches.active_inference
 public import FepSketches.controlled_markov
 public import FepSketches.decision_risk
 public import FepSketches.finite_posterior_learning
+public import FepSketches.families.core_active_inference
+public import FepSketches.families.core_free_energy
 
 @[expose] public section
 
@@ -11,10 +13,9 @@ public import FepSketches.finite_posterior_learning
 # Finite variational inference and observation-contingent action
 
 This leaf joins the existing variational-free-energy, policy-tree, and
-action-transition carriers.  Native KL is retained only at the full-support
-boundary where the decision-risk bridge applies.  No finite-to-native
-mutual-information bridge is maintained, so this leaf does not relabel the
-native channel theorem as finite epistemic value or total expected free energy.
+action-transition carriers. For finite discrete laws it connects fep-002
+to the recognition-to-posterior gap on its exact domain, and fep-041 to
+the expected posterior-to-prior gain. Only the latter is epistemic value.
 The H1.3 posterior enters tree recursion through a finite index: its root is the
 exact selected two-sample law and its only reachable successors commute with
 one further `posteriorUpdate`.  Absorbing successors expose the one-step bound
@@ -31,7 +32,7 @@ namespace FEPComposed.FinitePolicyAction
 open FEP FEP.ActiveInference FEP.ControlledMarkov FEP.DecisionRisk
   FEP.FiniteInformation FEP.FinitePosteriorLearning FEP.NativeBlanket
   FEP.PolicyTrees
-open scoped BigOperators
+open scoped BigOperators ENNReal
 
 universe uPolicy uState uOutcome
 
@@ -39,6 +40,62 @@ variable {Policy : Type uPolicy} {State : Type uState} {Outcome : Type uOutcome}
   [Fintype Policy] [Fintype State] [Fintype Outcome]
 
 /-! ## Recognition-to-posterior variational gap -/
+
+/-- Exact support test for the native VFE. Even a positive evidence event
+can rule out states to which the recognition law assigns positive mass. -/
+theorem fep002_vfe_ne_top_iff
+    [MeasurableSpace State] [DiscreteMeasurableSpace State]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)
+    (q : FiniteLaw State) :
+    fep_fep002.FEP002.fep002_variationalFreeEnergy (embeddedLaw q)
+      (embeddedLaw (posteriorState model policy outcome h))
+      (ENNReal.ofReal (outcomeSurprisal model policy outcome)) ≠ ∞ ↔
+      ∀ s, q s ≠ 0 → 0 < posteriorState model policy outcome h s := by
+  rw [fep_fep002.FEP002.fep002_variationalFreeEnergy, ENNReal.add_ne_top,
+    weightedDirac_klDiv_ne_top_iff]
+  exact and_iff_right ENNReal.ofReal_ne_top
+
+/-- The real VFE agrees with fep-002 exactly on the domain of finite KL.
+The totalized real formula remains a real number outside that domain. -/
+theorem fep002_vfe_eq_ofReal_iff
+    [MeasurableSpace State] [DiscreteMeasurableSpace State]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)
+    (q : FiniteLaw State) :
+    fep_fep002.FEP002.fep002_variationalFreeEnergy (embeddedLaw q)
+      (embeddedLaw (posteriorState model policy outcome h))
+      (ENNReal.ofReal (outcomeSurprisal model policy outcome)) =
+        ENNReal.ofReal (variationalFreeEnergy model policy outcome h q) ↔
+      ∀ s, q s ≠ 0 → 0 < posteriorState model policy outcome h s := by
+  constructor
+  · intro heq
+    apply (fep002_vfe_ne_top_iff model policy outcome h q).mp
+    rw [heq]
+    exact ENNReal.ofReal_ne_top
+  · intro hs
+    have hsurprise : 0 ≤ outcomeSurprisal model policy outcome :=
+      neg_nonneg.mpr (Real.log_nonpos h.le ((predictedOutcome model policy).mass_le_one outcome))
+    rw [fep_fep002.FEP002.fep002_variationalFreeEnergy,
+      weightedDirac_klDiv_eq_finiteKL_of_relativeSupport _ _ hs,
+      variationalFreeEnergy, ENNReal.ofReal_add (finiteKL_nonneg _ _) hsurprise, add_comm]
+
+/-- fep-041 uses the observation law induced by this policy and the Bayes
+reverse of the same experiment. No positivity assumption on individual
+states, likelihood entries, or outcomes is needed. -/
+theorem fep041_expectedInformationGain_eq_epistemicValue
+    [MeasurableSpace State] [DiscreteMeasurableSpace State]
+    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]
+    (model : GenerativeModel Policy State Outcome) (policy : Policy)
+    (fallback : Outcome → FiniteLaw State) :
+    fep_fep041.FEP041.fep041_expectedInformationGain
+      (embeddedLaw (predictedOutcome model policy))
+      (fun o => embeddedLaw ((bayesReverse (predictedState model policy)
+        model.likelihood fallback).row o))
+      (embeddedLaw (predictedState model policy)) =
+        ENNReal.ofReal (epistemicValue model policy) :=
+  lintegral_posterior_klDiv_eq_mutualInformation (predictedState model policy)
+    model.likelihood fallback
 
 /-- The variational gap is finite KL from recognition to posterior.  Full
 posterior support additionally identifies that real gap with Mathlib's native

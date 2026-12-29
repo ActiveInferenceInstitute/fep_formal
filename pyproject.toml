@@ -61,7 +61,7 @@ where = ["src"]
 include = ["fep_formal*", "fep_lean"]
 
 [tool.setuptools.package-data]
-fep_formal = ["data/*.yaml", "formal/*.lean", "formal/compositions/*.lean"]
+fep_formal = ["data/*.yaml", "data/formal-exchange.json", "formal/*.lean", "formal/compositions/*.lean"]
 fep_lean = ["**/*.pyi", "py.typed"]
 
 [tool.pytest.ini_options]

@@ -53,6 +53,7 @@ from fep_formal.methods import finite_kl_totalized as finite_kl_totalized
 from fep_formal.methods import finite_map_value as finite_map_value
 from fep_formal.methods import gibbs_duality_diagnostics as gibbs_duality_diagnostics
 from fep_formal.methods import inspect_family as inspect_family
+from fep_formal.methods import inspect_ontology as inspect_ontology
 from fep_formal.methods import inspect_theorem as inspect_theorem
 from fep_formal.methods import inspect_topic as inspect_topic
 from fep_formal.methods import (
@@ -114,6 +115,7 @@ __all__ = [
     "finite_map_value",
     "gibbs_duality_diagnostics",
     "inspect_family",
+    "inspect_ontology",
     "inspect_theorem",
     "inspect_topic",
     "load_packaged_formalism_query",

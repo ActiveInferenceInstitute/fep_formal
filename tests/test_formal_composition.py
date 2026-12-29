@@ -134,6 +134,8 @@ def test_formal_module_manifest_is_the_single_explicit_resource_roster() -> None
         "adaptive_value.lean",
         "inventory_control.lean",
         "agency_witness.lean",
+        "state_resolution.lean",
+        "generalized_inference.lean",
     )
     released_composition_resources = (
         "compositions/core.lean",
@@ -233,6 +235,8 @@ def test_formal_module_manifest_is_the_single_explicit_resource_roster() -> None
         "FEP.AdaptiveValue",
         "FEP.InventoryControl",
         "FEP.AgencyWitness",
+        "FEP.StateResolution",
+        "FEP.GeneralizedInference",
         *("FEPComposed",) * len(released_composition_resources),
         "FEPComposed.FiniteScientificImplications",
         "FEPComposed.FinitePolicyAction",

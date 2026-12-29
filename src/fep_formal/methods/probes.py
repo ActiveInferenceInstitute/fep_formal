@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterator, Sequence
+import re
+from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from decimal import (
     ROUND_HALF_EVEN,
@@ -18,7 +19,7 @@ from decimal import (
 from fractions import Fraction
 from numbers import Real
 from sys import float_info
-from typing import Any
+from typing import Any, NamedTuple
 
 from fep_formal._paths import FepFormalError
 
@@ -1435,6 +1436,414 @@ def finite_channel_information(
     if information <= 8 * math.ulp(1.0):
         return _channel_information_decimal(active)
     return information
+
+
+# Exact one-step state-resolution experiments. Keep the arithmetic
+# independent of the producer's within-cell KL formula. Live file custody
+# and Lean code generation belong to the optional checkout tools.
+_RESOLUTION_CASES = frozenset(
+    {
+        "partition-posterior",
+        "partition-mismatch",
+        "partition-predictive",
+        "overlap-blind",
+        "overlap-revealing",
+        "overlap-asymmetric",
+        "null-cell",
+        "revealing-optimum",
+    }
+)
+_RESOLUTION_CONVENTION = {
+    "cost": "minimize",
+    "units": "nats",
+    "difference": "coarse-minus-fine",
+    "future_steps": 1,
+    "policy_mass": "1",
+    "channel_axes": ["state", "report"],
+    "grouping_axes": ["state", "cell"],
+    "lift": "predictive-bayes-reverse",
+    "certificate": "log(ratio)/denominator",
+}
+
+# A linear combination of logs. The replay operates on sums of log masses.
+# The producer instead encodes conditional divergences as products of ratios.
+_LogTerms = tuple[tuple[Fraction, Fraction], ...]
+_RationalLaw = tuple[Fraction, ...]
+_RationalKernel = tuple[_RationalLaw, ...]
+
+
+def _exact_require(condition: bool, message: str) -> None:
+    if not condition:
+        raise BoundaryProbeError(message)
+
+
+def _exact_keys(obj: object, fields: Collection[str], where: str) -> None:
+    _exact_require(
+        isinstance(obj, dict) and obj.keys() == set(fields),
+        f"unexpected fields in {where}",
+    )
+
+
+def _exact_mass(text: str, *, limit: int = 16) -> Fraction:
+    _exact_require(
+        isinstance(text, str) and len(text) <= limit,
+        "expected a bounded rational string",
+    )
+    _exact_require(bool(re.fullmatch(r"[0-9]+(?:/[1-9][0-9]*)?", text)), "bad rational")
+    value = Fraction(text)
+    _exact_require(str(value) == text, "unreduced rational")
+    return value
+
+
+def _exact_law(values: object, *, joint: bool = False) -> _RationalLaw:
+    if not isinstance(values, list) or not 1 <= len(values) <= 16:
+        raise BoundaryProbeError("invalid alphabet size")
+    row = tuple(_exact_mass(value) for value in values)
+    mass = sum(row)
+    _exact_require(0 < mass <= 1 if joint else mass == 1, "invalid total mass")
+    return row
+
+
+def _exact_channel(values: object, rows: int, cols: int) -> _RationalKernel:
+    if not isinstance(values, list) or len(values) != rows:
+        raise BoundaryProbeError("wrong number of state rows")
+    table = tuple(map(_exact_law, values))
+    _exact_require(
+        all(len(row) == cols for row in table), "incompatible matrix columns"
+    )
+    return table
+
+
+def _negate_terms(terms: _LogTerms) -> _LogTerms:
+    return tuple((-w, y) for w, y in terms)
+
+
+def _cross_terms(law: _RationalLaw, reference: _RationalLaw) -> _LogTerms:
+    terms = tuple((-w, p) for w, p in zip(law, reference, strict=True) if w)
+    _exact_require(all(p for _, p in terms), "positive mass outside reference support")
+    return terms
+
+
+def _kl_terms(law: _RationalLaw, reference: _RationalLaw) -> _LogTerms:
+    return _cross_terms(law, reference) + _negate_terms(_cross_terms(law, law))
+
+
+def _exact_push(law: _RationalLaw, channel: _RationalKernel) -> _RationalLaw:
+    return tuple(
+        sum((w * p for w, p in zip(law, column, strict=True)), Fraction(0))
+        for column in zip(*channel, strict=True)
+    )
+
+
+def _information_terms(law: _RationalLaw, channel: _RationalKernel) -> _LogTerms:
+    """I(state, report) via the joint and product of marginals."""
+    reports = _exact_push(law, channel)
+    joint = tuple(w * p for w, row in zip(law, channel, strict=True) for p in row)
+    product = tuple(w * p for w in law for p in reports)
+    return _kl_terms(joint, product)
+
+
+def _cost_terms(
+    j: _RationalLaw,
+    q: _RationalLaw,
+    r: _RationalLaw,
+    a: _RationalKernel,
+    u: _RationalLaw,
+    c: _RationalLaw,
+) -> dict[str, _LogTerms]:
+    # Posterior KL plus surprisal, then pragmatic cost minus information.
+    e = sum(j, Fraction(0))
+    posterior = tuple(x / e for x in j)
+    past = _kl_terms(q, posterior) + ((Fraction(-1), e),)
+
+    def future(w: _RationalLaw) -> _LogTerms:
+        return _cross_terms(_exact_push(w, a), c) + _negate_terms(
+            _information_terms(w, a)
+        )
+
+    return {"VFE": past, "EFE": future(r), "GFE": past + _kl_terms(u, r) + future(u)}
+
+
+def _check_log_product(terms: _LogTerms, cert: dict[str, Any], field: str) -> None:
+    """Clear denominators once and check the rational product is exactly one."""
+    _exact_keys(cert, ("ratio", "denominator"), field)
+    d = cert["denominator"]
+    _exact_require(
+        type(d) is int and 1 <= d <= 1_000_000, f"{field}: invalid denominator"
+    )
+    x = _exact_mass(cert["ratio"], limit=7400)
+    _exact_require(x > 0, f"{field}: nonpositive product")
+    # Group by base to cancel repeated masses before forming any large powers.
+    weights: dict[Fraction, Fraction] = {x: Fraction(-1, d)}
+    for w, base in terms:
+        weights[base] = weights.get(base, Fraction(0)) + w
+    weights = {base: w for base, w in weights.items() if w and base != 1}
+    scale = 1
+    for w in weights.values():
+        scale = math.lcm(scale, w.denominator)
+        _exact_require(scale <= 10_000_000, f"{field}: exponent budget exceeded")
+    budget = 100_000
+    product = Fraction(1)
+    for base, w in weights.items():
+        exponent = int(scale * w)
+        budget -= abs(exponent) * max(
+            base.numerator.bit_length(), base.denominator.bit_length()
+        )
+        _exact_require(budget >= 0, f"{field}: product budget exceeded")
+        product *= base**exponent
+    _exact_require(product == 1, f"{field}: exact product mismatch")
+
+
+def _check_posterior_gain(
+    prior: _RationalLaw, channel: _RationalKernel, gain: dict[str, Any]
+) -> None:
+    _exact_keys(gain, ("reports", "mean_kl"), "posterior gain")
+    reports = []
+    for col, mass in zip(
+        zip(*channel, strict=True), _exact_push(prior, channel), strict=True
+    ):
+        posterior = (
+            [str(x * y / mass) for x, y in zip(prior, col, strict=True)]
+            if mass
+            else None
+        )
+        reports.append({"mass": str(mass), "posterior": posterior})
+    _exact_require(
+        reports == gain["reports"],
+        "incorrect posterior or impossible-report convention",
+    )
+    _check_log_product(
+        _information_terms(prior, channel), gain["mean_kl"], "mutual information"
+    )
+
+
+class _ResolutionExperiment(NamedTuple):
+    joint: _RationalLaw
+    recognition: _RationalLaw
+    prediction: _RationalLaw
+    sensor: _RationalKernel
+    candidate: _RationalLaw
+    preference: _RationalLaw
+    grouping: _RationalKernel
+    expansion: _RationalKernel
+
+
+def _resolution_inputs(case: dict[str, Any]) -> _ResolutionExperiment:
+    """Validate axes and probabilities and reconstruct the Bayesian lift."""
+    _exact_keys(case, ("inputs", "costs", "posterior_gain"), "example")
+    x = case["inputs"]
+    _exact_keys(
+        x,
+        (
+            "joint",
+            "recognition",
+            "prediction",
+            "channel",
+            "candidate",
+            "preference",
+            "grouping",
+        ),
+        "inputs",
+    )
+    j = _exact_law(x["joint"], joint=True)
+    q, r, b, c = (
+        _exact_law(x[name])
+        for name in ("recognition", "prediction", "candidate", "preference")
+    )
+    _exact_require(len(j) == len(q) == len(r), "state alphabet mismatch")
+    _exact_require(all(c), "preferences must be positive")
+    a = _exact_channel(x["channel"], len(r), len(c))
+    group = _exact_channel(x["grouping"], len(r), len(b))
+    t = _exact_push(r, group)
+    _exact_require(
+        all(not mass or base for mass, base in zip(b, t, strict=True)),
+        "positive mass outside reference support",
+    )
+    reverse = tuple(
+        tuple(w * row[z] / p for w, row in zip(r, group, strict=True)) if p else r
+        for z, p in enumerate(t)
+    )
+    return _ResolutionExperiment(j, q, r, a, b, c, group, reverse)
+
+
+def _replay_case(case: dict[str, Any]) -> dict[str, Any]:
+    """Score both experiments in isolation and compare every certificate."""
+    j, q, r, a, b, c, group, reverse = _resolution_inputs(case)
+    t = _exact_push(r, group)
+    pooled = tuple(_exact_push(row, a) for row in reverse)
+    u = _exact_push(b, reverse)
+    _exact_require(_exact_push(t, reverse) == r, "prediction failed to round-trip")
+    _exact_require(
+        _exact_push(t, pooled) == _exact_push(r, a)
+        and _exact_push(b, pooled) == _exact_push(u, a),
+        "report drift",
+    )
+    fine = _cost_terms(j, q, r, a, u, c)
+    coarse = _cost_terms(_exact_push(j, group), _exact_push(q, group), t, pooled, b, c)
+    changes = {k: coarse[k] + _negate_terms(fine[k]) for k in fine}
+    # Components by data-processing differences, independently of the
+    # producer's within-cell posterior and likelihood ratios.
+    components = {
+        "observed_kl": _negate_terms(changes["VFE"]),
+        "predictive_information": _information_terms(r, a)
+        + _negate_terms(_information_terms(t, pooled)),
+        "candidate_information": _information_terms(u, a)
+        + _negate_terms(_information_terms(b, pooled)),
+        "state_kl_loss": _kl_terms(b, t) + _negate_terms(_kl_terms(u, r)),
+    }
+    expected = {
+        "fine": fine,
+        "coarse": coarse,
+        "components": components,
+        "coarse_minus_fine": changes,
+    }
+    costs = case["costs"]
+    _exact_keys(costs, expected, "costs")
+    for block, entries in expected.items():
+        _exact_keys(costs[block], entries, block)
+        for label, value in entries.items():
+            _check_log_product(value, costs[block][label], block + "." + label)
+    _check_posterior_gain(r, a, case["posterior_gain"])
+    evidence = sum(j, Fraction(0))
+    posterior = tuple(w / evidence for w in j)
+
+    def occupied(rows: _RationalKernel) -> list[list[str] | None]:
+        # A zero-mass cell has no distinguished conditional distribution.
+        return [
+            list(map(str, row)) if mass else None
+            for row, mass in zip(rows, t, strict=True)
+        ]
+
+    return {
+        **case,
+        "derived": {
+            "evidence": str(evidence),
+            "posterior": list(map(str, posterior)),
+            "coarse_posterior": list(map(str, _exact_push(posterior, group))),
+            "coarse_recognition": list(map(str, _exact_push(q, group))),
+            "coarse_prediction": list(map(str, t)),
+            "bayes_reverse": occupied(reverse),
+            "coarse_sensor": occupied(pooled),
+            "fine_candidate": list(map(str, u)),
+            "predicted_reports": list(map(str, _exact_push(r, a))),
+            "candidate_reports": list(map(str, _exact_push(u, a))),
+        },
+    }
+
+
+def _compare_cases(examples: dict[str, Any]) -> dict[str, Any]:
+    """Cross-case invariants and exact counterexamples used in the guide."""
+    negative, positive = (
+        examples[k] for k in ("partition-mismatch", "partition-posterior")
+    )
+    for key in negative["inputs"]:
+        if key != "recognition":
+            _exact_require(
+                negative["inputs"][key] == positive["inputs"][key],
+                "uncontrolled partition comparison",
+            )
+    for case, sign in ((negative, -1), (positive, 1)):
+        changes = case["costs"]["coarse_minus_fine"]
+        _exact_require(
+            sign * (_exact_mass(changes["GFE"]["ratio"]) - 1) > 0,
+            "GFE reversal missing",
+        )
+        _exact_require(_exact_mass(changes["EFE"]["ratio"]) > 1, "EFE increase missing")
+    blind, perfect = (examples[k] for k in ("overlap-blind", "overlap-revealing"))
+    _exact_require(
+        [r["mass"] for r in blind["posterior_gain"]["reports"]]
+        == [r["mass"] for r in perfect["posterior_gain"]["reports"]],
+        "unmatched report laws",
+    )
+    for case, bits in ((blind, 0), (perfect, 1)):
+        _check_log_product(
+            ((Fraction(bits), Fraction(2)),),
+            case["posterior_gain"]["mean_kl"],
+            "bit experiment",
+        )
+        _check_log_product(
+            ((Fraction(1), Fraction(2)),),
+            case["costs"]["components"]["state_kl_loss"],
+            "cell loss",
+        )
+    case = examples["revealing-optimum"]
+    inputs = case["inputs"]
+    _exact_require(
+        inputs["channel"] == inputs["grouping"] == [["1", "0"], ["0", "1"]],
+        "expected perfect sensor",
+    )
+    a, r, c = (
+        _exact_law(inputs[name]) for name in ("candidate", "prediction", "preference")
+    )
+    # With a perfect sensor the fixed point is proportional to sqrt(r_i c_i).
+    # Check by squaring ratios over strictly positive atoms, without square roots.
+    _exact_require(
+        all(a)
+        and all(r)
+        and all(c)
+        and len({x * x / (y * z) for x, y, z in zip(a, r, c, strict=True)}) == 1,
+        "candidate is not a fixed point",
+    )
+    fine = case["costs"]["fine"]
+    improvement = tuple(
+        (Fraction(sign, fine[key]["denominator"]), _exact_mass(fine[key]["ratio"]))
+        for key, sign in (("VFE", 1), ("EFE", 1), ("GFE", -1))
+    )
+    _check_log_product(
+        improvement, {"ratio": "9/8", "denominator": 1}, "optimum improvement"
+    )
+    # A two-policy extension. Identical future problems cancel from the odds.
+    # Verify the proposed exp(-past) ratios via rational products first.
+    masses = {}
+    factors = {"fine": Fraction(1, 4), "coarse": Fraction(1, 2)}
+    for level, factor in factors.items():
+        terms: list[tuple[Fraction, Fraction]] = []
+        for case, sign in ((positive, 1), (negative, -1)):
+            v = case["costs"][level]["VFE"]
+            terms.append((Fraction(sign, v["denominator"]), _exact_mass(v["ratio"])))
+        _check_log_product(
+            tuple(terms),
+            {"ratio": str(factor), "denominator": 1},
+            f"{level} policy odds",
+        )
+        odds = Fraction(3) * factor
+        masses[level] = str(odds / (1 + odds))
+    return {
+        "trial": "partition-mismatch",
+        "alternative": "partition-posterior",
+        "habit_mass": "3/4",
+        "odds_multipliers": {key: str(x) for key, x in factors.items()},
+        "optimal_trial_mass": masses,
+        "theorem": "FEP.GeneralizedInference.common_future_minimum",
+    }
+
+
+def _resolution_examples(
+    convention: object, examples: dict[str, Any]
+) -> dict[str, Any]:
+    """Recompute all fixed experiments from the exchange, without a sibling checkout."""
+    _exact_require(
+        isinstance(convention, dict)
+        and convention == _RESOLUTION_CONVENTION
+        and type(convention["future_steps"]) is int,
+        "unsupported resolution convention",
+    )
+    _exact_keys(examples, _RESOLUTION_CASES, "resolution examples")
+    checked = {name: _replay_case(case) for name, case in sorted(examples.items())}
+    return {
+        "convention": convention,
+        "cases": checked,
+        "verified_products": sum(
+            1 + sum(len(block) for block in case["costs"].values())
+            for case in checked.values()
+        ),
+        "joint_policy": _compare_cases(examples),
+        "scope": (
+            "Exact arithmetic for one policy and one future step per record. "
+            "Null rows have no distinguished posterior. The two-policy comparison "
+            "adds a habit supplied by FEP_Formal. No native compiler or live source check runs."
+        ),
+    }
 
 
 def evaluate_boundary_probes() -> list[dict[str, Any]]:

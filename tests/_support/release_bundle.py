@@ -126,7 +126,7 @@ def _valid_contents(payload: dict[str, bytes]) -> dict[str, bytes]:
         },
         "formalism": {
             "relations": 156,
-            "capabilities": 50,
+            "capabilities": 51,
             "formal_modules": 1,
             "numerical_witnesses": 22,
         },

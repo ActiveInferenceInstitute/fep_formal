@@ -30,6 +30,8 @@ EXACT_IMPORTS = (
     "FepSketches.controlled_markov",
     "FepSketches.decision_risk",
     "FepSketches.finite_posterior_learning",
+    "FepSketches.families.core_active_inference",
+    "FepSketches.families.core_free_energy",
 )
 
 
@@ -197,12 +199,16 @@ def test_same_depth_tree_gibbs_law_reuses_normalized_control_posterior() -> None
     assert "controlPosterior_sum_one" in normalization
 
 
-def test_leaf_keeps_epistemic_and_total_efe_garbling_out_of_scope() -> None:
+def test_leaf_identifies_information_gain_without_a_total_efe_garbling_claim() -> None:
     source = COMPOSITION.read_text(encoding="utf-8")
     uncommented = lean_code_without_comments(source)
     prose = re.sub(r"\s+", " ", source)
 
-    assert "No finite-to-native mutual-information bridge is maintained" in prose
+    gain = _declaration(source, "fep041_expectedInformationGain_eq_epistemicValue")
+    assert "fep_fep041.FEP041.fep041_expectedInformationGain" in gain
+    assert "bayesReverse (predictedState model policy)" in gain
+    assert "ENNReal.ofReal (epistemicValue model policy)" in gain
+    assert "lintegral_posterior_klDiv_eq_mutualInformation" in gain
     assert "The H1.3 posterior enters tree recursion through a finite index" in prose
     assert "Absorbing successors expose the one-step bound" in prose
     assert "No shared reward carrier relates Bellman reward to EFE" in prose
@@ -218,6 +224,9 @@ def test_leaf_keeps_epistemic_and_total_efe_garbling_out_of_scope() -> None:
     assert not re.search(r"\b(?:structure|def)\s+PolicyTree\b", uncommented)
     assert not re.search(r"\bstructure\s+ActionInterface\b", uncommented)
     assert tuple(re.findall(r"(?m)^theorem ([A-Za-z0-9_']+)", uncommented)) == (
+        "fep002_vfe_ne_top_iff",
+        "fep002_vfe_eq_ofReal_iff",
+        "fep041_expectedInformationGain_eq_epistemicValue",
         "vfeGap_eq_finiteKL_recognition_posterior",
         "finiteTreeGibbsPosterior_sum_one",
         "selectedBeliefInterpret_learned_exact",

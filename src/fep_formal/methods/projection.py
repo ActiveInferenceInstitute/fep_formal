@@ -16,6 +16,42 @@ def _cell(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
+def _ontology_markdown(index: Mapping[str, Any]) -> list[str]:
+    lines = [
+        "",
+        "## Active Inference Ontology",
+        "",
+        index["scope"],
+        "",
+        index["attribution"],
+        "",
+        f"Release `{index['release']}`, export SHA-256 `{index['export_sha256']}`.",
+        (
+            f"The exchange connects {len(index['links'])} stable IDs to "
+            f"{index['declaration_count']} distinct source declarations."
+        ),
+        "",
+        (
+            "Run `fep-formal methods ontology TERM_ID` for all declarations and "
+            "`fep-formal methods theorem QUALIFIED_NAME` for the exact statement."
+        ),
+        "",
+        (
+            "Use `fep-formal methods ontology --example overlap-asymmetric` "
+            "to trace one calculation. [Compare eight experiments](mathematical-map.html#resolution) "
+            "or [vary the policy prior](mathematical-map.html#policy-comparison)."
+        ),
+        "",
+        "| Published ID | Role | Scope | First declaration |",
+        "| --- | --- | --- | --- |",
+    ]
+    for key, row in index["links"].items():
+        lines.append(
+            f"| `{key}` | {row['role']} | {_cell(row['scope'])} | `{row['declarations'][0]}` |"
+        )
+    return lines
+
+
 def render_markdown(model: Mapping[str, Any]) -> str:
     """Project all family axes and every canonical review without truncating assumptions."""
     counts = model["counts"]
@@ -166,6 +202,8 @@ def render_markdown(model: Mapping[str, Any]) -> str:
         lines.append(
             f"| {family} | {first['family']} | {first['shared_domains']} / {first['union_domains']} |"
         )
+    if model.get("ontology"):
+        lines.extend(_ontology_markdown(model["ontology"]))
     lines.extend(["", "## Numerical boundary probes", ""])
     for probe in model["numerical_probes"]:
         lines.extend(
