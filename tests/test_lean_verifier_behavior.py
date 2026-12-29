@@ -320,9 +320,11 @@ def test_sorry_detection_and_result_count_use_the_same_lean_mask(
     "source",
     [
         "def sorry' : Nat := 1\nexample : sorry' = 1 := rfl",
-        "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-        "def demo (ref : Syntax) : MetaM Unit :=\n"
-        '  throwErrorAt ref (toMessageData "value {(sorry : Nat)}")\n',
+        (
+            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+            "def demo (ref : Syntax) : MetaM Unit :=\n"
+            '  throwErrorAt ref (toMessageData "value {(sorry : Nat)}")\n'
+        ),
         'def note := r#"quote "\nimport Foo\n{sorry}"#\n',
     ],
 )
@@ -360,38 +362,48 @@ def test_catalogue_accepts_identifiers_and_literal_sorry(
     ("source", "occurrences", "compiler_warning"),
     [
         (
-            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-            "def demo (ref : Syntax) : MetaM Unit :=\n"
-            '  throwErrorAt ref "value {(sorry : Nat)}"\n',
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (ref : Syntax) : MetaM Unit :=\n"
+                '  throwErrorAt ref "value {(sorry : Nat)}"\n'
+            ),
             1,
             False,
         ),
         (
-            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-            "def demo : MetaM Unit :=\n"
-            '  throwErrorAt .missing "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n',
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo : MetaM Unit :=\n"
+                '  throwErrorAt .missing "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n'
+            ),
             1,
             False,
         ),
         (
-            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-            "def demo (refs : Syntax × Syntax) : MetaM Unit :=\n"
-            '  throwErrorAt refs.1 "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n',
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (refs : Syntax × Syntax) : MetaM Unit :=\n"
+                '  throwErrorAt refs.1 "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n'
+            ),
             1,
             False,
         ),
         (
-            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-            "def demo (refs : Syntax × (Syntax × Syntax)) : MetaM Unit :=\n"
-            '  throwErrorAt refs.2.1 "value {(sorry : Nat)}"\n',
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (refs : Syntax × (Syntax × Syntax)) : MetaM Unit :=\n"
+                '  throwErrorAt refs.2.1 "value {(sorry : Nat)}"\n'
+            ),
             1,
             False,
         ),
         (
-            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
-            "def demo : MetaM Unit := do\n"
-            '  trace[Meta.synthInstance] "{(sorry : Nat)} and {(sorry : Nat)}"\n'
-            "  pure ()\n",
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo : MetaM Unit := do\n"
+                '  trace[Meta.synthInstance] "{(sorry : Nat)} and {(sorry : Nat)}"\n'
+                "  pure ()\n"
+            ),
             2,
             False,
         ),
