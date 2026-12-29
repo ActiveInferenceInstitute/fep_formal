@@ -46,8 +46,8 @@ Institute repositories without touching this project's own content. The schema i
 
 ## Links
 
-- **github:** https://github.com/ActiveInferenceInstitute/fep_formal
-- **website:** https://www.activeinference.org
+- **github:** <https://github.com/ActiveInferenceInstitute/fep_formal>
+- **website:** <https://www.activeinference.org>
 
 ## Validate
 
