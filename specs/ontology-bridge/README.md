@@ -448,6 +448,34 @@ and the qualified-name map to owner, statement and variable context.
 Rebuild package resources and the [mathematical map](../../docs/research/mathematical-methods.md).
 Retain the previous acceptance evidence.
 
+### Trace a term through a native declaration audit
+
+After building `FepSketches`, run the declaration audit and supply its
+receipt to the replay. Choose a fresh output path for each run.
+
+```sh
+uv run --locked python scripts/audit_formalisms.py --receipt output/ontology-audit.json
+uv run --locked python specs/ontology-bridge/replay.py --formalism-audit output/ontology-audit.json
+```
+
+The second command validates the entire receipt against the current Lean
+sources, module projections, toolchain, Mathlib revision and permitted
+axioms. It then joins the reviewed terms to declaration evidence by exact
+qualified name. For example, follow `formalism_audit.terms["term-policy"]`
+to `formalism_audit.declarations["FEP.GeneralizedInference.total_gap"]`.
+The record gives the owning module, source roles and axioms. A shared
+theorem has one record even when several terms cite it. A missing witness
+fails the replay. The output identifies both the receipt bytes and the
+reviewed assignments by SHA-256.
+
+Combine this option with `--ontology-root` to check both repositories.
+Receipt validation checks consistency with current sources. It cannot
+authenticate who ran Lean or establish that an ontology definition is
+equivalent to a formal statement. Run the audit yourself to obtain fresh
+compiler evidence.
+
+### Check the examples in Lean
+
 The serial tests build on the Lean workspace and import the public
 theorems in a separate consumer. The [probe generator](lean_probe.py)
 also turns the eight reviewed experiments into Lean terms. For each one,

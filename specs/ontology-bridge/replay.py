@@ -16,6 +16,7 @@ from fep_formal.methods.probes import _RESOLUTION_CASES as CASES
 from fep_formal.methods.probes import _exact_keys as _keys
 from fep_formal.methods.probes import _exact_require as require
 from fep_formal.verification._jsonutil import load_strict_json
+from fep_formal.verification.formalism_audit import _validated_formalism_audit
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "specs/ontology-bridge/fixtures/formal-exchange.json"
@@ -195,7 +196,39 @@ def reviewed_exchange(root=ROOT):
     return raw, index, exchange
 
 
-def audit(root=ROOT, ontology_root=None):
+def _linked_evidence(index, snapshot):
+    """Use the term assignment, never a topic ID or a lexical match, to join evidence."""
+    terms = {
+        key: {field: row[field] for field in ("role", "scope", "declarations")}
+        for key, row in index["links"].items()
+    }
+    names = {name for row in terms.values() for name in row["declarations"]}
+    require(len(names) == index["declaration_count"], "link count mismatch")
+    data = snapshot.payload
+    records = {
+        row["declaration"]: row
+        for row in data["declaration_evidence"]
+        if row["declaration"] in names
+    }
+    require(
+        names == records.keys(),
+        f"declarations missing from formalism audit: {sorted(names - records.keys())}",
+    )
+    return {
+        "receipt_sha256": snapshot.sha256,
+        "bindings_sha256": index["bindings_sha256"],
+        "source_sha256": data["source_sha256"],
+        "lean_toolchain": data["lean_toolchain"],
+        "lean_version": data["lean_version"],
+        "mathlib_revision": data["mathlib_revision"],
+        "axiom_policy_version": data["axiom_policy_version"],
+        "declarations_resolved": data["declarations_resolved"],
+        "terms": terms,
+        "declarations": records,
+    }
+
+
+def audit(root=ROOT, ontology_root=None, *, formalism_audit=None):
     raw, index, exchange = reviewed_exchange(root)
     experiments = index["experiments"]
     results = {}
@@ -210,6 +243,11 @@ def audit(root=ROOT, ontology_root=None):
             "information_gain": case["posterior_gain"]["mean_kl"],
         }
     live = _check_live(ontology_root, exchange) if ontology_root is not None else None
+    evidence = {}
+    if formalism_audit is not None:
+        snapshot, errors = _validated_formalism_audit(formalism_audit, root)
+        require(snapshot is not None, "; ".join(errors[:5]))
+        evidence["formalism_audit"] = _linked_evidence(index, snapshot)
     require(
         contained_file(root, FIXTURE).read_bytes() == raw,
         "exchange changed while reading",
@@ -222,12 +260,18 @@ def audit(root=ROOT, ontology_root=None):
         "gnn_revision": index["gnn_revision"],
         "terms": len(index["links"]),
         "declarations": index["declaration_count"],
+        **evidence,
         "live_check": live,
         "examples": results,
         "verified_products": experiments["verified_products"],
         "joint_policy": experiments["joint_policy"],
         "optimum_improvement": {"ratio": "9/8", "denominator": 1},
-        "scope": "Exact finite calculations and source checks only. No native build, semantic equivalence or execution provenance.",
+        "scope": (
+            "Exact finite calculations and validation of supplied declaration evidence. "
+            "No new Lean run, semantic equivalence or execution provenance."
+            if evidence
+            else "Exact finite calculations and source checks only. No native build, semantic equivalence or execution provenance."
+        ),
     }
 
 
@@ -238,11 +282,21 @@ def main(argv=None):
         type=Path,
         help="also check a local ontology checkout as data",
     )
+    parser.add_argument(
+        "--formalism-audit",
+        type=Path,
+        help="validate a local declaration audit and join every linked theorem to its axiom evidence",
+    )
     args = parser.parse_args(argv)
     try:
         print(
             json.dumps(
-                audit(ontology_root=args.ontology_root), indent=2, sort_keys=True
+                audit(
+                    ontology_root=args.ontology_root,
+                    formalism_audit=args.formalism_audit,
+                ),
+                indent=2,
+                sort_keys=True,
             )
         )
     except (ValueError, OSError, KeyError, TypeError, ArithmeticError) as exc:

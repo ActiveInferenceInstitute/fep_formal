@@ -62,6 +62,42 @@ def test_mathlib_revision_rejects_ambiguous_or_malformed_manifests(
     assert toolchain.resolved_mathlib_revision(tmp_path) == ""
 
 
+@pytest.mark.parametrize("key", ["name", "inputRev", "rev", "packages"])
+def test_mathlib_manifest_rejects_duplicate_fields_even_if_values_agree(
+    tmp_path: Path, key: str
+) -> None:
+    package = {"name": "mathlib", "inputRev": "v4.37.1", "rev": "a" * 40}
+    valid = json.dumps({"packages": [package]})
+    raw = valid.replace(
+        f'"{key}": ', f'"{key}": {json.dumps(package.get(key, [package]))}, "{key}": '
+    )
+    assert json.loads(raw) == json.loads(valid) and raw != valid
+    (tmp_path / "lake-manifest.json").write_text(raw, encoding="utf-8")
+    assert toolchain.mathlib_tag_from_lake_manifest(tmp_path) is None
+    assert toolchain.resolved_mathlib_revision(tmp_path) == ""
+    identity = toolchain.toolchain_identity(tmp_path)
+    assert identity["mathlib_tag"] == identity["mathlib_revision"] == ""
+
+
+def test_mathlib_fallback_tag_and_revision_use_one_read(tmp_path, monkeypatch):
+    manifest = tmp_path / "lake-manifest.json"
+    package = {"name": "mathlib", "inputRev": "v4.37.1", "rev": "a" * 40}
+    manifest.write_text(json.dumps({"packages": [package]}), encoding="utf-8")
+    original_read = Path.read_text
+
+    def read_then_replace(path, *args, **kwargs):
+        text = original_read(path, *args, **kwargs)
+        if path == manifest:
+            manifest.write_text("{}", encoding="utf-8")
+        return text
+
+    monkeypatch.setattr(Path, "read_text", read_then_replace)
+    identity = toolchain.toolchain_identity(tmp_path)
+    assert identity["mathlib_tag"] == package["inputRev"]
+    assert identity["mathlib_revision"] == package["rev"]
+    assert original_read(manifest) == "{}"
+
+
 def test_writable_elan_home_honors_an_explicit_override(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -265,7 +265,7 @@ def test_current_post_h3_terminal_is_still_refused_without_mutation(
 
 @pytest.mark.parametrize(
     "tamper",
-    ("none", "append", "ceiling", "exception", "rule", "setuptools", "mixed"),
+    ("none", "append", "ceiling", "exception", "audit", "rule", "setuptools", "mixed"),
 )
 def test_function_ratchet_metadata_reversal_authenticates_complete_profile(
     tamper: str, monkeypatch: pytest.MonkeyPatch
@@ -307,6 +307,8 @@ def test_function_ratchet_metadata_reversal_authenticates_complete_profile(
             ),
             "ceiling": live.replace(b"max-statements = 100", b"max-statements = 101"),
             "exception": live + b'"tests/extra.py" = ["PLR0915"]\n',
+            "audit": live
+            + b'"src/fep_formal/verification/formalism_audit.py" = ["PLR0915"]\n',
             "rule": live.replace(
                 b'    "PLR0915", # statement complexity;',
                 b'    "PLR0914", # statement complexity;',

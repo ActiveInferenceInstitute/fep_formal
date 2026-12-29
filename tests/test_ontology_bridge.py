@@ -448,6 +448,7 @@ def test_product_verifier_refuses_inexact_or_unnormalized_problems():
 def test_portable_exchange_replays_every_example_and_all_checks():
     result = replay.audit()
     assert result["status"] == "ok"
+    assert "formalism_audit" not in result
     assert result["live_check"] is None
     assert result["examples"].keys() == replay.CASES
     assert result["verified_products"] == 112
@@ -459,6 +460,15 @@ def test_portable_exchange_replays_every_example_and_all_checks():
     blind = result["examples"]["overlap-blind"]
     assert blind["information_gain"]["ratio"] == "1"
     assert blind["coarse_minus_fine"]["GFE"]["ratio"] != "1"
+
+
+def test_replay_does_not_ignore_a_rejected_audit(tmp_path, capsys):
+    path = tmp_path / "audit.json"
+    path.write_bytes(b'{"complete":false,"complete":true}')
+    assert replay.main(["--formalism-audit", str(path)]) == 1
+    output = capsys.readouterr()
+    assert not output.out
+    assert "duplicate key complete" in json.loads(output.err)["message"]
 
 
 def test_policy_comparison_requires_common_future_and_the_stated_past_odds(exchange):

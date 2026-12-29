@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -90,6 +92,14 @@ def test_axiom_parser_preserves_primed_declaration_names() -> None:
             "'FEP.a' depends on axioms: [propext, ???]\n",
             "malformed axiom name for FEP.a: ???",
         ),
+        (
+            "'FEP.a' depends on axioms: [propext, propext]\n",
+            "duplicate axiom name for FEP.a",
+        ),
+        (
+            "'FEP.a' depends on axioms: [propext, ]\n",
+            "malformed axiom name for FEP.a: ",
+        ),
     ],
 )
 def test_axiom_parser_rejects_ambiguous_or_malformed_evidence(
@@ -98,6 +108,31 @@ def test_axiom_parser_rejects_ambiguous_or_malformed_evidence(
 ) -> None:
     _, errors = formalism_audit.parse_axiom_output(output, expected=("FEP.a",))
     assert expected_error in errors
+
+
+def test_axiom_parser_bounds_bad_records_and_continues_after_them() -> None:
+    limit = formalism_audit._MAX_AXIOM_RECORD_CHARS
+    output = (
+        "'" + "x" * limit + "' depends on axioms: [propext]\n"
+        "'FEP.long' depends on axioms: [\n" + (" , " * limit) + "]\n"
+        "'FEP.unexpected' depends on axioms: [" + "," * 500 + "]\n"
+        "'FEP.bad' depends on axioms: [" + "," * 500 + "]\n"
+        "'FEP.ok' does not depend on any axioms\n"
+    )
+    records, errors = formalism_audit.parse_axiom_output(
+        output, expected=("FEP.ok", "FEP.long", "FEP.bad")
+    )
+    assert records == {"FEP.ok": ()}
+    assert "oversized axiom evidence line" in errors
+    assert "oversized axiom list for FEP.long" in errors
+    assert "unexpected axiom evidence for FEP.unexpected" in errors
+    assert sum("malformed axiom name" in e for e in errors) == 1
+    assert len("".join(errors)) < 512
+    _, errors = formalism_audit.parse_axiom_output(
+        "\n".join(f"'FEP.{i}' depends on axioms: [,]" for i in range(500))
+    )
+    assert len(errors) == formalism_audit._MAX_AXIOM_ERRORS + 1
+    assert errors[-1] == "additional axiom errors omitted"
 
 
 def test_native_audit_rejects_duplicate_and_unknown_axiom_records(
@@ -148,6 +183,7 @@ def test_probe_resolves_primaries_and_prints_evidence_axioms() -> None:
         ("missing_axioms", 0, False, False, 0, False),
         ("unapproved_axiom", 0, False, False, 0, True),
         ("error", 1, False, False, 0, False),
+        ("diagnostic", 0, False, False, 0, False),
     ],
 )
 def test_native_audit_evaluation_is_fail_closed(
@@ -170,16 +206,21 @@ def test_native_audit_evaluation_is_fail_closed(
         stdout = ""
     elif variant == "error":
         stdout = "unknown constant\n"
+    stderr = (
+        "probe.lean:2:1: error: compiler diagnostic" if variant == "diagnostic" else ""
+    )
     monkeypatch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
     monkeypatch.setattr(
         formalism_audit,
         "run_process_group",
         lambda *args, **kwargs: subprocess.CompletedProcess(
-            args=args[0], returncode=returncode, stdout=stdout, stderr=""
+            args=args[0], returncode=returncode, stdout=stdout, stderr=stderr
         ),
     )
     result = formalism_audit.run_formalism_audit(PROJECT_ROOT)
     assert result.complete is complete
+    if variant == "diagnostic":
+        assert stderr in result.failure_reason
     assert result.sorry_ax_detected is sorry_ax
     assert len(result.warnings) == warning_count
     assert result.declaration_count >= len(BODIES)
@@ -188,6 +229,30 @@ def test_native_audit_evaluation_is_fail_closed(
     assert len(result.declaration_evidence) == result.declaration_count
     assert all(record.resolved is resolved for record in result.declaration_evidence)
     assert result.declarations_resolved == (result.declaration_count if resolved else 0)
+
+
+@pytest.mark.parametrize("drift", ["source", "projection"])
+def test_native_probe_refuses_drift_while_lean_runs(monkeypatch, drift):
+    monkeypatch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
+    original_digest = formalism_audit._source_digest(PROJECT_ROOT)
+    output = _complete_axiom_stdout()
+
+    def changed_during_probe(args, **kwargs):
+        if drift == "source":
+            monkeypatch.setattr(formalism_audit, "_source_digest", lambda _: "f" * 64)
+        else:
+            monkeypatch.setattr(
+                formalism_audit,
+                "formal_projection_drift",
+                lambda _: (Path("stale.lean"),),
+            )
+        return subprocess.CompletedProcess(args, 0, stdout=output, stderr="")
+
+    monkeypatch.setattr(formalism_audit, "run_process_group", changed_during_probe)
+    result = formalism_audit.run_formalism_audit(PROJECT_ROOT)
+    assert result.returncode == 0 and not result.complete
+    assert result.source_sha256 == original_digest
+    assert "changed during the audit" in result.failure_reason
 
 
 def test_missing_lake_is_an_explicit_audit_failure(
@@ -320,9 +385,9 @@ def test_declaration_evidence_records_preserve_semantic_source_roles(
     assert foundation.formal_module == "FepSketches.active_inference"
 
 
-def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+@pytest.fixture
+def audit_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """Use simulated compiler output only to exercise the receipt reader."""
     monkeypatch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
     monkeypatch.setattr(
         formalism_audit,
@@ -332,9 +397,15 @@ def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
         ),
     )
     result = formalism_audit.run_formalism_audit(PROJECT_ROOT)
-    receipt = formalism_audit.write_formalism_audit_receipt(
+    return formalism_audit.write_formalism_audit_receipt(
         tmp_path / "formalism-audit.json", result
     )
+
+
+def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
+    audit_fixture: Path,
+) -> None:
+    receipt = audit_fixture
     assert formalism_audit.validate_formalism_audit_receipt(receipt, PROJECT_ROOT) == ()
 
     payload = json.loads(receipt.read_text(encoding="utf-8"))
@@ -344,6 +415,129 @@ def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
     errors = formalism_audit.validate_formalism_audit_receipt(receipt, PROJECT_ROOT)
     assert "receipt source_sha256 does not match canonical owners" in errors
     assert "receipt declaration evidence does not match canonical closure" in errors
+
+
+def test_linked_audit_joins_only_reviewed_names_and_hashes_validated_bytes(
+    audit_fixture: Path,
+) -> None:
+    replay = import_module("specs.ontology-bridge.replay")
+    raw = audit_fixture.read_bytes()
+    payload = json.loads(raw)
+    result = replay.audit(formalism_audit=audit_fixture)
+    evidence = result["formalism_audit"]
+    _, index, _ = replay.reviewed_exchange()
+    assert evidence["receipt_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert evidence["bindings_sha256"] == index["bindings_sha256"]
+    assert evidence["source_sha256"] == payload["source_sha256"]
+    assert evidence["terms"].keys() == index["links"].keys()
+    names = set()
+    for key, row in index["links"].items():
+        assert evidence["terms"][key] == {
+            k: row[k] for k in ("scope", "role", "declarations")
+        }
+        names.update(row["declarations"])
+    assert len(names) == result["declarations"] == 74
+    assert evidence["declarations"] == {
+        r["declaration"]: r
+        for r in payload["declaration_evidence"]
+        if r["declaration"] in names
+    }
+    assert set(evidence["declarations"]) == names
+    snapshot, errors = formalism_audit._validated_formalism_audit(
+        audit_fixture, PROJECT_ROOT
+    )
+    assert snapshot is not None and not errors
+    audit_fixture.write_bytes(b'{"complete":true}')
+    assert replay._linked_evidence(index, snapshot) == evidence
+    index["links"]["term-policy"]["declarations"].append("FEP.imaginary")
+    index["declaration_count"] += 1
+    with pytest.raises(ValueError, match="missing from formalism audit.*FEP.imaginary"):
+        replay._linked_evidence(index, snapshot)
+
+
+def test_empty_receipt_revision_cannot_match_an_unavailable_pin(
+    audit_fixture: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = json.loads(audit_fixture.read_bytes())
+    payload["mathlib_revision"] = ""
+    audit_fixture.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(formalism_audit, "_mathlib_revision", lambda _: "")
+    errors = formalism_audit.validate_formalism_audit_receipt(
+        audit_fixture, PROJECT_ROOT
+    )
+    assert "receipt mathlib_revision does not match lake-manifest.json" in errors
+
+
+def test_audit_rejects_ambiguous_types_unhashable_names_and_hidden_lines(
+    audit_fixture: Path,
+) -> None:
+    payload = json.loads(audit_fixture.read_bytes())
+    payload["axiom_policy_version"] = True
+    payload["declaration_count"] = float(payload["declaration_count"])
+    payload["schema_version"] = 4.0
+    payload["verified"] = True
+    payload["declaration_evidence"][0]["declaration"] = []
+    payload["declaration_evidence"][1]["extra"] = {}
+    payload["axiom_output"][0] += "\nignored text"
+    audit_fixture.write_text(json.dumps(payload), encoding="utf-8")
+    snapshot, errors = formalism_audit._validated_formalism_audit(
+        audit_fixture, PROJECT_ROOT
+    )
+    assert snapshot is None
+    assert {
+        "receipt axiom_policy_version must be an integer",
+        "receipt declaration_count must be an integer",
+        "receipt schema_version must be an integer",
+        "receipt fields do not match the formalism audit schema",
+        "receipt record fields do not match the evidence schema",
+        "receipt declaration evidence does not match canonical closure",
+        "receipt axiom output is not in canonical form",
+    } <= set(errors)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"complete": false, "complete": true}',
+        b'{"declaration_evidence": [{"resolved": false, "resolved": true}]}',
+        b'{"returncode": NaN}',
+        b'{"name": "\xff"}',
+        b"[" * 2000,
+    ],
+)
+def test_invalid_audit_bytes_return_structured_errors(
+    tmp_path: Path, raw: bytes
+) -> None:
+    path = tmp_path / "bad.json"
+    path.write_bytes(raw)
+    errors = formalism_audit.validate_formalism_audit_receipt(path, PROJECT_ROOT)
+    assert len(errors) == 1 and errors[0].startswith(
+        "cannot read formalism audit receipt"
+    )
+
+
+def test_nested_arrays_cannot_be_a_receipt(tmp_path: Path) -> None:
+    path = tmp_path / "nested.json"
+    path.write_bytes(b"[" * 2000 + b"]" * 2000)
+    errors = formalism_audit.validate_formalism_audit_receipt(path, PROJECT_ROOT)
+    # JSON parsers differ in whether they reach the root type check.
+    assert errors in (
+        ("formalism audit receipt must be a JSON object",),
+        ("cannot read formalism audit receipt: JSON nesting exceeds the parser limit",),
+    )
+
+
+def test_audit_input_must_be_regular_and_bounded(tmp_path: Path) -> None:
+    target = tmp_path / "large"
+    with target.open("wb") as handle:
+        handle.truncate(formalism_audit._AUDIT_MAX_BYTES + 1)
+    errors = formalism_audit.validate_formalism_audit_receipt(target, PROJECT_ROOT)
+    assert len(errors) == 1 and "oversized" in errors[0]
+    link = tmp_path / "link"
+    link.symlink_to(target)
+    for path in (link, tmp_path, tmp_path / "missing"):
+        errors = formalism_audit.validate_formalism_audit_receipt(path, PROJECT_ROOT)
+        assert len(errors) == 1 and "regular file" in errors[0]
 
 
 def test_audit_receipt_validator_returns_structured_error_for_incomplete_root(

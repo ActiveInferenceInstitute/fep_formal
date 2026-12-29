@@ -598,10 +598,6 @@ _STATEMENT_DEBT = {
     ): 137,
     ("src/fep_formal/output/reporter.py", "_validate_full_completion"): 146,
     ("src/fep_formal/verification/_subprocess.py", "_Broker.run"): 168,
-    (
-        "src/fep_formal/verification/formalism_audit.py",
-        "validate_formalism_audit_receipt",
-    ): 118,
     ("tests/test_distribution.py", "_exercise_render_artifact_staging"): 247,
     (
         "tests/test_distribution_supplemental.py",

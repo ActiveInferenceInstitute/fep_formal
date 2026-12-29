@@ -144,7 +144,6 @@ max-statements = 100
 "src/fep_formal/output/release_bundle/_identity.py" = ["PLR0915"]
 "src/fep_formal/output/reporter.py" = ["PLR0915"]
 "src/fep_formal/verification/_subprocess.py" = ["PLR0915"]
-"src/fep_formal/verification/formalism_audit.py" = ["PLR0915"]
 "tests/test_distribution.py" = ["PLR0915"]
 "tests/test_distribution_supplemental.py" = ["PLR0915"]
 "tests/test_h3_reference_study.py" = ["PLR0915"]

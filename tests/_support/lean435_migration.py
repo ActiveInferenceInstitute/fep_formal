@@ -688,6 +688,12 @@ def function_ratchet_metadata_predecessor(live: bytes) -> bytes:
         previous = live.replace(
             exchange, exchange.replace(b'"data/formal-exchange.json", ', b""), 1
         )
+        # Only this earlier sealed profile exempted the audit reader from
+        # the statement limit. Leave an unrecognized profile untouched.
+        anchor = b'"src/fep_formal/verification/_subprocess.py" = ["PLR0915"]\n'
+        audit = b'"src/fep_formal/verification/formalism_audit.py" = ["PLR0915"]\n'
+        if audit not in previous and previous.count(anchor) == 1:
+            previous = previous.replace(anchor, anchor + audit, 1)
         candidate = function_ratchet_metadata_predecessor(previous)
         return live if candidate == previous else candidate
     if live.count(_SDIST_BACKEND_LINES) != 1:

@@ -8,7 +8,9 @@ import os
 import re
 import subprocess
 import tempfile
-from dataclasses import asdict, dataclass
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, fields
+from io import StringIO
 from pathlib import Path
 
 from fep_formal.catalogue.generation import fep_all_projection_drift
@@ -25,6 +27,7 @@ from fep_formal.formal import (
     formal_resource_relative_paths,
     formal_theorem_modules,
 )
+from fep_formal.verification._jsonutil import load_strict_json
 from fep_formal.verification._subprocess import run_process_group
 from fep_formal.verification._toolchain import (
     find_executable,
@@ -40,6 +43,11 @@ _DEPENDS_MARKER = "' depends on axioms: ["
 _NO_AXIOMS_MARKER = "' does not depend on any axioms"
 _AXIOM_POLICY_VERSION = 1
 _ALLOWED_AXIOMS = frozenset({"Classical.choice", "Quot.sound", "propext"})
+# The complete, indented v4 catalogue is about 1.5 MiB.
+_AUDIT_MAX_BYTES = 16 * 1024 * 1024
+# A trusted declaration normally has one line and at most three axioms.
+_MAX_AXIOM_RECORD_CHARS = 8192
+_MAX_AXIOM_ERRORS = 64
 _DIGEST_PATHS = (
     "config/catalogue_metadata.yaml",
     "config/theorem_maturity.yaml",
@@ -176,73 +184,89 @@ def _declaration_sources(
     }
 
 
+def _read_axiom_list(
+    first: str, lines: Iterator[str], declaration: str
+) -> tuple[str, ...]:
+    """Join wrapped lists in one pass. Stop at the first invalid token."""
+    pieces = [first]
+    size = len(first)
+    while "]" not in pieces[-1]:
+        line = next(lines, None)
+        if line is None:
+            raise ValueError(f"unterminated axiom list for {declaration}")
+        size += len(line)
+        if size > _MAX_AXIOM_RECORD_CHARS:
+            raise ValueError(f"oversized axiom list for {declaration}")
+        pieces.append(line.strip())
+    body, _, trailing = " ".join(pieces).partition("]")
+    if trailing.strip():
+        raise ValueError(f"trailing text in axiom evidence for {declaration}")
+    axioms = tuple(item.strip() for item in body.split(","))
+    for axiom in axioms:
+        if not _AXIOM_NAME_RE.fullmatch(axiom):
+            raise ValueError(f"malformed axiom name for {declaration}: {axiom}")
+    if len(set(axioms)) != len(axioms):
+        raise ValueError(f"duplicate axiom name for {declaration}")
+    return axioms
+
+
 def parse_axiom_output(
     output: str,
     *,
     expected: tuple[str, ...] | None = None,
 ) -> tuple[dict[str, tuple[str, ...]], tuple[str, ...]]:
-    """Parse Lean ``#print axioms`` evidence without ambiguous overwrites.
+    """Parse Lean ``#print axioms`` records, including wrapped lists and primes.
 
-    Lean may wrap long axiom lists and declaration names may end in primes.
-    A small line-oriented parser handles both forms while reporting duplicate,
-    unexpected, missing, unterminated, and malformed records fail closed.
+    An unknown, malformed or duplicate record always invalidates the probe.
+    Bound diagnostics even when replaying an untrusted receipt.
     """
     parsed: dict[str, tuple[str, ...]] = {}
     errors: list[str] = []
-    lines = output.splitlines()
-    index = 0
+    expected_set = set(expected) if expected is not None else None
 
-    def add_record(declaration: str, axioms: tuple[str, ...]) -> None:
+    def reject(message: str) -> None:
+        if len(errors) < _MAX_AXIOM_ERRORS:
+            errors.append(message[:512])
+        elif len(errors) == _MAX_AXIOM_ERRORS:
+            errors.append("additional axiom errors omitted")
+
+    lines = iter(StringIO(output, newline=None))
+    for raw in lines:
+        line = raw.strip()
+        if not line.startswith("'"):
+            continue
+        if len(line) > _MAX_AXIOM_RECORD_CHARS:
+            reject("oversized axiom evidence line")
+            continue
+        depends_at = line.rfind(_DEPENDS_MARKER)
+        empty_at = line.rfind(_NO_AXIOMS_MARKER)
+        if depends_at <= 0 and empty_at <= 0:
+            if "axiom" in line or "depend" in line:
+                reject(f"malformed axiom evidence line: {line}")
+            continue
+        declaration = line[1 : depends_at if depends_at > 0 else empty_at]
         if not declaration or declaration.strip() != declaration:
-            errors.append(f"malformed declaration in axiom evidence: {declaration!r}")
-            return
-        if declaration in parsed:
-            errors.append(f"duplicate axiom evidence for {declaration}")
-            return
-        parsed[declaration] = axioms
-
-    while index < len(lines):
-        line = lines[index].strip()
-        depends_at = line.rfind(_DEPENDS_MARKER) if line.startswith("'") else -1
-        no_axioms_at = line.rfind(_NO_AXIOMS_MARKER) if line.startswith("'") else -1
-        if depends_at > 0:
-            declaration = line[1:depends_at]
-            payload = line[depends_at + len(_DEPENDS_MARKER) :]
-            while "]" not in payload and index + 1 < len(lines):
-                index += 1
-                payload = f"{payload} {lines[index].strip()}"
-            if "]" not in payload:
-                errors.append(f"unterminated axiom list for {declaration}")
-                index += 1
-                continue
-            axiom_blob, trailing = payload.split("]", 1)
-            if trailing.strip():
-                errors.append(f"trailing text in axiom evidence for {declaration}")
-            raw_axioms = tuple(
-                item.strip() for item in axiom_blob.split(",") if item.strip()
-            )
-            for axiom in raw_axioms:
-                if not _AXIOM_NAME_RE.fullmatch(axiom):
-                    errors.append(f"malformed axiom name for {declaration}: {axiom}")
-            add_record(declaration, raw_axioms)
-        elif no_axioms_at > 0:
-            declaration = line[1:no_axioms_at]
-            trailing = line[no_axioms_at + len(_NO_AXIOMS_MARKER) :]
-            if trailing.strip():
-                errors.append(f"trailing text in axiom evidence for {declaration}")
-            add_record(declaration, ())
-        elif line.startswith("'") and ("axiom" in line or "depend" in line):
-            errors.append(f"malformed axiom evidence line: {line}")
-        index += 1
+            reject(f"malformed declaration in axiom evidence: {declaration!r}")
+        elif expected_set is not None and declaration not in expected_set:
+            reject(f"unexpected axiom evidence for {declaration}")
+        elif declaration in parsed:
+            reject(f"duplicate axiom evidence for {declaration}")
+        elif depends_at > 0:
+            try:
+                parsed[declaration] = _read_axiom_list(
+                    line[depends_at + len(_DEPENDS_MARKER) :], lines, declaration
+                )
+            except ValueError as exc:
+                reject(str(exc))
+        elif line[empty_at + len(_NO_AXIOMS_MARKER) :].strip():
+            reject(f"trailing text in axiom evidence for {declaration}")
+        else:
+            parsed[declaration] = ()
 
     if expected is not None:
-        expected_set = set(expected)
-        for declaration in parsed:
-            if declaration not in expected_set:
-                errors.append(f"unexpected axiom evidence for {declaration}")
         for declaration in expected:
             if declaration not in parsed:
-                errors.append(f"missing axiom evidence for {declaration}")
+                reject(f"missing axiom evidence for {declaration}")
     return parsed, tuple(dict.fromkeys(errors))
 
 
@@ -285,11 +309,10 @@ def _declaration_records(
     project_root: Path,
     *,
     probe_succeeded: bool,
-    output: str,
+    axiom_map: dict[str, tuple[str, ...]],
     sorry_ax_detected: bool,
 ) -> tuple[FormalismEvidenceRecord, ...]:
     declarations, sources = _declaration_sources(project_root)
-    axiom_map, _ = parse_axiom_output(output)
     formal_modules = formal_theorem_modules(project_root)
     records = []
     for declaration in declarations:
@@ -410,7 +433,7 @@ def _failed_result(
         declaration_evidence=_declaration_records(
             project_root,
             probe_succeeded=False,
-            output="",
+            axiom_map={},
             sorry_ax_detected=False,
         ),
     )
@@ -421,6 +444,7 @@ def run_formalism_audit(
 ) -> FormalismAuditResult:
     """Run the pinned Lean declaration probe and reject warnings or `sorryAx`."""
     root = Path(project_root)
+    source_digest = _source_digest(root)
     probe, primary, evidence = build_formalism_probe(root)
     declarations = tuple(dict.fromkeys((*primary, *evidence)))
     aggregate_drift = fep_all_projection_drift(root)
@@ -492,7 +516,7 @@ def run_formalism_audit(
                 timeout=timeout,
                 check=False,
             )
-            output = (completed.stdout or "") + (completed.stderr or "")
+            output = "\n".join((completed.stdout or "", completed.stderr or ""))
             returncode = completed.returncode
             failure_reason = ""
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -504,7 +528,7 @@ def run_formalism_audit(
 
     warnings = tuple(_WARNING_RE.findall(output))
     errors = tuple(_ERROR_RE.findall(output))
-    if returncode != 0 and not failure_reason:
+    if (returncode != 0 or errors) and not failure_reason:
         failure_reason = (
             f"Lean declaration probe failed: {errors[0]}"
             if errors
@@ -528,19 +552,18 @@ def run_formalism_audit(
     )
     declaration_evidence = _declaration_records(
         root,
-        probe_succeeded=returncode == 0,
-        output=output,
+        probe_succeeded=returncode == 0 and not errors,
+        axiom_map=axiom_map,
         sorry_ax_detected=sorry_ax,
     )
     declarations_resolved = sum(record.resolved for record in declaration_evidence)
-    complete = (
-        returncode == 0
-        and not warnings
-        and not sorry_ax
-        and not axiom_parse_errors
-        and not unapproved_axioms
-        and all(record.resolved for record in declaration_evidence)
-    )
+    if not failure_reason and (
+        source_digest != _source_digest(root)
+        or fep_all_projection_drift(root)
+        or formal_projection_drift(root)
+        or tuple(row.declaration for row in declaration_evidence) != declarations
+    ):
+        failure_reason = "formalism sources or projections changed during the audit"
     if warnings and not failure_reason:
         failure_reason = "Lean declaration probe emitted warnings"
     if sorry_ax and not failure_reason:
@@ -560,13 +583,13 @@ def run_formalism_audit(
     return FormalismAuditResult(
         schema_version=4,
         kind="formalism-declaration-audit",
-        complete=complete,
+        complete=not failure_reason,
         declaration_count=len(declarations),
         evidence_count=len(evidence),
         declarations_resolved=declarations_resolved,
         warnings=warnings,
         sorry_ax_detected=sorry_ax,
-        source_sha256=_source_digest(root),
+        source_sha256=source_digest,
         lean_toolchain=_toolchain(root),
         lean_version=lean_version,
         mathlib_revision=mathlib_revision,
@@ -602,14 +625,44 @@ def write_formalism_audit_receipt(path: Path, result: FormalismAuditResult) -> P
 
 def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[str, ...]:
     """Validate a stored audit receipt against live canonical owners."""
-    try:
-        payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return (f"cannot read formalism audit receipt: {exc}",)
-    if not isinstance(payload, dict):
-        return ("formalism audit receipt must be a JSON object",)
+    _, errors = _validated_formalism_audit(path, project_root)
+    return errors
 
-    root = Path(project_root)
+
+@dataclass(frozen=True)
+class _AuditSnapshot:
+    """The bytes identified by the digest are exactly the ones validated."""
+
+    sha256: str
+    payload: dict[str, object]
+
+
+def _validated_formalism_audit(
+    path: Path, project_root: Path
+) -> tuple[_AuditSnapshot | None, tuple[str, ...]]:
+    """Read once so a consumer never reopens a receipt after validation."""
+    path = Path(path)
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("expected a regular file")
+        with path.open("rb") as handle:
+            raw = handle.read(_AUDIT_MAX_BYTES + 1)
+        if len(raw) > _AUDIT_MAX_BYTES:
+            raise ValueError("oversized formalism audit receipt")
+        payload = load_strict_json(raw.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, (f"cannot read formalism audit receipt: {exc}",)
+    if not isinstance(payload, dict):
+        return None, ("formalism audit receipt must be a JSON object",)
+    errors = _audit_payload_errors(payload, Path(project_root))
+    if errors:
+        return None, errors
+    return _AuditSnapshot(hashlib.sha256(raw).hexdigest(), payload), ()
+
+
+def _audit_payload_errors(payload: dict[str, object], root: Path) -> tuple[str, ...]:
+    """Bind the complete v4 receipt to current sources and the pinned tools."""
+
     try:
         aggregate_drift = fep_all_projection_drift(root)
         composition_aggregate_drift = formal_aggregate_drift(root)
@@ -619,11 +672,25 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
         live_mathlib_revision = _mathlib_revision(root)
         declarations, source_map = _declaration_sources(root)
         formal_modules = formal_theorem_modules(root)
+        modules = {
+            name: _declaration_module(name, formal_modules) for name in declarations
+        }
         evidence = _evidence_declarations(root)
     except (OSError, TypeError, ValueError, UnicodeError) as exc:
         return (f"live formalism owners cannot be loaded: {exc}",)
 
     errors: list[str] = []
+    if payload.keys() != {field.name for field in fields(FormalismAuditResult)}:
+        errors.append("receipt fields do not match the formalism audit schema")
+    for name in (
+        "schema_version",
+        "axiom_policy_version",
+        "declaration_count",
+        "evidence_count",
+        "declarations_resolved",
+    ):
+        if type(payload.get(name)) is not int:
+            errors.append(f"receipt {name} must be an integer")
     if aggregate_drift:
         errors.append("live whole-catalog Lean projection is stale")
     if composition_aggregate_drift:
@@ -643,11 +710,46 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
         lean_version, live_toolchain
     ):
         errors.append("receipt lean_version does not match the live pin")
-    if payload.get("mathlib_revision") != live_mathlib_revision:
+    if (
+        not live_mathlib_revision
+        or payload.get("mathlib_revision") != live_mathlib_revision
+    ):
         errors.append("receipt mathlib_revision does not match lake-manifest.json")
     if payload.get("axiom_policy_version") != _AXIOM_POLICY_VERSION:
         errors.append("receipt axiom policy version is unsupported")
 
+    if payload.get("declaration_count") != len(declarations):
+        errors.append("receipt declaration_count does not match canonical closure")
+    if payload.get("evidence_count") != len(evidence):
+        errors.append("receipt evidence_count does not match canonical evidence")
+    if payload.get("evidence_declarations") != list(evidence):
+        errors.append("receipt evidence declarations do not match canonical evidence")
+    if type(payload.get("returncode")) is not int or payload.get("returncode") != 0:
+        errors.append("receipt returncode must be 0")
+    if payload.get("warnings") != []:
+        errors.append("receipt warnings must be empty")
+    if payload.get("complete") is not True:
+        errors.append("receipt is incomplete")
+    if payload.get("failure_reason") != "":
+        errors.append("receipt failure_reason must be empty")
+    if payload.get("sorry_ax_detected") is not False:
+        errors.append("receipt reports sorryAx")
+    parsed_axioms = _check_axiom_evidence(payload, declarations, errors)
+    _check_declaration_records(
+        payload, declarations, source_map, modules, parsed_axioms, errors
+    )
+    return tuple(dict.fromkeys(errors))
+
+
+def _check_declaration_records(
+    payload: dict[str, object],
+    declarations: tuple[str, ...],
+    source_map: dict[str, tuple[tuple[str, str], ...]],
+    modules: dict[str, str],
+    parsed_axioms: dict[str, tuple[str, ...]],
+    errors: list[str],
+) -> None:
+    """Check every role, owner, resolution flag and axiom in canonical order."""
     raw_records = payload.get("declaration_evidence")
     if not isinstance(raw_records, list):
         errors.append("receipt declaration_evidence must be a list")
@@ -661,20 +763,22 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
 
     resolved_count = 0
     uses_sorry_ax = False
+    expected_fields = {field.name for field in fields(FormalismEvidenceRecord)}
     for record in raw_records:
         if not isinstance(record, dict):
             errors.append("receipt declaration evidence contains a non-object")
             continue
+        if record.keys() != expected_fields:
+            errors.append("receipt record fields do not match the evidence schema")
         declaration = record.get("declaration")
-        if declaration not in source_map:
+        if not isinstance(declaration, str) or declaration not in source_map:
             continue
         expected_pairs = source_map[declaration]
         if record.get("source_roles") != [role for role, _ in expected_pairs]:
             errors.append(f"receipt source roles drifted for {declaration}")
         if record.get("source_ids") != [source_id for _, source_id in expected_pairs]:
             errors.append(f"receipt source IDs drifted for {declaration}")
-        expected_module = _declaration_module(declaration, formal_modules)
-        if record.get("formal_module") != expected_module:
+        if record.get("formal_module") != modules[declaration]:
             errors.append(f"receipt formal module drifted for {declaration}")
         if not isinstance(record.get("resolved"), bool):
             errors.append(f"receipt resolved flag is invalid for {declaration}")
@@ -687,22 +791,13 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
             errors.append(f"receipt axioms are invalid for {declaration}")
         elif any(item not in _ALLOWED_AXIOMS for item in axioms):
             errors.append(f"receipt axioms violate policy for {declaration}")
+        if declaration in parsed_axioms and axioms != list(parsed_axioms[declaration]):
+            errors.append(f"receipt axiom evidence drifted for {declaration}")
         if not isinstance(record.get("uses_sorry_ax"), bool):
             errors.append(f"receipt sorryAx flag is invalid for {declaration}")
         elif record["uses_sorry_ax"]:
             uses_sorry_ax = True
 
-    if payload.get("declaration_count") != len(declarations):
-        errors.append("receipt declaration_count does not match canonical closure")
-    if payload.get("evidence_count") != len(evidence):
-        errors.append("receipt evidence_count does not match canonical evidence")
-    if payload.get("evidence_declarations") != list(evidence):
-        errors.append("receipt evidence declarations do not match canonical evidence")
-    if type(payload.get("returncode")) is not int or payload.get("returncode") != 0:
-        errors.append("receipt returncode must be 0")
-    warnings = payload.get("warnings")
-    if warnings != []:
-        errors.append("receipt warnings must be empty")
     if payload.get("declarations_resolved") != resolved_count:
         errors.append("receipt declarations_resolved does not match resolved evidence")
     if payload.get("declarations_resolved") != len(declarations):
@@ -711,12 +806,21 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
         errors.append("receipt contains unresolved declaration evidence")
     if uses_sorry_ax:
         errors.append("receipt declaration evidence reports sorryAx")
+
+
+def _check_axiom_evidence(
+    payload: dict[str, object], declarations: tuple[str, ...], errors: list[str]
+) -> dict[str, tuple[str, ...]]:
+    """Reparse the compiler evidence before trusting any record's axiom list."""
     raw_axiom_output = payload.get("axiom_output")
     if not isinstance(raw_axiom_output, list) or not all(
         isinstance(line, str) for line in raw_axiom_output
     ):
         errors.append("receipt axiom_output must be a list of strings")
         raw_axiom_output = []
+    if len(raw_axiom_output) != len(declarations):
+        errors.append("receipt axiom output does not cover the declaration closure")
+        return {}
     parsed_axioms, reparsed_errors = parse_axiom_output(
         "\n".join(raw_axiom_output),
         expected=declarations,
@@ -731,22 +835,8 @@ def validate_formalism_audit_receipt(path: Path, project_root: Path) -> tuple[st
         for axiom in axioms
     ):
         errors.append("receipt axiom output violates the trusted policy")
-    if set(parsed_axioms) != set(declarations) or len(raw_axiom_output) != len(
-        declarations
-    ):
+    if set(parsed_axioms) != set(declarations):
         errors.append("receipt axiom output does not cover the declaration closure")
-    for record in raw_records:
-        if not isinstance(record, dict):
-            continue
-        declaration = record.get("declaration")
-        if declaration in parsed_axioms and record.get("axioms") != list(
-            parsed_axioms[declaration]
-        ):
-            errors.append(f"receipt axiom evidence drifted for {declaration}")
-    if payload.get("complete") is not True:
-        errors.append("receipt is incomplete")
-    if payload.get("failure_reason") != "":
-        errors.append("receipt failure_reason must be empty")
-    if payload.get("sorry_ax_detected") is not False:
-        errors.append("receipt reports sorryAx")
-    return tuple(dict.fromkeys(errors))
+    elif raw_axiom_output != list(_canonical_axiom_output(declarations, parsed_axioms)):
+        errors.append("receipt axiom output is not in canonical form")
+    return parsed_axioms

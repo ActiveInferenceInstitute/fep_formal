@@ -778,6 +778,18 @@ def test_the_shipped_manuscript_discloses_its_source(tmp_path: Path) -> None:
     assert module.undisclosed_source_stamp(PROJ / "docs" / "manuscript") == ()
 
 
+def test_preview_front_matter_does_not_claim_the_archived_paper() -> None:
+    source = PROJ / "docs" / "manuscript"
+    config = yaml.safe_load((source / "config.yaml").read_bytes())
+    if config["publication"]["status"] == "preview":
+        article = yaml.safe_load((PROJ / "CITATION.cff").read_bytes())[
+            "preferred-citation"
+        ]
+        front = (source / "00_front_matter.md").read_text(encoding="utf-8")
+        assert article["doi"] not in front
+        assert f"the {article['version']} edition" not in front
+
+
 def _git(repository: Path, *arguments: str) -> None:
     subprocess.run(
         ["git", "-C", str(repository), *arguments],

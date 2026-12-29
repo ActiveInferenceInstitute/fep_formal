@@ -14,6 +14,7 @@ left column are stable chapter filenames, independent of page numbering.
 | Chapter | What to look for | Question to test |
 | --- | --- | --- |
 | [02b](02b_background.md) | Variational, expected and generalized free energy | What is observed, which law varies, and what offset converts a maximized score to a cost? |
+| [04b](04b_framework_active_inference.md) | [State grouping and joint inference](../../specs/ontology-bridge/README.md) | How can two policies exchange rank while their predicted report laws stay fixed? |
 | [04g](04g_finite_active_inference_kernel.md) | A common reverse channel and a decision tree with a free group observation | Can the same sensor minimize every loss? What changes if the group arrives first? |
 | [04h](04h_expanded_formalism_program.md) | Moment constraints, fixed-initial path control and alternating endpoint fits | Which mass does a single global normalizer move? Which conditional law survives both endpoint fits? |
 | [04i](04i_formalism_catalogue_155.md) | Transcript information, Fisher preservation and stationary currents | Do equal one-time laws imply equal path laws? Which experiment reverses the transition rule? |
@@ -29,17 +30,18 @@ proofs have their own [source map](../../specs/mathematical-foundations/README.m
 
 ## Build and identify the manuscript
 
-This checkout renders the **final 2.2.0 edition**, dated 2026-12-01, with DOI
-[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). Cite the
-[published paper](../fep_2_2_0_manuscript_archive.json) with the versioned
-`preferred-citation` in [CITATION.cff](../../CITATION.cff). A later render has
-its own source commit and bytes; the archive holds the published PDF. The PDF
-attached to the `v2.2.0` GitHub release is the earlier preview without a DOI.
+This checkout renders a **preview**. Use the source commit printed in
+the front matter to reproduce the calculations. The archived
+[2.2.0 paper](../fep_2_2_0_manuscript_archive.json) has its own PDF and DOI
+[10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386). The
+`preferred-citation` in [CITATION.cff](../../CITATION.cff) identifies that
+published paper. The PDF attached to the `v2.2.0` GitHub release is the
+earlier preview without a DOI.
 
-`publication.status` and `publication.doi` in [config.yaml](config.yaml)
-declare the edition, and the PDF subject in [preamble.md](preamble.md) repeats
-its subtitle. The renderer checks the projected cover and the release bundle
-checks the separate citation.
+In [config.yaml](config.yaml), `publication.status` selects the edition.
+Only a final edition carries `publication.doi`. The PDF subject in
+[preamble.md](preamble.md) repeats the subtitle. The renderer checks the
+projected cover and the release bundle checks the separate citation.
 The InstituteOS sidecar keeps the prepared date in `meta.updated` and the
 last published tag in `provenance.current_release`. Follow the
 [edition checks](../publication/release.md#manuscript-edition-checks)

@@ -8,12 +8,14 @@ module provides the common primitives so the resolution logic is defined once.
 from __future__ import annotations
 
 import contextlib
-import json
 import os
 import re
 import shutil
 import tempfile
 from pathlib import Path
+
+from fep_formal._paths import resolve_environment
+from fep_formal.verification._jsonutil import load_strict_json
 
 _PINNED_LEAN_VERSION_RE = re.compile(r"^leanprover/lean4:v(?P<version>\d+\.\d+\.\d+)$")
 _ACTUAL_LEAN_VERSION_RE = re.compile(
@@ -24,8 +26,6 @@ _ACTUAL_LAKE_VERSION_RE = re.compile(
 )
 _MATHLIB_TAG_RE = re.compile(r"^v(?P<version>\d+\.\d+\.\d+)$")
 _MATHLIB_DEPENDENCY_RE = re.compile(r'mathlib4\.git"\s*@\s*"(?P<tag>v\d+\.\d+\.\d+)"')
-
-from fep_formal._paths import resolve_environment
 
 
 def pinned_lean_semver(toolchain: str) -> str | None:
@@ -71,64 +71,53 @@ def read_mathlib_tag(lean_dir: Path) -> str | None:
     return matches[0]
 
 
-def mathlib_tag_from_lake_manifest(lean_dir: Path) -> str | None:
-    """Return the validated Mathlib tag from ``lake-manifest.json`` inputRev.
-
-    Fallback for workspaces whose ``lakefile.lean`` does not pin a single
-    valid Mathlib dependency tag.
-    """
+def _manifest_mathlib(lean_dir: Path) -> tuple[str | None, str]:
+    """Read both pins from the same unique Mathlib entry, rejecting duplicate keys."""
     path = Path(lean_dir) / "lake-manifest.json"
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return None
+        payload = load_strict_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, ""
     packages = payload.get("packages", []) if isinstance(payload, dict) else []
     if not isinstance(packages, list):
-        return None
-    revisions = [
-        package.get("inputRev")
+        return None, ""
+    matches = [
+        package
         for package in packages
         if isinstance(package, dict) and package.get("name") == "mathlib"
     ]
-    if len(revisions) != 1 or not isinstance(revisions[0], str):
-        return None
-    return revisions[0] if _MATHLIB_TAG_RE.fullmatch(revisions[0]) else None
+    if len(matches) != 1:
+        return None, ""
+    tag, revision = matches[0].get("inputRev"), matches[0].get("rev")
+    return (
+        tag if isinstance(tag, str) and _MATHLIB_TAG_RE.fullmatch(tag) else None,
+        revision
+        if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision)
+        else "",
+    )
+
+
+def mathlib_tag_from_lake_manifest(lean_dir: Path) -> str | None:
+    """Return the validated Mathlib inputRev for workspaces without a Lakefile tag."""
+    return _manifest_mathlib(lean_dir)[0]
 
 
 def resolved_mathlib_revision(lean_dir: Path) -> str:
     """Return the exact Mathlib Git revision recorded by Lake."""
-    path = Path(lean_dir) / "lake-manifest.json"
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return ""
-    packages = payload.get("packages", []) if isinstance(payload, dict) else []
-    if not isinstance(packages, list):
-        return ""
-    revisions = [
-        package.get("rev")
-        for package in packages
-        if isinstance(package, dict) and package.get("name") == "mathlib"
-    ]
-    if len(revisions) != 1 or not isinstance(revisions[0], str):
-        return ""
-    revision = revisions[0]
-    return revision if re.fullmatch(r"[0-9a-f]{40}", revision) else ""
+    return _manifest_mathlib(lean_dir)[1]
 
 
 def toolchain_identity(lean_dir: Path) -> dict[str, str]:
     """Return the validated Lean/Mathlib identity of a Lean workspace.
 
-    Built exclusively on the validated readers :func:`read_toolchain_pin`,
-    :func:`read_mathlib_tag` and :func:`resolved_mathlib_revision`; an
-    unreadable or malformed component is reported as an empty string.
+    Prefer the Lakefile tag. Read the revision and fallback tag together.
+    An unreadable or malformed component is reported as an empty string.
     """
+    tag, revision = _manifest_mathlib(lean_dir)
     return {
         "lean_toolchain": read_toolchain_pin(lean_dir) or "",
-        "mathlib_tag": read_mathlib_tag(lean_dir)
-        or mathlib_tag_from_lake_manifest(lean_dir)
-        or "",
-        "mathlib_revision": resolved_mathlib_revision(lean_dir),
+        "mathlib_tag": read_mathlib_tag(lean_dir) or tag or "",
+        "mathlib_revision": revision,
     }
 
 
