@@ -11,12 +11,12 @@
     "unnumbered_equations": 0,
     "unresolved_references": 0
   },
-  "manuscript_source_digest": "05113f89f9bd596939dc89d5c086e7576c74e2bfef1411a8dbdf2f3e067ef217",
+  "manuscript_source_digest": "df09727f6dc3fd38d105949e602c535b1e70b493f9dc814b3e77ac8a09e97994",
   "pages": 416,
   "receipt_version": 2,
   "source_digests": {
     "../CITATION.cff": "e7ff96ea6ab6fd7861153620d1c6002256a0a4bad0bbc187d495dd89424a266d",
-    "00_front_matter.md": "4019129417a78c74582536b835d8241d40b39c9b8c04270b18e2146514b0404c",
+    "00_front_matter.md": "5a522c90fbfc08e743950b128aff1e58d127f12acc6a6d3e5c952357e6c9e7f1",
     "01_abstract.md": "dd062270b51ce4b8bf1166a1fa061cb899b9fbec4fe5b26aa136db49a89d67e4",
     "02a_introduction.md": "f4fe8962bd35ad7ea95833b6ff3a32ed738b02fcbc94e1d1afc26a85172c53f2",
     "02b_background.md": "832b53ac4b0a3844de70999f9134ab5fbb44c46fb0fad3ee29a5ab3e306e2589",
@@ -28,7 +28,7 @@
     "03e_lean_compilation.md": "5d3638ab1053e46b1cc4d3f1d8a05d6e77aa3743561c9bbc721b735807ff918e",
     "03f_pipeline_architecture.md": "31e8d634ee9118586bb2107bac933b4ea0d3591354b4f41e9c64005665e87c79",
     "04a_framework_fep.md": "d584fb5df82fcc1da25fa8b6e8cd622523ce017fa94bf902cce40f32c3959a0d",
-    "04b_framework_active_inference.md": "de15969c173e481fa8c85c171e080c183790bf731e6d4a313a2eac9504eea485",
+    "04b_framework_active_inference.md": "b7f70f25e04677b44524e05d193cc7cce0195f9af6834cbe51114443fc00e689",
     "04c_framework_sophisticated_dynamics.md": "c828bef532c26377bc162c09f46f29c8ade9a9380ca0896fd85d470224e0d3a2",
     "04d_framework_thermodynamics.md": "e474923242655ad9e66aaf85ba7347720293d4b38418c61010770d93f10b9bd6",
     "04e_quantitative_metrics.md": "5a1fc5573745b25106885b7dee23718d40a28d1d5e80e4cac812028d3426b578",
