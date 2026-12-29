@@ -10837,9 +10837,9 @@
   ],
   "ontology": {
     "attribution": "Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.",
-    "bindings_sha256": "7377ba182377a88229eff34bfd84d3765cac7fa0549a5da6b715ab8cdf47e44c",
+    "bindings_sha256": "7a8f965762c8c24565248f34dff3705e656c1698496c40d44d929a10eb4ebcbd",
     "declaration_count": 74,
-    "exchange_sha256": "756a70050cf2fb8e92a7bbd29d703e4f2a7d7ed69a09dea161736d5e8c813c6d",
+    "exchange_sha256": "d31ac3ee89d6e1d57fa0cd1adad64a6825f8b239d7aedf8c99dae3b85fdb0699",
     "experiments": {
       "cases": {
         "null-cell": {
@@ -14968,9 +14968,9 @@
     "formal/temporal_inference.lean": "1bd6137e5a72efd84f71ab8be5cc4586d077ca6829dac02d626a9a0eccc78613",
     "formal/variational_duality.lean": "60961b3fff6918884f9144d805e5f0b619561052b4e8f50bf0d4b61741579f9f",
     "inputs/catalogue_metadata.yaml": "b0af8b16513084cffc6eff8176ba5b1a9a524591a51acbe652256489e698974d",
-    "inputs/formal-exchange.json": "756a70050cf2fb8e92a7bbd29d703e4f2a7d7ed69a09dea161736d5e8c813c6d",
+    "inputs/formal-exchange.json": "d31ac3ee89d6e1d57fa0cd1adad64a6825f8b239d7aedf8c99dae3b85fdb0699",
     "inputs/formalism_relations.yaml": "74dfd8e7a5c785619dd7d0be399344fa3d0e4405868a1233cf27bdae20429c25",
-    "inputs/ontology.yaml": "bfb68082f7d7f9056195b5a986457bde0613936f9f65d21a0b29453f45aabd03",
+    "inputs/ontology.yaml": "876c7437acbed4c64fe909f3b59623842c75e98333ad13cb4cbe67953eaf2b99",
     "inputs/positioning.yaml": "d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d",
     "inputs/theorem_maturity.yaml": "ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c",
     "lean_source.py": "fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473",

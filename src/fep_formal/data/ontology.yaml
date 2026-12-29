@@ -3,11 +3,11 @@
 schema: fep-formal/ontology-links/v1
 repository: ActiveInferenceInstitute/Active_Inference_Ontology
 release: v5
-exchange_sha256: 756a70050cf2fb8e92a7bbd29d703e4f2a7d7ed69a09dea161736d5e8c813c6d
+exchange_sha256: d31ac3ee89d6e1d57fa0cd1adad64a6825f8b239d7aedf8c99dae3b85fdb0699
 source_sha256: d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03
 export_sha256: 7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228
 gnn_revision: fe5f9cc0d717e71e3855e0029843da4cc98ef3d4
-bindings_sha256: 7377ba182377a88229eff34bfd84d3765cac7fa0549a5da6b715ab8cdf47e44c
+bindings_sha256: 7a8f965762c8c24565248f34dff3705e656c1698496c40d44d929a10eb4ebcbd
 # These are explicit lookup checks. A missing key differs from an unresolved entry.
 gnn_labels:
   ExpectedFreeEnergy: term-expected-free-energy

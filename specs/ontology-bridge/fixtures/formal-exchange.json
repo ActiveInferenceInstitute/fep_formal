@@ -1184,7 +1184,7 @@
     "schemas/gnn-terms-v1.json": "2cc958c9307edef5cb488e638cff42018721dac61eedbee84ad3792cccace8e1",
     "scripts/formal_exchange.py": "cd7f13d9a3905a139644682876bc4c4af96769c46262c0ad1e53f5d73e4ff2ff",
     "scripts/free_energy_example.py": "2cb359f4a88a33ef228e2c6f0511b4a51b1d0e840b1aa0cd9f514441c733269e",
-    "scripts/functional_projection.py": "b5e3022def5d9ab73ff13534831929bdf361911b6b1159be37038ecd9de59346",
+    "scripts/functional_projection.py": "02b02a47f21d820b726071d61e3f36c866b2eecfe924498b448da2fc01c9cc3a",
     "scripts/ontology.py": "56dd161a33249c271c49347389a49d08f0806864daa26c9d0aa16317d27561ff",
     "scripts/validate_gnn_conformance.py": "c885f1bf748e7f756737f6b2a69b36e4d646ab8e2c84d08b1c00ac6813997ffb"
   },
