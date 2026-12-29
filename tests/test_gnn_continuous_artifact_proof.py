@@ -548,14 +548,13 @@ def test_canonical_scaffold_accepts_only_normal_import_is_lazy(
     monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
     node_type = getattr(ast, kind)
+    # Parse with the host's native schema before simulating the 3.15 field.
+    statement = "import x" if kind == "Import" else "from x import y"
+    node = ast.parse(statement).body[0]
+    assert isinstance(node, node_type)
+    expected = q7._canonical_scaffold_value(node)
     if "is_lazy" not in node_type._fields:
         monkeypatch.setattr(node_type, "_fields", (*node_type._fields, "is_lazy"))
-    node = (
-        ast.Import(names=[ast.alias(name="x")])
-        if kind == "Import"
-        else ast.ImportFrom(module="x", names=[ast.alias(name="y")], level=0)
-    )
-    expected = q7._canonical_scaffold_value(node)
     for normal in (0, None):
         node.is_lazy = normal
         assert q7._canonical_scaffold_value(node) == expected

@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from fep_formal.bridge.custody import contained_file, validate_binding
+from fep_formal.bridge.operations import PIN, check_sources, owner_roster
 from fep_formal.methods import build_mathematical_positioning
 from fep_formal.methods.model import _ONTOLOGY_OWNERS as OWNERS
 from fep_formal.methods.probes import _RESOLUTION_CASES as CASES
@@ -22,39 +23,196 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "specs/ontology-bridge/fixtures/formal-exchange.json"
 
 
+# W2 binds six notation owners. The GNN vocabulary and its bundled ontology
+# are outside that roster. Review the bundled pin with each reader revision.
+_READER_REVISION = "16188499178b1c6249eb16315900a8961108b850"
+_READER_PIN = "src/gnn/ontology/ontology-pin.json"
+_READER_PIN_SHA256 = "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9"
+_BUNDLED = "src/gnn/ontology/active_inference_ontology_terms.json"
+_VOCABULARY = "src/gnn/ontology/act_inf_ontology_terms.json"
+_BRIDGE = "GNN/act_inf_ontology_terms.json"
+_MAX_OWNER = 8 * 1024 * 1024
+
+
+def _read_json_owner(root, name, digest):
+    """Parse exactly the bounded bytes whose digest we checked."""
+    with contained_file(root, name).open("rb") as stream:
+        raw = stream.read(_MAX_OWNER + 1)
+    require(len(raw) <= _MAX_OWNER, f"oversized owner: {name}")
+    require(hashlib.sha256(raw).hexdigest() == digest, f"changed owner: {name}")
+    data = load_strict_json(raw)
+    require(isinstance(data, dict), f"expected JSON object: {name}")
+    return data
+
+
+# Only these label aliases distinguish the two canonical source documents.
+_ALIASES = {
+    "LikelihoodMatrix": ("term-likelihood", "Likelihood Matrix"),
+    "PriorOverHiddenStates": ("term-prior", "Prior over Hidden States"),
+}
+
+
+def _check_alias_history(live, pin):
+    """Recover both historical SHA-256 values without fetching or writing a file."""
+
+    def canonical_digest(document):
+        text = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    source = live["ontology.source.json"]
+    export = live["ontology.json"]
+    pending = dict(_ALIASES.values())
+    rows = []
+    for term in source["terms"]:
+        alias = pending.pop(term["id"], None)
+        if alias is not None:
+            aliases = term["aliases"].copy()
+            require(aliases.count(alias) == 1, f"missing or repeated alias: {alias}")
+            aliases.remove(alias)
+            term = {**term, "aliases": aliases}
+        rows.append(term)
+    require(not pending, "missing terms for reviewed aliases")
+    source_digest = canonical_digest({**source, "terms": rows})
+    require(
+        source_digest == pin["sourceSha256"],
+        "bundled source differs beyond the reviewed aliases",
+    )
+    export_digest = canonical_digest(
+        {
+            **export,
+            "terms": rows,
+            "source": {**export["source"], "sha256": source_digest},
+        }
+    )
+    require(
+        export_digest == pin["exportSha256"],
+        "bundled export differs beyond the reviewed aliases",
+    )
+    return {"ontology.source.json": source_digest, "ontology.json": export_digest}
+
+
+def _compare_copy(current, bundled, pin):
+    """Check the entire v5 table, including unresolved labels and per-term text."""
+    require(
+        pin["repository"] == "ActiveInferenceInstitute/Active_Inference_Ontology"
+        and pin["release"] == current["release"]["version"]
+        and pin["path"] == _BRIDGE
+        and pin["copy"] == _BUNDLED
+        and pin["schema"]
+        == current["schema"]
+        == "active-inference-ontology/gnn-terms/v1",
+        "unexpected bundled ontology origin",
+    )
+    # Reconstruct the older projection from the current, independently
+    # validated bridge. A net increase of two could hide a reassignment.
+    additions = {label: term for label, (term, _) in _ALIASES.items()}
+    declared = current["declared"].copy()
+    for label, target in additions.items():
+        require(declared[label]["id"] == target, f"unexpected resolution: {label}")
+        declared[label] = {
+            "id": None,
+            "match": None,
+            "ontologyTerm": None,
+            "status": "unresolved",
+        }
+    counts = current["counts"].copy()
+    counts["resolvedDeclaredLabels"] -= len(additions)
+    counts["unresolvedDeclaredLabels"] += len(additions)
+    expected = {
+        **current,
+        "source": {**current["source"], "sha256": pin["sourceSha256"]},
+        "export": {**current["export"], "sha256": pin["exportSha256"]},
+        "counts": counts,
+        "declared": declared,
+    }
+    require(bundled == expected, "unexpected difference in GNN's bundled ontology")
+    return {
+        "bundled_ontology_commit": pin["commit"],
+        "bundled_sha256": pin["sha256"],
+        "identical_terms": len(current["terms"]),
+        "bundled_resolved": counts["resolvedDeclaredLabels"],
+        "current_resolved": current["counts"]["resolvedDeclaredLabels"],
+        "resolved_only_in_current": additions,
+    }
+
+
+def _check_reader(fep, gnn, live, exchange):
+    """Compare the exact W2 reader's bundled copy with the live ontology export."""
+    with contained_file(fep, PIN).open("rb") as source:
+        raw_pin = source.read(_MAX_OWNER + 1)
+    require(len(raw_pin) <= _MAX_OWNER, "oversized W2 source pin")
+    pair = load_strict_json(raw_pin)
+    require(
+        isinstance(pair, dict) and type(pair.get("schema_version")) is int,
+        "invalid W2 source pin",
+    )
+    for name in owner_roster(gnn, "gnn"):
+        require(
+            contained_file(gnn, name).stat().st_size <= _MAX_OWNER,
+            f"oversized owner: {name}",
+        )
+    errors = check_sources(fep, gnn, pair)
+    require(not errors, ", ".join(errors))
+    require(pair["gnn"]["commit"] == _READER_REVISION, "unreviewed GNN reader revision")
+    pin = _read_json_owner(gnn, _READER_PIN, _READER_PIN_SHA256)
+    owners = {
+        _READER_PIN: _READER_PIN_SHA256,
+        _BUNDLED: pin["sha256"],
+        _VOCABULARY: exchange["gnn"]["vocabulary_sha256"],
+    }
+    vocabulary = _read_json_owner(gnn, _VOCABULARY, owners[_VOCABULARY])
+    labels = live["GNN/declared-labels.json"]["labels"]
+    require(
+        {name: row["uri"] for name, row in vocabulary.items()}
+        == {row["label"]: row["declaredUri"] for row in labels},
+        "GNN label or declared URI drift",
+    )
+    bundled = _read_json_owner(gnn, _BUNDLED, owners[_BUNDLED])
+    comparison = _compare_copy(live[_BRIDGE], bundled, pin)
+    prior = _check_alias_history(live, pin)
+    with contained_file(fep, PIN).open("rb") as source:
+        require(
+            source.read(len(raw_pin) + 1) == raw_pin, "W2 pin changed during replay"
+        )
+    errors = check_sources(fep, gnn, pair) + validate_binding(
+        gnn, owners, (_READER_PIN, _BUNDLED, _VOCABULARY)
+    )
+    require(not errors, ", ".join(errors))
+    return {
+        "reader_revision": pair["gnn"]["commit"],
+        "source_pin_sha256": hashlib.sha256(raw_pin).hexdigest(),
+        "reader_owners": len(pair["gnn"]["owners"]),
+        "ontology_owners_sha256": owners,
+        "current_sha256": exchange["owners_sha256"][_BRIDGE],
+        "reconstructed_sha256": prior,
+        **comparison,
+    }
+
+
 def _read_live(root, expected):
     """Check a fixed roster of files as data. Never import a sibling checkout."""
     for name in OWNERS:
         path = contained_file(root, name)
-        require(path.stat().st_size <= 8 * 1024 * 1024, f"oversized owner: {name}")
+        require(path.stat().st_size <= _MAX_OWNER, f"oversized owner: {name}")
     errors = validate_binding(root, expected, OWNERS)
     require(not errors, ", ".join(errors))
 
-    def read(name):
-        raw = contained_file(root, name).read_bytes()
-        require(
-            hashlib.sha256(raw).hexdigest() == expected[name],
-            f"changed while reading: {name}",
-        )
-        return load_strict_json(raw)
-
     return {
-        key: read(key)
+        key: _read_json_owner(root, key, expected[key])
         for key in (
             "ontology.source.json",
             "ontology.json",
             "releases.json",
             ".github/gnn-pin.json",
             "GNN/declared-labels.json",
-            "GNN/act_inf_ontology_terms.json",
+            _BRIDGE,
         )
     }
 
 
-def _check_live(root, exchange):
-    """Reconstruct the v2 term join and the pinned GNN label rule from source."""
+def _check_terms(live, exchange):
+    """Reconstruct the v2 term join and bind it to the release manifest."""
     expected = exchange["owners_sha256"]
-    live = _read_live(root, expected)
     source, export = live["ontology.source.json"], live["ontology.json"]
     require(
         source["schema"] == "active-inference-ontology/source/v2"
@@ -98,6 +256,13 @@ def _check_live(root, exchange):
             k: terms[key][k] for k in ("status", "term", "definitions", "aliases")
         }
         require(row == actual, f"definition drift: {key}")
+    return terms
+
+
+def _check_labels(live, exchange, terms):
+    """Recompute the current GNN projection from every source term and alias."""
+    expected = exchange["owners_sha256"]
+    source, export = live["ontology.source.json"], live["ontology.json"]
     gnn = exchange["gnn"]
     pin = live[".github/gnn-pin.json"]
     declared = live["GNN/declared-labels.json"]
@@ -108,7 +273,7 @@ def _check_live(root, exchange):
         == "ActiveInferenceInstitute/Generalized_Notation_Notation"
         and isinstance(pin["tag"], str)
         and pin["tag"].strip()
-        and vocabulary["path"] == "src/gnn/ontology/act_inf_ontology_terms.json",
+        and vocabulary["path"] == _VOCABULARY,
         "GNN pin or vocabulary path",
     )
     require(
@@ -134,7 +299,22 @@ def _check_live(root, exchange):
         require(label not in resolved, "duplicate GNN declaration")
         hits = candidates.get(normalize(label), [])
         resolved[label] = hits[0] if len(hits) == 1 else None
-    bridge = live["GNN/act_inf_ontology_terms.json"]
+    bridge = live[_BRIDGE]
+    projected = {
+        row["term"]: {
+            "id": key,
+            "status": row["status"],
+            "description": row["definitions"]["primary"],
+            "tag": row["tag"],
+        }
+        for key, row in terms.items()
+    }
+    require(
+        bridge["schema"] == "active-inference-ontology/gnn-terms/v1"
+        and len(projected) == len(terms)
+        and bridge["terms"] == projected,
+        "GNN term projection drift",
+    )
     require(
         bridge["source"] == export["source"]
         and bridge["release"] == source["release"]
@@ -171,14 +351,24 @@ def _check_live(root, exchange):
         },
         "GNN count drift",
     )
-    errors = validate_binding(root, expected, OWNERS)
-    require(not errors, ", ".join(errors))
-    return {
+    return {"gnn_labels": len(resolved), "resolved": count}
+
+
+def _check_live(root, exchange, *, fep_root=ROOT, gnn_root=None):
+    """Read sibling files as data and recheck the input roster after the joins."""
+    expected = exchange["owners_sha256"]
+    live = _read_live(root, expected)
+    terms = _check_terms(live, exchange)
+    result = {
         "owners": len(expected),
         "terms": len(terms),
-        "gnn_labels": len(resolved),
-        "resolved": count,
+        **_check_labels(live, exchange, terms),
     }
+    if gnn_root is not None:
+        result["reader"] = _check_reader(fep_root, gnn_root, live, exchange)
+    errors = validate_binding(root, expected, OWNERS)
+    require(not errors, ", ".join(errors))
+    return result
 
 
 def reviewed_exchange(root=ROOT):
@@ -228,7 +418,11 @@ def _linked_evidence(index, snapshot):
     }
 
 
-def audit(root=ROOT, ontology_root=None, *, formalism_audit=None):
+def audit(root=ROOT, ontology_root=None, *, formalism_audit=None, gnn_root=None):
+    require(
+        gnn_root is None or ontology_root is not None,
+        "--gnn-root requires --ontology-root",
+    )
     raw, index, exchange = reviewed_exchange(root)
     experiments = index["experiments"]
     results = {}
@@ -242,7 +436,11 @@ def audit(root=ROOT, ontology_root=None, *, formalism_audit=None):
             "coarse_minus_fine": case["costs"]["coarse_minus_fine"],
             "information_gain": case["posterior_gain"]["mean_kl"],
         }
-    live = _check_live(ontology_root, exchange) if ontology_root is not None else None
+    live = (
+        _check_live(ontology_root, exchange, fep_root=root, gnn_root=gnn_root)
+        if ontology_root is not None
+        else None
+    )
     evidence = {}
     if formalism_audit is not None:
         snapshot, errors = _validated_formalism_audit(formalism_audit, root)
@@ -283,6 +481,11 @@ def main(argv=None):
         help="also check a local ontology checkout as data",
     )
     parser.add_argument(
+        "--gnn-root",
+        type=Path,
+        help="compare the W2 reader's bundled copy with --ontology-root",
+    )
+    parser.add_argument(
         "--formalism-audit",
         type=Path,
         help="validate a local declaration audit and join every linked theorem to its axiom evidence",
@@ -293,6 +496,7 @@ def main(argv=None):
             json.dumps(
                 audit(
                     ontology_root=args.ontology_root,
+                    gnn_root=args.gnn_root,
                     formalism_audit=args.formalism_audit,
                 ),
                 indent=2,
