@@ -345,6 +345,15 @@ positive on the possible reports. The JSON lists the first unequal
 report and the two masses for each discrepant cell and state, with
 zero-based indices. See `futureLoss_eq_zero_iff` and `futureLoss_pos_iff`.
 
+#### Can a change of recognition reverse the result?
+
+For each supported state, concentrate recognition there and compute
+the observed loss. If the largest is $M$, every loss in $[0,M]$ is
+attainable. Reversal is possible precisely when $x$ and $y$ differ
+and the smaller penalty is strictly below $M$. The [recognition guide](recognition.md)
+gives rational witnesses in five of the eight experiments, identifies
+the exact endpoint ties and derives a two-part test for perfect reports.
+
 #### Two reversals that persist for all positive preferences
 
 In the partition control above, every occupied cell predicts a fair bit.

@@ -1,0 +1,250 @@
+/-!
+# Varying recognition at fixed posterior and forecast
+
+Append after Minimum.lean. Only the observed recognition law varies. The
+future trial, prediction, preferences and both kernels stay fixed. All
+comparisons are in nats for one policy and one future step.
+-/
+
+noncomputable section
+namespace OntologyReplay.Recognition
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution
+
+variable {S Z Y : Type*} [Fintype S] [Fintype Z] [Fintype Y]
+
+/-- Only supported trials have the intended finite log scores. -/
+def Supported (q p : FiniteLaw S) : Prop := ∀ i, q i ≠ 0 → 0 < p i
+
+/-- Expected posterior surprisal of state i after drawing its cell.
+Only states of positive posterior mass are eligible. Null cells have zero weight. -/
+def pointLoss (p : FiniteLaw S) (C : FiniteKernel S Z) (i : S) : ℝ :=
+  ∑ z, C i z * -Real.log (bayesReverse p C (fun _ => p) z i)
+
+/-- Decompose the discarded observed KL as a linear term minus the uncertainty
+about the state still present under the recognition law. -/
+theorem loss_add_entropy (q p : FiniteLaw S) (C : FiniteKernel S Z) (hq : Supported q p) :
+    discarded q p C + conditionalEntropy (C.predictive q) (bayesReverse q C (fun _ => q)) =
+      ∑ i, q i * pointLoss p C i := by
+  have hd : DecoderSupport q C (bayesReverse p C (fun _ => p)) := by
+    intro i z h
+    obtain ⟨hi, hz⟩ := mul_ne_zero_iff.mp h
+    exact bayesReverse_decoderSupport p C _ i z (mul_ne_zero (hq i hi).ne' hz)
+  have h := posteriorLogLoss_regret q C _ hd (fun _ => q)
+  rw [posteriorLogLoss_eq_conditionalEntropy] at h
+  rw [discarded, ← h, sub_add_cancel]
+  simp only [posteriorLogLoss, pointLoss, Finset.mul_sum, mul_assoc]
+
+/-- The finite posterior support contains a state of largest point loss. -/
+theorem exists_largest (p : FiniteLaw S) (C : FiniteKernel S Z) :
+    ∃ i, 0 < p i ∧ ∀ j, 0 < p j → pointLoss p C j ≤ pointLoss p C i := by
+  classical
+  let support := Finset.univ.filter (fun i => 0 < p i)
+  have hs : support.Nonempty := by
+    by_contra hn
+    have hz : ∀ i, p i = 0 := fun i => le_antisymm
+      (le_of_not_gt fun hi => hn ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩)
+      (p.nonneg i)
+    have h := p.sum_one
+    simp [hz] at h
+  obtain ⟨i, hi, maximal⟩ := Finset.exists_max_image support (pointLoss p C) hs
+  exact ⟨i, (Finset.mem_filter.mp hi).2, fun j hj =>
+    maximal j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩)⟩
+
+/-- An upper endpoint is attained only on maximizing states and only when
+every occupied cell identifies the recognized state almost surely. Both
+conditions suffice, including when the grouping is stochastic. -/
+theorem upper_iff [DecidableEq S] (q p : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (M : ℝ) (hM : ∀ i, 0 < p i → pointLoss p C i ≤ M) :
+    discarded q p C ≤ M ∧ (discarded q p C = M ↔
+      (∀ i, 0 < q i → pointLoss p C i = M) ∧
+      ∀ z, 0 < C.predictive q z →
+        ∃ i, (bayesReverse q C (fun _ => q)).row z = FiniteLaw.pointMass i) := by
+  let R := bayesReverse q C (fun _ => q)
+  have positive (i : S) (_ : i ∈ Finset.univ) : 0 ≤ q i * (M - pointLoss p C i) := by
+    by_cases hi : q i = 0
+    · rw [hi, zero_mul]
+    · exact mul_nonneg (q.nonneg i) (sub_nonneg.mpr (hM i (hq i hi)))
+  have slack : M - discarded q p C =
+      (∑ i, q i * (M - pointLoss p C i)) + conditionalEntropy (C.predictive q) R := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, q.sum_one, one_mul, R]
+    linarith only [loss_add_entropy q p C hq]
+  have ha := Finset.sum_nonneg positive
+  have hb := conditionalEntropy_nonneg (C.predictive q) R
+  refine ⟨sub_nonneg.mp (slack.symm ▸ add_nonneg ha hb), ?_⟩
+  rw [← FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass]
+  constructor
+  · intro eq
+    have zero : ∑ i, q i * (M - pointLoss p C i) = 0 := by linarith only [eq, slack, ha, hb]
+    refine ⟨fun i hi => ?_, show conditionalEntropy (C.predictive q) R = 0 by
+      linarith only [eq, slack, zero]⟩
+    have z := (Finset.sum_eq_zero_iff_of_nonneg positive).mp zero i (Finset.mem_univ i)
+    exact (sub_eq_zero.mp ((mul_eq_zero.mp z).resolve_left hi.ne')).symm
+  · rintro ⟨maximal, certain⟩
+    have zero : ∑ i, q i * (M - pointLoss p C i) = 0 := by
+      refine Finset.sum_eq_zero fun i _ => ?_
+      by_cases hi : q i = 0
+      · rw [hi, zero_mul]
+      · rw [maximal i (lt_of_le_of_ne (q.nonneg i) (Ne.symm hi)), sub_self, mul_zero]
+    change conditionalEntropy (C.predictive q) R = 0 at certain
+    linarith only [slack, zero, certain]
+
+/-- Recognition concentrated on one supported state loses its expected
+posterior surprisal, even if a state belongs to several cells. -/
+theorem point [DecidableEq S] (p : FiniteLaw S) (C : FiniteKernel S Z)
+    (i : S) (hi : 0 < p i) :
+    Supported (FiniteLaw.pointMass i) p ∧
+      discarded (FiniteLaw.pointMass i) p C = pointLoss p C i := by
+  let q := FiniteLaw.pointMass i
+  have hq : Supported q p := by
+    intro j hj
+    by_cases eq : j = i
+    · exact eq.symm ▸ hi
+    · simp [q, FiniteLaw.pointMass, eq] at hj
+  have certain : conditionalEntropy (C.predictive q) (bayesReverse q C (fun _ => q)) = 0 := by
+    apply (FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass _ _).mpr
+    intro z hz
+    refine ⟨i, FiniteLaw.ext_mass ?_⟩
+    funext j
+    change bayesReverse q C (fun _ => q) z j = q j
+    apply mul_left_cancel₀ hz.ne'
+    rw [bayesReverse_joint]
+    have cell : C.predictive q z = C i z := by
+      simp [FiniteKernel.predictive_mass, q, FiniteLaw.pointMass]
+    rw [cell]
+    by_cases eq : j = i <;> simp [q, FiniteLaw.pointMass, eq]
+  have h := loss_add_entropy q p C hq
+  rw [certain, add_zero] at h
+  refine ⟨hq, h.trans ?_⟩
+  simp [q, FiniteLaw.pointMass]
+
+/-- All intermediate losses occur between the posterior and a supported
+point mass. The reference law stays fixed in both KL terms. This makes
+the path continuous, including its endpoints and null cells. -/
+theorem attainable (p : FiniteLaw S) (C : FiniteKernel S Z) (d : ℝ) :
+    (∃ q, Supported q p ∧ discarded q p C = d) ↔
+      0 ≤ d ∧ ∃ i, 0 < p i ∧ d ≤ pointLoss p C i := by
+  classical
+  constructor
+  · rintro ⟨q, hq, rfl⟩
+    obtain ⟨i, hi, top⟩ := exists_largest p C
+    exact ⟨conditionalKL_nonneg _ _ _, i, hi, (upper_iff q p C hq _ top).1⟩
+  · rintro ⟨hd, i, hi, limit⟩
+    let a := FiniteLaw.pointMass i
+    obtain ⟨ha, value⟩ := point p C i hi
+    let v (t : ℝ) (s : S) := (1 - t) * p s + t * a s
+    let g (t : ℝ) :=
+      (∑ s, p s * InformationTheory.klFun (v t s / p s)) -
+        ∑ z, C.predictive p z * InformationTheory.klFun
+          ((∑ s, v t s * C s z) / C.predictive p z)
+    have cont : Continuous g := by
+      unfold g v
+      fun_prop
+    have spec (q : FiniteLaw S) (hq : Supported q p) (t : ℝ) (h : ∀ s, v t s = q s) :
+        g t = discarded q p C := by
+      rw [discarded, ← finiteKL_gap_eq_posterior q p C hq]
+      simp only [g, h, finiteKL, FiniteKernel.predictive_mass]
+    have hp : Supported p p := fun s hs => lt_of_le_of_ne (p.nonneg s) hs.symm
+    have first : g 0 = 0 := by
+      rw [spec p hp 0 (by simp [v]), discarded, ← finiteKL_gap_eq_posterior p p C hp,
+        finiteKL_self, finiteKL_self, sub_self]
+    have last : g 1 = pointLoss p C i := by
+      exact (spec a ha 1 (by simp [v])).trans value
+    have inside : d ∈ Set.Icc (g 0) (g 1) := by rw [first, last]; exact ⟨hd, limit⟩
+    obtain ⟨t, ht, eq⟩ := intermediate_value_Icc zero_le_one cont.continuousOn inside
+    let q : FiniteLaw S := {
+      mass := v t
+      nonneg := fun s => add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) (p.nonneg s))
+        (mul_nonneg ht.1 (a.nonneg s))
+      sum_one := by
+        simp only [v, Finset.sum_add_distrib, ← Finset.mul_sum, p.sum_one, a.sum_one]
+        ring }
+    have hq : Supported q p := by
+      intro s hs
+      by_contra hn
+      have hz := le_antisymm (le_of_not_gt hn) (p.nonneg s)
+      have az : a s = 0 := Classical.byContradiction fun h => hn (ha s h)
+      apply hs
+      change v t s = 0
+      simp only [v, hz, az, mul_zero, add_zero]
+    exact ⟨q, hq, (spec q hq t (fun _ => rfl)).symm.trans eq⟩
+
+/-- Set the future comparison once. The best possible lower bound on the
+total gap over *all* supported recognition laws is obtained on a point. -/
+theorem lower_bound_iff (p r : FiniteLaw S) (C : FiniteKernel S Z)
+    (f : Z → FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (surprise lower : ℝ) (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :
+    let t := C.predictive r
+    let R := bayesReverse r C f
+    (∀ q, Supported q p →
+      lower ≤ minimumCost (observed (C.predictive q) (C.predictive p) surprise)
+        t (A.comp R) c - minimumCost (observed q p surprise) r A c) ↔
+      ∀ i, 0 < p i → lower ≤ futureLoss t R A c - pointLoss p C i := by
+  classical
+  intro t R
+  constructor
+  · intro all i hi
+    obtain ⟨ha, value⟩ := point p C i hi
+    have h := all _ ha
+    rw [minimumCost_gap _ p r C f A c surprise ha hc, value] at h
+    exact h
+  · intro bound q hq
+    obtain ⟨_, i, hi, hi'⟩ := (attainable p C _).mp ⟨q, hq, rfl⟩
+    rw [minimumCost_gap _ p r C f A c surprise hq hc]
+    exact (bound i hi).trans (sub_le_sub_left hi' _)
+
+private theorem between (p : FiniteLaw S) (C : FiniteKernel S Z)
+    (x y : ℝ) (hx : 0 ≤ x) :
+    (∃ q, Supported q p ∧ x < discarded q p C ∧ discarded q p C < y) ↔
+      x < y ∧ ∃ i, 0 < p i ∧ x < pointLoss p C i := by
+  constructor
+  · rintro ⟨q, hq, h₁, h₂⟩
+    obtain ⟨_, i, hi, h⟩ := (attainable p C _).mp ⟨q, hq, rfl⟩
+    exact ⟨h₁.trans h₂, i, hi, h₁.trans_le h⟩
+  · rintro ⟨xy, i, hi, xi⟩
+    obtain ⟨d, hd, h⟩ := exists_between (lt_min xy xi)
+    obtain ⟨q, hq, eq⟩ := (attainable p C d).mpr
+      ⟨(hx.trans hd.le), i, hi, (lt_min_iff.mp h).2.le⟩
+    exact ⟨q, hq, eq.symm ▸ hd, eq.symm ▸ (lt_min_iff.mp h).1⟩
+
+/-- A strict reversal is possible precisely when the fixed and optimized
+future penalties differ and the smaller lies below a supported point loss.
+The open interval excludes ties, even at a maximum. -/
+theorem reversal_possible (p r : FiniteLaw S) (C : FiniteKernel S Z)
+    (f : Z → FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (b : FiniteLaw Z) (surprise : ℝ) (hb : ∀ z, b z ≠ 0 → 0 < C.predictive r z)
+    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :
+    let t := C.predictive r
+    let R := bayesReverse r C f
+    let x := within b R A + discarded b t R
+    let y := futureLoss t R A c
+    (∃ q, Supported q p ∧
+      let vf := observed q p surprise
+      let vc := observed (C.predictive q) (C.predictive p) surprise
+      (generalized vc b t (A.comp R) c - generalized vf (R.predictive b) r A c) *
+        (minimumCost vc t (A.comp R) c - minimumCost vf r A c) < 0) ↔
+      x ≠ y ∧ ∃ i, 0 < p i ∧ min x y < pointLoss p C i := by
+  intro t R x y
+  have hx : 0 ≤ x := add_nonneg (within_nonneg _ _ _) (conditionalKL_nonneg _ _ _)
+  have hy : 0 ≤ y := by
+    apply futureLoss_nonneg
+    rw [show R.predictive t = r from bayesReverse_recovers r C f]
+    exact hc
+  constructor
+  · rintro ⟨q, hq, flip⟩
+    have h := (reversal_iff q p r C f A c b surprise hq hb hc).mp flip
+    obtain ⟨_, i, hi, bound⟩ := (attainable p C _).mp ⟨q, hq, rfl⟩
+    rcases h with ⟨a, b'⟩ | ⟨a, b'⟩
+    · exact ⟨(a.trans b').ne, i, hi, (min_le_left x y).trans_lt (a.trans_le bound)⟩
+    · exact ⟨(a.trans b').ne', i, hi, (min_le_right x y).trans_lt (a.trans_le bound)⟩
+  · rintro ⟨ne, i, hi, short⟩
+    rcases lt_or_gt_of_ne ne with h | h
+    · rw [min_eq_left h.le] at short
+      obtain ⟨q, hq, a⟩ := (between p C x y hx).mpr ⟨h, i, hi, short⟩
+      exact ⟨q, hq, (reversal_iff q p r C f A c b surprise hq hb hc).mpr (.inl a)⟩
+    · rw [min_eq_right h.le] at short
+      obtain ⟨q, hq, a⟩ := (between p C y x hy).mpr ⟨h, i, hi, short⟩
+      exact ⟨q, hq, (reversal_iff q p r C f A c b surprise hq hb hc).mpr (.inr a)⟩
+
+end OntologyReplay.Recognition
+end

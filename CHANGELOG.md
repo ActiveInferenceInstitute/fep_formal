@@ -28,6 +28,11 @@
   for the three-state overlap model at every positive preference. Give a
   sharp bound on the difference of the minima from any supplied cell trial,
   and identify when the fair trial attains it.
+- Characterize the full [range of observed losses](specs/ontology-bridge/recognition.md)
+  under a stochastic grouping. Check rational recognition laws giving
+  opposite trial and minimum rankings in five examples. Prove when the
+  fine minimum is no higher for every recognition and preference with a
+  perfect report and matching posterior and forecast.
 - Refresh both GNN model signatures for the new Lean owners. The optional
   [three-repository comparison](specs/ontology-bridge/README.md#compare-the-ontology-export-with-the-copy-bundled-in-gnn)
   traces the two additional GNN label matches to aliases and checks the

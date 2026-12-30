@@ -345,6 +345,67 @@ def test_lean_rejects_fine_coefficient_in_cell_profile(tmp_path: Path) -> None:
     ), output
 
 
+def _recognition_probe():
+    return import_module("specs.ontology-bridge.recognition_probe")
+
+
+@pytest.mark.serial_lean
+def test_recognition_range_and_perfect_reports(tmp_path: Path) -> None:
+    names = tuple(
+        f"OntologyReplay.Recognition.{key}"
+        for key in (
+            "loss_add_entropy",
+            "exists_largest",
+            "upper_iff",
+            "point",
+            "attainable",
+            "lower_bound_iff",
+            "reversal_possible",
+            "forecast_bound",
+            "forecast_iff",
+            "perfect_gaps",
+            "perfect_iff",
+        )
+    )
+    source, declared = _recognition_probe().render()
+    for namespace in (
+        "AsymmetricWitness",
+        "BlindWitness",
+        "PartitionWitness",
+        "PredictiveWitness",
+    ):
+        names += _expected_case(namespace) + (f"OntologyReplay.{namespace}.reversal",)
+    assert declared == names and len(set(declared)) == 67
+    _compile(tmp_path, source, names)
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_including_the_reversal_endpoint(tmp_path: Path) -> None:
+    """A point loss equal to the smaller penalty can give only a tie."""
+    prefix, proof = (
+        _recognition_probe().general().split("theorem reversal_possible ", 1)
+    )
+    proof = proof.split("end OntologyReplay.Recognition", 1)[0]
+    target = "min x y < pointLoss p C i"
+    assert proof.count(target) == 1
+    bad = (
+        prefix
+        + "theorem reversal_possible "
+        + proof.replace(target, "min x y ≤ pointLoss p C i")
+    )
+    first, last = prefix.count("\n") + 1, bad.count("\n")
+    bad += "end OntologyReplay.Recognition\nend\n"
+    result = _run_probe(tmp_path, bad)
+    output = result.stdout + result.stderr
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert result.returncode != 0 and errors, output
+    assert all(
+        any(f"ResolutionConsumer.lean:{n}:" in line for n in range(first, last + 1))
+        for line in errors
+    ), output
+    assert "mismatch" in output.lower(), output
+
+
 def _run_probe(tmp_path: Path, source: str):
     consumer = tmp_path / "ResolutionConsumer.lean"
     consumer.write_text(source, encoding="utf-8")

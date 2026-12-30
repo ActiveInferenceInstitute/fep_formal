@@ -1,0 +1,200 @@
+/-!
+## Perfect reports when posterior and forecast agree
+
+The common conditional entropy is a mean in two ways. Statewise point
+losses average to it. So do entropies of the reverse rows. Both lists
+must be constant on their respective supports for the fine minimum to
+be no higher for every recognition and every admissible preference.
+-/
+
+noncomputable section
+namespace OntologyReplay.Recognition
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution FEP.GeneralizedInference
+
+variable {S Z : Type*} [Fintype S] [Fintype Z]
+
+private theorem self (p : FiniteLaw S) : Supported p p :=
+  fun i hi => lt_of_le_of_ne (p.nonneg i) hi.symm
+
+private theorem mean_entropy (t : FiniteLaw Z) (R : FiniteKernel Z S) (d : ℝ)
+    (rows : ∀ z, 0 < t z → entropy (R.row z) = d) :
+    conditionalEntropy t R = d := by
+  calc
+    _ = ∑ z, t z * d := by
+      refine Finset.sum_congr rfl fun z _ => ?_
+      by_cases hz : t z = 0
+      · rw [hz, zero_mul, zero_mul]
+      rw [rows z (self t z hz)]
+    _ = d := by rw [← Finset.sum_mul, t.sum_one, one_mul]
+
+variable [DecidableEq S]
+
+private theorem cell_bound (t : FiniteLaw Z) (R : FiniteKernel Z S) (c : FiniteLaw S)
+    (hc : ∀ i, R.predictive t i ≠ 0 → 0 < c i) (d : ℝ)
+    (rows : ∀ z, 0 < t z → entropy (R.row z) = d) :
+    d ≤ futureLoss t R FiniteKernel.identity c := by
+  obtain ⟨b, hb, bound⟩ := remaining t R FiniteKernel.identity c
+    (by rw [FiniteKernel.predictive_identity]; exact hc)
+  rw [within_identity, mean_entropy b R d (fun z hz => rows z ((hb z).mp hz))] at bound
+  exact bound
+
+/-- At the forecast preference the fine model attains zero future cost.
+The prior cell law attains its own conditional entropy. It minimizes the
+cell cost exactly when every occupied reverse row has this entropy. -/
+theorem forecast_bound (t : FiniteLaw Z) (R : FiniteKernel Z S) :
+    let p := R.predictive t
+    let h := conditionalEntropy t R
+    let y := futureLoss t R FiniteKernel.identity p
+    y ≤ h ∧ (y = h ↔ ∀ z, 0 < t z → entropy (R.row z) = h) := by
+  intro p h y
+  have fine : minimumCost 0 p FiniteKernel.identity p = 0 := by
+    obtain ⟨a, _, _, value, best⟩ := attained 0 p FiniteKernel.identity p
+      (by rw [FiniteKernel.predictive_identity]; exact self p)
+    rw [value]
+    refine le_antisymm ((best p (self p)).trans ?_) ?_
+    · simp only [generalized, predictiveCost, FiniteKernel.predictive_identity, finiteKL_self,
+        conditionalEntropy, identity_entropy, mul_zero, Finset.sum_const_zero, add_zero, le_refl]
+    · exact add_nonneg (add_nonneg le_rfl (finiteKL_nonneg _ _))
+        (add_nonneg (finiteKL_nonneg _ _) (conditionalEntropy_nonneg _ _))
+  have cell : y = minimumCost 0 t R p := by
+    change minimumCost 0 t (FiniteKernel.identity.comp R) p -
+      minimumCost 0 p FiniteKernel.identity p = _
+    rw [FiniteKernel.comp_identity_left, fine, sub_zero]
+  have score : generalized 0 t t R p = h := by
+    rw [generalized, predictiveCost, finiteKL_self, show R.predictive t = p from rfl,
+      finiteKL_self, zero_add, zero_add, zero_add]
+  obtain ⟨a, _, _, value, best⟩ := attained 0 t R p (self p)
+  have top := best t (self t)
+  refine ⟨by rw [cell, value, ← score]; exact top, ?_⟩
+  constructor
+  · intro eq
+    have fixed := minimizer_is_fixed_point 0 t t R p (self t) (self p) (by
+      rw [score, ← eq, cell, value]
+      exact best)
+    let e := fun z => 1 * rowCost R p (R.predictive t) z
+    change ControlledMarkov.boltzmannPosterior t e = t at fixed
+    let k := -Real.log (ControlledMarkov.boltzmannPartition t e)
+    have same (z : Z) (hz : 0 < t z) : entropy (R.row z) = k := by
+      have step := ControlledMarkov.boltzmannPosterior_mul_partition t e z
+      rw [fixed, ControlledMarkov.boltzmannWeight] at step
+      have part := mul_left_cancel₀ hz.ne' step
+      unfold k
+      rw [part, Real.log_exp, neg_neg]
+      simp only [e, one_mul, rowCost, p, add_sub_cancel_right]
+    intro z hz
+    exact (same z hz).trans (mean_entropy t R k same).symm
+  · intro rows
+    exact le_antisymm (by rw [cell, value, ← score]; exact top)
+      (cell_bound t R p (self p) h rows)
+
+/-- Two finite checks, one indexed by states and one by cells. A zero
+state or cell carries no condition. Neither list need be uniform in mass. -/
+def EqualLosses (p : FiniteLaw S) (C : FiniteKernel S Z) : Prop :=
+  let t := C.predictive p
+  let R := bayesReverse p C (fun _ => p)
+  let h := conditionalEntropy t R
+  (∀ i, 0 < p i → pointLoss p C i = h) ∧
+    ∀ z, 0 < t z → entropy (R.row z) = h
+
+/-- A single preference and every supported point trial detect both
+obstructions. Failure supplies a strict witness at the forecast preference. -/
+theorem forecast_iff (p : FiniteLaw S) (C : FiniteKernel S Z) :
+    let t := C.predictive p
+    let R := bayesReverse p C (fun _ => p)
+    (∀ i, 0 < p i → pointLoss p C i ≤ futureLoss t R FiniteKernel.identity p) ↔
+      EqualLosses p C := by
+  intro t R
+  have recovers : R.predictive t = p := bayesReverse_recovers p C (fun _ => p)
+  have bound := forecast_bound t R
+  dsimp only at bound
+  rw [recovers] at bound
+  let h := conditionalEntropy t R
+  let y := futureLoss t R FiniteKernel.identity p
+  constructor
+  · intro all
+    have avg : h = ∑ i, p i * pointLoss p C i := by
+      have a := loss_add_entropy p p C (self p)
+      rw [discarded, ← finiteKL_gap_eq_posterior p p C (self p),
+        finiteKL_self, finiteKL_self, sub_self, zero_add] at a
+      exact a
+    have pos (i : S) (_ : i ∈ Finset.univ) : 0 ≤ p i * (y - pointLoss p C i) := by
+      by_cases hi : p i = 0
+      · rw [hi, zero_mul]
+      exact mul_nonneg (p.nonneg i) (sub_nonneg.mpr (all i (self p i hi)))
+    have diff : ∑ i, p i * (y - pointLoss p C i) = y - h := by
+      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, p.sum_one, one_mul, avg]
+    have yh : y = h := le_antisymm bound.1 (sub_nonneg.mp (diff ▸ Finset.sum_nonneg pos))
+    have zeroMean := diff.trans (sub_eq_zero.mpr yh)
+    refine ⟨fun i hi => ?_, bound.2.mp yh⟩
+    have zero := (Finset.sum_eq_zero_iff_of_nonneg pos).mp zeroMean i (Finset.mem_univ i)
+    exact (sub_eq_zero.mp ((mul_eq_zero.mp zero).resolve_left hi.ne')).symm.trans yh
+  · rintro ⟨points, rows⟩ i hi
+    exact (points i hi).le.trans (bound.2.mpr rows).ge
+
+/-- With both lists constant the gaps have a common term, namely the
+uncertainty about the recognized state left by its cell. The two
+remaining terms are nonnegative and independent of recognition. -/
+theorem perfect_gaps (p q : FiniteLaw S) (C : FiniteKernel S Z) (c : FiniteLaw S)
+    (b : FiniteLaw Z) (surprise : ℝ) (same : EqualLosses p C)
+    (hq : Supported q p) (hc : Supported p c) (hb : Supported b (C.predictive p)) :
+    let t := C.predictive p
+    let R := bayesReverse p C (fun _ => p)
+    let h := conditionalEntropy (C.predictive q) (bayesReverse q C (fun _ => q))
+    let vf := observed q p surprise
+    let vc := observed (C.predictive q) t surprise
+    let extra := futureLoss t R FiniteKernel.identity c - conditionalEntropy t R
+    0 ≤ extra ∧
+      generalized vc b t (FiniteKernel.identity.comp R) c -
+        generalized vf (R.predictive b) p FiniteKernel.identity c = h + discarded b t R ∧
+      minimumCost vc t (FiniteKernel.identity.comp R) c -
+        minimumCost vf p FiniteKernel.identity c = h + extra := by
+  intro t R h vf vc extra
+  have recover : R.predictive t = p := bayesReverse_recovers p C (fun _ => p)
+  have avg : discarded q p C + h = conditionalEntropy t R := by
+    refine (loss_add_entropy q p C hq).trans ?_
+    calc
+      _ = ∑ i, q i * conditionalEntropy t R := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        by_cases hi : q i = 0
+        · rw [hi, zero_mul, zero_mul]
+        rw [same.1 i (hq i hi)]
+      _ = _ := by rw [← Finset.sum_mul, q.sum_one, one_mul]
+  refine ⟨sub_nonneg.mpr (cell_bound t R c (by rw [recover]; exact hc) _ same.2), ?_, ?_⟩
+  · have trial := generalized_gap q p C hq surprise b t hb R FiniteKernel.identity c
+    rw [recover, within_identity, mean_entropy b R (conditionalEntropy t R)
+      (fun z hz => same.2 z (hb z hz.ne'))] at trial
+    exact trial.trans (by linarith only [avg])
+  · have gap := minimumCost_gap q p p C (fun _ => p) FiniteKernel.identity c surprise hq
+      (by rw [FiniteKernel.predictive_identity]; exact hc)
+    change _ = futureLoss t R FiniteKernel.identity c - discarded q p C at gap
+    exact gap.trans (by unfold extra; linarith only [avg])
+
+/-- Posterior and forecast coincide. For a perfect sensor, comparisons
+at the forecast and supported points suffice for *every* admissible
+preference and recognition. The cost includes the fixed evidence offset. -/
+theorem perfect_iff (p : FiniteLaw S) (C : FiniteKernel S Z) (surprise : ℝ) :
+    let t := C.predictive p
+    let R := bayesReverse p C (fun _ => p)
+    (∀ c : FiniteLaw S, Supported p c → ∀ q, Supported q p →
+      minimumCost (observed q p surprise) p FiniteKernel.identity c ≤
+        minimumCost (observed (C.predictive q) t surprise)
+          t (FiniteKernel.identity.comp R) c) ↔ EqualLosses p C := by
+  intro t R
+  constructor
+  · intro all
+    apply (forecast_iff p C).mp
+    intro i hi
+    obtain ⟨hq, value⟩ := point p C i hi
+    have order := sub_nonneg.mpr (all p (self p) _ hq)
+    rw [minimumCost_gap _ p p C (fun _ => p) _ p surprise hq
+      (by rw [FiniteKernel.predictive_identity]; exact self p), value] at order
+    exact sub_nonneg.mp order
+  · rintro ⟨points, rows⟩ c hc q hq
+    obtain ⟨positive, _, value⟩ := perfect_gaps p q C c t surprise ⟨points, rows⟩ hq hc (self t)
+    apply sub_nonneg.mp
+    rw [value]
+    exact add_nonneg (conditionalEntropy_nonneg _ _) positive
+
+end OntologyReplay.Recognition
+end

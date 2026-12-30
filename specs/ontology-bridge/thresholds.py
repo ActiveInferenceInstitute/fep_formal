@@ -10,11 +10,12 @@ import json
 import math
 from copy import deepcopy
 from fractions import Fraction as Q
+from typing import NamedTuple
 
 from fep_formal.methods.probes import _exact_require as require
 from fep_formal.methods.probes import _replay_case as replay_case
 
-from .minima import Interval, compare, recognition_control
+from .minima import Interval, RowMismatch, compare, recognition_control
 from .replay import reviewed_exchange
 
 
@@ -113,8 +114,18 @@ def balanced_control(width: int, *, swap: bool = False) -> dict:
     return case
 
 
-def thresholds(case: dict) -> dict:
-    """Separate recognition loss, trial penalty, and optimal future loss."""
+class Penalties(NamedTuple):
+    """Exponential factors on one scale, even when a sign is unresolved."""
+
+    scale: int
+    observed: Q
+    trial: Q
+    future: Interval
+    mismatches: tuple[RowMismatch, ...]
+
+
+def penalties(case: dict) -> Penalties:
+    """Replay all products and retain the full enclosure of the future loss."""
     result = compare(case)
     parts = case["costs"]["components"]
     fixed = case["costs"]["coarse_minus_fine"]["GFE"]
@@ -145,11 +156,23 @@ def thresholds(case: dict) -> dict:
         "within-cell information disagrees with the occupied rows",
     )
     require(
+        0 < future.lower <= future.upper
+        and (future.upper > 1 if differing else future.lower == future.upper == 1),
+        "inconsistent future penalty interval",
+    )
+    return Penalties(scale, observed, trial, future, differing)
+
+
+def thresholds(case: dict) -> dict:
+    """Require decisive signs for both comparisons at the given recognition."""
+    scale, observed, trial, future, differing = penalties(case)
+    require(
         future.lower > 1 if differing else future.lower == future.upper == 1,
         "minimum penalty disagrees with the occupied rows",
     )
-    trial_sign = Interval(factor(fixed), factor(fixed)).sign()
-    best_sign = gap.sign()
+    fixed = trial / observed
+    trial_sign = Interval(fixed, fixed).sign()
+    best_sign = Interval(future.lower / observed, future.upper / observed).sign()
     require(best_sign != "unresolved", "undecided optimized sign")
     reversed_order = trial < observed < future.lower or future.upper < observed < trial
     require(
