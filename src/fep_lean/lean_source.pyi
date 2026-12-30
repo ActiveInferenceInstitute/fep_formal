@@ -12,6 +12,7 @@ from fep_formal.lean_source import (
 from fep_formal.lean_source import (
     lean_declaration_conclusion as lean_declaration_conclusion,
 )
+from fep_formal.lean_source import lean_import_modules as lean_import_modules
 from fep_formal.lean_source import lean_outer_namespaces as lean_outer_namespaces
 
 __all__ = [
@@ -22,5 +23,6 @@ __all__ = [
     "iter_lean_namespace_scopes",
     "lean_code_without_comments",
     "lean_declaration_conclusion",
+    "lean_import_modules",
     "lean_outer_namespaces",
 ]

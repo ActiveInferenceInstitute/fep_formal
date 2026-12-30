@@ -308,11 +308,16 @@ from pathlib import Path
 from unittest.mock import patch
 import os, subprocess, socket, sys
 import fep_formal
+from fep_formal.lean_source import lean_import_modules
+from fep_lean.lean_source import lean_import_modules as legacy_import_modules
 from fep_formal.methods import load_packaged_formalism_query, build_mathematical_positioning, inspect_topic, inspect_theorem
 before = dict(os.environ)
 def forbidden(*args, **kwargs):
     raise AssertionError('installed query started a process or network operation')
 with patch('subprocess.run', forbidden), patch('subprocess.Popen', forbidden), patch('socket.socket', forbidden):
+    assert legacy_import_modules is lean_import_modules
+    header = 'public import FepSketches.A\\nimport all FepSketches.A\\nmeta import Lean'
+    assert legacy_import_modules(header) == ('FepSketches.A', 'Lean')
     model = load_packaged_formalism_query()
     assert model._json == build_mathematical_positioning()._json
     topic = inspect_topic(model, 'fep-001')
@@ -346,6 +351,11 @@ print('actual installed wheel RECORD query, canonical parity and process-free in
         "from pathlib import Path\n"
         "from typing_extensions import assert_type\n"
         "from fep_formal import FEPPipeline, PipelineResult\n"
+        "from fep_formal.lean_source import lean_import_modules\n"
+        "from fep_lean.lean_source import lean_import_modules as legacy_import_modules\n"
+        "\n"
+        "assert_type(lean_import_modules('import Lean'), tuple[str, ...])\n"
+        "assert_type(legacy_import_modules('import Lean'), tuple[str, ...])\n"
         "\n"
         "pipeline = FEPPipeline(Path('.'))\n"
         "assert_type(pipeline, FEPPipeline)\n"
@@ -389,15 +399,17 @@ print('actual installed wheel RECORD query, canonical parity and process-free in
     resolved_modules = [
         (module, Path(path).resolve())
         for path, module in re.findall(
-            r"^LOG:\s+Parsing (.+) \((fep_formal(?:\.[A-Za-z_][A-Za-z_0-9]*)*)\)$",
+            r"^LOG:\s+Parsing (.+) \((fep_(?:formal|lean)(?:\.[A-Za-z_][A-Za-z_0-9]*)*)\)$",
             typed.stderr,
             re.MULTILINE,
         )
     ]
-    assert "fep_formal" in {module for module, _ in resolved_modules}, typed.stderr
-    assert "fep_formal.pipeline.core" in {module for module, _ in resolved_modules}, (
-        typed.stderr
-    )
+    assert {
+        "fep_formal",
+        "fep_formal.pipeline.core",
+        "fep_formal.lean_source",
+        "fep_lean.lean_source",
+    } <= {module for module, _ in resolved_modules}, typed.stderr
     assert all(
         path.is_relative_to(environment.resolve()) for _, path in resolved_modules
     ), resolved_modules
@@ -430,6 +442,7 @@ print('actual installed wheel RECORD query, canonical parity and process-free in
         )
     ), errors[0]
     print("installed wheel typing: valid API accepted; invalid mode rejected")
+    print("installed import parser has matching legacy and canonical types")
 
     capture_probe = subprocess.run(
         [
