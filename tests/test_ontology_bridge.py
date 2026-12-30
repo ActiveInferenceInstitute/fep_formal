@@ -596,12 +596,22 @@ def test_live_check_fails_closed_on_missing_and_symlinked_owners(exchange, tmp_p
 
 
 def test_reviewed_assignments_and_null_definitions(model, exchange):
-    # Preserve term-to-declaration assignments and interpretations even when
-    # exchanging the declarations for two valid terms leaves their union unchanged.
+    # Check the public assignments separately so a provenance refresh cannot
+    # hide a change to any term's witnesses, topics, role or scope.
+    assignments = json.dumps(
+        inspect_ontology(model)["links"],
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    assert (
+        hashlib.sha256(assignments).hexdigest()
+        == "814b95e3719f2a3a4b032ccadb96f8b4c095ac297c9b15be646ba5dc2a3bf897"
+    )
     policy = ROOT / "specs/ontology-bridge/links.yaml"
     assert (
         hashlib.sha256(policy.read_bytes()).hexdigest()
-        == "bfb68082f7d7f9056195b5a986457bde0613936f9f65d21a0b29453f45aabd03"
+        == "876c7437acbed4c64fe909f3b59623842c75e98333ad13cb4cbe67953eaf2b99"
     )
     row = inspect_ontology(model, "term-bayesian-surprise")
     assert row["vocabulary"] == {

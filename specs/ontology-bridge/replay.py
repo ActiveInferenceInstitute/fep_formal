@@ -29,7 +29,9 @@ _READER_REVISIONS = (
     "16188499178b1c6249eb16315900a8961108b850",
     "48914bc491a04dc345b9767a2fa93999a85e2614",
 )
-_READER_OWNERS_SHA256 = "e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8"
+_READER_OWNERS_SHA256 = (
+    "e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8"
+)
 _READER_PIN = "src/gnn/ontology/ontology-pin.json"
 _READER_PIN_SHA256 = "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9"
 _BUNDLED = "src/gnn/ontology/active_inference_ontology_terms.json"
@@ -159,7 +161,9 @@ def _check_reader(fep, gnn, live, exchange):
     require(not errors, ", ".join(errors))
     # A replacement reader and a recomputed local W2 record could agree
     # with each other while differing from both reviewed revisions.
-    require(pair["gnn"]["commit"] in _READER_REVISIONS, "unreviewed GNN reader revision")
+    require(
+        pair["gnn"]["commit"] in _READER_REVISIONS, "unreviewed GNN reader revision"
+    )
     require(
         binding_digest(pair["gnn"]["owners"]) == _READER_OWNERS_SHA256,
         "unreviewed GNN reader owners",
