@@ -27,6 +27,7 @@ from fep_formal.output.release_bundle import (
     render_publication_manuscript,
     write_publication_manuscript,
 )
+from tests._support.process_state import assert_stopped
 from tests._support.release_bundle import (
     _fixture_renderer_tools,
     _minimal_manuscript,
@@ -950,22 +951,9 @@ def test_renderer_timeout_cleans_real_child_and_grandchild(
     assert b"render descendants ready" in failure.value.__cause__.stdout
     descendants = json.loads(ready.read_text())
     assert len(descendants) == 2
-
-    def exited(pid: int) -> bool:
-        result = subprocess.run(
-            ["ps", "-o", "stat=", "-p", str(pid)],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=2,
-        )
-        return result.returncode != 0 or result.stdout.lstrip().startswith("Z")
-
-    cleanup_deadline = time.monotonic() + 1
-    while not all(exited(pid) for pid in descendants):
-        if time.monotonic() >= cleanup_deadline:
-            pytest.fail("timed-out renderer descendants remain alive")
-        time.sleep(0.02)
+    assert_stopped(
+        *descendants, deadline=time.monotonic() + 1, interval=0.02, wait=True
+    )
 
 
 def test_pdf_renderer_uses_two_xelatex_passes_per_isolated_render(

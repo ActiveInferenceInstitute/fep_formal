@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import importlib.util
 import os
 import shutil
@@ -42,6 +41,7 @@ from fep_formal.output.rendering import (
 )
 from fep_formal.output.svg_raster import write_manuscript_figure_pngs
 from fep_formal.pipeline import FEPPipeline
+from tests._support.process_state import assert_stopped, sleeper_code
 
 PROJ = Path(__file__).resolve().parent.parent
 pytest_plugins = ["tests._support.catalogue_project"]
@@ -1169,12 +1169,13 @@ def test_crossref_probe_cleans_up_live_filter_and_held_pipes(
     records = [tmp_path / "pandoc.pid", tmp_path / "filter.pid"]
     source_record = tmp_path / "source.txt"
     broker_record = tmp_path / "broker.txt"
+    stop = tmp_path / "release-fixtures"
+    sleeper = sleeper_code(stop, 20)
     descendant = (
         "import os,sys,time; from pathlib import Path; "
         "print('filter stdout',flush=True); "
         "print('filter stderr',file=sys.stderr,flush=True); "
-        f"Path({str(records[1])!r}).write_text(str(os.getpid())); "
-        "time.sleep(20)"
+        f"Path({str(records[1])!r}).write_text(str(os.getpid())); " + sleeper
     )
     tool = tmp_path / "pandoc"
     tool.write_text(
@@ -1189,7 +1190,7 @@ def test_crossref_probe_cleans_up_live_filter_and_held_pipes(
         f"while not Path({str(records[1])!r}).exists() and time.monotonic()<deadline: time.sleep(.01)\n"
         f"assert Path({str(records[1])!r}).exists()\n"
         + (f"os.kill({os.getpid()},signal.SIGUSR1)\n" if cancel else "")
-        + "time.sleep(20)\n",
+        + sleeper,
         encoding="utf-8",
     )
     tool.chmod(0o700)
@@ -1220,24 +1221,11 @@ def test_crossref_probe_cleans_up_live_filter_and_held_pipes(
         assert not Path(broker_record.read_text()).parent.exists()
         for record in records:
             assert record.exists(), "child did not reach readiness"
-            pid = int(record.read_text())
-            deadline = time.monotonic() + 1
-            while True:
-                state = subprocess.run(
-                    ["/bin/ps", "-o", "stat=", "-p", str(pid)],
-                    capture_output=True,
-                    text=True,
-                    timeout=1,
-                    check=False,
-                ).stdout.strip()
-                if not state or state.startswith("Z"):
-                    break
-                assert time.monotonic() < deadline, f"live process survived: {pid}"
-                time.sleep(0.01)
+            assert_stopped(
+                int(record.read_text()), deadline=time.monotonic() + 1, wait=True
+            )
     finally:
         signal.signal(signal.SIGUSR1, previous)
-        # Even a regressed implementation must not leave the test's sleepers.
-        for record in records:
-            if record.exists():
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(int(record.read_text()), signal.SIGKILL)
+        # The readiness PIDs may already have been reused. Only these two
+        # fixtures observe this temporary path, after the assertions above.
+        stop.touch()
