@@ -255,6 +255,77 @@ and $\log t\le t-1$. Equal products certify zero excess. The other returned
 laws are certified to within $10^{-12}$ nats. Neither the numerical path
 nor a floating-point stopping test is needed to verify that claim.
 
+### Does the change survive separate optimization?
+
+There are two different experiments. The exchange scores the given cell
+law and its predictive Bayes lift. Now hold the recognition law, evidence,
+prediction, grouping, sensor and preferences fixed. Minimize conditional
+GFE over **all supported future state laws at each resolution**. The best
+fine law need not be the lift of the best cell law.
+
+Run the [comparison](minima.py) to see the exact endpoints. Both columns
+below use coarse minus fine, in nats. Decimals are rounded for display.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.minima
+```
+
+| Exchange experiment | Given cell law and its lift | Separately minimized |
+| --- | ---: | ---: |
+| `null-cell` | 0 | 0 |
+| `overlap-asymmetric` | −0.124759 | −0.122430 |
+| `overlap-blind` | $\log 2$ | 0 |
+| `overlap-revealing` | $2\log 2$ | $\log 2$ |
+| `partition-mismatch` | $-\tfrac34\log 2$ | −0.263742 |
+| `partition-posterior` | $\tfrac14\log 2$ | +0.429406 |
+| `partition-predictive` | $\tfrac12\log 2$ | +0.429406 |
+| `revealing-optimum` | 0 | 0 |
+
+With a blind sensor the point candidate pays a cell KL cost of $\log 2$.
+Choosing the predicted cell law removes that cost. In the revealing case
+the same choice removes the cell KL cost, but grouping still loses one
+bit of information. The last two partition rows have the same optimized
+gap because they differ only in the supplied candidate.
+
+**A strict sign change.** Start with `partition-posterior` and move a
+quarter of the recognition mass from state 1 to state 0, using zero-based
+indices. This FEP_Formal control is separate from the eight exchange
+experiments. The new law $(1/2,0,1/2)$ still projects to $(1/2,1/2)$.
+Its fine observed score increases by $\tfrac12\log 2$. The coarse score
+and both future problems stay fixed. At the given trial the gap becomes
+$-\tfrac14\log 2$. At the two minima it is **positive**, about
+$+0.082832$ nats. In particular, if $\delta$ is the optimized difference,
+the lower certificate gives
+$\exp(2\delta)\ge 1800000000000000/1525195821191969>1$.
+The generated Lean theorem `OntologyReplay.RecognitionControl.reversal`
+checks both signs at the same inputs.
+
+#### Read the certificate
+
+Use a common positive integer $D$ that clears the sensor probabilities and
+both observed-score denominators. Set $v=\exp(DV)$ from the corresponding
+observed certificate. For a proposed law $x$ with the prediction's support,
+take rational bounds $0<l\le vP_i\le u$ on every occupied state. Then
+
+$$
+\frac{\log l}{D}\le \min_{b\ll r} F(b)\le \frac{\log u}{D}.
+$$
+
+Indeed, `generalized_expansion` expresses $F(b)$ as the $b$-average of
+$V+L_i(x)$ plus two nonnegative divergences. This proves the lower bound.
+Taking $b=x$ makes both divergences zero, giving the upper bound. The
+minimum is attained, including on a sparse support. The
+[Lean proof](Minimum.lean) uses the actual infimum over supported laws.
+
+For the difference divide the coarse lower endpoint by the fine upper
+endpoint and the coarse upper by the fine lower. Take logs and divide by
+$D$ only after that step. Unequal products are rounded **outward** on a
+rational grid before division. The checker proves the inequalities again
+on the exact products. An interval touching one is inconclusive unless
+both endpoints are one. In these cases every sign is decided, and every
+reported gap interval has width at most $2\times10^{-12}$ nats by
+$\log(u/l)\le u/l-1$ applied to its endpoints.
+
 ### Infer the policy law
 
 Suppose we can choose a future state law $x_i$ independently for each
@@ -553,13 +624,18 @@ It derives all six absolute scores directly from `observed`,
 `predictiveCost` and `generalized`. Python suggests integer powers.
 Lean must prove each rational product and the corresponding log identity.
 Inspect the generated source with `uv run --locked python -m specs.ontology-bridge.lean_probe`.
-Lean also proves the 16 optimization bounds against universally quantified
-competitors. The test checks the axiom report for each new declaration and
-all 80 generated theorems, including the eight joint comparison results.
+Lean proves the 16 optimization bounds against universally quantified
+competitors, then encloses each attained minimum and compares the two
+resolutions. The test checks 123 axiom reports in this probe. Five are for
+the general comparison lemmas, 96 for the eight exchange experiments, eight
+for the joint policy comparison and 14 for the additional recognition
+control.
 The `priorThresholds` theorem derives both ties and the strict reversal
 interval from the two observed costs for every real-valued binary prior.
 A negative control replaces the perfect-sensor
-optimum with the fair prediction and requires rejection. The independent
+optimum with the fair prediction and requires rejection. Another changes
+both claimed blind-sensor minima by the same amount, preserving their
+difference. Lean must reject both absolute bounds. The independent
 arithmetic replay checks the signed component certificates and posterior lists.
 
 ## Attribution

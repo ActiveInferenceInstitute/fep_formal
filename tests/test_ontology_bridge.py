@@ -6,6 +6,8 @@ import copy
 import hashlib
 import json
 import math
+import subprocess
+import sys
 from decimal import Inexact, localcontext
 from fractions import Fraction as Q
 from html import escape
@@ -346,7 +348,7 @@ def test_native_probe_is_generated_from_validated_literals(exchange):
     probe = import_module("specs.ontology-bridge.lean_probe")
     case = copy.deepcopy(exchange["examples"]["overlap-asymmetric"])
     source, names = probe.render_case("overlap-asymmetric", case)
-    assert len(names) == 9
+    assert len(names) == 12
     assert "GeneralizedInference.generalized_sub_le_product_bound" in source
     assert "coarseApprox" in source and "fineApprox" in source
     assert "expansion.predictive (cells.predictive prediction) = prediction" in source
@@ -393,6 +395,110 @@ def test_rational_optima_cover_every_experiment_and_both_resolutions(exchange):
     assert float(found["overlap-asymmetric", "coarse"].law[0]) == pytest.approx(
         0.5093540873, abs=1e-9
     )
+
+
+def test_optimal_changes_allow_the_two_laws_to_vary_separately(exchange):
+    result = json.loads(
+        subprocess.run(
+            [sys.executable, "-B", "-m", "specs.ontology-bridge.minima"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            timeout=180,
+        ).stdout
+    )
+    assert result["schema"] == "fep-formal/conditional-gfe-minima/v1"
+    assert (
+        result["exchange_sha256"]
+        == hashlib.sha256((ROOT / replay.FIXTURE).read_bytes()).hexdigest()
+    )
+    expected = {
+        "null-cell": "zero",
+        "overlap-asymmetric": "negative",
+        "overlap-blind": "zero",
+        "overlap-revealing": "positive",
+        "partition-mismatch": "negative",
+        "partition-posterior": "positive",
+        "partition-predictive": "positive",
+        "revealing-optimum": "zero",
+    }
+    assert {
+        k: v["optimized_gap"]["sign"] for k, v in result["examples"].items()
+    } == expected
+    assert set(expected) == set(exchange["examples"])
+    for name, row in result["examples"].items():
+        source = exchange["examples"][name]
+        assert row["fixed_gap"] == source["costs"]["coarse_minus_fine"]["GFE"]
+    control = result["additional_control"]
+    assert control["source"] == "partition-posterior"
+    assert control["recognition"] == ["1/2", "0", "1/2"]
+    assert control["fixed_gap"] == {"ratio": "1/4", "denominator": 8}
+    assert control["scale"] == 2
+    assert control["coarse"] == {"lower": "18", "upper": "18"}
+    assert control["optimized_gap"] == {
+        "lower": "1800000000000000/1525195821191969",
+        "upper": "1800000000000000/1525195821189911",
+        "sign": "positive",
+    }
+    for row in [*result["examples"].values(), control]:
+        fine, coarse, gap = (row[key] for key in ("fine", "coarse", "optimized_gap"))
+        lo, hi = Q(gap["lower"]), Q(gap["upper"])
+        assert lo == Q(coarse["lower"]) / Q(fine["upper"])
+        assert hi == Q(coarse["upper"]) / Q(fine["lower"])
+        # log(hi / lo) ≤ hi / lo - 1. No floating point tolerance.
+        assert 0 <= hi / lo - 1 <= Q(2 * row["scale"], 10**12)
+        if gap["sign"] == "zero":
+            assert lo == hi == 1
+        elif gap["sign"] == "positive":
+            assert 1 < lo <= hi
+        else:
+            assert 0 < lo <= hi < 1
+    blind = result["examples"]["overlap-blind"]
+    assert blind["fixed_gap"] == {"ratio": "4", "denominator": 2}
+    assert blind["fine"] == blind["coarse"] == {"lower": "16", "upper": "16"}
+    revealing = result["examples"]["overlap-revealing"]
+    assert revealing["scale"] == 2
+    assert revealing["optimized_gap"] == {
+        "lower": "4",
+        "upper": "4",
+        "sign": "positive",
+    }
+
+
+def test_recognition_control_reverses_the_fixed_sign_without_changing_future(exchange):
+    minima = import_module("specs.ontology-bridge.minima")
+    source = exchange["examples"]["partition-posterior"]
+    original = copy.deepcopy(source)
+    changed = minima.recognition_control(source)
+    assert source == original
+    assert changed["inputs"] == {**source["inputs"], "recognition": ["1/2", "0", "1/2"]}
+    assert changed["costs"]["coarse"] == source["costs"]["coarse"]
+    assert changed["costs"]["coarse_minus_fine"]["GFE"] == {
+        "ratio": "1/4",
+        "denominator": 8,
+    }
+    comparison = minima.compare(changed)
+    assert comparison.scale == 2 and comparison.gap().lower > Q(117, 100)
+    assert comparison.gap().upper < Q(119, 100)
+    assert comparison.gap().sign() == "positive"
+    assert comparison.coarse.interval == (Q(18), Q(18))
+    changed["costs"]["fine"]["VFE"] = source["costs"]["fine"]["VFE"]
+    with pytest.raises(ValueError, match="product mismatch"):
+        minima.compare(changed)
+
+
+def test_minimum_intervals_refuse_to_guess_ties():
+    interval = import_module("specs.ontology-bridge.minima").Interval
+    eps = Q(1, 10**32)
+    assert interval(1 - eps, 1 + eps).sign() == "unresolved"
+    assert interval(Q(1), 1 + eps).sign() == "unresolved"
+    assert interval(1 - eps, Q(1)).sign() == "unresolved"
+    assert interval(1 - 2 * eps, 1 - eps).sign() == "negative"
+    assert interval(1 + eps, 1 + 2 * eps).sign() == "positive"
+    with pytest.raises(ValueError, match="interval"):
+        interval(Q(2), Q(1)).sign()
+    with pytest.raises(ValueError, match="interval"):
+        interval(Q(0), Q(1)).sign()
 
 
 def test_rounding_cannot_pass_as_an_exact_optimum(exchange):
