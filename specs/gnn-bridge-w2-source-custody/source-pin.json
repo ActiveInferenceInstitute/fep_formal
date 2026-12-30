@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "b0d9300b1955621dfed9ae042c2f07c85bef5f45",
+    "commit": "e6942b1f4d62aee7b03c3f0eacb52a8282cfbe13",
     "owners": {
       "compat/fep-lean/pyproject.toml": "c64852d45abd54e9d2981b0ec2a47fe86f18656401d3c940fe961c06643ca5c6",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -42,8 +42,8 @@
       "src/fep_formal/catalogue/bodies/standalone_efe_formalizations.py": "da17bf17e4cfa56271cb4e0948457a279fe66a42a412f25959c6b6a70d32365a",
       "src/fep_formal/catalogue/bodies/temporal_inference.py": "820d493f82c2de309e51ca931b3c44807688e9d96cc9050b605bf99585d813a9",
       "src/fep_formal/catalogue/bodies/variational_duality.py": "aa53d3a653b8102b0c6789e3c7102ff962c507d34e6b5f1ac1639044d4e629ce",
-      "src/fep_formal/catalogue/coverage.py": "4a97c00fe280f208ef16f3b267bfc36917137b35e27ad7e716fca62b52a2c68d",
-      "src/fep_formal/catalogue/generation.py": "6170fae08b4eec7de24cb4dcfff6fc567e8ed32be3030b0a66153bc848a5e984",
+      "src/fep_formal/catalogue/coverage.py": "c3dde97010f7db17d884bcdad9bcb2b1deccfa06d5aab3028c5461ce64be319e",
+      "src/fep_formal/catalogue/generation.py": "423f69bee857c445df25480c621d8f1e309a73d945d4490d95775f3982ad0575",
       "src/fep_formal/catalogue/latex.py": "848251fe98430f330818fc89e73318efd54f1155301022edce7c63ba79a0c499",
       "src/fep_formal/catalogue/novelty.py": "26f0e98456591cbb3ea600e926898371fba535bba1258879ad06765613894fd0",
       "src/fep_formal/catalogue/references.py": "b81f1304340087be58605eda432473ff19eac42c236b2f3ccb28ee7c7e570d4d",
@@ -153,7 +153,7 @@
       "src/fep_formal/gauss/__init__.py": "f1c2048a5641561701dbc4d78c5efe206042323454ea175d8a6bc0ab4761a88c",
       "src/fep_formal/gauss/client.py": "d5ff8bef2a8f3f474a1650d9f6ac2cf0cabd7dcc3a390207902d269ddbb78a33",
       "src/fep_formal/gauss/runner.py": "0e0fc977b5dbcc122b4c2de9c9a1c1b3951a93c302a61ea55f0537be11373c01",
-      "src/fep_formal/lean_source.py": "fa5ed044b3a02721404e237764fe87c35d37018e070d1ac26d618e2700716473",
+      "src/fep_formal/lean_source.py": "a8a24cc00134177c23134ef98d1bd0b9a9a366f42eab7f68b5d983b87d41ea60",
       "src/fep_formal/llm/__init__.py": "5906c97bad8a1cdd716bdf1da897e2c0f01b8397047a8fe013bebd1ebab48e87",
       "src/fep_formal/llm/hermes.py": "74ccc6c6076f02bf43d4c045a4f33c3218c8b7c4a682381c2887057676a18268",
       "src/fep_formal/methods/__init__.py": "7cc748a7d04142a7b8d5624b2aefb45418c9b3a1ea97df852ae29eb89a7a6802",
