@@ -98,9 +98,23 @@ def test_formalism_coverage_counts_canonical_breadth_and_depth() -> None:
     assert metrics["formal_resource_structures"] == sum(
         row["structure_count"] for row in formal_module_rows
     )
-    assert metrics["distinct_mathlib_imports"] == len(
-        {module for row in topic_rows for module in row["imports"]}
-    )
+    assert coverage["schema_version"] == 5
+    modules = {name for row in topic_rows for name in row["imports"]}
+    mathlib = {
+        name for name in modules if name == "Mathlib" or name.startswith("Mathlib.")
+    }
+    assert mathlib and modules - mathlib
+    assert metrics["distinct_topic_imports"] == len(modules)
+    assert metrics["distinct_mathlib_imports"] == len(mathlib)
+    for group, expected in (
+        ("mathlib_modules", mathlib),
+        ("other_topic_modules", modules - mathlib),
+    ):
+        assert [entry["module"] for entry in coverage[group]] == sorted(expected)
+        for entry in coverage[group]:
+            ids = [row["id"] for row in topic_rows if entry["module"] in row["imports"]]
+            assert entry["topic_ids"] == ids
+            assert entry["topic_count"] == len(ids)
     assert metrics["topic_import_edges"] == sum(
         len(row["imports"]) for row in topic_rows
     )
@@ -144,6 +158,13 @@ def test_formalism_coverage_counts_canonical_breadth_and_depth() -> None:
     assert "## Authored formalism relations" in markdown
     assert "## Maintained formal kernel" in markdown
     assert "## Capability roster" in markdown
+    mathlib_table, other_table = markdown.split("## Mathlib support surface\n")[
+        1
+    ].split("## Other direct topic imports\n")
+    for name in modules:
+        cell = f"| `{name}` |"
+        assert (cell in mathlib_table) == (name in mathlib)
+        assert (cell in other_table) == (name not in mathlib)
     assert "Shared imports never create these edges" in markdown
     assert "Checked formal pairings" in markdown
     formal_witness = next(
@@ -154,6 +175,31 @@ def test_formalism_coverage_counts_canonical_breadth_and_depth() -> None:
         f'"authored_relation_edges": {len(graph.edges)}'
         in render_formalism_coverage_json(coverage)
     )
+
+
+def test_open_obligations_distinguish_gaps_from_proxy_limits() -> None:
+    coverage = build_formalism_coverage(PROJ)
+
+    def section() -> str:
+        text = render_formalism_coverage_markdown(coverage)
+        return text.split("## Open semantic obligations\n")[1].split(
+            "## Maintained formal kernel"
+        )[0]
+
+    # Hold the remaining report constant while exercising both display paths.
+    rows = coverage["topics"]
+    for row in rows:
+        row["semantic_disposition"] = "conditional_proxy"
+    assert "no scope or assumption gaps" in section()
+    assert "Proxy classifications retain their stated limits" in section()
+    rows[0]["semantic_disposition"] = "scope_gap"
+    rows[1]["semantic_disposition"] = "assumption_gap"
+    review = section()
+    assert "no scope or assumption gaps" not in review
+    assert review.count("### ") == 2
+    for row in rows[:2]:
+        assert f"### {row['id']} — {row['title']}" in review
+        assert row["assumption_review"] in review
 
 
 def test_coverage_writer_and_drift_check_are_deterministic(tmp_path: Path) -> None:
@@ -169,6 +215,35 @@ def test_coverage_writer_and_drift_check_are_deterministic(tmp_path: Path) -> No
 
     markdown_path.write_text("stale\n", encoding="utf-8")
     assert formalism_coverage_drift(tmp_path) == (markdown_path,)
+
+
+def test_private_imports_count_targets_once_even_without_a_public_twin(
+    tmp_path: Path,
+) -> None:
+    _copy_coverage_sources(tmp_path)
+    formal = tmp_path / "src" / "fep_formal" / "formal"
+    leaf = formal / "compositions" / "h3_case_study_cost_feedback.lean"
+    source = leaf.read_text(encoding="utf-8")
+    target = "FepSketches.compositions.h3_case_study_model_control"
+    assert f"public import {target}\nimport all {target}\n" in source
+    before = build_formalism_coverage(tmp_path)
+    for row in before["formal_modules"]:
+        assert "all" not in row["imports"]
+        assert len(row["imports"]) == len(set(row["imports"]))
+        assert len(row["formal_dependencies"]) == len(set(row["formal_dependencies"]))
+    original = next(
+        r
+        for r in before["formal_modules"]
+        if r["resource"] == leaf.relative_to(formal).as_posix()
+    )
+    assert original["formal_dependencies"].count(target) == 1
+    # Leave the private import as the sole edge and compare every count.
+    leaf.write_text(
+        source.replace(f"public import {target}\n", "", 1), encoding="utf-8"
+    )
+    after = build_formalism_coverage(tmp_path)
+    assert before["formal_modules"] == after["formal_modules"]
+    assert before["metrics"] == after["metrics"]
 
 
 def test_formal_import_inventory_retains_meta_dependencies(tmp_path: Path) -> None:

@@ -25,6 +25,7 @@ from fep_formal.lean_source import (
     LEAN_THEOREM_RE,
     lean_code_without_comments,
     lean_declaration_conclusion,
+    lean_import_modules,
 )
 
 from . import registry as _registry
@@ -39,12 +40,10 @@ _DEFINITION_RE = re.compile(
 )
 _ABBREV_RE = re.compile(r"^\s*abbrev\s+([A-Za-z][A-Za-z0-9_]*)", re.MULTILINE)
 _STRUCTURE_RE = re.compile(r"^\s*structure\s+([A-Za-z][A-Za-z0-9_]*)", re.MULTILINE)
-_IMPORT_RE = re.compile(
-    r"^[ \t]*(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+(\S+)", re.MULTILINE
-)
 
 COVERAGE_JSON = Path("docs/formalism-coverage.json")
 COVERAGE_MARKDOWN = Path("docs/formalism-coverage.md")
+_OPEN_DISPOSITIONS = frozenset({"scope_gap", "assumption_gap"})
 
 
 def topic_import_modules(topic_id: str) -> tuple[str, ...]:
@@ -52,9 +51,8 @@ def topic_import_modules(topic_id: str) -> tuple[str, ...]:
 
     This is one half of the topic-to-module incidence relation that
     :func:`build_formalism_coverage` aggregates into the coverage report's
-    "Mathlib support surface" table -- same regex, same source, same comment
-    stripping -- so a caller that needs one row's modules cannot disagree with
-    the report that owns the relation.
+    Mathlib and other direct import tables. Both use the same masked source
+    and parser, so a caller that needs one row sees the same edges.
 
     The framework chapters used to carry a hand-typed module per row instead.
     Forty-two of those seventy-one cells named a module their row never
@@ -63,7 +61,7 @@ def topic_import_modules(topic_id: str) -> tuple[str, ...]:
     """
 
     body = _registry.BODIES[topic_id]
-    return tuple(dict.fromkeys(_IMPORT_RE.findall(lean_code_without_comments(body))))
+    return lean_import_modules(body)
 
 
 def render_topic_import_modules(
@@ -209,7 +207,7 @@ def _topic_source_coverage(
         theorem_names = _THEOREM_RE.findall(code)
         definition_names = _DEFINITION_RE.findall(code)
         abbreviation_names = _ABBREV_RE.findall(code)
-        imports = _IMPORT_RE.findall(code)
+        imports = list(lean_import_modules(body))
         total_theorems += len(theorem_names)
         total_definitions += len(definition_names)
         total_abbreviations += len(abbreviation_names)
@@ -261,7 +259,8 @@ def _formal_source_coverage(root: Path) -> _FormalCoverage:
         formal_resource_paths(project_root=root),
         strict=True,
     ):
-        body = lean_code_without_comments(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+        body = lean_code_without_comments(source)
         theorem_declarations = sorted(
             declaration
             for declaration, owner in formal_declaration_modules.items()
@@ -270,7 +269,7 @@ def _formal_source_coverage(root: Path) -> _FormalCoverage:
         definitions = _DEFINITION_RE.findall(body)
         abbreviations = _ABBREV_RE.findall(body)
         structures = _STRUCTURE_RE.findall(body)
-        imports = _IMPORT_RE.findall(body)
+        imports = list(lean_import_modules(source))
         dependencies = sorted(
             imported for imported in imports if imported in manifested_module_names
         )
@@ -350,7 +349,7 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
     gap_ids = {
         row["id"]
         for row in topic_coverage.rows
-        if row["semantic_disposition"] in {"scope_gap", "assumption_gap"}
+        if row["semantic_disposition"] in _OPEN_DISPOSITIONS
     }
     blocked_sources = {
         edge.source for edge in graph.edges if edge.kind is EdgeKind.BLOCKED_BY
@@ -376,8 +375,19 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
     relation_counts = Counter(edge.kind.value for edge in graph.edges)
     capability_status_counts = Counter(node.status.value for node in graph.capabilities)
     formal_coverage = _formal_source_coverage(root)
+    mathlib_modules: list[dict[str, Any]] = []
+    other_modules: list[dict[str, Any]] = []
+    for name, topic_ids in sorted(topic_coverage.module_topics.items()):
+        # Topic headers also import FepSketches and Lean directly. Metadata
+        # hints and transitive dependencies do not enter this index.
+        bucket = (
+            mathlib_modules if name.partition(".")[0] == "Mathlib" else other_modules
+        )
+        bucket.append(
+            {"module": name, "topic_count": len(topic_ids), "topic_ids": topic_ids}
+        )
     return {
-        "schema_version": 4,
+        "schema_version": 5,
         "review_date": audit.review_date,
         "evidence_boundary": (
             "Counts describe canonical source coverage. Compilation evidence and "
@@ -403,7 +413,8 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
             "abbreviations": topic_coverage.total_abbreviations
             + formal_coverage.formal_abbreviation_count,
             "formal_resource_structures": formal_coverage.formal_structure_count,
-            "distinct_mathlib_imports": len(topic_coverage.module_topics),
+            "distinct_topic_imports": len(topic_coverage.module_topics),
+            "distinct_mathlib_imports": len(mathlib_modules),
             "topic_import_edges": topic_coverage.total_import_edges,
             "formal_module_import_edges": formal_coverage.formal_import_edges,
             "formal_module_dependency_edges": formal_coverage.internal_dependency_edges,
@@ -459,22 +470,14 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
         ],
         "formal_modules": formal_coverage.formal_modules,
         "topics": topic_coverage.rows,
-        "mathlib_modules": [
-            {
-                "module": module,
-                "topic_count": len(topic_ids),
-                "topic_ids": topic_ids,
-            }
-            for module, topic_ids in sorted(topic_coverage.module_topics.items())
-        ],
+        "mathlib_modules": mathlib_modules,
+        "other_topic_modules": other_modules,
     }
 
 
-def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
-    """Render the coverage join as a human-reviewable Markdown audit."""
+def _coverage_totals(coverage: dict[str, Any]) -> list[str]:
     metrics = coverage["metrics"]
-    dispositions = [member.value for member in SemanticDisposition]
-    lines = [
+    return [
         "<!-- AUTO-GENERATED by scripts/build_formalism_coverage.py; DO NOT EDIT -->",
         "",
         "# Formalism Coverage and Semantic Depth",
@@ -501,6 +504,7 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
         f"| Formal-resource abbreviations | {metrics['formal_resource_abbreviations']} |",
         f"| Total abbreviations | {metrics['abbreviations']} |",
         f"| Formal-resource structures | {metrics['formal_resource_structures']} |",
+        f"| Distinct modules imported by topics | {metrics['distinct_topic_imports']} |",
         f"| Distinct Mathlib imports | {metrics['distinct_mathlib_imports']} |",
         f"| Topic-to-import edges | {metrics['topic_import_edges']} |",
         f"| Formal-resource import edges | {metrics['formal_module_import_edges']} |",
@@ -514,6 +518,15 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
         f"| Unresolved capability nodes | {metrics['open_capabilities']} |",
         f"| Satisfied capability nodes | {metrics['satisfied_capabilities']} |",
         "",
+        "An import edge counts one distinct target per source. A public import",
+        "and a private `import all` of the same module contribute one edge.",
+        "The Mathlib count includes only direct topic imports under `Mathlib`.",
+    ]
+
+
+def _topic_review(coverage: dict[str, Any]) -> list[str]:
+    dispositions = [member.value for member in SemanticDisposition]
+    lines = [
         "## Semantic disposition matrix",
         "",
         (
@@ -537,7 +550,7 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
     lines.append(
         "| **Total** | "
         + " | ".join(str(totals.get(disposition, 0)) for disposition in dispositions)
-        + f" | **{metrics['topics']}** |"
+        + f" | **{coverage['metrics']['topics']}** |"
     )
     lines.extend(
         [
@@ -554,48 +567,56 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
             f"`{row['semantic_disposition']}` | {row['theorem_count']} | "
             f"{row['definition_count']} | {len(row['imports'])} |"
         )
-    lines.extend(
-        [
-            "",
-            "## Open semantic obligations",
-            "",
+    return lines
+
+
+def _open_obligations(coverage: dict[str, Any]) -> list[str]:
+    lines = ["## Open semantic obligations", ""]
+    gaps = [
+        row
+        for row in coverage["topics"]
+        if row["semantic_disposition"] in _OPEN_DISPOSITIONS
+    ]
+    if not gaps:
+        return [
+            *lines,
             (
-                "The following rows remain explicit scope or assumption gaps. Their "
-                "Lean bodies may compile, but compilation is not evidence that the "
-                "topic-level scientific claim has been formalized."
+                "The current review records no scope or assumption gaps. "
+                "Proxy classifications retain their stated limits."
             ),
-            "",
         ]
+    lines.append(
+        "These topics retain a scope or assumption gap even if their Lean bodies compile."
     )
-    for row in coverage["topics"]:
-        if row["semantic_disposition"] not in {"scope_gap", "assumption_gap"}:
-            continue
+    for row in gaps:
         lines.extend(
             [
+                "",
                 f"### {row['id']} — {row['title']}",
                 "",
                 f"- Primary theorem: `{row['primary_theorem']}`",
                 f"- Disposition: `{row['semantic_disposition']}`",
                 f"- Assumption/scope review: {row['assumption_review']}",
                 f"- Non-vacuity review: {row['non_vacuity']}",
-                "",
             ]
         )
-    lines.extend(
-        [
-            "## Maintained formal kernel",
-            "",
-            (
-                "These packaged modules are a distinct proof surface from the "
-                "generated topic sketches. Internal module dependencies are "
-                "displayed explicitly and never counted as authored scientific "
-                "relations."
-            ),
-            "",
-            "| Module | Role | Theorems | Definitions | Structures | Internal dependencies |",
-            "| --- | --- | ---: | ---: | ---: | --- |",
-        ]
-    )
+    return lines
+
+
+def _formal_kernel(coverage: dict[str, Any]) -> list[str]:
+    lines = [
+        "## Maintained formal kernel",
+        "",
+        (
+            "These packaged modules are a distinct proof surface from the "
+            "generated topic sketches. Internal module dependencies are "
+            "displayed explicitly and never counted as authored scientific "
+            "relations."
+        ),
+        "",
+        "| Module | Role | Theorems | Definitions | Structures | Internal dependencies |",
+        "| --- | --- | ---: | ---: | ---: | --- |",
+    ]
     for module in coverage["formal_modules"]:
         dependencies = (
             ", ".join(f"`{item}`" for item in module["formal_dependencies"]) or "—"
@@ -605,23 +626,24 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
             f"{module['theorem_count']} | {module['definition_count']} | "
             f"{module['structure_count']} | {dependencies} |"
         )
-    lines.extend(
-        [
-            "",
-            "## Authored formalism relations",
-            "",
-            (
-                "These edges are maintained scientific review data. `conceptual` "
-                "means explanatory adjacency, `formal` means a direct derivation or "
-                "identification, `formal_pairing` means one checked theorem exposes "
-                "both endpoint laws without implication, and `blocked_by` names a "
-                "missing capability. Shared imports never create these edges."
-            ),
-            "",
-            "| Source | Kind | Target | Witness | Rationale | Missing obligation |",
-            "| --- | --- | --- | --- | --- | --- |",
-        ]
-    )
+    return lines
+
+
+def _authored_relations(coverage: dict[str, Any]) -> list[str]:
+    lines = [
+        "## Authored formalism relations",
+        "",
+        (
+            "These edges are maintained scientific review data. `conceptual` "
+            "means explanatory adjacency, `formal` means a direct derivation or "
+            "identification, `formal_pairing` means one checked theorem exposes "
+            "both endpoint laws without implication, and `blocked_by` names a "
+            "missing capability. Shared imports never create these edges."
+        ),
+        "",
+        "| Source | Kind | Target | Witness | Rationale | Missing obligation |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
     for edge in coverage["relations"]:
         witness = f"`{edge['witness']}`" if edge["witness"] else "—"
         lines.append(
@@ -647,27 +669,55 @@ def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
             f"{', '.join(f'`{item}`' for item in node['evidence']) or '—'} | "
             f"{node['description']} |"
         )
-    lines.extend(
-        [
-            "",
-            "## Mathlib support surface",
-            "",
-            (
-                "Shared imports indicate library reuse, not logical dependencies "
-                "between catalog topics."
-            ),
-            "",
-            "| Mathlib module | Topics | Topic IDs |",
-            "| --- | ---: | --- |",
-        ]
-    )
-    for module in coverage["mathlib_modules"]:
-        lines.append(
-            f"| `{module['module']}` | {module['topic_count']} | "
-            + ", ".join(module["topic_ids"])
-            + " |"
+    return lines
+
+
+def _topic_import_tables(coverage: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for title, key, note in (
+        (
+            "Mathlib support surface",
+            "mathlib_modules",
+            "Sharing a direct Mathlib import establishes no logical dependency between topics.",
+        ),
+        (
+            "Other direct topic imports",
+            "other_topic_modules",
+            "The following modules are outside the Mathlib namespace.",
+        ),
+    ):
+        if lines:
+            lines.append("")
+        lines.extend(
+            [
+                f"## {title}",
+                "",
+                note,
+                "",
+                "| Module | Topics | Topic IDs |",
+                "| --- | ---: | --- |",
+            ]
         )
-    return "\n".join(lines).rstrip() + "\n"
+        for module in coverage[key]:
+            lines.append(
+                f"| `{module['module']}` | {module['topic_count']} | "
+                + ", ".join(module["topic_ids"])
+                + " |"
+            )
+    return lines
+
+
+def render_formalism_coverage_markdown(coverage: dict[str, Any]) -> str:
+    """Render the coverage join as a human-reviewable Markdown audit."""
+    sections = (
+        _coverage_totals,
+        _topic_review,
+        _open_obligations,
+        _formal_kernel,
+        _authored_relations,
+        _topic_import_tables,
+    )
+    return "\n\n".join("\n".join(render(coverage)) for render in sections) + "\n"
 
 
 def render_formalism_coverage_json(coverage: dict[str, Any]) -> str:

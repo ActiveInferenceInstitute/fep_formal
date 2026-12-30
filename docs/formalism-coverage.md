@@ -24,9 +24,10 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Formal-resource abbreviations | 42 |
 | Total abbreviations | 49 |
 | Formal-resource structures | 68 |
-| Distinct Mathlib imports | 80 |
+| Distinct modules imported by topics | 80 |
+| Distinct Mathlib imports | 55 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 481 |
+| Formal-resource import edges | 478 |
 | Internal formal-module dependencies | 222 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
@@ -36,6 +37,10 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Capability nodes (retained history) | 51 |
 | Unresolved capability nodes | 0 |
 | Satisfied capability nodes | 51 |
+
+An import edge counts one distinct target per source. A public import
+and a private `import all` of the same module contribute one edge.
+The Mathlib count includes only direct topic imports under `Mathlib`.
 
 ## Semantic disposition matrix
 
@@ -225,7 +230,7 @@ Compilation and semantic adequacy are deliberately different axes. `formalized` 
 
 ## Open semantic obligations
 
-The following rows remain explicit scope or assumption gaps. Their Lean bodies may compile, but compilation is not evidence that the topic-level scientific claim has been formalized.
+The current review records no scope or assumption gaps. Proxy classifications retain their stated limits.
 
 ## Maintained formal kernel
 
@@ -541,35 +546,10 @@ Satisfied nodes remain visible so resolved gaps retain auditable declaration evi
 
 ## Mathlib support surface
 
-Shared imports indicate library reuse, not logical dependencies between catalog topics.
+Sharing a direct Mathlib import establishes no logical dependency between topics.
 
-| Mathlib module | Topics | Topic IDs |
+| Module | Topics | Topic IDs |
 | --- | ---: | --- |
-| `FepSketches.bayesian_model_reduction` | 1 | fep-158 |
-| `FepSketches.causal_dynamics` | 7 | fep-079, fep-080, fep-081, fep-082, fep-083, fep-084, fep-085 |
-| `FepSketches.collective_inference` | 7 | fep-107, fep-108, fep-109, fep-110, fep-111, fep-112, fep-113 |
-| `FepSketches.continuous_time_markov` | 7 | fep-149, fep-150, fep-151, fep-152, fep-153, fep-154, fep-155 |
-| `FepSketches.controlled_markov` | 7 | fep-065, fep-066, fep-067, fep-068, fep-069, fep-070, fep-071 |
-| `FepSketches.decision_risk` | 1 | fep-063 |
-| `FepSketches.efe_policy_selection` | 1 | fep-156 |
-| `FepSketches.efe_time_scale_separation` | 1 | fep-159 |
-| `FepSketches.empirical_risk` | 7 | fep-121, fep-122, fep-123, fep-124, fep-125, fep-126, fep-127 |
-| `FepSketches.exponential_family` | 7 | fep-142, fep-143, fep-144, fep-145, fep-146, fep-147, fep-148 |
-| `FepSketches.geometric_mechanics` | 7 | fep-161, fep-162, fep-163, fep-164, fep-165, fep-167, fep-168 |
-| `FepSketches.geometric_optimization` | 7 | fep-100, fep-101, fep-102, fep-103, fep-104, fep-105, fep-106 |
-| `FepSketches.helmholtz_ao_ness` | 1 | fep-160 |
-| `FepSketches.law_weighted_split` | 1 | fep-166 |
-| `FepSketches.learning_theory` | 7 | fep-114, fep-115, fep-116, fep-117, fep-118, fep-119, fep-120 |
-| `FepSketches.measure_bayes` | 7 | fep-051, fep-052, fep-053, fep-054, fep-055, fep-056, fep-057 |
-| `FepSketches.native_blanket` | 7 | fep-135, fep-136, fep-137, fep-138, fep-139, fep-140, fep-141 |
-| `FepSketches.path_thermodynamics` | 8 | fep-050, fep-093, fep-094, fep-095, fep-096, fep-097, fep-098, fep-099 |
-| `FepSketches.perception_action_loop` | 1 | fep-157 |
-| `FepSketches.policy_tree` | 7 | fep-128, fep-129, fep-130, fep-131, fep-132, fep-133, fep-134 |
-| `FepSketches.predictive_coding` | 7 | fep-086, fep-087, fep-088, fep-089, fep-090, fep-091, fep-092 |
-| `FepSketches.temporal_inference` | 7 | fep-072, fep-073, fep-074, fep-075, fep-076, fep-077, fep-078 |
-| `FepSketches.variational_duality` | 7 | fep-058, fep-059, fep-060, fep-061, fep-062, fep-063, fep-064 |
-| `Lean.Elab.Tactic.Omega` | 1 | fep-036 |
-| `Lean.Meta.Tactic.NormCast` | 2 | fep-030, fep-036 |
 | `Mathlib.Algebra.BigOperators.Field` | 1 | fep-007 |
 | `Mathlib.Algebra.BigOperators.Group.Finset.Basic` | 7 | fep-007, fep-012, fep-020, fep-025, fep-038, fep-039, fep-045 |
 | `Mathlib.Algebra.BigOperators.Ring.Finset` | 1 | fep-030 |
@@ -625,3 +605,35 @@ Shared imports indicate library reuse, not logical dependencies between catalog 
 | `Mathlib.Tactic.Positivity` | 5 | fep-036, fep-037, fep-040, fep-043, fep-044 |
 | `Mathlib.Tactic.Ring` | 17 | fep-004, fep-013, fep-018, fep-020, fep-022, fep-025, fep-029, fep-030, fep-032, fep-037, fep-038, fep-042, fep-043, fep-044, fep-045, fep-046, fep-049 |
 | `Mathlib.Topology.MetricSpace.Contracting` | 1 | fep-048 |
+
+## Other direct topic imports
+
+The following modules are outside the Mathlib namespace.
+
+| Module | Topics | Topic IDs |
+| --- | ---: | --- |
+| `FepSketches.bayesian_model_reduction` | 1 | fep-158 |
+| `FepSketches.causal_dynamics` | 7 | fep-079, fep-080, fep-081, fep-082, fep-083, fep-084, fep-085 |
+| `FepSketches.collective_inference` | 7 | fep-107, fep-108, fep-109, fep-110, fep-111, fep-112, fep-113 |
+| `FepSketches.continuous_time_markov` | 7 | fep-149, fep-150, fep-151, fep-152, fep-153, fep-154, fep-155 |
+| `FepSketches.controlled_markov` | 7 | fep-065, fep-066, fep-067, fep-068, fep-069, fep-070, fep-071 |
+| `FepSketches.decision_risk` | 1 | fep-063 |
+| `FepSketches.efe_policy_selection` | 1 | fep-156 |
+| `FepSketches.efe_time_scale_separation` | 1 | fep-159 |
+| `FepSketches.empirical_risk` | 7 | fep-121, fep-122, fep-123, fep-124, fep-125, fep-126, fep-127 |
+| `FepSketches.exponential_family` | 7 | fep-142, fep-143, fep-144, fep-145, fep-146, fep-147, fep-148 |
+| `FepSketches.geometric_mechanics` | 7 | fep-161, fep-162, fep-163, fep-164, fep-165, fep-167, fep-168 |
+| `FepSketches.geometric_optimization` | 7 | fep-100, fep-101, fep-102, fep-103, fep-104, fep-105, fep-106 |
+| `FepSketches.helmholtz_ao_ness` | 1 | fep-160 |
+| `FepSketches.law_weighted_split` | 1 | fep-166 |
+| `FepSketches.learning_theory` | 7 | fep-114, fep-115, fep-116, fep-117, fep-118, fep-119, fep-120 |
+| `FepSketches.measure_bayes` | 7 | fep-051, fep-052, fep-053, fep-054, fep-055, fep-056, fep-057 |
+| `FepSketches.native_blanket` | 7 | fep-135, fep-136, fep-137, fep-138, fep-139, fep-140, fep-141 |
+| `FepSketches.path_thermodynamics` | 8 | fep-050, fep-093, fep-094, fep-095, fep-096, fep-097, fep-098, fep-099 |
+| `FepSketches.perception_action_loop` | 1 | fep-157 |
+| `FepSketches.policy_tree` | 7 | fep-128, fep-129, fep-130, fep-131, fep-132, fep-133, fep-134 |
+| `FepSketches.predictive_coding` | 7 | fep-086, fep-087, fep-088, fep-089, fep-090, fep-091, fep-092 |
+| `FepSketches.temporal_inference` | 7 | fep-072, fep-073, fep-074, fep-075, fep-076, fep-077, fep-078 |
+| `FepSketches.variational_duality` | 7 | fep-058, fep-059, fep-060, fep-061, fep-062, fep-063, fep-064 |
+| `Lean.Elab.Tactic.Omega` | 1 | fep-036 |
+| `Lean.Meta.Tactic.NormCast` | 2 | fep-030, fep-036 |

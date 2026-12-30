@@ -614,6 +614,65 @@ def test_module_conversion_preserves_import_kind_and_proof_bytes(
     assert lean_module_source(explicit) == explicit
 
 
+def test_private_imports_stay_private_and_give_one_dependency() -> None:
+    header = (
+        "/- outer /- public import Fake.Nested -/ -/\n"
+        "public import FepSketches.source\n"
+        "import\tall\tFepSketches.source  -- private declarations too\n"
+        "meta import all FepSketches.plugin\n"
+        "public meta import FepSketches.plugin\n"
+        "import /- in the header -/ FepSketches.extra\n"
+    )
+    body = header + 'def name := "import all Fake.String"\n'
+    assert _lean_source.lean_import_modules(body) == (
+        "FepSketches.source",
+        "FepSketches.plugin",
+        "FepSketches.extra",
+    )
+    assert hoisted_sketch_imports({"fep-001": body}) == (
+        "import FepSketches.extra",
+        "import all FepSketches.source",
+        "meta import all FepSketches.plugin",
+        "public import FepSketches.source",
+        "public meta import FepSketches.plugin",
+    )
+    generated = lean_code_without_comments(render_fep_all_lean({"fep-001": body}))
+    assert generated.count("public import FepSketches.source") == 1
+    assert generated.count("public meta import FepSketches.plugin") == 1
+    assert generated.count("import all FepSketches.source") == 1
+    assert generated.count("meta import all FepSketches.plugin") == 1
+    assert "public import all" not in generated
+    assert "public meta import all" not in generated
+    assert "import " not in generated.split("namespace fep_fep001", 1)[1]
+    assert _lean_source.lean_import_modules(generated) == (
+        "FepSketches.extra",
+        "FepSketches.source",
+        "FepSketches.plugin",
+    )
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "import",
+        "import all",
+        "meta import all  ",
+        "public import all FepSketches.secret",
+        "public meta import all FepSketches.secret",
+        "import FepSketches.bad extra",
+        "public import FepSketches../escape",
+    ],
+)
+def test_dependency_inventory_rejects_ambiguous_import_lines(line: str) -> None:
+    with pytest.raises(ValueError, match="line 2"):
+        _lean_source.lean_import_modules(f"module\n{line}\nimport Other.Module\n")
+    assert _lean_source.LEAN_IMPORT_RE.fullmatch(line) is None
+    assert hoisted_sketch_imports({"fep-001": line}) == ()
+    assert strip_sketch_imports(line) == line
+    with pytest.raises(ValueError, match="fep-001: .*line 2"):
+        render_fep_all_lean({"fep-001": f"-- example\n{line}\nimport Other.Module\n"})
+
+
 def test_aggregate_hoists_meta_and_value_imports_before_namespaces() -> None:
     proof = "theorem preserved : True := True.intro\n"
     body = (

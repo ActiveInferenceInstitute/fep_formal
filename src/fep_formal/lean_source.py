@@ -22,18 +22,23 @@ LEAN_THEOREM_RE = re.compile(
     rf"^\s*{LEAN_ATTRIBUTE_PREFIX}(?:public\s+)?(?:theorem|lemma)\s+([A-Za-z][A-Za-z0-9_]*)(?=$|\s|[:({{\[])",
     re.MULTILINE,
 )
-# Canonical bodies use one simple module name per import line. Horizontal
-# whitespace keeps an incomplete `import` from consuming the next command.
+# Headers in the maintained sources have one simple module name per line.
+# Lean allows separate "public import X" and "import all X" commands. Only
+# the second grants the importing module access to X's private declarations.
+_LEAN_IMPORT_START = r"^[ \t]*(?P<public>public[ \t]+)?(?P<meta>meta[ \t]+)?import"
+_LEAN_IMPORT_COMMAND_RE = re.compile(_LEAN_IMPORT_START + r"(?=[ \t]|$)")
+# Keep the two public and meta capture groups of the exported pattern.
+# Horizontal whitespace prevents a missing target from swallowing a command.
 LEAN_IMPORT_RE = re.compile(
-    rf"^[ \t]*(?P<public>public[ \t]+)?(?P<meta>meta[ \t]+)?"
-    rf"import[ \t]+{_LEAN_QUALIFIED_NAME}[ \t]*\r?$",
+    rf"{_LEAN_IMPORT_START}[ \t]+"
+    # The conditional forbids "all" when the "public" group participated.
+    r"(?(public)(?!all[ \t]+))(?:all[ \t]+)?"
+    rf"(?!all[ \t]*\r?$){_LEAN_QUALIFIED_NAME}[ \t]*\r?$",
     re.MULTILINE,
 )
-# User sketches can use Unicode or quoted module components. Conversion only
-# needs the command prefix; canonical import hoisting uses the stricter form.
+# Conversion also accepts Unicode and quoted identifiers from user sketches.
 _LEAN_IMPORT_PREFIX_RE = re.compile(
-    r"^[ \t]*(?P<public>public[ \t]+)?(?P<meta>meta[ \t]+)?"
-    r"import[ \t]+(?=[^ \t\r\n])"
+    _LEAN_IMPORT_START + r"[ \t]+(?P<all>all[ \t]+)?(?=[^ \t\r\n])"
 )
 
 
@@ -148,6 +153,26 @@ def lean_code_without_comments(source: str) -> str:
     return _lean_source_mask(source)[0]
 
 
+def lean_import_modules(source: str) -> tuple[str, ...]:
+    """Return distinct direct dependencies in first-use order for canonical Lean.
+
+    Each target contributes one graph edge even if imported at several
+    visibilities. Hoisting uses the original commands to retain those modes.
+    Reject unsupported import lines so they cannot silently drop a dependency.
+    """
+    targets: dict[str, None] = {}
+    for number, line in enumerate(lean_code_without_comments(source).splitlines(), 1):
+        if "import" not in line or _LEAN_IMPORT_COMMAND_RE.match(line) is None:
+            continue
+        match = LEAN_IMPORT_RE.fullmatch(line)
+        if match is None:
+            raise ValueError(
+                f"unsupported Lean import at line {number}: {line.strip()}"
+            )
+        targets[line.split()[-1]] = None
+    return tuple(targets)
+
+
 def is_lean_qualified_name(value: str) -> bool:
     """Return whether ``value`` is a simple or dot-qualified Lean name."""
     return re.fullmatch(_LEAN_QUALIFIED_NAME, value) is not None
@@ -182,7 +207,8 @@ def lean_module_source(source: str) -> str:
             break
     promoted = 0
     for index, match in imports:
-        if match.group("public") is None:
+        # Lean forbids re-exporting private declarations with public import all.
+        if match.group("public") is None and match.group("all") is None:
             offset = (
                 match.start("meta")
                 if match.group("meta") is not None
@@ -258,6 +284,7 @@ __all__ = [
     "iter_lean_namespace_scopes",
     "lean_code_without_comments",
     "lean_declaration_conclusion",
+    "lean_import_modules",
     "lean_outer_namespaces",
 ]
 

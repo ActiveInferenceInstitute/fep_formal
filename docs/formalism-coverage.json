@@ -5147,7 +5147,6 @@
       "id": "formal-module-h3-case-study-path-information",
       "imports": [
         "FepSketches.compositions.h3_case_study_model_control",
-        "all",
         "FepSketches.h3_reference_model",
         "FepSketches.markov_blanket",
         "FepSketches.native_blanket",
@@ -5200,9 +5199,7 @@
       "id": "formal-module-h3-case-study-cost-feedback",
       "imports": [
         "FepSketches.compositions.h3_case_study_model_control",
-        "all",
         "FepSketches.compositions.h3_case_study_path_information",
-        "all",
         "FepSketches.h3_reference_model",
         "FepSketches.markov_blanket",
         "FepSketches.native_blanket",
@@ -5342,279 +5339,6 @@
     }
   ],
   "mathlib_modules": [
-    {
-      "module": "FepSketches.bayesian_model_reduction",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-158"
-      ]
-    },
-    {
-      "module": "FepSketches.causal_dynamics",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-079",
-        "fep-080",
-        "fep-081",
-        "fep-082",
-        "fep-083",
-        "fep-084",
-        "fep-085"
-      ]
-    },
-    {
-      "module": "FepSketches.collective_inference",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-107",
-        "fep-108",
-        "fep-109",
-        "fep-110",
-        "fep-111",
-        "fep-112",
-        "fep-113"
-      ]
-    },
-    {
-      "module": "FepSketches.continuous_time_markov",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-149",
-        "fep-150",
-        "fep-151",
-        "fep-152",
-        "fep-153",
-        "fep-154",
-        "fep-155"
-      ]
-    },
-    {
-      "module": "FepSketches.controlled_markov",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-065",
-        "fep-066",
-        "fep-067",
-        "fep-068",
-        "fep-069",
-        "fep-070",
-        "fep-071"
-      ]
-    },
-    {
-      "module": "FepSketches.decision_risk",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-063"
-      ]
-    },
-    {
-      "module": "FepSketches.efe_policy_selection",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-156"
-      ]
-    },
-    {
-      "module": "FepSketches.efe_time_scale_separation",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-159"
-      ]
-    },
-    {
-      "module": "FepSketches.empirical_risk",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-121",
-        "fep-122",
-        "fep-123",
-        "fep-124",
-        "fep-125",
-        "fep-126",
-        "fep-127"
-      ]
-    },
-    {
-      "module": "FepSketches.exponential_family",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-142",
-        "fep-143",
-        "fep-144",
-        "fep-145",
-        "fep-146",
-        "fep-147",
-        "fep-148"
-      ]
-    },
-    {
-      "module": "FepSketches.geometric_mechanics",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-161",
-        "fep-162",
-        "fep-163",
-        "fep-164",
-        "fep-165",
-        "fep-167",
-        "fep-168"
-      ]
-    },
-    {
-      "module": "FepSketches.geometric_optimization",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-100",
-        "fep-101",
-        "fep-102",
-        "fep-103",
-        "fep-104",
-        "fep-105",
-        "fep-106"
-      ]
-    },
-    {
-      "module": "FepSketches.helmholtz_ao_ness",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-160"
-      ]
-    },
-    {
-      "module": "FepSketches.law_weighted_split",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-166"
-      ]
-    },
-    {
-      "module": "FepSketches.learning_theory",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-114",
-        "fep-115",
-        "fep-116",
-        "fep-117",
-        "fep-118",
-        "fep-119",
-        "fep-120"
-      ]
-    },
-    {
-      "module": "FepSketches.measure_bayes",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-051",
-        "fep-052",
-        "fep-053",
-        "fep-054",
-        "fep-055",
-        "fep-056",
-        "fep-057"
-      ]
-    },
-    {
-      "module": "FepSketches.native_blanket",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-135",
-        "fep-136",
-        "fep-137",
-        "fep-138",
-        "fep-139",
-        "fep-140",
-        "fep-141"
-      ]
-    },
-    {
-      "module": "FepSketches.path_thermodynamics",
-      "topic_count": 8,
-      "topic_ids": [
-        "fep-050",
-        "fep-093",
-        "fep-094",
-        "fep-095",
-        "fep-096",
-        "fep-097",
-        "fep-098",
-        "fep-099"
-      ]
-    },
-    {
-      "module": "FepSketches.perception_action_loop",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-157"
-      ]
-    },
-    {
-      "module": "FepSketches.policy_tree",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-128",
-        "fep-129",
-        "fep-130",
-        "fep-131",
-        "fep-132",
-        "fep-133",
-        "fep-134"
-      ]
-    },
-    {
-      "module": "FepSketches.predictive_coding",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-086",
-        "fep-087",
-        "fep-088",
-        "fep-089",
-        "fep-090",
-        "fep-091",
-        "fep-092"
-      ]
-    },
-    {
-      "module": "FepSketches.temporal_inference",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-072",
-        "fep-073",
-        "fep-074",
-        "fep-075",
-        "fep-076",
-        "fep-077",
-        "fep-078"
-      ]
-    },
-    {
-      "module": "FepSketches.variational_duality",
-      "topic_count": 7,
-      "topic_ids": [
-        "fep-058",
-        "fep-059",
-        "fep-060",
-        "fep-061",
-        "fep-062",
-        "fep-063",
-        "fep-064"
-      ]
-    },
-    {
-      "module": "Lean.Elab.Tactic.Omega",
-      "topic_count": 1,
-      "topic_ids": [
-        "fep-036"
-      ]
-    },
-    {
-      "module": "Lean.Meta.Tactic.NormCast",
-      "topic_count": 2,
-      "topic_ids": [
-        "fep-030",
-        "fep-036"
-      ]
-    },
     {
       "module": "Mathlib.Algebra.BigOperators.Field",
       "topic_count": 1,
@@ -6097,9 +5821,10 @@
     "capability_nodes": 51,
     "composed_theorems": 395,
     "definitions": 1290,
-    "distinct_mathlib_imports": 80,
+    "distinct_mathlib_imports": 55,
+    "distinct_topic_imports": 80,
     "formal_module_dependency_edges": 222,
-    "formal_module_import_edges": 481,
+    "formal_module_import_edges": 478,
     "formal_modules": 84,
     "formal_pairing_witnesses": 118,
     "formal_relation_witnesses": 32,
@@ -6119,6 +5844,281 @@
     "topic_theorems": 590,
     "topics": 168
   },
+  "other_topic_modules": [
+    {
+      "module": "FepSketches.bayesian_model_reduction",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-158"
+      ]
+    },
+    {
+      "module": "FepSketches.causal_dynamics",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-079",
+        "fep-080",
+        "fep-081",
+        "fep-082",
+        "fep-083",
+        "fep-084",
+        "fep-085"
+      ]
+    },
+    {
+      "module": "FepSketches.collective_inference",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-107",
+        "fep-108",
+        "fep-109",
+        "fep-110",
+        "fep-111",
+        "fep-112",
+        "fep-113"
+      ]
+    },
+    {
+      "module": "FepSketches.continuous_time_markov",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-149",
+        "fep-150",
+        "fep-151",
+        "fep-152",
+        "fep-153",
+        "fep-154",
+        "fep-155"
+      ]
+    },
+    {
+      "module": "FepSketches.controlled_markov",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-065",
+        "fep-066",
+        "fep-067",
+        "fep-068",
+        "fep-069",
+        "fep-070",
+        "fep-071"
+      ]
+    },
+    {
+      "module": "FepSketches.decision_risk",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-063"
+      ]
+    },
+    {
+      "module": "FepSketches.efe_policy_selection",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-156"
+      ]
+    },
+    {
+      "module": "FepSketches.efe_time_scale_separation",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-159"
+      ]
+    },
+    {
+      "module": "FepSketches.empirical_risk",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-121",
+        "fep-122",
+        "fep-123",
+        "fep-124",
+        "fep-125",
+        "fep-126",
+        "fep-127"
+      ]
+    },
+    {
+      "module": "FepSketches.exponential_family",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-142",
+        "fep-143",
+        "fep-144",
+        "fep-145",
+        "fep-146",
+        "fep-147",
+        "fep-148"
+      ]
+    },
+    {
+      "module": "FepSketches.geometric_mechanics",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-161",
+        "fep-162",
+        "fep-163",
+        "fep-164",
+        "fep-165",
+        "fep-167",
+        "fep-168"
+      ]
+    },
+    {
+      "module": "FepSketches.geometric_optimization",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-100",
+        "fep-101",
+        "fep-102",
+        "fep-103",
+        "fep-104",
+        "fep-105",
+        "fep-106"
+      ]
+    },
+    {
+      "module": "FepSketches.helmholtz_ao_ness",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-160"
+      ]
+    },
+    {
+      "module": "FepSketches.law_weighted_split",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-166"
+      ]
+    },
+    {
+      "module": "FepSketches.learning_theory",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-114",
+        "fep-115",
+        "fep-116",
+        "fep-117",
+        "fep-118",
+        "fep-119",
+        "fep-120"
+      ]
+    },
+    {
+      "module": "FepSketches.measure_bayes",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-051",
+        "fep-052",
+        "fep-053",
+        "fep-054",
+        "fep-055",
+        "fep-056",
+        "fep-057"
+      ]
+    },
+    {
+      "module": "FepSketches.native_blanket",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-135",
+        "fep-136",
+        "fep-137",
+        "fep-138",
+        "fep-139",
+        "fep-140",
+        "fep-141"
+      ]
+    },
+    {
+      "module": "FepSketches.path_thermodynamics",
+      "topic_count": 8,
+      "topic_ids": [
+        "fep-050",
+        "fep-093",
+        "fep-094",
+        "fep-095",
+        "fep-096",
+        "fep-097",
+        "fep-098",
+        "fep-099"
+      ]
+    },
+    {
+      "module": "FepSketches.perception_action_loop",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-157"
+      ]
+    },
+    {
+      "module": "FepSketches.policy_tree",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-128",
+        "fep-129",
+        "fep-130",
+        "fep-131",
+        "fep-132",
+        "fep-133",
+        "fep-134"
+      ]
+    },
+    {
+      "module": "FepSketches.predictive_coding",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-086",
+        "fep-087",
+        "fep-088",
+        "fep-089",
+        "fep-090",
+        "fep-091",
+        "fep-092"
+      ]
+    },
+    {
+      "module": "FepSketches.temporal_inference",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-072",
+        "fep-073",
+        "fep-074",
+        "fep-075",
+        "fep-076",
+        "fep-077",
+        "fep-078"
+      ]
+    },
+    {
+      "module": "FepSketches.variational_duality",
+      "topic_count": 7,
+      "topic_ids": [
+        "fep-058",
+        "fep-059",
+        "fep-060",
+        "fep-061",
+        "fep-062",
+        "fep-063",
+        "fep-064"
+      ]
+    },
+    {
+      "module": "Lean.Elab.Tactic.Omega",
+      "topic_count": 1,
+      "topic_ids": [
+        "fep-036"
+      ]
+    },
+    {
+      "module": "Lean.Meta.Tactic.NormCast",
+      "topic_count": 2,
+      "topic_ids": [
+        "fep-030",
+        "fep-036"
+      ]
+    }
+  ],
   "relation_counts": {
     "conceptual": 6,
     "formal": 32,
@@ -7375,7 +7375,7 @@
     }
   ],
   "review_date": "2026-10-19",
-  "schema_version": 4,
+  "schema_version": 5,
   "topics": [
     {
       "abbreviation_count": 0,

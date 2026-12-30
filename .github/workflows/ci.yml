@@ -1159,15 +1159,11 @@ jobs:
         if: (github.event_name != 'workflow_dispatch' || inputs.native_supplement_profile != 'native-api-cli-supplement-v1')
         run: |
           # b5e6a9d reached main with a broken orphaned formal module while
-          # the lean job never evaluated the tip (the runs at the adjacent
-          # commits were cancelled), and no CI step compiles the canonical
-          # src/fep_formal/formal/*.lean bytes: lake builds only the
-          # lean/FepSketches/ projections, and the serial_lean probes below
-          # compile a topic-driven subset. This gate enumerates the formal
-          # modules outside fep_all's import closure and recompiles their
-          # canonical sources from scratch (no incremental build state), so
-          # an import-narrowing break in an orphan (the b85cfe0 fix class)
-          # fails closed here.
+          # adjacent builds were cancelled. Lake builds workspace copies.
+          # Check those copies against the manifest, follow the generated
+          # family imports from fep_all and report any unreachable modules.
+          # Compile every canonical file directly, including nested modules,
+          # with imported dependencies from the prepared Lake workspace.
           uv run python docs/check_orphan_compiles.py
       # The serial_lean lane never runs in the python job (-m "not
       # serial_lean"), so it runs here on the already-warm environment: the

@@ -4,7 +4,8 @@
 
 Deterministic dependency map of the maintained formal kernel, generated from
 [`src/fep_formal/formal/manifest.py`](../src/fep_formal/formal/manifest.py) and the
-actual plain/public `import FepSketches.*` statements in the workspace sources.
+direct `FepSketches.*` imports in the workspace sources. Each module pair counts
+once, including imports with `public`, `meta` or `all` modifiers.
 The exact roster and roles live in the manifest; this page projects them for navigation.
 
 - **Layer N** modules directly import manifested modules only from lower layers.

@@ -1,66 +1,33 @@
 #!/usr/bin/env python3
-"""Fail-closed compile gate for formal Lean modules outside fep_all's closure.
+"""Classify the aggregate's imports and compile every canonical Lean source.
 
-Scope
------
+The Lake target builds the workspace copies. This gate first checks their
+agreement with the formal manifest and the generated topic families. It
+then follows local imports from fep_all through those family files. An
+orphan is a canonical module outside that closure, even if a separate
+aggregate such as composed imports it.
 
-CI's lean job builds the Lake workspace projection (``lake build
-FepSketches`` with ``globs := #[.andSubmodules 'FepSketches]`` in
-``lean/lakefile.lean``). Those are the projected bytes under
-``lean/FepSketches/``. The canonical sources under ``src/fep_formal/formal/``
-are never compiled as files by any CI step, and the serial_lean lane's
-opt-in compile probes are topic-driven, not module-driven. Commit b5e6a9d
-narrowed ``finite_probability``'s imports and broke the orphaned
-``src/fep_formal/formal/posterior_convergence.lean`` without any gate
-compiling it; b85cfe0 fixed the break and this gate closes the gap.
+Direct compilation is intentionally independent of reachability. Every
+canonical file, including nested compositions, is passed once to Lean.
+This catches the import narrowing that broke posterior_convergence in
+b5e6a9d and avoids losing probes when the aggregate imports another file.
+Imported dependencies still use the prepared Lake workspace.
 
-Orphan definition
------------------
-
-A canonical formal module is *orphaned* when it is absent from the
-transitive ``import FepSketches.*`` closure of
-``lean/FepSketches/fep_all.lean``. Import edges use the same parse rule as
-``scripts/_maint_build_lean_landscape.py::_workspace_imports`` (first token
-after ``import``; only ``FepSketches.*`` targets are followed), and dotted
-names mirror to canonical resources the way
-``src/fep_formal/formal/manifest.py`` validates, e.g.
-``FepSketches.compositions.core`` -> ``compositions/core.lean``. An import
-without a canonical mirror (the generated ``FepSketches.fep_all`` aggregate
-itself) is a closure leaf.
-
-Check
------
-
-Only the top level of ``src/fep_formal/formal/`` is enumerated; the
-composition leaves under ``formal/compositions/`` are workspace build
-targets reached through ``composed.lean``. Each orphan's canonical file is
-compiled with ``lake env lean`` from the ``lean/`` directory: no olean is
-written and no incremental build state is consulted, so errors and
-``warning:`` lines surface on every run. Any failing module is listed and
-the exit code is nonzero.
-
-Exit codes
-----------
-
-- ``0`` -- every orphaned module compiled error- and warning-free.
-- ``1`` -- at least one orphan failed, or the inputs are unusable.
-
-Usage
------
-
-.. code-block:: bash
-
-    uv run python docs/check_orphan_compiles.py             # repo root
-    uv run python docs/check_orphan_compiles.py --root path/to/repo
-    uv run python docs/check_orphan_compiles.py --dry-run   # enumerate only
+Run uv run python docs/check_orphan_compiles.py after building FepSketches.
+Use --dry-run to validate the inputs and list the plan without invoking Lean.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
+
+from fep_formal import _SOURCE_RUNTIME_SHA256, lean_source
+from fep_formal.catalogue import generation, registry
+from fep_formal.formal import manifest, projection
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FORMAL_DIR = Path("src") / "fep_formal" / "formal"
@@ -69,61 +36,98 @@ LEAN_DIR = Path("lean")
 WORKSPACE_PREFIX = "FepSketches."
 
 
-def _workspace_imports(path: Path) -> list[str]:
-    """``FepSketches.*`` imports of a Lean file, with the prefix stripped.
-
-    Same parse rule as ``scripts/_maint_build_lean_landscape.py``. Comments
-    are not interpreted; that is safe for the generated aggregate and the
-    canonical sources, whose imports are plain top-of-file lines.
-    """
-    deps: list[str] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if stripped.startswith("import "):
-            target = stripped.split()[1]
-            if target.startswith(WORKSPACE_PREFIX):
-                deps.append(target.removeprefix(WORKSPACE_PREFIX))
-    return deps
+def _module(path: Path, root: Path) -> str:
+    parts = path.relative_to(root).with_suffix("").parts
+    if any(
+        "." in part or not lean_source.is_lean_qualified_name(part) for part in parts
+    ):
+        raise ValueError(f"invalid Lean module path: {path}")
+    return ".".join(parts)
 
 
-def _canonical_mirror(formal_dir: Path, module: str) -> Path | None:
-    """Canonical resource for a dotted workspace module, or None if absent."""
-    parts = module.split(".")
-    if not parts or any(not part for part in parts):
-        return None
-    mirror = formal_dir.joinpath(*parts).with_suffix(".lean")
-    return mirror if mirror.is_file() else None
+def _workspace_imports(path: Path) -> tuple[str, ...]:
+    return tuple(
+        name.removeprefix(WORKSPACE_PREFIX)
+        for name in lean_source.lean_import_modules(path.read_text(encoding="utf-8"))
+        if name.startswith(WORKSPACE_PREFIX)
+    )
 
 
 def import_closure(fep_all_path: Path, formal_dir: Path) -> frozenset[str]:
-    """Dotted workspace-module names reachable from ``fep_all``'s imports."""
-    closure: set[str] = set()
-    stack = _workspace_imports(fep_all_path)
+    """Return the canonical modules reachable via the generated topic families."""
+    workspace = fep_all_path.parent
+    canonical = {_module(p, formal_dir): p for p in formal_dir.rglob("*.lean")}
+    generated = {"fep_all": fep_all_path}
+    for path in (workspace / "families").rglob("*.lean"):
+        generated[_module(path, workspace)] = path
+    if not canonical or canonical.keys() & generated.keys():
+        raise ValueError("empty or ambiguous canonical Lean inventory")
+    # Reject dangling edges even in disconnected components. An arbitrary
+    # file left in the workspace cannot replace a deleted canonical source.
+    sources = {**canonical, **generated}
+    graph: dict[str, tuple[str, ...]] = {}
+    for name, source in sources.items():
+        if not source.is_file() or source.is_symlink():
+            raise ValueError(f"missing or redirected Lean input: {source}")
+        graph[name] = _workspace_imports(source)
+        for target in graph[name]:
+            if target not in sources:
+                raise ValueError(f"{source} imports unknown {WORKSPACE_PREFIX}{target}")
+
+    visited: set[str] = set()
+    stack = ["fep_all"]
     while stack:
-        module = stack.pop()
-        if module in closure:
-            continue
-        mirror = _canonical_mirror(formal_dir, module)
-        if mirror is None:
-            # Generated aggregates (fep_all itself) and unmirrored names have
-            # no canonical source to traverse; they are closure leaves, the
-            # same treatment the landscape generator applies to unmanifested
-            # names.
-            continue
-        closure.add(module)
-        stack.extend(_workspace_imports(mirror))
-    return frozenset(closure)
+        name = stack.pop()
+        if name not in visited:
+            visited.add(name)
+            stack.extend(graph[name])
+    return frozenset(visited.intersection(canonical))
 
 
 def orphan_modules(project_root: Path) -> tuple[str, ...]:
-    """Sorted orphan set over the canonical top-level formal modules."""
-    formal_dir = project_root / FORMAL_DIR
-    closure = import_closure(project_root / FEP_ALL_PATH, formal_dir)
-    return tuple(
-        source.stem
-        for source in sorted(formal_dir.glob("*.lean"))
-        if source.stem not in closure
+    """List dotted canonical names outside the topic aggregate."""
+    formal = project_root / FORMAL_DIR
+    reached = import_closure(project_root / FEP_ALL_PATH, formal)
+    names = {_module(p, formal) for p in formal.rglob("*.lean")}
+    return tuple(sorted(names - reached))
+
+
+def _checked_sources(root: Path) -> dict[str, Path]:
+    """Bind the compile roster to both manifests, including missing files."""
+    # The registry and manifest are cached. Compare the selected owners
+    # against the package snapshot taken before submodule imports. Reading
+    # __file__ again would miss an in-place edit in a long-running process.
+    owners = (
+        lean_source,
+        generation,
+        registry,
+        manifest,
+        projection,
+        *(entry.module for entry in registry.BODY_MODULE_MANIFEST),
     )
+    for owner in owners:
+        relative = Path(*owner.__name__.split(".")[1:]).with_suffix(".py")
+        path = root / "src" / "fep_formal" / relative
+        if (
+            path.resolve() != path
+            or not path.is_file()
+            or hashlib.sha256(path.read_bytes()).hexdigest()
+            != _SOURCE_RUNTIME_SHA256.get(relative.as_posix())
+        ):
+            raise ValueError(f"missing or mismatched projection source: {path}")
+    pairs = projection.formal_projection_pairs(root)
+    for pair in pairs:
+        for path in pair:
+            if not path.is_file() or path.resolve() != path:
+                raise ValueError(f"missing or redirected Lean source: {path}")
+    drift = (
+        *projection.formal_projection_drift(root),
+        *projection.formal_aggregate_drift(root),
+        *generation.fep_all_projection_drift(root),
+    )
+    if drift:
+        raise ValueError("stale Lean inputs: " + ", ".join(map(str, drift)))
+    return {_module(src, root / FORMAL_DIR): src for src, _ in pairs}
 
 
 def _lake_env_lean(lean_dir: Path, source: Path) -> subprocess.CompletedProcess[str]:
@@ -144,63 +148,60 @@ def _module_failed(result: subprocess.CompletedProcess[str]) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Compile formal Lean modules outside fep_all's import closure.",
+        description="Trace fep_all imports and compile all canonical Lean files.",
     )
     parser.add_argument(
-        "--root",
-        type=Path,
-        default=PROJECT_ROOT,
-        help="repository root (default: the checkout this script lives in)",
+        "--root", type=Path, default=PROJECT_ROOT, help="repository root"
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="print the orphan set without compiling anything",
+        help="validate and list files without compiling",
     )
     args = parser.parse_args(argv)
-    project_root = args.root.resolve()
-    formal_dir = project_root / FORMAL_DIR
-    fep_all = project_root / FEP_ALL_PATH
-    if not formal_dir.is_dir():
-        print(f"formal module directory not found: {formal_dir}", file=sys.stderr)
+    root = args.root.resolve()
+    if not (root / FEP_ALL_PATH).is_file():
+        print(f"fep_all aggregate not found: {root / FEP_ALL_PATH}", file=sys.stderr)
         return 1
-    if not fep_all.is_file():
-        print(f"fep_all aggregate not found: {fep_all}", file=sys.stderr)
+    try:
+        sources = _checked_sources(root)
+        closure = import_closure(root / FEP_ALL_PATH, root / FORMAL_DIR)
+    except (OSError, ValueError) as exc:
+        print(f"invalid Lean inputs: {exc}", file=sys.stderr)
         return 1
 
-    orphans = orphan_modules(project_root)
-    print(f"orphaned formal modules outside fep_all's import closure: {len(orphans)}")
-    for module in orphans:
-        resource = FORMAL_DIR / f"{module}.lean"
-        print(f"  {WORKSPACE_PREFIX}{module} ({resource.as_posix()})")
+    reached = sorted(closure)
+    orphans = sorted(sources.keys() - closure)
+    for group, names in (
+        ("orphaned formal modules outside fep_all's import closure", orphans),
+        ("formal modules imported by fep_all", reached),
+    ):
+        print(f"{group}: {len(names)}")
+        for name in names:
+            path = sources[name].relative_to(root).as_posix()
+            print(f"  {WORKSPACE_PREFIX}{name} ({path})")
     if args.dry_run:
         return 0
-    if not orphans:
-        print("no orphaned formal modules to compile")
-        return 0
 
-    lean_dir = project_root / LEAN_DIR
     failures: list[tuple[str, str]] = []
-    for module in orphans:
-        source = formal_dir / f"{module}.lean"
-        result = _lake_env_lean(lean_dir, source)
+    for name in sorted(sources):
+        result = _lake_env_lean(root / LEAN_DIR, sources[name])
         if _module_failed(result):
             output = "\n".join(part for part in (result.stdout, result.stderr) if part)
-            failures.append((module, output.strip()))
-            print(f"FAIL {WORKSPACE_PREFIX}{module}")
+            failures.append((name, output.strip()))
+            print(f"FAIL {WORKSPACE_PREFIX}{name}", flush=True)
         else:
-            print(f"ok   {WORKSPACE_PREFIX}{module}")
+            print(f"ok   {WORKSPACE_PREFIX}{name}", flush=True)
 
     if failures:
         print(
-            f"{len(failures)} of {len(orphans)} orphaned formal module(s) failed "
-            "to compile:"
+            f"{len(failures)} of {len(sources)} canonical formal module(s) failed to compile:"
         )
-        for module, output in failures:
-            print(f"--- {WORKSPACE_PREFIX}{module} ---")
+        for name, output in failures:
+            print(f"--- {WORKSPACE_PREFIX}{name} ---")
             print(output)
         return 1
-    print(f"all {len(orphans)} orphaned formal module(s) compiled warning-free")
+    print(f"all {len(sources)} canonical formal module(s) compiled warning-free")
     return 0
 
 

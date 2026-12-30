@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Count direct [topic imports](docs/formalism-coverage.md#mathlib-support-surface)
+  by namespace. [Coverage schema 5](docs/development/testing.md) separates
+  Mathlib from other modules and counts a public and a private import of
+  the same module once. Trace the generated family graph from `fep_all`
+  and check every canonical Lean source directly, including nested
+  compositions. The serial suite compares headers with the pinned compiler.
 - Connect selected [Active Inference Ontology terms](specs/ontology-bridge/README.md)
   to exact Lean declarations through `methods ontology`, the Python query API
   and the offline mathematical map. Ship the reviewed v5 definitions and an

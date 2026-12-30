@@ -63,6 +63,35 @@ The native formal commands (`lake build FepSketches`, the formalism audit,
 `fep-formal verify --fail-on-warnings --receipt ...`) require the pinned
 toolchain and Mathlib build and are listed in the same block.
 
+Use `uv run python docs/check_orphan_compiles.py --dry-run` to inspect how
+the [aggregate](../../lean/FepSketches/fep_all.lean) reaches formal modules
+through generated topic families. The check validates the formal manifest,
+its workspace copies, the aggregate and those families first. If you use
+`--root` to check another checkout, its registry, topic sources, manifest
+and projection code must agree with the running package.
+
+Here, an orphan is any canonical module outside the import closure of
+`fep_all`. This includes the state-resolution proofs and the H3 facade.
+An orphan can still have callers elsewhere in the workspace.
+
+Without `--dry-run`, Lean checks each canonical source directly once,
+including nested composition modules and files already reachable from
+the aggregate. Imported dependencies still use the prepared Lake workspace.
+The [dependency map](../lean-landscape.md) and
+[coverage inventory](../formalism-coverage.md) count each direct target
+once. Lean may need two separate commands to import both the public and
+private declarations of a module. A serial test also compares the import
+inventory with the pinned compiler's `--deps-json` output for each workspace
+file and each topic body.
+
+Coverage schema 5 separates the reverse topic index into `mathlib_modules`
+and `other_topic_modules`. In schema 4, `mathlib_modules` also contained
+direct Lean and FepSketches imports. To obtain the full index, combine both
+lists or use `topics[].imports` for each topic. The metric
+`distinct_topic_imports` counts the full set and `distinct_mathlib_imports`
+counts the Mathlib subset. Neither count includes transitive imports.
+The separate declaration audit and its receipt schema are unchanged.
+
 For the finite decision examples, the standard-library harness compiles
 the count and stopping proofs. The serial native suite compiles the Mathlib
 bridges and replays the saved deficiency certificates, including malformed
