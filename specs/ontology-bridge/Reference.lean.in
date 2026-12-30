@@ -1,0 +1,248 @@
+/-!
+# Comparing two resolutions at one report law
+
+Append to specs/ontology-bridge/Minimum.lean in the same module.
+This comparison uses the same report reference at both resolutions.
+It works with unoccupied cells, overlapping groups and sparse reports.
+-/
+
+noncomputable section
+namespace OntologyReplay
+open FEP FEP.FiniteInformation FEP.StateResolution FEP.VariationalDuality
+open FEP.GeneralizedInference FEP.DecisionRisk
+
+variable {S Z Y : Type*} [Fintype S] [Fintype Z] [Fintype Y]
+
+/-- State law at a reference report distribution. -/
+def reportTilt (r : FiniteLaw S) (A : FiniteKernel S Y) (c v : FiniteLaw Y) :=
+  ControlledMarkov.controlPosterior r 1 (rowCost A c v)
+
+/-- Lower bound for the optimized future cost at report reference v. -/
+def reportBound (r : FiniteLaw S) (A : FiniteKernel S Y) (c v : FiniteLaw Y) : ℝ :=
+  -Real.log (EFEPolicy.efeControlPartition r 1 (rowCost A c v))
+
+/-- Difference between the two lower bounds. A difference of lower bounds
+alone would generally give no ordering of the underlying optima. -/
+def reportShift (t : FiniteLaw Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y)
+    (c v : FiniteLaw Y) : ℝ :=
+  reportBound t (A.comp R) c v - reportBound (R.predictive t) A c v
+
+private theorem tilt_support (r : FiniteLaw S) (A : FiniteKernel S Y) (c v : FiniteLaw Y) :
+    ∀ s, reportTilt r A c v s ≠ 0 → 0 < r s :=
+  EFEPolicy.controlPosterior_relativeSupport r 1 (rowCost A c v)
+
+private theorem at_reference (b r : FiniteLaw S) (A : FiniteKernel S Y) (c v : FiniteLaw Y)
+    (hb : ∀ s, b s ≠ 0 → 0 < r s)
+    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive r y ≠ 0 → 0 < v y) :
+    generalized 0 b r A c = reportBound r A c v + finiteKL b (reportTilt r A c v) +
+      finiteKL (A.predictive b) v := by
+  have hs := predictive_relativeSupport b r A hb
+  simpa only [reportBound, reportTilt, zero_sub] using
+    generalized_certificate 0 b r A c v hb (fun y h => hc y (hs y h).ne')
+      (fun y h => hv y (hs y h).ne')
+
+/-- The gap from the reference value to the true minimum is bounded by a
+single report KL, evaluated at the tilted state law. -/
+theorem minimumCost_report_bounds (r : FiniteLaw S) (A : FiniteKernel S Y)
+    (c v : FiniteLaw Y) (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive r y ≠ 0 → 0 < v y) :
+    reportBound r A c v ≤ minimumCost 0 r A c ∧
+      minimumCost 0 r A c ≤ reportBound r A c v +
+        finiteKL (A.predictive (reportTilt r A c v)) v := by
+  obtain ⟨a, ha, _, ea, best⟩ := attained 0 r A c hc
+  rw [ea]
+  constructor
+  · rw [at_reference a r A c v ha hc hv]
+    exact (le_add_of_nonneg_right (finiteKL_nonneg _ _)).trans
+      (le_add_of_nonneg_right (finiteKL_nonneg _ _))
+  · have h := tilt_support r A c v
+    apply (best _ h).trans
+    apply le_of_eq
+    rw [at_reference _ r A c v h hc hv, finiteKL_self, add_zero]
+
+/-- Compare the two tilts without assuming either is optimal. The two report
+residuals cancel for a cell law b and its lift under R. -/
+theorem reportShift_identity (b t : FiniteLaw Z) (R : FiniteKernel Z S)
+    (A : FiniteKernel S Y) (c v : FiniteLaw Y) (hb : ∀ z, b z ≠ 0 → 0 < t z)
+    (hc : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < v y) :
+    reportShift t R A c v + finiteKL b (reportTilt t (A.comp R) c v) =
+      within b R A + discarded b t R +
+        finiteKL (R.predictive b) (reportTilt (R.predictive t) A c v) := by
+  have fine := at_reference (R.predictive b) (R.predictive t) A c v
+    (predictive_relativeSupport b t R hb) hc hv
+  have coarse := at_reference b t (A.comp R) c v hb
+    (by rw [FiniteKernel.predictive_comp]; exact hc)
+    (by rw [FiniteKernel.predictive_comp]; exact hv)
+  rw [FiniteKernel.predictive_comp] at coarse
+  have state : finiteKL b t - finiteKL (R.predictive b) (R.predictive t) =
+      discarded b t R := finiteKL_gap_eq_posterior b t R hb _ _
+  unfold generalized at fine coarse
+  unfold reportShift
+  linarith only [fine, coarse, state, predictive_gap b R A c]
+
+/-- The bound increases under grouping for *every* admissible v. -/
+theorem reportShift_nonneg (t : FiniteLaw Z) (R : FiniteKernel Z S)
+    (A : FiniteKernel S Y) (c v : FiniteLaw Y)
+    (hc : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < v y) :
+    0 ≤ reportShift t R A c v := by
+  have h := reportShift_identity _ t R A c v (tilt_support t (A.comp R) c v) hc hv
+  rw [finiteKL_self, add_zero] at h
+  rw [h]
+  exact add_nonneg (add_nonneg (within_nonneg _ _ _) (conditionalKL_nonneg _ _ _))
+    (finiteKL_nonneg _ _)
+
+/-- Each endpoint needs the report error from just one model. -/
+theorem futureLoss_report_bounds (t : FiniteLaw Z) (R : FiniteKernel Z S)
+    (A : FiniteKernel S Y) (c v : FiniteLaw Y)
+    (hc : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < v y) :
+    reportShift t R A c v -
+        finiteKL (A.predictive (reportTilt (R.predictive t) A c v)) v ≤ futureLoss t R A c ∧
+      futureLoss t R A c ≤ reportShift t R A c v +
+        finiteKL ((A.comp R).predictive (reportTilt t (A.comp R) c v)) v := by
+  obtain ⟨fl,fu⟩ := minimumCost_report_bounds (R.predictive t) A c v hc hv
+  obtain ⟨cl,cu⟩ := minimumCost_report_bounds t (A.comp R) c v
+    (by rw [FiniteKernel.predictive_comp]; exact hc)
+    (by rw [FiniteKernel.predictive_comp]; exact hv)
+  unfold futureLoss reportShift
+  constructor
+  · linarith only [cl,fu]
+  · linarith only [fl,cu]
+
+/-- Given a consistent fine report law, one coarse tilt gives bounds with
+a factor of two. Subtracting the two known nonnegative terms on the right
+often makes the upper bound substantially tighter. -/
+theorem futureLoss_one_tilt (t : FiniteLaw Z) (R : FiniteKernel Z S)
+    (A : FiniteKernel S Y) (c v : FiniteLaw Y)
+    (hc : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive (R.predictive t) y ≠ 0 → 0 < v y)
+    (fixed : A.predictive (reportTilt (R.predictive t) A c v) = v) :
+    let b := reportTilt t (A.comp R) c v
+    reportShift t R A c v ≤ futureLoss t R A c ∧
+      futureLoss t R A c ≤ 2 * reportShift t R A c v - within b R A - discarded b t R := by
+  intro b
+  obtain ⟨lo,hi⟩ := futureLoss_report_bounds t R A c v hc hv
+  rw [fixed, finiteKL_self, sub_zero] at lo
+  refine ⟨lo, ?_⟩
+  have hb := tilt_support t (A.comp R) c v
+  have h := reportShift_identity b t R A c v hb hc hv
+  change reportShift t R A c v + finiteKL b b = _ at h
+  rw [finiteKL_self, add_zero] at h
+  have support (s : S) (hs : R.predictive b s ≠ 0) :
+      0 < reportTilt (R.predictive t) A c v s :=
+    (ControlledMarkov.boltzmannPosterior_pos_iff (R.predictive t)
+      (fun i => 1 * rowCost A c v i) s).mpr
+      (predictive_relativeSupport b t R hb s hs)
+  have kl := contract _ _ A support
+  rw [fixed] at kl
+  change futureLoss t R A c ≤ reportShift t R A c v +
+    finiteKL ((A.comp R).predictive b) v at hi
+  rw [FiniteKernel.predictive_comp] at hi
+  linarith only [hi, kl, h]
+
+/-- Successive comparisons telescope when the intermediate model and report
+reference coincide, including when no optimum has been computed. -/
+theorem reportShift_cascade {W : Type*} [Fintype W] (w : FiniteLaw W)
+    (T : FiniteKernel W Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y)
+    (c v : FiniteLaw Y) :
+    reportShift w (R.comp T) A c v =
+      reportShift w T (A.comp R) c v + reportShift (T.predictive w) R A c v := by
+  unfold reportShift
+  rw [FiniteKernel.comp_assoc, FiniteKernel.predictive_comp]
+  ring
+
+/-- A second, fully rational route for the examples. A common logarithmic
+row cost k can be checked by clearing denominators in products, without
+computing the partition or running an optimizer. Only states occupied by r
+and reports reachable from r need to be checked. -/
+theorem report_equalizer (r a : FiniteLaw S) (A : FiniteKernel S Y)
+    (c v : FiniteLaw Y) (k : ℝ)
+    (ha : ∀ s, 0 < a s ↔ 0 < r s)
+    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)
+    (hv : ∀ y, A.predictive r y ≠ 0 → 0 < v y)
+    (equal : ∀ s, 0 < r s →
+      rowCost A c v s + (Real.log (a s) - Real.log (r s)) = k) :
+    k ≤ minimumCost 0 r A c ∧ minimumCost 0 r A c ≤ k + finiteKL (A.predictive a) v := by
+  have identity (b : FiniteLaw S) (hb : ∀ s, b s ≠ 0 → 0 < r s) :
+      generalized 0 b r A c = k + finiteKL b a + finiteKL (A.predictive b) v := by
+    have sup := predictive_relativeSupport b r A hb
+    have avg : ∑ s, b s * (rowCost A c v s + (Real.log (a s) - Real.log (r s))) = k := by
+      calc
+        _ = ∑ s, b s * k := by
+          refine Finset.sum_congr rfl fun s _ => ?_
+          by_cases h : b s = 0
+          · simp [h]
+          rw [equal s (hb s h)]
+        _ = _ := by rw [← Finset.sum_mul, b.sum_one, one_mul]
+    rw [generalized, predictiveCost_eq_rowCost_add_KL b A c v
+          (fun y h => hc y (sup y h).ne') (fun y h => hv y (sup y h).ne'),
+        finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport _ _ hb,
+        finiteKL_eq_crossEntropy_sub_entropy_of_relativeSupport b a
+          (fun s h => (ha s).mpr (hb s h))]
+    simp only [expectation, crossEntropy, neg_mul, mul_add, mul_sub,
+      Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib] at avg ⊢
+    linarith only [avg]
+  obtain ⟨x, hx, _, ex, best⟩ := attained 0 r A c hc
+  rw [ex]
+  constructor
+  · rw [identity x hx]
+    exact (le_add_of_nonneg_right (finiteKL_nonneg _ _)).trans
+      (le_add_of_nonneg_right (finiteKL_nonneg _ _))
+  · have h : ∀ s, a s ≠ 0 → 0 < r s :=
+      fun s hs => (ha s).mp (lt_of_le_of_ne (a.nonneg s) hs.symm)
+    apply (best a h).trans
+    apply le_of_eq
+    rw [identity a h, finiteKL_self, add_zero]
+
+/-- Connectivity here is on the cells. Two cells are adjacent if some
+state has positive probability under both expansion rows. -/
+def OverlapConnected (R : FiniteKernel Z S) : Prop :=
+  ∀ z w, Relation.ReflTransGen (fun i j => ∃ s, 0 < R i s ∧ 0 < R j s) z w
+
+/-- With perfect reports and equal reverse-row entropies, overlap propagates
+the local preference ratios along a path. On a connected support graph the
+only equality case is the entire forecast itself. -/
+theorem perfect_loss_connected [DecidableEq S] (r c : FiniteLaw S) (C : FiniteKernel S Z)
+    (R : FiniteKernel Z S) (d : ℝ) (hr : ∀ s, 0 < r s) (hc : ∀ s, 0 < c s)
+    (ht : ∀ z, 0 < C.predictive r z)
+    (joint : ∀ z s, C.predictive r z * R z s = r s * C s z)
+    (recover : R.predictive (C.predictive r) = r)
+    (rows : ∀ z, entropy (R.row z) = d) (chain : OverlapConnected R) :
+    let loss := futureLoss (C.predictive r) R FiniteKernel.identity c
+    d ≤ loss ∧ (loss = d ↔ c = r) := by
+  obtain ⟨h,sharp⟩ := perfect_loss_iff r c C R d hr hc ht joint recover rows
+  refine ⟨h, sharp.trans ?_⟩
+  constructor
+  · rintro ⟨g,hg⟩
+    have constant (z w : Z) : g z = g w := by
+      have path := chain z w
+      induction path with
+      | refl => rfl
+      | tail _ edge ih =>
+        obtain ⟨i, hi, hj⟩ := edge
+        exact ih.trans (mul_right_cancel₀ (hr i).ne' ((hg _ i hi).symm.trans (hg _ i hj)))
+    have hit (s : S) : ∃ z, 0 < R z s := by
+      by_contra! hn
+      have hp := hr s
+      rw [← recover, FiniteKernel.predictive_mass] at hp
+      exact hp.not_ge (Finset.sum_nonpos fun z _ =>
+        mul_nonpos_of_nonneg_of_nonpos ((C.predictive r).nonneg z) (hn z))
+    apply FiniteLaw.ext_mass
+    funext s
+    obtain ⟨z,hz⟩ := hit s
+    calc
+      c s = ∑ i, c s * r i := by rw [← Finset.mul_sum, r.sum_one, mul_one]
+      _ = ∑ i, c i * r s := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        obtain ⟨w,hw⟩ := hit i
+        rw [hg z s hz, hg w i hw, constant z w]
+        ring
+      _ = r s := by rw [← Finset.sum_mul, c.sum_one, one_mul]
+  · intro eq
+    exact ⟨fun _ => 1, fun _ _ _ => by rw [eq, one_mul]⟩
+
+end OntologyReplay
+end

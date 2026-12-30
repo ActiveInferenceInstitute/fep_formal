@@ -473,6 +473,20 @@ orderings on each side of the four-state swap. The
 the observed ratio. Outside the structural cases, an interval that
 straddles one still gives no sign.
 
+#### Decide a strict sign without either optimizer
+
+In a three-state control the middle state enters either of two cells with
+equal probability. A fixed trial ties under every positive preference.
+After separate optimization the minima tie only when preferences match
+the forecast. One rational reference law on reports certifies a strict
+gap after exchanging two preferences. The [worked derivation](reference.md)
+gives a short independent sign check and a more general bound for sparse
+and overlapping models.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.reference
+```
+
 #### Read the certificate
 
 Use a common positive integer $D$ that clears the sensor probabilities and

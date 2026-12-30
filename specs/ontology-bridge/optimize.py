@@ -67,6 +67,22 @@ def _rational_law(row: Law) -> bool:
 
 def products(p: Problem, a: Law) -> tuple[int, dict[int, Q]]:
     """P_i = exp(D L_i) as rationals. No floating exponentials or logarithms."""
+    return _row_products(p, a, None)
+
+
+def reference_products(p: Problem, a: Law, reference: Law) -> tuple[int, dict[int, Q]]:
+    """Fix the report law independently of the candidate state law.
+
+    Equal products here certify a tilt. Only products() sets the reference
+    to the candidate's own prediction as required for an optimum.
+    """
+    require(_rational_law(reference), "invalid report reference")
+    return _row_products(p, a, reference)
+
+
+def _row_products(
+    p: Problem, a: Law, reference: Law | None
+) -> tuple[int, dict[int, Q]]:
     require(isinstance(p, Problem), "invalid optimization problem")
     r, sensor, c = p
     require(
@@ -82,7 +98,8 @@ def products(p: Problem, a: Law) -> tuple[int, dict[int, Q]]:
     require(_rational_law(a) and len(a) == len(r), "invalid candidate law")
     require(all(bool(x) == bool(y) for x, y in zip(a, r, strict=True)), "wrong support")
     d, powers = exponents(sensor)
-    v = _push(a, sensor)
+    v = _push(a, sensor) if reference is None else reference
+    require(len(v) == len(c), "wrong report reference axis")
     values: dict[int, Q] = {}
     for i, mass in enumerate(a):
         if not mass:

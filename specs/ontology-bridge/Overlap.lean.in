@@ -1,0 +1,107 @@
+private theorem perfectReport : sensor = FiniteKernel.identity := by
+  apply FiniteKernel.ext_mass
+  funext i j
+  fin_cases i <;> fin_cases j <;> norm_num [sensor, FiniteKernel.identity,
+    FiniteKernel.deterministic]
+
+private theorem rowEntropy (z : Fin 2) : entropy (expansion.row z) = Real.log 2 := by
+  fin_cases z <;> finish_score norm_num [entropy, FiniteKernel.row, expansion,
+    Fin.sum_univ_succ, Real.negMulLog_eq_neg, Real.log_div]
+
+private theorem observedChange :
+    observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1/2)) -
+      observed trial posterior (-Real.log (1/2)) = -Real.log 2 := by
+  have hlog : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]
+    norm_num
+  rw [coarseVFE, fineVFE, hlog]
+  finish_score norm_num
+
+/-- The shared state hides which cell was sampled with probability one half.
+This calculation permits point trials. It uses the finite KL integrand
+directly, so no logarithm of a trial mass needs to be expanded. -/
+theorem halfDivergence (b d : FiniteLaw (Fin 2)) (_hd : ∀ z, 0 < d z) :
+    finiteKL (expansion.predictive b) (expansion.predictive d) = finiteKL b d / 2 := by
+  have lifted (p : FiniteLaw (Fin 2)) :
+      expansion.predictive p 0 = p 0 / 2 ∧ expansion.predictive p 1 = 1 / 2 ∧
+        expansion.predictive p 2 = p 1 / 2 := by
+    have total := p.sum_one
+    rw [Fin.sum_univ_two] at total
+    refine ⟨?_, ?_, ?_⟩ <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, expansion]
+      <;> linarith only [total]
+  have ratio (x y : ℝ) : x / 2 / (y / 2) = x / y := by
+    rw [div_div_div_comm, div_self (by norm_num : (2 : ℝ) ≠ 0), div_one]
+  rw [finiteKL, finiteKL, Fin.sum_univ_three, Fin.sum_univ_two,
+      (lifted b).1, (lifted b).2.1, (lifted b).2.2,
+      (lifted d).1, (lifted d).2.1, (lifted d).2.2,
+      div_self (by norm_num : (1 / 2 : ℝ) ≠ 0), InformationTheory.klFun_one,
+      ratio, ratio]
+  ring
+
+/-- The supplied trial has the same comparison at every positive preference.
+The model's past score is fixed and the future report reveals the state.
+Full support keeps both absolute costs finite, including at point trials. -/
+theorem trialGap (b : FiniteLaw (Fin 2)) (c : FiniteLaw (Fin 3)) (_hc : ∀ i, 0 < c i) :
+    generalized (observed (cells.predictive trial) (cells.predictive posterior)
+      (-Real.log (1/2))) b (cells.predictive prediction) (sensor.comp expansion) c -
+      generalized (observed trial posterior (-Real.log (1/2))) (expansion.predictive b)
+        prediction sensor c = finiteKL b (cells.predictive prediction) / 2 := by
+  have state := halfDivergence b (cells.predictive prediction)
+    (by intro z; fin_cases z <;> norm_num [FiniteKernel.predictive_mass, cells, prediction,
+      Fin.sum_univ_succ])
+  rw [inputLaws.2.2] at state
+  have shift : within b expansion sensor = Real.log 2 := by
+    rw [perfectReport, within_identity, conditionalEntropy]
+    simp_rw [rowEntropy]
+    rw [← Finset.sum_mul, b.sum_one, one_mul]
+  have future := predictive_gap b expansion sensor c
+  rw [shift] at future
+  unfold generalized
+  linarith only [observedChange, future, state]
+
+-- In this experiment state 1 links the two cells. The ratio condition
+-- therefore fixes the preference on all three future reports.
+theorem exactBoundary :
+    ∀ c : FiniteLaw (Fin 3), (∀ i, 0 < c i) →
+    Real.log 2 ≤ futureLoss (cells.predictive prediction) expansion sensor c ∧
+      (futureLoss (cells.predictive prediction) expansion sensor c = Real.log 2 ↔
+        c = prediction) := by
+  intro c hc
+  rw [perfectReport]
+  refine perfect_loss_connected prediction c cells expansion (Real.log 2)
+    (by intro i; fin_cases i <;> norm_num [prediction]) hc
+    (by intro z; fin_cases z <;> norm_num [FiniteKernel.predictive_mass, cells, prediction,
+      Fin.sum_univ_succ]) inputLaws.2.1 inputLaws.2.2 rowEntropy ?_
+  intro z w
+  exact Relation.ReflTransGen.single
+    ⟨1, by fin_cases z <;> norm_num [expansion], by fin_cases w <;> norm_num [expansion]⟩
+
+/-- The matched trial always ties. Separate optimization favors the fine
+model strictly for every positive preference other than the forecast. -/
+theorem optimizedCriterion (c : FiniteLaw (Fin 3)) (hc : ∀ i, 0 < c i) :
+    let vf := observed trial posterior (-Real.log (1/2))
+    let vc := observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1/2))
+    let t := cells.predictive prediction
+    let B := sensor.comp expansion
+    let gap := minimumCost vc t B c - minimumCost vf prediction sensor c
+    generalized vc candidate t B c - generalized vf (expansion.predictive candidate)
+      prediction sensor c = 0 ∧ 0 ≤ gap ∧ (gap = 0 ↔ c = prediction) := by
+  intro vf vc t B gap
+  constructor
+  · have fair : candidate = cells.predictive prediction := by
+      apply FiniteLaw.ext_mass
+      funext i
+      fin_cases i <;> norm_num [candidate, FiniteKernel.predictive_mass, Fin.sum_univ_succ,
+        cells, prediction]
+    dsimp only [vf, vc, t, B]
+    rw [trialGap candidate c hc, fair, finiteKL_self, zero_div]
+  · have offset : gap = futureLoss t expansion sensor c - Real.log 2 := by
+      dsimp only [gap, vc, vf, t, B]
+      rw [minimumCost_shift _ (cells.predictive prediction) (sensor.comp expansion) c
+            (fun i _ => hc i),
+          minimumCost_shift _ prediction sensor c (fun i _ => hc i),
+          futureLoss, inputLaws.2.2]
+      linarith only [observedChange]
+    obtain ⟨lower,sharp⟩ := exactBoundary c hc
+    rw [offset, sub_eq_zero]
+    exact ⟨sub_nonneg.mpr lower, sharp⟩

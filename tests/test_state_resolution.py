@@ -237,6 +237,69 @@ def test_lean_rejects_entropy_shift_without_preserved_preferences(
     ), output
 
 
+@pytest.mark.serial_lean
+def test_common_report_certificate_and_connected_support(tmp_path: Path) -> None:
+    probe = import_module("specs.ontology-bridge.reference_probe")
+    source, names = probe.render()
+    expected = tuple(
+        f"OntologyReplay.{key}"
+        for key in (
+            "minimumCost_report_bounds",
+            "reportShift_identity",
+            "reportShift_nonneg",
+            "futureLoss_report_bounds",
+            "futureLoss_one_tilt",
+            "reportShift_cascade",
+            "report_equalizer",
+            "perfect_loss_connected",
+        )
+    )
+    expected += _expected_case("MixedOriginal") + _expected_case("MixedSwap")
+    expected += tuple(
+        f"OntologyReplay.MixedSwap.{key}"
+        for key in (
+            "fineReference",
+            "fineError",
+            "coarseReference",
+            "coarseError",
+            "lowerProduct",
+            "upperProduct",
+            "strictAtOneReference",
+            "halfDivergence",
+            "trialGap",
+            "exactBoundary",
+            "optimizedCriterion",
+        )
+    )
+    assert names == expected and len(set(names)) == 45
+    _compile(tmp_path, source, expected)
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_a_wrong_common_reference(tmp_path: Path) -> None:
+    """A normalized but permuted external reference breaks both equalizers."""
+    probe = import_module("specs.ontology-bridge.reference_probe")
+    source, _ = probe.render()
+    before, body = source.split("def referenceLaw :", 1)
+    law = "![(200 / 569), (225 / 569), (144 / 569)]"
+    assert body.count(law) == 1
+    wrong = "![(225 / 569), (200 / 569), (144 / 569)]"
+    bad = before + "def referenceLaw :" + body.replace(law, wrong, 1)
+    result = _run_probe(tmp_path, bad)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert errors and all("unsolved goals" in line for line in errors), output
+    for level in ("fine", "coarse"):
+        first = bad[: bad.index(f"theorem {level}Reference")].count("\n") + 1
+        last = bad[: bad.index(f"theorem {level}Error")].count("\n")
+        assert any(
+            f"ResolutionConsumer.lean:{n}:" in line
+            for n in range(first, last + 1)
+            for line in errors
+        ), output
+
+
 def _run_probe(tmp_path: Path, source: str):
     consumer = tmp_path / "ResolutionConsumer.lean"
     consumer.write_text(source, encoding="utf-8")
