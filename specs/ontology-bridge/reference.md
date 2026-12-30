@@ -131,6 +131,55 @@ about $0.075619$ nats. The [arithmetic test](../../tests/test_report_reference.p
 encloses both roots using integer powers and checks this expression
 against the independent minimum intervals.
 
+## Where the difference comes from
+
+There is a closed form for **every** positive preference in this example.
+Write the preference as $c=(2x^6,m^2,2z^6)/N$, where $N$ is the sum of
+these weights. Real $x,m,z>0$ cover the whole interior of the simplex.
+Integers give rational minimizers, useful for testing the solver.
+
+Let $s=x^3+z^3$, $k=x^2+z^2$. The fine minimizer is
+$g=(x^3,m,z^3)/(s+m)$ and the cell minimizer is $h=(x^2,z^2)/k$.
+Write $T_f^*,T_c^*$ for the minimum **total** scores, including the past.
+Substituting into the preceding KL calculation gives
+
+$$
+\begin{aligned}
+T_f(p)&=T_f^*+2D(p\Vert g), & e^{T_f^*}&=\frac{8N}{(s+m)^2},\\
+T_c(b)&=T_c^*+\tfrac32 D(b\Vert h), & e^{2T_c^*}&=\frac{8N^2}{m^2 k^3}.
+\end{aligned}
+$$
+
+For example, the coefficient of $b_j\log b_j$ in the cell objective is
+$1+1/2$. The exclusive report associated with cell $j$ has mass $b_j/2$.
+Its contribution involving the preference is $-(b_j/2)\log c_{2j}$.
+The shared report always has mass $1/2$. This makes $h_j$ proportional
+to $c_{2j}^{1/3}$.
+
+The difference separates into two nonnegative terms.
+
+$$
+T_c^*-T_f^* =
+\log\frac{(s+m)^2}{4sm}
++\tfrac12\log\frac{2s^2}{k^3}.
+$$
+
+The first term measures whether $g$ puts half its mass on the shared
+state. Its numerator exceeds its denominator by $(s-m)^2$. The second
+term measures the imbalance at the two ends. Indeed,
+
+$$
+2s^2-k^3=(x-z)^2(x^4+2x^3z+2xz^3+z^4).
+$$
+
+Both vanish exactly at $c=r$. To isolate the first contribution use
+$(x,m,z)=(1,3,1)$. To isolate the second use $(1,9,2)$. The
+[arithmetic test](../../tests/test_report_reference.py) also checks the
+solver on either side of a near tie. For a returned law $p$ with known
+minimizer $g$, it bounds the fine excess independently by
+$2\sum_i(p_i-g_i)^2/g_i$ using $\log u\le u-1$. The cell calculation
+uses the factor $3/2$ and $h$.
+
 ## When the bound is tight
 
 With a common report reference the report KL cancels between a trial

@@ -11,9 +11,18 @@ from pathlib import Path
 
 import pytest
 
-reference = import_module("specs.ontology-bridge.reference")
-optimize = import_module("specs.ontology-bridge.optimize")
-minima = import_module("specs.ontology-bridge.minima")
+# The private catalogue fixture collects every test without copying the
+# optimizer and proof generators. Load these modules only for execution.
+
+
+@pytest.fixture(scope="module")
+def reference():
+    return import_module("specs.ontology-bridge.reference")
+
+
+@pytest.fixture(scope="module")
+def optimize():
+    return import_module("specs.ontology-bridge.optimize")
 
 
 def _check_closed_form(lo: Q, hi: Q, scale: int) -> None:
@@ -30,8 +39,9 @@ def _check_closed_form(lo: Q, hi: Q, scale: int) -> None:
     assert 1 < lo**2 < lower**scale < upper**scale < hi**2
 
 
-def test_irregular_overlap_costs_and_independent_optima():
+def test_irregular_overlap_costs_and_independent_optima(reference):
     """Changing preferences preserves the trial difference, but moves both costs."""
+    minima = import_module("specs.ontology-bridge.minima")
     results = reference.report()
     data = subprocess.check_output(
         [sys.executable, "-B", "-m", reference.__name__],
@@ -71,7 +81,7 @@ def test_irregular_overlap_costs_and_independent_optima():
             )
 
 
-def test_shared_reference_has_a_positive_lower_bound_even_with_two_residuals():
+def test_shared_reference_has_a_positive_lower_bound_even_with_two_residuals(reference):
     """Reconstruct the two report KLs without the row-cost implementation."""
     comparison = reference.experiment(True)
     x, y = comparison.fine, comparison.coarse
@@ -94,7 +104,7 @@ def test_shared_reference_has_a_positive_lower_bound_even_with_two_residuals():
         assert value.ratio == Q(93, 88) ** n * side.residual.ratio ** (k * sign)
 
 
-def test_rational_tilt_is_not_an_optimum_certificate():
+def test_rational_tilt_is_not_an_optimum_certificate(reference, optimize):
     case = reference.overlap(swap=True)
     x = reference.reconstruct(case)
     cert = reference.experiment(True)
@@ -114,7 +124,7 @@ def test_rational_tilt_is_not_an_optimum_certificate():
                 reference.certify(task, bad, side.tilt)
 
 
-def test_shared_reference_permutations_and_sparse_support():
+def test_shared_reference_permutations_and_sparse_support(reference, optimize):
     result = reference.experiment(True)
     case = reference.overlap(swap=True)
     x = reference.reconstruct(case)
@@ -139,3 +149,45 @@ def test_shared_reference_permutations_and_sparse_support():
         reference.certify(task, prior, (zero, one))
     with pytest.raises(ValueError, match="Boolean preference"):
         reference.overlap(swap=1)
+
+
+def test_exact_minima_for_a_family_of_positive_preferences(reference, optimize):
+    """Separate the mass on the shared state from the split at the ends."""
+    model = reference.reconstruct(reference.overlap(swap=False))
+    # Tie, one contribution each, both contributions, then near ties on
+    # either side of the forecast. The sixth powers avoid numerical roots.
+    for x, m, z in (
+        (1, 2, 1),
+        (1, 3, 1),
+        (1, 9, 2),
+        (2, 10, 1),
+        (11, 2661, 11),
+        (11, 2663, 11),
+    ):
+        n = 2 * x**6 + m**2 + 2 * z**6
+        c = tuple(Q(w, n) for w in (2 * x**6, m**2, 2 * z**6))
+        a, k = x**3 + z**3, x**2 + z**2
+        fine = tuple(Q(w, a + m) for w in (x**3, m, z**3))
+        coarse = (Q(x**2, k), Q(z**2, k))
+        # The two common products exponentiate the future costs once
+        # and twice, respectively. The observed factors are 4 and 2.
+        ef = Q(8 * n, (a + m) ** 2)
+        ec2 = Q(8 * n**2, m**2 * k**3)
+        for level, law, scale, target, factor in (
+            ("fine", fine, 1, ef / 4, Q(2)),
+            ("coarse", coarse, 2, ec2 / 4, Q(3, 2)),
+        ):
+            task = optimize.problem(model, level)._replace(preference=c)
+            d, values = optimize.products(task, law)
+            assert d == scale and set(values.values()) == {target}
+            optimize.verify(task, law, Q(0))
+            witness = optimize.solve(task)
+            chi = sum((p - q) ** 2 / q for p, q in zip(witness.law, law, strict=True))
+            assert factor * chi <= witness.error
+
+        middle = Q((a + m) ** 2, 4 * a * m)
+        split2 = Q(2 * a**2, k**3)
+        assert ec2 / ef**2 == middle**2 * split2
+        assert middle >= 1 and (middle == 1) == (a == m)
+        assert split2 >= 1 and (split2 == 1) == (x == z)
+        assert (ec2 == ef**2) == (c == model.prediction)
