@@ -467,8 +467,9 @@ The other 62 declarations agree. All 429 projected term records agree,
 including IDs, status, tags and primary definitions. These counts describe
 lexical matches. Only the [reviewed links](links.yaml) assign Lean evidence.
 
-Use the GNN source at `16188499178b1c6249eb16315900a8961108b850` for this
-optional check. Both sibling paths are read as data.
+For this optional check, use the GNN revision named in the
+[W2 source record](../gnn-bridge-w2-source-custody/source-pin.json).
+Both sibling paths are read as data.
 
 ```sh
 uv run --locked python specs/ontology-bridge/replay.py \
@@ -476,18 +477,30 @@ uv run --locked python specs/ontology-bridge/replay.py \
   --gnn-root ../Generalized_Notation_Notation
 ```
 
-The replay checks the [W2 source record](../gnn-bridge-w2-source-custody/source-pin.json)
-against the local owners on both sides. It also checks three GNN files outside
-the six notation owners. The exchange binds the vocabulary digest. The
-[replay](replay.py) binds the reader revision to the digest of its ontology
-pin, which binds the bundled copy. It compares every declared spelling and
-placeholder URI with the ontology input. URIs never select a term.
+The replay checks the W2 record against the local owners on both sides.
+It also checks three GNN files outside the six notation owners. The
+exchange records the vocabulary digest. The [replay](replay.py) checks
+the digest of the reader's ontology pin and uses that pin to check the
+bundled copy. It compares every declared spelling and placeholder URI
+with the ontology input. URIs never select a term.
 `live_check.reader.resolved_only_in_current` reports the two additional
 matches. A reassignment fails even if the totals stay unchanged.
 
-Review the bundled pin and the full mapping again when the reader changes.
-W2 records the source commit for reference. The owner hashes identify the
-bytes, so a different checkout commit can pass with identical owners.
+The following GNN revisions have identical bytes for all nine files.
+
+* `16188499178b1c6249eb16315900a8961108b850`
+* `48914bc491a04dc345b9767a2fa93999a85e2614`
+
+The replay accepts either reference in W2. It independently checks the
+six GNN owner digests as a group, so changing a file and updating W2 to
+match still fails. The [same digest](../../src/fep_formal/bridge/custody.py)
+appears as `pipeline_owners_sha256` in both emitted models. Review all
+nine files and the full mapping again before accepting another revision.
+
+The returned `reader_revision` identifies the W2 reference. A checkout
+at another commit can pass with identical owner bytes. This comparison
+does not certify any other GNN files or transfer a native proof between
+source pairs.
 
 The replay removes the two aliases in memory, serializes the source using
 the ontology's canonical JSON format, and updates the source digest in

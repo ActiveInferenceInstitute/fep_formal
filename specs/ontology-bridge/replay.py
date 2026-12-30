@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from fep_formal.bridge.custody import contained_file, validate_binding
+from fep_formal.bridge.custody import binding_digest, contained_file, validate_binding
 from fep_formal.bridge.operations import PIN, check_sources, owner_roster
 from fep_formal.methods import build_mathematical_positioning
 from fep_formal.methods.model import _ONTOLOGY_OWNERS as OWNERS
@@ -23,9 +23,13 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "specs/ontology-bridge/fixtures/formal-exchange.json"
 
 
-# W2 binds six notation owners. The GNN vocabulary and its bundled ontology
-# are outside that roster. Review the bundled pin with each reader revision.
-_READER_REVISION = "16188499178b1c6249eb16315900a8961108b850"
+# These two GNN revisions have identical bytes for the six W2 owners and
+# the three ontology files below. Review all nine before adding a revision.
+_READER_REVISIONS = (
+    "16188499178b1c6249eb16315900a8961108b850",
+    "48914bc491a04dc345b9767a2fa93999a85e2614",
+)
+_READER_OWNERS_SHA256 = "e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8"
 _READER_PIN = "src/gnn/ontology/ontology-pin.json"
 _READER_PIN_SHA256 = "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9"
 _BUNDLED = "src/gnn/ontology/active_inference_ontology_terms.json"
@@ -153,7 +157,13 @@ def _check_reader(fep, gnn, live, exchange):
         )
     errors = check_sources(fep, gnn, pair)
     require(not errors, ", ".join(errors))
-    require(pair["gnn"]["commit"] == _READER_REVISION, "unreviewed GNN reader revision")
+    # A replacement reader and a recomputed local W2 record could agree
+    # with each other while differing from both reviewed revisions.
+    require(pair["gnn"]["commit"] in _READER_REVISIONS, "unreviewed GNN reader revision")
+    require(
+        binding_digest(pair["gnn"]["owners"]) == _READER_OWNERS_SHA256,
+        "unreviewed GNN reader owners",
+    )
     pin = _read_json_owner(gnn, _READER_PIN, _READER_PIN_SHA256)
     owners = {
         _READER_PIN: _READER_PIN_SHA256,

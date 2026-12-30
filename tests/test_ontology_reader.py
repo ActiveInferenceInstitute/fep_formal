@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from fep_formal.bridge.custody import fingerprint
+from fep_formal.bridge.custody import binding_digest, fingerprint
 
 replay = import_module("specs.ontology-bridge.replay")
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,7 +100,7 @@ def roots(tmp_path, monkeypatch):
         for path in roster:
             _write(root, path, {"owner": path})
         origins[name] = {
-            "commit": replay._READER_REVISION if name == "gnn" else "f" * 40,
+            "commit": replay._READER_REVISIONS[0] if name == "gnn" else "f" * 40,
             "owners": fingerprint(root, roster),
         }
     _write(fep, replay.PIN, origins)
@@ -142,7 +142,10 @@ def roots(tmp_path, monkeypatch):
     }
     _write(gnn, replay._READER_PIN, pin)
     _write(gnn, replay._BUNDLED, bundled)
-    # Substitute only the digest of this test's deliberately small trust anchor.
+    # The synthetic owners and bundled ontology use their own reviewed bytes.
+    monkeypatch.setattr(
+        replay, "_READER_OWNERS_SHA256", binding_digest(origins["gnn"]["owners"])
+    )
     monkeypatch.setattr(replay, "_READER_PIN_SHA256", _digest(pin))
     vocabulary = {label: {"uri": "local:" + label} for label in older}
     _write(gnn, replay._VOCABULARY, vocabulary)
@@ -216,13 +219,17 @@ def _join(roots):
     return replay._check_live(ontology, exchange, fep_root=fep, gnn_root=gnn)
 
 
-def test_three_root_replay_checks_actual_owner_files(roots):
+@pytest.mark.parametrize("revision", replay._READER_REVISIONS)
+def test_three_root_replay_checks_actual_owner_files(roots, revision):
     fep, ontology, gnn, exchange = roots
+    pair = json.loads((fep / replay.PIN).read_bytes())
+    pair["gnn"]["commit"] = revision
+    _write(fep, replay.PIN, pair)
     unchanged = copy.deepcopy(exchange)
     assert "reader" not in replay._check_live(ontology, exchange, fep_root=fep)
     reader = _join(roots)["reader"]
     pin = json.loads((gnn / replay._READER_PIN).read_bytes())
-    assert reader["reader_revision"] == replay._READER_REVISION
+    assert reader["reader_revision"] == revision
     assert (
         reader["source_pin_sha256"]
         == hashlib.sha256((fep / replay.PIN).read_bytes()).hexdigest()
@@ -247,6 +254,31 @@ def test_reader_rejects_unreviewed_bytes(roots, name):
     path = roots[2] / name
     path.write_bytes(path.read_bytes() + b" ")
     with pytest.raises(ValueError, match="changed"):
+        _join(roots)
+
+
+def test_reader_rejects_unknown_revision_even_with_unchanged_owners(roots):
+    fep, _, gnn, _ = roots
+    pair = json.loads((fep / replay.PIN).read_bytes())
+    pair["gnn"]["commit"] = "d" * 40
+    _write(fep, replay.PIN, pair)
+    assert not replay.check_sources(fep, gnn, pair)
+    with pytest.raises(ValueError, match="unreviewed GNN reader revision"):
+        _join(roots)
+
+
+@pytest.mark.parametrize("revision", replay._READER_REVISIONS)
+def test_reader_rejects_a_changed_owner_even_if_w2_is_updated(roots, revision):
+    fep, _, gnn, _ = roots
+    pair = json.loads((fep / replay.PIN).read_bytes())
+    name = "src/gnn/main.py"
+    replacement = {"owner": name, "changed": True}
+    _write(gnn, name, replacement)
+    pair["gnn"]["commit"] = revision
+    pair["gnn"]["owners"][name] = _digest(replacement)
+    _write(fep, replay.PIN, pair)
+    assert not replay.check_sources(fep, gnn, pair)
+    with pytest.raises(ValueError, match="unreviewed GNN reader owners"):
         _join(roots)
 
 
@@ -278,9 +310,11 @@ def test_alias_history_refuses_changes_outside_the_projected_fields(
 
 def test_reader_review_matches_w2_and_extends_its_roster():
     pair = json.loads((ROOT / replay.PIN).read_bytes())
-    assert pair["gnn"]["commit"] == replay._READER_REVISION
+    assert pair["gnn"]["commit"] in replay._READER_REVISIONS
+    assert len(set(replay._READER_REVISIONS)) == 2
     owners = pair["gnn"]["owners"]
     assert len(owners) == 6
+    assert binding_digest(owners) == replay._READER_OWNERS_SHA256
     assert {replay._READER_PIN, replay._BUNDLED, replay._VOCABULARY}.isdisjoint(owners)
 
 
