@@ -300,6 +300,179 @@ $\exp(2\delta)\ge 1800000000000000/1525195821191969>1$.
 The generated Lean theorem `OntologyReplay.RecognitionControl.reversal`
 checks both signs at the same inputs.
 
+#### What determines the sign?
+
+Run the [threshold comparison](thresholds.py) to see both penalties,
+the observed loss and a witness for each supported state whose sensor
+row differs from the pooled row of its cell.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.thresholds
+```
+
+Write $d=L(q,p,C)$ for the observed KL lost by grouping and
+$x=W(b)+L(b,t,R)$ for the future penalty at the supplied cell law.
+Let $y$ be the grouped minimum **future** cost minus the fine minimum
+future cost, with the observed term set to zero at both resolutions.
+Then the given trial changes GFE by $x-d$, and separate minimization
+changes it by $y-d$. A strict reversal occurs exactly when $d$ lies
+strictly between $x$ and $y$. Equality at either endpoint gives a tie.
+The output compares $\exp(Dd)$, $\exp(Dx)$ and an interval for
+$\exp(Dy)$ on a common positive scale $D$ per experiment.
+
+The [proofs](Minimum.lean) allow arbitrary finite stochastic groupings.
+Take $b_*$ and $a_*$ to be the respective optimal cell and fine laws.
+Theorem `futureLoss_decomposition` gives
+
+$$
+y = W(b_*) + L(b_*,t,R)
+    + D(b_*R\Vert a_*) + D(b_*RA\Vert a_* A).
+$$
+
+Each term is nonnegative. The last two measure the excess from using
+the expanded cell optimum in place of the best fine law. Successive
+groupings add their optimized future penalties when the intermediate
+forecast and sensor agree (`futureLoss_cascade`).
+
+**When is the penalty zero?** In each cell, consider only states with
+$r_i C_{iz}>0$. All their sensor rows must be identical. This condition
+is also sufficient. If it holds, sending any supported fine law through
+the Bayes reverse of $R$ preserves the report law and mean row entropy
+while contracting KL. If it fails, the optimal cell law assigns positive mass
+to every occupied cell, so $W(b_*)>0$. This argument covers
+overlapping cells and null rows. It works for every preference law
+positive on the possible reports. The JSON lists the first unequal
+report and the two masses for each discrepant cell and state, with
+zero-based indices. See `futureLoss_eq_zero_iff` and `futureLoss_pos_iff`.
+
+#### Two reversals that persist for all positive preferences
+
+In the partition control above, every occupied cell predicts a fair bit.
+The fair cell law minimizes the grouped score. The uniform fine competitor
+$u=(1/3,1/3,1/3)$ predicts that same bit. Their report KL terms cancel,
+leaving
+
+$$
+\delta\ \ge\ -\tfrac12\log 2 + \log 2 - \tfrac13\log 2
+   - D(u\Vert r) = \tfrac12\log(9/8) > 0.
+$$
+
+The [partition proof](RecognitionControl.lean.in) applies
+`matched_report_bound` and proves that equality holds exactly at fair
+preferences. The fixed trial always has gap $-\tfrac14\log 2$.
+On scale eight the factors therefore satisfy $4<16<\exp(8y)$.
+
+For the opposite direction, start with `overlap-blind` and change only
+recognition to $(3/4,1/4)$. At the point trial the gap is
+$\tfrac14\log(256/27)>0$. At the separate optima it is
+$\tfrac14\log(16/27)<0$. Both sensors are blind. Optimizing eliminates
+the cell complexity cost, leaving only the observed KL loss.
+The [blind-sensor proof](BlindControl.lean.in) gives these identities
+for every positive preference law. Here the factors satisfy
+$1<729/256<256$, with the optimized penalty on the left.
+
+Both controls are generated locally from the eight pinned experiments.
+The first [comparison command](minima.py) retains its original nine
+cases. The threshold command includes both recognition changes. These
+are one-step conditional scores with fixed recognition and unit policy
+mass. They do not select a recognition law or imply a general preference
+for fine or coarse models.
+
+#### An exact tie with irrational minimizers
+
+With singleton cells, a perfect bit sensor and a fair forecast, change
+preferences to $(1/3,2/3)$. The optimal odds are $1:\sqrt{2}$. Rational
+witnesses leave small intervals around both minima. Dividing their
+endpoints gives an interval that straddles one, even though the two
+representations are identical.
+
+`Comparison.independent_gap()` keeps that outer interval. When the
+occupied sensor rows agree, `Comparison.gap()` checks that it contains
+the exact ratio of the observed factors and then uses that ratio.
+The Lean theorem `penalty_band` proves the sharper result without any
+assumption that the minimizing laws are rational. A [separate native
+test](../../tests/test_state_resolution.py) checks the 13 claims for
+this changed preference law and rejects a contradictory bound in Python.
+
+The same shortcut can certify a nonzero change. In the partition
+control, replace the first two sensor rows with the same deterministic
+report and the third with the other report. The future loss vanishes,
+but grouping still discards $\log(2)/2$ of observed KL. The
+[arithmetic test](../../tests/test_ontology_bridge.py) recovers the
+exact factor $1/2$ on scale two from the rounded outer interval.
+
+#### A tie can also hide a positive future penalty
+
+A second equality mechanism needs more than a check for identical rows.
+Take two cells with $k$ states each, $k\ge2$. Both the posterior and the
+forecast are uniform. Recognition puts half its mass on the first state of
+each cell. Evidence is $1/2$, the trial is fair over cells and the fine
+sensor reports the state perfectly. Give each state in the first cell
+preference mass $1/(3k)$, and each in the second $2/(3k)$.
+
+The pooled sensor reports uniformly within a cell. Grouping loses
+$\log k$ of observed KL. At the trial and at the separate optima, the
+future penalty is also $\log k$. Both GFE differences are **exactly zero**,
+although the optimal cell odds are $1:\sqrt{2}$.
+
+Now **swap the first and last preference masses**. The six trial scores
+do not change because the trial and forecast reports are uniform. This
+time the optimized gap is strictly positive. In the threshold output,
+`balanced_controls` gives the original and swapped results for every
+width from 2 to 8, up to the 16-state limit of the exchange reader.
+
+| Cell width | Observed loss | Trial gap, both orders | Original optimum gap | Swapped optimum gap |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 0.693147 | 0 | 0 | +0.029879 |
+| 3 | 1.098612 | 0 | 0 | +0.026545 |
+| 4 | 1.386294 | 0 | 0 | +0.022382 |
+| 5 | 1.609438 | 0 | 0 | +0.019088 |
+| 6 | 1.791759 | 0 | 0 | +0.016563 |
+| 7 | 1.945910 | 0 | 0 | +0.014598 |
+| 8 | 2.079442 | 0 | 0 | +0.013036 |
+
+Values are in nats. To check the last column, let $t=2^{1/(2k)}$.
+For perfect reports the fine future cost is a sum of
+$a_i\log(a_i^2/(r_i c_i))$. Completing the KL gives its minimum
+$-2\log\sum_i\sqrt{r_i c_i}$. The same calculation on cells uses
+their forecast masses and the geometric mean of the preference masses
+in each cell. The row entropy cancels the factor $1/k$ in the expanded
+report masses. Subtracting the observed loss leaves
+
+$$
+2\log\frac{1+t^k}{t+t^{k-1}}>0.
+$$
+
+The numerator exceeds the denominator by $(t-1)(t^{k-1}-1)$.
+The [four-state proof](lean_probe.py) also derives the strict future
+inequality directly from the equality condition, without using roots
+or rounded minimizers.
+
+**The general equality condition.** With perfect fine reports, positive
+forecast, cell and preference masses and common reverse-row entropy $d$,
+the optimized future loss is at least $d$. Equality holds exactly when
+$c_i/r_i$ is constant on the support of each reverse row. The grouping
+may be stochastic. See `perfect_loss_iff` in [Minimum.lean](Minimum.lean).
+At equality the expanded cell optimizer must coincide with the fine
+optimizer, and expansion must preserve the cell KL. This makes the
+optimized-to-forecast mass ratio constant within each row.
+`perfect_optimum_ratio` transfers the condition to preferences.
+
+For the converse, pooling a report and expanding it preserves those
+preferences. The more general `minimumCost_map_le` compares two models
+when a state channel and a preference-preserving report channel give
+the same output law. Both KL terms contract. Applying the bound in each
+direction gives the exact entropy shift (`futureLoss_eq_rowShift`).
+The [arithmetic reader](minima.py) checks this special case for perfect
+reports with uniform occupied reverse rows of a common width. It builds
+the report channel by decoding each report to its state, grouping and
+then emitting a pooled report. Renumbering the reports, preferences and
+posterior rows together preserves both results. The tests check all 24
+orderings on each side of the four-state swap. The
+`penalty_band` certificate includes the exact future factor as well as
+the observed ratio. Outside the structural cases, an interval that
+straddles one still gives no sign.
+
 #### Read the certificate
 
 Use a common positive integer $D$ that clears the sensor probabilities and
@@ -322,8 +495,8 @@ endpoint and the coarse upper by the fine lower. Take logs and divide by
 $D$ only after that step. Unequal products are rounded **outward** on a
 rational grid before division. The checker proves the inequalities again
 on the exact products. An interval touching one is inconclusive unless
-both endpoints are one. In these cases every sign is decided, and every
-reported gap interval has width at most $2\times10^{-12}$ nats by
+both endpoints are one. The eight exchange cases and both recognition
+controls have decisive gap intervals of width at most $2\times10^{-12}$ nats by
 $\log(u/l)\le u/l-1$ applied to its endpoints.
 
 ### Infer the policy law
@@ -626,17 +799,22 @@ Lean must prove each rational product and the corresponding log identity.
 Inspect the generated source with `uv run --locked python -m specs.ontology-bridge.lean_probe`.
 Lean proves the 16 optimization bounds against universally quantified
 competitors, then encloses each attained minimum and compares the two
-resolutions. The test checks 123 axiom reports in this probe. Five are for
-the general comparison lemmas, 96 for the eight exchange experiments, eight
-for the joint policy comparison and 14 for the additional recognition
-control.
+resolutions. The test checks 194 axiom reports in this probe. There are
+23 general lemmas, 104 claims across the eight exchange experiments,
+eight results for the joint policy comparison, 16 for each of the two
+recognition controls and 27 for the four-state preference swap.
 The `priorThresholds` theorem derives both ties and the strict reversal
 interval from the two observed costs for every real-valued binary prior.
 A negative control replaces the perfect-sensor
 optimum with the fair prediction and requires rejection. Another changes
 both claimed blind-sensor minima by the same amount, preserving their
-difference. Lean must reject both absolute bounds. The independent
-arithmetic replay checks the signed component certificates and posterior lists.
+difference. Lean must reject both absolute bounds. A third control chooses
+a report whose probabilities actually agree as evidence of a discrepancy.
+The proof must fail in the designated theorem even though the rows differ
+on another report. A fourth negative control swaps two preferences
+without changing the proof that pooling preserves them. Lean must reject
+that step. The independent arithmetic replay checks the signed component
+certificates and posterior lists.
 
 ## Attribution
 

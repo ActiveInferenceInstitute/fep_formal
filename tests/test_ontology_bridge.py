@@ -12,6 +12,7 @@ from decimal import Inexact, localcontext
 from fractions import Fraction as Q
 from html import escape
 from importlib import import_module
+from itertools import permutations
 from pathlib import Path
 
 import pytest
@@ -348,7 +349,9 @@ def test_native_probe_is_generated_from_validated_literals(exchange):
     probe = import_module("specs.ontology-bridge.lean_probe")
     case = copy.deepcopy(exchange["examples"]["overlap-asymmetric"])
     source, names = probe.render_case("overlap-asymmetric", case)
-    assert len(names) == 12
+    assert len(names) == 13
+    assert names[-2] == "OntologyReplay.overlap_asymmetric.futurePenalty"
+    assert "futureLoss_pos_iff" in source
     assert "GeneralizedInference.generalized_sub_le_product_bound" in source
     assert "coarseApprox" in source and "fineApprox" in source
     assert "expansion.predictive (cells.predictive prediction) = prediction" in source
@@ -463,6 +466,228 @@ def test_optimal_changes_allow_the_two_laws_to_vary_separately(exchange):
         "upper": "4",
         "sign": "positive",
     }
+
+
+def _expected_row_witnesses(case):
+    # Independently compare r(s) C(s,z) A(s,y) mixtures on the original
+    # table. This uses no chosen inverse, pooled kernel or optimizer.
+    x = case["inputs"]
+    sensor = [tuple(map(Q, row)) for row in x["channel"]]
+    cells = list(zip(*x["grouping"], strict=True))
+    witnesses = []
+    for z, probabilities in enumerate(cells):
+        weights = [
+            Q(r) * Q(p) for r, p in zip(x["prediction"], probabilities, strict=True)
+        ]
+        mass = sum(weights)
+        if not mass:
+            continue
+        reports = [
+            sum(w * row[j] for w, row in zip(weights, sensor, strict=True))
+            for j in range(len(x["preference"]))
+        ]
+        for i, w in enumerate(weights):
+            if w:
+                for j, p in enumerate(reports):
+                    if sensor[i][j] * mass != p:
+                        witnesses.append(
+                            {
+                                "cell": z,
+                                "state": i,
+                                "report": j,
+                                "fine_mass": str(sensor[i][j]),
+                                "pooled_mass": str(p / mass),
+                            }
+                        )
+                        break
+    return witnesses
+
+
+def test_future_loss_uses_only_occupied_sensor_rows(exchange):
+    result = json.loads(
+        subprocess.run(
+            [sys.executable, "-B", "-m", "specs.ontology-bridge.thresholds"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            timeout=180,
+        ).stdout
+    )
+    assert result["schema"] == "fep-formal/resolution-thresholds/v1"
+    assert (
+        result["exchange_sha256"]
+        == hashlib.sha256((ROOT / replay.FIXTURE).read_bytes()).hexdigest()
+    )
+    examples = result["examples"]
+    assert examples.keys() == exchange["examples"].keys()
+    for name, row in examples.items():
+        case = exchange["examples"][name]
+        assert row["row_mismatches"] == _expected_row_witnesses(case)
+        factor = row["future_loss"]
+        lower, upper = Q(factor["lower"]), Q(factor["upper"])
+        assert 1 <= lower <= upper
+        if row["row_mismatches"]:
+            assert lower > 1
+        else:
+            assert lower == upper == 1
+        assert not row["strict_reversal"]
+        costs = case["costs"]["coarse_minus_fine"]
+        scale = row["scale"]
+        for field in ("GFE", "VFE"):
+            d = costs[field]["denominator"]
+            assert scale % d == 0
+            expected = Q(costs[field]["ratio"]) ** (scale // d)
+            numerator = Q(row["trial_penalty"]) if field == "GFE" else 1
+            assert numerator / Q(row["observed_loss"]) == expected
+    assert {name for name, row in examples.items() if not row["row_mismatches"]} == {
+        "null-cell",
+        "overlap-blind",
+        "revealing-optimum",
+    }
+    balanced = result["balanced_controls"]
+    assert [item["width"] for item in balanced] == list(range(2, 9))
+    for item in balanced:
+        assert item["trial_sign"] == item["optimized_sign"] == "zero"
+        assert item["swapped_sign"] == "positive"
+        value = item["observed_loss"]
+        assert item["future_loss"] == {"lower": value, "upper": value}
+        assert Q(item["swapped_future_loss"]["lower"]) > Q(value)
+    partition = "partition-posterior"
+    blind = "overlap-blind"
+    changes = result["recognition_controls"]
+    assert set(changes) == {partition, blind}
+    for name, row in changes.items():
+        assert row["strict_reversal"] and row["scale"] == 8
+        assert row["row_mismatches"] == examples[name]["row_mismatches"]
+        assert {row["trial_sign"], row["optimized_sign"]} == {"negative", "positive"}
+    a, b = changes[partition], changes[blind]
+    assert a["recognition"] == ["1/2", "0", "1/2"]
+    assert (
+        Q(a["trial_penalty"])
+        == 4
+        < Q(a["observed_loss"])
+        == 16
+        < Q(a["future_loss"]["lower"])
+    )
+    assert b["recognition"] == ["3/4", "1/4"]
+    assert b["future_loss"] == {"lower": "1", "upper": "1"}
+    assert 1 < Q(b["observed_loss"]) == Q(729, 256) < Q(b["trial_penalty"]) == 256
+
+
+def test_relabeling_a_perfect_sensor_preserves_both_comparisons():
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+
+    def reorder(values, order):
+        return [values[j] for j in order]
+
+    for swap in (False, True):
+        original = thresholds.balanced_control(2, swap=swap)
+        baseline = thresholds.compare(original)
+        for order in permutations(range(4)):
+            case = copy.deepcopy(original)
+            inputs = case["inputs"]
+            inputs["preference"] = reorder(inputs["preference"], order)
+            inputs["channel"] = [reorder(row, order) for row in inputs["channel"]]
+            gain = case["posterior_gain"]
+            gain["reports"] = reorder(gain["reports"], order)
+            result = thresholds.compare(case)
+            assert result.penalty_factor == baseline.penalty_factor
+            assert result.independent_gap() == baseline.independent_gap()
+            assert result.gap() == baseline.gap()
+            row = thresholds.thresholds(case)
+            assert row["row_mismatches"] == _expected_row_witnesses(case)
+            assert row["optimized_sign"] == ("positive" if swap else "zero")
+
+
+def test_uniform_pooling_requires_preference_preservation():
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+    for width in range(2, 9):
+        case = thresholds.balanced_control(width)
+        row = thresholds.thresholds(case)
+        factor = str(width ** row["scale"])
+        assert row["observed_loss"] == row["trial_penalty"] == factor
+        assert row["future_loss"] == {"lower": factor, "upper": factor}
+        assert row["trial_sign"] == row["optimized_sign"] == "zero"
+        assert not row["strict_reversal"]
+        assert len(row["row_mismatches"]) == 2 * width
+        result = thresholds.compare(case)
+        assert result.penalty_factor == width
+        assert result.independent_gap().sign() == "unresolved"
+        assert result.gap() == (1, 1)
+
+        # Exchange one preference from each cell. All trial products
+        # are unchanged because the trial report law is still uniform.
+        prefs = case["inputs"]["preference"]
+        prefs[0], prefs[-1] = prefs[-1], prefs[0]
+        assert case == thresholds.balanced_control(width, swap=True)
+        changed = thresholds.compare(case)
+        assert changed.penalty_factor is None
+        assert changed.gap() == changed.independent_gap()
+        assert changed.gap().sign() == "positive"
+        row = thresholds.thresholds(case)
+        assert row["trial_sign"] == "zero" and row["optimized_sign"] == "positive"
+
+    with pytest.raises(ValueError, match="Boolean preference"):
+        thresholds.balanced_control(2, swap=1)
+    for invalid in (True, 1, 2.0, 9):
+        with pytest.raises(ValueError, match="cell width"):
+            thresholds.balanced_control(invalid)
+
+
+def test_lossless_pooling_can_still_lose_observed_kl(exchange):
+    minima = import_module("specs.ontology-bridge.minima")
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+    # Within the first cell the two fine states now report the same bit.
+    # Recognition still distinguishes them. Both future optima have
+    # irrational report odds, but exp(2 * gap) is exactly 1/2.
+    case = minima.recognition_control(exchange["examples"]["partition-posterior"])
+    case["inputs"]["channel"] = [["1", "0"], ["1", "0"], ["0", "1"]]
+    one = {"ratio": "1", "denominator": 1}
+    costs = case["costs"]
+    costs["components"].update(candidate_information=one, predictive_information=one)
+    costs["coarse_minus_fine"].update(EFE=one, GFE={"ratio": "1/2", "denominator": 2})
+    for level in ("fine", "coarse"):
+        costs[level]["EFE"] = {"ratio": "9/8", "denominator": 2}
+    costs["fine"]["GFE"] = {"ratio": "3486784401/262144", "denominator": 8}
+    costs["coarse"]["GFE"] = {"ratio": "59049/2048", "denominator": 4}
+    case["posterior_gain"] = {
+        "reports": [
+            {"mass": "1/2", "posterior": ["1/2", "1/2", "0"]},
+            {"mass": "1/2", "posterior": ["0", "0", "1"]},
+        ],
+        "mean_kl": {"ratio": "16", "denominator": 4},
+    }
+
+    compared = minima.compare(case)
+    band = compared.independent_gap()
+    assert band.lower < Q(1, 2) < band.upper
+    assert compared.scale == 2 and compared.gap() == (Q(1, 2), Q(1, 2))
+    row = thresholds.thresholds(case)
+    assert not row["row_mismatches"]
+    assert row["future_loss"] == {"lower": "1", "upper": "1"}
+    assert row["optimized_sign"] == "negative" and row["observed_loss"] == "2"
+
+
+def test_blind_recognition_control_keeps_the_future_problem(exchange):
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+    source = exchange["examples"]["overlap-blind"]
+    original = copy.deepcopy(source)
+    changed = thresholds.blind_control(source)
+    assert source == original
+    assert changed["inputs"] == {**original["inputs"], "recognition": ["3/4", "1/4"]}
+    assert changed["costs"]["coarse"] == original["costs"]["coarse"]
+    assert changed["posterior_gain"] == original["posterior_gain"]
+    assert changed["costs"]["coarse_minus_fine"]["GFE"] == {
+        "denominator": 8,
+        "ratio": "65536/729",
+    }
+    comparison = thresholds.compare(changed)
+    assert comparison.scale == 4 and comparison.gap() == (Q(16, 27), Q(16, 27))
+    changed["costs"]["components"]["observed_kl"]["ratio"] = "1"
+    with pytest.raises(ValueError, match="product mismatch"):
+        thresholds.thresholds(changed)
+    with pytest.raises(ValueError):
+        thresholds.blind_control(exchange["examples"]["overlap-revealing"])
 
 
 def test_recognition_control_reverses_the_fixed_sign_without_changing_future(exchange):

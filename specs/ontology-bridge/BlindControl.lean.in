@@ -1,0 +1,79 @@
+-- Appended by lean_probe.py after it generates the rational experiment.
+namespace BlindControl
+
+theorem sharedData :
+    posterior = overlap_blind.posterior ∧
+    prediction = overlap_blind.prediction ∧
+    sensor = overlap_blind.sensor ∧
+    preferences = overlap_blind.preferences ∧
+    cells = overlap_blind.cells ∧
+    expansion = overlap_blind.expansion ∧
+    candidate = overlap_blind.candidate ∧
+    cells.predictive trial = cells.predictive overlap_blind.trial := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, FiniteLaw.ext_mass ?_⟩
+  funext i
+  fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_succ,
+    cells, trial, overlap_blind.trial]
+
+-- A point trial pays log 2 in state complexity even with a blind sensor.
+-- At the independent optima only the observed KL changes.
+theorem reversal :
+    let vf := observed trial posterior (-Real.log (1 / 2))
+    let vc := observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1 / 2))
+    let r := cells.predictive prediction
+    let A := sensor.comp expansion
+    let fixed := generalized vc candidate r A preferences -
+      generalized vf (expansion.predictive candidate) prediction sensor preferences
+    let optimized := minimumCost vc r A preferences - minimumCost vf prediction sensor preferences
+    fixed = Real.log (256 / 27) / 4 ∧ 0 < fixed ∧
+      optimized = Real.log (16 / 27) / 4 ∧ optimized < 0 := by
+  dsimp only
+  have ratio : Real.log 64 / 2 - Real.log 432 / 4 = Real.log (256 / 27) / 4 := by
+    rw [show (256 / 27 : ℝ) = 64 ^ 2 / 432 by norm_num, Real.log_div (by norm_num)
+      (by norm_num), Real.log_pow]
+    norm_num
+    ring
+  rw [coarseGFE, fineGFE, ratio]
+  have h := le_antisymm minimumGap.1.upper minimumGap.1.lower
+  norm_num only [Nat.cast_ofNat] at h
+  exact ⟨rfl, div_pos (Real.log_pos (by norm_num)) (by norm_num),
+    by linarith only [h], minimumGap.2⟩
+
+-- Both sensors give the same report everywhere. Both differences are
+-- independent of the preferences on the two possible reports.
+theorem uniformReversal (c : FiniteLaw (Fin 2)) (_hc : ∀ y, 0 < c y) :
+    let vf := observed trial posterior (-Real.log (1 / 2))
+    let vc := observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1 / 2))
+    let r := cells.predictive prediction
+    let A := sensor.comp expansion
+    let fixed := generalized vc candidate r A c -
+      generalized vf (expansion.predictive candidate) prediction sensor c
+    let gap := minimumCost vc r A c - minimumCost vf prediction sensor c
+    fixed = Real.log (256 / 27) / 4 ∧ 0 < fixed ∧
+      gap = Real.log (16 / 27) / 4 ∧ gap < 0 := by
+  intro vf vc r A fixed gap
+  have same : fixed = generalized vc candidate r A preferences -
+      generalized vf (expansion.predictive candidate) prediction sensor preferences :=
+    trial_preference_invariant vc vf candidate r expansion prediction sensor c preferences
+  have fine (d : FiniteLaw (Fin 2)) : minimumCost vf prediction sensor d =
+      vf + (finiteKL preferences d + entropy preferences) := by
+    apply minimumCost_constant
+    intro i _
+    fin_cases i <;> rfl
+  have coarse (d : FiniteLaw (Fin 2)) : minimumCost vc r A d =
+      vc + (finiteKL preferences d + entropy preferences) := by
+    apply minimumCost_constant
+    intro z _
+    apply FiniteLaw.ext_mass
+    funext y
+    fin_cases z <;> fin_cases y <;> norm_num [A, sensor, expansion, preferences,
+      FiniteKernel.comp, FiniteKernel.row, Fin.sum_univ_succ]
+  have sameMin : gap = minimumCost vc r A preferences -
+      minimumCost vf prediction sensor preferences := by
+    unfold gap
+    rw [coarse c, fine c, coarse preferences, fine preferences]
+    ring
+  rw [same, sameMin]
+  exact reversal
+
+end BlindControl

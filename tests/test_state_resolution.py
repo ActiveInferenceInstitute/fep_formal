@@ -35,6 +35,7 @@ def _expected_case(case: str) -> tuple[str, ...]:
             "coarseBound",
             "fineMinimum",
             "coarseMinimum",
+            "futurePenalty",
             "minimumGap",
         )
     )
@@ -50,6 +51,24 @@ def test_exchange_inputs_and_all_absolute_scores_in_lean(tmp_path: Path) -> None
         "OntologyReplay.LogBand.negative",
         "OntologyReplay.LogBand.zero",
         "OntologyReplay.minimum_band",
+        "OntologyReplay.minimumCost_shift",
+        "OntologyReplay.penalty_band",
+        "OntologyReplay.minimumCost_map_le",
+        "OntologyReplay.futureLoss_eq_rowShift",
+        "OntologyReplay.perfect_optimum_ratio",
+        "OntologyReplay.perfect_loss_iff",
+        "OntologyReplay.minimumCost_gap",
+        "OntologyReplay.futureLoss_decomposition",
+        "OntologyReplay.futureLoss_nonneg",
+        "OntologyReplay.futureLoss_cascade",
+        "OntologyReplay.rowStatistic_preserved",
+        "OntologyReplay.futureLoss_eq_zero_iff",
+        "OntologyReplay.futureLoss_pos_iff",
+        "OntologyReplay.sufficient_minimum_gap",
+        "OntologyReplay.reversal_iff",
+        "OntologyReplay.trial_preference_invariant",
+        "OntologyReplay.minimumCost_constant",
+        "OntologyReplay.matched_report_bound",
     )
     for case in sorted(probe.CASES):
         expected += _expected_case(case)
@@ -66,12 +85,21 @@ def test_exchange_inputs_and_all_absolute_scores_in_lean(tmp_path: Path) -> None
             "priorThresholds",
         )
     )
+    expected += _expected_case("BlindControl")
+    expected += (
+        "OntologyReplay.BlindControl.sharedData",
+        "OntologyReplay.BlindControl.reversal",
+        "OntologyReplay.BlindControl.uniformReversal",
+    )
     expected += _expected_case("RecognitionControl")
     expected += (
         "OntologyReplay.RecognitionControl.sharedData",
         "OntologyReplay.RecognitionControl.reversal",
+        "OntologyReplay.RecognitionControl.sharpReversal",
     )
-    assert len(expected) == 123 and names == expected
+    expected += _expected_case("BalancedControl") + _expected_case("SwappedControl")
+    expected += ("OntologyReplay.SwappedControl.aboveBit",)
+    assert len(expected) == 194 and names == expected
     _compile(tmp_path, source, expected)
 
 
@@ -111,13 +139,102 @@ def test_lean_rejects_a_false_minimum_even_when_the_gap_is_a_tie(
     assert result.returncode != 0 and "unsolved goals" in output, output
     for start, end in (
         ("fineMinimum", "coarseMinimum"),
-        ("coarseMinimum", "minimumGap"),
+        ("coarseMinimum", "futurePenalty"),
     ):
         first = bad[: bad.index("theorem " + start)].count("\n") + 1
         last = bad[: bad.index("theorem " + end)].count("\n")
         assert any(
             f"ResolutionConsumer.lean:{n}:" in output for n in range(first, last + 1)
         ), output
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_an_equal_report_as_a_row_mismatch(tmp_path: Path) -> None:
+    probe = import_module("specs.ontology-bridge.lean_probe")
+    source, _ = probe.render(selected=["overlap-asymmetric"])
+    # Cell 0 mixes states 0 and 1. Their probabilities for report 0
+    # differ, while both assign zero to report 2. Keep the true result
+    # and substitute a report that cannot witness it.
+    original = "(fun a : FiniteLaw (Fin 3) => a 0) equality"
+    assert source.count(original) == 1
+    bad = source.replace(original, "(fun a : FiniteLaw (Fin 3) => a 2) equality")
+    result = _run_probe(tmp_path, bad)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0 and "unsolved goals" in output, output
+    first = bad[: bad.index("theorem futurePenalty")].count("\n") + 1
+    last = bad[: bad.index("theorem minimumGap")].count("\n")
+    assert any(
+        f"ResolutionConsumer.lean:{n}:" in output for n in range(first, last + 1)
+    ), output
+
+
+@pytest.mark.serial_lean
+def test_lossless_grouping_proves_a_tie_between_inexact_minima(tmp_path: Path) -> None:
+    minima = import_module("specs.ontology-bridge.minima")
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+    probe = import_module("specs.ontology-bridge.lean_probe")
+    # Identity grouping preserves the full sensor. The new perfect-sensor
+    # optimum has odds 1 : sqrt(2), so neither rational witness is exact.
+    _, _, exchange = minima.reviewed_exchange()
+    case = exchange["examples"]["revealing-optimum"]
+    case["inputs"]["preference"] = ["1/3", "2/3"]
+    for side in ("fine", "coarse"):
+        case["costs"][side]["EFE"] = {"ratio": "9/8", "denominator": 2}
+        case["costs"][side]["GFE"] = {"ratio": "65536/729", "denominator": 6}
+
+    result = minima.compare(case)
+    assert not result.mismatches
+    outer = result.independent_gap()
+    assert outer.lower < 1 < outer.upper and outer.sign() == "unresolved"
+    assert result.gap() == (1, 1)
+    row = thresholds.thresholds(case)
+    assert row["future_loss"] == {"lower": "1", "upper": "1"}
+    assert row["optimized_sign"] == "zero" and not row["strict_reversal"]
+    # The structural equality cannot excuse a contradictory score band.
+    altered = result.fine._replace(interval=minima.Interval(1, 1))
+    with pytest.raises(ValueError, match="contradicts the minimum intervals"):
+        result._replace(fine=altered).gap()
+
+    source, names = probe.render_case("revealing-optimum", case, standalone=True)
+    assert "refine penalty_band " in source and len(names) == 13
+    _compile(tmp_path, source, names)
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_entropy_shift_without_preserved_preferences(
+    tmp_path: Path,
+) -> None:
+    thresholds = import_module("specs.ontology-bridge.thresholds")
+    probe = import_module("specs.ontology-bridge.lean_probe")
+    case = thresholds.balanced_control(2)
+    # Relabel the first two reports together. Both have preference
+    # 1/6, so their common mass stays in place. The channel and the
+    # corresponding posterior rows must move together.
+    for row in case["inputs"]["channel"]:
+        row[0], row[1] = row[1], row[0]
+    rows = case["posterior_gain"]["reports"]
+    rows[0], rows[1] = rows[1], rows[0]
+    source, names = probe.render_case("revealing-optimum", case, standalone=True)
+    assert len(names) == 13 and "refine futureLoss_eq_rowShift" in source
+    _compile(tmp_path, source, names)
+    # Swapping these masses leaves the six trial scores intact. It
+    # invalidates the premise that pooling reports preserves preferences.
+    prefix, body = source.split("def preferences :", 1)
+    law = "![(1 / 6), (1 / 6), (1 / 3), (1 / 3)]"
+    assert body.count(law) == 1
+    bad = (
+        prefix
+        + "def preferences :"
+        + body.replace(law, "![(1 / 3), (1 / 6), (1 / 3), (1 / 6)]")
+    )
+    result = _run_probe(tmp_path, bad)
+    output = result.stdout + result.stderr
+    assert result.returncode != 0 and "unsolved goals" in output, output
+    first = bad[: bad.index("theorem futurePenalty")].count("\n") + 1
+    last = bad[: bad.index("theorem minimumGap")].count("\n")
+    assert any(
+        f"ResolutionConsumer.lean:{n}:" in output for n in range(first, last + 1)
+    ), output
 
 
 def _run_probe(tmp_path: Path, source: str):

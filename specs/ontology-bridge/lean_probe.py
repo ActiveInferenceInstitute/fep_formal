@@ -26,6 +26,7 @@ from fep_formal.methods.probes import _ResolutionExperiment as Experiment
 from .minima import Comparison, Minimum, compare, recognition_control
 from .optimize import exponents
 from .replay import reviewed_exchange
+from .thresholds import balanced_control, blind_control
 
 _HEADER = """noncomputable section
 namespace OntologyReplay
@@ -208,6 +209,40 @@ def _minimum(level: str, evidence: Q) -> str:
     return f"minimumCost ({_past(level, evidence)}) {r} {a} preferences"
 
 
+def _past_proof(
+    level: str, result: Minimum, scale: int, past: dict, *, indent: int = 4
+) -> str:
+    pad = " " * indent
+    v = _number(result.past_factor)
+    base = _number(_rational(past["ratio"], limit=7400))
+    exponent = scale // past["denominator"]
+    return f"""rw [{level}VFE]
+{pad}conv_lhs => rw [show ({v} : ℝ) = ({base} : ℝ) ^ ({exponent} : ℕ) by norm_num, Real.log_pow]
+{pad}finish_score norm_num"""
+
+
+def _gap_proof(result: Comparison, costs: dict) -> str:
+    factor = result.penalty_factor
+    if factor is None:
+        return "    convert coarseMinimum.sub fineMinimum using 1 <;> norm_num"
+    k = result.scale
+    coarse = _number(result.coarse.past_factor)
+    fine = _number(result.fine.past_factor)
+    cp = _past_proof("coarse", result.coarse, k, costs["coarse"]["VFE"], indent=6)
+    fp = _past_proof("fine", result.fine, k, costs["fine"]["VFE"], indent=6)
+    shift = (
+        "futurePenalty"
+        if factor > 1
+        else "(by simpa only [Real.log_one] using futurePenalty)"
+    )
+    return f"""    refine penalty_band _ _ (cells.predictive prediction) expansion prediction sensor
+      preferences {k} {coarse} {fine} {factor} _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) inputLaws.2.2 (by intro i _; fin_cases i <;> norm_num [preferences])
+      {shift} ?_ ?_
+    · {cp}
+    · {fp}"""
+
+
 def _minimum_bounds(level: str, evidence: Q, result: Minimum, scale: int, past: dict):
     """The Lean checker multiplies one factor per state, independent of rounding."""
     r, sensor = _future(level)
@@ -216,16 +251,12 @@ def _minimum_bounds(level: str, evidence: Q, result: Minimum, scale: int, past: 
     powers = _powers([[int(p * scale) for p in row] for row in result.task.sensor])
     lo, hi = map(_number, result.interval)
     v = _number(result.past_factor)
-    base = _number(_rational(past["ratio"], limit=7400))
-    exponent = scale // past["denominator"]
     return (
         level + "Minimum",
         f"""LogBand {scale} ({_minimum(level, evidence)}) {lo} {hi} := by
   refine minimum_band _ {a} {r} {sensor} preferences {scale} {powers} {v} _ _
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_
-  · rw [{level}VFE]
-    conv_lhs => rw [show ({v} : ℝ) = ({base} : ℝ) ^ ({exponent} : ℕ) by norm_num, Real.log_pow]
-    finish_score norm_num
+  · {_past_proof(level, result, scale, past)}
   · intro i y
     fin_cases i <;> fin_cases y <;> norm_num [{norm}]
   · intro i
@@ -238,7 +269,7 @@ def _minimum_bounds(level: str, evidence: Q, result: Minimum, scale: int, past: 
     )
 
 
-def _minimum_gap(evidence: Q, result: Comparison):
+def _minimum_gap(evidence: Q, result: Comparison, costs: dict):
     gap = result.gap()
     lo, hi = map(_number, gap)
     cost = f"{_minimum('coarse', evidence)} - {_minimum('fine', evidence)}"
@@ -254,7 +285,7 @@ def _minimum_gap(evidence: Q, result: Comparison):
         f"""{band} ∧
     {conclusion} := by
   have h : {band} := by
-    convert coarseMinimum.sub fineMinimum using 1 <;> norm_num
+{_gap_proof(result, costs)}
   exact ⟨h, {proof}⟩
 """,
     )
@@ -290,10 +321,67 @@ def _candidate(result: Minimum, level: str):
     )
 
 
-def render_case(name, case):
+def _future_loss(x: Experiment, result: Comparison):
+    """Let Lean check an explicit discrepant row, or all occupied rows."""
+    differing = result.mismatches
+    term = "futureLoss (cells.predictive prediction) expansion sensor preferences"
+    proof = """  have hc : ∀ y, sensor.predictive (expansion.predictive
+      (cells.predictive prediction)) y ≠ 0 → 0 < preferences y := by
+    intro y _
+    fin_cases y <;> norm_num [preferences]
+"""
+    if result.uniform is not None:
+        return (
+            "futurePenalty",
+            f"""{term} = Real.log {result.uniform.width} := by
+  refine futureLoss_eq_rowShift prediction cells expansion sensor preferences
+    reportMap _ inputLaws.2.1 inputLaws.2.2 ?_ ?_ ?_ ?_
+  · intro y _
+    fin_cases y <;> norm_num [preferences]
+  · apply FiniteLaw.ext_mass
+    funext y
+    fin_cases y <;> norm_num [reportMap, {_NORM}]
+  · apply FiniteKernel.ext_mass
+    funext i y
+    fin_cases i <;> fin_cases y <;> norm_num [reportMap, {_NORM}]
+  · intro i z
+    fin_cases i <;> fin_cases z <;>
+      finish_score norm_num [entropy, Real.negMulLog_eq_neg, Real.log_div, {_NORM}]
+""",
+        )
+    if differing:
+        z, i, y, _, _ = differing[0]
+        return (
+            "futurePenalty",
+            f"""0 < {term} := by
+{proof}  apply (futureLoss_pos_iff _ _ _ _ hc).2
+  refine ⟨{z}, by norm_num [{_NORM}], {i}, by norm_num [expansion], ?_⟩
+  intro equality
+  have eq := congrArg (fun a : FiniteLaw (Fin {len(x.preference)}) => a {y}) equality
+  norm_num [{_NORM}] at eq
+""",
+        )
+    return (
+        "futurePenalty",
+        f"""{term} = 0 := by
+{proof}  apply (futureLoss_eq_zero_iff _ _ _ _ hc).2
+  rw [within_eq_zero_iff]
+  intro z hz i hi
+  apply FiniteLaw.ext_mass
+  funext y
+  revert hz hi
+  fin_cases z <;> fin_cases i <;> fin_cases y <;> norm_num [{_NORM}]
+""",
+    )
+
+
+def render_case(name, case, *, standalone=False):
     """Return one fixed namespace, with normalized inputs and both score triples."""
     require(name in CASES, "unknown native experiment")
-    return _render_case(name.replace("-", "_"), case)
+    body, names = _render_case(name.replace("-", "_"), case)
+    if standalone:
+        return "\n".join([*_preamble(), body, "end OntologyReplay\nend\n"]), names
+    return body, names
 
 
 def _render_case(namespace: str, case: dict):
@@ -339,7 +427,10 @@ def _render_case(namespace: str, case: dict):
         checks.append(
             _minimum_bounds(level, e, values, result.scale, case["costs"][level]["VFE"])
         )
-    checks.append(_minimum_gap(e, result))
+    if result.uniform is not None:
+        parts.append(_kernel("reportMap", result.uniform.report_map))
+    checks.append(_future_loss(m, result))
+    checks.append(_minimum_gap(e, result, case["costs"]))
     qualified = []
     for label, body in checks:
         qualified.append(f"OntologyReplay.{namespace}.{label}")
@@ -480,64 +571,92 @@ theorem priorThresholds (e : FiniteLaw Bool) :
 """
 
 
-_CONTROL = """
-namespace RecognitionControl
+_CONTROLS = (
+    ("overlap-blind", "BlindControl", blind_control, "uniformReversal"),
+    ("partition-posterior", "RecognitionControl", recognition_control, "sharpReversal"),
+)
 
-theorem sharedData :
-    posterior = partition_posterior.posterior ∧
-    prediction = partition_posterior.prediction ∧
-    sensor = partition_posterior.sensor ∧
-    preferences = partition_posterior.preferences ∧
-    cells = partition_posterior.cells ∧
-    expansion = partition_posterior.expansion ∧
-    candidate = partition_posterior.candidate ∧
-    cells.predictive trial = cells.predictive partition_posterior.trial := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, FiniteLaw.ext_mass ?_⟩
-  funext i
-  fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_succ,
-    cells, trial, partition_posterior.trial]
 
--- Holding the future trial fixed and optimizing separately give opposite signs.
-theorem reversal :
-    let vf := observed trial posterior (-Real.log (1 / 2))
-    let vc := observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1 / 2))
-    let r := cells.predictive prediction
-    let A := sensor.comp expansion
-    let change := generalized vc candidate r A preferences -
-      generalized vf (expansion.predictive candidate) prediction sensor preferences
-    change = -(Real.log 2) / 4 ∧ change < 0 ∧
-    minimumCost vf prediction sensor preferences < minimumCost vc r A preferences := by
-  dsimp only
-  rw [coarseGFE, fineGFE, ← sub_div,
-    ← Real.log_div (by norm_num : (4782969 / 16 : ℝ) ≠ 0) (by norm_num : (4782969 / 4 : ℝ) ≠ 0),
-    show (4782969 / 16 : ℝ) / (4782969 / 4) = (2 ^ 2)⁻¹ by norm_num,
-    Real.log_inv, Real.log_pow]
-  refine ⟨by ring, ?_, sub_pos.mp minimumGap.2⟩
-  exact div_neg_of_neg_of_pos (neg_lt_zero.mpr
-    (mul_pos (by norm_num) (Real.log_pos (by norm_num)))) (by norm_num)
+_ABOVE_BIT = """
+namespace SwappedControl
 
-end RecognitionControl
+-- The same fixed scores mask a strict change at the minima.
+-- This proof uses the sharp equality criterion and no rounded witness.
+theorem aboveBit :
+    Real.log 2 < futureLoss (cells.predictive prediction) expansion sensor preferences := by
+  have perfect : sensor = FiniteKernel.identity := by
+    apply FiniteKernel.ext_mass
+    funext i j
+    fin_cases i <;> fin_cases j <;> norm_num [sensor, FiniteKernel.identity,
+      FiniteKernel.deterministic]
+  rw [perfect]
+  obtain ⟨bound, sharp⟩ := perfect_loss_iff prediction preferences cells expansion (Real.log 2)
+    (by intro i; fin_cases i <;> norm_num [prediction])
+    (by intro i; fin_cases i <;> norm_num [preferences])
+    (by intro z; fin_cases z <;> norm_num [FiniteKernel.predictive_mass, cells, prediction,
+      Fin.sum_univ_succ])
+    inputLaws.2.1 inputLaws.2.2 (by
+      intro z
+      fin_cases z <;> finish_score norm_num [entropy, FiniteKernel.row, expansion,
+        Fin.sum_univ_succ, Real.negMulLog_eq_neg, Real.log_div])
+  apply lt_of_le_of_ne bound
+  intro h
+  obtain ⟨g, ratio⟩ := sharp.mp h.symm
+  have a := ratio 0 0 (by norm_num [expansion])
+  have b := ratio 0 1 (by norm_num [expansion])
+  norm_num [preferences, prediction] at a b
+  linarith only [a, b]
+
+end SwappedControl
 """
+
+
+def _preamble():
+    return [
+        Path(__file__).with_name("Minimum.lean").read_text(encoding="utf-8"),
+        _HEADER,
+    ]
 
 
 def render(selected=None):
     _, _, exchange = reviewed_exchange()
-    selected = sorted(CASES) if selected is None else selected
+    all_cases = selected is None
+    selected = sorted(CASES) if all_cases else selected
     require(
         bool(selected)
         and len(set(selected)) == len(selected)
         and set(selected) <= CASES,
         "invalid case selection",
     )
-    parts = [
-        Path(__file__).with_name("Minimum.lean").read_text(encoding="utf-8"),
-        _HEADER,
-    ]
+    parts = _preamble()
     names = [
         f"OntologyReplay.LogBand.{name}"
         for name in ("sub", "positive", "negative", "zero")
     ]
-    names.append("OntologyReplay.minimum_band")
+    names.extend(
+        "OntologyReplay." + name
+        for name in (
+            "minimum_band",
+            "minimumCost_shift",
+            "penalty_band",
+            "minimumCost_map_le",
+            "futureLoss_eq_rowShift",
+            "perfect_optimum_ratio",
+            "perfect_loss_iff",
+            "minimumCost_gap",
+            "futureLoss_decomposition",
+            "futureLoss_nonneg",
+            "futureLoss_cascade",
+            "rowStatistic_preserved",
+            "futureLoss_eq_zero_iff",
+            "futureLoss_pos_iff",
+            "sufficient_minimum_gap",
+            "reversal_iff",
+            "trial_preference_invariant",
+            "minimumCost_constant",
+            "matched_report_bound",
+        )
+    )
     for name in selected:
         source, declared = render_case(name, exchange["examples"][name])
         parts.append(source)
@@ -554,14 +673,23 @@ def render(selected=None):
         parts.append(_THRESHOLDS)
         names.append("OntologyReplay.PartitionChoice.priorThresholds")
         parts.append("end PartitionChoice")
-    if "partition-posterior" in selected:
-        control = recognition_control(exchange["examples"]["partition-posterior"])
-        source, declared = _render_case("RecognitionControl", control)
-        parts.extend((source, _CONTROL))
+    for key, namespace, change, claim in _CONTROLS:
+        if key not in selected:
+            continue
+        source, declared = _render_case(namespace, change(exchange["examples"][key]))
+        fragment = Path(__file__).with_name(f"{namespace}.lean.in")
+        parts.extend((source, fragment.read_text(encoding="utf-8")))
         names.extend(declared)
         names.extend(
-            f"OntologyReplay.RecognitionControl.{s}" for s in ("sharedData", "reversal")
+            f"OntologyReplay.{namespace}.{s}" for s in ("sharedData", "reversal", claim)
         )
+    if all_cases:
+        for namespace, swap in (("BalancedControl", False), ("SwappedControl", True)):
+            source, declared = _render_case(namespace, balanced_control(2, swap=swap))
+            parts.append(source)
+            names.extend(declared)
+        parts.append(_ABOVE_BIT)
+        names.append("OntologyReplay.SwappedControl.aboveBit")
     parts.append("end OntologyReplay\nend\n")
     return "\n".join(parts), tuple(names)
 
