@@ -15,12 +15,20 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from docs import release_check
 from fep_formal._paths import resolve_environment
 from fep_formal.bridge import cli, operations
 
 REPO = Path(__file__).resolve().parents[1]
 LEAN_READY = bool(shutil.which("lake")) and (REPO / "lean" / "lakefile.lean").is_file()
+
+
+def _checkout_validator() -> ModuleType:
+    # The private catalogue project collects all tests without release
+    # tooling. Only a test that actually verifies a checkout needs it.
+    from docs import release_check
+
+    assert Path(release_check.__file__).resolve() == REPO / "docs" / "release_check.py"
+    return release_check
 
 
 def _select_gnn_checkout(project: Path, selected: str | None) -> Path:
@@ -39,6 +47,7 @@ def _select_gnn_checkout(project: Path, selected: str | None) -> Path:
     pin = operations.read_object(project / operations.PIN)
     # Reuse the local release check. This protects against inherited Git
     # redirects, an unexpected work tree, and dirty or hidden index entries.
+    release_check = _checkout_validator()
     try:
         actual = release_check._clean_head(root)
     except release_check._HostedEvidenceError as exc:
@@ -94,7 +103,7 @@ def test_explicit_gnn_checkout_validates_the_reader_before_import(
     extractor = reader / "src/gnn/extract/pomdp_extractor.py"
     extractor.parent.mkdir(parents=True)
     extractor.write_bytes(b"raise AssertionError('unexpected import')\n")
-    git = release_check._git
+    git = _checkout_validator()._git
     git(reader, "init", "--template=", "--object-format=sha1", "-q")
     git(reader, "add", "--all")
     git(
