@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "e6942b1f4d62aee7b03c3f0eacb52a8282cfbe13",
+    "commit": "ece0f0c97b6a77ff8f63a2c9a063f4c1e1d04212",
     "owners": {
       "compat/fep-lean/pyproject.toml": "c64852d45abd54e9d2981b0ec2a47fe86f18656401d3c940fe961c06643ca5c6",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -272,7 +272,7 @@
       "src/fep_lean/gauss/__init__.pyi": "0fee14cbbe7c4629d10f208240c693046399d56b17de59346d0f861b1c20ecae",
       "src/fep_lean/gauss/client.pyi": "30d6b092df60afcafc509df76ec434b50bc0a719644e0e6655e00fe4a6462ce8",
       "src/fep_lean/gauss/runner.pyi": "bb559b2631024eca6c90292f7b39ad2088f2d923ae0066a3277d0623cde9e14b",
-      "src/fep_lean/lean_source.pyi": "dc2ae88528ee9a74fab0c0b86315b5d8c8d8e42d2e64a9e86a74ff8fcbe8bf09",
+      "src/fep_lean/lean_source.pyi": "0fa0c662a876f304bc9c7d1d3fad7d5f1c8736c18005722fb88be5b4f28d970f",
       "src/fep_lean/llm/__init__.pyi": "d435fcfdb4c9a9d11c1f5e72f3fee2d1471c7669c8f23cb583570a680e75ce05",
       "src/fep_lean/llm/hermes.pyi": "bf1640a2a56a52f39874f837c1068c48be4cdaa53cbd7ff8a8f5400a8a05b3b3",
       "src/fep_lean/methods/__init__.pyi": "b15691bd0c775a74347a52e0cc32137d279e6f52559196e775650a91cbfb9708",

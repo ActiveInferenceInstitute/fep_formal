@@ -248,10 +248,11 @@ references. The owner hashes identify the exact files, which can change
 while a reference stays fixed.
 
 The source pin for the [import audit](../../development/testing.md) records FEP_Formal
-`e6942b1f4d62aee7b03c3f0eacb52a8282cfbe13` and GNN
+`ece0f0c97b6a77ff8f63a2c9a063f4c1e1d04212` and GNN
 `16188499178b1c6249eb16315900a8961108b850`. Of the 331 FEP source files,
-only the Lean header parser, catalogue generator and coverage reporter
-changed since the state-resolution update. The six GNN files stayed
+four changed since the state-resolution update. They are the Lean header
+parser, its [legacy type stub](../../../src/fep_lean/lean_source.pyi), the
+catalogue generator and the coverage reporter. The six GNN files stayed
 identical. In both emitted models only `source_commit` and
 `source_owners_sha256` changed. The parameters, equations and ontology
 annotations are byte-identical. A static proof for this pair requires a
