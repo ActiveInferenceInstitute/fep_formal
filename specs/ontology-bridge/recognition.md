@@ -24,6 +24,10 @@ The [generator](recognition_probe.py) checks this equality before
 sharing a proof. Lean checks the six absolute scores, both minimum
 bounds and the opposite signs in each model. The test audits all 67
 declarations and rejects a change admitting an endpoint tie.
+An independent reader asks Lean to check eight tables in each
+witness namespace by definitional equality, including the recognition
+law, the cell trial and the Bayesian lift. This distinguishes the two
+partition trials even though they have the same reversal direction.
 
 ## What varies
 

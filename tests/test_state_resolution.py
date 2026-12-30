@@ -1,5 +1,7 @@
 """Check the state-resolution theorems through an independent Lean import."""
 
+import json
+from fractions import Fraction as Q
 from importlib import import_module
 from pathlib import Path
 
@@ -345,6 +347,57 @@ def test_lean_rejects_fine_coefficient_in_cell_profile(tmp_path: Path) -> None:
     ), output
 
 
+def _pinned_recognition_inputs() -> str:
+    """Check the elaborated probability tables independently of the generator.
+
+    Two controls have the same signs but different cell trials. Bind each
+    Lean namespace to the fixture and only substitute the documented q.
+    Reconstruct the Bayesian lift from the joint law of states and cells.
+    """
+    path = ROOT / "specs/ontology-bridge/fixtures/formal-exchange.json"
+    cases = json.loads(path.read_bytes())["examples"]
+    partition = ("0", "3/5", "2/5")
+    expected = {
+        "AsymmetricWitness": ("overlap-asymmetric", ("7/10", "1/15", "7/30")),
+        "BlindWitness": ("overlap-blind", ("3/4", "1/4")),
+        "PartitionWitness": ("partition-posterior", partition),
+        "PredictiveWitness": ("partition-predictive", partition),
+    }
+
+    def term(x):
+        if isinstance(x, (list, tuple)):
+            return "![" + ", ".join(map(term, x)) + "]"
+        v = Q(x)
+        return str(v) if v.denominator == 1 else f"({v})"
+
+    checks = [""]
+    for namespace, (name, q) in expected.items():
+        data = cases[name]["inputs"]
+        j = tuple(map(Q, data["joint"]))
+        assert sum(j) == Q(1, 2)
+        rows = []
+        for column in zip(*data["grouping"], strict=True):
+            masses = [
+                Q(r) * Q(w) for r, w in zip(data["prediction"], column, strict=True)
+            ]
+            total = sum(masses)
+            assert total > 0
+            rows.append([m / total for m in masses])
+        for key, law in {
+            "posterior": [2 * w for w in j],
+            "trial": q,
+            "prediction": data["prediction"],
+            "candidate": data["candidate"],
+            "preferences": data["preference"],
+            "sensor": data["channel"],
+            "cells": data["grouping"],
+            "expansion": rows,
+        }.items():
+            target = f"OntologyReplay.{namespace}.{key}.mass"
+            checks.append(f"example : {target} = {term(law)} := rfl")
+    return "\n".join(checks) + "\n"
+
+
 def _recognition_probe():
     return import_module("specs.ontology-bridge.recognition_probe")
 
@@ -376,7 +429,7 @@ def test_recognition_range_and_perfect_reports(tmp_path: Path) -> None:
     ):
         names += _expected_case(namespace) + (f"OntologyReplay.{namespace}.reversal",)
     assert declared == names and len(set(declared)) == 67
-    _compile(tmp_path, source, names)
+    _compile(tmp_path, source + _pinned_recognition_inputs(), names)
 
 
 @pytest.mark.serial_lean
