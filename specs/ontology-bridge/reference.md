@@ -53,10 +53,10 @@ Z=\sum_i r_i e^{-\ell_i},\qquad \alpha_i=r_i e^{-\ell_i}/Z.
 $$
 
 Use only occupied states and require $c$ and $v$ to be positive on reachable
-reports. For any supported trial $a$, its future cost equals
+reports. The future cost of any supported trial $a$ decomposes as
 
 $$
--\log Z+D(a\Vert\alpha)+D(aA\Vert v).
+D(a\Vert r) + G(a) = -\log Z + D(a\Vert\alpha) + D(aA\Vert v).
 $$
 
 The optimum is therefore at least $-\log Z$ and at most
@@ -160,8 +160,7 @@ The difference separates into two nonnegative terms.
 
 $$
 T_c^*-T_f^* =
-\log\frac{(s+m)^2}{4sm}
-+\tfrac12\log\frac{2s^2}{k^3}.
+\log\frac{(s+m)^2}{4sm} + \tfrac12\log\frac{2s^2}{k^3}.
 $$
 
 The first term measures whether $g$ puts half its mass on the shared
