@@ -7,12 +7,33 @@ FEP_FORMAL_LIVE_TESTS=0 uv run pytest tests/ -q --cov=src --cov-fail-under=89 -m
 ```
 
 The development extra includes `defusedxml` for the conditional tests that
-load the real GNN extractor from an explicitly named sibling checkout. Its
+load the real GNN extractor from a trusted checkout. Its
 version is resolved in the FEP lockfile and the joint profile is qualified
 against that checkout; the extra does not install GNN or its full optional
 dependency graph.
 Peer discovery prefers the current `Generalized_Notation_Notation` checkout
 name and retains `GeneralizedNotationNotation` for older local layouts.
+
+To run the three serial document checks in an isolated worktree, select
+a trusted, clean checkout at the GNN revision recorded in the
+[source pin](../../specs/gnn-bridge-w2-source-custody/source-pin.json).
+Prepare the pinned Lean workspace first. From the FEP_Formal root, run
+
+```sh
+FEP_FORMAL_TEST_GNN_ROOT=/absolute/path/to/Generalized_Notation_Notation \
+  uv run --locked --extra dev pytest -n 0 --no-cov \
+  tests/test_bridge_verify_document.py::test_verify_document_well_formed \
+  tests/test_bridge_verify_document.py::test_paired_source_validation_retains_verified_evidence
+```
+
+An explicit selection requires the recorded commit and checks the source
+owners on both sides before loading GNN. Missing tools, a dirty reader or
+a mismatched source pair fail the check. With the setting unset, the
+optional tests retain sibling discovery and can skip. The tests check
+finite and continuous Markdown projections, agreement on three malformed
+inputs and preservation of the last verified receipt. See the
+[ontology bridge](../../specs/ontology-bridge/README.md#check-gnn-spelling-independently)
+for the separate vocabulary comparison.
 
 The suite uses real temporary files, SQLite databases, subprocesses, and local
 HTTP servers. Environment variables isolate secrets and expensive external

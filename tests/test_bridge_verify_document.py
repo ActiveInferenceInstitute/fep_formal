@@ -15,13 +15,126 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
+from docs import release_check
+from fep_formal._paths import resolve_environment
 from fep_formal.bridge import cli, operations
 
 REPO = Path(__file__).resolve().parents[1]
-GNN_ROOT = REPO.parent / "Generalized_Notation_Notation"
-if not GNN_ROOT.is_dir():
-    GNN_ROOT = REPO.parent / "GeneralizedNotationNotation"
 LEAN_READY = bool(shutil.which("lake")) and (REPO / "lean" / "lakefile.lean").is_file()
+
+
+def _select_gnn_checkout(project: Path, selected: str | None) -> Path:
+    """An explicit trusted checkout must match both the Git pin and its owners."""
+    if selected is None:
+        for sibling in ("Generalized_Notation_Notation", "GeneralizedNotationNotation"):
+            root = project.parent / sibling
+            if root.is_dir():
+                return root
+        pytest.skip("No sibling GNN checkout")
+
+    setting = "FEP_FORMAL_TEST_GNN_ROOT"
+    root = Path(selected).expanduser().resolve()
+    if not selected.strip() or not (root / ".git").exists():
+        raise ValueError(f"{setting} must name a GNN Git checkout")
+    pin = operations.read_object(project / operations.PIN)
+    # Reuse the local release check. This protects against inherited Git
+    # redirects, an unexpected work tree, and dirty or hidden index entries.
+    try:
+        actual = release_check._clean_head(root)
+    except release_check._HostedEvidenceError as exc:
+        raise ValueError(f"{setting}: {exc}") from exc
+    if actual != pin["gnn"]["commit"]:
+        raise ValueError(f"{setting} must select the pinned GNN commit")
+    if errors := operations.check_sources(project, root, pin):
+        raise ValueError(f"{setting} cannot verify the source pair: {errors[0]}")
+    return root
+
+
+@pytest.fixture(scope="module")
+def gnn_checkout() -> Path:
+    selected = resolve_environment("FEP_FORMAL_TEST_GNN_ROOT")
+    # Explicit runs must reach the real verifier, including its toolchain
+    # overrides. A missing compiler then fails the required receipt checks.
+    if selected is None and not LEAN_READY:
+        pytest.skip("Lean toolchain unavailable")
+    return _select_gnn_checkout(REPO, selected)
+
+
+def test_explicit_gnn_checkout_does_not_fall_back(tmp_path: Path) -> None:
+    project = tmp_path / "fep_formal"
+    legacy = tmp_path / "GeneralizedNotationNotation"
+    legacy.mkdir()
+    assert _select_gnn_checkout(project, None) == legacy
+    peer = tmp_path / "Generalized_Notation_Notation"
+    peer.mkdir()
+    assert _select_gnn_checkout(project, None) == peer
+    for value in ("", str(tmp_path / "missing"), str(tmp_path)):
+        with pytest.raises(ValueError, match="FEP_FORMAL_TEST_GNN_ROOT"):
+            _select_gnn_checkout(project, value)
+
+
+def test_explicit_gnn_checkout_validates_the_reader_before_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, reader = tmp_path / "fep_formal", tmp_path / "reader"
+    binding: dict = {"schema_version": 1}
+    for role, root in (("fep_lean", project), ("gnn", reader)):
+        owners = operations.owner_roster(root, role)
+        for name in owners:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"owner\n")
+        binding[role] = {
+            "commit": "0" * 40,
+            "owners": operations.fingerprint(root, owners),
+        }
+
+    # The implementation is outside the six W2 owners. The checkout
+    # check must still refuse local changes to the imported reader.
+    extractor = reader / "src/gnn/extract/pomdp_extractor.py"
+    extractor.parent.mkdir(parents=True)
+    extractor.write_bytes(b"raise AssertionError('unexpected import')\n")
+    git = release_check._git
+    git(reader, "init", "--template=", "--object-format=sha1", "-q")
+    git(reader, "add", "--all")
+    git(
+        reader,
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "core.hooksPath=.git/empty-hooks",
+        "commit",
+        "-qm",
+        "Pin the reader fixture",
+    )
+    pin = project / operations.PIN
+    pin.parent.mkdir(parents=True)
+    pin.write_text(json.dumps(binding), encoding="utf-8")
+    with pytest.raises(ValueError, match="pinned GNN commit"):
+        _select_gnn_checkout(project, str(reader))
+
+    binding["gnn"]["commit"] = git(reader, "rev-parse", "HEAD").decode().strip()
+    pin.write_text(json.dumps(binding), encoding="utf-8")
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        monkeypatch.setenv(key, str(tmp_path / "wrong"))
+    assert _select_gnn_checkout(project, str(reader)) == reader
+    owner = project / "pyproject.toml"
+    owner.write_bytes(b"drift\n")
+    with pytest.raises(ValueError, match="owner content changed"):
+        _select_gnn_checkout(project, str(reader))
+    owner.write_bytes(b"owner\n")
+    extractor.write_bytes(b"changed implementation\n")
+    with pytest.raises(ValueError, match="working tree is not clean"):
+        _select_gnn_checkout(project, str(reader))
+    git(
+        reader, "update-index", "--assume-unchanged", str(extractor.relative_to(reader))
+    )
+    with pytest.raises(ValueError, match="hidden index flags"):
+        _select_gnn_checkout(project, str(reader))
 
 
 def test_owner_roster_gnn_glob() -> None:
@@ -47,45 +160,45 @@ def test_roster_matches_renamed_tree() -> None:
 
 
 @pytest.mark.serial_lean
-@pytest.mark.skipif(
-    not (LEAN_READY and GNN_ROOT.is_dir()),
-    reason="Lean toolchain or GNN checkout unavailable",
-)
 @pytest.mark.parametrize(
     "document, family",
     [
         (
-            GNN_ROOT / "input/gnn_files/discrete/actinf_pomdp_agent.md",
+            Path("input/gnn_files/discrete/actinf_pomdp_agent.md"),
             "finite",
         ),
         (
-            GNN_ROOT / "input/gnn_files/continuous/continuous_navigation.md",
+            Path("input/gnn_files/continuous/continuous_navigation.md"),
             "continuous",
         ),
     ],
 )
 def test_verify_document_well_formed(
-    tmp_path: Path, document: Path, family: str
+    tmp_path: Path, gnn_checkout: Path, document: Path, family: str
 ) -> None:
     receipt_path = tmp_path / "receipt.json"
     receipt = operations.verify_document(
         REPO,
-        GNN_ROOT,
-        document,
+        gnn_checkout,
+        gnn_checkout / document,
         model=family,
+        fail_on_warnings=True,
         receipt=receipt_path,
     )
     assert receipt["schema_version"] == 2
     assert receipt["status"] == "ok", receipt["warnings"]
-    assert receipt["extracted_family"] == family
-    assert receipt_path.is_file()
-    assert json.loads(receipt_path.read_text())["status"] == "ok"
+    assert receipt["model_family"] == receipt["extracted_family"] == family
+    assert (
+        receipt["document"]
+        == hashlib.sha256((gnn_checkout / document).read_bytes()).hexdigest()
+    )
+    assert json.loads(receipt_path.read_bytes()) == receipt
 
 
 def test_verify_document_rejects_unknown_family(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unknown model family"):
         operations.verify_document(
-            REPO, GNN_ROOT, tmp_path / "missing.md", model="quantum"
+            REPO, tmp_path, tmp_path / "missing.md", model="quantum"
         )
 
 
@@ -989,18 +1102,16 @@ def test_source_failures_precede_the_probe_and_preserve_prior_receipts(
 
 
 @pytest.mark.serial_lean
-@pytest.mark.skipif(
-    not (LEAN_READY and GNN_ROOT.is_dir()),
-    reason="Lean toolchain or GNN checkout unavailable",
-)
 def test_paired_source_validation_retains_verified_evidence(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, gnn_checkout: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Run the selected reader's CLI and bridge over identical malformed bytes."""
     original = (REPO / operations.DOCUMENTS["finite"]).read_text(encoding="utf-8")
     document = _write_document(tmp_path, "controller.md", original)
     receipt = tmp_path / "controller.json"
-    good = operations.verify_document(REPO, GNN_ROOT, document, receipt=receipt)
+    good = operations.verify_document(
+        REPO, gnn_checkout, document, receipt=receipt, fail_on_warnings=True
+    )
     assert good["status"] == "ok"
     before = receipt.read_bytes(), receipt.stat().st_mtime_ns
     capsys.readouterr()
@@ -1026,7 +1137,7 @@ def test_paired_source_validation_retains_verified_evidence(
                 "-IB",
                 "-c",
                 "import sys; sys.path.insert(0, sys.argv.pop(1)); from gnn.cli import main; sys.exit(main())",
-                str(GNN_ROOT / "src"),
+                str(gnn_checkout / "src"),
                 "validate",
                 "--strict",
                 "--json",
@@ -1040,7 +1151,7 @@ def test_paired_source_validation_retains_verified_evidence(
         assert result.returncode == 1, result.stderr
         assert code in {e["code"] for e in json.loads(result.stdout)["data"]["errors"]}
         args = _cli_namespace(
-            GNN_ROOT,
+            gnn_checkout,
             "--document",
             str(document),
             "--receipt",

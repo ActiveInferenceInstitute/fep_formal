@@ -13,6 +13,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -486,7 +487,19 @@ def test_publication_pdf_shows_author_and_embeds_graphical_abstract(
     _minimal_manuscript(tmp_path)
     scratch = tmp_path / "render scratch"
     scratch.mkdir()
-    monkeypatch.setattr(bundle_module.tempfile, "tempdir", str(scratch))
+    # Only renderer paths should contain the space. Changing the global
+    # tempfile root also moves the supervisor's length-limited Unix socket.
+    directories: list[Path] = []
+
+    def render_directory(*, prefix: str) -> tempfile.TemporaryDirectory[str]:
+        directory = tempfile.TemporaryDirectory(prefix=prefix, dir=scratch)
+        directories.append(Path(directory.name))
+        return directory
+
+    monkeypatch.setattr(
+        "fep_formal.output.release_bundle._manuscript.tempfile",
+        SimpleNamespace(TemporaryDirectory=render_directory),
+    )
 
     rendered = render_publication_manuscript(tmp_path, source_date_epoch=0)
 
@@ -511,6 +524,8 @@ def test_publication_pdf_shows_author_and_embeds_graphical_abstract(
     assert repeated.pdf == rendered.pdf
     assert repeated.html == rendered.html
     assert repeated.provenance == rendered.provenance
+    assert directories and all(path.parent == scratch for path in directories)
+    assert not list(scratch.iterdir())
     (tmp_path / "publication-repeated.pdf").write_bytes(repeated.pdf)
     (tmp_path / "publication-provenance.json").write_bytes(rendered.provenance)
     pdf = tmp_path / "publication.pdf"
