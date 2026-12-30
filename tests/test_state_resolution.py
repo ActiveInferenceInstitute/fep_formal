@@ -271,7 +271,26 @@ def test_common_report_certificate_and_connected_support(tmp_path: Path) -> None
             "optimizedCriterion",
         )
     )
-    assert names == expected and len(set(names)) == 45
+    scope = "OntologyReplay.MixedSwap.ClosedForm"
+    expected += (f"{scope}.covers", f"{scope}.constant_product")
+    expected += tuple(
+        f"{scope}.Weights.{name}"
+        for name in (
+            "fine_profile",
+            "cell_profile",
+            "fine_minimum",
+            "cell_minimum",
+            "coefficients",
+            "trial_identity",
+            "trial_bound",
+            "separation",
+            "shared_loss",
+            "split_loss",
+            "fair_bound",
+        )
+    )
+    expected += (f"{scope}.solve",)
+    assert names == expected and len(set(names)) == 59
     _compile(tmp_path, source, expected)
 
 
@@ -298,6 +317,32 @@ def test_lean_rejects_a_wrong_common_reference(tmp_path: Path) -> None:
             for n in range(first, last + 1)
             for line in errors
         ), output
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_fine_coefficient_in_cell_profile(tmp_path: Path) -> None:
+    """Even with the correct minimum, using the full report KL is unsound."""
+    probe = import_module("specs.ontology-bridge.reference_probe")
+    source, _ = probe.render()
+    prefix, statement = source.split("theorem cell_profile ", 1)
+    # Stop after this proof so downstream uses of its type cannot be
+    # responsible for the rejection.
+    statement, _ = statement.split("private theorem from_profile ", 1)
+    term = "3 / 2 * finiteKL b w.h"
+    assert statement.count(term) == 1
+    changed = statement.replace(term, "2 * finiteKL b w.h")
+    bad = prefix + "theorem cell_profile " + changed
+    first, last = prefix.count("\n") + 1, bad.count("\n")
+    bad += "end Weights\nend OntologyReplay.MixedSwap.ClosedForm\nend\n"
+    result = _run_probe(tmp_path, bad)
+    output = result.stdout + result.stderr
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert result.returncode != 0 and errors, output
+    assert all(
+        "unsolved goals" in line
+        and any(f"ResolutionConsumer.lean:{n}:" in line for n in range(first, last + 1))
+        for line in errors
+    ), output
 
 
 def _run_probe(tmp_path: Path, source: str):

@@ -1,0 +1,476 @@
+/-!
+# Exact solutions for the overlapping three-state model
+
+Append after the two checked examples in reference_probe.py. Use the
+sensor, grouping, prior, recognition law and observation of MixedSwap. The preference may be any
+strictly positive law, including one with irrational coordinates. We use
+real parameters throughout. Trials can put zero mass on either cell.
+
+The first variation is constant at the proposed law. The remaining
+relative entropies then give exact *absolute* costs at every trial, the
+unique minimizers and a separation of the difference into two losses.
+-/
+
+noncomputable section
+namespace OntologyReplay.MixedSwap.ClosedForm
+
+open FEP FEP.FiniteInformation FEP.VariationalDuality FEP.GeneralizedInference
+
+structure Weights where
+  x : ℝ
+  m : ℝ
+  z : ℝ
+  hx : 0 < x
+  hm : 0 < m
+  hz : 0 < z
+
+namespace Weights
+
+variable (w : Weights)
+
+def N := 2 * w.x ^ 6 + w.m ^ 2 + 2 * w.z ^ 6
+def s := w.x ^ 3 + w.z ^ 3
+def k := w.x ^ 2 + w.z ^ 2
+
+private theorem Npos : 0 < w.N := by
+  have hm := w.hm
+  unfold N
+  positivity
+
+private theorem spos : 0 < w.s := add_pos (pow_pos w.hx _) (pow_pos w.hz _)
+
+private theorem kpos : 0 < w.k := add_pos (pow_pos w.hx _) (pow_pos w.hz _)
+
+def preference : FiniteLaw (Fin 3) where
+  mass := ![2 * w.x ^ 6 / w.N, w.m ^ 2 / w.N, 2 * w.z ^ 6 / w.N]
+  nonneg i := by
+    have hn := w.Npos
+    fin_cases i <;> norm_num <;> positivity
+  sum_one := by
+    rw [Fin.sum_univ_three]
+    change 2 * w.x ^ 6 / w.N + w.m ^ 2 / w.N + 2 * w.z ^ 6 / w.N = 1
+    rw [← add_div, ← add_div]
+    exact div_self w.Npos.ne'
+
+/-- The fine law includes the shared state explicitly. -/
+def g : FiniteLaw (Fin 3) where
+  mass := ![w.x ^ 3 / (w.s + w.m), w.m / (w.s + w.m), w.z ^ 3 / (w.s + w.m)]
+  nonneg i := by
+    have hs := w.spos
+    have hx := w.hx
+    have hm := w.hm
+    have hz := w.hz
+    fin_cases i <;> norm_num <;> positivity
+  sum_one := by
+    rw [Fin.sum_univ_three]
+    change w.x ^ 3 / (w.s + w.m) + w.m / (w.s + w.m) + w.z ^ 3 / (w.s + w.m) = 1
+    rw [← add_div, ← add_div, add_right_comm (w.x ^ 3) w.m (w.z ^ 3)]
+    exact div_self (add_pos w.spos w.hm).ne'
+
+/-- The optimal split at the coarse resolution is independent of m. -/
+def h : FiniteLaw (Fin 2) where
+  mass := ![w.x ^ 2 / w.k, w.z ^ 2 / w.k]
+  nonneg i := by
+    have hk := w.kpos
+    fin_cases i <;> norm_num <;> positivity
+  sum_one := by
+    rw [Fin.sum_univ_two]
+    change w.x ^ 2 / w.k + w.z ^ 2 / w.k = 1
+    rw [← add_div]
+    exact div_self w.kpos.ne'
+
+private theorem preference_pos (i : Fin 3) : 0 < w.preference i := by
+  have hx := w.hx
+  have hm := w.hm
+  have hz := w.hz
+  have hn := w.Npos
+  fin_cases i <;> norm_num [preference] <;> positivity
+
+private theorem g_pos (i : Fin 3) : 0 < w.g i := by
+  have hx := w.hx
+  have hm := w.hm
+  have hz := w.hz
+  have hs := w.spos
+  fin_cases i <;> norm_num [g] <;> positivity
+
+private theorem h_pos (i : Fin 2) : 0 < w.h i := by
+  have hx := w.hx
+  have hz := w.hz
+  have hk := w.kpos
+  fin_cases i <;> norm_num [h] <;> positivity
+
+end Weights
+
+private theorem positive_root (a : ℝ) (ha : 0 < a) (n : ℕ) (hn : 0 < n) :
+    ∃ b : ℝ, 0 < b ∧ b ^ n = a := by
+  refine ⟨Real.exp (Real.log a / n), Real.exp_pos _, ?_⟩
+  have h : (n : ℝ) ≠ 0 := by positivity
+  rw [← Real.exp_natCast_mul, mul_div_cancel₀ _ h, Real.exp_log ha]
+
+/-- The parametrization covers the full interior of the preference simplex. -/
+theorem covers (c : FiniteLaw (Fin 3)) (hc : ∀ i, 0 < c i) :
+    ∃ w : Weights, w.preference = c := by
+  obtain ⟨x, hx, ex⟩ := positive_root (c 0 / 2) (half_pos (hc 0)) 6 (by decide)
+  obtain ⟨m, hm, em⟩ := positive_root (c 1) (hc 1) 2 (by decide)
+  obtain ⟨z, hz, ez⟩ := positive_root (c 2 / 2) (half_pos (hc 2)) 6 (by decide)
+  let w : Weights := ⟨x, m, z, hx, hm, hz⟩
+  have total := c.sum_one
+  rw [Fin.sum_univ_three] at total
+  have norm : w.N = 1 := by
+    change 2 * x ^ 6 + m ^ 2 + 2 * z ^ 6 = 1
+    rw [ex, em, ez]
+    linarith only [total]
+  refine ⟨w, FiniteLaw.ext_mass ?_⟩
+  funext i
+  fin_cases i
+  · change 2 * x ^ 6 / w.N = c 0
+    rw [norm, ex]
+    ring
+  · change m ^ 2 / w.N = c 1
+    rw [norm, em, div_one]
+  · change 2 * z ^ 6 / w.N = c 2
+    rw [norm, ez]
+    ring
+
+/-- One row-product check supplies a formula for all competing laws. -/
+theorem constant_product {S Y : Type} [Fintype S] [Fintype Y]
+    (past : ℝ) (b a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (D : ℕ) (m : S → Y → ℕ) (L : ℝ)
+    (ha : ∀ i, 0 < a i) (hr : ∀ i, 0 < r i) (hc : ∀ i, 0 < c i)
+    (hD : 0 < D) (hm : ∀ i j, (m i j : ℝ) = D * A i j)
+    (eq : ∀ i, marginalProduct a r A c D m i = L) :
+    generalized past b r A c = past + Real.log L / D +
+      finiteKL b a + finiteKL (A.predictive b) (A.predictive a) := by
+  have rows : marginalCost a r A c = fun _ => Real.log L / D := by
+    funext i
+    have proof := (marginalProduct_spec a r A c D m hm
+      (fun j => iff_of_true (ha j) (hr j)) (fun j _ => hc j) i (hr i)).2
+    rw [eq i] at proof
+    exact (eq_div_iff (by positivity : (D : ℝ) ≠ 0)).mpr (by rw [mul_comm, ← proof])
+  rw [generalized_expansion past b a r A c (fun i _ => hr i)
+        (fun i _ => ha i) (fun j _ => hc j),
+      rows, expectation, ← Finset.sum_mul, b.sum_one, one_mul]
+
+private theorem cellSensor : sensor.comp expansion = expansion := by
+  apply FiniteKernel.ext_mass
+  funext i j
+  fin_cases i <;> fin_cases j <;> norm_num [sensor, expansion, FiniteKernel.comp, Fin.sum_univ_succ]
+
+def finePast := observed trial posterior (-Real.log (1 / 2))
+def cellPast := observed (cells.predictive trial) (cells.predictive posterior) (-Real.log (1 / 2))
+
+namespace Weights
+variable (w : Weights)
+
+def fineValue := Real.log (8 * w.N / (w.s + w.m) ^ 2)
+def cellValue := Real.log (8 * w.N ^ 2 / (w.m ^ 2 * w.k ^ 3)) / 2
+
+private def fineCounts (i j : Fin 3) : ℕ := if i = j then 1 else 0
+private def cellCounts (i : Fin 2) (j : Fin 3) : ℕ := ![![1, 1, 0], ![0, 1, 1]] i j
+
+set_option maxHeartbeats 900000 in
+private theorem fine_product (i : Fin 3) :
+    marginalProduct w.g prediction sensor w.preference 1 fineCounts i =
+      2 * w.N / (w.s + w.m) ^ 2 := by
+  have hx := w.hx
+  have hm := w.hm
+  have hz := w.hz
+  have hs := w.spos
+  have hn := w.Npos
+  fin_cases i <;>
+    norm_num [marginalProduct, fineCounts, Fin.prod_univ_succ, Fin.sum_univ_succ,
+      FiniteKernel.predictive_mass, sensor, prediction, preference, g] <;>
+    field_simp <;> ring
+
+set_option maxHeartbeats 1200000 in
+private theorem cell_product (i : Fin 2) :
+    marginalProduct w.h (cells.predictive prediction) expansion w.preference 2 cellCounts i =
+      2 * w.N ^ 2 / (w.m ^ 2 * w.k ^ 3) := by
+  have hx := w.hx
+  have hm := w.hm
+  have hz := w.hz
+  have hk := w.kpos
+  have hn := w.Npos
+  have middle : expansion.predictive w.h 1 = 1 / 2 := by
+    have total := w.h.sum_one
+    rw [Fin.sum_univ_two] at total
+    norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, expansion]
+    linarith only [total]
+  fin_cases i <;>
+    simp only [marginalProduct, Fin.prod_univ_three, middle] <;>
+    norm_num [cellCounts, FiniteKernel.predictive_mass, Fin.sum_univ_succ,
+      expansion, cells, prediction, preference, h] <;>
+    field_simp
+
+/-- Includes the cost of recognition and the observed evidence. -/
+theorem fine_profile (b : FiniteLaw (Fin 3)) :
+    generalized finePast b prediction sensor w.preference =
+      w.fineValue + 2 * finiteKL b w.g := by
+  have hn := w.Npos
+  have hs := w.spos
+  have hm := w.hm
+  rw [constant_product finePast b w.g prediction sensor w.preference 1 fineCounts _
+        w.g_pos (by intro i; fin_cases i <;> norm_num [prediction]) w.preference_pos
+        (by decide) (by intro i j; fin_cases i <;> fin_cases j <;> norm_num [fineCounts, sensor])
+        w.fine_product, finePast, fineVFE, perfectReport,
+      FiniteKernel.predictive_identity, FiniteKernel.predictive_identity, fineValue,
+      show 8 * w.N / (w.s + w.m) ^ 2 = 4 * (2 * w.N / (w.s + w.m) ^ 2) by ring,
+      Real.log_mul (by norm_num : (4 : ℝ) ≠ 0) (by positivity)]
+  push_cast
+  ring
+
+/-- The half-divergence law makes the coefficient 3/2 even at point trials. -/
+theorem cell_profile (b : FiniteLaw (Fin 2)) :
+    generalized cellPast b (cells.predictive prediction) (sensor.comp expansion) w.preference =
+      w.cellValue + 3 / 2 * finiteKL b w.h := by
+  have hn := w.Npos
+  have hk := w.kpos
+  have hm := w.hm
+  rw [cellSensor, constant_product cellPast b w.h (cells.predictive prediction) expansion
+        w.preference 2 cellCounts _ w.h_pos
+        (by intro i; fin_cases i <;> norm_num [FiniteKernel.predictive_mass, cells,
+          prediction, Fin.sum_univ_succ]) w.preference_pos
+        (by decide) (by intro i j; fin_cases i <;> fin_cases j <;> norm_num [cellCounts, expansion])
+        w.cell_product, cellPast, coarseVFE, halfDivergence b w.h w.h_pos, cellValue,
+      show 8 * w.N ^ 2 / (w.m ^ 2 * w.k ^ 3) = 4 * (2 * w.N ^ 2 / (w.m ^ 2 * w.k ^ 3)) by ring,
+      Real.log_mul (by norm_num : (4 : ℝ) ≠ 0) (by positivity)]
+  push_cast
+  ring
+
+private theorem from_profile {S Y : Type} [Fintype S] [Fintype Y]
+    (past : ℝ) (r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (a : FiniteLaw S) (V d : ℝ) (hr : ∀ i, 0 < r i) (hd : 0 < d)
+    (profile : ∀ b, generalized past b r A c = V + d * finiteKL b a) :
+    minimumCost past r A c = V ∧
+      ∀ b, generalized past b r A c = V ↔ b = a := by
+  have tight : ∀ b, generalized past b r A c = V ↔ b = a := by
+    intro b
+    rw [profile, add_eq_left, mul_eq_zero, or_iff_right hd.ne', finiteKL_eq_zero_iff]
+  have least : IsLeast {z | ∃ b : FiniteLaw S, (∀ i, b i ≠ 0 → 0 < r i) ∧
+      generalized past b r A c = z} V := by
+    refine ⟨⟨a, fun i _ => hr i, (tight a).mpr rfl⟩, ?_⟩
+    rintro _ ⟨b, _, rfl⟩
+    rw [profile]
+    exact le_add_of_nonneg_right (mul_nonneg hd.le (finiteKL_nonneg _ _))
+  exact ⟨least.csInf_eq, tight⟩
+
+/-- Both values are infima on the original support. Each is attained only
+at the stated law, including for irrational optimizing laws. -/
+theorem fine_minimum :
+    minimumCost finePast prediction sensor w.preference = w.fineValue ∧
+      ∀ b, generalized finePast b prediction sensor w.preference = w.fineValue ↔ b = w.g :=
+  from_profile _ _ _ _ _ _ 2
+    (by intro i; fin_cases i <;> norm_num [prediction]) (by norm_num) w.fine_profile
+
+theorem cell_minimum :
+    minimumCost cellPast (cells.predictive prediction) (sensor.comp expansion)
+        w.preference = w.cellValue ∧
+      ∀ b, generalized cellPast b (cells.predictive prediction) (sensor.comp expansion)
+        w.preference = w.cellValue ↔ b = w.h :=
+  from_profile _ _ _ _ _ _ (3 / 2)
+    (by intro i; fin_cases i <;> norm_num [FiniteKernel.predictive_mass, cells,
+      prediction, Fin.sum_univ_succ]) (by norm_num) w.cell_profile
+
+/-- Point trials determine the coefficients in both profiles. In particular,
+the two divergences cannot both be assigned the same multiplier. -/
+theorem coefficients (u v : ℝ)
+    (hf : ∀ a, generalized finePast a prediction sensor w.preference =
+      w.fineValue + u * finiteKL a w.g)
+    (hc : ∀ b, generalized cellPast b (cells.predictive prediction) (sensor.comp expansion)
+      w.preference = w.cellValue + v * finiteKL b w.h) :
+    u = 2 ∧ v = 3 / 2 := by
+  let a := FiniteLaw.pointMass (0 : Fin 3)
+  let b := FiniteLaw.pointMass (0 : Fin 2)
+  have nf : finiteKL a w.g ≠ 0 := by
+    intro eq
+    have pos := w.g_pos 1
+    rw [← (finiteKL_eq_zero_iff a w.g).mp eq] at pos
+    norm_num [a, FiniteLaw.pointMass] at pos
+  have nc : finiteKL b w.h ≠ 0 := by
+    intro eq
+    have pos := w.h_pos 1
+    rw [← (finiteKL_eq_zero_iff b w.h).mp eq] at pos
+    norm_num [b, FiniteLaw.pointMass] at pos
+  exact ⟨mul_right_cancel₀ nf (add_left_cancel ((hf a).symm.trans (w.fine_profile a))),
+         mul_right_cancel₀ nc (add_left_cancel ((hc b).symm.trans (w.cell_profile b)))⟩
+
+/-- For any cell trial, the two costs of deviating from the fine optimum
+and the fair cell law overestimate the optimized gap by exactly the
+excess cost of that trial. The observation is included at both resolutions. -/
+theorem trial_identity (b : FiniteLaw (Fin 2)) :
+    2 * finiteKL (expansion.predictive b) w.g +
+        finiteKL b (cells.predictive prediction) / 2 =
+      w.cellValue - w.fineValue + 3 / 2 * finiteKL b w.h := by
+  have comparison := trialGap b w.preference w.preference_pos
+  change generalized cellPast b (cells.predictive prediction) (sensor.comp expansion)
+      w.preference - generalized finePast (expansion.predictive b) prediction sensor
+      w.preference = _ at comparison
+  rw [w.cell_profile, w.fine_profile] at comparison
+  linarith only [comparison]
+
+/-- This upper bound is sharp exactly at the cell optimum. It uses the fine
+optimum and an arbitrary cell trial, so it also works before h is known. -/
+theorem trial_bound (b : FiniteLaw (Fin 2)) :
+    let gap := minimumCost cellPast (cells.predictive prediction) (sensor.comp expansion)
+      w.preference - minimumCost finePast prediction sensor w.preference
+    let bound := 2 * finiteKL (expansion.predictive b) w.g +
+      finiteKL b (cells.predictive prediction) / 2
+    gap ≤ bound ∧ (gap = bound ↔ b = w.h) := by
+  intro gap bound
+  dsimp only [gap, bound]
+  rw [w.cell_minimum.1, w.fine_minimum.1, w.trial_identity b]
+  constructor
+  · exact le_add_of_nonneg_right (mul_nonneg (by norm_num) (finiteKL_nonneg b w.h))
+  · rw [eq_comm, add_eq_left, mul_eq_zero,
+      or_iff_right (by norm_num : (3 : ℝ) / 2 ≠ 0), finiteKL_eq_zero_iff]
+
+def sharedLoss := Real.log ((w.s + w.m) ^ 2 / (4 * w.s * w.m))
+def splitLoss := Real.log (2 * w.s ^ 2 / w.k ^ 3) / 2
+
+/-- Subtracting the actual minima gives two separately identifiable terms. -/
+theorem separation :
+    minimumCost cellPast (cells.predictive prediction) (sensor.comp expansion) w.preference -
+      minimumCost finePast prediction sensor w.preference = w.sharedLoss + w.splitLoss := by
+  have hs := w.spos
+  have hk := w.kpos
+  have hm := w.hm
+  have hn := w.Npos
+  have identity : 8 * w.N ^ 2 / (w.m ^ 2 * w.k ^ 3) =
+      (8 * w.N / (w.s + w.m) ^ 2) ^ 2 * ((w.s + w.m) ^ 2 / (4 * w.s * w.m)) ^ 2 * (2 * w.s ^ 2 / w.k ^ 3) := by
+    field_simp
+    ring
+  rw [w.cell_minimum.1, w.fine_minimum.1, cellValue, fineValue, sharedLoss, splitLoss, identity,
+    Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+    Real.log_pow, Real.log_pow]
+  push_cast
+  ring
+
+private theorem log_factor (a b : ℝ) (hb : 0 < b) (hle : b ≤ a) :
+    0 ≤ Real.log (a / b) ∧ (Real.log (a / b) = 0 ↔ a = b) := by
+  refine ⟨Real.log_nonneg ((one_le_div hb).mpr hle), ?_⟩
+  constructor
+  · intro h
+    by_contra ne
+    have lt := lt_of_le_of_ne hle (Ne.symm ne)
+    exact (Real.log_pos ((one_lt_div hb).mpr lt)).ne' h
+  · rintro rfl
+    rw [div_self hb.ne', Real.log_one]
+
+/-- The first loss vanishes iff the fine optimum retains one half of its
+mass on the shared state. It makes no demand on the split at the ends. -/
+theorem shared_loss :
+    0 ≤ w.sharedLoss ∧ (w.sharedLoss = 0 ↔ w.g 1 = 1 / 2) := by
+  have hs := w.spos
+  have hm := w.hm
+  have eq : (w.s + w.m) ^ 2 - 4 * w.s * w.m = (w.s - w.m) ^ 2 := by ring
+  obtain ⟨lo, tight⟩ := log_factor ((w.s + w.m) ^ 2) (4 * w.s * w.m) (by positivity)
+    (by rw [← sub_nonneg, eq]; exact sq_nonneg _)
+  refine ⟨lo, ?_⟩
+  change Real.log ((w.s + w.m) ^ 2 / (4 * w.s * w.m)) = 0 ↔ w.m / (w.s + w.m) = 1 / 2
+  rw [tight, ← sub_eq_zero, eq, sq_eq_zero_iff, sub_eq_zero,
+    div_eq_div_iff (by positivity) (by norm_num)]
+  constructor <;> intro he <;> linarith only [he]
+
+private theorem exclusive_eq : w.preference 0 = w.preference 2 ↔ w.x = w.z := by
+  have hx := w.hx
+  have hz := w.hz
+  change 2 * w.x ^ 6 / w.N = 2 * w.z ^ 6 / w.N ↔ w.x = w.z
+  rw [div_eq_div_iff w.Npos.ne' w.Npos.ne']
+  constructor
+  · intro he
+    have p := mul_right_cancel₀ w.Npos.ne' he
+    exact (pow_left_inj₀ hx.le hz.le (by decide : (6 : ℕ) ≠ 0)).mp
+      (mul_left_cancel₀ (by norm_num : (2 : ℝ) ≠ 0) p)
+  · intro he
+    rw [he]
+
+/-- The second loss vanishes exactly at an equal split of the exclusive
+reports. It makes no demand on the preference of the shared state. -/
+theorem split_loss :
+    0 ≤ w.splitLoss ∧ (w.splitLoss = 0 ↔ w.preference 0 = w.preference 2) := by
+  have hx := w.hx
+  have hz := w.hz
+  have hk := w.kpos
+  have eq : 2 * w.s ^ 2 - w.k ^ 3 =
+      (w.x - w.z) ^ 2 * (w.x ^ 4 + 2 * w.x ^ 3 * w.z + 2 * w.x * w.z ^ 3 + w.z ^ 4) := by
+    unfold s k
+    ring
+  have pos : 0 < w.x ^ 4 + 2 * w.x ^ 3 * w.z + 2 * w.x * w.z ^ 3 + w.z ^ 4 := by positivity
+  obtain ⟨lo, tight⟩ := log_factor (2 * w.s ^ 2) (w.k ^ 3) (by positivity)
+    (by rw [← sub_nonneg, eq]; exact mul_nonneg (sq_nonneg _) pos.le)
+  refine ⟨div_nonneg lo (by norm_num : (0 : ℝ) ≤ 2), ?_⟩
+  unfold splitLoss
+  rw [w.exclusive_eq, div_eq_zero_iff, or_iff_left (by norm_num : (2 : ℝ) ≠ 0),
+    tight, ← sub_eq_zero, eq, mul_eq_zero, or_iff_left pos.ne', sq_eq_zero_iff, sub_eq_zero]
+
+/-- The fair cell trial has zero trial gap, yet its bound on the *optimized*
+gap is exact precisely when the two exclusive reports have equal preference. -/
+theorem fair_bound :
+    let gap := w.cellValue - w.fineValue
+    gap ≤ 2 * finiteKL prediction w.g ∧
+      (gap = 2 * finiteKL prediction w.g ↔ w.preference 0 = w.preference 2) := by
+  intro gap
+  have fair : cells.predictive prediction = w.h ↔ w.x = w.z := by
+    have fair_mass (i : Fin 2) : cells.predictive prediction i = 1 / 2 := by
+      fin_cases i <;>
+        norm_num [FiniteKernel.predictive_mass, cells, prediction, Fin.sum_univ_succ]
+    constructor
+    · intro he
+      have first : w.x ^ 2 / w.k = 1 / 2 := by
+        change w.h 0 = 1 / 2
+        rw [← he, fair_mass]
+      rw [div_eq_div_iff w.kpos.ne' (by norm_num)] at first
+      unfold k at first
+      apply (pow_left_inj₀ w.hx.le w.hz.le (by decide : (2 : ℕ) ≠ 0)).mp
+      linarith only [first]
+    · intro he
+      have left : w.x ^ 2 / w.k = 1 / 2 := by
+        rw [div_eq_div_iff w.kpos.ne' (by norm_num)]
+        unfold k
+        rw [he]
+        ring
+      have right : w.z ^ 2 / w.k = 1 / 2 := by rw [← he, left]
+      apply FiniteLaw.ext_mass
+      funext i
+      rw [fair_mass]
+      fin_cases i
+      · exact left.symm
+      · exact right.symm
+  have bound := w.trial_bound (cells.predictive prediction)
+  dsimp only at bound
+  rw [w.cell_minimum.1, w.fine_minimum.1, inputLaws.2.2, finiteKL_self, zero_div,
+    add_zero, fair, ← w.exclusive_eq] at bound
+  exact bound
+
+end Weights
+
+/-- Named conclusions for the given preference c. The profiles quantify over
+all trials, including point masses. The two optimal values include the past. -/
+structure IsSolution (c : FiniteLaw (Fin 3)) (w : Weights) : Prop where
+  preference : w.preference = c
+  fine_profile : ∀ a, generalized finePast a prediction sensor c =
+    w.fineValue + 2 * finiteKL a w.g
+  cell_profile : ∀ b, generalized cellPast b (cells.predictive prediction)
+    (sensor.comp expansion) c = w.cellValue + 3 / 2 * finiteKL b w.h
+  fine_unique : ∀ a, generalized finePast a prediction sensor c = w.fineValue ↔ a = w.g
+  cell_unique : ∀ b, generalized cellPast b (cells.predictive prediction)
+    (sensor.comp expansion) c = w.cellValue ↔ b = w.h
+  fine_minimum : minimumCost finePast prediction sensor c = w.fineValue
+  cell_minimum : minimumCost cellPast (cells.predictive prediction)
+    (sensor.comp expansion) c = w.cellValue
+  gap : w.cellValue - w.fineValue = w.sharedLoss + w.splitLoss
+  shared : 0 ≤ w.sharedLoss ∧ (w.sharedLoss = 0 ↔ w.g 1 = 1 / 2)
+  split : 0 ≤ w.splitLoss ∧ (w.splitLoss = 0 ↔ c 0 = c 2)
+
+/-- Every strictly positive preference has the two exact excess profiles,
+both unique minimizers and the two-term cost decomposition. -/
+theorem solve (c : FiniteLaw (Fin 3)) (hc : ∀ i, 0 < c i) :
+    ∃ w : Weights, IsSolution c w := by
+  obtain ⟨w, rfl⟩ := covers c hc
+  have gap := w.separation
+  rw [w.cell_minimum.1, w.fine_minimum.1] at gap
+  exact ⟨w, rfl, w.fine_profile, w.cell_profile, w.fine_minimum.2, w.cell_minimum.2,
+    w.fine_minimum.1, w.cell_minimum.1, gap, w.shared_loss, w.split_loss⟩
+
+end OntologyReplay.MixedSwap.ClosedForm
+end

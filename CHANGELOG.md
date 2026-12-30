@@ -24,6 +24,10 @@
   [joint objective](specs/ontology-bridge/README.md#infer-the-policy-law),
   separate policy, state and report divergences and show a change in the
   most probable policy when its future state law is optimized.
+- Prove both [absolute cost formulas](specs/ontology-bridge/reference.md#where-the-difference-comes-from)
+  for the three-state overlap model at every positive preference. Give a
+  sharp bound on the difference of the minima from any supplied cell trial,
+  and identify when the fair trial attains it.
 - Refresh both GNN model signatures for the new Lean owners. The optional
   [three-repository comparison](specs/ontology-bridge/README.md#compare-the-ontology-export-with-the-copy-bundled-in-gnn)
   traces the two additional GNN label matches to aliases and checks the

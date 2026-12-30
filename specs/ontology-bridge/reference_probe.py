@@ -126,7 +126,7 @@ def _signed_bounds(case, result):
 
 
 def render() -> tuple[str, tuple[str, ...]]:
-    """Compile both controls and check the second one without its optimizer."""
+    """Emit both reference controls and the proof for any positive preference."""
     prelude, header = native._preamble()
     theory = Path(__file__).with_name("Reference.lean.in").read_text(encoding="utf-8")
     blocks = [prelude, theory, header]
@@ -169,6 +169,27 @@ def render() -> tuple[str, tuple[str, ...]]:
         ]
     )
     blocks.append("end MixedSwap\nend OntologyReplay\nend\n")
+    body = Path(__file__).with_name("ClosedForm.lean.in").read_text(encoding="utf-8")
+    blocks.append(body)
+    names.extend(
+        "OntologyReplay.MixedSwap.ClosedForm." + suffix
+        for suffix in (
+            "covers",
+            "constant_product",
+            "Weights.fine_profile",
+            "Weights.cell_profile",
+            "Weights.fine_minimum",
+            "Weights.cell_minimum",
+            "Weights.coefficients",
+            "Weights.trial_identity",
+            "Weights.trial_bound",
+            "Weights.separation",
+            "Weights.shared_loss",
+            "Weights.split_loss",
+            "Weights.fair_bound",
+            "solve",
+        )
+    )
     return "\n".join(blocks), tuple(names)
 
 

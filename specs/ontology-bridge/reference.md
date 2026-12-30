@@ -180,6 +180,32 @@ minimizer $g$, it bounds the fine excess independently by
 $2\sum_i(p_i-g_i)^2/g_i$ using $\log u\le u-1$. The cell calculation
 uses the factor $3/2$ and $h$.
 
+## A sharp bound from any cell trial
+
+The [closed-form proof](ClosedForm.lean.in) gives a way to use a cell
+trial even before finding the cell optimum. Suppose the fine optimum
+$g$ is known. For any trial $b$, expand it to $bR$ and compute
+
+$$
+U(b) = 2D(bR\Vert g) + \tfrac12 D(b\Vert t).
+$$
+
+The first term is the cost of using the expanded law in place of $g$.
+The second is the gap between the two models at that trial. Adding them
+gives the cost of the cell trial above the fine **minimum**. Subtract
+the cell trial's excess to obtain
+
+$$
+U(b) = T_c^* - T_f^* + \tfrac32 D(b\Vert h).
+$$
+
+Thus $U(b)$ bounds the optimized gap from above, with equality exactly
+at $b=h$. In particular the fair trial gives $2D(r\Vert g)$ as an upper
+bound. This bound is exact when the two exclusive preferences agree,
+even if the preference of the shared state changes. All these statements
+concern this overlapping model with its specified past and perfect future
+sensor.
+
 ## When the bound is tight
 
 With a common report reference the report KL cancels between a trial
@@ -209,18 +235,28 @@ favors the fine model for every other positive preference.
 ```sh
 uv run --locked python -m specs.ontology-bridge.reference_probe
 uv run --locked pytest tests/test_report_reference.py -q -n 0 --no-cov
-uv run --locked pytest tests/test_state_resolution.py -k "common_report or common_reference" -m serial_lean -n 1 --no-cov
+uv run --locked pytest tests/test_state_resolution.py -k "common_report or common_reference or cell_profile" -m serial_lean -n 1 --no-cov
 ```
 
 The first command prints Lean source. The serial test compiles that source,
-including the [specific overlap argument](Overlap.lean.in), and audits the
-axioms of all 45 named statements. `MixedSwap.halfDivergence` proves that
+including the [specific overlap argument](Overlap.lean.in) and the
+[exact solution](ClosedForm.lean.in), and audits the axioms of all 59
+named statements. `MixedSwap.halfDivergence` proves that
 the expansion halves cell KL against every positive reference on cells,
 even at a point trial. `MixedSwap.trialGap`
 proves the formula for every trial and positive preference. A second
-serial test permutes the
-reference while preserving its mass and requires Lean to reject both
-sets of row equations. The positive test also checks separately obtained
+serial test permutes the reference while preserving its mass and requires
+Lean to reject both sets of row equations. A third keeps the correct
+minimum and substitutes the fine coefficient of 2 for the cell coefficient
+of 3/2. It requires a rejection inside the cell profile proof itself. The positive test also checks separately obtained
 minimum intervals for the same experiments. The proof of
 `MixedSwap.strictAtOneReference` uses the two fixed tilts and exact
 products. It has no dependence on the optimizer intervals.
+
+In `OntologyReplay.MixedSwap.ClosedForm`, `covers` proves that the
+parameterization includes every positive preference. The theorem
+`constant_product` turns a row equality at one law into an identity for
+every competitor. The result of `solve` includes both infima, both
+uniqueness statements and the equality criteria for each contribution.
+Use `Weights.trial_identity` for the exact error of $U(b)$ and
+`Weights.fair_bound` for the fair-trial criterion.
