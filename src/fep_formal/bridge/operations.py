@@ -99,16 +99,59 @@ def owner_roster(root: Path, repository: str) -> list[str]:
     )
 
 
+def _checkout_git(root: Path, *args: str, timeout: int = 15) -> bytes:
+    """Inspect the selected checkout independently of the caller's Git state."""
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith("GIT_")
+    }
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    try:
+        return subprocess.run(
+            ["git", "--no-optional-locks", "--no-replace-objects", *args],
+            cwd=root,
+            env=env,
+            check=True,
+            capture_output=True,
+            timeout=timeout,
+        ).stdout
+    except subprocess.SubprocessError as exc:
+        raise ValueError(
+            f"cannot inspect Git checkout at {root}: {args[0]} failed"
+        ) from exc
+
+
 def _head(root: Path) -> str:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=15,
+    """Require the named worktree itself, including a linked worktree."""
+    if (root / ".git").is_symlink():
+        raise ValueError(f"refusing a symlinked Git directory at {root}")
+    output = _checkout_git(
+        root, "rev-parse", "--show-toplevel", "--verify", "HEAD^{commit}"
     )
-    return result.stdout.strip()
+    # Split from the right so whitespace and newlines in the path survive.
+    top, _, revision = output.removesuffix(b"\n").rpartition(b"\n")
+    if os.name == "nt":
+        top = top.removesuffix(b"\r")
+    if not top or not root.samefile(os.fsdecode(top)):
+        raise ValueError(f"source root must be the Git checkout top level: {root}")
+    if (root / ".git").is_file():
+        # A copied linked checkout can still name the original HEAD and
+        # index. Its administrative directory must point back to this root.
+        admin = Path(
+            os.fsdecode(
+                _checkout_git(root, "rev-parse", "--absolute-git-dir").rstrip(b"\r\n")
+            )
+        )
+        if (admin / "commondir").is_file():
+            backlink = (admin / "gitdir").read_bytes().rstrip(b"\r\n")
+            registered = admin / os.fsdecode(backlink)
+            if registered.name != ".git" or not registered.parent.samefile(root):
+                raise ValueError(f"linked Git worktree is registered elsewhere: {root}")
+    head = revision.decode("ascii").strip()
+    if not valid_commit(head):
+        raise ValueError(f"invalid Git HEAD at {root}")
+    return head
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -147,18 +190,30 @@ def read_object(path: Path) -> dict[str, Any]:
 def pin_sources(root: Path, gnn: Path) -> dict[str, Any]:
     """Explicitly seal current owner bytes. Does not bless any existing receipt."""
     pin: dict[str, Any] = {"schema_version": 1}
-    for key, checkout in (("fep_lean", root), ("gnn", gnn)):
+    checkouts = (("fep_lean", root), ("gnn", gnn))
+    for key, checkout in checkouts:
         pin[key] = {
             "commit": _head(checkout),
             "owners": fingerprint(checkout, owner_roster(checkout, key)),
         }
+    if check_sources(root, gnn, pin) or any(
+        _head(checkout) != pin[key]["commit"] for key, checkout in checkouts
+    ):
+        raise ValueError("source owners or revisions changed during pinning")
     write_json(root / PIN, pin)
     return pin
 
 
+def _valid_pin_schema(pin: object) -> bool:
+    if not isinstance(pin, dict):
+        return False
+    version = pin.get("schema_version")
+    return type(version) is int and version == 1
+
+
 def check_sources(root: Path, gnn: Path, pin: dict[str, Any]) -> list[str]:
     errors = []
-    if pin.get("schema_version") != 1:
+    if not _valid_pin_schema(pin):
         errors.append("unsupported source pin schema")
     for key, checkout in (("fep_lean", root), ("gnn", gnn)):
         entry = pin.get(key)
@@ -311,7 +366,8 @@ def validate_certificate(root: Path, gnn: Path, receipt: dict[str, Any]) -> list
     """Recompute the whole comparison and binding; never trust a passed flag."""
     try:
         pin = read_object(root / PIN)
-        if receipt.get("source_pin") != pin:
+        source_pin = receipt.get("source_pin")
+        if not _valid_pin_schema(source_pin) or source_pin != pin:
             return ["certificate source pin mismatch"]
         results = root / receipt["results_path"]
         expected = certificate_receipt(
@@ -420,19 +476,15 @@ def semantic_witness_audit(root: Path, gnn: Path, results: Path) -> dict[str, An
         raise TypeError("semantic audit input must be a JSON object")
 
     def live(checkout: Path, repository: str) -> dict[str, Any]:
+        revision = _head(checkout)
         owners = fingerprint(checkout, owner_roster(checkout, repository))
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=normal"],
-            cwd=checkout,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        ).stdout.splitlines()
+        dirty = _checkout_git(
+            checkout, "status", "--porcelain", "--untracked-files=normal", timeout=30
+        )
         return {
-            "revision": _head(checkout),
+            "revision": revision,
             "owners_sha256": binding_digest(owners),
-            "dirty_paths": dirty,
+            "dirty_paths": os.fsdecode(dirty).splitlines(),
         }
 
     before = {"fep": live(root, "fep_lean"), "gnn": live(gnn, "gnn")}

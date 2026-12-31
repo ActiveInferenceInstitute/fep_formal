@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -101,9 +103,19 @@ def test_unknown_repository_and_model_are_explicit_errors(tmp_path: Path) -> Non
         operations.projected_document(tmp_path, "unregistered", {})
 
 
-def test_explicit_cli_pin_records_each_real_checkout_head(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+@pytest.fixture
+def git_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    """Distinct local commits with all owner bytes still untracked."""
+    # No inherited Git directory, index, template or user hooks may affect
+    # these fixture commits or the temporary worktree and replacement ref.
+    for name in tuple(os.environ):
+        if name.upper().startswith("GIT_"):
+            monkeypatch.delenv(name)
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     root, gnn = tmp_path / "fep", tmp_path / "gnn"
     for checkout, repository in ((root, "fep_lean"), (gnn, "gnn")):
         checkout.mkdir()
@@ -111,7 +123,10 @@ def test_explicit_cli_pin_records_each_real_checkout_head(
             path = checkout / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"{repository} owner\n")
-        subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+        subprocess.run(
+            ["git", "init", "-q", "--template=", "--object-format=sha1", str(checkout)],
+            check=True,
+        )
         subprocess.run(
             [
                 "git",
@@ -130,6 +145,13 @@ def test_explicit_cli_pin_records_each_real_checkout_head(
             cwd=checkout,
             check=True,
         )
+    return root, gnn
+
+
+def test_explicit_cli_pin_records_each_real_checkout_head(
+    git_pair: tuple[Path, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    root, gnn = git_pair
     assert run(root, _arguments(gnn, "pin")) == 0
     output = json.loads(capsys.readouterr().out)
     assert output["status"] == "ok"
@@ -148,6 +170,131 @@ def test_explicit_cli_pin_records_each_real_checkout_head(
             checkout, operations.owner_roster(checkout, repository)
         )
     assert operations.check_sources(root, gnn, pin) == []
+
+
+@pytest.mark.parametrize("nested", ["fep", "gnn"])
+def test_live_operations_reject_a_snapshot_inside_another_checkout(
+    git_pair: tuple[Path, Path], tmp_path: Path, nested: str
+) -> None:
+    root, gnn = git_pair
+    ignore = shutil.ignore_patterns(".git")
+    if nested == "fep":
+        root = shutil.copytree(root, gnn / "snapshot", ignore=ignore)
+    else:
+        gnn = shutil.copytree(gnn, root / "snapshot", ignore=ignore)
+    pin = root / operations.PIN
+    custody.write_json(pin, {"prior": True})
+    before = pin.read_bytes(), pin.stat().st_mtime_ns
+    witness = tmp_path / "witness.json"
+    witness.write_text("{}")
+    with pytest.raises(ValueError, match="Git checkout top level"):
+        operations.pin_sources(root, gnn)
+    with pytest.raises(ValueError, match="Git checkout top level"):
+        operations.semantic_witness_audit(root, gnn, witness)
+    assert (pin.read_bytes(), pin.stat().st_mtime_ns) == before
+
+
+def test_live_operations_use_selected_linked_worktree_despite_git_overrides(
+    git_pair: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, main = git_pair
+    gnn = tmp_path / "linked gnn"
+    subprocess.run(
+        ["git", "worktree", "add", "--quiet", "--detach", str(gnn), "HEAD"],
+        cwd=main,
+        check=True,
+    )
+    shutil.copytree(
+        main, gnn, ignore=shutil.ignore_patterns(".git"), dirs_exist_ok=True
+    )
+    copied = shutil.copytree(gnn, tmp_path / "copied link")
+    with pytest.raises(ValueError, match="registered elsewhere"):
+        operations.pin_sources(root, copied)
+    if os.name == "posix":
+        admin = subprocess.check_output(
+            ["git", "rev-parse", "--absolute-git-dir"], cwd=gnn, text=True
+        ).strip()
+        (copied / ".git").unlink()
+        (copied / ".git").symlink_to(admin, target_is_directory=True)
+        with pytest.raises(ValueError, match="symlinked Git directory"):
+            operations.pin_sources(root, copied)
+    assert not (root / operations.PIN).exists()
+    (gnn / "only-in-gnn.txt").write_text("dirty\n")
+    heads = [
+        subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=path, text=True
+        ).strip()
+        for path in (root, gnn)
+    ]
+    assert heads[0] != heads[1]
+    # A local replacement must not change how the real commit is interpreted.
+    subprocess.run(
+        ["git", "replace", "-f", "HEAD", "HEAD^{tree}"], cwd=main, check=True
+    )
+    monkeypatch.setenv("GIT_DIR", str(root / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(root))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(root / ".git/index"))
+    pin = operations.pin_sources(root, gnn)
+    assert [pin[key]["commit"] for key in ("fep_lean", "gnn")] == heads
+    witness = tmp_path / "witness.json"
+    witness.write_text("{}")
+    before = snapshot(root), snapshot(gnn)
+    live = operations.semantic_witness_audit(root, gnn, witness)["live_sources"]
+    assert [live[key]["revision"] for key in ("fep", "gnn")] == heads
+    assert "?? only-in-gnn.txt" in live["gnn"]["dirty_paths"]
+    assert "?? only-in-gnn.txt" not in live["fep"]["dirty_paths"]
+    assert (snapshot(root), snapshot(gnn)) == before
+
+
+@pytest.mark.parametrize("change", ["revision", "owner", "roster"])
+def test_pin_rechecks_both_sources_before_replacing_prior_pin(
+    pair: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    root, gnn = pair
+    pin = root / operations.PIN
+    before = pin.read_bytes(), pin.stat().st_mtime_ns
+    revision = "b" * 40
+
+    def head(checkout: Path) -> str:
+        nonlocal revision
+        if checkout == root:
+            return revision
+        # Change FEP after its first capture, while inspecting GNN.
+        if change == "revision":
+            revision = "c" * 40
+        elif change == "owner":
+            (root / "pyproject.toml").write_text("changed\n")
+        else:
+            (root / "src/fep_formal/added.py").write_text("# new owner\n")
+        return "d" * 40
+
+    monkeypatch.setattr(operations, "_head", head)
+    with pytest.raises(ValueError, match="changed during pinning"):
+        operations.pin_sources(root, gnn)
+    assert (pin.read_bytes(), pin.stat().st_mtime_ns) == before
+
+
+@pytest.mark.parametrize("schema", [True, 1.0])
+def test_staged_sources_require_integer_schema_without_invoking_git(
+    pair: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, schema: object
+) -> None:
+    root, gnn = pair
+
+    def unexpected_git(*args: object, **kwargs: object) -> None:
+        pytest.fail("staged source validation must not inspect Git")
+
+    monkeypatch.setattr(operations, "_head", unexpected_git)
+    monkeypatch.setattr(subprocess, "Popen", unexpected_git)
+    pin = operations.read_object(root / operations.PIN)
+    assert operations.check_sources(root, gnn, pin) == []
+    pin["schema_version"] = schema
+    assert operations.check_sources(root, gnn, pin) == ["unsupported source pin schema"]
+    receipt = operations.certificate_receipt(root, gnn, result_file(root))
+    assert operations.validate_certificate(root, gnn, receipt) == []
+    receipt["source_pin"]["schema_version"] = schema
+    assert operations.validate_certificate(root, gnn, receipt) == [
+        "certificate source pin mismatch"
+    ]
 
 
 @pytest.mark.parametrize("malformed", [None, {"commit": "bad", "owners": {}}, []])
