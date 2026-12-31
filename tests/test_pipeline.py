@@ -67,6 +67,7 @@ def test_real_catalogue_writes_only_the_private_project(
         "specs/gnn-bridge-q6-activeinference-artifact/skeleton/canonical_bool_runner.jl.in",
         "specs/lean-workspace/test_workspace.py",
         "specs/lean-workspace/workspace.py",
+        "specs/ontology-bridge/annotations.py",
         "specs/ontology-bridge/fixtures/formal-exchange.json",
         "specs/ontology-bridge/links.yaml",
         "specs/ontology-bridge/read_trace.py",
