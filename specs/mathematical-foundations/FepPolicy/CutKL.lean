@@ -124,4 +124,19 @@ theorem refinement (d : Model) (x : Tick) :
     ((run d x).1 = true ∧ (run d x).2 = true) ↔ ∀ s, At d (point x) s :=
   (ChannelGate.refinement d x).trans (adequacy d (point x))
 
+/-- The fair reference admits the anonymous weight at zero budget. -/
+def fair : Model := ⟨0,4,2,2,1,1,by decide,by decide,by decide,by decide,by decide,by decide⟩
+
+theorem fair_safe : ∀ s, At fair (point zero) s :=
+  (refinement fair zero).mp (by decide)
+
+/-- Moving the reference to one quarter makes zero budget impossible. -/
+def biased : Model := ⟨0,4,1,2,1,1,by decide,by decide,by decide,by decide,by decide,by decide⟩
+
+theorem biased_blocked : ¬ ∃ p, ∀ s, At biased p s := by
+  rintro ⟨p,h⟩
+  have f : Blocks (window biased) ⟨1,2,by decide,by decide⟩ :=
+    (blocks _ _).mp (by decide)
+  exact excludes f p ((adequacy biased p).mpr h)
+
 end FEP.CutKL

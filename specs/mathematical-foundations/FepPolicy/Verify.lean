@@ -183,3 +183,5 @@ import FepPolicy.Comparison
 #print axioms FEP.CutKL.samples
 #print axioms FEP.CutKL.adequacy
 #print axioms FEP.CutKL.refinement
+#print axioms FEP.CutKL.fair_safe
+#print axioms FEP.CutKL.biased_blocked
