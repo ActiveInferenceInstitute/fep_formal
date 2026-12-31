@@ -859,7 +859,11 @@ def _capture_read_history(
                 or known_artifacts[origin]["stage"] != stage_name
                 or (
                     record["accepted"]
-                    and known_artifacts[origin]["outputs"] != record["outputs"]
+                    and (
+                        known_artifacts[origin]["outputs"] != record["outputs"]
+                        or known_artifacts[origin]["inputs_before"]
+                        != record["inputs_before"]
+                    )
                 )
             )
         ):
@@ -1002,6 +1006,12 @@ def _capture_run_attempt(
 
     try:
         before = _capture_stage_snapshot(stage)
+        # Eligibility was checked before the attempt was opened. A file
+        # can change in between, even when the output bytes still agree.
+        if mode == "reuse" and (
+            candidate is None or before != candidate[1]["inputs_before"]
+        ):
+            raise ReleaseBundleError("capture inputs changed before reuse")
         for index, name in enumerate(stage.outputs):
             path = _capture_output_path(name, artifact_attempt)
             if any(p.is_symlink() for p in (path, *path.parents)):
@@ -1067,6 +1077,10 @@ def _capture_run_attempt(
         after = _capture_stage_snapshot(stage)
     except (OSError, ReleaseBundleError):
         errors.append("capture inputs could not be rechecked after the attempt")
+    else:
+        # This is the snapshot stored in the journal and verified on resume.
+        if not errors and before != after:
+            errors.append("capture inputs changed during the final recheck")
     # Even a rejected producer may have emitted partial or unchanged
     # artifacts. Preserve their actual bytes without granting approval.
     for index, name in enumerate(stage.outputs):
@@ -1286,6 +1300,20 @@ _PUBLICATION_CAPTURE_WORKER = (
 )
 
 
+def _methods_publication_paths() -> tuple[str, ...]:
+    """Include every validated methods export, even outside the rendered assets."""
+    from fep_formal.output.rendering import MANUSCRIPT_ASSETS
+
+    directory = Path("docs/mathematical-positioning")
+    products = {
+        source
+        for source, _ in MANUSCRIPT_ASSETS.values()
+        if source.is_relative_to(directory)
+    }
+    products.update((directory / "positioning.json", directory / "positioning.md"))
+    return tuple(sorted(path.as_posix() for path in products))
+
+
 def _capture_render_outputs(root: Path) -> tuple[str, ...]:
     """Enumerate the existing render owner's declared publication outputs."""
     from fep_formal.output.release_bundle._constants import (
@@ -1409,6 +1437,7 @@ def plan_publication_capture(
         "output/python-acceptance.json", "output/pytest.xml", "output/coverage.xml"
     )
     asset_origins = paths(
+        *_methods_publication_paths(),
         *(source.as_posix() for source, _destination in MANUSCRIPT_ASSETS.values()),
         *_MANUSCRIPT_FIGURE_REFERENCES.values(),
         load_graphical_abstract(root).source_path,
@@ -1534,7 +1563,6 @@ def _publication_capture_worker(
     from fep_formal.output import release_bundle as bundle
     from fep_formal.output.browser_capture import capture_browser_acceptance
     from fep_formal.output.evidence import validate_native_lean_receipt
-    from fep_formal.output.render_log import receipt_defects
     from fep_formal.verification.formalism_audit import (
         run_formalism_audit,
         validate_formalism_audit_receipt,
@@ -1664,14 +1692,12 @@ def _publication_capture_worker(
     elif stage == "python":
         errors = bundle._python_acceptance_receipt_errors(root)
     elif stage == "render":
-        errors = (
-            *receipt_defects(
-                root / "docs/render-acceptance.json",
-                manuscript_dir=root / "docs" / "manuscript",
-            ),
-            *bundle._rendered_manuscript_errors(root),
-            *bundle.publication_manuscript_errors(root, source_date_epoch=source_epoch),
-        )
+        try:
+            bundle.validate_render_acceptance_barrier(
+                root, source_date_epoch=source_epoch
+            )
+        except ReleaseBundleError as exc:
+            errors = (str(exc),)
     elif stage == "numerical":
         if _capture_regular_file(
             root / "output/numerical-witnesses.json"

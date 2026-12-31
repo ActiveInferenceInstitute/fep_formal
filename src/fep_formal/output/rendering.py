@@ -120,14 +120,17 @@ MANUSCRIPT_ASSETS: dict[str, tuple[Path, Path]] = {
         Path("assets/topics_by_area.png"),
     ),
 }
-MANUSCRIPT_ASSETS["../docs/mathematical-positioning/mathematical-map.html"] = (
-    Path("docs/mathematical-positioning/mathematical-map.html"),
-    Path("assets/mathematical-map.html"),
-)
-MANUSCRIPT_ASSETS["../docs/mathematical-positioning/visual-model.json"] = (
-    Path("docs/mathematical-positioning/visual-model.json"),
-    Path("assets/visual-model.json"),
-)
+# Keep the explorer's relative downloads usable in the manuscript and archive.
+for _name in (
+    "mathematical-map.html",
+    "visual-model.json",
+    "formal-exchange.json",
+    "ontology-trace.json",
+):
+    MANUSCRIPT_ASSETS[f"../docs/mathematical-positioning/{_name}"] = (
+        Path("docs/mathematical-positioning") / _name,
+        Path("assets") / _name,
+    )
 for _svg_relative in MATHEMATICAL_POSITIONING_SVG_FIGURES.values():
     MANUSCRIPT_ASSETS[f"../{_svg_relative}"] = (
         Path(_svg_relative),

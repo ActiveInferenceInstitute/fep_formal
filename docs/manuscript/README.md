@@ -167,9 +167,11 @@ uv run python scripts/build_manuscript_figures.py --check
 
 The figure roster owns those PNGs. The seven logical explorer views retain a
 combined relation overview; three separate relation panels provide legible
-publication figures. The export contains 17 products, including thirteen SVGs.
-The renderer stages every SVG companion and the explorer's JSON download into
-build-local assets, preserving the standalone HTML's relative links.
+publication figures. The export contains 19 products, including thirteen SVGs.
+The renderer stages the SVG companions and the explorer's three local
+downloads in the manuscript assets. Keep the visual model, the original
+[ontology exchange and theorem trace](../../specs/ontology-bridge/portable.md)
+beside the HTML so the relative links work offline.
 Current-source native proof, publication
 render acceptance and hosted version release still require their own checks.
 

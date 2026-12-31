@@ -50,6 +50,7 @@ from fep_formal.output.release_bundle._core import (
     _canonical_json,
     _digest_named_bytes,
     _json_object,
+    _methods_publication_paths,
     _relative_file_bytes,
 )
 from fep_formal.verification import _subprocess
@@ -57,6 +58,38 @@ from fep_formal.verification.numerical_witnesses import (
     NON_PROOF_EVIDENCE,
     evaluate_numerical_witnesses,
 )
+
+
+def _methods_projection_errors(project_root: Path) -> tuple[str, ...]:
+    """Bind the methods documents to the checkout even when rendered copies agree."""
+    from fep_formal.methods import (
+        build_mathematical_positioning,
+        mathematical_positioning_bytes,
+    )
+
+    try:
+        model = build_mathematical_positioning(project_root)
+        products = mathematical_positioning_bytes(model)
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        return (f"methods projections cannot be validated: {exc}",)
+
+    directory = Path("docs/mathematical-positioning")
+    if {(directory / path).as_posix() for path in products} != set(
+        _methods_publication_paths()
+    ):
+        return ("methods exports and publication input roster disagree",)
+
+    errors: list[str] = []
+    for path, expected in products.items():
+        relative = (directory / path).as_posix()
+        try:
+            actual = _relative_file_bytes(project_root, relative)
+        except (OSError, ReleaseBundleError) as exc:
+            errors.append(str(exc))
+        else:
+            if actual != expected:
+                errors.append(f"methods projection is stale: {relative}")
+    return tuple(errors)
 
 
 def _junit_identity_from_node_id(node_id: str) -> tuple[str, str]:

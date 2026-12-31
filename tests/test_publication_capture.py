@@ -1265,6 +1265,132 @@ def test_publication_capture_final_snapshot_rechecks_directory_membership_after_
     assert record["accepted"] is False
 
 
+def test_publication_capture_rechecks_inputs_when_reuse_starts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from fep_formal.output.release_bundle import _core
+
+    root = tmp_path / "project"
+    root.mkdir()
+    journal = tmp_path / "journal"
+    style = root / "theme.sty"
+    style.write_bytes(b"original")
+    stage = _capture_stage(root, "a")
+    # The output and its strict check can stay identical across template edits.
+    stage = replace(stage, inputs=(*stage.inputs, str(style)))
+    plan = _capture_plan(root, (stage,))
+    assert _core.run_publication_capture(plan, journal).complete
+    snapshot = _core._capture_stage_snapshot
+
+    def change_after_eligibility(current):
+        inputs = snapshot(current)
+        if style.read_bytes() == b"original":
+            style.write_bytes(b"edited")
+        return inputs
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_core, "_capture_stage_snapshot", change_after_eligibility)
+        result = _core.run_publication_capture(plan, journal, resume=True)
+    assert result.complete and not result.reused_stages
+    original, rejected, fresh = [
+        json.loads(p.read_bytes())
+        for p in sorted(journal.glob("attempts/*/result.json"))
+    ]
+    assert rejected["mode"] == "reuse" and not rejected["accepted"]
+    assert "capture inputs changed before reuse" in rejected["errors"]
+    assert rejected["check_returncode"] is None
+    assert fresh["mode"] == "capture" and fresh["accepted"]
+    assert (
+        fresh["inputs_before"] == rejected["inputs_before"] != original["inputs_before"]
+    )
+    assert fresh["outputs"] == original["outputs"]
+    assert _core.run_publication_capture(plan, journal, resume=True).reused_stages == (
+        "a",
+    )
+
+
+def test_publication_capture_rejects_reassigned_input_hashes(tmp_path: Path) -> None:
+    from fep_formal.output.release_bundle import _core
+
+    root = tmp_path / "project"
+    root.mkdir()
+    plan = _capture_plan(root, (_capture_stage(root, "a"),))
+    journal = tmp_path / "journal"
+    assert _core.run_publication_capture(plan, journal).complete
+    assert _core.run_publication_capture(plan, journal, resume=True).reused_stages == (
+        "a",
+    )
+    path = journal / "attempts/000002-a/result.json"
+    record = json.loads(path.read_bytes())
+    for field in ("inputs_before", "inputs_after"):
+        record[field][str(root / "a.input")] = "0" * 64
+    path.chmod(0o644)
+    path.write_text(json.dumps(record), encoding="utf-8")
+    path.chmod(0o444)
+    with pytest.raises(bundle_module.ReleaseBundleError, match="artifact origin"):
+        _core.run_publication_capture(plan, journal, resume=True)
+
+
+def test_publication_capture_rejects_late_input_edit_and_can_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fep_formal.output.release_bundle import _core
+
+    root = tmp_path / "project"
+    root.mkdir()
+    stage = _capture_stage(root, "a")
+    plan = _capture_plan(root, (stage,))
+    source = Path(stage.inputs[0])
+    journal = tmp_path / "journal"
+    original = _core._capture_regular_file
+    reads = 0
+
+    def race(path: Path) -> bytes:
+        nonlocal reads
+        if path == source:
+            reads += 1
+            if reads == 3:
+                source.write_bytes(b"b")
+        return original(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_core, "_capture_regular_file", race)
+        result = _core.run_publication_capture(plan, journal)
+    assert reads == 3 and not result.complete
+    assert "capture inputs changed during the final recheck" in result.errors
+    rejected = journal / "attempts/000001-a/result.json"
+    record = json.loads(rejected.read_bytes())
+    assert record["accepted"] is False
+    assert record["inputs_before"][str(source)] == hashlib.sha256(b"a").hexdigest()
+    assert record["inputs_after"][str(source)] == hashlib.sha256(b"b").hexdigest()
+    assert _core.run_publication_capture(plan, journal, resume=True).complete
+    assert Path(stage.outputs[0]).read_bytes() == b"b"
+    assert json.loads(rejected.read_bytes()) == record
+
+
+def test_publication_render_worker_uses_the_accepted_epoch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fep_formal.output.release_bundle import _core
+
+    seen = []
+
+    def validate(root: Path, *, source_date_epoch: int | None = None) -> dict[str, str]:
+        seen.append((root, source_date_epoch))
+        return {}
+
+    monkeypatch.setattr(bundle_module, "validate_render_acceptance_barrier", validate)
+    assert (
+        _core._publication_capture_worker(
+            "render", "check", str(tmp_path), "", "", "837"
+        )
+        == 0
+    )
+    assert seen == [(tmp_path, 837)]
+
+
 def test_publication_capture_plan_owns_every_render_asset_and_generated_collection_cache(
     tmp_path: Path,
 ) -> None:
@@ -1282,6 +1408,20 @@ def test_publication_capture_plan_owns_every_render_asset_and_generated_collecti
         assert str(PROJ / source) in render.inputs
         resolved = str(PROJ / "output/manuscript" / destination)
         assert resolved in render.outputs and resolved in bundle.inputs
+    from fep_formal.methods import (
+        build_mathematical_positioning,
+        mathematical_positioning_bytes,
+    )
+
+    products = mathematical_positioning_bytes(build_mathematical_positioning(PROJ))
+    snapshot, errors = bundle_module.publication_input_snapshot(PROJ, None)
+    assert not errors
+    for name, expected in products.items():
+        relative = Path("docs/mathematical-positioning") / name
+        assert str(PROJ / relative) in render.inputs
+        assert str(PROJ / relative) in bundle.inputs
+        assert snapshot[relative.as_posix()] == hashlib.sha256(expected).hexdigest()
+
     for name in ("config.yaml", "preamble.md", "references.bib"):
         assert str(PROJ / "docs" / "manuscript" / name) in render.inputs
         resolved = str(PROJ / "output/manuscript" / name)

@@ -8,6 +8,7 @@ from fep_formal.output.formalism_presentation import (
     FormalismPresentation,
 )
 from fep_formal.output.release_bundle._acceptance import (
+    _methods_projection_errors,
     _python_acceptance_receipt_errors,
 )
 from fep_formal.output.release_bundle._constants import (
@@ -57,6 +58,7 @@ def _base_prerequisite_errors(
     errors.extend(
         _bounded_manuscript_projection_errors(root, presentation=presentation)
     )
+    errors.extend(_methods_projection_errors(root))
     errors.extend(bundle._theorem_maturity_projection_errors(root))
     errors.extend(bundle._rendered_manuscript_errors(root))
 

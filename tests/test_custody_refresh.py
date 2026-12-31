@@ -1809,6 +1809,12 @@ def _render_candidate(root: Path) -> Path:
     provenance = root / "output/manuscript/renderer-provenance.json"
     provenance.parent.mkdir(parents=True)
     provenance.write_text('{"fixture": true}\n')
+    from fep_formal.output.release_bundle._core import _methods_publication_paths
+
+    for relative in _methods_publication_paths():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"fixture product")
     return receipt
 
 
@@ -1862,7 +1868,20 @@ def test_render_barrier_rejects_invalid_receipts_before_reproduction(
 
 
 @pytest.mark.parametrize(
-    "defect", ("none", "hydration_drift", "output_drift", "source_race", "receipt_race")
+    "defect",
+    (
+        "none",
+        "hydration_drift",
+        "methods_drift",
+        "output_drift",
+        "source_race",
+        "receipt_race",
+        "methods_race",
+        "policy_race",
+        "producer_race",
+        "provenance_race",
+        "missing_product",
+    ),
 )
 def test_render_barrier_binds_acceptance_and_independent_reproduction(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str
@@ -1873,6 +1892,15 @@ def test_render_barrier_binds_acceptance_and_independent_reproduction(
     before = receipt.read_bytes()
     calls: list[Path] = []
     hydration_calls: list[Path] = []
+    methods_calls: list[Path] = []
+
+    def methods_check(root: Path) -> tuple[str, ...]:
+        methods_calls.append(root)
+        if defect == "methods_drift":
+            return (
+                "methods projection is stale: docs/mathematical-positioning/ontology-trace.json",
+            )
+        return ()
 
     def hydrate_check(root: Path) -> tuple[str, ...]:
         hydration_calls.append(root)
@@ -1880,7 +1908,10 @@ def test_render_barrier_binds_acceptance_and_independent_reproduction(
             return ("rendered manuscript is stale: output/manuscript/01_abstract.md",)
         return ()
 
-    def reproduce(root: Path) -> tuple[str, ...]:
+    def reproduce(
+        root: Path, *, source_date_epoch: int | None = None
+    ) -> tuple[str, ...]:
+        assert source_date_epoch is None
         calls.append(root)
         if defect == "output_drift":
             return (
@@ -1892,19 +1923,42 @@ def test_render_barrier_binds_acceptance_and_independent_reproduction(
             )
         elif defect == "receipt_race":
             receipt.write_text(receipt.read_text() + "\n")
+        elif defect == "methods_race":
+            (root / "docs/mathematical-positioning/positioning.md").write_bytes(b"late")
+        elif defect in {"policy_race", "producer_race"}:
+            owner = root / (
+                "specs/ontology-bridge/links.yaml"
+                if defect == "policy_race"
+                else "src/fep_formal/methods/visualization.py"
+            )
+            owner.parent.mkdir(parents=True, exist_ok=True)
+            owner.write_bytes(b"changed during reproduction")
+        elif defect == "provenance_race":
+            (root / release_bundle.RENDERER_PROVENANCE).write_bytes(b"late")
+        elif defect == "missing_product":
+            (root / "docs/mathematical-positioning/positioning.json").unlink()
         return ()
 
+    monkeypatch.setattr(release_bundle, "_methods_projection_errors", methods_check)
     monkeypatch.setattr(release_bundle, "publication_manuscript_errors", reproduce)
     monkeypatch.setattr(release_bundle, "_rendered_manuscript_errors", hydrate_check)
     if defect == "none":
         accepted = refresh_module._validate_render_acceptance(tmp_path)
+        assert set(accepted) == {
+            "receipt_sha256",
+            "renderer_provenance_sha256",
+            "manuscript_source_digest",
+        }
         assert accepted["receipt_sha256"] == _sha(before)
         assert len(accepted["renderer_provenance_sha256"]) == 64
     else:
         with pytest.raises(RefreshRefused, match="render-acceptance barrier"):
             refresh_module._validate_render_acceptance(tmp_path)
     assert hydration_calls == [tmp_path]
-    assert calls == ([] if defect == "hydration_drift" else [tmp_path])
+    assert methods_calls == ([] if defect == "hydration_drift" else [tmp_path])
+    assert calls == (
+        [] if defect in {"hydration_drift", "methods_drift"} else [tmp_path]
+    )
 
 
 def test_resume_native_happy_path_captures_claim_ready(

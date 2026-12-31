@@ -206,6 +206,9 @@ from fep_formal.output.release_bundle._acceptance import (
     _junit_identity_from_node_id as _junit_identity_from_node_id,
 )
 from fep_formal.output.release_bundle._acceptance import (
+    _methods_projection_errors as _methods_projection_errors,
+)
+from fep_formal.output.release_bundle._acceptance import (
     _normalized_python_acceptance_command as _normalized_python_acceptance_command,
 )
 from fep_formal.output.release_bundle._acceptance import (
@@ -461,6 +464,9 @@ from fep_formal.output.release_bundle._core import (
     _json_object as _json_object,
 )
 from fep_formal.output.release_bundle._core import (
+    _methods_publication_paths as _methods_publication_paths,
+)
+from fep_formal.output.release_bundle._core import (
     _relative_file_bytes as _relative_file_bytes,
 )
 from fep_formal.output.release_bundle._core import (
@@ -650,6 +656,7 @@ def publication_input_snapshot(
             "output/.cache/tests_collected.json",
             *CANONICAL_BROWSER_SCREENSHOTS.values(),
             *_MANUSCRIPT_FIGURE_REFERENCES.values(),
+            *_methods_publication_paths(),
             *(source.as_posix() for source, _destination in MANUSCRIPT_ASSETS.values()),
             *(
                 (Path("output/manuscript") / destination).as_posix()
@@ -691,6 +698,7 @@ def _stored_publication_input_findings(root: Path) -> tuple[str, ...]:
             f"stale publication projection: {_publication_display(root, path)}"
             for path in validator(root)
         )
+    defects.extend(_methods_projection_errors(root))
     defects.extend(_theorem_maturity_projection_errors(root))
     defects.extend(_bounded_manuscript_projection_errors(root))
     _publication_resource_records(root)
@@ -714,7 +722,9 @@ def inspect_stored_publication_evidence(root: Path, plane: str) -> tuple[str, ..
     raise ValueError(f"unknown stored publication evidence plane: {plane}")
 
 
-def validate_render_acceptance_barrier(root: Path) -> dict[str, str]:
+def validate_render_acceptance_barrier(
+    root: Path, *, source_date_epoch: int | None = None
+) -> dict[str, str]:
     """Require source-bound acceptance and independently reproduce publication.
 
     A repeated resume is not evidence that rendering ran. The committed
@@ -725,34 +735,47 @@ def validate_render_acceptance_barrier(root: Path) -> dict[str, str]:
     from fep_formal.output.render_log import manuscript_source_digest, receipt_defects
 
     receipt = root / "docs/render-acceptance.json"
-    try:
-        receipt_bytes = _relative_file_bytes(root, "docs/render-acceptance.json")
-    except (OSError, ValueError) as exc:
-        raise ReleaseBundleError(f"render-acceptance barrier: {exc}") from exc
-    source_digest = manuscript_source_digest(root / "docs" / "manuscript")
-    problems = list(receipt_defects(receipt, root / "docs" / "manuscript"))
+    manuscript = root / "docs/manuscript"
+
+    def snapshot() -> tuple[dict[str, str], dict[str, str]]:
+        def digest(relative: str) -> str:
+            return sha256_bytes(_relative_file_bytes(root, relative))
+
+        try:
+            evidence = {
+                "receipt_sha256": digest("docs/render-acceptance.json"),
+                "renderer_provenance_sha256": digest(RENDERER_PROVENANCE.as_posix()),
+                "manuscript_source_digest": manuscript_source_digest(manuscript),
+            }
+            # Check the producers as well as their exports. Either can change
+            # while the publication renderer is running.
+            inputs = {p: digest(p) for p in _methods_publication_paths()}
+            inputs["source"] = report_source_digest(root)
+            inputs["config"] = report_config_digest(root)
+            return evidence, inputs
+        except (OSError, ValueError) as exc:
+            raise ReleaseBundleError(f"render-acceptance barrier: {exc}") from exc
+
+    before = snapshot()
+    problems = list(receipt_defects(receipt, manuscript))
     if not problems:
         problems.extend(_rendered_manuscript_errors(root))
     if not problems:
-        problems.extend(publication_manuscript_errors(root))
+        problems.extend(_methods_projection_errors(root))
+    if not problems:
+        problems.extend(
+            publication_manuscript_errors(root, source_date_epoch=source_date_epoch)
+        )
     if problems:
         raise ReleaseBundleError(
             "render-acceptance barrier: current render acceptance refused: "
             + "; ".join(problems)
         )
-    if (
-        _relative_file_bytes(root, "docs/render-acceptance.json") != receipt_bytes
-        or manuscript_source_digest(root / "docs" / "manuscript") != source_digest
-    ):
+    if snapshot() != before:
         raise ReleaseBundleError(
             "render-acceptance barrier: inputs changed during acceptance validation"
         )
-    provenance_bytes = _relative_file_bytes(root, RENDERER_PROVENANCE.as_posix())
-    return {
-        "receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
-        "renderer_provenance_sha256": hashlib.sha256(provenance_bytes).hexdigest(),
-        "manuscript_source_digest": source_digest,
-    }
+    return before[0]
 
 
 def add_capture_arguments(parser: argparse.ArgumentParser) -> None:

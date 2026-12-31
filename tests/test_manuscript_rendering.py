@@ -443,6 +443,8 @@ def test_mathematical_explorer_exports_a_closed_local_asset_tree(
         '<a href="panels/authored-relations-formal.svg">Formal print layer</a>'
         '<a href="panels/authored-relations-formal-pairing.svg">Pairing print layer</a>'
         '<a href="panels/authored-relations-conceptual.svg">Conceptual print layer</a>'
+        '<a href="formal-exchange.json" download>Ontology exchange</a>'
+        '<a href="ontology-trace.json" download>Theorem trace</a>'
         '<a href="visual-model.json">Data</a></html>\n',
         encoding="utf-8",
     )
@@ -457,7 +459,10 @@ def test_mathematical_explorer_exports_a_closed_local_asset_tree(
         explorer.read_bytes()
     )
     assert (destination / "assets/panels/fisher-geometry.svg").is_file()
-    assert (destination / "assets/visual-model.json").is_file()
+    for name in ("visual-model.json", "formal-exchange.json", "ontology-trace.json"):
+        assert (destination / "assets" / name).read_bytes() == (
+            explorer.parent / name
+        ).read_bytes()
     assert (destination / "assets/mathematical-fisher-geometry.png").is_file()
     for panel in (
         "authored-relations-formal",
@@ -579,6 +584,8 @@ def test_custom_destination_alias_agrees_with_actual_writer_and_guard(
     "missing",
     [
         "docs/mathematical-positioning/visual-model.json",
+        "docs/mathematical-positioning/formal-exchange.json",
+        "docs/mathematical-positioning/ontology-trace.json",
         "docs/mathematical-positioning/panels/fisher-geometry.svg",
         "output/figures/mathematical-fisher-geometry.png",
     ],
