@@ -30,6 +30,15 @@ console script. Installation and dependency acquisition belong to
 - Resolve `lean` and `lake` through `_toolchain.py`; do not create a parallel
   executable search path.
 - Keep batch verification serial around the shared `.lake` tree.
+- Build the audit consumer's imports with the pinned Lake and check the
+  project import roster in both the producer and receipt reader. Compare
+  each family's literal body mapping on disk with the imported value.
+  A timestamp or import-time source digest alone can miss stale bytecode.
+  The audit compares its own loaded code with a fresh compilation of its
+  source. Use a fresh bytecode cache prefix for validation, particularly
+  after changing interpreter debug-range settings. A mismatched cache may
+  cause a refusal even when the source text is unchanged. This check
+  assumes a trusted interpreter, validator and dependencies.
 - Delete only verifier-owned `_verify_*.lean` temporary files.
 - A successful process exit with warnings or `sorry` is not a clean result.
 - The formalism audit receipt is declaration/axiom evidence, not a replacement

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from collections.abc import Iterable, Mapping, Sequence
@@ -150,6 +151,45 @@ BODY_MODULE_MANIFEST: tuple[BodyModule, ...] = (
         geometric_mechanics,
     ),
 )
+
+
+def _body_literal_error(source: bytes, bodies: Mapping[str, str]) -> str:
+    """Check the selected source against imported bodies without executing it.
+
+    A timestamp-based bytecode cache can supply old bodies even when the
+    import-time source hash matches the selected file.
+    """
+    invalid = "expected one literal BODIES mapping"
+    try:
+        tree = ast.parse(source.decode("utf-8"))
+        # A matching first literal cannot vouch for later assignments or
+        # mutations. Accept only the declarative family module format.
+        nodes = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
+        if nodes and isinstance(nodes[0], ast.ImportFrom):
+            if ast.unparse(nodes[0]) != "from __future__ import annotations":
+                return invalid
+            nodes = nodes[1:]
+        if len(nodes) != 1:
+            return invalid
+        node = nodes[0]
+        if not (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "BODIES"
+            and ast.unparse(node.annotation) == "dict[str, str]"
+            and isinstance(node.value, ast.Dict)
+        ):
+            return invalid
+        literal = node.value
+        if any(key is None for key in literal.keys):
+            return "unpacked body mappings are forbidden"
+        parsed = ast.literal_eval(literal)
+    except (SyntaxError, TypeError, ValueError, RecursionError):
+        return invalid
+    # Evaluating a dict collapses duplicate keys, even for identical values.
+    if len(parsed) != len(literal.keys) or parsed != bodies:
+        return "duplicate or drifted body literal"
+    return ""
 
 
 def _validate_body(topic_id: str, body: str) -> tuple[str, tuple[str, ...]]:

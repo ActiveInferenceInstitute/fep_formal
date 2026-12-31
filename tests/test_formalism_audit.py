@@ -4,15 +4,24 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import py_compile
 import subprocess
+import sys
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from fep_formal.catalogue.registry import BODIES
+from fep_formal.formal import declarations, manifest, projection
 from fep_formal.formal.manifest import FORMAL_MODULES
 from fep_formal.verification import formalism_audit
+from tests._support.lake import lake_executable
+from tests._support.lean_runner import run_lean_compile_probe
+
+pytest_plugins = ["tests._support.catalogue_project"]
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LEAN_VERSION = (
@@ -27,12 +36,193 @@ LEAN_VERSION = (
 
 
 @pytest.fixture(autouse=True)
-def _stable_actual_lean_version(monkeypatch: pytest.MonkeyPatch) -> None:
+def _stable_native_prerequisites(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
+    if request.node.get_closest_marker("serial_lean"):
+        return
+    monkeypatch.setattr(formalism_audit, "_check_mathlib_built", lambda _: (True, ""))
     monkeypatch.setattr(
         formalism_audit,
         "_probe_lean_version",
         lambda *_args, **_kwargs: (LEAN_VERSION, ""),
     )
+
+
+def _copy_audit_python_owners(root: Path) -> None:
+    """Keep import parity active even in the reduced Lean fixtures."""
+    for relative in formalism_audit._DIGEST_PATHS:
+        if relative.endswith(".py"):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((PROJECT_ROOT / relative).read_bytes())
+
+
+@pytest.fixture
+def small_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A Lean core project with one transitive proof and a real projection."""
+    _copy_audit_python_owners(tmp_path)
+    lean = tmp_path / "lean"
+    lean.mkdir()
+    (lean / "lean-toolchain").write_bytes(
+        (PROJECT_ROOT / "lean/lean-toolchain").read_bytes()
+    )
+    (lean / "lakefile.lean").write_text(
+        "import Lake\nopen Lake DSL\npackage FepSketches\n"
+        "lean_lib FepSketches where\n  globs := #[.andSubmodules `FepSketches]\n",
+        encoding="utf-8",
+    )
+    lock = json.loads((PROJECT_ROOT / "lean/lake-manifest.json").read_bytes())
+    lock["packages"] = []
+    (lean / "lake-manifest.json").write_text(json.dumps(lock), encoding="utf-8")
+
+    # Keep the real source scanner, projection, aggregate, probe and receipt.
+    # This fixture uses only Lean core and has no catalogue or Mathlib.
+    modules = tuple(
+        row
+        for row in FORMAL_MODULES
+        if row.resource in {"compositions/core.lean", "composed.lean"}
+    )
+    for owner in (manifest, declarations, projection):
+        monkeypatch.setattr(owner, "FORMAL_MODULES", modules)
+    monkeypatch.setattr(
+        formalism_audit, "load_theorem_maturity", lambda _: SimpleNamespace(records=())
+    )
+    monkeypatch.setattr(
+        formalism_audit,
+        "load_formalism_graph",
+        lambda _: SimpleNamespace(capabilities=(), edges=()),
+    )
+    monkeypatch.setattr(formalism_audit, "BODY_MODULE_MANIFEST", ())
+    monkeypatch.setattr(formalism_audit, "fep_all_projection_drift", lambda _: ())
+    monkeypatch.setattr(formalism_audit, "_mathlib_revision", lambda _: "a" * 40)
+    monkeypatch.setattr(formalism_audit, "_check_mathlib_built", lambda _: (True, ""))
+    monkeypatch.setattr(
+        formalism_audit, "formal_module_imports", lambda: ("FepSketches.composed",)
+    )
+    source = tmp_path / "src/fep_formal/formal/compositions/core.lean"
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "module\n\n@[expose] public section\n\nnamespace FEPComposed\n"
+        "theorem cached : (0 : Nat) = 0 := Eq.refl 0\nend FEPComposed\n",
+        encoding="utf-8",
+    )
+    projection.write_formal_aggregate(tmp_path)
+    projection.write_formal_projections(tmp_path)
+    return tmp_path
+
+
+@pytest.mark.serial_lean
+def test_audit_rejects_an_unmanifested_transitive_proof(
+    small_workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lake_executable()
+    root = small_workspace
+    helper = root / "lean/FepSketches/LocalHelper.lean"
+    helper.write_text(
+        "module\n\n@[expose] public section\n"
+        "theorem helperZero : (0 : Nat) = 0 := Eq.refl 0\n",
+        encoding="utf-8",
+    )
+    source, _ = projection.formal_projection_pairs(root)[0]
+    text = source.read_text(encoding="utf-8").replace(
+        "module\n", "module\npublic import FepSketches.LocalHelper\n", 1
+    )
+    source.write_text(text.replace("Eq.refl 0", "helperZero"), encoding="utf-8")
+    projection.write_formal_projections(root)
+    assert projection.formal_projection_drift(root) == ()
+
+    # Reproduce the old acceptance path with a real Lake build. The probe
+    # imports only composed, and the helper has no digest entry of its own.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(formalism_audit, "_local_import_error", lambda _: "")
+        previous = formalism_audit.run_formalism_audit(root)
+    assert previous.complete, previous.failure_reason
+    receipt = formalism_audit.write_formalism_audit_receipt(
+        root / "audit.json", previous
+    )
+    monkeypatch.setattr(
+        formalism_audit,
+        "find_executable",
+        lambda *_: pytest.fail("reject unmanifested imports before loading Lake"),
+    )
+    for present in (True, False):
+        if not present:
+            helper.unlink()
+        assert formalism_audit._source_digest(root) == previous.source_sha256
+        result = formalism_audit.run_formalism_audit(root)
+        assert not result.complete and result.declarations_resolved == 0
+        assert "FepSketches.compositions.core" in result.failure_reason
+        assert "unmanifested Lean module" in result.failure_reason
+        assert "FepSketches.LocalHelper" in result.failure_reason
+        assert formalism_audit.validate_formalism_audit_receipt(receipt, root) == (
+            result.failure_reason,
+        )
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "module\nimport all FepSketches.LocalHelper",
+        "module\npublic meta import /- comment -/ FepSketches.LocalHelper",
+        "module import FepSketches.LocalHelper",
+    ],
+)
+def test_audit_rejects_unowned_or_unsupported_imports_before_lake(
+    small_workspace: Path, monkeypatch: pytest.MonkeyPatch, header: str
+) -> None:
+    root = small_workspace
+    source, _ = projection.formal_projection_pairs(root)[0]
+    source.write_text(
+        source.read_text(encoding="utf-8").replace("module", header, 1),
+        encoding="utf-8",
+    )
+    projection.write_formal_projections(root)
+    monkeypatch.setattr(
+        formalism_audit, "find_executable", lambda *_: pytest.fail("unexpected Lake")
+    )
+    result = formalism_audit.run_formalism_audit(root)
+    assert not result.complete and "FepSketches.LocalHelper" in result.failure_reason
+
+
+@pytest.mark.serial_lean
+def test_audit_rechecks_same_name_proof_in_warm_import_closure(
+    small_workspace: Path,
+) -> None:
+    lake = lake_executable()
+    root = small_workspace
+    lean = root / "lean"
+    warm = formalism_audit.run_formalism_audit(root)
+    assert warm.complete, warm.failure_reason
+    assert warm.declarations_resolved == 1
+    assert (lean / ".lake/build/lib/lean/FepSketches/compositions/core.olean").is_file()
+
+    # Preserve the theorem name, statement, byte count, timestamps and parity.
+    # The aggregate and the probe still import exactly the same module names.
+    source, target = projection.formal_projection_pairs(root)[0]
+    for path in (source, target):
+        before = path.stat()
+        path.write_bytes(path.read_bytes().replace(b"Eq.refl 0", b"Eq.refl 1"))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert path.stat().st_mtime_ns == before.st_mtime_ns
+    assert b"Eq.refl 1" in source.read_bytes()
+    assert formalism_audit.formal_projection_drift(root) == ()
+    probe, _, evidence = formalism_audit.build_formalism_probe(root)
+    assert evidence == ("FEPComposed.cached",)
+    control = lean / "control.lean"
+    control.write_text(probe, encoding="utf-8")
+    stale = run_lean_compile_probe(control, cwd=lean, executable=lake, timeout_s=60)
+    assert stale.returncode == 0, stale.stderr
+    assert warm.axiom_output[0] in stale.stdout
+
+    rejected = formalism_audit.run_formalism_audit(root)
+    assert not rejected.complete
+    assert rejected.source_sha256 != warm.source_sha256
+    assert rejected.returncode != 0
+    assert "core.lean" in rejected.failure_reason
+    assert rejected.declarations_resolved == 0
+    assert not rejected.axiom_output
+    assert not list((lean / "FepSketches").glob("formalism_audit_*"))
 
 
 def _complete_axiom_stdout(*, first_axiom: str = "propext") -> str:
@@ -239,7 +429,9 @@ def test_native_probe_refuses_drift_while_lean_runs(monkeypatch, drift):
 
     def changed_during_probe(args, **kwargs):
         if drift == "source":
-            monkeypatch.setattr(formalism_audit, "_source_digest", lambda _: "f" * 64)
+            monkeypatch.setattr(
+                formalism_audit, "_source_binding", lambda _: ("f" * 64, "")
+            )
         else:
             monkeypatch.setattr(
                 formalism_audit,
@@ -253,6 +445,83 @@ def test_native_probe_refuses_drift_while_lean_runs(monkeypatch, drift):
     assert result.returncode == 0 and not result.complete
     assert result.source_sha256 == original_digest
     assert "changed during the audit" in result.failure_reason
+
+
+@pytest.mark.parametrize(
+    ("failure", "returncode", "message"),
+    [
+        ("nonzero", 2, "exit status 2"),
+        ("error", 0, "error: invalid proof"),
+        ("warning", 1, "warning: declaration uses `sorry`"),
+        ("timeout", 124, "timed out"),
+        ("launch", 126, "cannot start Lake"),
+    ],
+)
+def test_failed_import_build_produces_no_declaration_evidence(
+    small_workspace: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+    returncode: int,
+    message: str,
+) -> None:
+    lean = small_workspace / "lean"
+    monkeypatch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
+    monkeypatch.setattr(formalism_audit, "subprocess_env", lambda _: {"LANG": "C"})
+
+    def fail_build(args, *, cwd, env, timeout, check):
+        assert cwd == lean and timeout == 17 and check is False
+        assert env == {
+            "LANG": "C",
+            "GIT_ALLOW_PROTOCOL": "",
+            "TMPDIR": str((lean / args[-1]).parent),
+        }
+        (Path(env["TMPDIR"]) / "setup.json").write_text("{}")
+        assert args[0] == "/bin/lake" and args[-2] == "lean"
+        assert {"--wfail", "--no-cache", "--no-ansi"} <= set(args)
+        assert not {"env", "--old", "--update"}.intersection(args)
+        assert (
+            (lean / args[-1])
+            .read_text()
+            .startswith("module\nimport FepSketches.composed\n")
+        )
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(args, timeout)
+        if failure == "launch":
+            raise OSError("cannot start Lake")
+        if failure == "nonzero":
+            return subprocess.CompletedProcess(args, returncode, "", "")
+        # A build log can contain text indistinguishable from the probe.
+        log = f"{message}\n'FEPComposed.cached' does not depend on any axioms"
+        return subprocess.CompletedProcess(args, returncode, "", log)
+
+    monkeypatch.setattr(formalism_audit, "run_process_group", fail_build)
+    result = formalism_audit.run_formalism_audit(small_workspace, timeout=17)
+    assert not result.complete and result.returncode == returncode
+    assert message in result.failure_reason
+    assert result.warnings == ((message,) if failure == "warning" else ())
+    assert result.lean_version == LEAN_VERSION
+    assert result.declarations_resolved == 0
+    assert not result.axiom_output and not result.axiom_parse_errors
+    assert not result.declaration_evidence[0].resolved
+    assert not list((lean / "FepSketches").glob("formalism_audit_*"))
+
+
+def test_audit_requires_prepared_mathlib_before_loading_lake(
+    small_workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
+    monkeypatch.setattr(
+        formalism_audit, "_check_mathlib_built", lambda _: (False, "missing olean")
+    )
+    monkeypatch.setattr(
+        formalism_audit,
+        "_probe_lean_version",
+        lambda *args, **kwargs: pytest.fail("must not load an unprepared workspace"),
+    )
+    result = formalism_audit.run_formalism_audit(small_workspace)
+    assert not result.complete and result.declarations_resolved == 0
+    assert "fep-formal setup" in result.failure_reason
+    assert "missing olean" in result.failure_reason
 
 
 def test_missing_lake_is_an_explicit_audit_failure(
@@ -314,6 +583,7 @@ def test_audit_rejects_stale_whole_catalogue_projection(
     tmp_path: Path,
 ) -> None:
     """A same-named stale topic body must fail before any Lean subprocess."""
+    _copy_audit_python_owners(tmp_path)
     aggregate = tmp_path / "lean" / "FepSketches" / "fep_all.lean"
     aggregate.parent.mkdir(parents=True)
     aggregate.write_text("namespace fep_fep001\nend fep_fep001\n", encoding="utf-8")
@@ -402,6 +672,21 @@ def audit_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     )
 
 
+def test_audit_checks_the_manifested_gnn_projection_and_ignores_unrelated_files(
+    catalogue_project: Path, audit_fixture: Path
+) -> None:
+    root = catalogue_project
+    workspace = root / "lean/FepSketches"
+    (workspace / "Unused.lean").write_text(
+        "import FepSketches.Unknown\n", encoding="utf-8"
+    )
+    assert formalism_audit.validate_formalism_audit_receipt(audit_fixture, root) == ()
+
+    (workspace / "gnn_document.lean").unlink()
+    errors = formalism_audit.validate_formalism_audit_receipt(audit_fixture, root)
+    assert "missing Lean projection for FepSketches.gnn_document" in errors
+
+
 def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
     audit_fixture: Path,
 ) -> None:
@@ -415,6 +700,186 @@ def test_audit_receipt_validator_recomputes_digest_and_declaration_closure(
     errors = formalism_audit.validate_formalism_audit_receipt(receipt, PROJECT_ROOT)
     assert "receipt source_sha256 does not match canonical owners" in errors
     assert "receipt declaration evidence does not match canonical closure" in errors
+
+
+@pytest.mark.parametrize(
+    ("owner", "old", "new"),
+    [
+        ("catalogue/bodies/core_free_energy.py", b"le_refl _", b"le_refl 0"),
+        ("catalogue/registry.py", b"core-free-energy", b"past-free-energy"),
+        ("formal/manifest.py", b"finite_probability", b"absent_probability"),
+        ("verification/formalism_audit.py", b"--wfail", b"--quiet"),
+    ],
+)
+def test_audit_rejects_python_owners_changed_after_import(
+    catalogue_project: Path,
+    audit_fixture: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    owner: str,
+    old: bytes,
+    new: bytes,
+) -> None:
+    root = catalogue_project
+    assert formalism_audit.validate_formalism_audit_receipt(audit_fixture, root) == ()
+    path = root / "src/fep_formal" / owner
+    before = path.stat()
+    original = path.read_bytes()
+    changed = original.replace(old, new, 1)
+    assert changed != original and len(changed) == len(original)
+    path.write_bytes(changed)
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+    # The unchanged shards still agree with the already imported registry.
+    assert formalism_audit.fep_all_projection_drift(root) == ()
+    monkeypatch.setattr(
+        formalism_audit,
+        "find_executable",
+        lambda *_: pytest.fail("a mismatched owner must stop the audit before Lake"),
+    )
+    result = formalism_audit.run_formalism_audit(root)
+    assert not result.complete and result.declarations_resolved == 0
+    assert not result.axiom_output
+    assert "disagree with imported runtime" in result.failure_reason
+    assert owner in result.failure_reason
+
+    # Rebind an otherwise valid receipt to the changed checkout. Its raw
+    # digest now agrees, so the reader must check runtime parity itself.
+    payload = json.loads(audit_fixture.read_bytes())
+    assert result.source_sha256 != payload["source_sha256"]
+    payload["source_sha256"] = result.source_sha256
+    audit_fixture.write_text(json.dumps(payload), encoding="utf-8")
+    assert formalism_audit.validate_formalism_audit_receipt(audit_fixture, root) == (
+        result.failure_reason,
+    )
+
+
+@pytest.mark.parametrize("change", ["literal", "reassignment", "probe"])
+def test_audit_rejects_timestamp_cached_owner_in_fresh_interpreter(
+    change: str,
+    catalogue_project: Path,
+    audit_fixture: Path,
+) -> None:
+    """An import-time disk hash can agree even when Python loaded old code."""
+    owner = (
+        "verification/formalism_audit.py"
+        if change == "probe"
+        else "catalogue/bodies/core_free_energy.py"
+    )
+    path = catalogue_project / "src/fep_formal" / owner
+    original = path.read_bytes()
+    if change == "probe":
+        stale = original.replace(b'"--wfail"', b'"--old"  ', 1)
+        assert stale != original and len(stale) == len(original)
+        path.write_bytes(stale)
+    # Seed only the fixture's cache, including on runners with a cache prefix.
+    with pytest.MonkeyPatch.context() as compiler:
+        compiler.setattr(sys, "pycache_prefix", None)
+        py_compile.compile(
+            str(path),
+            doraise=True,
+            optimize=0,
+            invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP,
+        )
+    before = path.stat()
+    if change == "probe":
+        changed = original
+    elif change == "literal":
+        changed = original.replace(b"le_refl _", b"le_refl 0", 1)
+    else:
+        changed = original.replace(b"from __future__ import annotations\n", b"", 1)
+        changed += b'BODIES["fep-001"] = "invalid body"\n'
+    assert changed != path.read_bytes() and len(changed) == len(original)
+    path.write_bytes(changed)
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+    # Rebind the good receipt so digest mismatch cannot explain rejection.
+    payload = json.loads(audit_fixture.read_bytes())
+    digest = formalism_audit._source_digest(catalogue_project)
+    assert payload["complete"]
+    if change != "probe":
+        assert payload["source_sha256"] != digest
+    payload["source_sha256"] = digest
+    audit_fixture.write_text(json.dumps(payload), encoding="utf-8")
+
+    probe = """
+import hashlib
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+root = Path.cwd()
+sys.path.insert(0, str(root / "src"))
+from fep_formal import _SOURCE_RUNTIME_SHA256
+from fep_formal.catalogue.bodies import core_free_energy
+from fep_formal.verification import formalism_audit as audit
+
+assert "fep_formal.methods" not in sys.modules
+owner, receipt, change = sys.argv[1:]
+path = root / "src/fep_formal" / owner
+source = path.read_bytes()
+if change == "probe":
+    assert Path(audit.__file__) == path
+    assert "--old" in audit._LAKE_OPTIONS and b'"--wfail"' in source
+else:
+    assert Path(core_free_energy.__file__) == path
+    assert "le_refl _" in core_free_energy.BODIES["fep-001"]
+if change == "literal":
+    assert b"le_refl _" not in source
+    diagnostic = "duplicate or drifted body literal"
+elif change == "reassignment":
+    assert b'invalid body' in source
+    diagnostic = "expected one literal BODIES mapping"
+assert _SOURCE_RUNTIME_SHA256[owner] == hashlib.sha256(source).hexdigest()
+assert audit.fep_all_projection_drift(root) == ()
+
+reason = f"selected Python owners disagree with imported runtime: {owner}"
+with patch.object(audit, "find_executable", side_effect=AssertionError("Lake lookup")):
+    result = audit.run_formalism_audit(root)
+assert not result.complete and result.declarations_resolved == 0
+assert not result.axiom_output
+assert result.failure_reason == reason, result.failure_reason
+assert audit.validate_formalism_audit_receipt(Path(receipt), root) == (reason,)
+if change == "probe":
+    sys.exit(0)  # Methods do not depend on the native audit module.
+
+from fep_formal.methods import PositioningError, build_mathematical_positioning
+
+try:
+    build_mathematical_positioning(root)
+except PositioningError as error:
+    assert str(error) == f"{owner}: {diagnostic}"
+else:
+    raise AssertionError("methods accepted cached bodies that disagree with source")
+"""
+    subprocess.run(
+        [sys.executable, "-IB", "-c", probe, owner, str(audit_fixture), change],
+        cwd=catalogue_project,
+        check=True,
+        timeout=90,
+    )
+
+
+def test_audit_rejects_v4_digest_from_before_import_builds(
+    audit_fixture: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = json.loads(audit_fixture.read_bytes())
+    assert payload["schema_version"] == 4 and payload["complete"] is True
+    new_owners = {
+        "src/fep_formal/lean_source.py",
+        "src/fep_formal/verification/formalism_audit.py",
+        "src/fep_formal/formal/manifest.py",
+    }
+    with monkeypatch.context() as legacy:
+        legacy.setattr(
+            formalism_audit,
+            "_DIGEST_PATHS",
+            tuple(p for p in formalism_audit._DIGEST_PATHS if p not in new_owners),
+        )
+        payload["source_sha256"] = formalism_audit._source_digest(PROJECT_ROOT)
+    audit_fixture.write_text(json.dumps(payload), encoding="utf-8")
+    assert formalism_audit.validate_formalism_audit_receipt(
+        audit_fixture, PROJECT_ROOT
+    ) == ("receipt source_sha256 does not match canonical owners",)
 
 
 def test_linked_audit_joins_only_reviewed_names_and_hashes_validated_bytes(

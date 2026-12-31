@@ -8,6 +8,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -809,6 +810,54 @@ def test_invalid_lease_refuses_fallback_launch(
             timeout=1,
         )
     assert not marker.exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="private broker requires POSIX")
+def test_broker_uses_a_short_private_socket(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Exercise Darwin's 103-byte limit even with a long ambient TMPDIR.
+    # Keep real allocations, bind, permissions and cleanup in this fixture.
+    # Python 3.12+ normally turns even a relative directory into an absolute one.
+    monkeypatch.chdir(tmp_path)
+    mkdtemp = tempfile.mkdtemp
+
+    def relative_directory(*args: Any, **kwargs: Any) -> str:
+        return os.path.relpath(mkdtemp(*args, **kwargs))
+
+    monkeypatch.setattr(tempfile, "mkdtemp", relative_directory)
+    root = "x" * 90
+    Path(root).mkdir()
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: root)
+    broker = _subprocess._Broker()
+    path = Path(broker.address)
+    try:
+        assert path.is_socket() and path.parent.parent == Path(root)
+        assert path.parent.stat().st_mode & 0o077 == 0
+        assert len(os.fsencode(path)) <= 103
+    finally:
+        broker.close()
+    assert not path.parent.exists()
+    if sys.platform == "darwin":
+        root += "x"
+        Path(root).mkdir()
+        with pytest.raises(OSError):
+            _subprocess._Broker()
+        assert not list(Path(root).iterdir())
+
+
+@pytest.mark.skipif(os.name != "posix", reason="private broker requires POSIX")
+def test_socket_binding_failure_cleans_the_private_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Deliberately exceed the path limit without falling back to a shared
+    # location or depending on garbage collection to remove the directory.
+    root = tmp_path / ("x" * 120)
+    root.mkdir()
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(root))
+    with pytest.raises(OSError):
+        _subprocess._Broker()
+    assert list(root.iterdir()) == []
 
 
 @pytest.mark.skipif(os.name != "posix", reason="private broker requires POSIX")

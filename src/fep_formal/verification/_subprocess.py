@@ -178,10 +178,13 @@ class _Group:
 
 class _Broker:
     def __init__(self) -> None:
+        # Darwin allows only 103 pathname bytes for a Unix socket. Leave
+        # room for a project-specific TMPDIR without moving the socket
+        # outside the owner's private directory.
         self.directory = tempfile.TemporaryDirectory(
-            prefix="fep-pg-", dir=tempfile.gettempdir()
+            prefix="f-", dir=tempfile.gettempdir()
         )
-        self.address = str(Path(self.directory.name) / "owner.sock")
+        self.address = str(Path(self.directory.name) / "s")
         # Retained for compatibility with rejection controls, never allocation.
         self.token = secrets.token_hex(32)
         self.lock = threading.RLock()
@@ -193,11 +196,16 @@ class _Broker:
         self.closed = False
         self.cleanup_deadline: float | None = None
         self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.listener.bind(self.address)
-        self.listener.listen()
-        self.listener.settimeout(0.05)
-        self.server = threading.Thread(target=self._serve, daemon=True)
-        self.server.start()
+        try:
+            self.listener.bind(self.address)
+            self.listener.listen()
+            self.listener.settimeout(0.05)
+            self.server = threading.Thread(target=self._serve, daemon=True)
+            self.server.start()
+        except BaseException:
+            self.listener.close()
+            self.directory.cleanup()
+            raise
 
     def release(self, group: _Group, *, cancelled: bool = False) -> None:
         with self.lock:

@@ -153,16 +153,22 @@ def lean_code_without_comments(source: str) -> str:
     return _lean_source_mask(source)[0]
 
 
-def lean_import_modules(source: str) -> tuple[str, ...]:
+def lean_import_modules(source: str, *, strict: bool = False) -> tuple[str, ...]:
     """Return distinct direct dependencies in first-use order for canonical Lean.
 
     Each target contributes one graph edge even if imported at several
     visibilities. Hoisting uses the original commands to retain those modes.
     Reject unsupported import lines so they cannot silently drop a dependency.
+    Native audits also reject an import token outside a canonical command,
+    such as a second command on the module header line.
     """
     targets: dict[str, None] = {}
     for number, line in enumerate(lean_code_without_comments(source).splitlines(), 1):
-        if "import" not in line or _LEAN_IMPORT_COMMAND_RE.match(line) is None:
+        if "import" not in line:
+            continue
+        if _LEAN_IMPORT_COMMAND_RE.match(line) is None and (
+            not strict or re.search(r"\bimport\b", line) is None
+        ):
             continue
         match = LEAN_IMPORT_RE.fullmatch(line)
         if match is None:

@@ -7,15 +7,21 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, fields
 from io import StringIO
 from pathlib import Path
 
-from fep_formal.catalogue.generation import fep_all_projection_drift
+from fep_formal import _SOURCE_RUNTIME_SHA256
+from fep_formal.catalogue.generation import (
+    fep_all_projection_drift,
+    fep_all_projection_path,
+)
 from fep_formal.catalogue.registry import (
     BODY_MODULE_MANIFEST,
+    _body_literal_error,
     body_source_relative_paths,
 )
 from fep_formal.catalogue.relations import EdgeKind, load_formalism_graph
@@ -24,9 +30,11 @@ from fep_formal.formal import (
     formal_aggregate_drift,
     formal_module_imports,
     formal_projection_drift,
+    formal_projection_pairs,
     formal_resource_relative_paths,
     formal_theorem_modules,
 )
+from fep_formal.lean_source import lean_import_modules
 from fep_formal.verification._jsonutil import load_strict_json
 from fep_formal.verification._subprocess import run_process_group
 from fep_formal.verification._toolchain import (
@@ -35,6 +43,7 @@ from fep_formal.verification._toolchain import (
     resolved_mathlib_revision,
     subprocess_env,
 )
+from fep_formal.verification.environment import _check_mathlib_built
 
 _WARNING_RE = re.compile(r"^.*warning:.*$", re.MULTILINE)
 _ERROR_RE = re.compile(r"^.*error:.*$", re.MULTILINE)
@@ -48,12 +57,22 @@ _AUDIT_MAX_BYTES = 16 * 1024 * 1024
 # A trusted declaration normally has one line and at most three axioms.
 _MAX_AXIOM_RECORD_CHARS = 8192
 _MAX_AXIOM_ERRORS = 64
+# Capture the executing module code, without retaining a live frame.
+# A timestamp-valid .pyc can supply an old build recipe while every
+# import-time source hash already describes the current checkout.
+_AUDIT_CODE = sys._getframe().f_code
+_LAKE_OPTIONS = ("--no-cache", "--wfail", "--no-ansi", "--quiet")
 _DIGEST_PATHS = (
     "config/catalogue_metadata.yaml",
     "config/theorem_maturity.yaml",
     "config/formalism_novelty.yaml",
     "config/formalism_relations.yaml",
     "src/fep_formal/catalogue/registry.py",
+    # Bind both the import roster and the build recipe. Earlier v4 receipts
+    # could resolve declarations from stale objects via `lake env lean`.
+    "src/fep_formal/formal/manifest.py",
+    "src/fep_formal/lean_source.py",
+    "src/fep_formal/verification/formalism_audit.py",
     *body_source_relative_paths(),
     *(entry.lean_projection_relative_path for entry in BODY_MODULE_MANIFEST),
     "lean/lean-toolchain",
@@ -353,20 +372,91 @@ def build_formalism_probe(
     return "\n".join(lines).rstrip() + "\n", primary, evidence
 
 
-def _source_digest(project_root: Path) -> str:
+def _local_import_error(root: Path) -> str:
+    """Require every FepSketches dependency to have an audited projection."""
+    # The probe can import a facade alone. Check its leaves and the generated
+    # catalog too, without admitting arbitrary files found in the workspace.
+    paths = [target for _, target in formal_projection_pairs(root)]
+    if BODY_MODULE_MANIFEST:
+        paths.append(fep_all_projection_path(root))
+        paths.extend(
+            root / entry.lean_projection_relative_path for entry in BODY_MODULE_MANIFEST
+        )
+    modules = {
+        ".".join(path.relative_to(root / "lean").with_suffix("").parts): path
+        for path in paths
+    }
+    for target in formal_module_imports():
+        if target not in modules:
+            return f"probe imports unmanifested Lean module {target}"
+    for owner, path in modules.items():
+        if not path.is_file():
+            return f"missing Lean projection for {owner}"
+        try:
+            targets = lean_import_modules(path.read_text(encoding="utf-8"), strict=True)
+        except (OSError, ValueError) as exc:
+            return f"cannot read Lean imports for {owner}: {exc}"
+        for target in targets:
+            if target.partition(".")[0] == "FepSketches" and target not in modules:
+                return f"{owner} imports unmanifested Lean module {target}"
+    return ""
+
+
+def _matches_audit_code(source: bytes) -> bool:
+    """Compare the loaded recipe with a fresh compilation. Execute neither."""
+    try:
+        fresh = compile(source, _AUDIT_CODE.co_filename, "exec", dont_inherit=True)
+    except (SyntaxError, ValueError, RecursionError):
+        return False
+    return fresh == _AUDIT_CODE
+
+
+def _source_binding(project_root: Path) -> tuple[str, str]:
+    """Hash audit inputs and check the same Python bytes against the import snapshot.
+
+    A cached registry can still agree with old Lean shards after a body edit.
+    Compare only the audit's Python owners, by package-relative name so an
+    installed wheel can check a matching checkout without importing from it.
+    """
     root = Path(project_root)
     digest = hashlib.sha256()
+    changed_owners: list[str] = []
+    body_owners = {entry.source_relative_path: entry for entry in BODY_MODULE_MANIFEST}
     relative_paths = tuple(Path(relative) for relative in _DIGEST_PATHS) + tuple(
         formal_resource_relative_paths()
     )
     for relative in relative_paths:
         path = root / relative
         relative_text = relative.as_posix()
+        data = path.read_bytes() if path.is_file() else None
+        if relative.suffix == ".py":
+            owner = relative_text.removeprefix("src/fep_formal/")
+            expected = _SOURCE_RUNTIME_SHA256.get(owner)
+            entry = body_owners.get(relative_text)
+            if (
+                data is None
+                or hashlib.sha256(data).hexdigest() != expected
+                or (entry is not None and _body_literal_error(data, entry.bodies))
+                or (
+                    owner == "verification/formalism_audit.py"
+                    and not _matches_audit_code(data)
+                )
+            ):
+                changed_owners.append(owner)
         digest.update(relative_text.encode("utf-8"))
         digest.update(b"\0")
-        digest.update(path.read_bytes() if path.is_file() else b"")
+        digest.update(data or b"")
         digest.update(b"\0")
-    return digest.hexdigest()
+    error = ""
+    if changed_owners:
+        names = ", ".join(changed_owners)
+        error = f"selected Python owners disagree with imported runtime: {names}"
+    return digest.hexdigest(), error
+
+
+def _source_digest(project_root: Path) -> str:
+    """Identify the selected bytes even when the runtime cannot audit them."""
+    return _source_binding(project_root)[0]
 
 
 def _toolchain(project_root: Path) -> str:
@@ -379,25 +469,33 @@ def _mathlib_revision(project_root: Path) -> str:
     return resolved_mathlib_revision(Path(project_root) / "lean")
 
 
+def _audit_env(lean_dir: Path) -> dict[str, str]:
+    # Lake can fetch missing Git packages even when loading a workspace for
+    # `env`. Disable Git transports as well as Lake's remote build caches.
+    return {**subprocess_env(lean_dir), "GIT_ALLOW_PROTOCOL": ""}
+
+
 def _probe_lean_version(
     lake: str,
     lean_dir: Path,
     *,
     timeout: int = 120,
 ) -> tuple[str, str]:
-    """Record the exact compiler identity used by ``lake env lean``."""
+    """Record the compiler identity in the pinned Lake environment."""
     try:
         completed = run_process_group(
-            [lake, "env", "lean", "--version"],
+            [lake, *_LAKE_OPTIONS, "env", "lean", "--version"],
             cwd=lean_dir,
-            env=subprocess_env(lean_dir),
+            env=_audit_env(lean_dir),
             timeout=timeout,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         return "", f"cannot identify resolved Lean compiler: {exc}"
-    output = ((completed.stdout or "") + (completed.stderr or "")).strip()
+    output = "\n".join((completed.stdout or "", completed.stderr or "")).strip()
     first_line = output.splitlines()[0] if output else ""
+    if diagnostic := _ERROR_RE.search(output) or _WARNING_RE.search(output):
+        return "", f"cannot identify resolved Lean compiler: {diagnostic[0][:1024]}"
     if completed.returncode != 0 or not first_line:
         return "", "resolved Lean compiler did not report a version"
     return first_line, ""
@@ -442,11 +540,17 @@ def _failed_result(
 def run_formalism_audit(
     project_root: Path, *, timeout: int = 300
 ) -> FormalismAuditResult:
-    """Run the pinned Lean declaration probe and reject warnings or `sorryAx`."""
+    """Build imports and check declarations with a timeout per subprocess.
+
+    The version query is capped at 120 seconds. The import build and probe
+    share one Lake invocation with the full requested timeout.
+    """
     root = Path(project_root)
-    source_digest = _source_digest(root)
+    source_digest, owner_error = _source_binding(root)
     probe, primary, evidence = build_formalism_probe(root)
     declarations = tuple(dict.fromkeys((*primary, *evidence)))
+    if owner_error:
+        return _failed_result(root, declarations, evidence, owner_error)
     aggregate_drift = fep_all_projection_drift(root)
     if aggregate_drift:
         return _failed_result(
@@ -462,12 +566,14 @@ def run_formalism_audit(
             evidence,
             "formal composition aggregate is stale",
         )
+    if import_error := _local_import_error(root):
+        return _failed_result(root, declarations, evidence, import_error)
     drift = formal_projection_drift(root)
     if drift:
         return _failed_result(
             root, declarations, evidence, "formal Lean workspace projection is stale"
         )
-    lean_dir = root / "lean"
+    lean_dir = (root / "lean").absolute()
     lake = find_executable("lake", lean_dir)
     if lake is None:
         return _failed_result(
@@ -481,7 +587,17 @@ def run_formalism_audit(
             evidence,
             "resolved Mathlib revision is unavailable from lake-manifest.json",
         )
-    lean_version, version_error = _probe_lean_version(lake, lean_dir)
+    mathlib_ready, reason = _check_mathlib_built(root)
+    if not mathlib_ready:
+        return _failed_result(
+            root,
+            declarations,
+            evidence,
+            f"Mathlib prerequisite unavailable. Run fep-formal setup first. {reason}",
+        )
+    lean_version, version_error = _probe_lean_version(
+        lake, lean_dir, timeout=min(timeout, 120)
+    )
     if version_error:
         return _failed_result(
             root,
@@ -500,45 +616,49 @@ def run_formalism_audit(
         )
 
     sketches = lean_dir / "FepSketches"
-    sketches.mkdir(parents=True, exist_ok=True)
-    fd, raw_path = tempfile.mkstemp(
-        prefix="formalism_audit_", suffix=".lean", dir=sketches
-    )
-    probe_path = Path(raw_path)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(probe)
-        try:
+        sketches.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(
+            prefix="formalism_audit_", dir=sketches
+        ) as scratch:
+            probe_path = Path(scratch) / "Probe.lean"
+            probe_path.write_text(probe, encoding="utf-8")
+            # Pinned Lake's `lean` builds the actual import closure before
+            # spawning Lean with the resulting module setup. Lake hashes the
+            # source text and import traces on each run. Never use `--old`,
+            # which permits a timestamp-only fallback on a trace mismatch.
             completed = run_process_group(
-                [lake, "env", "lean", str(probe_path.relative_to(lean_dir))],
+                [lake, *_LAKE_OPTIONS, "lean", str(probe_path.relative_to(lean_dir))],
                 cwd=lean_dir,
-                env=subprocess_env(lean_dir),
+                # Keep Lake's temporary --setup file with our probe.
+                env={**_audit_env(lean_dir), "TMPDIR": scratch},
                 timeout=timeout,
                 check=False,
             )
-            output = "\n".join((completed.stdout or "", completed.stderr or ""))
-            returncode = completed.returncode
-            failure_reason = ""
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            output = str(exc)
-            returncode = 124 if isinstance(exc, subprocess.TimeoutExpired) else 126
-            failure_reason = str(exc)
-    finally:
-        probe_path.unlink(missing_ok=True)
+        output = "\n".join((completed.stdout or "", completed.stderr or ""))
+        returncode = completed.returncode
+        failure_reason = ""
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        output = ""
+        returncode = 124 if isinstance(exc, subprocess.TimeoutExpired) else 126
+        failure_reason = f"Lean import build or declaration probe failed: {exc}"
 
     warnings = tuple(_WARNING_RE.findall(output))
-    errors = tuple(_ERROR_RE.findall(output))
-    if (returncode != 0 or errors) and not failure_reason:
-        failure_reason = (
-            f"Lean declaration probe failed: {errors[0]}"
-            if errors
-            else "Lean declaration probe failed without a reported Lean error"
-        )
+    error = _ERROR_RE.search(output)
+    probe_succeeded = returncode == 0 and error is None
+    if not probe_succeeded and not failure_reason:
+        detail = error[0] if error else output.strip().partition("\n")[0]
+        detail = detail[:1024] or f"exit status {returncode}"
+        failure_reason = f"Lean import build or declaration probe failed: {detail}"
     sorry_ax = "sorryAx" in output
-    axiom_map, axiom_parse_errors = parse_axiom_output(
-        output,
-        expected=declarations,
-    )
+    # A failed build may never have started the probe. Its logs cannot supply
+    # axiom evidence, even if they contain plausible #print output.
+    axiom_map: dict[str, tuple[str, ...]] = {}
+    axiom_parse_errors: tuple[str, ...] = ()
+    if probe_succeeded:
+        axiom_map, axiom_parse_errors = parse_axiom_output(
+            output, expected=declarations
+        )
     axiom_output = _canonical_axiom_output(declarations, axiom_map)
     unapproved_axioms = tuple(
         sorted(
@@ -552,13 +672,13 @@ def run_formalism_audit(
     )
     declaration_evidence = _declaration_records(
         root,
-        probe_succeeded=returncode == 0 and not errors,
+        probe_succeeded=probe_succeeded,
         axiom_map=axiom_map,
         sorry_ax_detected=sorry_ax,
     )
     declarations_resolved = sum(record.resolved for record in declaration_evidence)
     if not failure_reason and (
-        source_digest != _source_digest(root)
+        _source_binding(root) != (source_digest, "")
         or fep_all_projection_drift(root)
         or formal_projection_drift(root)
         or tuple(row.declaration for row in declaration_evidence) != declarations
@@ -667,7 +787,8 @@ def _audit_payload_errors(payload: dict[str, object], root: Path) -> tuple[str, 
         aggregate_drift = fep_all_projection_drift(root)
         composition_aggregate_drift = formal_aggregate_drift(root)
         resource_drift = formal_projection_drift(root)
-        live_source_digest = _source_digest(root)
+        import_error = _local_import_error(root)
+        live_source_digest, owner_error = _source_binding(root)
         live_toolchain = _toolchain(root)
         live_mathlib_revision = _mathlib_revision(root)
         declarations, source_map = _declaration_sources(root)
@@ -680,6 +801,10 @@ def _audit_payload_errors(payload: dict[str, object], root: Path) -> tuple[str, 
         return (f"live formalism owners cannot be loaded: {exc}",)
 
     errors: list[str] = []
+    if owner_error:
+        errors.append(owner_error)
+    if import_error:
+        errors.append(import_error)
     if payload.keys() != {field.name for field in fields(FormalismAuditResult)}:
         errors.append("receipt fields do not match the formalism audit schema")
     for name in (
