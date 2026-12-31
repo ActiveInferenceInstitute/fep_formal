@@ -830,7 +830,9 @@ def test_cli_refuses_unrelated_preloaded_gnn_without_evicting_it(
     assert (receipt.read_bytes(), receipt.stat().st_mtime_ns) == before
 
 
-@pytest.mark.parametrize("missing", ["root", "extractor", "schema", "dependency"])
+@pytest.mark.parametrize(
+    "missing", ["root", "extractor", "entrypoint", "schema", "dependency"]
+)
 def test_cli_selected_source_import_failure_is_structured_and_read_only(
     tmp_path: Path,
     gnn_stub: Path,
@@ -847,6 +849,8 @@ def test_cli_selected_source_import_failure_is_structured_and_read_only(
         selected = tmp_path / "absent-selected-source"
     elif missing == "extractor":
         extractor.unlink()
+    elif missing == "entrypoint":
+        extractor.write_text("extract_pomdp_from_file = None\n")
     elif missing == "schema":
         (gnn_stub / "src/gnn/schema/__init__.py").unlink()
     else:
@@ -874,12 +878,51 @@ def test_cli_selected_source_import_failure_is_structured_and_read_only(
     assert payload["status"] == "error"
     if missing == "dependency":
         assert "group17_missing_extractor_dependency" in payload["failure_reason"]
+    elif missing == "entrypoint":
+        assert (
+            payload["failure_reason"]
+            == "selected GNN extractor has no extract_pomdp_from_file"
+        )
     else:
         assert "selected GNN" in payload["failure_reason"]
     assert {
         path: (path.read_bytes(), path.stat().st_mtime_ns) for path in protected
     } == before
     assert sys.path == previous_path
+
+
+def test_extractor_cannot_change_the_private_snapshot_and_publish_a_receipt(
+    tmp_path: Path, gnn_stub: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    document = _write_document(tmp_path, "finite.md", FINITE_DOCUMENT)
+    receipt = tmp_path / "receipt.json"
+    receipt.write_bytes(b"earlier result\n")
+    protected = (document, receipt)
+    before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in protected]
+    extractor = gnn_stub / "src/gnn/extract/pomdp_extractor.py"
+    with extractor.open("a") as stream:
+        stream.write(
+            "\n_original = extract_pomdp_from_file\n"
+            "def extract_pomdp_from_file(file_path, *, strict_validation=False):\n"
+            "    result = _original(file_path, strict_validation=strict_validation)\n"
+            "    file_path.chmod(0o600)\n"
+            "    file_path.write_bytes(b'changed after parsing')\n"
+            "    return result\n"
+        )
+
+    assert (
+        cli.run(
+            tmp_path,
+            _cli_namespace(
+                gnn_stub, "--document", str(document), "--receipt", str(receipt)
+            ),
+        )
+        == 1
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "error"
+    assert payload["failure_reason"] == "captured document changed during extraction"
+    assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in protected] == before
 
 
 @pytest.mark.parametrize("restore_original", [False, True])

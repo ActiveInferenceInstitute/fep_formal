@@ -172,6 +172,26 @@ def test_explicit_cli_pin_records_each_real_checkout_head(
     assert operations.check_sources(root, gnn, pin) == []
 
 
+def test_pin_refuses_unborn_checkout_without_replacing_prior_pin(
+    git_pair: tuple[Path, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root, gnn = git_pair
+    operations.pin_sources(root, gnn)
+    pin = root / operations.PIN
+    before = pin.read_bytes(), pin.stat().st_mtime_ns
+    unborn = tmp_path / "without commits"
+    subprocess.run(["git", "init", "-q", "--template=", str(unborn)], check=True)
+
+    assert run(root, _arguments(unborn, "pin")) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {
+        "status": "error",
+        "failure_reason": f"cannot inspect Git checkout at {unborn}: rev-parse failed",
+        "details": {},
+    }
+    assert (pin.read_bytes(), pin.stat().st_mtime_ns) == before
+
+
 @pytest.mark.parametrize("nested", ["fep", "gnn"])
 def test_live_operations_reject_a_snapshot_inside_another_checkout(
     git_pair: tuple[Path, Path], tmp_path: Path, nested: str
@@ -292,6 +312,17 @@ def test_staged_sources_require_integer_schema_without_invoking_git(
     receipt = operations.certificate_receipt(root, gnn, result_file(root))
     assert operations.validate_certificate(root, gnn, receipt) == []
     receipt["source_pin"]["schema_version"] = schema
+    assert operations.validate_certificate(root, gnn, receipt) == [
+        "certificate source pin mismatch"
+    ]
+
+
+@pytest.mark.parametrize("invalid", [None, [], "1"])
+def test_certificate_refuses_non_object_pin_before_reading_results(
+    pair: tuple[Path, Path], invalid: object
+) -> None:
+    root, gnn = pair
+    receipt = {"source_pin": invalid}
     assert operations.validate_certificate(root, gnn, receipt) == [
         "certificate source pin mismatch"
     ]

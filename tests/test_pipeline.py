@@ -57,20 +57,27 @@ def test_real_catalogue_writes_only_the_private_project(
     assert report_source_digest(catalogue_project) == report_source_digest(PROJ)
     assert not (catalogue_project / ".git").exists()
     assert not (catalogue_project / "lean/.lake").exists()
-    assert {
+    copied_specs = {
         path.relative_to(catalogue_project).as_posix()
         for path in (catalogue_project / "specs").rglob("*")
         if path.is_file()
-    } == {
+    }
+    assert copied_specs == {
         "specs/geo-infer-notation-bridge/check_geo_notation_bridge.py",
         "specs/gnn-bridge-q6-activeinference-artifact/skeleton/canonical_bool_runner.jl.in",
         "specs/lean-workspace/test_workspace.py",
         "specs/lean-workspace/workspace.py",
         "specs/ontology-bridge/fixtures/formal-exchange.json",
         "specs/ontology-bridge/links.yaml",
+        "specs/ontology-bridge/read_trace.py",
         "specs/ontology-bridge/replay.py",
         "specs/openai-math-methods/positioning.yaml",
     }
+    for relative in copied_specs:
+        private = catalogue_project / relative
+        source = PROJ / relative
+        assert not private.is_symlink() and not private.samefile(source)
+        assert private.read_bytes() == source.read_bytes()
     variables = catalogue_project / "docs/manuscript/manuscript_vars.yaml"
     appendix = catalogue_project / "docs/manuscript/09z_unified_formalism_catalogue.md"
     assert not variables.exists()
