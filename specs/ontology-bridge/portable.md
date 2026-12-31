@@ -62,6 +62,22 @@ Each is `log(ratio) / denominator` nats for one policy and one future step.
 Query `--declaration FEP.GeneralizedInference.common_future_minimum` for
 `joint_policy`, a two-policy comparison with a habit prior from FEP_Formal.
 
+## Bind GNN model annotations
+
+A GNN document's `ActInfOntologyAnnotation` section can be joined through
+the same verified pair. From the FEP_Formal checkout, run:
+
+```sh
+python3 -m specs.ontology-bridge.annotations path/to/model.md . \
+  --expect-sha256 "$TRACE_SHA256" [--gnn-root /path/to/GNN]
+```
+
+The report lists every variable with its exact label status, linked term
+and FEP declarations. With `--gnn-root`, it also verifies the GNN checkout's
+pinned ontology bridge and reports label drift. See the
+[annotation-evidence section](README.md#bind-a-gnn-documents-ontology-annotations)
+for the status and read-only boundaries.
+
 ## Check the structure in another language
 
 Use the [trace schema](ontology-trace-v1.schema.json) with a JSON Schema

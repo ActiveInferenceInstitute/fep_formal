@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FEP_Formal GNN annotation evidence v1",
+  "description": "Portable report binding ActInfOntologyAnnotation variables in one GNN Markdown document to reviewed ontology terms, FEP_Formal declarations and optionally a GNN ontology-bridge pin. Use specs/ontology-bridge/annotations.py with a trusted trace SHA-256 to verify the pair and parse the document.",
+  "type": "object",
+  "required": [
+    "schema", "document", "trace_sha256", "exchange_sha256", "bindings_sha256",
+    "release", "gnn_revision", "counts", "annotations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "fep-formal/gnn-annotation-evidence/v1"},
+    "document": {
+      "type": "object",
+      "required": ["name", "size", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "[^/\\\\]+"},
+        "size": {"type": "integer", "minimum": 1, "maximum": 4194304},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "trace_sha256": {"$ref": "#/$defs/sha256"},
+    "exchange_sha256": {"$ref": "#/$defs/sha256"},
+    "bindings_sha256": {"$ref": "#/$defs/sha256"},
+    "release": {"const": "v5"},
+    "gnn_revision": {"type": "string", "pattern": "^[0-9a-f]{40}(?![\\s\\S])"},
+    "counts": {
+      "type": "object",
+      "required": [
+        "annotations", "linked", "outside-selection", "unresolved", "absent",
+        "not-declared", "distinct_declarations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {"type": "integer", "minimum": 1},
+        "linked": {"type": "integer", "minimum": 0},
+        "outside-selection": {"type": "integer", "minimum": 0},
+        "unresolved": {"type": "integer", "minimum": 0},
+        "absent": {"type": "integer", "minimum": 0},
+        "not-declared": {"type": "integer", "minimum": 0},
+        "distinct_declarations": {"type": "integer", "minimum": 0}
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/annotation"}
+    },
+    "gnn_pin": {
+      "type": "object",
+      "required": [
+        "commit", "release", "bridge_sha256", "pin_sha256", "source_sha256",
+        "export_sha256", "source_matches_reviewed_exchange",
+        "export_matches_reviewed_exchange", "pinned_declared_labels",
+        "pinned_resolved_labels", "verified", "errors",
+        "annotation_consistency", "consistency_counts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "commit": {"type": ["string", "null"]},
+        "release": {"type": ["string", "null"]},
+        "bridge_sha256": {"$ref": "#/$defs/sha256"},
+        "pin_sha256": {"$ref": "#/$defs/sha256"},
+        "source_sha256": {"type": ["string", "null"]},
+        "export_sha256": {"type": ["string", "null"]},
+        "source_matches_reviewed_exchange": {"type": "boolean"},
+        "export_matches_reviewed_exchange": {"type": "boolean"},
+        "pinned_declared_labels": {"type": "integer", "minimum": 1},
+        "pinned_resolved_labels": {"type": "integer", "minimum": 0},
+        "verified": {"type": "boolean"},
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "annotation_consistency": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/consistency"}
+        },
+        "consistency_counts": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "status": {
+      "enum": ["linked", "outside-selection", "unresolved", "absent", "not-declared"]
+    },
+    "declaration": {
+      "type": "object",
+      "required": [
+        "name", "source_owner", "source_line", "owner_sha256",
+        "statement_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "source_owner": {"type": "string", "pattern": "^src/fep_formal/formal/.+\\.lean(?![\\s\\S])"},
+        "source_line": {"type": "integer", "minimum": 1},
+        "owner_sha256": {"$ref": "#/$defs/sha256"},
+        "statement_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": [
+        "variable", "label", "status", "term_id", "selected", "role", "scope",
+        "topics", "declarations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "variable": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "status": {"$ref": "#/$defs/status"},
+        "term_id": {
+          "anyOf": [
+            {"type": "null"},
+            {"type": "string", "pattern": "^term-[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"}
+          ]
+        },
+        "selected": {"type": "boolean"},
+        "role": {
+          "anyOf": [
+            {"type": "null"},
+            {"enum": ["component", "convention", "boundary", "specialization"]}
+          ]
+        },
+        "scope": {"type": ["string", "null"]},
+        "topics": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^fep-[0-9]{3}(?![\\s\\S])"}
+        },
+        "declarations": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/declaration"}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "linked"}}},
+          "then": {
+            "properties": {
+              "term_id": {"type": "string"},
+              "selected": {"const": true},
+              "scope": {"type": "string", "minLength": 1},
+              "declarations": {"minItems": 1}
+            }
+          },
+          "else": {
+            "properties": {
+              "selected": {"const": false},
+              "role": {"type": "null"},
+              "scope": {"type": "null"},
+              "topics": {"maxItems": 0},
+              "declarations": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    },
+    "consistency": {
+      "type": "object",
+      "required": [
+        "variable", "label", "reviewed_status", "reviewed_term_id",
+        "gnn_status", "gnn_term_id", "comparison"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "variable": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "reviewed_status": {"$ref": "#/$defs/status"},
+        "reviewed_term_id": {"type": ["string", "null"]},
+        "gnn_status": {"enum": ["resolved", "unresolved", "not-declared"]},
+        "gnn_term_id": {"type": ["string", "null"]},
+        "comparison": {
+          "enum": ["agree", "conflict", "stale-unresolved", "missing-from-gnn"]
+        }
+      }
+    }
+  }
+}

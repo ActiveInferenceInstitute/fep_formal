@@ -833,6 +833,34 @@ authenticate who ran Lean or establish that an ontology definition is
 equivalent to a formal statement. Run the audit yourself to obtain fresh
 compiler evidence.
 
+### Bind a GNN document's ontology annotations
+
+A GNN Markdown document can name ontology labels in its
+`ActInfOntologyAnnotation` section. The annotation-evidence reader joins
+those variables through the reviewed exchange and trace without executing
+GNN or FEP code:
+
+```sh
+python3 -B -m specs.ontology-bridge.annotations path/to/model.md \
+  docs/mathematical-positioning --expect-sha256 "$TRACE_SHA256" \
+  --gnn-root /path/to/Generalized_Notation_Notation
+```
+
+The parser accepts one canonical `ActInfOntologyAnnotation` heading (with
+GNN's whitespace-collapsed heading rule), drops inline `#` comments,
+normalizes the `pi` alias to `π`, and rejects malformed lines and duplicate
+variables. Each label is classified as `linked`, `outside-selection`,
+`unresolved`, `absent` or `not-declared` using the same exchange and policy
+rules as `read_trace.py`. A linked record carries the ontology term, its
+scope and topics, and the exact FEP declarations with source coordinates,
+owner digests and statement hashes. The optional `--gnn-root` flag verifies
+the checkout's `src/gnn/ontology` copy and pin and compares each annotation
+label with the reviewed exchange; a stale pinned spelling is reported as
+`stale-unresolved`. The JSON structure is
+[gnn-annotation-evidence-v1.schema.json](gnn-annotation-evidence-v1.schema.json).
+The check is read-only and does not certify the GNN renderer or prove that a
+document's variable is semantically equivalent to a term.
+
 ### Check the examples in Lean
 
 The serial tests build on the Lean workspace and import the public
