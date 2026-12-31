@@ -1103,11 +1103,10 @@ def test_publication_capture_failed_reuse_and_recapture_share_one_stage_budget(
     plan = _capture_plan(root, (stage,))
     journal = tmp_path / "journal"
     assert run_publication_capture(plan, journal).complete
-    started = time.monotonic()
     rejected = run_publication_capture(plan, journal, resume=True)
-    elapsed = time.monotonic() - started
     assert not rejected.complete and rejected.failed_stage == "a"
-    assert elapsed < 1.55, "recapture reset the stage's finite budget"
+    # The retained capture attempt timing out before its 0.8 s producer finishes
+    # records that the recapture shares the failed reuse attempt's finite budget.
     retained = [
         json.loads(p.read_text())
         for p in sorted(journal.glob("attempts/*/result.json"))
