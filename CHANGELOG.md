@@ -12,6 +12,12 @@
   borrowed from an enclosing checkout during a live GNN pin.
 - Check probability totals and compute diagnostic residuals before rounding.
   Preserve small positive masses and accept equivalent bounded log products.
+- Require HTTPS for remote Hermes and Prove2me endpoints and block redirects.
+  Preserve explicit Lean module imports, count proof holes outside comments
+  and literals, and require warning-free catalog verification by default.
+- Derive the front matter from the validated manuscript edition, clarify
+  historical Q7 custody, and correct the citation abstract and published
+  InstituteOS tag. Honor the release bundle timestamp on build and check.
 
 - Count direct [topic imports](docs/formalism-coverage.md#mathlib-support-surface)
   by namespace. [Coverage schema 5](docs/development/testing.md) separates

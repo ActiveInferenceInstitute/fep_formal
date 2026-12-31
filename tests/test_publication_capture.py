@@ -18,6 +18,7 @@ import pytest
 import yaml
 
 from fep_formal.output import release_bundle as bundle_module
+from tests._support.process_state import assert_stopped
 from tests._support.release_bundle import (
     _capture_plan,
     _capture_stage,
@@ -552,16 +553,9 @@ def test_publication_capture_deadline_reaps_real_child_and_grandchild(
     )
     assert time.monotonic() - started < 4
     assert not outcome.complete and "deadline" in outcome.errors[0]
-    for pid in json.loads(pidfile.read_text()):
-        state = subprocess.run(
-            ["ps", "-o", "stat=", "-p", str(pid)],
-            capture_output=True,
-            text=True,
-            check=False,
-        ).stdout.strip()
-        assert not state or state.startswith("Z"), (
-            f"owned descendant still running: {pid} {state}"
-        )
+    child, grandchild = json.loads(pidfile.read_text())
+    deadline = min(started + 4, time.monotonic() + 1)
+    assert_stopped(child, grandchild, deadline=deadline)
     attempt = tmp_path / "journal/attempts/000001-a"
     assert "capture started" in (attempt / "stdout.log").read_text()
     assert json.loads((attempt / "result.json").read_text())["timed_out"] is True

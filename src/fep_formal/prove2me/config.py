@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from fep_formal._paths import FepFormalError
+from fep_formal._paths import FepFormalError, _provider_endpoint
 
 DEFAULT_BASE_URL = "https://prove2.me/api/v1"
 ENV_VAR = "PROVE2ME_API_KEY"
@@ -77,6 +77,15 @@ class Prove2meConfig:
     base_url: str = DEFAULT_BASE_URL
     api_key: str = ""
 
+    def __post_init__(self) -> None:
+        self._validated_base_url()
+
+    def _validated_base_url(self) -> str:
+        try:
+            return _provider_endpoint(self.base_url).geturl()
+        except ValueError as exc:
+            raise Prove2meConfigError(str(exc)) from None
+
     def __repr__(self) -> str:
         return (
             f"Prove2meConfig(base_url={self.base_url!r}, "
@@ -117,7 +126,7 @@ class Prove2meConfig:
         resolved_key = _first_non_empty(api_key, env_map.get(ENV_VAR))
         if resolved_key is not None:
             return cls(
-                base_url=base_url if base_url else DEFAULT_BASE_URL,
+                base_url=base_url if base_url is not None else DEFAULT_BASE_URL,
                 api_key=resolved_key,
             )
 
@@ -144,7 +153,7 @@ class Prove2meConfig:
             )
 
         return cls(
-            base_url=base_url if base_url else DEFAULT_BASE_URL,
+            base_url=base_url if base_url is not None else DEFAULT_BASE_URL,
             api_key=resolved_key,
         )
 

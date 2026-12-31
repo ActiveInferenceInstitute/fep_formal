@@ -92,7 +92,8 @@ _REQUIRED_JOB_STEPS = {
     ),
 }
 #: InstituteOS sidecar: ``repo.description`` names ``Release vX.Y.Z`` and the
-#: date; ``meta.updated`` carries the release date.
+#: date. ``meta.updated`` carries the release date. The published tag advances
+#: only after release readback, independently of the prepared version.
 SIDECAR = ".aii/config.yaml"
 _CONSTANTS = "src/fep_formal/output/release_bundle/_constants.py"
 _RELEASE_INPUTS = (
@@ -299,7 +300,9 @@ def _heading(release: Release) -> str:
     return f"## {release.version} — {release.date}"
 
 
-def _metadata(read: Callable[[str], str]) -> tuple[Release, list[str], str]:
+def _metadata(
+    read: Callable[[str], str], *, published_tag: str | None = None
+) -> tuple[Release, list[str], str]:
     versions, dates = _read_versions(read), _read_dates(read)
     release = _release(versions, dates)
     errors = [
@@ -312,6 +315,21 @@ def _metadata(read: Callable[[str], str]) -> tuple[Release, list[str], str]:
         for source, value in dates.items()
         if value != release.date
     ]
+    abstract = _nested(_yaml(read("CITATION.cff")), "abstract") or ""
+    for version in re.findall(
+        r"\bv?(\d+\.\d+\.\d+)\s+implementation\b", abstract, re.IGNORECASE
+    ):
+        if version != release.version:
+            errors.append(
+                f"CITATION.cff abstract names a stale implementation {version}"
+            )
+    tag = _nested(_yaml(read(SIDECAR)), "provenance", "current_release")
+    if not tag or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        errors.append(f"{SIDECAR} provenance.current_release must be a vX.Y.Z tag")
+    elif published_tag is not None and tag != published_tag:
+        errors.append(
+            f"{SIDECAR} provenance.current_release {tag!r} != published tag {published_tag!r}"
+        )
     manifests = {
         path: tomllib.loads(read(path))
         for path in ("pyproject.toml", "compat/fep-lean/pyproject.toml")
@@ -771,11 +789,18 @@ def main(argv: list[str] | None = None) -> int:
         help="rewrite the version in every gated file (requires --date), then exit",
     )
     parser.add_argument("--date", metavar="YYYY-MM-DD", help="release date for --bump")
+    parser.add_argument(
+        "--published-tag",
+        metavar="vX.Y.Z",
+        help="compare the sidecar with the independently verified latest published tag",
+    )
     parser.add_argument("--notes", type=Path, help="write the release notes here")
     parser.add_argument("--json", action="store_true", help="print a JSON report")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.bump or args.date:
+        if args.published_tag is not None:
+            parser.error("--published-tag checks publication separately from --bump")
         if not (args.bump and args.date):
             parser.error("--bump and --date must be given together")
         try:
@@ -799,7 +824,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         sha = _clean_head(root) if args.hosted else None
         read = _pinned_reader(root, sha) if sha is not None else _text_reader(root)
-        release, errors, changelog = _metadata(read)
+        release, errors, changelog = _metadata(read, published_tag=args.published_tag)
     except _HostedEvidenceError as exc:
         errors = [str(exc)]
     except (OSError, UnicodeError, tomllib.TOMLDecodeError, yaml.YAMLError) as exc:

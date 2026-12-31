@@ -149,5 +149,5 @@ exact_formulas: F = exp(-1); Q = 1 - exp(-2)  # recorded verbatim per contract v
 projection_tool: specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py (bridge P4b, contract v0.2)
 target_syntax: GNN v1 (docs/gnn/gnn_syntax.md v1.1 surface)
 rounding_policy: contract v0.2: terminating decimals emit exactly; non-terminating exact Lean reals emit as float64 (shortest round-trip repr) with the exact formula recorded verbatim in provenance; consumers treat the float as an approximation, never as the Lean value
-source_owners_sha256: 02234e04176421e5699baf5770853b46c85fd73f6a3c2197255b1609763ddb9c
+source_owners_sha256: d89ca777daa3902df354355104a87630618bb4c0b049c5c8b89f3f67bc9bfbfd
 pipeline_owners_sha256: e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8

@@ -167,6 +167,18 @@ def test_repository_metadata_agrees_on_one_release() -> None:
             "manuscript",
         ),
         ("config/settings.yaml", "  version: ", "  version: 0.0.1 #", "settings"),
+        (
+            "CITATION.cff",
+            "This implementation",
+            "The 0.0.1 implementation",
+            "abstract names a stale implementation",
+        ),
+        (
+            ".aii/config.yaml",
+            "current_release: v",
+            "current_release: ",
+            "current_release",
+        ),
         (".aii/config.yaml", "Release v", "Release v0.0.", ".aii"),
         (".aii/config.yaml", "updated: '", "updated: '1999-01-01' #", ".aii"),
     ],
@@ -182,6 +194,29 @@ def test_any_metadata_drift_is_reported(
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
     errors = check.metadata_errors(root)
     assert errors and any(message in error for error in errors)
+
+
+def test_published_tag_is_checked_separately_from_preparation(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    check = _module()
+    root = _copy_sources(tmp_path)
+    sidecar = root / ".aii/config.yaml"
+    published = yaml.safe_load(sidecar.read_text())["provenance"]["current_release"]
+    args = ["--root", str(root), "--published-tag", published]
+    assert check.main(args) == 0
+    original = sidecar.read_text()
+    sidecar.write_text(
+        original.replace(f"current_release: {published}", "current_release: v0.0.1")
+    )
+    assert check.main(args) == 1
+    assert "provenance.current_release" in capsys.readouterr().err
+    sidecar.write_text(original)
+    check.bump(root, "9.8.7", "2031-02-03")
+    assert (
+        yaml.safe_load(sidecar.read_text())["provenance"]["current_release"]
+        == published
+    )
 
 
 def test_missing_changelog_section_is_reported(tmp_path: Path) -> None:

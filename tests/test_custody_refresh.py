@@ -54,6 +54,7 @@ from tests._support.custody_fixture_knobs import (
     spec_path,
     stage_specs,
 )
+from tests._support.process_state import assert_stopped
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VERIFY_SET_KEYS = frozenset(
@@ -2215,7 +2216,6 @@ def test_cli_resume_requires_a_reason(
 @pytest.mark.skipif(os.name != "posix", reason="process groups are POSIX")
 def test_run_timeout_reaps_grandchild_and_reports_failure(tmp_path: Path) -> None:
     """A timed-out verify command fails closed and leaves no descendant alive."""
-    import subprocess
     import sys
     import time
 
@@ -2240,17 +2240,4 @@ def test_run_timeout_reaps_grandchild_and_reports_failure(tmp_path: Path) -> Non
     assert "timed out" in result["tail"]
     assert marker.is_file()
     pid = json.loads(marker.read_text())
-    deadline = time.monotonic() + 3
-    state = "alive"
-    while time.monotonic() < deadline:
-        state = subprocess.run(
-            ["/bin/ps", "-o", "stat=", "-p", str(pid)],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=5,
-        ).stdout.strip()
-        if not state or state.startswith("Z"):
-            break
-        time.sleep(0.05)
-    assert not state or state.startswith("Z"), f"grandchild survived: {pid}"
+    assert_stopped(pid, deadline=time.monotonic() + 3, interval=0.05, wait=True)

@@ -11,7 +11,7 @@
 | Maturity | `released` |
 | Steward | Active Inference Institute |
 | Default branch | `main` |
-| Current release | v2.1.0 |
+| Current release | v2.6.0 |
 | License | `CC-BY-4.0` |
 | Citation | Active Inference Institute — fep_formal. |
 

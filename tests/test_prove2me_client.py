@@ -19,6 +19,7 @@ import threading
 import time
 import urllib.error
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -35,6 +36,7 @@ from fep_formal.prove2me.config import (
     Prove2meAPIError,
     Prove2meAuthError,
     Prove2meConfig,
+    Prove2meConfigError,
     Prove2meTimeoutError,
     Prove2meTransportError,
 )
@@ -363,6 +365,50 @@ def test_transport_exception_text_redacts_token(
 # ── real urllib transport over loopback ──────────────────────────────────────
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://api.example.invalid/api/v1",
+        "http://localhost.example.invalid/api/v1",
+        "https://user:synthetic-url-secret@example.invalid",
+        "https://example.invalid/api/v1?key=synthetic-url-secret",
+        "https://example.invalid/api/v1#synthetic-url-secret",
+        "https://example.invalid:synthetic-url-secret/api/v1",
+        "file:///synthetic-url-secret",
+    ],
+)
+def test_unsafe_base_rejected_at_load_and_before_exchange(
+    url: str, tmp_path: Path
+) -> None:
+    with pytest.raises(Prove2meConfigError, match="HTTPS") as exc:
+        Prove2meConfig.load(api_key=FAKE_KEY, base_url=url, env={}, home=tmp_path)
+    assert FAKE_KEY not in str(exc.value)
+    assert "synthetic-url-secret" not in str(exc.value)
+    with pytest.raises(Prove2meConfigError):
+        Prove2meConfig(base_url=url, api_key=FAKE_KEY)
+
+    transport = FakeTransport()
+    cfg = Prove2meConfig(api_key=FAKE_KEY)
+    client = Prove2meClient(cfg, transport=transport)
+    cfg.base_url = url
+    with pytest.raises(Prove2meConfigError):
+        client.whoami()
+    assert not transport.requests
+
+
+def test_bearer_request_does_not_follow_redirects(httpserver: HTTPServer) -> None:
+    httpserver.expect_request("/api/v1/agent/refresh", method="POST").respond_with_json(
+        {"access_token": FAKE_TOKEN, "expires_at": time.time() + 3600}
+    )
+    httpserver.expect_request("/api/v1/me", method="GET").respond_with_data(
+        "", status=302, headers={"Location": httpserver.url_for("/redirected")}
+    )
+    with pytest.raises(Prove2meAPIError) as exc:
+        Prove2meClient(_loopback_config(httpserver)).whoami()
+    assert exc.value.status_code == 302
+    assert len(httpserver.log) == 2
+
+
 def _loopback_config(httpserver: HTTPServer) -> Prove2meConfig:
     return Prove2meConfig(
         base_url=httpserver.url_for("/api/v1").rstrip("/"), api_key=FAKE_KEY
@@ -419,7 +465,7 @@ def test_http_error_body_is_read_in_worker_and_closed(
             "https://example.invalid", status, "error", None, body
         )
 
-    monkeypatch.setattr(client_module.urllib.request, "urlopen", fail)
+    monkeypatch.setattr(client_module.urllib.request.OpenerDirector, "open", fail)
     result = client_module._UrllibTransport().send(
         "GET", "https://example.invalid", {}, None, 2
     )
@@ -466,7 +512,7 @@ def test_oversized_http_error_body_obeys_response_cap(
             "https://example.invalid", 503, "error", None, body
         )
 
-    monkeypatch.setattr(client_module.urllib.request, "urlopen", fail)
+    monkeypatch.setattr(client_module.urllib.request.OpenerDirector, "open", fail)
     monkeypatch.setattr(client_module, "_MAX_RESPONSE_BYTES", 128)
     monkeypatch.setattr(client_module, "_MAX_RESPONSE_CHUNK", 32)
     with pytest.raises(Prove2meTransportError, match="response exceeds 128 bytes"):
@@ -505,7 +551,7 @@ def test_slow_http_error_body_obeys_wall_clock_and_closes_reader(
             "https://example.invalid", 503, "error", None, body
         )
 
-    monkeypatch.setattr(client_module.urllib.request, "urlopen", fail)
+    monkeypatch.setattr(client_module.urllib.request.OpenerDirector, "open", fail)
     before = time.monotonic()
     with pytest.raises(Prove2meTransportError, match="wall-clock timeout"):
         client_module._UrllibTransport().send(
@@ -539,7 +585,9 @@ def test_response_arriving_after_deadline_is_closed_without_reading(
                 "https://example.invalid", 503, "error", None, body
             )
 
-        monkeypatch.setattr(client_module.urllib.request, "urlopen", late_response)
+        monkeypatch.setattr(
+            client_module.urllib.request.OpenerDirector, "open", late_response
+        )
         try:
             with pytest.raises(Prove2meTransportError, match="wall-clock timeout"):
                 client_module._UrllibTransport().send(

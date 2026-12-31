@@ -502,6 +502,71 @@ class TestFallbackEnvironmentPolicy:
         assert e.value.__suppress_context__
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://api.example.invalid/v1",
+        "http://localhost.example.invalid/v1",
+        "http://127.0.0.1@api.example.invalid/v1",
+        "http://[::1]suffix/v1",
+        "http://api.anthropic.com/v1",
+        "https://example.invalid/?",
+        "https://example.invalid/#",
+        "https://example.invalid:65536/v1",
+        "https://user:synthetic-url-secret@example.invalid/v1",
+        "https://example.invalid/v1?key=synthetic-url-secret",
+        "https://example.invalid/v1#synthetic-url-secret",
+    ],
+)
+def test_hermes_rejects_unsafe_bases_before_sending(
+    url: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fep_formal.verification.environment import _check_hermes_credentials
+
+    monkeypatch.setenv("GAUSS_HOME", str(tmp_path))
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key")
+    monkeypatch.setenv("HERMES_API_BASE", url)
+    with pytest.raises(ValueError, match="HTTPS") as exc:
+        HermesConfig.from_settings(tmp_path, hydrate_environment=False)
+    assert "synthetic" not in str(exc.value)
+    ok, message = _check_hermes_credentials(tmp_path)
+    assert not ok and "synthetic" not in message
+
+    def unexpected_request(*args: object, **kwargs: object) -> None:
+        pytest.fail("invalid endpoint reached the transport")
+
+    monkeypatch.setattr(hermes.urllib.request, "Request", unexpected_request)
+    cfg = HermesConfig(api_key="synthetic-key")
+    client = HermesExplainer(cfg)
+    cfg.base_url = url
+    with pytest.raises(ValueError, match="HTTPS"):
+        cfg.runtime_policy()
+    with pytest.raises(ValueError, match="HTTPS"):
+        client._call_api([], cfg.model)
+    assert client.preflight() is False
+    assert not cfg.enabled
+
+
+@pytest.mark.parametrize(
+    "url", ["https://example.invalid/v1", "http://localhost:8080", "http://[::1]:8080"]
+)
+def test_hermes_permits_secure_and_loopback_bases(url: str) -> None:
+    assert HermesConfig(base_url=url).runtime_policy()["base_url"] == url
+
+
+def test_hermes_does_not_forward_credentials_on_redirect(
+    httpserver: HTTPServer,
+) -> None:
+    httpserver.expect_request("/chat/completions", method="POST").respond_with_data(
+        "", status=302, headers={"Location": httpserver.url_for("/redirected")}
+    )
+    cfg = HermesConfig(base_url=httpserver.url_for("/"), api_key="synthetic-key")
+    with pytest.raises(HermesAPIError) as exc:
+        HermesExplainer(cfg)._call_api([], cfg.model)
+    assert exc.value.status_code == 302
+    assert len(httpserver.log) == 1
+
+
 class TestKeyAffinityValidation:
     """Test that API key ↔ endpoint mismatches are caught."""
 

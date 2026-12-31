@@ -244,7 +244,10 @@ def _validate_manifest_payload(
     """Validate manifest claims and append diagnostics in their original order."""
     manifest_members: dict[str, dict[str, Any]] = {}
     if manifest is not None:
-        if manifest.get("source_date_epoch") != epoch:
+        if (
+            type(manifest.get("source_date_epoch")) is not int
+            or manifest["source_date_epoch"] != epoch
+        ):
             errors.append("manifest source_date_epoch differs from gzip mtime")
         if manifest.get("external_full_mode") != {
             "artifacts": [],
@@ -383,10 +386,13 @@ def validate_release_bundle(
     archive_path: Path,
     *,
     project_root: Path | None = None,
+    source_date_epoch: int | None = None,
     presentation: FormalismPresentation | None = None,
 ) -> ReleaseBundleValidation:
     """Validate archive structure, bytes, and optionally the live checkout.
 
+    An explicit ``source_date_epoch`` must match the gzip, tar and manifest
+    timestamps. With no expectation the archive supplies its own timestamp.
     Validation never extracts archive members.  Supplying ``project_root``
     additionally binds the archive to the current release inputs; that live
     comparison is implemented by the high-level builder below.  Supplying
@@ -396,6 +402,10 @@ def validate_release_bundle(
     archive = Path(archive_path)
     contents, members, epoch, read_errors = _read_archive(archive)
     errors = list(read_errors)
+    if source_date_epoch is not None and (
+        type(source_date_epoch) is not int or epoch != source_date_epoch
+    ):
+        errors.append("gzip mtime differs from requested source_date_epoch")
     names = tuple(member.name for member in members)
     if names != tuple(sorted(names)):
         errors.append("archive members must be lexically ordered")

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,7 @@ from fep_formal.output.release_bundle import (
     validate_release_bundle,
     write_publication_manuscript,
 )
+from scripts import build_release_bundle as bundle_cli
 from tests._support.release_bundle import (
     _valid_contents,
 )
@@ -203,6 +206,72 @@ def test_release_bundle_cli_exposes_output_and_nonmutating_check(
     assert check_result.returncode == 1
     assert "release bundle validation failed" in check_result.stdout
     assert not missing.exists()
+
+
+@pytest.mark.parametrize(
+    ("explicit", "ambient", "expected"),
+    [(1700000000, "42", 1700000000), (0, "42", 0), (None, "42", 42), (None, None, 0)],
+)
+def test_bundle_cli_epoch_controls_the_archive_and_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    explicit: int | None,
+    ambient: str | None,
+    expected: int,
+) -> None:
+    root = tmp_path / "checkout"
+    root.mkdir()
+    monkeypatch.setattr(
+        bundle_cli, "__file__", str(root / "scripts/build_release_bundle.py")
+    )
+    monkeypatch.setattr(bundle_module, "_base_prerequisite_errors", lambda _root: ())
+    monkeypatch.setattr(
+        bundle_module, "write_publication_manuscript", lambda *_a, **_kw: ()
+    )
+    monkeypatch.setattr(
+        bundle_module, "publication_manuscript_errors", lambda *_a, **_kw: ()
+    )
+    monkeypatch.setattr(bundle_module, "_project_members", lambda _root: ())
+    monkeypatch.setattr(
+        bundle_module,
+        "_archive_contents",
+        lambda _root, _members, *, epoch: _valid_contents({}, epoch=epoch),
+    )
+    if ambient is None:
+        monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    else:
+        monkeypatch.setenv("SOURCE_DATE_EPOCH", ambient)
+    archive = tmp_path / "bundle.tar.gz"
+    output = ["--output", str(archive)]
+    epoch_args = [] if explicit is None else ["--source-date-epoch", str(explicit)]
+    assert bundle_cli.main([*output, *epoch_args]) == 0
+    original = archive.read_bytes()
+    assert int.from_bytes(original[4:8], "little") == expected
+    with tarfile.open(archive, "r:gz") as tar:
+        assert {member.mtime for member in tar} == {expected}
+        manifest = tar.extractfile("MANIFEST.json")
+        assert manifest is not None
+        assert json.load(manifest)["source_date_epoch"] == expected
+
+    check = [*output, "--check", "--source-date-epoch"]
+    assert bundle_cli.main([*check, str(expected)]) == 0
+    assert bundle_cli.main([*check, str(expected + 1)]) == 1
+    assert bundle_cli.main([*output, "--check"]) == 0
+    assert archive.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--timeout", "1", "--output", "bundle.tar.gz"],
+        ["--source-date-epoch", "0", "--write-numerical-witnesses"],
+        ["--source-date-epoch", "0", "--run-python-acceptance"],
+    ],
+)
+def test_bundle_cli_rejects_inapplicable_options(arguments: list[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        bundle_cli.main(arguments)
+    assert exc.value.code == 2
 
 
 def test_public_builder_atomically_produces_identical_archives(

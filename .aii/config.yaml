@@ -60,7 +60,7 @@ artifacts:
   description: Changelog.
 provenance:
   license: CC-BY-4.0
-  current_release: v2.2.0
+  current_release: v2.6.0
   citation:
     doi: 10.5281/zenodo.19699233
     text: Active Inference Institute — fep_formal.
@@ -84,7 +84,7 @@ tasks:
 docs:
 - README.md
 - AGENTS.md
-- .aii/docs/INTEGRATION.md
+- docs/INTEGRATION.md
 - docs/README.md
 - docs/AGENTS.md
 schema: aii-sidecar/v1

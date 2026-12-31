@@ -7,7 +7,7 @@
     "specs/gnn-bridge-q7-continuous-ou-proof/fixtures/continuous_ou_jax.py": "07f34e713d5dff0addf17af90c45eb2cab925ee18a0d6b5b34b98a744519c8d0",
     "specs/gnn-bridge-q7-continuous-ou-proof/generate_probe.py": "22df4ee1f3a3bfee585fb3446070e55899803e1218ca32c154aeba1684479c91",
     "specs/gnn-bridge-q7-continuous-ou-proof/scaffold-serialization.md": "340f9c26ff7b80221af669fbf6b803f722a492c202a65edc4e47a59a77c15317",
-    "src/fep_formal/_paths.py": "0f2f2addcc8c73447226e8ed17d691501e5d8764dd8179660313c08a60833aa3",
+    "src/fep_formal/_paths.py": "005e4562a658e3f6bb217891a185a92492fdffd1ef41b0bf60d8cebe1ffe4207",
     "src/fep_formal/verification/_jsonutil.py": "8e389db30143881d795eecc8786df2ff5d9c21dd2fc1592e92e501991cee8e9d",
     "src/fep_formal/verification/gnn_continuous_artifact_proof.py": "bb34243661f0b1ab00a78ad4c02f9d62fcc9095fe3dc37c86f196a0ca6807b0d"
   },
@@ -205,7 +205,7 @@
         ]
       },
       "platform": "darwin",
-      "version": "3.11.18 (main, Nov 11 2026, 00:08:53) [Clang 23.1.3 ]",
+      "version": "3.11.18 (main, Dec 15 2026, 20:34:43) [Clang 23.1.3 ]",
       "version_info": [
         3,
         11,
@@ -402,7 +402,7 @@
         ]
       },
       "platform": "darwin",
-      "version": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+      "version": "3.12.16 (main, Dec 15 2026, 20:33:40) [Clang 23.1.3 ]",
       "version_info": [
         3,
         12,
@@ -599,7 +599,7 @@
         ]
       },
       "platform": "darwin",
-      "version": "3.13.18 (main, Nov 11 2026, 00:12:53) [Clang 23.1.3 ]",
+      "version": "3.13.18 (main, Dec 15 2026, 20:35:18) [Clang 23.1.3 ]",
       "version_info": [
         3,
         13,
@@ -796,7 +796,7 @@
         ]
       },
       "platform": "darwin",
-      "version": "3.14.10 (main, Oct 26 2026, 13:59:48) [Clang 23.1.3 ]",
+      "version": "3.14.10 (main, Dec  1 2026, 15:46:37) [Clang 23.1.3 ]",
       "version_info": [
         3,
         14,
@@ -995,7 +995,7 @@
         ]
       },
       "platform": "darwin",
-      "version": "3.15.2 (main, Oct 26 2026, 13:59:33) [Clang 23.1.3 ]",
+      "version": "3.15.2 (main, Dec  1 2026, 15:47:13) [Clang 23.1.3 ]",
       "version_info": [
         3,
         15,

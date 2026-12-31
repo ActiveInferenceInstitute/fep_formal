@@ -57,8 +57,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--template", type=Path, help="explicit capture rendering template"
     )
-    parser.add_argument("--source-date-epoch", type=int, default=0)
-    parser.add_argument("--timeout", type=float, default=21600)
+    parser.add_argument(
+        "--source-date-epoch",
+        type=int,
+        help=(
+            "set the bundle timestamp (build default: SOURCE_DATE_EPOCH or 0), "
+            "require it with --check, or set the capture timestamp (default: 0)"
+        ),
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        help="capture only: total deadline in seconds (default: 21600)",
+    )
     return parser
 
 
@@ -81,11 +92,11 @@ def main(argv: list[str] | None = None) -> int:
             "publication-capture",
             "--template",
             str(args.template),
-            "--source-date-epoch",
-            str(args.source_date_epoch),
-            "--timeout",
-            str(args.timeout),
         ]
+        if args.source_date_epoch is not None:
+            arguments.extend(["--source-date-epoch", str(args.source_date_epoch)])
+        if args.timeout is not None:
+            arguments.extend(["--timeout", str(args.timeout)])
         if args.capture_journal is not None:
             arguments.extend(["--journal", str(args.capture_journal)])
         if args.plan_capture:
@@ -93,8 +104,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.resume:
             arguments.append("--resume")
         return run_cli(arguments)
-    if args.resume or args.template is not None:
-        parser.error("--resume and --template require a capture action")
+    if args.resume or args.template is not None or args.timeout is not None:
+        parser.error("--resume, --template and --timeout require a capture action")
+    if args.source_date_epoch is not None and (
+        args.run_python_acceptance or args.write_numerical_witnesses
+    ):
+        parser.error("--source-date-epoch requires a bundle or capture action")
     if (
         not args.run_python_acceptance
         and not args.write_numerical_witnesses
@@ -113,35 +128,33 @@ def main(argv: list[str] | None = None) -> int:
             receipt = write_numerical_witnesses(project_root)
             print(f"Wrote {receipt}")
             return 0
-        if args.check:
-            validation = validate_release_bundle(
-                args.output,
-                project_root=project_root,
+        output = args.output
+        if not args.check:
+            output = build_release_bundle(
+                project_root, output, source_date_epoch=args.source_date_epoch
             )
-            if not validation.claim_ready:
-                print("ERROR: release bundle validation failed")
-                for error in validation.errors:
-                    print(f"  {error}")
-                return 1
-            print(
-                "OK: current deterministic release bundle "
-                f"{validation.archive_sha256} ({validation.member_count} members)"
-            )
-            return 0
-        output = build_release_bundle(project_root, args.output)
+        validation = validate_release_bundle(
+            output,
+            project_root=project_root,
+            source_date_epoch=args.source_date_epoch,
+        )
     except ReleaseBundleError as exc:
         print(f"ERROR: {exc}")
         return 1
-    validation = validate_release_bundle(output, project_root=project_root)
     if not validation.claim_ready:
-        print("ERROR: written release bundle failed live-source validation")
+        if args.check:
+            print("ERROR: release bundle validation failed")
+        else:
+            print("ERROR: written release bundle failed live-source validation")
         for error in validation.errors:
             print(f"  {error}")
         return 1
-    print(
-        f"Wrote {output} · sha256 {validation.archive_sha256} · "
-        f"{validation.member_count} members"
+    prefix = (
+        "OK: current deterministic release bundle"
+        if args.check
+        else f"Wrote {output} · sha256"
     )
+    print(f"{prefix} {validation.archive_sha256} ({validation.member_count} members)")
     return 0
 
 

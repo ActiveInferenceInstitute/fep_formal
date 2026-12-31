@@ -63,7 +63,13 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fep_formal._paths import _emit_failure, resolve_environment
-from fep_formal.lean_source import lean_code_without_comments, lean_module_source
+from fep_formal.lean_source import (
+    LEAN_IMPORT_RE,
+    _lean_proof_tokens,
+    lean_code_without_comments,
+    lean_module_source,
+    lean_syntax_mask,
+)
 from fep_formal.verification._subprocess import run_process_group
 from fep_formal.verification._toolchain import (
     ensure_writable_elan_home as _ensure_elan_home,
@@ -102,23 +108,25 @@ _LEAN_VERSION_CACHE: dict[str, str] = {}
 # Error and warning patterns from `lake env lean` output
 _RE_ERROR = re.compile(r"^.+ error:.*(?:\n\s+.*)*", re.MULTILINE)
 _RE_WARNING = re.compile(r"^.+ warning:.*(?:\n\s+.*)*", re.MULTILINE)
-_RE_SORRY = re.compile(r"\bsorry\b")
-_RE_IMPORT_COMMAND = re.compile(r"^import(?:\s+|$)")
+_RE_SORRY_WARNING = re.compile(r"warning: declaration uses (?:`sorry`|'sorry')(?=\s|$)")
+_RE_IMPORT_COMMAND = re.compile(r"^(?:public[ \t]+)?(?:meta[ \t]+)?import(?:\s+|$)")
 
 
-def _strip_lean_comments(code: str) -> str:
-    """Remove Lean block and line comments so a commented ``sorry`` is not counted."""
-    without_blocks = re.sub(r"/-.*?-/?", "", code, flags=re.DOTALL)
-    return re.sub(r"--[^\n]*", "", without_blocks)
+def _sketch_mask(code: str) -> str:
+    """Leave malformed quoted identifiers for the compiler to diagnose."""
+    try:
+        return lean_syntax_mask(code)
+    except ValueError:
+        return lean_code_without_comments(code)
 
 
 def _has_sorry(code: str) -> bool:
-    """Detect proof placeholders while ignoring Lean line and block comments."""
-    return bool(_RE_SORRY.search(_strip_lean_comments(code)))
+    """Detect proof placeholders while ignoring Lean comments and literals."""
+    return _count_sorry(code) > 0
 
 
 def _count_sorry(code: str) -> int:
-    """Count proof placeholders, ignoring Lean line and block comments.
+    """Count proof placeholders, ignoring Lean comments and literals.
 
     ``has_sorry`` answers "does this topic admit anything"; the manuscript also
     prints a figure it calls "uses of ``sorry``", which is an occurrence count.
@@ -126,7 +134,9 @@ def _count_sorry(code: str) -> int:
     admitted proofs contributed one. Count the occurrences here so the two
     questions have two answers.
     """
-    return len(_RE_SORRY.findall(_strip_lean_comments(code)))
+    if "sorry" not in code:
+        return 0
+    return sum(token == "sorry" for token in _lean_proof_tokens(code))
 
 
 _RE_FAIL_KIND_TIMEOUT = re.compile(r"timeout|timed out", re.IGNORECASE)
@@ -212,33 +222,27 @@ def _find_exe(name: str, lean_dir: Path | None = None) -> str | None:
 
 
 def _sanitize_lean_block(code: str) -> str:
-    """Drop import lines appearing after the first non-import/non-comment line.
+    """Remove simple misplaced imports only from module-less Hermes sketches.
 
-    Lean 4 requires all imports at file top. Hermes sometimes emits import
-    statements after namespace declarations; this strips them to prevent
-    'invalid import command' errors.
+    An explicit module owns its complete header and visibility. Use the shared
+    mask to avoid treating comment or string contents as commands. Preserve
+    surrounding comments and line numbers when removing a late import.
     """
+    masked = _sketch_mask(code)
+    if re.match(r"\s*module(?:\s|$)", masked):
+        return code
     lines = code.split("\n")
-    first_non_import = len(lines)
-    for i, ln in enumerate(lines):
-        s = ln.strip()
-        if (
-            s
-            and _RE_IMPORT_COMMAND.match(s) is None
-            and not s.startswith("--")
-            and not s.startswith("/-")
-            and not s.startswith("-/")
-        ):
-            first_non_import = i
-            break
-    cleaned = [
-        ln
-        for i, ln in enumerate(lines)
-        if not (
-            _RE_IMPORT_COMMAND.match(ln.strip()) is not None and i > first_non_import
-        )
-    ]
-    return "\n".join(cleaned)
+    in_body = False
+    for index, line in enumerate(masked.split("\n")):
+        command = line.strip()
+        if not command:
+            continue
+        if not _RE_IMPORT_COMMAND.match(command):
+            in_body = True
+        elif in_body and LEAN_IMPORT_RE.fullmatch(line):
+            start = len(line) - len(line.lstrip())
+            lines[index] = lines[index][:start] + lines[index][len(line.rstrip()) :]
+    return "\n".join(lines)
 
 
 @dataclass
@@ -542,9 +546,9 @@ class LeanVerifier:
         lv = self.lean_version() or "unknown"
 
         # Wrap bare theorem declarations in the required import preamble
-        full_code = self._wrap_lean_code(lean_code)
-        has_sorry = _has_sorry(full_code)
+        full_code = self._wrap_lean_code(_sanitize_lean_block(lean_code))
         sorry_occurrences = _count_sorry(full_code)
+        has_sorry = sorry_occurrences > 0
 
         # A matching filename can belong to another active verification.
         # Clean up only the unique path allocated by this call.
@@ -558,7 +562,6 @@ class LeanVerifier:
             )
             tmp_file = Path(tmp_path_str)
             os.close(fd)
-            full_code = _sanitize_lean_block(full_code)
             tmp_file.write_text(full_code, encoding="utf-8")
 
             t0 = time.monotonic()
@@ -591,6 +594,10 @@ class LeanVerifier:
                 warnings = _RE_WARNING.findall(combined)
                 compiles = result.returncode == 0
 
+            # Lean can also report an admission introduced by a macro. It
+            # rules out a clean result even in diagnostic mode. A declaration
+            # warning does not tell us how many source tokens it represents.
+            has_sorry = has_sorry or any(_RE_SORRY_WARNING.search(w) for w in warnings)
             log.info(
                 "verify_sketch %s: compiles=%s sorry=%s errors=%d retries=%d (%.2fs)",
                 topic_id,
@@ -779,7 +786,7 @@ def verify_catalogue(
     area: str | None,
     *,
     receipt_path: Path | None = None,
-    fail_on_warnings: bool = False,
+    fail_on_warnings: bool = True,
 ) -> CatalogueVerification:
     """Compile catalog sketches with Lean only, without Hermes or Gauss."""
     from fep_formal.catalogue.topics import FEPTopicCatalogue
@@ -882,7 +889,7 @@ def verify_catalogue(
 
 
 def add_cli_arguments(parser: argparse.ArgumentParser) -> None:
-    """Register existing command flags without changing parser behavior."""
+    """Require clean results unless the caller explicitly accepts warnings."""
     parser.add_argument("--area")
     parser.add_argument("--topic", action="append", dest="topics")
     parser.add_argument(
@@ -892,6 +899,7 @@ def add_cli_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--fail-on-warnings",
-        action="store_true",
-        help="treat any Lean warning as a verification failure",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="fail on Lean warnings by default (disabling this never permits sorry)",
     )

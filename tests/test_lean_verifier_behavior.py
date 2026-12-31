@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from fep_formal.lean_source import lean_code_without_comments, lean_syntax_mask
 from fep_formal.verification import lean_verifier as verifier_module
 from fep_formal.verification.lean_verifier import LeanVerifier, VerifyResult
 
@@ -96,6 +99,401 @@ def _isolated_verifier(
             artifact.parent.mkdir(parents=True, exist_ok=True)
             artifact.write_bytes(b"synthetic presence fixture; never compiled")
     return verifier
+
+
+def test_module_header_reaches_batch_compiler_unchanged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    source = (
+        "/- header /- nested -/ -/\nmodule\nimport Mathlib\n"
+        "import FepSketches.active_inference\npublic import Lean\n"
+        "meta import Lean.Elab.Tactic.Omega\n\n"
+        'def note := "import Mathlib"\n'
+        "theorem demo : True := trivial\n"
+    )
+    submitted: list[str] = []
+
+    def compile_source(path: Path) -> subprocess.CompletedProcess[str]:
+        submitted.append(path.read_text(encoding="utf-8"))
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(verifier, "_run_lake_lean", compile_source)
+    verifier.verify_batch(
+        [("module", source), ("bare", "namespace X\nimport Lean\nend X")]
+    )
+    assert submitted[0] == source
+    assert "public import Mathlib" in submitted[1]
+    assert "import Lean" not in submitted[1]
+
+
+def test_sanitizer_respects_multiline_comments_and_strings() -> None:
+    source = (
+        "/- header\n/- nested -/\n-/\nimport Mathlib\nnamespace Demo\n"
+        "/- comment\nimport Example\n-/\n"
+        'def note := "text\nimport Example\n"\n'
+        "import Late.Module /- retain this\ncomment -/\nend Demo\n"
+    )
+    assert verifier_module._sanitize_lean_block(source) == source.replace(
+        "import Late.Module", ""
+    )
+
+
+def test_structural_mask_distinguishes_primes_from_character_literals() -> None:
+    source = "def sorry'a' := '\"'\n#check sorry'a'\n"
+    assert lean_syntax_mask(source) == "def sorry'a' :=    \n#check sorry'a'\n"
+
+
+@pytest.mark.parametrize(
+    ("prefix", "literal"),
+    [
+        ("", 'r#"quote "\nimport Foo\n"#'),
+        ("", 'r##"quote "#\nimport Foo\n/- sorry -- λ\n"##'),
+        ("", 'r"trailing backslash\\"'),
+        ("s!", '"{r#"quote "\nimport Foo\n"#}"'),
+    ],
+)
+def test_raw_string_bytes_survive_sanitizing_and_wrapping(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prefix: str, literal: str
+) -> None:
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    body = f"def note := {prefix}{literal}\n"
+    source = f"import Lean\n{body}import Late\nexample : True := by sorry\n"
+    sanitized = f"import Lean\n{body}\nexample : True := by sorry\n"
+    masked = "".join("\n" if char == "\n" else " " for char in literal)
+    assert lean_code_without_comments(body) == f"def note := {prefix}{masked}\n"
+    assert lean_syntax_mask(body) == f"def note := {prefix}{masked}\n"
+    assert verifier_module._sanitize_lean_block(body) == body
+    assert verifier_module._sanitize_lean_block(source) == sanitized
+    assert verifier._wrap_lean_code(body).endswith(body)
+    explicit = f"module\nimport Lean\n{body}"
+    assert verifier_module._sanitize_lean_block(explicit) == explicit
+    assert verifier._wrap_lean_code(explicit) == explicit
+    assert verifier._wrap_lean_code(sanitized) == (
+        f"module\npublic import Lean\n\n@[expose] public section\n{body}\n"
+        "example : True := by sorry\n"
+    )
+    assert verifier_module._count_sorry(sanitized) == 1
+
+
+@pytest.mark.parametrize("reference", ["refs.1", "refs.2.1", ".missing"])
+def test_diagnostic_reference_preserves_nested_raw_literal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reference: str
+) -> None:
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    body = (
+        "open Lean\n"
+        "def demo (refs : Syntax × (Syntax × Syntax)) : MetaM Unit :=\n"
+        f'  throwErrorAt {reference} "value {{r#"\nimport Foo\nsorry\n"#}}"\n'
+    )
+    source = f"import Lean\n{body}"
+    sanitized = verifier_module._sanitize_lean_block(source + "import Late\n")
+    assert sanitized == source + "\n"
+    assert verifier._wrap_lean_code(source) == (
+        f"module\npublic import Lean\n\n@[expose] public section\n{body}"
+    )
+    assert verifier_module._count_sorry(source) == 0
+
+
+@pytest.mark.parametrize(
+    ("source", "count"),
+    [
+        ('def s := "/-"\ntheorem t : True := by sorry\n/- closing -/\n', 1),
+        ('def s := "-- sorry"\nexample : True := by sorry\n', 1),
+        ('def s := "\\" /- sorry"\nexample : True := by sorry\n', 1),
+        ('/- outer /- inner -/ sorry -/\n#check "sorry"\n-- sorry\n', 0),
+        ("def «sorry» := 1", 0),
+        ("def sorry' : Nat := 1\n#check sorry'", 0),
+        ("def sorry'' := 1\ndef sorry'a' := sorry''\n#check sorry'a'", 0),
+        ("def val'sorry := 1\ndef sorry? := val'sorry\ndef sorry! := sorry?", 0),
+        ("def x?sorry := 1\ndef x!sorry := x?sorry", 0),
+        ("def sorry₁ := 1\ndef sorry℘ := sorry₁", 0),
+        ("def Demo.sorry := 1\n#check Demo.sorry", 0),
+        ("def name : Lean.Name := `sorry", 0),
+        ("def sorry' := 1\ndef s := s!\"{sorry'} {(sorry : Nat)}\"", 1),
+        ("example : Bool := !sorry", 1),
+        ("example : True := by sorry\n#check «unterminated", 1),
+        ("/- sorry -/\nexample : True := by sorry\nexample : True := by sorry", 2),
+        ('def s : String := s!"{(sorry : Nat)}"', 1),
+        ('def s := s!"sorry {(sorry : Nat)} /- {(sorry : Nat)} -- sorry"', 2),
+        (r'def s := s!"\{sorry} \"sorry\" {1}"', 0),
+        (r'def s := s!"\\{(sorry : Nat)}"', 1),
+        ('def s := s!"{"sorry /- }"} {s!"sorry {(sorry : Nat)}"}"', 1),
+        ('def s := s!"{"sorry"} {s!"sorry {1}"}"', 0),
+        ('def s := s!"sorry {s!"{(sorry : Nat)} {(sorry : Nat)}"} sorry"', 2),
+        ('def s := r#"sorry " -- /-"#\nexample : True := by sorry', 1),
+        ('def s := r"\\"\nexample : True := by sorry', 1),
+        ('def f (s : String) := s\ndef s := f "{sorry}"', 0),
+        ('def s := s!"{(⟨(sorry : Nat), by sorry⟩ : Fin 2)}"', 2),
+        (
+            'def s := s!"{({ val := (sorry : Nat), isLt := by sorry } : Fin 2).val} sorry"',
+            2,
+        ),
+        ('def s := s!"{/- } /- sorry -/ -/ (sorry : Nat) -- } sorry\n}"', 1),
+        ("def «sorry» := 1\ndef s := s!\"{«sorry»} {'}'}\"", 0),
+        ('def s := s! /- "sorry" -/ "sorry {(sorry : Nat)}"', 1),
+        ('def s := "s!\\"{sorry}\\"" -- s!"{sorry}"\n/- s!"{sorry}" -/', 0),
+        ('def s := f!"sorry {(sorry : Nat)}"\ndef m := m!"{(sorry : Nat)}"', 2),
+        ('def s := s!"{r#"sorry " } /-"#} {(sorry : Nat)}"', 1),
+        ('def s := s!"{"--"}"\nexample : True := by sorry', 1),
+        ('throwError "value {(sorry : Nat)}"', 1),
+        ('println! "value {(sorry : Nat)}"', 1),
+        ('dbg_trace "value {(sorry : Nat)}"', 1),
+        ('throwErrorAt ref "value {(sorry : Nat)}"', 1),
+        ('throwErrorAt .missing "value {(sorry : Nat)}"', 1),
+        ('logNamedWarningAt .missing foo.bar "{(sorry : Nat)}"', 1),
+        ('throwErrorAt ref.raw /- nested /- " -/ -/ "{(sorry : Nat)}"', 1),
+        ('throwErrorAt (getRef "{sorry}") "{(sorry : Nat)}"', 1),
+        ('throwErrorAt (sorry : Syntax) "two {(sorry : Nat)}"', 2),
+        ('throwErrorAt refs[i]!.declId "value {(sorry : Nat)}"', 1),
+        ('throwErrorAt refs.12.raw "value {(sorry : Nat)}"', 1),
+        ('throwErrorAt (refs.2).1 "value {(sorry : Nat)}"', 1),
+        ('throwNamedErrorAt refs.1 lean.invalidField "{(sorry : Nat)}"', 1),
+        ('logNamedErrorAt refs.2.1 lean.invalidField "{(sorry : Nat)}"', 1),
+        ('logNamedWarningAt refs.1[i]!.2 foo.bar "{(sorry : Nat)}"', 1),
+        ('trace[Meta.synthInstance] "value {(sorry : Nat)}"', 1),
+        ('trace[/- inside -/ Demo.cat] -- trailing\n  "{(sorry : Nat)}"', 1),
+        ('Macro.trace[Demo.cat] "value {(sorry : Nat)}"', 1),
+        ('trace_goal[Demo.cat] "value {(sorry : Nat)}"', 1),
+        ('throwNamedError lean.invalidField "value {(sorry : Nat)}"', 1),
+        ('throwNamedErrorAt (← getRef) lean.invalidField "{(sorry : Nat)}"', 1),
+        ('logNamedError lean.invalidField "value {(sorry : Nat)}"', 1),
+        ('logNamedErrorAt ref lean.invalidField "value {(sorry : Nat)}"', 1),
+        ('logNamedWarning foo.bar "value {(sorry : Nat)}"', 1),
+        ('logNamedWarningAt ref foo.bar "value {(sorry : Nat)}"', 1),
+        ('reportIssue! "value {(sorry : Nat)}"', 1),
+        ('reportDbgIssue! "value {(sorry : Nat)}"', 1),
+        ('reportEMatchIssue! "value {(sorry : Nat)}"', 1),
+        ('v!"{(sorry : Nat)}"', 1),
+        ('v! "{sorry}"', 0),
+        ('throwErrorAt ref r#"{sorry}"#', 0),
+        ('throwErrorAt ref (toMessageData "{sorry}")', 0),
+        ('throwErrorAt ref render "{sorry}"', 0),
+        ('throwErrorAt refs.1 (toMessageData "{sorry}")', 0),
+        ('throwErrorAt refs.2.1 render "{sorry}"', 0),
+        ('throwErrorAt refs.1 .render "{sorry}"', 0),
+        ('throwErrorAt . missing "{sorry}"', 0),
+        ('Demo.throwErrorAt .missing "{sorry}"', 0),
+        ('throwErrorAt .missing render "{sorry}"', 0),
+        ('throwNamedErrorAt refs.1 foo.2 "{sorry}"', 0),
+        ('Demo.throwErrorAt refs.1 "{sorry}"', 0),
+        ('throwErrorAt refs .1 "{sorry}"', 0),
+        ('throwErrorAt refs. 1 "{sorry}"', 0),
+        ('throwErrorAt refs.0 "{sorry}"', 0),
+        ('throwErrorAt ref "literal" ++ "{sorry}"', 0),
+        ('throwErrorAt ref "value {s!"literal {(sorry : Nat)}"}"', 1),
+        ('trace[Demo.cat] (toMessageData "{sorry}")', 0),
+        ('trace [Demo.cat] "{sorry}"', 0),
+        ('mytrace[Demo.cat] "{sorry}"', 0),
+        ('mytrace_goal[Demo.cat] "{sorry}"', 0),
+        ('logWarning "{sorry}"', 0),
+        ('Demo.s! "{sorry}"', 0),
+        ('Demo.trace[Demo.cat] "{sorry}"', 0),
+        ('Demo.throwErrorAt ref "{sorry}"', 0),
+        ('mythrowErrorAt ref "{sorry}"', 0),
+        ('throwErrorAt\' ref "{sorry}"', 0),
+        ('throwErrorAt? ref "{sorry}"', 0),
+        ('«throwErrorAt» ref "{sorry}"', 0),
+        ('logNamedWarningAt₁ ref foo.bar "{sorry}"', 0),
+        ('f ref "value {(sorry : Nat)}"', 0),
+        ('def s := bar"escaped \\" /-"\nexample : True := by sorry', 1),
+        ('def s := f!r"escaped \\" /-"\nexample : True := by sorry', 1),
+    ],
+)
+def test_sorry_detection_and_result_count_use_the_same_lean_mask(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str, count: int
+) -> None:
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        verifier, "_run_lake_lean", lambda _: subprocess.CompletedProcess([], 0, "", "")
+    )
+    result = verifier.verify_sketch("masked", source)
+    assert result.compiles
+    assert result.warnings == []
+    assert result.sorry_occurrences == count
+    assert result.has_sorry is (count > 0)
+    assert verifier_module._has_sorry(source) is result.has_sorry
+    assert verifier_module._count_sorry(source) == count
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def sorry' : Nat := 1\nexample : sorry' = 1 := rfl",
+        (
+            "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+            "def demo (ref : Syntax) : MetaM Unit :=\n"
+            '  throwErrorAt ref (toMessageData "value {(sorry : Nat)}")\n'
+        ),
+        'def note := r#"quote "\nimport Foo\n{sorry}"#\n',
+    ],
+)
+def test_catalogue_accepts_identifiers_and_literal_sorry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str
+) -> None:
+    from fep_formal.catalogue.topics import FEPTopicCatalogue
+
+    topic = SimpleNamespace(id="fep-001", lean_sketch=source)
+    monkeypatch.setattr(
+        FEPTopicCatalogue,
+        "from_yaml",
+        staticmethod(lambda _: SimpleNamespace(topics=[topic])),
+    )
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+
+    def compile_source(path: Path) -> subprocess.CompletedProcess[str]:
+        assert source in path.read_text(encoding="utf-8")
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(verifier, "_run_lake_lean", compile_source)
+    monkeypatch.setattr(verifier_module, "LeanVerifier", lambda **kwargs: verifier)
+    outcome = verifier_module.verify_catalogue(tmp_path, None, None)
+    assert outcome.exit_code == 0
+    assert outcome.payload["complete"] is True
+    assert outcome.payload["verified_topics"] == 1
+    assert outcome.payload["sorry_count"] == 0
+    assert outcome.payload["warning_count"] == 0
+    assert outcome.payload["results"][0]["has_sorry"] is False
+    assert outcome.payload["results"][0]["sorry_occurrences"] == 0
+
+
+@pytest.mark.parametrize("fail_on_warnings", [True, False])
+@pytest.mark.parametrize(
+    ("source", "occurrences", "compiler_warning"),
+    [
+        (
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (ref : Syntax) : MetaM Unit :=\n"
+                '  throwErrorAt ref "value {(sorry : Nat)}"\n'
+            ),
+            1,
+            False,
+        ),
+        (
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo : MetaM Unit :=\n"
+                '  throwErrorAt .missing "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n'
+            ),
+            1,
+            False,
+        ),
+        (
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (refs : Syntax × Syntax) : MetaM Unit :=\n"
+                '  throwErrorAt refs.1 "value {(sorry : Nat)} {r#"\nimport Foo\n"#}"\n'
+            ),
+            1,
+            False,
+        ),
+        (
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo (refs : Syntax × (Syntax × Syntax)) : MetaM Unit :=\n"
+                '  throwErrorAt refs.2.1 "value {(sorry : Nat)}"\n'
+            ),
+            1,
+            False,
+        ),
+        (
+            (
+                "module\nimport Lean\nopen Lean\nset_option warn.sorry false\n\n"
+                "def demo : MetaM Unit := do\n"
+                '  trace[Meta.synthInstance] "{(sorry : Nat)} and {(sorry : Nat)}"\n'
+                "  pure ()\n"
+            ),
+            2,
+            False,
+        ),
+        ('def s : String := s!"sorry {(sorry : Nat)} {(sorry : Nat)}"', 2, True),
+        ("example : True := by admit", 0, True),
+    ],
+)
+def test_catalogue_rejects_interpolated_sorry_or_compiler_admission(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    source: str,
+    occurrences: int,
+    compiler_warning: bool,
+    fail_on_warnings: bool,
+) -> None:
+    from fep_formal.catalogue.topics import FEPTopicCatalogue
+
+    topic = SimpleNamespace(id="fep-001", lean_sketch=source)
+    monkeypatch.setattr(
+        FEPTopicCatalogue,
+        "from_yaml",
+        staticmethod(lambda _: SimpleNamespace(topics=[topic])),
+    )
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+
+    def compile_source(path: Path) -> subprocess.CompletedProcess[str]:
+        assert source in path.read_text(encoding="utf-8")
+        warning = "test.lean:1:4: warning: declaration uses `sorry`\n"
+        return subprocess.CompletedProcess(
+            [], 0, warning if compiler_warning else "", ""
+        )
+
+    monkeypatch.setattr(verifier, "_run_lake_lean", compile_source)
+    monkeypatch.setattr(verifier_module, "LeanVerifier", lambda **kwargs: verifier)
+    outcome = verifier_module.verify_catalogue(
+        tmp_path, None, None, fail_on_warnings=fail_on_warnings
+    )
+    assert outcome.exit_code == 1
+    assert outcome.payload["status"] == "error"
+    assert outcome.payload["complete"] is False
+    assert outcome.payload["verified_topics"] == 0
+    assert outcome.payload["compiled_without_sorry_topics"] == 0
+    assert outcome.payload["warning_count"] == int(compiler_warning)
+    assert outcome.payload["sorry_count"] == 1
+    row = outcome.payload["results"][0]
+    assert row["compiles"] is True
+    assert bool(row["warnings"]) is compiler_warning
+    assert row["has_sorry"] is True
+    assert row["status"] == "compiles_with_sorry"
+    assert row["sorry_occurrences"] == occurrences
+
+
+@pytest.mark.parametrize(
+    ("has_sorry", "allow_warnings", "complete"),
+    [
+        (False, False, False),
+        (False, True, True),
+        (True, False, False),
+        (True, True, False),
+    ],
+)
+def test_catalogue_requires_warning_free_results_unless_explicitly_relaxed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    has_sorry: bool,
+    allow_warnings: bool,
+    complete: bool,
+) -> None:
+    from fep_formal.catalogue.topics import FEPTopicCatalogue
+
+    topic = SimpleNamespace(id="fep-001", lean_sketch="fixture")
+    monkeypatch.setattr(
+        FEPTopicCatalogue,
+        "from_yaml",
+        staticmethod(lambda _: SimpleNamespace(topics=[topic])),
+    )
+    verifier = _isolated_verifier(tmp_path, monkeypatch)
+    result = VerifyResult(topic.id, True, has_sorry, warnings=["fixture warning"])
+    monkeypatch.setattr(verifier, "verify_batch", lambda _: [result])
+    monkeypatch.setattr(verifier_module, "LeanVerifier", lambda **kwargs: verifier)
+    parser = argparse.ArgumentParser()
+    verifier_module.add_cli_arguments(parser)
+    flags = ["--no-fail-on-warnings"] if allow_warnings else []
+    assert parser.parse_args(flags).fail_on_warnings is not allow_warnings
+    overrides = {"fail_on_warnings": False} if allow_warnings else {}
+    outcome = verifier_module.verify_catalogue(tmp_path, None, None, **overrides)
+    assert outcome.payload["complete"] is complete
+    assert outcome.payload["verified_topics"] == 0
+    assert outcome.payload["sorry_count"] == int(has_sorry)
+    assert outcome.exit_code == (0 if complete else 1)
 
 
 def test_verifier_preserves_bounded_failure_output_without_invoking_lake(

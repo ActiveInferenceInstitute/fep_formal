@@ -13,6 +13,7 @@ actually ships, and it is fully checked by
 | The build requirements in both distribution manifests include `setuptools>=84.1.0` as specified by the release bundle | `release_check.py` |
 | One release date across `CITATION.cff`, `docs/manuscript/config.yaml`, `.aii/config.yaml` and the release-bundle constants | `release_check.py` |
 | A `## X.Y.Z — YYYY-MM-DD — title` section in `CHANGELOG.md` | `release_check.py` |
+| The InstituteOS `provenance.current_release` matches the independently verified published tag | `release_check.py --published-tag vX.Y.Z` |
 | Clean working tree; `HEAD` matches the live `refs/heads/main` advertised by `origin` and the canonical `ActiveInferenceInstitute/fep_formal` GitHub `refs/heads/main` commit. | `release_check.py --hosted` |
 | The newest hosted `ci.yml` run triggered by a `main` push on that exact commit completed successfully. Its latest attempt has exactly one successful `python`, `static`, `lean`, `render-deps` and `render` job and exactly one successful `distribution` job per workflow cell. Each required step must be present once and successful, including both installed test suites in each distribution job. After job validation, the successful run and attempt, clean checkout and both live `main` refs must still agree. | `release_check.py --hosted` |
 
@@ -25,10 +26,10 @@ This release adds the [finite stochastic report-channel composition, tower
 property, deterministic no-rescue, and additive discrepancy
 bounds](../../specs/mathematical-foundations/stochastic-report-composition.md)
 and its replay coverage, extending the 2.5.0 finite stochastic channel
-characterization. The result is a finite integer-scaled characterization;
-independent review, a published 2.6.0 tag, software DOI, and scholarly deposit
-require separate owner-approved publication evidence after the hosted release
-gate.
+characterization. The [v2.6.0 software release](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.6.0)
+was published on 2026-12-28 from `c2af660bcfb8f92966c7e985ae95a96df45c8539`.
+The result is a finite integer-scaled characterization. Independent review,
+a software DOI and a scholarly deposit each require separate evidence.
 
 ## Prepared 2.5.0 release
 
@@ -70,9 +71,9 @@ Keep `meta.updated` fixed across documentation edits. The release checker
 and the archive identity check both compare it with the prepared release
 date. A later change to this field requires a coordinated release update.
 
-The version-gated files, manuscript title page and InstituteOS sidecar's
-description and `meta.updated` carry the 2.2.0 identity dated
-2026-12-01. The sidecar's `provenance.current_release` points to
+At the 2.2.0 checkpoint the version-gated files, manuscript title page and
+InstituteOS sidecar carried the identity dated 2026-12-01.
+The sidecar's `provenance.current_release` then pointed to
 [published FEP_Formal 2.2.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.2.0),
 released on 2026-12-24 from source `1a4f47f3deec6cbd653a2a8e6e03dd3bfefbc2fb`.
 Its software archive is [10.5281/zenodo.25609060](https://doi.org/10.5281/zenodo.25609060).
@@ -132,8 +133,8 @@ The software version, its citation and the paper have separate owners.
 | Record | Identity for this source |
 | --- | --- |
 | Software | The top-level fields of [CITATION.cff](../../CITATION.cff) identify the prepared version and the [software concept](https://doi.org/10.5281/zenodo.23196891). |
-| Published paper | The preferred citation pairs version 2.2.0 with the [verified scholarly record](../fep_2_2_0_manuscript_archive.json). |
-| Final 2.2.0 edition | [config.yaml](../manuscript/config.yaml) declares `publication.status: final` and DOI [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386), a version of the [scholarly concept](https://doi.org/10.5281/zenodo.19699233). |
+| Current preview | [config.yaml](../manuscript/config.yaml) declares version 2.6.0 dated 2026-12-27 and `publication.status: preview`. The cover and front matter omit a DOI. |
+| Published paper | The preferred citation pairs the final 2.2.0 edition with its [verified scholarly record](../fep_2_2_0_manuscript_archive.json) and DOI [10.5281/zenodo.25614386](https://doi.org/10.5281/zenodo.25614386), a version of the [scholarly concept](https://doi.org/10.5281/zenodo.19699233). |
 
 The PDF and offline companion attached to the `v2.2.0` GitHub release are the
 earlier preview. The release keeps those bytes. The scholarly deposit holds the
@@ -272,9 +273,10 @@ tested, replace the hosted gate or owner approval, or grant release authority.
 1. Bump with
    `uv run python docs/release_check.py --bump X.Y.Z --date YYYY-MM-DD`. It
    rewrites the version and date in every file listed above plus the
-   InstituteOS sidecar (`.aii/config.yaml`: `meta.updated` and the
-   `Release vX.Y.Z (date; ...)` description, which must be reworded by hand if
-   the release is not yet tagged). Then add the dated `CHANGELOG.md` section
+   InstituteOS sidecar description and `meta.updated`. Keep the citation
+   abstract version-neutral. Leave `provenance.current_release` at the
+   independently verified last published tag throughout preparation.
+   Then add the dated `CHANGELOG.md` section
    and run the printed `uv lock` (the bump never touches `uv.lock` or the
    changelog).
 2. `uv run python docs/release_check.py` — fix every reported mismatch.
@@ -378,6 +380,13 @@ tested, replace the hosted gate or owner approval, or grant release authority.
    and compare SHA-256 on every downloaded file against its approved
    digest. Do not accept the release as verified or continue to archival
    publication on any mismatch.
+
+   After successful readback, update `provenance.current_release` in
+   [the sidecar](../../.aii/config.yaml) to that published tag in a follow-up
+   change. Preserve `meta.updated` and run
+   `uv run python docs/release_check.py --published-tag vX.Y.Z` with the tag
+   just verified. This comparison is offline and requires an independent
+   observation of the canonical release.
 
 7. Verify that the GitHub release was archived under the
    [software concept DOI](https://doi.org/10.5281/zenodo.23196891). The v1.5.0

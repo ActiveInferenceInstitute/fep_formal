@@ -8,12 +8,63 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.parse
 import warnings
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
-from typing import overload
+from typing import TYPE_CHECKING, overload
+
+if TYPE_CHECKING:
+    from urllib.request import OpenerDirector, Request
+
+
+def _provider_endpoint(url: str) -> urllib.parse.SplitResult:
+    """Parse the exact base URL used to send credentials, without DNS or logging."""
+    error = (
+        "Provider requires an HTTPS endpoint without userinfo, query or fragment "
+        "(HTTP is allowed only for localhost, 127.0.0.1 or [::1])"
+    )
+    try:
+        if (
+            not isinstance(url, str)
+            or not url.isprintable()
+            or any(char.isspace() or char in "\\?#" for char in url)
+        ):
+            raise ValueError
+        parsed = urllib.parse.urlsplit(url)
+        host = parsed.hostname
+        port = parsed.port  # Reject non-numeric and out-of-range ports.
+        if not host or port == 0 or "%" in parsed.netloc:
+            raise ValueError
+        # urllib unquotes the authority. Require an unambiguous host[:port]
+        # with no userinfo or text outside a bracketed IPv6 literal.
+        authority = (
+            parsed.netloc.rsplit(":", 1)[0] if port is not None else parsed.netloc
+        )
+        if authority.lower() != (f"[{host}]" if ":" in host else host):
+            raise ValueError
+        if parsed.scheme != "https" and not (
+            parsed.scheme == "http" and host in {"localhost", "127.0.0.1", "::1"}
+        ):
+            raise ValueError
+    except ValueError:
+        raise ValueError(error) from None
+    return parsed
+
+
+def _provider_opener(request: Request) -> OpenerDirector:
+    """Never forward provider credentials to a redirect target or a plain HTTP proxy."""
+    from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
+
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, *args: object, **kwargs: object) -> None:
+            return None
+
+    if request.type == "http":
+        return build_opener(NoRedirect, ProxyHandler({}))
+    return build_opener(NoRedirect)
 
 
 @overload

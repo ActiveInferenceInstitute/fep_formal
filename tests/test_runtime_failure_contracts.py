@@ -16,6 +16,7 @@ import pytest
 
 from fep_formal.gauss.client import OpenGaussClient, resolve_gauss_home
 from fep_formal.verification import _subprocess, environment
+from tests._support.process_state import assert_stopped, sleeper_code
 
 
 def test_failed_artifact_registration_leaves_no_published_file(tmp_path: Path) -> None:
@@ -145,9 +146,11 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
     """Capability commands cannot leave descendants retaining pipes."""
     child_pid = tmp_path / "child.pid"
     parent_pid = tmp_path / "parent.pid"
+    stop = tmp_path / "release-fixtures"
+    sleeper = sleeper_code(stop, 30)
     child = (
         "import os,time; from pathlib import Path; "
-        f"Path({str(child_pid)!r}).write_text(str(os.getpid())); time.sleep(30)"
+        f"Path({str(child_pid)!r}).write_text(str(os.getpid())); " + sleeper
     )
     executable = tmp_path / "probe"
     executable.write_text(
@@ -158,7 +161,7 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
         "ready_deadline = time.monotonic() + 2\n"
         f"while not Path({str(child_pid)!r}).exists() and time.monotonic() < ready_deadline: time.sleep(.005)\n"
         f"if not Path({str(child_pid)!r}).exists(): raise RuntimeError('grandchild did not reach readiness')\n"
-        "print('probe started', flush=True)\ntime.sleep(30)\n"
+        "print('probe started', flush=True)\n" + sleeper
     )
     executable.chmod(0o755)
     # The product deadline remains call-relative. These stdlib-only fixtures
@@ -166,15 +169,6 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
     # testing cancellation; absent sentinels never count as stopped children.
     probe_budget = 3.0
     monkeypatch.setattr(environment, "_VERSION_TIMEOUT_S", probe_budget)
-
-    def state(pid: int) -> str:
-        return subprocess.run(
-            ["/bin/ps", "-o", "stat=", "-p", str(pid)],
-            capture_output=True,
-            text=True,
-            timeout=1,
-            check=False,
-        ).stdout.strip()
 
     try:
         started = time.monotonic()
@@ -184,19 +178,15 @@ def test_capability_probe_deadline_kills_real_child_and_grandchild(
         )
         assert ok is False
         assert "timed out" in message
-        # Both real generations ran. A transient zombie counts as stopped;
-        # init may reap it after the parent has been killed with its group.
+        # Require both readiness records before observing either PID.
         for path in (parent_pid, child_pid):
             assert path.exists(), f"{probe} never reached real readiness: {path.name}"
-            pid = int(path.read_text())
-            current = state(pid)
-            assert not current or current.startswith("Z"), (
-                f"{probe} left PID {pid} running: {current}"
-            )
+        assert_stopped(
+            int(parent_pid.read_text()),
+            int(child_pid.read_text()),
+            deadline=min(started + probe_budget + 2, time.monotonic() + 1),
+        )
     finally:
-        for path in (parent_pid, child_pid):
-            if path.exists():
-                pid = int(path.read_text())
-                current = state(pid)
-                if current and not current.startswith("Z"):
-                    os.kill(pid, 9)
+        # Request fixture exit only after testing the product's cleanup.
+        # No signal is delivered to a recorded PID, even on a failed test.
+        stop.touch()

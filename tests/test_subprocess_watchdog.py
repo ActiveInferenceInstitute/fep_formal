@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 
 from fep_formal.verification import _subprocess
-from tests._support import lean_runner
+from tests._support import lean_runner, process_state
 
 
 @pytest.mark.parametrize("route", ["broker", "lease", "direct"])
@@ -469,14 +469,19 @@ def test_private_guard_excludes_site_without_changing_target_startup(
     assert result.stdout == "True\n"
 
 
-def _status(pid: int) -> str:
-    return subprocess.run(
-        ["/bin/ps", "-o", "stat=", "-p", str(pid)],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=1,
-    ).stdout.strip()
+def test_process_observation_rejects_group_ids_and_permission_denial(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def denied(pid: int, sig: int) -> None:
+        assert (pid, sig) == (os.getpid(), 0)
+        raise PermissionError("probe denied")
+
+    monkeypatch.setattr(process_state, "os", SimpleNamespace(name="posix", kill=denied))
+    for pid in (-1, 0, True):
+        with pytest.raises(ValueError, match="positive PID"):
+            process_state.process_running(pid)
+    with pytest.raises(PermissionError, match="probe denied"):
+        process_state.assert_stopped(os.getpid(), deadline=time.monotonic() + 1)
 
 
 def _sleeper_tree(tmp_path: Path) -> tuple[str, Path, Path]:
@@ -535,14 +540,12 @@ def test_three_registered_levels_release_on_parent_completion_and_crash(
     )
     assert result.returncode == returncode, result.stderr
     assert result.stdout == "three registered levels started\n"
+    deadline = time.monotonic() + 1
     for record in records:
         assert record.is_file(), "registered descendant never reached readiness"
         pid, pgid = json.loads(record.read_text())
         assert pgid != os.getpgrp()
-        state = _status(pid)
-        assert not state or state.startswith("Z"), (
-            f"registered descendant still live: {pid}"
-        )
+        process_state.assert_stopped(pid, deadline=deadline)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="cooperative ownership is POSIX")
@@ -558,9 +561,11 @@ def test_three_level_inner_deadline_preserves_live_caller_and_sibling(
         + f"assert Path({str(release)!r}).exists(),'sibling was never released'\n"
         + "print('sibling completed',flush=True)\n"
     )
+    observer = Path(process_state.__file__).resolve()
     outer = (
         _load_shared()
-        + "import sys,subprocess,threading,time,json\nfrom pathlib import Path\n"
+        + "import sys,subprocess,threading,time,json,runpy\nfrom pathlib import Path\n"
+        + f"assert_stopped=runpy.run_path({str(observer)!r})['assert_stopped']\n"
         + "results=[]\nerrors=[]\n"
         + "def independent():\n try:\n"
         + f"  results.append(helper.run_process_group([sys.executable,'-S','-c',{sibling!r}],cwd={str(tmp_path)!r},timeout=8,check=True))\n"
@@ -572,10 +577,10 @@ def test_three_level_inner_deadline_preserves_live_caller_and_sibling(
         + "except subprocess.TimeoutExpired as error:\n"
         + " assert error.timeout==2 and b'intermediate registered' in error.output\n"
         + "else: raise AssertionError('inner deadline did not expire')\n"
+        + "deadline=time.monotonic()+1\n"
         + f"for name in {[str(record) for record in records]!r}:\n"
         + " pid,_=json.loads(Path(name).read_text())\n"
-        + " state=subprocess.run(['/bin/ps','-o','stat=','-p',str(pid)],capture_output=True,text=True,check=False,timeout=1).stdout.strip()\n"
-        + " assert not state or state.startswith('Z'),'owned inner descendant still live'\n"
+        + " assert_stopped(pid,deadline=deadline)\n"
         + "assert worker.is_alive() and not results and not errors,'inner cleanup cancelled its sibling'\n"
         + f"Path({str(release)!r}).write_text('release')\n"
         + "worker.join(timeout=3)\n"
@@ -629,18 +634,22 @@ def test_cooperative_outer_deadline_and_crash_stop_nested_groups(
         assert time.monotonic() - started < call_budget + 2, (
             "nested pipes outlived bounded cleanup allowance"
         )
+        deadline = min(started + call_budget + 2, time.monotonic() + 1)
         for record in (child, grand):
             assert record.is_file(), "owned descendant never reached readiness"
             pid, pgid = json.loads(record.read_text())
             assert pgid != os.getpgrp(), "tool entered the calling test's group"
-            state = _status(pid)
-            assert not state or state.startswith("Z"), (
-                f"owned descendant still live: {pid}"
-            )
+            process_state.assert_stopped(pid, deadline=deadline)
         assert unrelated.poll() is None, "cleanup touched an unrelated session"
+        assert process_state.process_running(unrelated.pid)
+        with pytest.raises(AssertionError, match=str(unrelated.pid)):
+            process_state.assert_stopped(
+                unrelated.pid, deadline=time.monotonic() + 0.02
+            )
     finally:
         unrelated.kill()
         unrelated.wait(timeout=2)
+    assert not process_state.process_running(unrelated.pid)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="cooperative ownership is POSIX")
@@ -661,11 +670,11 @@ def test_inner_deadline_preserves_outer_caller_and_partial_streams(
         [sys.executable, "-S", "-c", outer], cwd=tmp_path, timeout=6, check=True
     )
     assert result.stdout == "outer caller survived\n"
+    deadline = time.monotonic() + 1
     for record in (child, grand):
         assert record.is_file(), "owned descendant never reached readiness"
         pid, _ = json.loads(record.read_text())
-        state = _status(pid)
-        assert not state or state.startswith("Z")
+        process_state.assert_stopped(pid, deadline=deadline)
 
 
 @pytest.mark.skipif(os.name != "posix", reason="cooperative ownership is POSIX")
@@ -894,10 +903,12 @@ def test_unregistered_detached_pipe_has_bounded_drain(tmp_path: Path) -> None:
     # This raw detached child is explicitly outside cooperative cleanup. It has
     # its own short lifetime; the test never kills a PID learned from a census.
     record = tmp_path / "raw.json"
+    finished = tmp_path / "raw-finished"
     detached = (
         "import os,time,json;from pathlib import Path;"
         f"Path({str(record)!r}).write_text(json.dumps([os.getpid(),os.getpgid(0)]));"
-        "time.sleep(5)"
+        "time.sleep(5);"
+        f"Path({str(finished)!r}).touch()"
     )
     outer = (
         "import subprocess,sys,time\n"
@@ -915,17 +926,14 @@ def test_unregistered_detached_pipe_has_bounded_drain(tmp_path: Path) -> None:
     assert b"partial raw output" in error.value.output
     assert record.is_file(), "detached pipe holder never reached readiness"
     pid, _ = json.loads(record.read_text())
-    assert _status(pid) and not _status(pid).startswith("Z"), (
+    # A retained zombie cannot write the marker after this live observation.
+    assert process_state.process_running(pid) and not finished.exists(), (
         "raw escape was falsely claimed killed"
     )
-    deadline = time.monotonic() + 6
-    while time.monotonic() < deadline:
-        state = _status(pid)
-        if not state or state.startswith("Z"):
-            break
-        time.sleep(0.02)
-    else:
-        pytest.fail("test-owned short detached child did not finish")
+    process_state.assert_stopped(
+        pid, deadline=time.monotonic() + 6, interval=0.02, wait=True
+    )
+    assert finished.is_file(), "the detached child did not finish its own sleep"
 
 
 @pytest.mark.parametrize("blocked", [False, True])

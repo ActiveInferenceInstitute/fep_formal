@@ -35,6 +35,7 @@ from fep_formal.output.fsutil import atomic_write_bytes, atomic_write_text, sha2
 from fep_formal.output.provenance import config_owner_paths, source_owner_paths
 from fep_formal.output.publication_metadata import (
     load_graphical_abstract,
+    load_manuscript_edition,
     load_publication_author,
     load_repository_url,
 )
@@ -1212,6 +1213,7 @@ def build_manuscript_vars(
         "methods": _mathematical_methods_vars(root),
         "publication": {
             "author": publication_author.manuscript_variables(),
+            "edition": load_manuscript_edition(root),
             "graphical_abstract": graphical_abstract.manuscript_variables(),
             "repository_url": repository_url,
         },
