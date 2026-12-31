@@ -901,7 +901,7 @@ def test_linked_audit_joins_only_reviewed_names_and_hashes_validated_bytes(
             k: row[k] for k in ("scope", "role", "declarations")
         }
         names.update(row["declarations"])
-    assert len(names) == result["declarations"] == 74
+    assert len(names) == result["declarations"] == 95
     assert evidence["declarations"] == {
         r["declaration"]: r
         for r in payload["declaration_evidence"]

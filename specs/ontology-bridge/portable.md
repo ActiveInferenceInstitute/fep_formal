@@ -23,7 +23,7 @@ trust. Each query verifies the trace first, then checks the exchange against
 `policy.exchange_sha256` from that trace.
 
 This revision expects
-`2721f9988e36f71b498205278d692e517b4177819595c44dad729db5d2ffa18d`.
+`3d821257394fe2c722171976a044226d578a01349a1c79fb028b86912f327d43`.
 Use this value only if you trust this copy of the guide independently of
 the download. On any update verify the digest against the reviewed revision.
 

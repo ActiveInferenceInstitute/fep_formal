@@ -1343,7 +1343,7 @@ from fep_formal.methods import inspect_ontology
 links = inspect_ontology(model, 'ExpectedFreeEnergy')
 assert set(links['links']) == {{'term-expected-free-energy'}}
 assert links['vocabulary']['term-expected-free-energy']['term'] == 'Expected Free Energy'
-assert len(inspect_ontology(model)['vocabulary']) == 19
+assert len(inspect_ontology(model)['vocabulary']) == 27
 assert inspect_ontology(model)['experiments']['verified_products'] == 112
 assert inspect_ontology(model, example='null-cell')['calculation']['derived']['bayes_reverse'][1] is None
 assert inspect_ontology(model, 'GeneralizedFreeEnergy')['gnn_labels'] == dict(GeneralizedFreeEnergy='absent')

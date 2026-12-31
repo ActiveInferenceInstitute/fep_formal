@@ -79,7 +79,11 @@ def test_term_query_uses_exact_stable_ids_and_scoped_statements(model, exchange)
     assert "term-epistemic-value" in inspect_ontology(model, "fep-041")["links"]
     assert "term-variational-free-energy" in inspect_ontology(model, "fep-002")["links"]
     assert set(inspect_ontology(model, "fep-156")["links"]) == {
+        "term-action-planning",
         "term-policy",
+        "term-policy-posterior",
+        "term-policy-prior",
+        "term-policy-selection",
         "term-prior",
         "term-generalized-free-energy",
     }
@@ -91,7 +95,7 @@ def test_term_query_uses_exact_stable_ids_and_scoped_statements(model, exchange)
     ) == {"term-generalized-free-energy", "term-policy"}
     assert set(
         inspect_ontology(model, "FEP.GeneralizedInference.policyTilt_pos_iff")["links"]
-    ) == {"term-policy", "term-prior"}
+    ) == {"term-policy", "term-policy-prior", "term-prior"}
     for invalid in ("expectedfreeenergy", "fep-000", "observed_gap", "Risk", ""):
         with pytest.raises(PositioningError, match="unknown ontology selector"):
             inspect_ontology(model, invalid)
@@ -1053,6 +1057,32 @@ def test_declared_lexical_matches_do_not_extend_the_proof_selection(model, excha
         inspect_ontology(model, "action")
 
 
+def test_expanded_policy_belief_and_free_energy_terms_have_reviewed_links(model):
+    index = inspect_ontology(model)
+    expanded = {
+        "term-action-planning",
+        "term-belief-updating",
+        "term-free-energy",
+        "term-outcome",
+        "term-policy-posterior",
+        "term-policy-prior",
+        "term-policy-selection",
+        "term-prediction",
+    }
+    assert len(index["vocabulary"]) == 27
+    assert index["declaration_count"] == 95
+    assert expanded <= index["links"].keys()
+    known = model.as_dict()["theorem_analysis"]["declarations"]
+    for term in sorted(expanded):
+        link = index["links"][term]
+        assert link["scope"].strip() and link["topics"]
+        assert link["declarations"]
+        for declaration in link["declarations"]:
+            assert declaration in known
+    assert inspect_ontology(model, "Action")["links"] == {}
+    assert inspect_ontology(model, "term-free-energy")["declaration_count"] == 3
+
+
 def test_live_check_fails_closed_on_missing_and_symlinked_owners(exchange, tmp_path):
     outsider = tmp_path / "outside"
     outsider.write_text("not a valid pin")
@@ -1131,12 +1161,12 @@ def test_reviewed_assignments_and_null_definitions(model, exchange):
     ).encode()
     assert (
         hashlib.sha256(assignments).hexdigest()
-        == "ee4f797ee3f04c122a9b72fac24378b1f127d699e7e9fd9eb4647d44457c8312"
+        == "6917de1d6939fad93e6059d963b5de6ccbca9ad578304e1e03fd7ef5db6df184"
     )
     policy = ROOT / "specs/ontology-bridge/links.yaml"
     assert (
         hashlib.sha256(policy.read_bytes()).hexdigest()
-        == "7b41862d95267a0afc3c735c5a5a230adae5f160bfb0babc4a815133449ef424"
+        == "19f589dce4b3bf62144d2697921b3757fd6ea498d56e651fce3043a145b3be61"
     )
     row = inspect_ontology(model, "term-bayesian-surprise")
     assert row["vocabulary"] == {

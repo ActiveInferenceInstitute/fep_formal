@@ -31,7 +31,7 @@ fep-formal methods theorem FEPComposed.FinitePolicyAction.fep041_expectedInforma
 
 Read `statement` together with `namespace_variable_context`. Follow
 `source_owner` and `source_line` to see the proof. The [link policy](links.yaml)
-selects 19 stable IDs and 74 distinct Lean declarations. Each link has one role.
+selects 27 stable IDs and 95 distinct Lean declarations. Each link has one role.
 
 | Role | Reading | Example |
 | --- | --- | --- |
@@ -39,6 +39,13 @@ selects 19 stable IDs and 74 distinct Lean declarations. Each link has one role.
 | `component` | A mathematical ingredient | The likelihood as a row-stochastic sensor |
 | `convention` | A choice that needs to be named | Ambiguity as report entropy conditional on state |
 | `boundary` | A distinction a shared word could obscure | Surprisal versus posterior-to-prior KL |
+
+The expanded selection adds eight published terms not mapped by a GNN label:
+`term-action-planning`, `term-belief-updating`, `term-free-energy`,
+`term-outcome`, `term-policy-posterior`, `term-policy-prior`,
+`term-policy-selection` and `term-prediction`. They bind existing finite
+policy, belief, prediction and free-energy declarations from the same
+source review; the eight examples and GNN statuses are unchanged.
 
 An observation can have probability $1/2$ independently of the state.
 Its surprisal is $\log 2$, and the Bayesian update leaves the prior unchanged.
@@ -54,7 +61,7 @@ review status.
 | `ExpectedFreeEnergy` | `term-expected-free-energy` |
 | `ExpectedFreeEnergyPerPolicy` | Declared, unresolved |
 | `GeneralizedFreeEnergy` | Absent from the declarations |
-| `Action` | Resolves to `term-action` outside the 19 linked terms |
+| `Action` | Resolves to `term-action` outside the 27 linked terms |
 | `term-generalized-free-energy` | Published v5 term, available by ID |
 | `LikelihoodMapping` and `LikelihoodMatrix` | Both resolve to `term-likelihood` |
 
@@ -858,7 +865,7 @@ certificates and posterior lists.
 The same suite runs separate consumers for [exact minima](optima.md),
 [recognition and its crossings](recognition.md) and the [common report
 law](reference.md). Each has its own list of qualified declarations.
-These example proofs are outside the 74 declarations selected by the
+These example proofs are outside the 95 declarations selected by the
 ontology link policy. They leave the catalog maturity decisions intact.
 
 ## Attribution

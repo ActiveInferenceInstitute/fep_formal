@@ -2,6 +2,86 @@
   "analysis_boundary": "Source-grounded semantic analysis: exact Lean source slices and lexical roles, joined to maintained review prose. This is neither a certified translation, Lean elaboration, a minimal kernel dependency graph, nor LLM execution. A proposition-looking binder is not classified as a proved hypothesis by this parser.",
   "attribution": "Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.",
   "declarations": {
+    "FEP.ActiveInference.actionPredictedState_eq_predictedState": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 569,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem actionPredictedState_eq_predictedState\n    [Fintype Action]\n    (model : GenerativeModel Policy State Outcome)\n    (interface : ActionInterface model Action) (policy : Policy) :\n    (interface.actionTransition (interface.policyToAction policy)).predictive\n        model.initialState =\n      predictedState model policy",
+      "statement_sha256": "99298d9535740d00891835edbf2cc1993c612016db30ffea57c09a4068191ffd"
+    },
+    "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_append": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 399,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem cumulativeExpectedFreeEnergyFrom_append\n    (model : GenerativeModel Policy State Outcome)\n    (current : FiniteLaw State) (headPlan tailPlan : List Policy) :\n    cumulativeExpectedFreeEnergyFrom model current (headPlan ++ tailPlan) =\n      cumulativeExpectedFreeEnergyFrom model current headPlan +\n        cumulativeExpectedFreeEnergyFrom model\n          (planStateFrom model current headPlan) tailPlan",
+      "statement_sha256": "b026518f3c0018553205148701f8cc5965cee9cfa4a8da4e270ed9e5eccd6a4c"
+    },
+    "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_nonneg": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 415,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem cumulativeExpectedFreeEnergyFrom_nonneg\n    (model : GenerativeModel Policy State Outcome)\n    (current : FiniteLaw State) (plan : List Policy)\n    (support : PlanFullSupportFrom model current plan) :\n    0 ≤ cumulativeExpectedFreeEnergyFrom model current plan",
+      "statement_sha256": "469b5dd8c7bb8c59f7b997ab8f33535fdfea09390043b11062d00e90bb6d1d7d"
+    },
+    "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 540,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem exists_expectedFreeEnergy_minimizer\n    (model : GenerativeModel Policy State Outcome) :\n    ∃ policy : Policy, ∀ alternative : Policy,\n      expectedFreeEnergy model policy ≤ expectedFreeEnergy model alternative",
+      "statement_sha256": "d3034ded832e2b7822cdfc3fce033209d60458c50f82d97a57074625bf093948"
+    },
+    "FEP.ActiveInference.exists_policyMAP": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 524,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem exists_policyMAP (precision : ℝ)\n    (model : GenerativeModel Policy State Outcome)\n    (support : FullSupport model) :\n    ∃ policy : Policy, ∀ alternative : Policy,\n      policyPosterior precision model support alternative ≤\n        policyPosterior precision model support policy",
+      "statement_sha256": "a69167499837f1835a18eb3db511f2cd39a8805730ffcddd3376ef6f1a06fa76"
+    },
+    "FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 303,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem expectedFreeEnergy_eq_risk_add_ambiguity\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (support : FullSupport model) :\n    expectedFreeEnergy model policy =\n      risk model policy + ambiguity model policy",
+      "statement_sha256": "71b83d3e40898f7cd2853ce539fd9aeae070597c421a92c0e6d387c75ccccadf"
+    },
+    "FEP.ActiveInference.expectedFreeEnergy_nonneg": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 316,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem expectedFreeEnergy_nonneg\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (support : FullSupport model) :\n    0 ≤ expectedFreeEnergy model policy",
+      "statement_sha256": "94fb1fa3c6c91400cbf5caee64ac4bba34e2b10bc6f618ea2f094948cef04165"
+    },
+    "FEP.ActiveInference.negative_variationalFreeEnergy_le_logEvidence": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 254,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem negative_variationalFreeEnergy_le_logEvidence\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (recognition : FiniteLaw State) :\n    -variationalFreeEnergy model policy outcome h recognition ≤\n      Real.log (predictedOutcome model policy outcome)",
+      "statement_sha256": "71ae527dd935fc293aa52b816d87a3a64359ed25000cd15e1f4122317fe82403"
+    },
     "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy": {
       "line_coordinate_kind": "formal_resource_file",
       "namespace_variable_context": [
@@ -12,6 +92,36 @@
       "statement": "theorem outcomeSurprisal_le_variationalFreeEnergy\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (recognition : FiniteLaw State) :\n    outcomeSurprisal model policy outcome ≤\n      variationalFreeEnergy model policy outcome h recognition",
       "statement_sha256": "a522d14f38a4e09d180395eb33bfe652f926c9cf549c13dbb91520c4bf4876c5"
     },
+    "FEP.ActiveInference.planStateFrom_eq_rolloutPredictive": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 373,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem planStateFrom_eq_rolloutPredictive [DecidableEq State]\n    (model : GenerativeModel Policy State Outcome)\n    (current : FiniteLaw State) (plan : List Policy) :\n    planStateFrom model current plan =\n      (rolloutKernel model plan).predictive current",
+      "statement_sha256": "73325a9afef710a9bdaf7512aea1d7f8ba061fc1cae4e828e7a66fa8cbc56f08"
+    },
+    "FEP.ActiveInference.policyPosterior_antitone_expectedFreeEnergy": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 500,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem policyPosterior_antitone_expectedFreeEnergy\n    {precision : ℝ} (hprecision : 0 ≤ precision)\n    (model : GenerativeModel Policy State Outcome) (support : FullSupport model)\n    {policy₁ policy₂ : Policy}\n    (hprior : model.policyPrior policy₁ = model.policyPrior policy₂)\n    (hG : expectedFreeEnergy model policy₁ ≤\n      expectedFreeEnergy model policy₂) :\n    policyPosterior precision model support policy₂ ≤\n      policyPosterior precision model support policy₁",
+      "statement_sha256": "de0f9342a83bfd61734fb6326be0b0f28d5ae060de910dc6d471804c37200ab8"
+    },
+    "FEP.ActiveInference.policyPosterior_mul_partition": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 491,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem policyPosterior_mul_partition (precision : ℝ)\n    (model : GenerativeModel Policy State Outcome)\n    (support : FullSupport model) (policy : Policy) :\n    policyPosterior precision model support policy *\n        policyPartition precision model =\n      policyWeight precision model policy",
+      "statement_sha256": "e6a88f50eae293a5be2a6d16eaaee745a0144bd351439566418761abd835dd0d"
+    },
     "FEP.ActiveInference.posteriorState_mul_evidence": {
       "line_coordinate_kind": "formal_resource_file",
       "namespace_variable_context": [
@@ -21,6 +131,26 @@
       "source_owner": "src/fep_formal/formal/active_inference.lean",
       "statement": "theorem posteriorState_mul_evidence\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (state : State) :\n    posteriorState model policy outcome h state *\n        predictedOutcome model policy outcome =\n      predictedState model policy state * model.likelihood state outcome",
       "statement_sha256": "336427d0915efc5111aadbbe1fb837a65fc52e47bbd9f74d6e275d4a0ea60123"
+    },
+    "FEP.ActiveInference.predictedJoint_sndMarginal": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 188,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem predictedJoint_sndMarginal\n    (model : GenerativeModel Policy State Outcome) (policy : Policy) :\n    (predictedJoint model policy).sndMarginal =\n      predictedOutcome model policy",
+      "statement_sha256": "45aea12152141da46061dc89de062a12706ac4e023e4a20fdb55df8d92e90d18"
+    },
+    "FEP.ActiveInference.rolloutKernel_append": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 71,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem rolloutKernel_append [DecidableEq State]\n    (model : GenerativeModel Policy State Outcome)\n    (headPlan tailPlan : List Policy) :\n    rolloutKernel model (headPlan ++ tailPlan) =\n      FiniteKernel.comp (rolloutKernel model tailPlan)\n        (rolloutKernel model headPlan)",
+      "statement_sha256": "457d7ed70d3785f8d248b59f8e2259ae982e34c776c07dc7c7fb0c94ffd4ad11"
     },
     "FEP.ActiveInference.variationalFreeEnergy_eq_surprisal_iff": {
       "line_coordinate_kind": "formal_resource_file",
@@ -112,6 +242,16 @@
       "statement": "theorem argminEFE_eq_risk_add_ambiguity\n    (model : GenerativeModel Policy State Outcome) (support : FullSupport model)\n    (policy : Policy) :\n    (∀ alternative : Policy,\n        expectedFreeEnergy model policy ≤ expectedFreeEnergy model alternative) ↔\n    (∀ alternative : Policy,\n        risk model policy + ambiguity model policy ≤\n          risk model alternative + ambiguity model alternative)",
       "statement_sha256": "325b27522fab300f7e526a62e51cbfa57d2a6d703b3df8793c17fcda71943de1"
     },
+    "FEP.EFEPolicy.boltzmann_control_posterior_minimizes_efe_of_relativeSupport": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 189,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem boltzmann_control_posterior_minimizes_efe_of_relativeSupport\n    (prior : FiniteLaw Action) (γ : ℝ) (hγ : 0 < γ) (cost : Action → ℝ)\n    (Q : FiniteLaw Action)\n    (hsupport : ∀ policy, Q policy ≠ 0 → 0 < prior policy) :\n    efeControlObjective prior γ cost (controlPosterior prior γ cost) ≤\n        efeControlObjective prior γ cost Q ∧\n      (efeControlObjective prior γ cost Q =\n          efeControlObjective prior γ cost (controlPosterior prior γ cost) ↔\n        Q = controlPosterior prior γ cost)",
+      "statement_sha256": "3055b1d26f1b80c979d3dee53162d2dc1bc8c9d8262b17731bd52db2c8b656b6"
+    },
     "FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass": {
       "line_coordinate_kind": "formal_resource_file",
       "namespace_variable_context": [
@@ -121,6 +261,16 @@
       "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
       "statement": "theorem conditionalEntropy_eq_zero_iff_pointMass [DecidableEq Outcome]\n    (p : FiniteLaw State) (L : FiniteKernel State Outcome) :\n    conditionalEntropy p L = 0 ↔\n      ∀ x, 0 < p x → ∃ y, L.row x = FiniteLaw.pointMass y",
       "statement_sha256": "abffba78881a3cab42d6570284346db455434fb7f46bc886f75b6450f8adcd85"
+    },
+    "FEP.EFEPolicy.controlPosterior_relativeSupport": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 90,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem controlPosterior_relativeSupport (prior : FiniteLaw Action)\n    (γ : ℝ) (cost : Action → ℝ) :\n    ∀ policy, controlPosterior prior γ cost policy ≠ 0 → 0 < prior policy",
+      "statement_sha256": "cdc46b83d29cb7ad32daad2a9756a3498e863a29e42f60ea02ef4e9ec617aa6c"
     },
     "FEP.EFEPolicy.efeControlObjective_sub_eq_kl_of_relativeSupport": {
       "line_coordinate_kind": "formal_resource_file",
@@ -468,6 +618,66 @@
       "statement": "theorem total_sub_le_product_bound (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x b : P → FiniteLaw S) (D : ℕ) (m : S → Y → ℕ) (ε : ℝ)\n    (hD : 0 < D) (hm : ∀ s y, (m s y : ℝ) = D * A s y)\n    (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hx : ∀ i, 0 < e i → ∀ s, 0 < x i s ↔ 0 < r i s)\n    (hb : ∀ i, w i ≠ 0 → ∀ s, b i s ≠ 0 → 0 < r i s)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (bound : ∀ i, 0 < e i → ∀ s t, 0 < r i s → 0 < r i t →\n      marginalProduct (x i) (r i) A c D m s ≤\n        (1 + D * ε) * marginalProduct (x i) (r i) A c D m t) :\n    let v := policyTilt e past r A c x\n    total e past r A c v x - total e past r A c w b + finiteKL w v ≤ ε",
       "statement_sha256": "4c17129504818180bf1fa0d68be59d3e16f95da4bbc335e1b669cc42b909e16b"
     },
+    "FEP.PerceptionActionLoop.filteredBelief_eq_actionBeliefUpdate": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 173,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem filteredBelief_eq_actionBeliefUpdate [DecidableEq State]\n    (model : GenerativeModel Policy State Outcome) (belief : FiniteLaw State)\n    (outcome : Outcome)\n    (hEvidence : 0 < model.likelihood.predictive belief outcome)\n    (transition : ControlledKernel State Policy)\n    (hIdentity : ∀ action, transition action = FiniteKernel.identity)\n    (policy : Policy) :\n    filteredBelief model belief outcome hEvidence =\n      actionBeliefUpdate belief transition model.likelihood policy outcome\n        (identity_actionEvidence belief outcome transition hIdentity policy\n          model.likelihood hEvidence)",
+      "statement_sha256": "b73779853fffe6acf79b1ff4f0db8c5ee2a6177e8644a64bfbba684761c56705"
+    },
+    "FEP.PerceptionActionLoop.perceptionVFE_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 465,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem perceptionVFE_gap\n    (model : GenerativeModel Policy State Outcome) (belief : FiniteLaw State)\n    (outcome : Outcome)\n    (hEvidence : 0 < model.likelihood.predictive belief outcome) :\n    perceptionVFE model belief outcome hEvidence belief =\n      -Real.log (model.likelihood.predictive belief outcome) +\n        finiteKL belief (filteredBelief model belief outcome hEvidence)",
+      "statement_sha256": "8d5b36d6f42b862269a63ad93d83873b0503ce5a9e560ded8dff43ed8cede79a"
+    },
+    "FEP.PerceptionActionLoop.perception_step_kl_nonincrease": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 399,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem perception_step_kl_nonincrease\n    (model : GenerativeModel Policy State Outcome)\n    (actual reference : FiniteLaw State)\n    (hReference : ∀ s, 0 < reference s)\n    (hLikelihood : ∀ s o, 0 < model.likelihood s o) :\n    ∑ o : Outcome, model.likelihood.predictive actual o *\n        finiteKL\n          (filteredBelief model actual o\n            (predictive_pos_of_fullLikelihood model actual hLikelihood o))\n          (filteredBelief model reference o\n            (predictive_pos_of_fullLikelihood model reference hLikelihood o)) ≤\n      finiteKL actual reference",
+      "statement_sha256": "2c52fb7424dfc7c2664ab132a6e4a027d5b4140be466c6d964dec6ca153f6070"
+    },
+    "FEP.PerceptionActionLoop.policyPosterior_eq_controlPosterior": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 514,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem policyPosterior_eq_controlPosterior (precision : ℝ)\n    (model : GenerativeModel Policy State Outcome)\n    (support : FullSupport model) :\n    policyPosterior precision model support =\n      controlPosterior model.policyPrior precision (expectedFreeEnergy model)",
+      "statement_sha256": "174b041a17d49e4c248f306c58f5884e80c5bbf25c42afa98f6a9437ca9acc0b"
+    },
+    "FEP.PerceptionActionLoop.prediction_dobrushin_contraction": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 437,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem prediction_dobrushin_contraction [DecidableEq State]\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    {coefficient : ℝ}\n    (hBound : FEP.FiniteMarkovDynamics.HasDobrushinBound\n      (model.transition policy) coefficient)\n    (left right : FiniteLaw State) :\n    FEP.FiniteMarkovDynamics.totalVariation\n        ((model.transition policy).predictive left)\n        ((model.transition policy).predictive right) ≤\n      coefficient * FEP.FiniteMarkovDynamics.totalVariation left right",
+      "statement_sha256": "6451690ba1b8dae0a59b27aa2db01c320c5859f8b8c9e5e5d8ac70265aa9e220"
+    },
+    "FEP.PerceptionActionLoop.selectedPolicy_minimizes": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 69,
+      "source_owner": "src/fep_formal/formal/perception_action_loop.lean",
+      "statement": "theorem selectedPolicy_minimizes [Nonempty Policy]\n    (model : GenerativeModel Policy State Outcome) (belief : FiniteLaw State)\n    (alternative : Policy) :\n    expectedFreeEnergy (withInitialState model belief)\n        (selectedPolicy model belief) ≤\n      expectedFreeEnergy (withInitialState model belief) alternative",
+      "statement_sha256": "1e90ac58e8245e6cf459e59b40407e32742d64da55b4db5bb577771a4151e331"
+    },
     "FEP.StateResolution.ambiguity_gap": {
       "line_coordinate_kind": "formal_resource_file",
       "namespace_variable_context": [
@@ -786,11 +996,12 @@
     "src/fep_formal/formal/efe_policy_selection.lean": "66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f",
     "src/fep_formal/formal/finite_information.lean": "91bbd43b29d34f3db4a8e979a41a8a6f17ba39af75e58f1b3ac4c90c699207ec",
     "src/fep_formal/formal/generalized_inference.lean": "ca17418f919a65fa3384db7fcdb31282e71777c53a64179c198d6028f561b1f5",
+    "src/fep_formal/formal/perception_action_loop.lean": "671af9c3966259aab59b71356449d39fd4cfbf712d5efb31e346fbba09dd7149",
     "src/fep_formal/formal/state_resolution.lean": "13d5e16b47d11f2f4a043af64ecaa6de381dbe4ee8368ed3764c8cf52ddd2a57"
   },
   "policy": {
-    "bindings_sha256": "8dd2ea421943a4ac6f31562b2f9355de5beefe6c3e8693073e97a4ed6493aa7d",
-    "exchange_sha256": "7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26",
+    "bindings_sha256": "92315a3ffdf9e1a787ac077b0de36ccede04a9d01fb0b81fa2f53204a27c33cc",
+    "exchange_sha256": "c52a00cc8ba10dbd8dbea9323e3c5b987c2af88a9f1583485f8c7535470e42ad",
     "export_sha256": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228",
     "gnn_labels": {
       "ExpectedFreeEnergy": "term-expected-free-energy",
@@ -809,6 +1020,22 @@
     },
     "gnn_revision": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
     "links": {
+      "term-action-planning": {
+        "declarations": [
+          "FEP.ActiveInference.rolloutKernel_append",
+          "FEP.ActiveInference.planStateFrom_eq_rolloutPredictive",
+          "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_append",
+          "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_nonneg",
+          "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer"
+        ],
+        "label": "Action Planning",
+        "role": "specialization",
+        "scope": "A finite plan composes rollout kernels chronologically, and its predicted state law is the rollout prediction. Cumulative expected free energy splits over prefix-suffix boundaries, is nonnegative under stagewise full support, and a minimizing policy exists.",
+        "topics": [
+          "fep-008",
+          "fep-156"
+        ]
+      },
       "term-ambiguity": {
         "declarations": [
           "FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass",
@@ -845,6 +1072,20 @@
         "scope": "Posterior-to-prior KL for a possible report. Its predictive average is mutual information. The v5 definition fields are empty.",
         "topics": [
           "fep-041"
+        ]
+      },
+      "term-belief-updating": {
+        "declarations": [
+          "FEP.PerceptionActionLoop.filteredBelief_eq_actionBeliefUpdate",
+          "FEP.PerceptionActionLoop.perceptionVFE_gap",
+          "FEP.PerceptionActionLoop.perception_step_kl_nonincrease"
+        ],
+        "label": "Belief updating",
+        "role": "specialization",
+        "scope": "One perception step at positive evidence is Bayesian conditioning. Its perception VFE equals outcome surprisal plus belief-to-posterior KL; with full-support reference and likelihood, posterior-averaged belief KL does not exceed its pre-update value.",
+        "topics": [
+          "fep-017",
+          "fep-066"
         ]
       },
       "term-conditional-probability": {
@@ -901,6 +1142,20 @@
         "topics": [
           "fep-021",
           "fep-041"
+        ]
+      },
+      "term-free-energy": {
+        "declarations": [
+          "FEP.ActiveInference.negative_variationalFreeEnergy_le_logEvidence",
+          "FEP.ActiveInference.expectedFreeEnergy_nonneg",
+          "FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity"
+        ],
+        "label": "Free Energy",
+        "role": "boundary",
+        "scope": "Only finite variational and expected free energy are linked. At positive predicted evidence, negative variational free energy lower-bounds log evidence; under full support expected free energy is nonnegative and equals risk plus ambiguity. Other free-energy names are separate constructions.",
+        "topics": [
+          "fep-002",
+          "fep-021"
         ]
       },
       "term-generalized-free-energy": {
@@ -977,6 +1232,20 @@
           "fep-066"
         ]
       },
+      "term-outcome": {
+        "declarations": [
+          "FEP.ActiveInference.predictedJoint_sndMarginal",
+          "FEP.ActiveInference.posteriorState_mul_evidence",
+          "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy"
+        ],
+        "label": "Outcome",
+        "role": "component",
+        "scope": "The predicted outcome law is the second marginal of the state-outcome joint. At positive predicted evidence, outcome evidence multiplies with the posterior to reconstruct the observed joint mass, and outcome surprisal is bounded by variational free energy.",
+        "topics": [
+          "fep-002",
+          "fep-011"
+        ]
+      },
       "term-policy": {
         "declarations": [
           "FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity",
@@ -1002,6 +1271,53 @@
           "fep-156"
         ]
       },
+      "term-policy-posterior": {
+        "declarations": [
+          "FEP.ActiveInference.policyPosterior_mul_partition",
+          "FEP.PerceptionActionLoop.policyPosterior_eq_controlPosterior",
+          "FEP.ActiveInference.policyPosterior_antitone_expectedFreeEnergy",
+          "FEP.ActiveInference.exists_policyMAP"
+        ],
+        "label": "Policy posterior",
+        "role": "specialization",
+        "scope": "On full support, the normalized finite policy posterior is proportional to prior times exp(-precision times expected free energy). It reconstructs policyWeight times policyPartition, matches the control posterior, gives lower-EFE policies at least equal mass under equal priors, and attains a finite MAP policy.",
+        "topics": [
+          "fep-008",
+          "fep-066",
+          "fep-156"
+        ]
+      },
+      "term-policy-prior": {
+        "declarations": [
+          "FEP.EFEPolicy.controlPosterior_relativeSupport",
+          "FEP.GeneralizedInference.policyTilt_pos_iff",
+          "FEP.ActiveInference.policyPosterior_mul_partition"
+        ],
+        "label": "Policy prior",
+        "role": "component",
+        "scope": "Prior mass before expected-free-energy weighting. A zero prior excludes a policy from posterior or Gibbs tilt mass; control posterior support is contained in the prior, and the normalized posterior times its partition reconstructs the prior-weighted weight.",
+        "topics": [
+          "fep-008",
+          "fep-059",
+          "fep-156"
+        ]
+      },
+      "term-policy-selection": {
+        "declarations": [
+          "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer",
+          "FEP.ActiveInference.exists_policyMAP",
+          "FEP.EFEPolicy.boltzmann_control_posterior_minimizes_efe_of_relativeSupport",
+          "FEP.PerceptionActionLoop.selectedPolicy_minimizes"
+        ],
+        "label": "Policy selection",
+        "role": "specialization",
+        "scope": "Minimization of finite expected free energy or its Gibbs control objective. A minimizer exists, a Boltzmann control posterior uniquely minimizes the positive-precision control objective on laws supported by the prior, and a selected policy minimizes stage expected free energy at its root.",
+        "topics": [
+          "fep-008",
+          "fep-021",
+          "fep-156"
+        ]
+      },
       "term-posterior": {
         "declarations": [
           "FEP.DecisionRisk.bayesReverse_joint",
@@ -1013,6 +1329,22 @@
         "topics": [
           "fep-002",
           "fep-017"
+        ]
+      },
+      "term-prediction": {
+        "declarations": [
+          "FEP.ActiveInference.planStateFrom_eq_rolloutPredictive",
+          "FEP.ActiveInference.predictedJoint_sndMarginal",
+          "FEP.ActiveInference.actionPredictedState_eq_predictedState",
+          "FEP.PerceptionActionLoop.prediction_dobrushin_contraction"
+        ],
+        "label": "Prediction",
+        "role": "specialization",
+        "scope": "Forward state law from a plan kernel or one transition. Planned state laws equal rollout-kernel predictions, the predicted outcome law is the joint second marginal, an interface action gives the same predicted state law, and a Dobrushin-bounded transition contracts total variation.",
+        "topics": [
+          "fep-017",
+          "fep-019",
+          "fep-066"
         ]
       },
       "term-preference": {

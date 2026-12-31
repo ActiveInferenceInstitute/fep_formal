@@ -3371,7 +3371,7 @@ Curated finite interpretations of selected published IDs. Topics are reading con
 Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.
 
 Release `v5`, export SHA-256 `7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228`.
-The exchange connects 19 stable IDs to 74 distinct source declarations.
+The exchange connects 27 stable IDs to 95 distinct source declarations.
 
 Run `fep-formal methods ontology TERM_ID` for all declarations and `fep-formal methods theorem QUALIFIED_NAME` for the exact statement.
 
@@ -3381,18 +3381,26 @@ For a portable lookup, keep the [term and theorem trace](ontology-trace.json) be
 
 | Published ID | Role | Scope | First declaration |
 | --- | --- | --- | --- |
+| `term-action-planning` | specialization | A finite plan composes rollout kernels chronologically, and its predicted state law is the rollout prediction. Cumulative expected free energy splits over prefix-suffix boundaries, is nonnegative under stagewise full support, and a minimizing policy exists. | `FEP.ActiveInference.rolloutKernel_append` |
 | `term-ambiguity` | convention | Conditional entropy of the report given state. Multiple plausible state interpretations of a report concern the reverse conditional. | `FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass` |
 | `term-bayesian-inference` | specialization | Finite Bayesian inversion recovers the predictive state law when averaged over its own observations. | `FEP.DecisionRisk.bayesReverse_joint` |
 | `term-bayesian-surprise` | convention | Posterior-to-prior KL for a possible report. Its predictive average is mutual information. The v5 definition fields are empty. | `FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL` |
+| `term-belief-updating` | specialization | One perception step at positive evidence is Bayesian conditioning. Its perception VFE equals outcome surprisal plus belief-to-posterior KL; with full-support reference and likelihood, posterior-averaged belief KL does not exceed its pre-update value. | `FEP.PerceptionActionLoop.filteredBelief_eq_actionBeliefUpdate` |
 | `term-conditional-probability` | component | Posterior times evidence reconstructs the state and outcome joint mass on a positive-evidence event. | `FEP.ActiveInference.posteriorState_mul_evidence` |
 | `term-entropy` | component | Finite Shannon entropy in nats. Information is prior entropy minus mean posterior entropy for a Bayesian inverse. | `FEP.FiniteInformation.entropy_joint_eq_add_conditional` |
 | `term-epistemic-value` | specialization | Fix a policy. Average Bayesian posterior-to-prior KL over predicted reports on finite discrete spaces. Null reports permit any fallback. | `FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue` |
 | `term-expected-free-energy` | specialization | One-step cost under the predictive law. Risk plus ambiguity equals pragmatic cost minus epistemic value with preferences positive at reachable reports. | `FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport` |
+| `term-free-energy` | boundary | Only finite variational and expected free energy are linked. At positive predicted evidence, negative variational free energy lower-bounds log evidence; under full support expected free energy is nonnegative and equals risk plus ambiguity. Other free-energy names are separate constructions. | `FEP.ActiveInference.negative_variationalFreeEnergy_le_logEvidence` |
 | `term-generalized-free-energy` | specialization | One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates. | `FEP.StateResolution.generalized_at_prediction` |
 | `term-kullback-leibler-divergence` | boundary | On finite discrete spaces native KL is finite exactly under relative support. The real totalized formula alone cannot diagnose forbidden atoms. | `FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff` |
 | `term-likelihood` | component | A finite stochastic kernel with a report law per state. A GNN table with reports in rows needs transposition before this calculation. | `FEP.ActiveInference.posteriorState_mul_evidence` |
+| `term-outcome` | component | The predicted outcome law is the second marginal of the state-outcome joint. At positive predicted evidence, outcome evidence multiplies with the posterior to reconstruct the observed joint mass, and outcome surprisal is bounded by variational free energy. | `FEP.ActiveInference.predictedJoint_sndMarginal` |
 | `term-policy` | component | With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. When all policies share a future problem, the optimal policy law is the habit tilted by the negative past costs. | `FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity` |
+| `term-policy-posterior` | specialization | On full support, the normalized finite policy posterior is proportional to prior times exp(-precision times expected free energy). It reconstructs policyWeight times policyPartition, matches the control posterior, gives lower-EFE policies at least equal mass under equal priors, and attains a finite MAP policy. | `FEP.ActiveInference.policyPosterior_mul_partition` |
+| `term-policy-prior` | component | Prior mass before expected-free-energy weighting. A zero prior excludes a policy from posterior or Gibbs tilt mass; control posterior support is contained in the prior, and the normalized posterior times its partition reconstructs the prior-weighted weight. | `FEP.EFEPolicy.controlPosterior_relativeSupport` |
+| `term-policy-selection` | specialization | Minimization of finite expected free energy or its Gibbs control objective. A minimizer exists, a Boltzmann control posterior uniquely minimizes the positive-precision control objective on laws supported by the prior, and a selected policy minimizes stage expected free energy at its root. | `FEP.ActiveInference.exists_expectedFreeEnergy_minimizer` |
 | `term-posterior` | component | Bayesian posterior on possible outcomes. A conditional law on a null event depends on the chosen version. | `FEP.DecisionRisk.bayesReverse_joint` |
+| `term-prediction` | specialization | Forward state law from a plan kernel or one transition. Planned state laws equal rollout-kernel predictions, the predicted outcome law is the joint second marginal, an interface action gives the same predicted state law, and a Dobrushin-bounded transition contracts total variation. | `FEP.ActiveInference.planStateFrom_eq_rolloutPredictive` |
 | `term-preference` | convention | Normalized distribution on future reports. Positive forecast mass on a forbidden report requires the extended cost. | `FEP.EFEPolicy.extendedExpectedFreeEnergy_eq_of_relativeSupport` |
 | `term-prior` | component | The reference for one information update is the predicted state law before seeing that report. It can differ from the model's initial state law. In the separate one-step joint objective the habit prior sets the support of the optimal policy law. | `FEP.GeneralizedInference.policyTilt_pos_iff` |
 | `term-recognition-density` | convention | Trial probability masses on finite states. Finiteness requires support inside the posterior. The v5 definition fields are empty. | `FEPComposed.FinitePolicyAction.fep002_vfe_ne_top_iff` |
@@ -20207,9 +20215,9 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/temporal_inference.lean` | `1bd6137e5a72efd84f71ab8be5cc4586d077ca6829dac02d626a9a0eccc78613` |
 | `formal/variational_duality.lean` | `60961b3fff6918884f9144d805e5f0b619561052b4e8f50bf0d4b61741579f9f` |
 | `inputs/catalogue_metadata.yaml` | `b0af8b16513084cffc6eff8176ba5b1a9a524591a51acbe652256489e698974d` |
-| `inputs/formal-exchange.json` | `7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26` |
+| `inputs/formal-exchange.json` | `c52a00cc8ba10dbd8dbea9323e3c5b987c2af88a9f1583485f8c7535470e42ad` |
 | `inputs/formalism_relations.yaml` | `74dfd8e7a5c785619dd7d0be399344fa3d0e4405868a1233cf27bdae20429c25` |
-| `inputs/ontology.yaml` | `7b41862d95267a0afc3c735c5a5a230adae5f160bfb0babc4a815133449ef424` |
+| `inputs/ontology.yaml` | `19f589dce4b3bf62144d2697921b3757fd6ea498d56e651fce3043a145b3be61` |
 | `inputs/positioning.yaml` | `d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d` |
 | `inputs/theorem_maturity.yaml` | `ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c` |
 | `lean_source.py` | `5233d369e10fdcf53cd39a1f9fb73370cfb4feee100dd062cf26f41db5bd5cee` |

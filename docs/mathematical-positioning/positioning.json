@@ -8646,9 +8646,9 @@
   ],
   "ontology": {
     "attribution": "Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.",
-    "bindings_sha256": "8dd2ea421943a4ac6f31562b2f9355de5beefe6c3e8693073e97a4ed6493aa7d",
-    "declaration_count": 74,
-    "exchange_sha256": "7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26",
+    "bindings_sha256": "92315a3ffdf9e1a787ac077b0de36ccede04a9d01fb0b81fa2f53204a27c33cc",
+    "declaration_count": 95,
+    "exchange_sha256": "c52a00cc8ba10dbd8dbea9323e3c5b987c2af88a9f1583485f8c7535470e42ad",
     "experiments": {
       "cases": {
         "null-cell": {
@@ -10265,6 +10265,22 @@
     "gnn_revision": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
     "gnn_vocabulary_sha256": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
     "links": {
+      "term-action-planning": {
+        "declarations": [
+          "FEP.ActiveInference.rolloutKernel_append",
+          "FEP.ActiveInference.planStateFrom_eq_rolloutPredictive",
+          "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_append",
+          "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_nonneg",
+          "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer"
+        ],
+        "label": "Action Planning",
+        "role": "specialization",
+        "scope": "A finite plan composes rollout kernels chronologically, and its predicted state law is the rollout prediction. Cumulative expected free energy splits over prefix-suffix boundaries, is nonnegative under stagewise full support, and a minimizing policy exists.",
+        "topics": [
+          "fep-008",
+          "fep-156"
+        ]
+      },
       "term-ambiguity": {
         "declarations": [
           "FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass",
@@ -10301,6 +10317,20 @@
         "scope": "Posterior-to-prior KL for a possible report. Its predictive average is mutual information. The v5 definition fields are empty.",
         "topics": [
           "fep-041"
+        ]
+      },
+      "term-belief-updating": {
+        "declarations": [
+          "FEP.PerceptionActionLoop.filteredBelief_eq_actionBeliefUpdate",
+          "FEP.PerceptionActionLoop.perceptionVFE_gap",
+          "FEP.PerceptionActionLoop.perception_step_kl_nonincrease"
+        ],
+        "label": "Belief updating",
+        "role": "specialization",
+        "scope": "One perception step at positive evidence is Bayesian conditioning. Its perception VFE equals outcome surprisal plus belief-to-posterior KL; with full-support reference and likelihood, posterior-averaged belief KL does not exceed its pre-update value.",
+        "topics": [
+          "fep-017",
+          "fep-066"
         ]
       },
       "term-conditional-probability": {
@@ -10357,6 +10387,20 @@
         "topics": [
           "fep-021",
           "fep-041"
+        ]
+      },
+      "term-free-energy": {
+        "declarations": [
+          "FEP.ActiveInference.negative_variationalFreeEnergy_le_logEvidence",
+          "FEP.ActiveInference.expectedFreeEnergy_nonneg",
+          "FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity"
+        ],
+        "label": "Free Energy",
+        "role": "boundary",
+        "scope": "Only finite variational and expected free energy are linked. At positive predicted evidence, negative variational free energy lower-bounds log evidence; under full support expected free energy is nonnegative and equals risk plus ambiguity. Other free-energy names are separate constructions.",
+        "topics": [
+          "fep-002",
+          "fep-021"
         ]
       },
       "term-generalized-free-energy": {
@@ -10433,6 +10477,20 @@
           "fep-066"
         ]
       },
+      "term-outcome": {
+        "declarations": [
+          "FEP.ActiveInference.predictedJoint_sndMarginal",
+          "FEP.ActiveInference.posteriorState_mul_evidence",
+          "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy"
+        ],
+        "label": "Outcome",
+        "role": "component",
+        "scope": "The predicted outcome law is the second marginal of the state-outcome joint. At positive predicted evidence, outcome evidence multiplies with the posterior to reconstruct the observed joint mass, and outcome surprisal is bounded by variational free energy.",
+        "topics": [
+          "fep-002",
+          "fep-011"
+        ]
+      },
       "term-policy": {
         "declarations": [
           "FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity",
@@ -10458,6 +10516,53 @@
           "fep-156"
         ]
       },
+      "term-policy-posterior": {
+        "declarations": [
+          "FEP.ActiveInference.policyPosterior_mul_partition",
+          "FEP.PerceptionActionLoop.policyPosterior_eq_controlPosterior",
+          "FEP.ActiveInference.policyPosterior_antitone_expectedFreeEnergy",
+          "FEP.ActiveInference.exists_policyMAP"
+        ],
+        "label": "Policy posterior",
+        "role": "specialization",
+        "scope": "On full support, the normalized finite policy posterior is proportional to prior times exp(-precision times expected free energy). It reconstructs policyWeight times policyPartition, matches the control posterior, gives lower-EFE policies at least equal mass under equal priors, and attains a finite MAP policy.",
+        "topics": [
+          "fep-008",
+          "fep-066",
+          "fep-156"
+        ]
+      },
+      "term-policy-prior": {
+        "declarations": [
+          "FEP.EFEPolicy.controlPosterior_relativeSupport",
+          "FEP.GeneralizedInference.policyTilt_pos_iff",
+          "FEP.ActiveInference.policyPosterior_mul_partition"
+        ],
+        "label": "Policy prior",
+        "role": "component",
+        "scope": "Prior mass before expected-free-energy weighting. A zero prior excludes a policy from posterior or Gibbs tilt mass; control posterior support is contained in the prior, and the normalized posterior times its partition reconstructs the prior-weighted weight.",
+        "topics": [
+          "fep-008",
+          "fep-059",
+          "fep-156"
+        ]
+      },
+      "term-policy-selection": {
+        "declarations": [
+          "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer",
+          "FEP.ActiveInference.exists_policyMAP",
+          "FEP.EFEPolicy.boltzmann_control_posterior_minimizes_efe_of_relativeSupport",
+          "FEP.PerceptionActionLoop.selectedPolicy_minimizes"
+        ],
+        "label": "Policy selection",
+        "role": "specialization",
+        "scope": "Minimization of finite expected free energy or its Gibbs control objective. A minimizer exists, a Boltzmann control posterior uniquely minimizes the positive-precision control objective on laws supported by the prior, and a selected policy minimizes stage expected free energy at its root.",
+        "topics": [
+          "fep-008",
+          "fep-021",
+          "fep-156"
+        ]
+      },
       "term-posterior": {
         "declarations": [
           "FEP.DecisionRisk.bayesReverse_joint",
@@ -10469,6 +10574,22 @@
         "topics": [
           "fep-002",
           "fep-017"
+        ]
+      },
+      "term-prediction": {
+        "declarations": [
+          "FEP.ActiveInference.planStateFrom_eq_rolloutPredictive",
+          "FEP.ActiveInference.predictedJoint_sndMarginal",
+          "FEP.ActiveInference.actionPredictedState_eq_predictedState",
+          "FEP.PerceptionActionLoop.prediction_dobrushin_contraction"
+        ],
+        "label": "Prediction",
+        "role": "specialization",
+        "scope": "Forward state law from a plan kernel or one transition. Planned state laws equal rollout-kernel predictions, the predicted outcome law is the joint second marginal, an interface action gives the same predicted state law, and a Dobrushin-bounded transition contracts total variation.",
+        "topics": [
+          "fep-017",
+          "fep-019",
+          "fep-066"
         ]
       },
       "term-preference": {
@@ -10567,6 +10688,15 @@
     "scope": "Curated finite interpretations of selected published IDs. Topics are reading context. A link implies neither equivalence nor a new scientific dependency.",
     "source_sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03",
     "vocabulary": {
+      "term-action-planning": {
+        "aliases": [],
+        "definitions": {
+          "primary": "The selection of an Affordance based upon Inference of Expected Free Energy",
+          "secondary": null
+        },
+        "status": "published",
+        "term": "Action Planning"
+      },
       "term-ambiguity": {
         "aliases": [],
         "definitions": {
@@ -10593,6 +10723,15 @@
         },
         "status": "published",
         "term": "Bayesian surprise"
+      },
+      "term-belief-updating": {
+        "aliases": [],
+        "definitions": {
+          "primary": "Belief updating is changes in a Bayesian Inference Belief through time.",
+          "secondary": null
+        },
+        "status": "published",
+        "term": "Belief updating"
       },
       "term-conditional-probability": {
         "aliases": [],
@@ -10630,6 +10769,15 @@
         "status": "published",
         "term": "Expected Free Energy"
       },
+      "term-free-energy": {
+        "aliases": [],
+        "definitions": {
+          "primary": "Free Energy is an Information Theoretic quantity that constitutes an upper bound on Surprisal .",
+          "secondary": "Free Energy can refer to various or multiple sub-types of Free Energy: * Variational Free Energy * Expected Free Energy * Free Energy of the Expected Future * Helmholtz Free Energy * ...."
+        },
+        "status": "published",
+        "term": "Free Energy"
+      },
       "term-generalized-free-energy": {
         "aliases": [],
         "definitions": {
@@ -10660,6 +10808,15 @@
         "status": "published",
         "term": "Likelihood"
       },
+      "term-outcome": {
+        "aliases": [],
+        "definitions": {
+          "primary": "If we consider the environment as a Generative Process that can be sampled when in a particular state, the statistical result (Data, Sensory observation) of the sampling is known as the outcome.",
+          "secondary": "The Data produced by sampling a Generative Process (a joint distribution on states and outcomes)."
+        },
+        "status": "published",
+        "term": "Outcome"
+      },
       "term-policy": {
         "aliases": [],
         "definitions": {
@@ -10669,6 +10826,33 @@
         "status": "published",
         "term": "Policy"
       },
+      "term-policy-posterior": {
+        "aliases": [],
+        "definitions": {
+          "primary": null,
+          "secondary": null
+        },
+        "status": "published",
+        "term": "Policy posterior"
+      },
+      "term-policy-prior": {
+        "aliases": [],
+        "definitions": {
+          "primary": null,
+          "secondary": null
+        },
+        "status": "published",
+        "term": "Policy prior"
+      },
+      "term-policy-selection": {
+        "aliases": [],
+        "definitions": {
+          "primary": "The process of an Agent engaging in Action Planning from set of Affordance, in Active Inference based upon minimization of Expected Free Energy",
+          "secondary": null
+        },
+        "status": "published",
+        "term": "Policy selection"
+      },
       "term-posterior": {
         "aliases": [],
         "definitions": {
@@ -10677,6 +10861,15 @@
         },
         "status": "published",
         "term": "Posterior"
+      },
+      "term-prediction": {
+        "aliases": [],
+        "definitions": {
+          "primary": "An Estimator about a State in a Model at a future time.",
+          "secondary": "The process of using a learned Generative Model to forecast what value a future Hidden State will be."
+        },
+        "status": "published",
+        "term": "Prediction"
       },
       "term-preference": {
         "aliases": [
@@ -11315,9 +11508,9 @@
     "formal/temporal_inference.lean": "1bd6137e5a72efd84f71ab8be5cc4586d077ca6829dac02d626a9a0eccc78613",
     "formal/variational_duality.lean": "60961b3fff6918884f9144d805e5f0b619561052b4e8f50bf0d4b61741579f9f",
     "inputs/catalogue_metadata.yaml": "b0af8b16513084cffc6eff8176ba5b1a9a524591a51acbe652256489e698974d",
-    "inputs/formal-exchange.json": "7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26",
+    "inputs/formal-exchange.json": "c52a00cc8ba10dbd8dbea9323e3c5b987c2af88a9f1583485f8c7535470e42ad",
     "inputs/formalism_relations.yaml": "74dfd8e7a5c785619dd7d0be399344fa3d0e4405868a1233cf27bdae20429c25",
-    "inputs/ontology.yaml": "7b41862d95267a0afc3c735c5a5a230adae5f160bfb0babc4a815133449ef424",
+    "inputs/ontology.yaml": "19f589dce4b3bf62144d2697921b3757fd6ea498d56e651fce3043a145b3be61",
     "inputs/positioning.yaml": "d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d",
     "inputs/theorem_maturity.yaml": "ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c",
     "lean_source.py": "5233d369e10fdcf53cd39a1f9fb73370cfb4feee100dd062cf26f41db5bd5cee",

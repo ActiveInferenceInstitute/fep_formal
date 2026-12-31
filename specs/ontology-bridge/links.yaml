@@ -3,11 +3,11 @@
 schema: fep-formal/ontology-links/v1
 repository: ActiveInferenceInstitute/Active_Inference_Ontology
 release: v5
-exchange_sha256: 7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26
+exchange_sha256: c52a00cc8ba10dbd8dbea9323e3c5b987c2af88a9f1583485f8c7535470e42ad
 source_sha256: d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03
 export_sha256: 7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228
 gnn_revision: fe5f9cc0d717e71e3855e0029843da4cc98ef3d4
-bindings_sha256: 8dd2ea421943a4ac6f31562b2f9355de5beefe6c3e8693073e97a4ed6493aa7d
+bindings_sha256: 92315a3ffdf9e1a787ac077b0de36ccede04a9d01fb0b81fa2f53204a27c33cc
 # These are explicit lookup checks. A missing key differs from an unresolved entry.
 gnn_labels:
   ExpectedFreeEnergy: term-expected-free-energy
@@ -24,6 +24,17 @@ gnn_labels:
   PriorOverHiddenStates: term-prior
   VariationalFreeEnergy: term-variational-free-energy
 links:
+  term-action-planning:
+    label: Action Planning
+    role: specialization
+    topics: [fep-008, fep-156]
+    scope: A finite plan composes rollout kernels chronologically, and its predicted state law is the rollout prediction. Cumulative expected free energy splits over prefix-suffix boundaries, is nonnegative under stagewise full support, and a minimizing policy exists.
+    declarations:
+      - FEP.ActiveInference.rolloutKernel_append
+      - FEP.ActiveInference.planStateFrom_eq_rolloutPredictive
+      - FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_append
+      - FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_nonneg
+      - FEP.ActiveInference.exists_expectedFreeEnergy_minimizer
   term-ambiguity:
     label: Ambiguity
     role: convention
@@ -49,6 +60,15 @@ links:
     declarations:
       - FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL
       - FEP.DecisionRisk.lintegral_posterior_klDiv_eq_mutualInformation
+  term-belief-updating:
+    label: Belief updating
+    role: specialization
+    topics: [fep-017, fep-066]
+    scope: One perception step at positive evidence is Bayesian conditioning. Its perception VFE equals outcome surprisal plus belief-to-posterior KL; with full-support reference and likelihood, posterior-averaged belief KL does not exceed its pre-update value.
+    declarations:
+      - FEP.PerceptionActionLoop.filteredBelief_eq_actionBeliefUpdate
+      - FEP.PerceptionActionLoop.perceptionVFE_gap
+      - FEP.PerceptionActionLoop.perception_step_kl_nonincrease
   term-conditional-probability:
     label: Conditional Probability
     role: component
@@ -87,6 +107,15 @@ links:
       - FEP.StateResolution.predictive_gap
       - FEP.StateResolution.pooled_gap
       - FEP.StateResolution.pooled_bounds
+  term-free-energy:
+    label: Free Energy
+    role: boundary
+    topics: [fep-002, fep-021]
+    scope: Only finite variational and expected free energy are linked. At positive predicted evidence, negative variational free energy lower-bounds log evidence; under full support expected free energy is nonnegative and equals risk plus ambiguity. Other free-energy names are separate constructions.
+    declarations:
+      - FEP.ActiveInference.negative_variationalFreeEnergy_le_logEvidence
+      - FEP.ActiveInference.expectedFreeEnergy_nonneg
+      - FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity
   term-generalized-free-energy:
     label: Generalized Free Energy
     role: specialization
@@ -145,6 +174,15 @@ links:
     declarations:
       - FEP.ActiveInference.posteriorState_mul_evidence
       - FEP.DecisionRisk.bayesReverse_joint
+  term-outcome:
+    label: Outcome
+    role: component
+    topics: [fep-002, fep-011]
+    scope: The predicted outcome law is the second marginal of the state-outcome joint. At positive predicted evidence, outcome evidence multiplies with the posterior to reconstruct the observed joint mass, and outcome surprisal is bounded by variational free energy.
+    declarations:
+      - FEP.ActiveInference.predictedJoint_sndMarginal
+      - FEP.ActiveInference.posteriorState_mul_evidence
+      - FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy
   term-policy:
     label: Policy
     role: component
@@ -164,6 +202,35 @@ links:
       - FEP.GeneralizedInference.common_future_bound
       - FEP.GeneralizedInference.grouped_total_gap
       - FEP.GeneralizedInference.grouped_total_lower_bound
+  term-policy-posterior:
+    label: Policy posterior
+    role: specialization
+    topics: [fep-008, fep-066, fep-156]
+    scope: On full support, the normalized finite policy posterior is proportional to prior times exp(-precision times expected free energy). It reconstructs policyWeight times policyPartition, matches the control posterior, gives lower-EFE policies at least equal mass under equal priors, and attains a finite MAP policy.
+    declarations:
+      - FEP.ActiveInference.policyPosterior_mul_partition
+      - FEP.PerceptionActionLoop.policyPosterior_eq_controlPosterior
+      - FEP.ActiveInference.policyPosterior_antitone_expectedFreeEnergy
+      - FEP.ActiveInference.exists_policyMAP
+  term-policy-prior:
+    label: Policy prior
+    role: component
+    topics: [fep-008, fep-059, fep-156]
+    scope: Prior mass before expected-free-energy weighting. A zero prior excludes a policy from posterior or Gibbs tilt mass; control posterior support is contained in the prior, and the normalized posterior times its partition reconstructs the prior-weighted weight.
+    declarations:
+      - FEP.EFEPolicy.controlPosterior_relativeSupport
+      - FEP.GeneralizedInference.policyTilt_pos_iff
+      - FEP.ActiveInference.policyPosterior_mul_partition
+  term-policy-selection:
+    label: Policy selection
+    role: specialization
+    topics: [fep-008, fep-021, fep-156]
+    scope: Minimization of finite expected free energy or its Gibbs control objective. A minimizer exists, a Boltzmann control posterior uniquely minimizes the positive-precision control objective on laws supported by the prior, and a selected policy minimizes stage expected free energy at its root.
+    declarations:
+      - FEP.ActiveInference.exists_expectedFreeEnergy_minimizer
+      - FEP.ActiveInference.exists_policyMAP
+      - FEP.EFEPolicy.boltzmann_control_posterior_minimizes_efe_of_relativeSupport
+      - FEP.PerceptionActionLoop.selectedPolicy_minimizes
   term-posterior:
     label: Posterior
     role: component
@@ -172,6 +239,16 @@ links:
     declarations:
       - FEP.DecisionRisk.bayesReverse_joint
       - FEP.ActiveInference.variationalFreeEnergy_posterior
+  term-prediction:
+    label: Prediction
+    role: specialization
+    topics: [fep-017, fep-019, fep-066]
+    scope: Forward state law from a plan kernel or one transition. Planned state laws equal rollout-kernel predictions, the predicted outcome law is the joint second marginal, an interface action gives the same predicted state law, and a Dobrushin-bounded transition contracts total variation.
+    declarations:
+      - FEP.ActiveInference.planStateFrom_eq_rolloutPredictive
+      - FEP.ActiveInference.predictedJoint_sndMarginal
+      - FEP.ActiveInference.actionPredictedState_eq_predictedState
+      - FEP.PerceptionActionLoop.prediction_dobrushin_contraction
   term-preference:
     label: Preference
     role: convention

@@ -45,10 +45,17 @@ information, how a coarser state changes policy selection and when the
 forecast fails to minimize conditional generalized free energy.
 
 Try `fep-formal methods ontology Action`. Its GNN label resolves to
-`term-action`, outside the selection of 19 terms. The result preserves
+`term-action`, outside the selection of 27 terms. The result preserves
 that ID and returns no Lean links. Of 64 declared GNN spellings, nine
 reach linked terms, eight resolve elsewhere and 47 have no unique match.
 `GeneralizedFreeEnergy` is explicitly absent at the pinned revision.
+
+The reviewed selection now also links eight terms without a GNN spelling:
+`term-action-planning`, `term-belief-updating`, `term-free-energy`,
+`term-outcome`, `term-policy-posterior`, `term-policy-prior`,
+`term-policy-selection` and `term-prediction`. That adds 21 distinct Lean
+declarations and 29 assignments from existing formal sources; the finite
+examples and GNN statuses do not change.
 
 ## Trace a change in policy
 
