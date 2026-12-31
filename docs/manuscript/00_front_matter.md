@@ -28,7 +28,7 @@ a:focus-visible, .table-scroll:focus-visible, .figure-full-size-link:focus-visib
 
 {{publication.author.affiliation}} · [{{publication.author.email}}](mailto:{{publication.author.email}}) · [ORCID]({{publication.author.orcid}})
 
-The title page gives the manuscript version and its recorded date. To reproduce the counts and proofs in this render, use checkout `{{source.short_commit}}` (`git describe` gives `{{source.describe}}`, committed {{source.commit_date}}, uncommitted changes present `{{source.dirty}}`). We rendered this snapshot on {{source.render_date}}. [Browse the source at `{{source.published_ref}}`.]({{publication.repository_url}}/tree/{{source.published_ref}}) {{source.published_note}}
+Every count in this document is computed at render time from one checkout. That checkout is `{{source.short_commit}}` (`git describe`: `{{source.describe}}`, committed {{source.commit_date}}, uncommitted changes present: `{{source.dirty}}`), rendered {{source.render_date}}, and its sources are browsable at [`{{source.published_ref}}`]({{publication.repository_url}}/tree/{{source.published_ref}}). {{publication.edition}} The title page gives the version date. {{source.published_note}}
 
 # Graphical Abstract {#sec:graphical_abstract}
 

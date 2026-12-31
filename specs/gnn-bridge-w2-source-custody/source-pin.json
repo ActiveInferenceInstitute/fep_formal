@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "4c2bf1914414847eef5840878b35a14849c62c65",
+    "commit": "fc77e280d70c3811a33e94ed0f84d9bfe5877c7b",
     "owners": {
       "compat/fep-lean/pyproject.toml": "c64852d45abd54e9d2981b0ec2a47fe86f18656401d3c940fe961c06643ca5c6",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",

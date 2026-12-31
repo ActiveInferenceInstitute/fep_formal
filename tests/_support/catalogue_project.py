@@ -30,6 +30,7 @@ _COLLECTION_RESOURCE_FILES = (
     "specs/gnn-bridge-q6-activeinference-artifact/skeleton/canonical_bool_runner.jl.in",
     "specs/lean-workspace/test_workspace.py",
     "specs/lean-workspace/workspace.py",
+    "specs/ontology-bridge/annotations.py",
     "specs/ontology-bridge/read_trace.py",
     "specs/ontology-bridge/replay.py",
 )

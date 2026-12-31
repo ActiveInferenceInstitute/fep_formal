@@ -247,23 +247,6 @@ which uses `schema_version: 1`. Read the `commit` and `owners` fields in both
 references. The owner hashes identify the exact files, which can change
 while a reference stays fixed.
 
-The source pin for the [import audit](../../development/testing.md) records FEP_Formal
-`ece0f0c97b6a77ff8f63a2c9a063f4c1e1d04212` and GNN
-`16188499178b1c6249eb16315900a8961108b850`. Of the 331 FEP source files,
-four changed since the state-resolution update. They are the Lean header
-parser, its [legacy type stub](../../../src/fep_lean/lean_source.pyi), the
-catalogue generator and the coverage reporter. The six GNN files stayed
-identical. In both emitted models only `source_commit` and
-`source_owners_sha256` changed. The parameters, equations and ontology
-annotations are byte-identical. A static proof for this pair requires a
-fresh Q7 capture. Historical receipts retain their original inputs.
-
-In the December 29 state-resolution update the FEP reference was
-`b0d9300b1955621dfed9ae042c2f07c85bef5f45`. The roster grew from 329 to
-331 files with the addition of [state resolution](../../../src/fep_formal/formal/state_resolution.lean)
-and [generalized inference](../../../src/fep_formal/formal/generalized_inference.lean).
-Both model signatures changed while the numerical fields stayed identical.
-
 For the 2.6.0 release the pin recorded 329 FEP owners with reference
 `0cd1da6bf52933524d8aa216d98715e82932e736` and six GNN owners with reference
 `16188499178b1c6249eb16315900a8961108b850`. The FEP roster had expanded to
