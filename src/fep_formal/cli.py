@@ -390,6 +390,15 @@ def _print_methods_result(
     return 0
 
 
+def _gibbs_float(token: str) -> float:
+    """Reject lost input support while the JSON significand is still available."""
+    number = float(token)
+    # Exponent digits do not make a literal zero such as -0.0e-400 nonzero.
+    if number == 0.0 and token.lower().partition("e")[0].strip("-0."):
+        raise ValueError("nonzero Gibbs input underflows to zero in binary64")
+    return number
+
+
 def _fraction_result(value: Fraction) -> dict[str, int]:
     return {"numerator": value.numerator, "denominator": value.denominator}
 
@@ -471,9 +480,9 @@ def _methods(args: argparse.Namespace, root: Path | None) -> int:
     try:
         if args.methods_operation == "gibbs":
             diagnostic = gibbs_duality_diagnostics(
-                json.loads(args.candidate),
-                json.loads(args.reference),
-                json.loads(args.potential),
+                json.loads(args.candidate, parse_float=_gibbs_float),
+                json.loads(args.reference, parse_float=_gibbs_float),
+                json.loads(args.potential, parse_float=_gibbs_float),
             )
             return _print_methods_result(
                 __version__,

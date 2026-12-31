@@ -229,6 +229,34 @@ def test_expectation_matches_exact_binary_rational_weighted_sum(law, potential):
     assert finite_expectation(law, potential) == expected
 
 
+def test_normalization_uses_exact_binary_mass_before_rounding():
+    inside = (0.5, 0.500000000001)
+    outside = (0.75, 0.249999999999)
+    limit = Fraction(1, 10**12)
+
+    def residual(law):
+        return sum(map(Fraction.from_float, law)) - 1
+
+    assert abs(residual(inside)) < limit < abs(residual(outside))
+    assert abs(math.fsum(outside) - 1) < limit < abs(math.fsum(inside) - 1)
+    for helper in (extended_kl, finite_kl_totalized):
+        assert helper(inside, inside) == 0
+        with pytest.raises(BoundaryProbeError, match="normalized"):
+            helper(inside, outside)
+        with pytest.raises(BoundaryProbeError, match="bool"):
+            helper((True, 0), inside)
+    with pytest.raises(BoundaryProbeError, match="normalized"):
+        gibbs_duality_diagnostics(outside, inside, (0, 0))
+
+    for tail in (1e-90, math.ulp(0.0)):
+        report = gibbs_duality_diagnostics(inside, (1.0, tail), (0, 0))
+        assert report["input_mass_sums"]["reference"] == 1
+        assert report["input_mass_residuals"] == {
+            "candidate": float(residual(inside)),
+            "reference": tail,
+        }
+
+
 def test_literal_mass_scalar_contract_and_explicit_normalized_diagnostics():
     reference = (0.3, 0.7 + 4e-13)
     candidate = (0.2, 0.8 + 5e-13)
@@ -243,8 +271,8 @@ def test_literal_mass_scalar_contract_and_explicit_normalized_diagnostics():
         "candidate": math.fsum(candidate),
         "reference": raw_sum,
     }
-    assert report["input_mass_residuals"]["candidate"] == pytest.approx(
-        math.fsum(candidate) - 1.0, abs=1e-16
+    assert report["input_mass_residuals"]["candidate"] == float(
+        sum(map(Fraction.from_float, candidate)) - 1
     )
     assert isinstance(report["normalization_convention"], str)
     assert "normaliz" in report["normalization_convention"].lower()
@@ -294,6 +322,25 @@ def test_normalized_kl_and_gibbs_gap_retain_positive_reference_tail(
     )
     assert report["candidate_outside_reference_indices"] == []
     assert report["tilt_underflow_indices"] == []
+
+
+def test_nonzero_exact_inputs_cannot_round_away_before_support_checks():
+    # Half the least subnormal rounds to zero, but the rational retains its sign.
+    tiny = Fraction(1, 2**1075)
+    law = (1, tiny)
+    with pytest.raises(BoundaryProbeError, match="reference.*underflow"):
+        gibbs_duality_diagnostics((0, 1), law, (0, 0))
+    with pytest.raises(BoundaryProbeError, match="candidate.*underflow"):
+        gibbs_duality_diagnostics(law, (1, 0), (0, 0))
+    with pytest.raises(BoundaryProbeError, match="potential.*underflow"):
+        gibbs_duality_diagnostics((1, 0), (1, 0), (-tiny, 0))
+    for operation in (finite_expectation, log_partition, exponential_tilt):
+        with pytest.raises(BoundaryProbeError, match="underflow"):
+            operation(law, (0, 0))
+    for divergence in (extended_kl, finite_kl_totalized):
+        with pytest.raises(BoundaryProbeError, match="underflow"):
+            divergence((0, 1), law)
+    assert log_partition((1, 2 * tiny), (0, 0)) == math.ulp(0.0)
 
 
 def test_supported_tilt_underflow_keeps_a_finite_log_domain_gap():
@@ -396,6 +443,52 @@ def test_gibbs_cli_emits_explicit_nonproof_report_and_domain_error(capsys):
     bad[bad.index("--candidate") + 1] = "[0.1, 0.1, 0.1]"
     assert cli.main(bad) == 1
     assert json.loads(capsys.readouterr().out)["status"] == "error"
+
+
+def _gibbs_cli(capsys, *, candidate="[0,1]", reference="[1,0]", potential="[0,0]"):
+    status = cli.main(
+        [
+            "methods",
+            "gibbs",
+            "--candidate",
+            candidate,
+            "--reference",
+            reference,
+            "--potential",
+            potential,
+        ]
+    )
+    return status, json.loads(capsys.readouterr().out)
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"reference": "[1,1e-324]"},
+        {"candidate": "[1,2E-324]"},
+        {"potential": "[0,-1e-9999]"},
+        {"reference": "[1,0." + "0" * 324 + "1]"},
+    ],
+)
+def test_gibbs_cli_rejects_underflow_before_losing_the_literal(capsys, changed):
+    status, payload = _gibbs_cli(capsys, **changed)
+    assert status == 1 and payload["status"] == "error"
+    assert "underflow" in payload["failure_reason"]
+    assert "result" not in payload
+
+
+def test_gibbs_cli_distinguishes_literal_zero_and_rounded_subnormal(capsys):
+    status, payload = _gibbs_cli(capsys, reference="[1,-0.00E-9999]")
+    assert status == 0
+    assert payload["result"]["reference_zero_indices"] == [1]
+    assert payload["result"]["duality_gap"] == "infinity"
+
+    status, payload = _gibbs_cli(capsys, reference="[1,3e-324]")
+    assert status == 0
+    result = payload["result"]
+    assert result["reference_zero_indices"] == []
+    assert result["optimizer"][1] == math.ulp(0.0)
+    assert result["duality_gap"] == pytest.approx(-math.log(math.ulp(0.0)))
 
 
 def test_gibbs_cli_requires_candidate_and_rejects_malformed_json(capsys):

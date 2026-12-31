@@ -1651,10 +1651,26 @@ _RESOLUTION_SCRIPT = """
 """
 
 
-def _ontology_html(index: Mapping[str, Any], analysis: Mapping[str, Any]) -> str:
+def _ontology_html(
+    index: Mapping[str, Any], analysis: Mapping[str, Any], trace: str | None
+) -> str:
     """Keep a term's assumptions and source statements adjacent and searchable."""
     roles = sorted({row["role"] for row in index["links"].values()})
     labels = index["gnn_labels"]
+    downloads = ""
+    if trace:
+        downloads = (
+            '<details id="ontology-data"><summary>Download the portable data</summary>'
+            '<p>Keep both files together. The <a href="formal-exchange.json" download>'
+            "ontology exchange</a> contains the vocabulary and eight experiments. "
+            'The <a href="ontology-trace.json" download>theorem trace</a> maps the '
+            "selected terms to Lean statements and source locations.</p>"
+            f'<p class="small">Trace SHA-256 <code>{escape(trace)}</code></p>'
+            "<p>Hash the downloaded trace with SHA-256 and compare the result with "
+            "the digest from an independently trusted review. Then hash the downloaded "
+            "exchange and compare it with <code>policy.exchange_sha256</code> in that "
+            "verified trace. Check the Lean proofs separately.</p></details>"
+        )
     parts = [
         '<section id="ontology"><h2>Active Inference Ontology</h2>',
         f'<p class="boundary">{escape(index["scope"])}</p>',
@@ -1667,6 +1683,7 @@ def _ontology_html(index: Mapping[str, Any], analysis: Mapping[str, Any]) -> str
             f"<p>Vocabulary {escape(index['release'])} · {len(index['links'])} terms · "
             f"{index['declaration_count']} distinct Lean statements</p>"
         ),
+        downloads,
         (
             '<div class="controls" id="ontology-controls" hidden><label>Find a term or declaration'
             '<input id="ontology-query" type="search" list="ontology-gnn" '
@@ -1807,7 +1824,7 @@ function bindMapAnchor(activate, refresh) {
 """
 
 
-def render_html(model: Mapping[str, Any]) -> bytes:
+def render_html(model: Mapping[str, Any], *, trace_sha256: str | None = None) -> bytes:
     topic_count = len(model["topics"])
     origin = json.dumps(model["source_origin"], ensure_ascii=False, sort_keys=True)
     chunks = [
@@ -1853,7 +1870,9 @@ def render_html(model: Mapping[str, Any]) -> bytes:
     if model.get("cross_corpus_embedding"):
         chunks.append(_cross_corpus_html(model["cross_corpus_embedding"]))
     if model.get("ontology") and model.get("theorem_analysis"):
-        chunks.append(_ontology_html(model["ontology"], model["theorem_analysis"]))
+        chunks.append(
+            _ontology_html(model["ontology"], model["theorem_analysis"], trace_sha256)
+        )
         chunks.append(_resolution_html(model["ontology"]))
     if model.get("theorem_analysis"):
         chunks.append(
@@ -2220,7 +2239,10 @@ def _cross_corpus_html(data: Mapping[str, Any]) -> str:
     return "".join(chunks)
 
 
-def projection_bytes(model: Mapping[str, Any]) -> dict[Path, bytes]:
+def projection_bytes(
+    model: Mapping[str, Any], *, trace_sha256: str | None = None
+) -> dict[Path, bytes]:
+    """Link to the portable files only when supplied by the enclosing export."""
     result = {
         Path("visual-model.json"): (
             json.dumps(
@@ -2228,7 +2250,7 @@ def projection_bytes(model: Mapping[str, Any]) -> dict[Path, bytes]:
             )
             + "\n"
         ).encode(),
-        Path("mathematical-map.html"): render_html(model),
+        Path("mathematical-map.html"): render_html(model, trace_sha256=trace_sha256),
     }
     result.update(
         {Path("panels") / name: data for name, data in render_panels(model).items()}

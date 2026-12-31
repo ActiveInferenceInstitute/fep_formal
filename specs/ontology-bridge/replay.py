@@ -9,15 +9,24 @@ import re
 import sys
 from pathlib import Path
 
-from fep_formal.bridge.custody import binding_digest, contained_file, validate_binding
+from fep_formal.bridge.custody import binding_digest, contained_file
 from fep_formal.bridge.operations import PIN, check_sources, owner_roster
+from fep_formal.catalogue.generation import (
+    fep_all_projection_drift,
+    fep_all_projection_path,
+)
+from fep_formal.formal import formal_projection_pairs, formal_resource_manifest_drift
 from fep_formal.methods import build_mathematical_positioning
 from fep_formal.methods.model import _ONTOLOGY_OWNERS as OWNERS
+from fep_formal.methods.model import _input_paths, _source_paths
 from fep_formal.methods.probes import _RESOLUTION_CASES as CASES
 from fep_formal.methods.probes import _exact_keys as _keys
 from fep_formal.methods.probes import _exact_require as require
 from fep_formal.verification._jsonutil import load_strict_json
-from fep_formal.verification.formalism_audit import _validated_formalism_audit
+from fep_formal.verification.formalism_audit import (
+    _source_digest,
+    _validated_formalism_audit,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = "specs/ontology-bridge/fixtures/formal-exchange.json"
@@ -40,13 +49,69 @@ _BRIDGE = "GNN/act_inf_ontology_terms.json"
 _MAX_OWNER = 8 * 1024 * 1024
 
 
+class _Bindings:
+    """Keep the identities each validator accepted until the last join.
+
+    For P distinct paths containing B bytes the final streaming pass takes
+    O(B + P) time and O(P) saved digests. Reads are sequential. Edits after
+    a path's final read or changes undone between observations can go unseen.
+    """
+
+    def __init__(self):
+        self.owners = {}
+        self.rosters = {}
+
+    def bind(self, root, expected):
+        for name, digest in expected.items():
+            require(
+                self.owners.setdefault((root, name), digest) == digest,
+                f"conflicting owner identities: {name}",
+            )
+
+    def bind_projections(self, root):
+        # The native digest includes the family shards. Its remaining Lean
+        # projections are byte copies of the validated methods sources, plus
+        # one generated import aggregate checked as text by the producer.
+        expected = {
+            target.relative_to(root).as_posix(): self.owners[
+                root, source.relative_to(root).as_posix()
+            ]
+            for source, target in formal_projection_pairs(root)
+        }
+        aggregate = fep_all_projection_path(root).relative_to(root).as_posix()
+        expected[aggregate] = hashlib.sha256(
+            _bounded_bytes(root, aggregate)
+        ).hexdigest()
+        self.bind(root, expected)
+
+    def check(self):
+        for (root, party), names in self.rosters.items():
+            require(
+                set(owner_roster(root, party)) == names,
+                f"{party} owner roster changed during replay",
+            )
+        for (root, name), digest in self.owners.items():
+            with contained_file(root, name).open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            require(actual == digest, f"owner changed during replay: {name}")
+
+
+def _bounded_bytes(root, name, limit=_MAX_OWNER):
+    with contained_file(root, name).open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit, f"oversized owner: {name}")
+    return raw
+
+
+def _read_owner(root, name, digest):
+    raw = _bounded_bytes(root, name)
+    require(hashlib.sha256(raw).hexdigest() == digest, f"changed owner: {name}")
+    return raw
+
+
 def _read_json_owner(root, name, digest):
     """Parse exactly the bounded bytes whose digest we checked."""
-    with contained_file(root, name).open("rb") as stream:
-        raw = stream.read(_MAX_OWNER + 1)
-    require(len(raw) <= _MAX_OWNER, f"oversized owner: {name}")
-    require(hashlib.sha256(raw).hexdigest() == digest, f"changed owner: {name}")
-    data = load_strict_json(raw)
+    data = load_strict_json(_read_owner(root, name, digest))
     require(isinstance(data, dict), f"expected JSON object: {name}")
     return data
 
@@ -142,11 +207,9 @@ def _compare_copy(current, bundled, pin):
     }
 
 
-def _check_reader(fep, gnn, live, exchange):
+def _check_reader(fep, gnn, live, exchange, bindings):
     """Compare the exact W2 reader's bundled copy with the live ontology export."""
-    with contained_file(fep, PIN).open("rb") as source:
-        raw_pin = source.read(_MAX_OWNER + 1)
-    require(len(raw_pin) <= _MAX_OWNER, "oversized W2 source pin")
+    raw_pin = _bounded_bytes(fep, PIN)
     pair = load_strict_json(raw_pin)
     require(
         isinstance(pair, dict) and type(pair.get("schema_version")) is int,
@@ -159,6 +222,12 @@ def _check_reader(fep, gnn, live, exchange):
         )
     errors = check_sources(fep, gnn, pair)
     require(not errors, ", ".join(errors))
+    pin_digest = hashlib.sha256(raw_pin).hexdigest()
+    bindings.bind(fep, {PIN: pin_digest})
+    for root, party in ((fep, "fep_lean"), (gnn, "gnn")):
+        roster = pair[party]["owners"]
+        bindings.bind(root, roster)
+        bindings.rosters[root, party] = set(roster)
     # A replacement reader and a recomputed local W2 record could agree
     # with each other while differing from both reviewed revisions.
     require(
@@ -182,19 +251,12 @@ def _check_reader(fep, gnn, live, exchange):
         "GNN label or declared URI drift",
     )
     bundled = _read_json_owner(gnn, _BUNDLED, owners[_BUNDLED])
+    bindings.bind(gnn, owners)
     comparison = _compare_copy(live[_BRIDGE], bundled, pin)
     prior = _check_alias_history(live, pin)
-    with contained_file(fep, PIN).open("rb") as source:
-        require(
-            source.read(len(raw_pin) + 1) == raw_pin, "W2 pin changed during replay"
-        )
-    errors = check_sources(fep, gnn, pair) + validate_binding(
-        gnn, owners, (_READER_PIN, _BUNDLED, _VOCABULARY)
-    )
-    require(not errors, ", ".join(errors))
     return {
         "reader_revision": pair["gnn"]["commit"],
-        "source_pin_sha256": hashlib.sha256(raw_pin).hexdigest(),
+        "source_pin_sha256": pin_digest,
         "reader_owners": len(pair["gnn"]["owners"]),
         "ontology_owners_sha256": owners,
         "current_sha256": exchange["owners_sha256"][_BRIDGE],
@@ -205,23 +267,21 @@ def _check_reader(fep, gnn, live, exchange):
 
 def _read_live(root, expected):
     """Check a fixed roster of files as data. Never import a sibling checkout."""
+    _keys(expected, OWNERS, "ontology owner roster")
+    live = {}
     for name in OWNERS:
-        path = contained_file(root, name)
-        require(path.stat().st_size <= _MAX_OWNER, f"oversized owner: {name}")
-    errors = validate_binding(root, expected, OWNERS)
-    require(not errors, ", ".join(errors))
-
-    return {
-        key: _read_json_owner(root, key, expected[key])
-        for key in (
+        if name in (
             "ontology.source.json",
             "ontology.json",
             "releases.json",
             ".github/gnn-pin.json",
             "GNN/declared-labels.json",
             _BRIDGE,
-        )
-    }
+        ):
+            live[name] = _read_json_owner(root, name, expected[name])
+        else:
+            _read_owner(root, name, expected[name])
+    return live
 
 
 def _check_terms(live, exchange):
@@ -301,10 +361,12 @@ def _check_labels(live, exchange, terms):
     require(vocabulary["sha256"] == gnn["vocabulary_sha256"], "GNN vocabulary drift")
 
     def normalize(text):
+        require(isinstance(text, str), "invalid GNN spelling")
         return re.sub("[^a-z0-9]", "", text.casefold())
 
     candidates = {}
     for key, row in terms.items():
+        require(isinstance(row["aliases"], list), f"invalid aliases: {key}")
         for spelling in (row["term"], *row["aliases"]):
             candidates.setdefault(normalize(spelling), []).append(key)
     resolved = {}
@@ -312,6 +374,12 @@ def _check_labels(live, exchange, terms):
         label = declaration["label"]
         require(label not in resolved, "duplicate GNN declaration")
         hits = candidates.get(normalize(label), [])
+        if len(hits) == 1:
+            # A lexical match can lie outside the reviewed theorem selection.
+            require(
+                terms[hits[0]].get("status") == "published",
+                f"unpublished GNN target: {label} -> {hits[0]}",
+            )
         resolved[label] = hits[0] if len(hits) == 1 else None
     bridge = live[_BRIDGE]
     projected = {
@@ -368,10 +436,12 @@ def _check_labels(live, exchange, terms):
     return {"gnn_labels": len(resolved), "resolved": count}
 
 
-def _check_live(root, exchange, *, fep_root=ROOT, gnn_root=None):
-    """Read sibling files as data and recheck the input roster after the joins."""
+def _check_live(root, exchange, *, fep_root=ROOT, gnn_root=None, bindings=None):
+    """Recheck after the local join, or defer to the enclosing replay's check."""
+    retained = bindings if bindings is not None else _Bindings()
     expected = exchange["owners_sha256"]
     live = _read_live(root, expected)
+    retained.bind(root, expected)
     terms = _check_terms(live, exchange)
     result = {
         "owners": len(expected),
@@ -379,22 +449,40 @@ def _check_live(root, exchange, *, fep_root=ROOT, gnn_root=None):
         **_check_labels(live, exchange, terms),
     }
     if gnn_root is not None:
-        result["reader"] = _check_reader(fep_root, gnn_root, live, exchange)
-    errors = validate_binding(root, expected, OWNERS)
-    require(not errors, ", ".join(errors))
+        result["reader"] = _check_reader(fep_root, gnn_root, live, exchange, retained)
+    if bindings is None:
+        retained.check()
     return result
 
 
 def reviewed_exchange(root=ROOT):
     """Read the exact producer artifact after checking its locally curated links."""
-    path = contained_file(root, FIXTURE)
-    require(path.stat().st_size <= 256 * 1024, "oversized exchange")
-    raw = path.read_bytes()
-    index = build_mathematical_positioning(root).as_dict()["ontology"]
+    return _reviewed_exchange(root, None)
+
+
+def _reviewed_exchange(root, bindings):
+    raw = _bounded_bytes(root, FIXTURE, 256 * 1024)
+    model = build_mathematical_positioning(root).as_dict()
+    index = model["ontology"]
+    sources = model["source_sha256"]
     require(
-        hashlib.sha256(raw).hexdigest() == index["exchange_sha256"],
+        hashlib.sha256(raw).hexdigest()
+        == index["exchange_sha256"]
+        == sources["inputs/formal-exchange.json"],
         "unreviewed exchange bytes",
     )
+    if bindings is not None:
+        # Retain the model's own validated hashes. A fresh read here could
+        # bind different proofs or links under the same declaration names.
+        paths = _source_paths(root, _input_paths(root))
+        _keys(sources, paths, "positioning sources")
+        bindings.bind(
+            root,
+            {
+                path.relative_to(root).as_posix(): sources[key]
+                for key, path in paths.items()
+            },
+        )
     exchange = load_strict_json(raw)
     _keys(exchange["examples"], CASES, "examples")
     return raw, index, exchange
@@ -433,11 +521,20 @@ def _linked_evidence(index, snapshot):
 
 
 def audit(root=ROOT, ontology_root=None, *, formalism_audit=None, gnn_root=None):
+    """Join one positioning model to optional source and receipt evidence.
+
+    A supplied audit adds two linear passes over its source bytes around
+    the producer's own validation, plus checks of generated file rosters.
+    """
     require(
         gnn_root is None or ontology_root is not None,
         "--gnn-root requires --ontology-root",
     )
-    raw, index, exchange = reviewed_exchange(root)
+    bindings = _Bindings()
+    audit_source = _source_digest(root) if formalism_audit is not None else None
+    _, index, exchange = _reviewed_exchange(root, bindings)
+    if formalism_audit is not None:
+        bindings.bind_projections(root)
     experiments = index["experiments"]
     results = {}
     for name, case in experiments["cases"].items():
@@ -451,7 +548,13 @@ def audit(root=ROOT, ontology_root=None, *, formalism_audit=None, gnn_root=None)
             "information_gain": case["posterior_gain"]["mean_kl"],
         }
     live = (
-        _check_live(ontology_root, exchange, fep_root=root, gnn_root=gnn_root)
+        _check_live(
+            ontology_root,
+            exchange,
+            fep_root=root,
+            gnn_root=gnn_root,
+            bindings=bindings,
+        )
         if ontology_root is not None
         else None
     )
@@ -459,11 +562,21 @@ def audit(root=ROOT, ontology_root=None, *, formalism_audit=None, gnn_root=None)
     if formalism_audit is not None:
         snapshot, errors = _validated_formalism_audit(formalism_audit, root)
         require(snapshot is not None, "; ".join(errors[:5]))
+        # Compare the receipt itself even if the old tree has been restored
+        # by the time we check the paths. Never reopen the validated receipt.
+        require(
+            snapshot.payload["source_sha256"] == audit_source,
+            "formalism sources changed during replay",
+        )
         evidence["formalism_audit"] = _linked_evidence(index, snapshot)
-    require(
-        contained_file(root, FIXTURE).read_bytes() == raw,
-        "exchange changed while reading",
-    )
+        # A fixed roster of hashes alone would miss newly added files.
+        require(
+            _source_digest(root) == audit_source
+            and not fep_all_projection_drift(root)
+            and not formal_resource_manifest_drift(root),
+            "formalism sources or projections changed during replay",
+        )
+    bindings.check()
     return {
         "schema": "fep-formal/ontology-replay/v1",
         "status": "ok",

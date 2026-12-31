@@ -3377,6 +3377,8 @@ Run `fep-formal methods ontology TERM_ID` for all declarations and `fep-formal m
 
 Use `fep-formal methods ontology --example overlap-asymmetric` to trace one calculation. [Compare eight experiments](mathematical-map.html#resolution) or [vary the policy prior](mathematical-map.html#policy-comparison).
 
+For a portable lookup, keep the [term and theorem trace](ontology-trace.json) beside the [original exchange](formal-exchange.json). The trace includes the exact source statements and enclosing variables. Compilation requires separate evidence.
+
 | Published ID | Role | Scope | First declaration |
 | --- | --- | --- | --- |
 | `term-ambiguity` | convention | Conditional entropy of the report given state. Multiple plausible state interpretations of a report concern the reverse conditional. | `FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass` |
@@ -3386,10 +3388,10 @@ Use `fep-formal methods ontology --example overlap-asymmetric` to trace one calc
 | `term-entropy` | component | Finite Shannon entropy in nats. Information is prior entropy minus mean posterior entropy for a Bayesian inverse. | `FEP.FiniteInformation.entropy_joint_eq_add_conditional` |
 | `term-epistemic-value` | specialization | Fix a policy. Average Bayesian posterior-to-prior KL over predicted reports on finite discrete spaces. Null reports permit any fallback. | `FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue` |
 | `term-expected-free-energy` | specialization | One-step cost under the predictive law. Risk plus ambiguity equals pragmatic cost minus epistemic value with preferences positive at reachable reports. | `FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport` |
-| `term-generalized-free-energy` | specialization | One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. Direct substitution can cycle. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates. | `FEP.StateResolution.generalized_at_prediction` |
+| `term-generalized-free-energy` | specialization | One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates. | `FEP.StateResolution.generalized_at_prediction` |
 | `term-kullback-leibler-divergence` | boundary | On finite discrete spaces native KL is finite exactly under relative support. The real totalized formula alone cannot diagnose forbidden atoms. | `FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff` |
 | `term-likelihood` | component | A finite stochastic kernel with a report law per state. A GNN table with reports in rows needs transposition before this calculation. | `FEP.ActiveInference.posteriorState_mul_evidence` |
-| `term-policy` | component | With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. Optimizing state laws can change its mode. Even at a joint minimum, grouping observed states can reverse policy odds when it discards unequal recognition errors. | `FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity` |
+| `term-policy` | component | With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. When all policies share a future problem, the optimal policy law is the habit tilted by the negative past costs. | `FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity` |
 | `term-posterior` | component | Bayesian posterior on possible outcomes. A conditional law on a null event depends on the chosen version. | `FEP.DecisionRisk.bayesReverse_joint` |
 | `term-preference` | convention | Normalized distribution on future reports. Positive forecast mass on a forbidden report requires the extended cost. | `FEP.EFEPolicy.extendedExpectedFreeEnergy_eq_of_relativeSupport` |
 | `term-prior` | component | The reference for one information update is the predicted state law before seeing that report. It can differ from the model's initial state law. In the separate one-step joint objective the habit prior sets the support of the optimal policy law. | `FEP.GeneralizedInference.policyTilt_pos_iff` |
@@ -20113,7 +20115,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `catalogue/bodies/temporal_inference.py` | `820d493f82c2de309e51ca931b3c44807688e9d96cc9050b605bf99585d813a9` |
 | `catalogue/bodies/variational_duality.py` | `aa53d3a653b8102b0c6789e3c7102ff962c507d34e6b5f1ac1639044d4e629ce` |
 | `catalogue/latex.py` | `848251fe98430f330818fc89e73318efd54f1155301022edce7c63ba79a0c499` |
-| `catalogue/registry.py` | `d9b04f02e608309e687ca4555b6ba75f91fdc18eecad26f879d07104c273349d` |
+| `catalogue/registry.py` | `2c123c0a188962b4102468128c65889cc9e14960177d02eb985435f011233b31` |
 | `catalogue/relations.py` | `0b103e3fa6115d020cbcfb075f7b75953681c3f59a47b060dc7fa1dcc7da5e75` |
 | `catalogue/schema.py` | `75c7c90e829eb7373c09bd3fa7e264937aeac1b8d880b513932975deae5677a0` |
 | `catalogue/semantics.py` | `8fe6ddc4e695e3cb6a6942446019de4c35c893cc2dfda2b510c7472bf80090a3` |
@@ -20205,15 +20207,15 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/temporal_inference.lean` | `1bd6137e5a72efd84f71ab8be5cc4586d077ca6829dac02d626a9a0eccc78613` |
 | `formal/variational_duality.lean` | `60961b3fff6918884f9144d805e5f0b619561052b4e8f50bf0d4b61741579f9f` |
 | `inputs/catalogue_metadata.yaml` | `b0af8b16513084cffc6eff8176ba5b1a9a524591a51acbe652256489e698974d` |
-| `inputs/formal-exchange.json` | `d31ac3ee89d6e1d57fa0cd1adad64a6825f8b239d7aedf8c99dae3b85fdb0699` |
+| `inputs/formal-exchange.json` | `7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26` |
 | `inputs/formalism_relations.yaml` | `74dfd8e7a5c785619dd7d0be399344fa3d0e4405868a1233cf27bdae20429c25` |
-| `inputs/ontology.yaml` | `876c7437acbed4c64fe909f3b59623842c75e98333ad13cb4cbe67953eaf2b99` |
+| `inputs/ontology.yaml` | `7b41862d95267a0afc3c735c5a5a230adae5f160bfb0babc4a815133449ef424` |
 | `inputs/positioning.yaml` | `d18b1e937babd732ac94414935f606e671ffb54a19f022de15b0dc45ed245e2d` |
 | `inputs/theorem_maturity.yaml` | `ee493bf4d954be5cb7067d6124231243e386e0d04b08e72212de8dcd125ecb3c` |
-| `lean_source.py` | `a8a24cc00134177c23134ef98d1bd0b9a9a366f42eab7f68b5d983b87d41ea60` |
+| `lean_source.py` | `5233d369e10fdcf53cd39a1f9fb73370cfb4feee100dd062cf26f41db5bd5cee` |
 | `methods/__init__.py` | `7cc748a7d04142a7b8d5624b2aefb45418c9b3a1ea97df852ae29eb89a7a6802` |
-| `methods/model.py` | `d76e9511d9e7219a2ec5dfabc2c5d154071e21808ba75a64bdd277a5436cea74` |
-| `methods/probes.py` | `8f8a26be29d3d8a6ec2e857f2d8920e3ab8eecad23c913b5d4c9ac68c0ace3ea` |
-| `methods/projection.py` | `c3cb30df6995ad1e2b698d5eb3db4644755ae774460061d036c8f7731afd1cdf` |
-| `methods/visualization.py` | `6119daef3196249927296ad3d08008b8549c713c79de44e660525d04aee21e39` |
+| `methods/model.py` | `f31b3cafa81154262ecf8d8b783727d2cde907ce8b50aa3d5b6c50d54d7c2056` |
+| `methods/probes.py` | `1d2292acacab9183f275b89a11977112345c269b90793a370ef7f18a06f4914c` |
+| `methods/projection.py` | `ffb866dde074122ef9e0094f8057f246ab276ad42a66f0055286ad9829b2917d` |
+| `methods/visualization.py` | `223877af605d1a76edf330d57c520b3ecc36cd1a19193b08716a27270023dd93` |
 | `verification/_jsonutil.py` | `8e389db30143881d795eecc8786df2ff5d9c21dd2fc1592e92e501991cee8e9d` |

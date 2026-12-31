@@ -65,9 +65,10 @@ inputs. Neither origin is a native verification receipt.
    Static panels use the same model and explain each formula, carrier and
    exclusion. No feature similarity becomes a theorem edge, and no numerical
    agreement becomes Lean, empirical or physical evidence.
-   The complete export retains 17 products and thirteen SVGs: the original
-   explorer and relation layers plus cross-corpus coordinates, features and
-   theorem contracts. All twelve cited figures must remain legible at the template's print width and
+   The complete export has 19 products. The original 17 include thirteen
+   SVGs, the explorer, cross-corpus coordinates, features and theorem contracts.
+   The [exchange and trace](../ontology-bridge/portable.md) are its two
+   additional JSON downloads. All twelve cited figures must remain legible at the template's print width and
    height limits; the combined relation overview is an offline view.
 5. The expanded supplement supplies worked result contracts, transfer diagrams,
    proof strategies and countermodels across topology, geometry, probability,

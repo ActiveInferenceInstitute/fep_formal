@@ -1,0 +1,1115 @@
+{
+  "analysis_boundary": "Source-grounded semantic analysis: exact Lean source slices and lexical roles, joined to maintained review prose. This is neither a certified translation, Lean elaboration, a minimal kernel dependency graph, nor LLM execution. A proposition-looking binder is not classified as a proved hypothesis by this parser.",
+  "attribution": "Active Inference Institute, Active Inference Ontology v5, ontology.json (https://doi.org/10.5281/zenodo.7972289). Selected definitions and aliases reproduced under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). FEP_Formal supplies the interpretations and mathematical links.",
+  "declarations": {
+    "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 220,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem outcomeSurprisal_le_variationalFreeEnergy\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (recognition : FiniteLaw State) :\n    outcomeSurprisal model policy outcome ≤\n      variationalFreeEnergy model policy outcome h recognition",
+      "statement_sha256": "a522d14f38a4e09d180395eb33bfe652f926c9cf549c13dbb91520c4bf4876c5"
+    },
+    "FEP.ActiveInference.posteriorState_mul_evidence": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 194,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem posteriorState_mul_evidence\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (state : State) :\n    posteriorState model policy outcome h state *\n        predictedOutcome model policy outcome =\n      predictedState model policy state * model.likelihood state outcome",
+      "statement_sha256": "336427d0915efc5111aadbbe1fb837a65fc52e47bbd9f74d6e275d4a0ea60123"
+    },
+    "FEP.ActiveInference.variationalFreeEnergy_eq_surprisal_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 241,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem variationalFreeEnergy_eq_surprisal_iff\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (recognition : FiniteLaw State) :\n    variationalFreeEnergy model policy outcome h recognition =\n        outcomeSurprisal model policy outcome ↔\n      recognition = posteriorState model policy outcome h",
+      "statement_sha256": "08293d4ecd6acc572f85e3db4b006fd7f75a6d289cf511de0a324ce7b4bc1e3a"
+    },
+    "FEP.ActiveInference.variationalFreeEnergy_posterior": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy State Outcome Action : Type*}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 231,
+      "source_owner": "src/fep_formal/formal/active_inference.lean",
+      "statement": "theorem variationalFreeEnergy_posterior\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome) :\n    variationalFreeEnergy model policy outcome h\n        (posteriorState model policy outcome h) =\n      outcomeSurprisal model policy outcome",
+      "statement_sha256": "3b67fe8648f00a347ac9f09e169eca7b917ed45acdad713cefd3aaf8f048641a"
+    },
+    "FEP.DecisionRisk.bayesReverse_joint": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{X Y : Type*} [Fintype X] [Fintype Y]"
+      ],
+      "source_line": 431,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem bayesReverse_joint (p : FiniteLaw X) (K : FiniteKernel X Y)\n    (f : Y → FiniteLaw X) (y : Y) (x : X) :\n    K.predictive p y * bayesReverse p K f y x = p x * K x y",
+      "statement_sha256": "f71731988ffd5436eda455c9607948f7de557d50b2e6f06dd55d91fd898130da"
+    },
+    "FEP.DecisionRisk.bayesReverse_recovers": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{X Y : Type*} [Fintype X] [Fintype Y]"
+      ],
+      "source_line": 444,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem bayesReverse_recovers (p : FiniteLaw X) (K : FiniteKernel X Y)\n    (f : Y → FiniteLaw X) :\n    (bayesReverse p K f).predictive (K.predictive p) = p",
+      "statement_sha256": "ed8a971b9a54d1d29d3699532eeda4b38495fd2424d8c98e791d652ebdbfe8c3"
+    },
+    "FEP.DecisionRisk.finiteKL_gap_eq_posterior": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{X Y : Type*} [Fintype X] [Fintype Y]"
+      ],
+      "source_line": 493,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem finiteKL_gap_eq_posterior (p q : FiniteLaw X) (K : FiniteKernel X Y)\n    (hpq : ∀ x, p x ≠ 0 → 0 < q x) (f g : Y → FiniteLaw X) :\n    finiteKL p q - finiteKL (K.predictive p) (K.predictive q) =\n      conditionalKL (K.predictive p) (bayesReverse p K f) (bayesReverse q K g)",
+      "statement_sha256": "dd524995e764f25daec0b45a44639dff1462ad26dbdd19b053d816e8306de772"
+    },
+    "FEP.DecisionRisk.lintegral_posterior_klDiv_eq_mutualInformation": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]"
+      ],
+      "source_line": 949,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem lintegral_posterior_klDiv_eq_mutualInformation\n    [MeasurableSpace X] [DiscreteMeasurableSpace X]\n    [MeasurableSpace Y] [DiscreteMeasurableSpace Y]\n    (p : FiniteLaw X) (K : FiniteKernel X Y) (f : Y → FiniteLaw X) :\n    (∫⁻ y, InformationTheory.klDiv (embeddedLaw ((bayesReverse p K f).row y))\n      (embeddedLaw p) ∂embeddedLaw (K.predictive p)) =\n        ENNReal.ofReal (mutualInformation (K.joint p))",
+      "statement_sha256": "e3547f5c50f549f40dde0410a18cdc9332bea4369a8e3475f5936d1dd13d9fd5"
+    },
+    "FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]"
+      ],
+      "source_line": 930,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem mutualInformation_eq_mean_posterior_KL (p : FiniteLaw X) (K : FiniteKernel X Y)\n    (f : Y → FiniteLaw X) :\n    mutualInformation (K.joint p) =\n      ∑ y, K.predictive p y * finiteKL ((bayesReverse p K f).row y) p",
+      "statement_sha256": "122cc29adee636e6e49bb6e8c82141d0e3a052f570b436e62e72588be5928ee6"
+    },
+    "FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{α : Type*} [Fintype α] [MeasurableSpace α]\n  [DiscreteMeasurableSpace α]"
+      ],
+      "source_line": 78,
+      "source_owner": "src/fep_formal/formal/decision_risk.lean",
+      "statement": "theorem weightedDirac_klDiv_ne_top_iff (p q : FiniteLaw α) :\n    InformationTheory.klDiv (embeddedLaw p) (embeddedLaw q) ≠ ∞ ↔\n      ∀ x, p x ≠ 0 → 0 < q x",
+      "statement_sha256": "83afc702dbf6b11dce7747ef3851c2965c483378104d25dee45eb516f36fceb4"
+    },
+    "FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 444,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem argminEFE_eq_risk_add_ambiguity\n    (model : GenerativeModel Policy State Outcome) (support : FullSupport model)\n    (policy : Policy) :\n    (∀ alternative : Policy,\n        expectedFreeEnergy model policy ≤ expectedFreeEnergy model alternative) ↔\n    (∀ alternative : Policy,\n        risk model policy + ambiguity model policy ≤\n          risk model alternative + ambiguity model alternative)",
+      "statement_sha256": "325b27522fab300f7e526a62e51cbfa57d2a6d703b3df8793c17fcda71943de1"
+    },
+    "FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 569,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem conditionalEntropy_eq_zero_iff_pointMass [DecidableEq Outcome]\n    (p : FiniteLaw State) (L : FiniteKernel State Outcome) :\n    conditionalEntropy p L = 0 ↔\n      ∀ x, 0 < p x → ∃ y, L.row x = FiniteLaw.pointMass y",
+      "statement_sha256": "abffba78881a3cab42d6570284346db455434fb7f46bc886f75b6450f8adcd85"
+    },
+    "FEP.EFEPolicy.efeControlObjective_sub_eq_kl_of_relativeSupport": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 163,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem efeControlObjective_sub_eq_kl_of_relativeSupport\n    (prior : FiniteLaw Action) (γ : ℝ) (hγ : γ ≠ 0) (cost : Action → ℝ)\n    (Q : FiniteLaw Action)\n    (hsupport : ∀ policy, Q policy ≠ 0 → 0 < prior policy) :\n    efeControlObjective prior γ cost Q -\n        efeControlObjective prior γ cost (controlPosterior prior γ cost) =\n      γ⁻¹ * finiteKL Q (controlPosterior prior γ cost)",
+      "statement_sha256": "b06ad4a3ec74466adcec29f7c021076cd590c42821e2c1483f78ff4913b9518b"
+    },
+    "FEP.EFEPolicy.epistemicValue_eq_entropy_sub_ambiguity_sparse": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 587,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem epistemicValue_eq_entropy_sub_ambiguity_sparse\n    (model : GenerativeModel Policy State Outcome) (policy : Policy) :\n    epistemicValue model policy =\n      entropy (predictedOutcome model policy) - ambiguity model policy",
+      "statement_sha256": "cc93ded20a7599487888f13f10d36eed3dcbc34653086e233f96f814e267c121"
+    },
+    "FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 600,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :\n    expectedFreeEnergy model policy = risk model policy + ambiguity model policy",
+      "statement_sha256": "deb648149f44a37be1094acc88ffb7e222b0588f855be038a2d6df99845295bd"
+    },
+    "FEP.EFEPolicy.extendedExpectedFreeEnergy_eq_of_relativeSupport": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 641,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem extendedExpectedFreeEnergy_eq_of_relativeSupport\n    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (hs : ∀ y, 0 < predictedOutcome model policy y → 0 < model.preferences y) :\n    extendedExpectedFreeEnergy model policy = ENNReal.ofReal (expectedFreeEnergy model policy)",
+      "statement_sha256": "8489107667704062a59f7134f5f295c99f5fcd6ebf495ab8dd454a14dd664542"
+    },
+    "FEP.EFEPolicy.information_eq_entropy_sub_posterior_mean": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]",
+        "{n : ℕ}"
+      ],
+      "source_line": 764,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem information_eq_entropy_sub_posterior_mean\n    (p : FiniteLaw State) (L : FiniteKernel State Observation)\n    (b : Observation → FiniteLaw State)\n    (hb : ∀ y x, L.predictive p y * b y x = p x * L x y) :\n    mutualInformation (L.joint p) =\n      entropy p - ∑ y, L.predictive p y * entropy (b y)",
+      "statement_sha256": "0aba8c874295436be04d51b75cb661f570ee31e45db9c06840655b90fc7b9b23"
+    },
+    "FEP.EFEPolicy.resetOrReveal_scores": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Action State Outcome Policy Belief Observation : Type*}\n  [Fintype Action] [Fintype State] [Fintype Outcome] [Fintype Policy]\n  [Fintype Belief] [Fintype Observation]"
+      ],
+      "source_line": 1438,
+      "source_owner": "src/fep_formal/formal/efe_policy_selection.lean",
+      "statement": "theorem resetOrReveal_scores (prior : FiniteLaw Bool) :\n    expectedFreeEnergy (resetOrReveal prior) false = 0 ∧\n      expectedFreeEnergy (resetOrReveal prior) true = -Real.log 2 ∧\n      extendedExpectedFreeEnergy (resetOrReveal prior) true = ∞",
+      "statement_sha256": "36f2fc049ee8a23f94f99b086cca7acf2a09f01912eb9eba3649533108fe3443"
+    },
+    "FEP.FiniteInformation.entropy_joint_eq_add_conditional": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{α β : Type*} [Fintype α] [Fintype β]"
+      ],
+      "source_line": 302,
+      "source_owner": "src/fep_formal/formal/finite_information.lean",
+      "statement": "theorem entropy_joint_eq_add_conditional\n    (prior : FiniteLaw α) (kernel : FiniteKernel α β) :\n    entropy (kernel.joint prior) =\n      entropy prior + conditionalEntropy prior kernel",
+      "statement_sha256": "39b3e43f25d8f681f24b4b2e8ce1f573cdc4c4adba0bae4536ba5696bd765b8a"
+    },
+    "FEP.GeneralizedInference.common_future_bound": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 650,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem common_future_bound (e : FiniteLaw P) (past : P → ℝ) (r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x : FiniteLaw S) (b : P → FiniteLaw S) (ε : ℝ)\n    (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hb : ∀ i, w i ≠ 0 → ∀ s, b i s ≠ 0 → 0 < r s)\n    (bound : ∀ (V : ℝ) (y : FiniteLaw S), (∀ s, y s ≠ 0 → 0 < r s) →\n      generalized V x r A c - generalized V y r A c ≤ ε) :\n    let v := ControlledMarkov.controlPosterior e 1 past\n    let J := total e past (fun _ => r) A c\n    J v (fun _ => x) - J w b + finiteKL w v ≤ ε",
+      "statement_sha256": "33b9f6e601fdc35dc413ec0f44c859a0aa83bbc8b80028cb306de8ba15231172"
+    },
+    "FEP.GeneralizedInference.common_future_minimum": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 622,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem common_future_minimum (e : FiniteLaw P) (past : P → ℝ) (r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    let v := ControlledMarkov.controlPosterior e 1 past\n    let J := total e past (fun _ => r) A c\n    ∃ a : FiniteLaw S, (∀ s, 0 < a s ↔ 0 < r s) ∧\n      ∀ (w : FiniteLaw P) (x : P → FiniteLaw S),\n        (∀ i, w i ≠ 0 → 0 < e i) → (∀ i, w i ≠ 0 → ∀ s, x i s ≠ 0 → 0 < r s) →\n        J v (fun _ => a) ≤ J w x ∧\n          (J w x = J v (fun _ => a) ↔ w = v ∧ ∀ i, 0 < e i → x i = a)",
+      "statement_sha256": "6f898efdb47a51929c42a17bacaa82d1118b49afdb9779217cb04404b96a5e27"
+    },
+    "FEP.GeneralizedInference.dampedStep_pos_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 61,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem dampedStep_pos_iff (a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (s : S) : 0 < dampedStep a r A c s ↔ 0 < a s",
+      "statement_sha256": "568c16cc8d8668c9516da22b573996580f8796b6da510ec3d54730d578bde9ca"
+    },
+    "FEP.GeneralizedInference.damped_descent": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 95,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem damped_descent (past : ℝ) (a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (ha : ∀ s, a s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    let d := dampedStep a r A c\n    generalized past d r A c + 2 * finiteKL a d ≤ generalized past a r A c",
+      "statement_sha256": "19f723909806151dc9f90bddf16d674d2df0e0a7fb2baf5affe134a7a9a7c5b5"
+    },
+    "FEP.GeneralizedInference.damped_identity": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 71,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem damped_identity (past : ℝ) (b a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (ha : ∀ s, a s ≠ 0 → 0 < r s) (hb : ∀ s, b s ≠ 0 → 0 < a s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    let d := dampedStep a r A c\n    generalized past d r A c - generalized past b r A c + 2 * finiteKL b d +\n      discarded d a A = discarded b a A",
+      "statement_sha256": "c677a93f3a432ab38cad0427a8d4004e562aa2e1ec52bf1447248695fd945de5"
+    },
+    "FEP.GeneralizedInference.damped_optimum_rate": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 333,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem damped_optimum_rate (a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (ha : ControlledMarkov.controlPosterior r 1 (rowCost A c (A.predictive a)) = a) (n : ℕ) :\n    let x := (fun w => dampedStep w r A c)^[n] r\n    2 ^ n * finiteKL a x ≤ finiteKL a r",
+      "statement_sha256": "4bc0c184584bacea33f350a47aec07b4e0172bd817ada7ec617a1cc92ece1bc1"
+    },
+    "FEP.GeneralizedInference.damped_rate": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 120,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem damped_rate (past : ℝ) (b a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (ha : ∀ s, a s ≠ 0 → 0 < r s) (hb : ∀ s, b s ≠ 0 → 0 < a s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) (n : ℕ) :\n    let x := (fun w => dampedStep w r A c)^[n] a\n    (2 ^ n - 1) * (generalized past x r A c - generalized past b r A c) +\n      2 ^ n * finiteKL b x ≤ finiteKL b a",
+      "statement_sha256": "31f9536bd895c6cc7449bc2a034cbebee6235ab9143b43f5386b2da109293f74"
+    },
+    "FEP.GeneralizedInference.damped_support": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 108,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem damped_support (a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (n : ℕ) (s : S) :\n    0 < ((fun w => dampedStep w r A c)^[n] a) s ↔ 0 < a s",
+      "statement_sha256": "bf94b93495617c87b893eb8526312b043a8f71e030182b8ccf2e4ea588648dc7"
+    },
+    "FEP.GeneralizedInference.existsUnique_fixed_point": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 318,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem existsUnique_fixed_point (r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    ∃! a : FiniteLaw S, ControlledMarkov.controlPosterior r 1\n      (rowCost A c (A.predictive a)) = a",
+      "statement_sha256": "64e565fec90a271508910a85beeb4c19c1489937e2d447b7cd1e2f24426fd720"
+    },
+    "FEP.GeneralizedInference.exists_minimizer": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 192,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem exists_minimizer (past : ℝ) (r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    ∃ a : FiniteLaw S, (∀ s, a s ≠ 0 → 0 < r s) ∧\n      ∀ b : FiniteLaw S, (∀ s, b s ≠ 0 → 0 < r s) →\n        generalized past a r A c ≤ generalized past b r A c",
+      "statement_sha256": "e8c8da3addbe6539e802f8581f691d07b6751390d5980c634b45fe10c14b2a53"
+    },
+    "FEP.GeneralizedInference.exists_policy_fixed_points": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 477,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem exists_policy_fixed_points (e : FiniteLaw P) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y) :\n    ∃ a : P → FiniteLaw S, ∀ i, 0 < e i →\n      ControlledMarkov.controlPosterior (r i) 1 (rowCost A c (A.predictive (a i))) = a i",
+      "statement_sha256": "d075e1781e306482c21436631de4f8c2b62cb3fb9f39db11d0b7c58d2aec36c1"
+    },
+    "FEP.GeneralizedInference.generalized_expansion": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 42,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem generalized_expansion (past : ℝ) (b a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (hb : ∀ s, b s ≠ 0 → 0 < r s) (hba : ∀ s, b s ≠ 0 → 0 < a s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :\n    generalized past b r A c = past + expectation b (marginalCost a r A c) +\n      finiteKL b a + finiteKL (A.predictive b) (A.predictive a)",
+      "statement_sha256": "37ee822a38c47fff449d48a1b86abef3a821943a1c7b2e4d57c0e9aa355cf4da"
+    },
+    "FEP.GeneralizedInference.generalized_sub_le_product_bound": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 413,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem generalized_sub_le_product_bound (past : ℝ) (b a r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (D : ℕ) (m : S → Y → ℕ) (ε : ℝ)\n    (hD : 0 < D) (hm : ∀ s y, (m s y : ℝ) = D * A s y)\n    (ha : ∀ s, 0 < a s ↔ 0 < r s) (hb : ∀ s, b s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (bound : ∀ i j, 0 < r i → 0 < r j →\n      marginalProduct a r A c D m i ≤ (1 + D * ε) * marginalProduct a r A c D m j) :\n    generalized past a r A c - generalized past b r A c ≤ ε",
+      "statement_sha256": "9a79f581e697b61fb0d8491edbdae6a4288f2e2ac9e4bb67a10bda19761a8f6d"
+    },
+    "FEP.GeneralizedInference.grouped_total_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]",
+        "{Z : Type*} [Fintype Z]"
+      ],
+      "source_line": 734,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem grouped_total_gap (e : FiniteLaw P) (q p : P → FiniteLaw S) (surprise : P → ℝ)\n    (r : P → FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (C : FiniteKernel S Z) (f : P → Z → FiniteLaw S)\n    (w : FiniteLaw P) (b : P → FiniteLaw Z) (a : P → FiniteLaw S)\n    (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hq : ∀ i, 0 < e i → ∀ s, q i s ≠ 0 → 0 < p i s)\n    (hb : ∀ i, w i ≠ 0 → ∀ z, b i z ≠ 0 → 0 < C.predictive (r i) z)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (ha : ∀ i, 0 < e i →\n      ControlledMarkov.controlPosterior (r i) 1 (rowCost A c (A.predictive (a i))) = a i) :\n    let V := fun i => observed (q i) (p i) (surprise i)\n    let v := policyTilt e V r A c a\n    let R := fun i => bayesReverse (r i) C (f i)\n    let x := fun i => (R i).predictive (b i)\n    groupedTotal e q p surprise r A c C f w b - total e V r A c v a +\n      expectation w (fun i => discarded (q i) (p i) C) =\n        finiteKL w v + expectation w (fun i =>\n          (within (b i) (R i) A + discarded (b i) (C.predictive (r i)) (R i)) +\n          (finiteKL (x i) (a i) + finiteKL (A.predictive (x i)) (A.predictive (a i))))",
+      "statement_sha256": "d2eedcd536640f3f718c3155a9838f38b6cb782e4ee708f5bfa39e88ce12c350"
+    },
+    "FEP.GeneralizedInference.grouped_total_lower_bound": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]",
+        "{Z : Type*} [Fintype Z]"
+      ],
+      "source_line": 785,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem grouped_total_lower_bound (e : FiniteLaw P) (q p : P → FiniteLaw S)\n    (surprise : P → ℝ) (r : P → FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (C : FiniteKernel S Z) (f : P → Z → FiniteLaw S)\n    (w : FiniteLaw P) (b : P → FiniteLaw Z) (a : P → FiniteLaw S)\n    (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hq : ∀ i, 0 < e i → ∀ s, q i s ≠ 0 → 0 < p i s)\n    (hb : ∀ i, w i ≠ 0 → ∀ z, b i z ≠ 0 → 0 < C.predictive (r i) z)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (ha : ∀ i, 0 < e i →\n      ControlledMarkov.controlPosterior (r i) 1 (rowCost A c (A.predictive (a i))) = a i) :\n    let V := fun i => observed (q i) (p i) (surprise i)\n    let v := policyTilt e V r A c a\n    total e V r A c v a + finiteKL w v ≤ groupedTotal e q p surprise r A c C f w b +\n      expectation w (fun i => discarded (q i) (p i) C)",
+      "statement_sha256": "91d8e3c3dd75711a016cd40e25df54e2503e4daa320c5907f93c7398be725cf1"
+    },
+    "FEP.GeneralizedInference.marginalProduct_spec": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 358,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem marginalProduct_spec (a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (D : ℕ) (m : S → Y → ℕ) (hm : ∀ s y, (m s y : ℝ) = D * A s y)\n    (ha : ∀ s, 0 < a s ↔ 0 < r s) (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (s : S) (hs : 0 < r s) :\n    0 < marginalProduct a r A c D m s ∧\n      Real.log (marginalProduct a r A c D m s) = D * marginalCost a r A c s",
+      "statement_sha256": "8e88a4a9119c3ab230c728272c604ec71e7ae30cb5ad3ef0e7e5409a4fab8167"
+    },
+    "FEP.GeneralizedInference.minimizer_is_fixed_point": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 285,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem minimizer_is_fixed_point (past : ℝ) (a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (ha : ∀ s, a s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (hmin : ∀ b : FiniteLaw S, (∀ s, b s ≠ 0 → 0 < r s) →\n      generalized past a r A c ≤ generalized past b r A c) :\n    ControlledMarkov.controlPosterior r 1 (rowCost A c (A.predictive a)) = a",
+      "statement_sha256": "0409cdd8971286b617b6f4a1b574f5d0fe7374ba6acbeb6f02d18f8093a4b6f2"
+    },
+    "FEP.GeneralizedInference.minimizer_support": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]"
+      ],
+      "source_line": 220,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem minimizer_support (past : ℝ) (a r : FiniteLaw S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) (ha : ∀ s, a s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (hmin : ∀ b : FiniteLaw S, (∀ s, b s ≠ 0 → 0 < r s) →\n      generalized past a r A c ≤ generalized past b r A c) :\n    ∀ s, r s ≠ 0 → 0 < a s",
+      "statement_sha256": "590bb95ca86fa2588bd397495be7572e59b542949aef92349d62de2e82814b27"
+    },
+    "FEP.GeneralizedInference.policyTilt_at_prediction": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 599,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem policyTilt_at_prediction (m : ActiveInference.GenerativeModel P S Y) (V : ℝ)\n    (hc : ∀ i, 0 < m.policyPrior i → ∀ y, 0 < ActiveInference.predictedOutcome m i y →\n      0 < m.preferences y) :\n    policyTilt m.policyPrior (fun _ => V) (ActiveInference.predictedState m) m.likelihood\n      m.preferences (ActiveInference.predictedState m) =\n        ControlledMarkov.controlPosterior m.policyPrior 1 (ActiveInference.expectedFreeEnergy m)",
+      "statement_sha256": "d8e9087259587ddc3b60b0eb6acfd43e6adeea7dae44aa60029cf8599aac9daf"
+    },
+    "FEP.GeneralizedInference.policyTilt_common_future": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 610,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem policyTilt_common_future (e : FiniteLaw P) (past : P → ℝ) (r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (x : FiniteLaw S) :\n    policyTilt e past (fun _ => r) A c (fun _ => x) =\n      ControlledMarkov.controlPosterior e 1 past",
+      "statement_sha256": "502f5f4f6cd9b30565b37d467bd92ea105e3f882ccf1856df67efa2c9eddf0d5"
+    },
+    "FEP.GeneralizedInference.policyTilt_pos_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 470,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem policyTilt_pos_iff (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (x : P → FiniteLaw S) (i : P) :\n    0 < policyTilt e past r A c x i ↔ 0 < e i",
+      "statement_sha256": "57465e452dd62c0f4537044d168e6f3f0b1ae4e5d1c0550307eaf7b46e609d13"
+    },
+    "FEP.GeneralizedInference.total_comparison": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 493,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem total_comparison (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x b : P → FiniteLaw S) (hw : ∀ i, w i ≠ 0 → 0 < e i) :\n    let v := policyTilt e past r A c x\n    total e past r A c v x - total e past r A c w b + finiteKL w v =\n      expectation w (fun i => policyScore past r A c x i - policyScore past r A c b i)",
+      "statement_sha256": "3bc891bf63eb124c073b5a103f63c29760b1e7cd075e0d257f24b7d87fef62aa"
+    },
+    "FEP.GeneralizedInference.total_damped_rate": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 695,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem total_damped_rate (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (b : P → FiniteLaw S) (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hb : ∀ i, w i ≠ 0 → ∀ s, b i s ≠ 0 → 0 < r i s)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y) (n : ℕ) :\n    let x := fun i => (fun u => dampedStep u (r i) A c)^[n] (r i)\n    let v := policyTilt e past r A c x\n    (2 ^ n - 1) * (total e past r A c v x - total e past r A c w b + finiteKL w v) +\n      2 ^ n * expectation w (fun i => finiteKL (b i) (x i)) ≤\n        expectation w (fun i => finiteKL (b i) (r i))",
+      "statement_sha256": "9d7232852f0c4a80999f0e9ee34b21cc6a7a4d0b44349e9a82dd9a089752ade8"
+    },
+    "FEP.GeneralizedInference.total_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 511,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem total_gap (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x a : P → FiniteLaw S) (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hx : ∀ i, w i ≠ 0 → ∀ s, x i s ≠ 0 → 0 < r i s)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (ha : ∀ i, 0 < e i →\n      ControlledMarkov.controlPosterior (r i) 1 (rowCost A c (A.predictive (a i))) = a i) :\n    let v := policyTilt e past r A c a\n    total e past r A c w x - total e past r A c v a =\n      finiteKL w v + expectation w (fun i => finiteKL (x i) (a i) +\n        finiteKL (A.predictive (x i)) (A.predictive (a i)))",
+      "statement_sha256": "7aff85f8338ee50d4e74314b4285bc4b7a02d635aba92cce3c8a47e135d516f8"
+    },
+    "FEP.GeneralizedInference.total_minimum": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 540,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem total_minimum (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x a : P → FiniteLaw S) (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hx : ∀ i, w i ≠ 0 → ∀ s, x i s ≠ 0 → 0 < r i s)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (ha : ∀ i, 0 < e i →\n      ControlledMarkov.controlPosterior (r i) 1 (rowCost A c (A.predictive (a i))) = a i) :\n    let v := policyTilt e past r A c a\n    total e past r A c v a ≤ total e past r A c w x ∧\n      (total e past r A c w x = total e past r A c v a ↔\n        w = v ∧ ∀ i, 0 < e i → x i = a i)",
+      "statement_sha256": "93cb48d913cf1551e32affdd8dbb8daddd3e3440b822395860bbd0fe8bcebb45"
+    },
+    "FEP.GeneralizedInference.total_sub_le_product_bound": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Y : Type*} [Fintype S] [Fintype Y]",
+        "{P : Type*} [Fintype P]"
+      ],
+      "source_line": 669,
+      "source_owner": "src/fep_formal/formal/generalized_inference.lean",
+      "statement": "theorem total_sub_le_product_bound (e : FiniteLaw P) (past : P → ℝ) (r : P → FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (w : FiniteLaw P)\n    (x b : P → FiniteLaw S) (D : ℕ) (m : S → Y → ℕ) (ε : ℝ)\n    (hD : 0 < D) (hm : ∀ s y, (m s y : ℝ) = D * A s y)\n    (hw : ∀ i, w i ≠ 0 → 0 < e i)\n    (hx : ∀ i, 0 < e i → ∀ s, 0 < x i s ↔ 0 < r i s)\n    (hb : ∀ i, w i ≠ 0 → ∀ s, b i s ≠ 0 → 0 < r i s)\n    (hc : ∀ i, 0 < e i → ∀ y, A.predictive (r i) y ≠ 0 → 0 < c y)\n    (bound : ∀ i, 0 < e i → ∀ s t, 0 < r i s → 0 < r i t →\n      marginalProduct (x i) (r i) A c D m s ≤\n        (1 + D * ε) * marginalProduct (x i) (r i) A c D m t) :\n    let v := policyTilt e past r A c x\n    total e past r A c v x - total e past r A c w b + finiteKL w v ≤ ε",
+      "statement_sha256": "4c17129504818180bf1fa0d68be59d3e16f95da4bbc335e1b669cc42b909e16b"
+    },
+    "FEP.StateResolution.ambiguity_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 241,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem ambiguity_gap (w : FiniteLaw Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y) :\n    conditionalEntropy w (A.comp R) - conditionalEntropy (R.predictive w) A =\n      within w R A",
+      "statement_sha256": "91092b07b5672905eb1009fc4a3b8685a38ee4e3434f7160444d9d8a007f12e3"
+    },
+    "FEP.StateResolution.discarded_eq_zero_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 201,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem discarded_eq_zero_iff (q p : FiniteLaw S) (C : FiniteKernel S Z) :\n    discarded q p C = 0 ↔ ∀ z, 0 < C.predictive q z →\n      (bayesReverse q C (fun _ => q)).row z = (bayesReverse p C (fun _ => p)).row z",
+      "statement_sha256": "1ab7375afacb50b4c21fbfa457f76544d12278ec0432175f11c90e8ee66edcb4"
+    },
+    "FEP.StateResolution.generalized_at_prediction": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 77,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_at_prediction (past : ℝ) (m : GenerativeModel P S Y) (a : P)\n    (hc : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y) :\n    generalized past (predictedState m a) (predictedState m a) m.likelihood m.preferences =\n      past + expectedFreeEnergy m a",
+      "statement_sha256": "d95d2d92efa1b191e3cd42f53346ac3109c09972de1c19189e62e2c30efc1bcc"
+    },
+    "FEP.StateResolution.generalized_certificate": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 115,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_certificate (past : ℝ) (b r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c v : FiniteLaw Y)\n    (hb : ∀ s, b s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive b y ≠ 0 → 0 < c y)\n    (hv : ∀ y, A.predictive b y ≠ 0 → 0 < v y) :\n    generalized past b r A c =\n      past - Real.log (EFEPolicy.efeControlPartition r 1 (rowCost A c v)) +\n        finiteKL b (ControlledMarkov.controlPosterior r 1 (rowCost A c v)) +\n        finiteKL (A.predictive b) v",
+      "statement_sha256": "56e155c368e73e4ed2e749e692cdf68b4560a5eb91b8c8ff0685662c3a83a066"
+    },
+    "FEP.StateResolution.generalized_fixed_point_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 152,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_fixed_point_gap (past : ℝ) (a b r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hb : ∀ s, b s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (ha : ControlledMarkov.controlPosterior r 1 (rowCost A c (A.predictive a)) = a) :\n    generalized past b r A c - generalized past a r A c =\n      finiteKL b a + finiteKL (A.predictive b) (A.predictive a)",
+      "statement_sha256": "7ae0e124bf1401b51ed6ca8386901e7adac2f2f2f32f544928fd22dd60cf2557"
+    },
+    "FEP.StateResolution.generalized_fixed_point_strict": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 176,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_fixed_point_strict (past : ℝ) (a b r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (hb : ∀ s, b s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (ha : ControlledMarkov.controlPosterior r 1 (rowCost A c (A.predictive a)) = a)\n    (hne : b ≠ a) :\n    generalized past a r A c < generalized past b r A c",
+      "statement_sha256": "dc3e26ed4ad95aed752806b3aab4240d63b19c5d2b20d9fd537b81987c9f94b7"
+    },
+    "FEP.StateResolution.generalized_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 358,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_gap (q p : FiniteLaw S) (C : FiniteKernel S Z)\n    (hq : ∀ s, q s ≠ 0 → 0 < p s) (surprise : ℝ)\n    (b r : FiniteLaw Z) (hb : ∀ z, b z ≠ 0 → 0 < r z)\n    (R : FiniteKernel Z S) (A : FiniteKernel S Y) (c : FiniteLaw Y) :\n    generalized (observed (C.predictive q) (C.predictive p) surprise) b r (A.comp R) c -\n      generalized (observed q p surprise) (R.predictive b) (R.predictive r) A c =\n        within b R A + discarded b r R - discarded q p C",
+      "statement_sha256": "6e226ee462546333ede03b60e66c04fa846bfd7a071cc1cc888d77649816117a"
+    },
+    "FEP.StateResolution.generalized_sub_le_residual": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 131,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem generalized_sub_le_residual (past : ℝ) (a b r : FiniteLaw S)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (ha : ∀ s, a s ≠ 0 → 0 < r s)\n    (hb : ∀ s, b s ≠ 0 → 0 < r s)\n    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y)\n    (hv : ∀ y, A.predictive b y ≠ 0 → 0 < A.predictive a y) :\n    generalized past a r A c - generalized past b r A c ≤\n      finiteKL a (ControlledMarkov.controlPosterior r 1 (rowCost A c (A.predictive a)))",
+      "statement_sha256": "85d0d561c8a30b55594f14099b8b6b841b4a8b2d432d149fce9349326bc6b7db"
+    },
+    "FEP.StateResolution.grouping_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 373,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem grouping_gap (q p : FiniteLaw S) (C : FiniteKernel S Z)\n    (hq : ∀ s, q s ≠ 0 → 0 < p s) (surprise : ℝ)\n    (b r : FiniteLaw Z) (hb : ∀ z, b z ≠ 0 → 0 < r z)\n    (R : FiniteKernel Z S) (A : FiniteKernel S Y) (c : FiniteLaw Y)\n    (readB : C.predictive (R.predictive b) = b)\n    (readR : C.predictive (R.predictive r) = r) :\n    generalized (observed (C.predictive q) (C.predictive p) surprise) b r (A.comp R) c -\n      generalized (observed q p surprise) (R.predictive b) (R.predictive r) A c =\n        within b R A - discarded q p C",
+      "statement_sha256": "d8f664a9cab22babf39c911ad164dad12dbabc2217aeec443a338b41b78b3a2c"
+    },
+    "FEP.StateResolution.observed_eq_joint_log_ratio": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 52,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem observed_eq_joint_log_ratio (q p : FiniteLaw S)\n    (hq : ∀ s, q s ≠ 0 → 0 < p s) (e : ℝ) (he : 0 < e) :\n    observed q p (-Real.log e) =\n      ∑ s, q s * (Real.log (q s) - Real.log (e * p s))",
+      "statement_sha256": "65ce4b7f117f06b37066cd4866cd85d72d601b3affa33e222cfd08d86c308a33"
+    },
+    "FEP.StateResolution.observed_eq_variationalFreeEnergy": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 45,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem observed_eq_variationalFreeEnergy (m : GenerativeModel P S Y)\n    (a : P) (y : Y) (hy : 0 < predictedOutcome m a y) (q : FiniteLaw S) :\n    observed q (posteriorState m a y hy) (outcomeSurprisal m a y) =\n      variationalFreeEnergy m a y hy q",
+      "statement_sha256": "06a06b27fde2d27cd77ccd7b36f0238266b76306ba9ad251964d781740b411a5"
+    },
+    "FEP.StateResolution.observed_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 194,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem observed_gap (q p : FiniteLaw S) (C : FiniteKernel S Z)\n    (hq : ∀ s, q s ≠ 0 → 0 < p s) (surprise : ℝ) :\n    observed (C.predictive q) (C.predictive p) surprise - observed q p surprise =\n      -discarded q p C",
+      "statement_sha256": "acdb196d29be51f3a3f8f7e98e5866a2e309d35cb18d53fcfc12c1a5a37c0770"
+    },
+    "FEP.StateResolution.optimal_of_pooled_margin": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 336,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem optimal_of_pooled_margin (m : GenerativeModel P S Y) (a : P)\n    (C : FiniteKernel S Z) (f : Z → FiniteLaw S)\n    (hc : ∀ b y, 0 < predictedOutcome m b y → 0 < m.preferences y)\n    (margin : ∀ b, b ≠ a → pooled m a C f +\n        (entropy (predictedState m b) - mutualInformation (C.joint (predictedState m b))) ≤\n      pooled m b C f) :\n    ∀ b, expectedFreeEnergy m a ≤ expectedFreeEnergy m b",
+      "statement_sha256": "3afa85876830da73e466065a4e8fee4449b6c7ccbd260ff49eff55f42c83f1ce"
+    },
+    "FEP.StateResolution.partition_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 426,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem partition_gap [DecidableEq Z] (cell : S → Z) (q p r : FiniteLaw S)\n    (hq : ∀ s, q s ≠ 0 → 0 < p s) (surprise : ℝ)\n    (b : FiniteLaw Z) (hb : ∀ z, b z ≠ 0 → 0 < (FiniteKernel.deterministic cell).predictive r z)\n    (A : FiniteKernel S Y) (c : FiniteLaw Y) (f : Z → FiniteLaw S) :\n    let C := FiniteKernel.deterministic cell\n    let R := bayesReverse r C f\n    generalized (observed (C.predictive q) (C.predictive p) surprise) b\n        (C.predictive r) (A.comp R) c -\n      generalized (observed q p surprise) (R.predictive b) r A c =\n        within b R A - discarded q p C",
+      "statement_sha256": "4fcb4a73e74d6f1692f3022fe465b8c477fb251b69099732e5660ec915a1bf8d"
+    },
+    "FEP.StateResolution.policy_regret_le": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 325,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem policy_regret_le (m : GenerativeModel P S Y) (a b : P) (C : FiniteKernel S Z)\n    (f : Z → FiniteLaw S)\n    (ha : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y)\n    (hb : ∀ y, 0 < predictedOutcome m b y → 0 < m.preferences y) :\n    expectedFreeEnergy m a - expectedFreeEnergy m b ≤\n      pooled m a C f - pooled m b C f +\n        (entropy (predictedState m b) - mutualInformation (C.joint (predictedState m b)))",
+      "statement_sha256": "921b9a264e08ab2e8e5db8a1a771d7cd087251a448aa4c937cfc802132feda42"
+    },
+    "FEP.StateResolution.pooled_bounds": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 312,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem pooled_bounds (m : GenerativeModel P S Y) (a : P) (C : FiniteKernel S Z)\n    (f : Z → FiniteLaw S) (hc : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y) :\n    0 ≤ pooled m a C f - expectedFreeEnergy m a ∧\n      pooled m a C f - expectedFreeEnergy m a ≤\n        entropy (predictedState m a) - mutualInformation (C.joint (predictedState m a))",
+      "statement_sha256": "9869c475330391c7bf4692f03e57d92abe005ecb7d087be76475f381537bc46f"
+    },
+    "FEP.StateResolution.pooled_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 301,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem pooled_gap (m : GenerativeModel P S Y) (a : P) (C : FiniteKernel S Z)\n    (f : Z → FiniteLaw S) (hc : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y) :\n    pooled m a C f - expectedFreeEnergy m a =\n      within (C.predictive (predictedState m a))\n        (bayesReverse (predictedState m a) C f) m.likelihood",
+      "statement_sha256": "c9a7ebcc01f12e07f3862100a53e88792bacb31469a35fb76b29f437df1423a6"
+    },
+    "FEP.StateResolution.predictiveCost_eq_expectedFreeEnergy": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 69,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem predictiveCost_eq_expectedFreeEnergy (m : GenerativeModel P S Y) (a : P)\n    (hc : ∀ y, 0 < predictedOutcome m a y → 0 < m.preferences y) :\n    predictiveCost (predictedState m a) m.likelihood m.preferences =\n      expectedFreeEnergy m a",
+      "statement_sha256": "0ec2fbcff299192b7980557b56ec1293eb654eaeecbbd9ca97c51f5259a94c55"
+    },
+    "FEP.StateResolution.predictiveCost_eq_rowCost_add_KL": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 99,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem predictiveCost_eq_rowCost_add_KL (b : FiniteLaw S) (A : FiniteKernel S Y)\n    (c v : FiniteLaw Y)\n    (hc : ∀ y, A.predictive b y ≠ 0 → 0 < c y)\n    (hv : ∀ y, A.predictive b y ≠ 0 → 0 < v y) :\n    predictiveCost b A c =\n      expectation b (rowCost A c v) + finiteKL (A.predictive b) v",
+      "statement_sha256": "597f19baeece785f570f8d71eeae40b3df4dbadfa089ff4df7d07c2d44c4936a"
+    },
+    "FEP.StateResolution.predictive_gap": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 261,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem predictive_gap (w : FiniteLaw Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y)\n    (c : FiniteLaw Y) :\n    predictiveCost w (A.comp R) c - predictiveCost (R.predictive w) A c =\n      within w R A",
+      "statement_sha256": "7fa86d0e4ab341f57dd6f617913977a931e489ebf7bc59a7ad4b20172079b143"
+    },
+    "FEP.StateResolution.read_back": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 390,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem read_back [DecidableEq Z] (r : FiniteLaw S) (cell : S → Z)\n    (b : FiniteLaw Z) (f : Z → FiniteLaw S)\n    (hb : ∀ z, b z ≠ 0 → 0 < (FiniteKernel.deterministic cell).predictive r z) :\n    let C := FiniteKernel.deterministic cell\n    C.predictive ((bayesReverse r C f).predictive b) = b",
+      "statement_sha256": "c61f9cfd68281196314213d143e251e58fc2070bd51c96e03f94306bc0ac1c0e"
+    },
+    "FEP.StateResolution.within_cascade": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 349,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem within_cascade (w : FiniteLaw W) (T : FiniteKernel W Z) (R : FiniteKernel Z S)\n    (A : FiniteKernel S Y) :\n    within w (R.comp T) A = within w T (A.comp R) + within (T.predictive w) R A",
+      "statement_sha256": "33211203813acdddff2225761ebda7a209abb358c281654ac270a18d4af0a86e"
+    },
+    "FEP.StateResolution.within_eq_zero_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 217,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem within_eq_zero_iff (w : FiniteLaw Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y) :\n    within w R A = 0 ↔ ∀ z, 0 < w z → ∀ s, 0 < R z s →\n      A.row s = (A.comp R).row z",
+      "statement_sha256": "dbe43c46ff759d08be78bc59647a41b85bcfb4d74c95736a3fb5226fd1c1c294"
+    },
+    "FEP.StateResolution.within_identity": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 283,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem within_identity [DecidableEq S] (w : FiniteLaw Z) (R : FiniteKernel Z S) :\n    within w R FiniteKernel.identity = conditionalEntropy w R",
+      "statement_sha256": "1e4c6f8a79dbac24f1abcdaa4b9edf91b10e9d77f74bba2358f323579feb48b8"
+    },
+    "FEP.StateResolution.within_le_conditionalEntropy": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 270,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem within_le_conditionalEntropy (w : FiniteLaw Z) (R : FiniteKernel Z S)\n    (A : FiniteKernel S Y) :\n    within w R A ≤ conditionalEntropy w R",
+      "statement_sha256": "69ed485347d5e1a707d973c6c96aa4c21fb093eb6ab68a95ed063948fd8e506d"
+    },
+    "FEP.StateResolution.within_nonneg": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{S Z Y W P : Type*}\n  [Fintype S] [Fintype Z] [Fintype Y] [Fintype W] [Fintype P]"
+      ],
+      "source_line": 211,
+      "source_owner": "src/fep_formal/formal/state_resolution.lean",
+      "statement": "theorem within_nonneg (w : FiniteLaw Z) (R : FiniteKernel Z S) (A : FiniteKernel S Y) :\n    0 ≤ within w R A",
+      "statement_sha256": "d51433396e00a3adb5be91c77edf8c7f9b451d48d03352b02906dac3c1e792ef"
+    },
+    "FEPComposed.FinitePolicyAction.fep002_vfe_eq_ofReal_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy : Type uPolicy} {State : Type uState} {Outcome : Type uOutcome}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 61,
+      "source_owner": "src/fep_formal/formal/compositions/finite_policy_action.lean",
+      "statement": "theorem fep002_vfe_eq_ofReal_iff\n    [MeasurableSpace State] [DiscreteMeasurableSpace State]\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (q : FiniteLaw State) :\n    fep_fep002.FEP002.fep002_variationalFreeEnergy (embeddedLaw q)\n      (embeddedLaw (posteriorState model policy outcome h))\n      (ENNReal.ofReal (outcomeSurprisal model policy outcome)) =\n        ENNReal.ofReal (variationalFreeEnergy model policy outcome h q) ↔\n      ∀ s, q s ≠ 0 → 0 < posteriorState model policy outcome h s",
+      "statement_sha256": "c4bdcfb24e09257e5a8109741d7f50f9bc97846c4db56ce185f974404696ce64"
+    },
+    "FEPComposed.FinitePolicyAction.fep002_vfe_ne_top_iff": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy : Type uPolicy} {State : Type uState} {Outcome : Type uOutcome}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 46,
+      "source_owner": "src/fep_formal/formal/compositions/finite_policy_action.lean",
+      "statement": "theorem fep002_vfe_ne_top_iff\n    [MeasurableSpace State] [DiscreteMeasurableSpace State]\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (outcome : Outcome) (h : 0 < predictedOutcome model policy outcome)\n    (q : FiniteLaw State) :\n    fep_fep002.FEP002.fep002_variationalFreeEnergy (embeddedLaw q)\n      (embeddedLaw (posteriorState model policy outcome h))\n      (ENNReal.ofReal (outcomeSurprisal model policy outcome)) ≠ ∞ ↔\n      ∀ s, q s ≠ 0 → 0 < posteriorState model policy outcome h s",
+      "statement_sha256": "63440a02acd0f94df3ece20cdf81d5e3cadb89deceedebb5bf86041ff1ad5c29"
+    },
+    "FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue": {
+      "line_coordinate_kind": "formal_resource_file",
+      "namespace_variable_context": [
+        "{Policy : Type uPolicy} {State : Type uState} {Outcome : Type uOutcome}\n  [Fintype Policy] [Fintype State] [Fintype Outcome]"
+      ],
+      "source_line": 86,
+      "source_owner": "src/fep_formal/formal/compositions/finite_policy_action.lean",
+      "statement": "theorem fep041_expectedInformationGain_eq_epistemicValue\n    [MeasurableSpace State] [DiscreteMeasurableSpace State]\n    [MeasurableSpace Outcome] [DiscreteMeasurableSpace Outcome]\n    (model : GenerativeModel Policy State Outcome) (policy : Policy)\n    (fallback : Outcome → FiniteLaw State) :\n    fep_fep041.FEP041.fep041_expectedInformationGain\n      (embeddedLaw (predictedOutcome model policy))\n      (fun o => embeddedLaw ((bayesReverse (predictedState model policy)\n        model.likelihood fallback).row o))\n      (embeddedLaw (predictedState model policy)) =\n        ENNReal.ofReal (epistemicValue model policy)",
+      "statement_sha256": "acbd67324e1f1dafb3bc507c8ed2d8003040e8c5cd56af5e47b70a8ae4c181a5"
+    }
+  },
+  "experiment_scope": "Exact arithmetic for one policy and one future step per record. Null rows have no distinguished posterior. The two-policy comparison adds a habit supplied by FEP_Formal. No native compiler or live source check runs.",
+  "illustrations": {
+    "EFE": "FEP.StateResolution.predictive_gap",
+    "GFE": "FEP.StateResolution.generalized_gap",
+    "VFE": "FEP.StateResolution.observed_gap"
+  },
+  "joint_policy": {
+    "alternative": "partition-posterior",
+    "habit_mass": "3/4",
+    "odds_multipliers": {
+      "coarse": "1/2",
+      "fine": "1/4"
+    },
+    "optimal_trial_mass": {
+      "coarse": "3/5",
+      "fine": "3/7"
+    },
+    "theorem": "FEP.GeneralizedInference.common_future_minimum",
+    "trial": "partition-mismatch"
+  },
+  "owners_sha256": {
+    "src/fep_formal/formal/active_inference.lean": "6734a251df1fbc9c323b78f002a4685b565f1bbc3ed33b4801fb050ff1f8adda",
+    "src/fep_formal/formal/compositions/finite_policy_action.lean": "25f4bec435db845832cae0ff9a3ada4017bac2845aba922bbe96a96d4ca34507",
+    "src/fep_formal/formal/decision_risk.lean": "2a17712653ed2671a93dfd9562316d2587cbf8355bf8873a94f8621586e359e9",
+    "src/fep_formal/formal/efe_policy_selection.lean": "66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f",
+    "src/fep_formal/formal/finite_information.lean": "91bbd43b29d34f3db4a8e979a41a8a6f17ba39af75e58f1b3ac4c90c699207ec",
+    "src/fep_formal/formal/generalized_inference.lean": "ca17418f919a65fa3384db7fcdb31282e71777c53a64179c198d6028f561b1f5",
+    "src/fep_formal/formal/state_resolution.lean": "13d5e16b47d11f2f4a043af64ecaa6de381dbe4ee8368ed3764c8cf52ddd2a57"
+  },
+  "policy": {
+    "bindings_sha256": "8dd2ea421943a4ac6f31562b2f9355de5beefe6c3e8693073e97a4ed6493aa7d",
+    "exchange_sha256": "7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26",
+    "export_sha256": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228",
+    "gnn_labels": {
+      "ExpectedFreeEnergy": "term-expected-free-energy",
+      "ExpectedFreeEnergyPerPolicy": "unresolved",
+      "GeneralizedFreeEnergy": "absent",
+      "LikelihoodMapping": "term-likelihood",
+      "LikelihoodMatrix": "term-likelihood",
+      "Policy": "term-policy",
+      "PosteriorBelief": "unresolved",
+      "Preference": "term-preference",
+      "Preferences": "term-preference",
+      "Prior": "term-prior",
+      "PriorBelief": "unresolved",
+      "PriorOverHiddenStates": "term-prior",
+      "VariationalFreeEnergy": "term-variational-free-energy"
+    },
+    "gnn_revision": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
+    "links": {
+      "term-ambiguity": {
+        "declarations": [
+          "FEP.EFEPolicy.conditionalEntropy_eq_zero_iff_pointMass",
+          "FEP.StateResolution.ambiguity_gap",
+          "FEP.StateResolution.within_eq_zero_iff"
+        ],
+        "label": "Ambiguity",
+        "role": "convention",
+        "scope": "Conditional entropy of the report given state. Multiple plausible state interpretations of a report concern the reverse conditional.",
+        "topics": [
+          "fep-021"
+        ]
+      },
+      "term-bayesian-inference": {
+        "declarations": [
+          "FEP.DecisionRisk.bayesReverse_joint",
+          "FEP.DecisionRisk.bayesReverse_recovers"
+        ],
+        "label": "Bayesian Inference",
+        "role": "specialization",
+        "scope": "Finite Bayesian inversion recovers the predictive state law when averaged over its own observations.",
+        "topics": [
+          "fep-017",
+          "fep-066"
+        ]
+      },
+      "term-bayesian-surprise": {
+        "declarations": [
+          "FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL",
+          "FEP.DecisionRisk.lintegral_posterior_klDiv_eq_mutualInformation"
+        ],
+        "label": "Bayesian surprise",
+        "role": "convention",
+        "scope": "Posterior-to-prior KL for a possible report. Its predictive average is mutual information. The v5 definition fields are empty.",
+        "topics": [
+          "fep-041"
+        ]
+      },
+      "term-conditional-probability": {
+        "declarations": [
+          "FEP.ActiveInference.posteriorState_mul_evidence"
+        ],
+        "label": "Conditional Probability",
+        "role": "component",
+        "scope": "Posterior times evidence reconstructs the state and outcome joint mass on a positive-evidence event.",
+        "topics": [
+          "fep-066"
+        ]
+      },
+      "term-entropy": {
+        "declarations": [
+          "FEP.FiniteInformation.entropy_joint_eq_add_conditional",
+          "FEP.EFEPolicy.information_eq_entropy_sub_posterior_mean"
+        ],
+        "label": "Entropy",
+        "role": "component",
+        "scope": "Finite Shannon entropy in nats. Information is prior entropy minus mean posterior entropy for a Bayesian inverse.",
+        "topics": [
+          "fep-041"
+        ]
+      },
+      "term-epistemic-value": {
+        "declarations": [
+          "FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue",
+          "FEP.EFEPolicy.epistemicValue_eq_entropy_sub_ambiguity_sparse",
+          "FEP.StateResolution.within_nonneg",
+          "FEP.StateResolution.within_cascade",
+          "FEP.StateResolution.within_le_conditionalEntropy",
+          "FEP.StateResolution.within_identity"
+        ],
+        "label": "Epistemic value",
+        "role": "specialization",
+        "scope": "Fix a policy. Average Bayesian posterior-to-prior KL over predicted reports on finite discrete spaces. Null reports permit any fallback.",
+        "topics": [
+          "fep-021",
+          "fep-041"
+        ]
+      },
+      "term-expected-free-energy": {
+        "declarations": [
+          "FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport",
+          "FEP.StateResolution.predictiveCost_eq_expectedFreeEnergy",
+          "FEP.StateResolution.predictive_gap",
+          "FEP.StateResolution.pooled_gap",
+          "FEP.StateResolution.pooled_bounds"
+        ],
+        "label": "Expected Free Energy",
+        "role": "specialization",
+        "scope": "One-step cost under the predictive law. Risk plus ambiguity equals pragmatic cost minus epistemic value with preferences positive at reachable reports.",
+        "topics": [
+          "fep-021",
+          "fep-041"
+        ]
+      },
+      "term-generalized-free-energy": {
+        "declarations": [
+          "FEP.StateResolution.generalized_at_prediction",
+          "FEP.StateResolution.generalized_gap",
+          "FEP.StateResolution.grouping_gap",
+          "FEP.StateResolution.read_back",
+          "FEP.StateResolution.partition_gap",
+          "FEP.StateResolution.predictiveCost_eq_rowCost_add_KL",
+          "FEP.StateResolution.generalized_certificate",
+          "FEP.StateResolution.generalized_sub_le_residual",
+          "FEP.StateResolution.generalized_fixed_point_gap",
+          "FEP.StateResolution.generalized_fixed_point_strict",
+          "FEP.GeneralizedInference.generalized_expansion",
+          "FEP.GeneralizedInference.dampedStep_pos_iff",
+          "FEP.GeneralizedInference.damped_identity",
+          "FEP.GeneralizedInference.damped_descent",
+          "FEP.GeneralizedInference.damped_support",
+          "FEP.GeneralizedInference.damped_rate",
+          "FEP.GeneralizedInference.exists_minimizer",
+          "FEP.GeneralizedInference.minimizer_support",
+          "FEP.GeneralizedInference.minimizer_is_fixed_point",
+          "FEP.GeneralizedInference.existsUnique_fixed_point",
+          "FEP.GeneralizedInference.damped_optimum_rate",
+          "FEP.GeneralizedInference.marginalProduct_spec",
+          "FEP.GeneralizedInference.generalized_sub_le_product_bound",
+          "FEP.GeneralizedInference.exists_policy_fixed_points",
+          "FEP.GeneralizedInference.total_comparison",
+          "FEP.GeneralizedInference.total_gap",
+          "FEP.GeneralizedInference.total_minimum",
+          "FEP.GeneralizedInference.policyTilt_at_prediction",
+          "FEP.GeneralizedInference.total_sub_le_product_bound",
+          "FEP.GeneralizedInference.total_damped_rate",
+          "FEP.GeneralizedInference.policyTilt_common_future",
+          "FEP.GeneralizedInference.common_future_minimum",
+          "FEP.GeneralizedInference.common_future_bound",
+          "FEP.GeneralizedInference.grouped_total_gap",
+          "FEP.GeneralizedInference.grouped_total_lower_bound"
+        ],
+        "label": "Generalized Free Energy",
+        "role": "specialization",
+        "scope": "One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates.",
+        "topics": [
+          "fep-002",
+          "fep-021",
+          "fep-156"
+        ]
+      },
+      "term-kullback-leibler-divergence": {
+        "declarations": [
+          "FEP.DecisionRisk.weightedDirac_klDiv_ne_top_iff",
+          "FEP.DecisionRisk.finiteKL_gap_eq_posterior",
+          "FEP.StateResolution.discarded_eq_zero_iff"
+        ],
+        "label": "Kullback-Leibler Divergence",
+        "role": "boundary",
+        "scope": "On finite discrete spaces native KL is finite exactly under relative support. The real totalized formula alone cannot diagnose forbidden atoms.",
+        "topics": [
+          "fep-014",
+          "fep-063"
+        ]
+      },
+      "term-likelihood": {
+        "declarations": [
+          "FEP.ActiveInference.posteriorState_mul_evidence",
+          "FEP.DecisionRisk.bayesReverse_joint"
+        ],
+        "label": "Likelihood",
+        "role": "component",
+        "scope": "A finite stochastic kernel with a report law per state. A GNN table with reports in rows needs transposition before this calculation.",
+        "topics": [
+          "fep-019",
+          "fep-066"
+        ]
+      },
+      "term-policy": {
+        "declarations": [
+          "FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity",
+          "FEP.StateResolution.policy_regret_le",
+          "FEP.StateResolution.optimal_of_pooled_margin",
+          "FEP.EFEPolicy.efeControlObjective_sub_eq_kl_of_relativeSupport",
+          "FEP.GeneralizedInference.policyTilt_pos_iff",
+          "FEP.GeneralizedInference.policyTilt_at_prediction",
+          "FEP.GeneralizedInference.total_gap",
+          "FEP.GeneralizedInference.total_minimum",
+          "FEP.GeneralizedInference.policyTilt_common_future",
+          "FEP.GeneralizedInference.common_future_minimum",
+          "FEP.GeneralizedInference.common_future_bound",
+          "FEP.GeneralizedInference.grouped_total_gap",
+          "FEP.GeneralizedInference.grouped_total_lower_bound"
+        ],
+        "label": "Policy",
+        "role": "component",
+        "scope": "With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. When all policies share a future problem, the optimal policy law is the habit tilted by the negative past costs.",
+        "topics": [
+          "fep-008",
+          "fep-021",
+          "fep-156"
+        ]
+      },
+      "term-posterior": {
+        "declarations": [
+          "FEP.DecisionRisk.bayesReverse_joint",
+          "FEP.ActiveInference.variationalFreeEnergy_posterior"
+        ],
+        "label": "Posterior",
+        "role": "component",
+        "scope": "Bayesian posterior on possible outcomes. A conditional law on a null event depends on the chosen version.",
+        "topics": [
+          "fep-002",
+          "fep-017"
+        ]
+      },
+      "term-preference": {
+        "declarations": [
+          "FEP.EFEPolicy.extendedExpectedFreeEnergy_eq_of_relativeSupport",
+          "FEP.EFEPolicy.resetOrReveal_scores"
+        ],
+        "label": "Preference",
+        "role": "convention",
+        "scope": "Normalized distribution on future reports. Positive forecast mass on a forbidden report requires the extended cost.",
+        "topics": [
+          "fep-021"
+        ]
+      },
+      "term-prior": {
+        "declarations": [
+          "FEP.GeneralizedInference.policyTilt_pos_iff",
+          "FEP.DecisionRisk.bayesReverse_recovers",
+          "FEPComposed.FinitePolicyAction.fep041_expectedInformationGain_eq_epistemicValue"
+        ],
+        "label": "Prior",
+        "role": "component",
+        "scope": "The reference for one information update is the predicted state law before seeing that report. It can differ from the model's initial state law. In the separate one-step joint objective the habit prior sets the support of the optimal policy law.",
+        "topics": [
+          "fep-041",
+          "fep-156"
+        ]
+      },
+      "term-recognition-density": {
+        "declarations": [
+          "FEPComposed.FinitePolicyAction.fep002_vfe_ne_top_iff"
+        ],
+        "label": "Recognition density",
+        "role": "convention",
+        "scope": "Trial probability masses on finite states. Finiteness requires support inside the posterior. The v5 definition fields are empty.",
+        "topics": [
+          "fep-002"
+        ]
+      },
+      "term-risk": {
+        "declarations": [
+          "FEP.EFEPolicy.expectedFreeEnergy_eq_risk_add_ambiguity_of_relativeSupport"
+        ],
+        "label": "Risk",
+        "role": "convention",
+        "scope": "KL from the forecast report law to normalized preferences. This choice is specific to the EFE decomposition. The v5 primary text only repeats the label.",
+        "topics": [
+          "fep-021"
+        ]
+      },
+      "term-surprisal": {
+        "declarations": [
+          "FEP.StateResolution.observed_eq_joint_log_ratio",
+          "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy"
+        ],
+        "label": "Surprisal",
+        "role": "component",
+        "scope": "Negative log evidence on a positive-probability observation. Normalizing a joint slice drops this offset.",
+        "topics": [
+          "fep-002",
+          "fep-011"
+        ]
+      },
+      "term-surprise": {
+        "declarations": [
+          "FEP.ActiveInference.variationalFreeEnergy_eq_surprisal_iff",
+          "FEP.DecisionRisk.mutualInformation_eq_mean_posterior_KL"
+        ],
+        "label": "Surprise",
+        "role": "boundary",
+        "scope": "Only the negative-log-evidence reading is used. Recognition-to-posterior KL equals the excess of VFE over surprisal. Bayesian information gain alone can be zero at positive surprisal.",
+        "topics": [
+          "fep-002",
+          "fep-011",
+          "fep-041"
+        ]
+      },
+      "term-variational-free-energy": {
+        "declarations": [
+          "FEPComposed.FinitePolicyAction.fep002_vfe_eq_ofReal_iff",
+          "FEP.StateResolution.observed_eq_variationalFreeEnergy",
+          "FEP.StateResolution.observed_eq_joint_log_ratio",
+          "FEP.StateResolution.observed_gap"
+        ],
+        "label": "Variational Free Energy",
+        "role": "specialization",
+        "scope": "At positive evidence, observed surprisal plus recognition-to-posterior KL. Equality with the real score holds precisely on posterior support.",
+        "topics": [
+          "fep-002"
+        ]
+      }
+    },
+    "release": "v5",
+    "repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
+    "schema": "fep-formal/ontology-links/v1",
+    "source_sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03"
+  },
+  "schema": "fep-formal/ontology-trace/v1",
+  "scope": "Curated finite interpretations of selected published IDs. Topics are reading context. A link implies neither equivalence nor a new scientific dependency."
+}

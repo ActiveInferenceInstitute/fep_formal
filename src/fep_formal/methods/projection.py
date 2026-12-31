@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 from pathlib import Path
@@ -16,7 +17,7 @@ def _cell(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def _ontology_markdown(index: Mapping[str, Any]) -> list[str]:
+def _ontology_markdown(index: Mapping[str, Any], *, portable: bool) -> list[str]:
     lines = [
         "",
         "## Active Inference Ontology",
@@ -42,9 +43,25 @@ def _ontology_markdown(index: Mapping[str, Any]) -> list[str]:
             "or [vary the policy prior](mathematical-map.html#policy-comparison)."
         ),
         "",
-        "| Published ID | Role | Scope | First declaration |",
-        "| --- | --- | --- | --- |",
     ]
+    if portable:
+        lines.extend(
+            [
+                (
+                    "For a portable lookup, keep the [term and theorem trace](ontology-trace.json) "
+                    "beside the [original exchange](formal-exchange.json). The trace includes "
+                    "the exact source statements and enclosing variables. Compilation requires "
+                    "separate evidence."
+                ),
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "| Published ID | Role | Scope | First declaration |",
+            "| --- | --- | --- | --- |",
+        ]
+    )
     for key, row in index["links"].items():
         lines.append(
             f"| `{key}` | {row['role']} | {_cell(row['scope'])} | `{row['declarations'][0]}` |"
@@ -52,7 +69,7 @@ def _ontology_markdown(index: Mapping[str, Any]) -> list[str]:
     return lines
 
 
-def render_markdown(model: Mapping[str, Any]) -> str:
+def render_markdown(model: Mapping[str, Any], *, portable: bool = False) -> str:
     """Project all family axes and every canonical review without truncating assumptions."""
     counts = model["counts"]
     lines = [
@@ -203,7 +220,7 @@ def render_markdown(model: Mapping[str, Any]) -> str:
             f"| {family} | {first['family']} | {first['shared_domains']} / {first['union_domains']} |"
         )
     if model.get("ontology"):
-        lines.extend(_ontology_markdown(model["ontology"]))
+        lines.extend(_ontology_markdown(model["ontology"], portable=portable))
     lines.extend(["", "## Numerical boundary probes", ""])
     for probe in model["numerical_probes"]:
         lines.extend(
@@ -347,16 +364,95 @@ def render_markdown(model: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _ontology_products(
+    model: MathematicalPositioning, data: Mapping[str, Any]
+) -> dict[Path, bytes]:
+    """Pair the original exchange with the exact declarations used in review.
+
+    The published exchange is byte-sensitive. Its nulls and declared spellings
+    cannot be reconstructed from the local query index. Use the checked snapshot
+    for both products, with no further reads from the checkout or wheel.
+    """
+    index = data["ontology"]
+    if not model._ontology_policy or not model._formal_exchange:
+        raise PositioningError("missing reviewed ontology inputs")
+    policy = json.loads(model._ontology_policy)
+    if (
+        policy["bindings_sha256"] != index["bindings_sha256"]
+        or hashlib.sha256(model._formal_exchange).hexdigest()
+        != policy["exchange_sha256"]
+    ):
+        raise PositioningError("ontology trace and exchange disagree")
+
+    analysis = data["theorem_analysis"]
+    fields = (
+        "source_owner",
+        "source_line",
+        "line_coordinate_kind",
+        "statement",
+        "statement_sha256",
+        "namespace_variable_context",
+    )
+    declarations = {
+        name: {key: analysis["declarations"][name][key] for key in fields}
+        for name in sorted(
+            {n for row in policy["links"].values() for n in row["declarations"]}
+        )
+    }
+    owners = {
+        row["source_owner"]: data["source_sha256"][
+            row["source_owner"].removeprefix("src/fep_formal/")
+        ]
+        for row in declarations.values()
+    }
+    # Reviewed equalities for the three differences in each example. A
+    # matching topic or source file is never sufficient to assign an example.
+    illustrations = {
+        "VFE": "FEP.StateResolution.observed_gap",
+        "EFE": "FEP.StateResolution.predictive_gap",
+        "GFE": "FEP.StateResolution.generalized_gap",
+    }
+    comparison = index["experiments"]["joint_policy"]
+    if not {*illustrations.values(), comparison["theorem"]} <= declarations.keys():
+        raise PositioningError("missing ontology illustration theorem")
+    trace = {
+        "schema": "fep-formal/ontology-trace/v1",
+        "policy": policy,
+        "owners_sha256": owners,
+        "declarations": declarations,
+        "illustrations": illustrations,
+        "joint_policy": comparison,
+        "experiment_scope": index["experiments"]["scope"],
+        "attribution": index["attribution"],
+        "scope": index["scope"],
+        "analysis_boundary": analysis["analysis_boundary"],
+    }
+    return {
+        Path("formal-exchange.json"): model._formal_exchange,
+        Path("ontology-trace.json"): (
+            json.dumps(
+                trace, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
+            )
+            + "\n"
+        ).encode(),
+    }
+
+
 def mathematical_positioning_bytes(model: MathematicalPositioning) -> dict[Path, bytes]:
     """Render all contracts, the interactive offline map, and publication SVG panels."""
     data = model.as_dict()
+    products = _ontology_products(model, data)
     visual = build_visual_model(data)
-    products = visual_projection_bytes(visual)
+    # A visualization built alone has no adjacent portable files. Advertise
+    # them only when these exact bytes are part of the same export.
+    trace = hashlib.sha256(products[Path("ontology-trace.json")]).hexdigest()
+    visual["ontology"]["trace_sha256"] = trace
+    products.update(visual_projection_bytes(visual, trace_sha256=trace))
     products[Path("positioning.json")] = (
         json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
         + "\n"
     ).encode()
-    products[Path("positioning.md")] = render_markdown(data).encode()
+    products[Path("positioning.md")] = render_markdown(data, portable=True).encode()
     for path in products:
         if path.is_absolute() or ".." in path.parts:
             raise PositioningError("methods renderer produced an unsafe relative path")

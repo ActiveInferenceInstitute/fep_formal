@@ -1,0 +1,1377 @@
+{
+  "convention": {
+    "certificate": "log(ratio)/denominator",
+    "channel_axes": [
+      "state",
+      "report"
+    ],
+    "cost": "minimize",
+    "difference": "coarse-minus-fine",
+    "future_steps": 1,
+    "grouping_axes": [
+      "state",
+      "cell"
+    ],
+    "lift": "predictive-bayes-reverse",
+    "policy_mass": "1",
+    "units": "nats"
+  },
+  "examples": {
+    "null-cell": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "2"
+          },
+          "GFE": {
+            "denominator": 1,
+            "ratio": "6"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "3"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "GFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "state_kl_loss": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "2"
+          },
+          "GFE": {
+            "denominator": 1,
+            "ratio": "6"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "3"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1",
+          "0"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "0",
+          "1/3"
+        ],
+        "prediction": [
+          "1",
+          "0"
+        ],
+        "preference": [
+          "1/2",
+          "1/2"
+        ],
+        "recognition": [
+          "0",
+          "1"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 1,
+          "ratio": "1"
+        },
+        "reports": [
+          {
+            "mass": "1",
+            "posterior": [
+              "1",
+              "0"
+            ]
+          },
+          {
+            "mass": "0",
+            "posterior": null
+          }
+        ]
+      }
+    },
+    "overlap-asymmetric": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 24,
+            "ratio": "2610500365188094551253713775634765625/121533495637559882131963904"
+          },
+          "GFE": {
+            "denominator": 60,
+            "ratio": "586085570338541244478963470891550969148377163082031781667977920520374731254940900066717135607621423340369159449111006518706176/144380721872303438875966469235784836282199261603409468079917132854461669921875"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "64/15"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 24,
+            "ratio": "16218292236328125/221068140740608"
+          },
+          "GFE": {
+            "denominator": 60,
+            "ratio": "212576400000000000000000000/378818692265664781682717625943"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "8/15"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 60,
+            "ratio": "8027130220426670348388142883777618408203125/164853641730772799279573616588060884992"
+          },
+          "observed_kl": {
+            "denominator": 2,
+            "ratio": "15/8"
+          },
+          "predictive_information": {
+            "denominator": 24,
+            "ratio": "16218292236328125/221068140740608"
+          },
+          "state_kl_loss": {
+            "denominator": 60,
+            "ratio": "1210689028125/678223072849"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 24,
+            "ratio": "160960249522493526573/549755813888"
+          },
+          "GFE": {
+            "denominator": 60,
+            "ratio": "178327625972502369899010365879159104112888151932084627271566079949230026542629573371271391996647486577981101816593854670831616/24651903288156618919116517665087069677287701097156968899071216583251953125"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "8"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1/4",
+          "3/4"
+        ],
+        "channel": [
+          [
+            "1/2",
+            "1/2",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1/3",
+            "2/3"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "1/8",
+          "1/8",
+          "1/4"
+        ],
+        "prediction": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "preference": [
+          "1/2",
+          "1/3",
+          "1/6"
+        ],
+        "recognition": [
+          "1/2",
+          "0",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 24,
+          "ratio": "22161087866383368192/302875106592253"
+        },
+        "reports": [
+          {
+            "mass": "1/8",
+            "posterior": [
+              "1",
+              "0",
+              "0"
+            ]
+          },
+          {
+            "mass": "13/24",
+            "posterior": [
+              "3/13",
+              "6/13",
+              "4/13"
+            ]
+          },
+          {
+            "mass": "1/3",
+            "posterior": [
+              "0",
+              "0",
+              "1"
+            ]
+          }
+        ]
+      }
+    },
+    "overlap-blind": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "16"
+          },
+          "GFE": {
+            "denominator": 2,
+            "ratio": "64"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "GFE": {
+            "denominator": 2,
+            "ratio": "4"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "state_kl_loss": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "16"
+          },
+          "GFE": {
+            "denominator": 4,
+            "ratio": "256"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1",
+          "0"
+        ],
+        "channel": [
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "grouping": [
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "joint": [
+          "1/4",
+          "1/4"
+        ],
+        "prediction": [
+          "1/2",
+          "1/2"
+        ],
+        "preference": [
+          "1/2",
+          "1/2"
+        ],
+        "recognition": [
+          "1/2",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 1,
+          "ratio": "1"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1/2",
+              "1/2"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1/2",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    },
+    "overlap-revealing": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "16"
+          },
+          "GFE": {
+            "denominator": 2,
+            "ratio": "64"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "16"
+          },
+          "GFE": {
+            "denominator": 2,
+            "ratio": "16"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 2,
+            "ratio": "4"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 4,
+            "ratio": "16"
+          },
+          "state_kl_loss": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "GFE": {
+            "denominator": 2,
+            "ratio": "4"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1",
+          "0"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "grouping": [
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "joint": [
+          "1/4",
+          "1/4"
+        ],
+        "prediction": [
+          "1/2",
+          "1/2"
+        ],
+        "preference": [
+          "1/2",
+          "1/2"
+        ],
+        "recognition": [
+          "1/2",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 2,
+          "ratio": "4"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1",
+              "0"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "0",
+              "1"
+            ]
+          }
+        ]
+      }
+    },
+    "partition-mismatch": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/4"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "76527504"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "1/64"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1/2"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 8,
+            "ratio": "4"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "2"
+          },
+          "predictive_information": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "state_kl_loss": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/16"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "4897760256"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "8"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1/4",
+          "3/4"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "1/8",
+          "1/8",
+          "1/4"
+        ],
+        "prediction": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "preference": [
+          "1/3",
+          "2/3"
+        ],
+        "recognition": [
+          "1",
+          "0",
+          "0"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 4,
+          "ratio": "4"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1/2",
+              "0",
+              "1/2"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "0",
+              "1/2",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    },
+    "partition-posterior": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/4"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "4782969/16"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "4"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 8,
+            "ratio": "4"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "state_kl_loss": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/16"
+          },
+          "GFE": {
+            "denominator": 8,
+            "ratio": "4782969/64"
+          },
+          "VFE": {
+            "denominator": 4,
+            "ratio": "16"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1/4",
+          "3/4"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "1/8",
+          "1/8",
+          "1/4"
+        ],
+        "prediction": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "preference": [
+          "1/3",
+          "2/3"
+        ],
+        "recognition": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 4,
+          "ratio": "4"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1/2",
+              "0",
+              "1/2"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "0",
+              "1/2",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    },
+    "partition-predictive": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/4"
+          },
+          "GFE": {
+            "denominator": 4,
+            "ratio": "324"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "GFE": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 4,
+            "ratio": "4"
+          },
+          "state_kl_loss": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 4,
+            "ratio": "81/16"
+          },
+          "GFE": {
+            "denominator": 4,
+            "ratio": "81"
+          },
+          "VFE": {
+            "denominator": 4,
+            "ratio": "16"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1/2",
+          "1/2"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "1/8",
+          "1/8",
+          "1/4"
+        ],
+        "prediction": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "preference": [
+          "1/3",
+          "2/3"
+        ],
+        "recognition": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 4,
+          "ratio": "4"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1/2",
+              "0",
+              "1/2"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "0",
+              "1/2",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    },
+    "revealing-optimum": {
+      "costs": {
+        "coarse": {
+          "EFE": {
+            "denominator": 2,
+            "ratio": "25/16"
+          },
+          "GFE": {
+            "denominator": 6,
+            "ratio": "64000000/531441"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        },
+        "coarse_minus_fine": {
+          "EFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "GFE": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "VFE": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "components": {
+          "candidate_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "observed_kl": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "predictive_information": {
+            "denominator": 1,
+            "ratio": "1"
+          },
+          "state_kl_loss": {
+            "denominator": 1,
+            "ratio": "1"
+          }
+        },
+        "fine": {
+          "EFE": {
+            "denominator": 2,
+            "ratio": "25/16"
+          },
+          "GFE": {
+            "denominator": 6,
+            "ratio": "64000000/531441"
+          },
+          "VFE": {
+            "denominator": 2,
+            "ratio": "4"
+          }
+        }
+      },
+      "inputs": {
+        "candidate": [
+          "1/3",
+          "2/3"
+        ],
+        "channel": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "grouping": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "joint": [
+          "1/4",
+          "1/4"
+        ],
+        "prediction": [
+          "1/2",
+          "1/2"
+        ],
+        "preference": [
+          "1/5",
+          "4/5"
+        ],
+        "recognition": [
+          "1/2",
+          "1/2"
+        ]
+      },
+      "posterior_gain": {
+        "mean_kl": {
+          "denominator": 2,
+          "ratio": "4"
+        },
+        "reports": [
+          {
+            "mass": "1/2",
+            "posterior": [
+              "1",
+              "0"
+            ]
+          },
+          {
+            "mass": "1/2",
+            "posterior": [
+              "0",
+              "1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "gnn": {
+    "declared": {
+      "Action": "term-action",
+      "ActionFactor1": null,
+      "BetaParameter": null,
+      "BetaUpdateTerm": null,
+      "ConstraintParameter": null,
+      "ControlInputMatrix": null,
+      "ControlVariance": null,
+      "ExpectedFreeEnergy": "term-expected-free-energy",
+      "ExpectedFreeEnergyPerPolicy": null,
+      "GammaParameter": null,
+      "GenerativeModel": "term-generative-model",
+      "GenerativeProcess": "term-generative-process",
+      "GoalConstraintVariance": null,
+      "Habit": null,
+      "HiddenState": "term-hidden-state",
+      "HiddenStateFactor0": null,
+      "HiddenStateFactor1": null,
+      "InferenceIterations": null,
+      "InitialBeta": null,
+      "InitialPolicyProbability": null,
+      "InitialStateVariance": null,
+      "LikelihoodMapping": "term-likelihood",
+      "LikelihoodMatrix": "term-likelihood",
+      "LikelihoodMatrixModality0": null,
+      "LikelihoodMatrixModality1": null,
+      "LikelihoodMatrixModality2": null,
+      "LogPreferenceVector": null,
+      "LogPreferenceVectorModality0": null,
+      "LogPreferenceVectorModality1": null,
+      "LogPreferenceVectorModality2": null,
+      "NextHiddenState": null,
+      "NextHiddenStateFactor0": null,
+      "NextHiddenStateFactor1": null,
+      "NumberOfAgents": null,
+      "ObservableState": null,
+      "Observation": "term-observation",
+      "ObservationMatrix": null,
+      "ObservationModality0": null,
+      "ObservationModality1": null,
+      "ObservationModality2": null,
+      "Policy": "term-policy",
+      "PolicyVector": null,
+      "PolicyVectorFactor1": null,
+      "PosteriorBelief": null,
+      "Precision": "term-precision",
+      "PrecisionParameter": null,
+      "Preference": "term-preference",
+      "Preferences": "term-preference",
+      "Prior": "term-prior",
+      "PriorBelief": null,
+      "PriorOnAction": null,
+      "PriorOverHiddenStates": "term-prior",
+      "PriorOverHiddenStatesFactor0": null,
+      "PriorOverHiddenStatesFactor1": null,
+      "RecognitionMatrix": null,
+      "SoftminTemperature": null,
+      "StateTransitionMatrix": null,
+      "Time": "term-time",
+      "TimeStep": null,
+      "TrajectoryLength": null,
+      "TransitionMatrix": "term-transition",
+      "TransitionMatrixFactor0": null,
+      "TransitionMatrixFactor1": null,
+      "VariationalFreeEnergy": "term-variational-free-energy"
+    },
+    "revision": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
+    "vocabulary_sha256": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c"
+  },
+  "owners_sha256": {
+    ".github/gnn-pin.json": "631d26d649fb4003600c09342897c41023081b20b61773de881c1c4dd1dc62b9",
+    "GNN/act_inf_ontology_terms.json": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff",
+    "GNN/declared-labels.json": "fd616b14ac97bc60d4ebe80e0d4b0c16d3370b8165e24d29cc0ab1f14bb9f4cd",
+    "ontology.json": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228",
+    "ontology.source.json": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03",
+    "ontology.toml": "e3b5770e38fe8b3dd3298e7ffd0059a7ace607160c4b7af17f375664daf82491",
+    "releases.json": "ca396d9487f7121e1b002be0eeb9cd84df3f3168bd1b8b7e6f8b5e3965e40e31",
+    "schemas/gnn-terms-v1.json": "2cc958c9307edef5cb488e638cff42018721dac61eedbee84ad3792cccace8e1",
+    "scripts/formal_exchange.py": "56f40e461a41bcf4fefd81e5169ca0fe9e4627d1aa7a49e0af727401bcd3ba87",
+    "scripts/free_energy_example.py": "0e462d5de91be27e7f14b227d5640d491f932e2fb70344125bb79b03e979dabe",
+    "scripts/functional_projection.py": "02b02a47f21d820b726071d61e3f36c866b2eecfe924498b448da2fc01c9cc3a",
+    "scripts/ontology.py": "56dd161a33249c271c49347389a49d08f0806864daa26c9d0aa16317d27561ff",
+    "scripts/validate_gnn_conformance.py": "c885f1bf748e7f756737f6b2a69b36e4d646ab8e2c84d08b1c00ac6813997ffb"
+  },
+  "release": {
+    "date": "2023-05-25",
+    "label": "May 25, 2023",
+    "version": "v5"
+  },
+  "schema": "active-inference-ontology/formal-exchange/v1",
+  "terms": {
+    "term-ambiguity": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Broad sense: Extent to which stimuli have multiple plausible interpretations, requiring priors &/or Action for disambiguation",
+        "secondary": "Narrow sense: Specific model parameter used to model Uncertainty, usually about sensory Perception ."
+      },
+      "status": "published",
+      "term": "Ambiguity"
+    },
+    "term-bayesian-inference": {
+      "aliases": [],
+      "definitions": {
+        "primary": "As opposed to frequentist analysis, Bayesian Inference uses a specified Prior or Empirical prior to Update the distributional Posterior",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Bayesian Inference"
+    },
+    "term-bayesian-surprise": {
+      "aliases": [],
+      "definitions": {
+        "primary": null,
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Bayesian surprise"
+    },
+    "term-conditional-probability": {
+      "aliases": [],
+      "definitions": {
+        "primary": "The probability of an event A given that an event B has occurred, P(A | B) = P(A, B) / P(B), defined when P(B) > 0.",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Conditional Probability"
+    },
+    "term-entropy": {
+      "aliases": [],
+      "definitions": {
+        "primary": "The expected Surprisal of a Distribution; for a discrete law p, H[p] = -sum_x p(x) log p(x), a measure of Uncertainty (in nats with natural logarithms).",
+        "secondary": "Information-theoretic entropy is distinct from thermodynamic entropy unless an explicit physical correspondence is specified."
+      },
+      "status": "published",
+      "term": "Entropy"
+    },
+    "term-epistemic-value": {
+      "aliases": [],
+      "definitions": {
+        "primary": "is the value of Information gain or Expectation of reduction in Uncertainty about a State with respect to a Policy, used in Policy selection",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Epistemic value"
+    },
+    "term-expected-free-energy": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Measure for performing Inference on Action over a given time horizon (Policy selection , Action and Planning as Divergence Minimization ).",
+        "secondary": "The two components of Expected Free Energy are the imperative to satisfy Preferences, and the penalty for failing to minimize Expectation of Surprisal."
+      },
+      "status": "published",
+      "term": "Expected Free Energy"
+    },
+    "term-generalized-free-energy": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Past Variational Free Energy plus future Expected Free Energy (each totaled over Policy).",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Generalized Free Energy"
+    },
+    "term-kullback-leibler-divergence": {
+      "aliases": [],
+      "definitions": {
+        "primary": null,
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Kullback-Leibler Divergence"
+    },
+    "term-likelihood": {
+      "aliases": [
+        "Likelihood Mapping",
+        "Likelihood Matrix"
+      ],
+      "definitions": {
+        "primary": "The conditional probability (or density) of an Observation given Hidden State and parameters, p(o | s), read as a function of the hidden state or parameters for fixed observed data.",
+        "secondary": "In discrete-state Active Inference the likelihood is parameterized by the A matrix, whose columns are conditional outcome distributions."
+      },
+      "status": "published",
+      "term": "Likelihood"
+    },
+    "term-policy": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Sequence of Actions, reflected by series of Active States as implemented in Policy selection which is Action Prediction or Action and Planning as Divergence Minimization",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Policy"
+    },
+    "term-posterior": {
+      "aliases": [],
+      "definitions": {
+        "primary": "The Update to the Prior after Observation has occurred",
+        "secondary": "In Bayes’ theorem, the Posterior is equal to the product of the Likelihood and Prior divided by the model evidence."
+      },
+      "status": "published",
+      "term": "Posterior"
+    },
+    "term-preference": {
+      "aliases": [
+        "Preferences"
+      ],
+      "definitions": {
+        "primary": "parameter in Bayesian Inference Markov Decision Process that ranks or scores the extent to how an Agent values Sensory input .",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Preference"
+    },
+    "term-prior": {
+      "aliases": [
+        "Prior over Hidden States"
+      ],
+      "definitions": {
+        "primary": "The initial or preceding state of a Belief in Bayesian Inference, before Sensory Data (Observation or Evidence ) occurs.",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Prior"
+    },
+    "term-recognition-density": {
+      "aliases": [],
+      "definitions": {
+        "primary": null,
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Recognition density"
+    },
+    "term-risk": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Risk",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Risk"
+    },
+    "term-surprisal": {
+      "aliases": [],
+      "definitions": {
+        "primary": null,
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Surprisal"
+    },
+    "term-surprise": {
+      "aliases": [],
+      "definitions": {
+        "primary": "In Bayesian Inference, Surprise is the negative log evidence, directly corresponding to the inverse of probability (high probability, low surprisal; low probability, high surprisal). The proxy that bounds surprisal is the difference between Prior and Posterior Distribution — how “surprising” Sensory Data are to the Generative Model of the Agent.",
+        "secondary": "Surprise (also known as Surprisal or self-Information), is a quantity that, according to the Free Energy Principle, must be minimized in order for an Agent to survive; Variational Free Energy provides an upper bound on Surprisal and is minimized instead of minimizing Surprisal directly."
+      },
+      "status": "published",
+      "term": "Surprise"
+    },
+    "term-variational-free-energy": {
+      "aliases": [],
+      "definitions": {
+        "primary": "Measure that performs e.g. Inference on Sensory Data given a Generative Model , F. The two sources that composeVariational Free Energy are Model overfitting and Model accuracy",
+        "secondary": null
+      },
+      "status": "published",
+      "term": "Variational Free Energy"
+    }
+  }
+}

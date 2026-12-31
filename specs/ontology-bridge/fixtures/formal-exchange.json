@@ -1182,8 +1182,8 @@
     "ontology.toml": "e3b5770e38fe8b3dd3298e7ffd0059a7ace607160c4b7af17f375664daf82491",
     "releases.json": "ca396d9487f7121e1b002be0eeb9cd84df3f3168bd1b8b7e6f8b5e3965e40e31",
     "schemas/gnn-terms-v1.json": "2cc958c9307edef5cb488e638cff42018721dac61eedbee84ad3792cccace8e1",
-    "scripts/formal_exchange.py": "cd7f13d9a3905a139644682876bc4c4af96769c46262c0ad1e53f5d73e4ff2ff",
-    "scripts/free_energy_example.py": "2cb359f4a88a33ef228e2c6f0511b4a51b1d0e840b1aa0cd9f514441c733269e",
+    "scripts/formal_exchange.py": "56f40e461a41bcf4fefd81e5169ca0fe9e4627d1aa7a49e0af727401bcd3ba87",
+    "scripts/free_energy_example.py": "0e462d5de91be27e7f14b227d5640d491f932e2fb70344125bb79b03e979dabe",
     "scripts/functional_projection.py": "02b02a47f21d820b726071d61e3f36c866b2eecfe924498b448da2fc01c9cc3a",
     "scripts/ontology.py": "56dd161a33249c271c49347389a49d08f0806864daa26c9d0aa16317d27561ff",
     "scripts/validate_gnn_conformance.py": "c885f1bf748e7f756737f6b2a69b36e4d646ab8e2c84d08b1c00ac6813997ffb"

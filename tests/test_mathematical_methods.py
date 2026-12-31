@@ -932,6 +932,8 @@ def test_full_export_and_exact_freshness_refuse_byte_drift_without_repair(
     assert {
         "positioning.json",
         "positioning.md",
+        "ontology-trace.json",
+        "formal-exchange.json",
         "visual-model.json",
         "mathematical-map.html",
     } <= {path.name for path in paths}
@@ -947,6 +949,98 @@ def test_full_export_and_exact_freshness_refuse_byte_drift_without_repair(
     missing = tmp_path / "absent"
     assert mathematical_positioning_drift(packaged, missing)
     assert not missing.exists()
+
+
+def test_ontology_export_is_the_reviewed_source_snapshot(packaged, tmp_path):
+    """Recompute the assignment digest from the public pair alone."""
+    output = tmp_path / "trace"
+    # Alter a detached search result before exporting. Both the selected and
+    # expanded vocabulary must remain intact in their respective products.
+    data = packaged.as_dict()
+    assert len(data["ontology"]["gnn_labels"]) == 65
+    data["ontology"]["gnn_labels"].clear()
+    data["ontology"]["links"].clear()
+    export_mathematical_positioning(packaged, output)
+    path = output / "ontology-trace.json"
+    exchange = (output / "formal-exchange.json").read_bytes()
+    assert (
+        exchange
+        == (ROOT / "specs/ontology-bridge/fixtures/formal-exchange.json").read_bytes()
+    )
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    visual = json.loads((output / "visual-model.json").read_bytes())
+    assert visual["ontology"]["trace_sha256"] == digest
+    page = (output / "mathematical-map.html").read_text(encoding="utf-8")
+    assert f"Trace SHA-256 <code>{digest}</code>" in page
+    markdown = (output / "positioning.md").read_text(encoding="utf-8")
+    for name in ("ontology-trace.json", "formal-exchange.json"):
+        assert page.count(f'href="{name}" download') == 1
+        assert markdown.count(f"]({name})") == 1
+    trace = json.loads(path.read_bytes())
+    assert trace["schema"] == "fep-formal/ontology-trace/v1"
+    policy = trace["policy"]
+    assert policy == yaml.safe_load(
+        (ROOT / "specs/ontology-bridge/links.yaml").read_bytes()
+    )
+    assert hashlib.sha256(exchange).hexdigest() == policy["exchange_sha256"]
+    assert len(policy["gnn_labels"]) == 13
+    assert trace["analysis_boundary"] == data["theorem_analysis"]["analysis_boundary"]
+    expected = {
+        name for row in policy["links"].values() for name in row["declarations"]
+    }
+    assert trace["declarations"].keys() == expected
+    bindings = {}
+    for name, row in trace["declarations"].items():
+        source = data["theorem_analysis"]["declarations"][name]
+        assert row == {key: source[key] for key in row}
+        bindings[name] = [
+            row["source_owner"],
+            row["statement"],
+            row["namespace_variable_context"],
+        ]
+    assert trace["owners_sha256"] == {
+        owner: hashlib.sha256((ROOT / owner).read_bytes()).hexdigest()
+        for owner, _, _ in bindings.values()
+    }
+    digest = policy.pop("bindings_sha256")
+    body = json.dumps(
+        {"policy": policy, "declarations": bindings},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    assert hashlib.sha256(body).hexdigest() == digest
+    assert trace["joint_policy"] == data["ontology"]["experiments"]["joint_policy"]
+    assert trace["experiment_scope"] == data["ontology"]["experiments"]["scope"]
+    for key, term in (
+        ("VFE", "term-variational-free-energy"),
+        ("EFE", "term-expected-free-energy"),
+        ("GFE", "term-generalized-free-energy"),
+    ):
+        assert trace["illustrations"][key] in policy["links"][term]["declarations"]
+    for product in (path, output / "formal-exchange.json"):
+        product.write_bytes(product.read_bytes() + b" ")
+    before = path.stat().st_mtime_ns
+    assert set(mathematical_positioning_drift(packaged, output)) == {
+        path,
+        output / "formal-exchange.json",
+    }
+    assert path.stat().st_mtime_ns == before
+
+
+def test_standalone_projection_does_not_inherit_download_links(packaged):
+    from fep_formal.methods.projection import render_markdown
+    from fep_formal.methods.visualization import projection_bytes
+
+    products = mathematical_positioning_bytes(packaged)
+    visual = json.loads(products[Path("visual-model.json")])
+    assert visual["ontology"]["trace_sha256"]
+    standalone = projection_bytes(visual)
+    page = standalone[Path("mathematical-map.html")].decode()
+    markdown = render_markdown(json.loads(products[Path("positioning.json")]))
+    for name in ("ontology-trace.json", "formal-exchange.json"):
+        assert Path(name) not in standalone
+        assert f'href="{name}"' not in page and f"]({name})" not in markdown
+    assert 'id="ontology-data"' not in page
 
 
 def test_representation_is_deterministic_and_contains_all_contracts(packaged):

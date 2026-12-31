@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import ast
+import dataclasses
 import hashlib
 import json
 import re
@@ -10,6 +10,7 @@ from bisect import bisect_left
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from enum import Enum
 from functools import cached_property, lru_cache
 from importlib.resources import files
@@ -818,6 +819,10 @@ class MathematicalPositioning:
     theorem_maturity: TheoremMaturityAudit
     graph: FormalismGraph
     _json: str
+    # Keep the reviewed subset of spellings separate from the expanded search
+    # index. Export must use these bytes even if the checkout has since moved.
+    _ontology_policy: bytes = dataclasses.field(default=b"", repr=False)
+    _formal_exchange: bytes = dataclasses.field(default=b"", repr=False)
 
     def as_dict(self) -> dict[str, Any]:
         """Return a fresh mutable view; changes cannot alter the retained model."""
@@ -969,22 +974,9 @@ def _validate_runtime_owners(source_hashes: Mapping[str, str]) -> None:
 def _validate_body_literals(paths: Mapping[str, Path]) -> None:
     for entry in BODY_MODULE_MANIFEST:
         key = entry.source_relative_path.removeprefix("src/fep_formal/")
-        tree = ast.parse(paths[key].read_text(encoding="utf-8"))
-        assignments = [
-            node
-            for node in tree.body
-            if isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id == "BODIES"
-        ]
-        if len(assignments) != 1 or not isinstance(assignments[0].value, ast.Dict):
-            raise PositioningError(f"{key}: expected one literal BODIES mapping")
-        literal = assignments[0].value
-        if any(item is None for item in literal.keys):
-            raise PositioningError(f"{key}: unpacked body mappings are forbidden")
-        keys = [ast.literal_eval(item) for item in literal.keys if item is not None]
-        if len(keys) != len(set(keys)) or ast.literal_eval(literal) != entry.bodies:
-            raise PositioningError(f"{key}: duplicate or drifted body literal")
+        error = _registry._body_literal_error(paths[key].read_bytes(), entry.bodies)
+        if error:
+            raise PositioningError(f"{key}: {error}")
 
 
 def _validate_graph_contracts(graph: FormalismGraph, project_root: Path | None) -> None:
@@ -1097,11 +1089,14 @@ def build_mathematical_positioning(
     reviews = {row["id"]: row for row in raw["theorem_maturity.yaml"]["topics"]}
     contexts = {row["family"]: row for row in policy["families"]}
     theorem_analysis = _theorem_analysis_index(paths)
+    exchange = inputs["formal-exchange.json"].read_bytes()
+    if hashlib.sha256(exchange).hexdigest() != before["inputs/formal-exchange.json"]:
+        raise PositioningError("source changed during methods analysis")
     ontology = _ontology_index(
         raw["ontology.yaml"],
         set(metadata.topic_ids),
         theorem_analysis,
-        inputs["formal-exchange.json"].read_bytes(),
+        exchange,
     )
     if set(theorem_analysis) != all_formal_theorem_declarations(project_root):
         raise PositioningError(
@@ -1216,6 +1211,10 @@ def build_mathematical_positioning(
         audit,
         graph,
         json.dumps(document, ensure_ascii=False, sort_keys=True, allow_nan=False),
+        _ontology_policy=json.dumps(
+            raw["ontology.yaml"], sort_keys=True, allow_nan=False
+        ).encode(),
+        _formal_exchange=exchange,
     )
 
 
@@ -1282,7 +1281,7 @@ def _ontology_exchange(policy: Mapping[str, Any], raw: bytes) -> dict[str, Any]:
     ):
         raise PositioningError("unreviewed ontology exchange bytes")
     try:
-        exchange = load_strict_json(raw)
+        exchange = load_strict_json(raw.decode("utf-8"))
         terms = exchange["terms"]
         owners = exchange["owners_sha256"]
         gnn = exchange["gnn"]
@@ -1303,6 +1302,8 @@ def _ontology_exchange(policy: Mapping[str, Any], raw: bytes) -> dict[str, Any]:
             or not all(
                 isinstance(x, str) and x.strip() for x in exchange["release"].values()
             )
+            or date.fromisoformat(exchange["release"]["date"]).isoformat()
+            != exchange["release"]["date"]
             or not isinstance(owners, dict)
             or owners.keys() != set(_ONTOLOGY_OWNERS)
             or not all(
@@ -1332,6 +1333,7 @@ def _ontology_exchange(policy: Mapping[str, Any], raw: bytes) -> dict[str, Any]:
                 )
                 or not isinstance(aliases, list)
                 or not all(isinstance(x, str) and x.strip() for x in aliases)
+                or len(set(aliases)) != len(aliases)
             ):
                 raise PositioningError(f"published term drift: {key}")
         labels = _exchange_labels(gnn, policy)

@@ -273,15 +273,15 @@ required arguments retain argparse's exit 2.
 | `gibbs_duality_diagnostics(candidate, reference, potential)` | Compare log partition minus the DV objective with KL to the mathematical tilt | Explicitly normalize accepted input laws; use centered 700-digit arithmetic and analytic log weights for the KL comparison. |
 
 Inputs must be equal-length, nonempty sequences of finite real numbers.
-Laws must be nonnegative and sum to one within `1e-12`; booleans and numeric
-strings are rejected. The scalar helpers use accepted masses literally.
-Diagnostics instead normalize by the exact binary rational sums and expose
-`input_mass_sums`, `input_mass_residuals` and `normalization_convention`. This
-prevents a tolerated mass residual from becoming a large artificial gap under
-a large constant potential shift.
-The displayed sums and residuals use float summation; the internal
-normalization retains smaller exact mass tails even when that displayed sum
-rounds to one.
+Laws must be nonnegative and sum to one within `1e-12`. The check uses the
+exact sum of the accepted binary masses. Booleans and numeric strings are
+rejected. The scalar helpers use accepted masses literally. Diagnostics
+normalize by those exact sums and expose `input_mass_sums`,
+`input_mass_residuals` and `normalization_convention`. This prevents a
+tolerated mass residual from becoming a large artificial gap under a large
+constant potential shift. The residual is calculated before rounding the
+sum for display. A displayed sum of one can therefore have a nonzero
+residual.
 
 The two scalar KL helpers also use the supplied masses. `extended_kl(p, q)`
 sums `pᵢ log(pᵢ/qᵢ)` over positive candidate masses and returns infinity when
@@ -368,7 +368,11 @@ provides exact countermodels.
 
 The export retains the original seven logical explorer views and adds
 cross-corpus coordinates, feature inspection and Lean contract analysis. It
-has 17 files, including thirteen SVGs.
+has 19 files, including thirteen SVGs. The [portable exchange and trace](../../specs/ontology-bridge/portable.md)
+carry the ontology vocabulary, example inputs and selected statements.
+An independent trace digest identifies the pair. See the [recognition
+intervals](../../specs/ontology-bridge/recognition.md) for a worked
+comparison after optimizing the two models independently.
 The combined relation overview supports interactive inspection; three separate
 relation matrices give readable print layers. The manuscript cites twelve
 figures and the renderer preserves the complete companion asset closure.

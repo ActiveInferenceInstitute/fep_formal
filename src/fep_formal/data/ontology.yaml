@@ -3,11 +3,11 @@
 schema: fep-formal/ontology-links/v1
 repository: ActiveInferenceInstitute/Active_Inference_Ontology
 release: v5
-exchange_sha256: d31ac3ee89d6e1d57fa0cd1adad64a6825f8b239d7aedf8c99dae3b85fdb0699
+exchange_sha256: 7e7f74a2bcee7995c249f0145adca5db0df7501186d0cd0224f7fde9b7119a26
 source_sha256: d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03
 export_sha256: 7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228
 gnn_revision: fe5f9cc0d717e71e3855e0029843da4cc98ef3d4
-bindings_sha256: 7a8f965762c8c24565248f34dff3705e656c1698496c40d44d929a10eb4ebcbd
+bindings_sha256: 8dd2ea421943a4ac6f31562b2f9355de5beefe6c3e8693073e97a4ed6493aa7d
 # These are explicit lookup checks. A missing key differs from an unresolved entry.
 gnn_labels:
   ExpectedFreeEnergy: term-expected-free-energy
@@ -91,7 +91,7 @@ links:
     label: Generalized Free Energy
     role: specialization
     topics: [fep-002, fep-021, fep-156]
-    scope: One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. Direct substitution can cycle. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates.
+    scope: One future step with finite past costs. At the forecast the conditional cost is VFE plus EFE. With reachable reports supported by preferences and candidates restricted to prediction support, geometric half steps from the prediction converge to the conditional optimum. The joint objective adds KL to a fixed habit prior. It identifies a unique policy law and the state laws on prior-supported policies. Rational products certify rounded state candidates.
     declarations:
       - FEP.StateResolution.generalized_at_prediction
       - FEP.StateResolution.generalized_gap
@@ -149,7 +149,7 @@ links:
     label: Policy
     role: component
     topics: [fep-008, fep-021, fep-156]
-    scope: With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. Optimizing state laws can change its mode. Even at a joint minimum, grouping observed states can reverse policy odds when it discards unequal recognition errors.
+    scope: With preferences positive at reachable reports, each competitor’s remaining state entropy bounds the possible correction to its pooled EFE. A separate joint GFE problem minimizes over policy distributions and supported future laws at unit precision. With a common finite past, substituting the forecasts gives the EFE policy tilt. When all policies share a future problem, the optimal policy law is the habit tilted by the negative past costs.
     declarations:
       - FEP.EFEPolicy.argminEFE_eq_risk_add_ambiguity
       - FEP.StateResolution.policy_regret_le

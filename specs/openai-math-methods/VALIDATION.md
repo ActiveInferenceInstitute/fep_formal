@@ -45,7 +45,9 @@ preserve the displayed geometry; no point jitter or learned weight is used.
 These are annotation coordinates, not mathematical embeddings of the state
 spaces, theorem equivalence or scientific acceptance.
 
-The current offline explorer has 17 products and thirteen SVGs. Printed keys
+The reviewed explorer had 17 products and thirteen SVGs. The current export
+adds the [ontology exchange and theorem trace](../ontology-bridge/portable.md)
+for 19 products. The historical runs below cover the original 17. Printed keys
 identify all 30 coordinates and 34 rows, with group keys for coincident
 vectors. The original ten canonical SVG panels retain their prior bytes. The publication producer stages the companion JSON, SVG, HTML and PNG
 closure; current publication acceptance is reported separately below.

@@ -44,6 +44,12 @@ the model. Preserve null conditionals in the output. Derive signs and
 policy modes from exact fractions. Round only the display and chart
 geometry. Include the static results when scripting is disabled.
 
+Keep the original exchange bytes and reviewed policy bound to the model.
+The complete export writes a [portable pair](../../../specs/ontology-bridge/portable.md).
+Only this export supplies the trace digest to the HTML renderer. A saved
+visual model can be projected again without its neighboring files. Check that
+this standalone path emits no links to missing downloads.
+
 ```python
 from fep_formal.methods import (
     BoundaryProbeError,

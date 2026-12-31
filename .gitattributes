@@ -3,6 +3,34 @@ tests/_support/resources/h2_r0_custody_99e5cdf.py.txt -text
 tests/fixtures/historical_scalar_gaussian_semigroup_Y.txt -text
 tests/fixtures/historical_gaussian_precision_conditioning_Y.txt -text
 
+# The exported trace includes raw Lean digests. The methods and W2
+# checks also compare source owners against canonical bytes. Keep the
+# installed resources, workspace projections and displayed exports in LF.
+/src/**/*.py text eol=lf
+/src/fep_lean/**/*.pyi text eol=lf
+/src/fep_lean/py.typed -text
+/src/fep_formal/formal/**/*.lean text eol=lf
+/src/fep_formal/data/*.yaml text eol=lf
+/lean/FepSketches/**/*.lean text eol=lf
+/lean/lean-toolchain text eol=lf
+/lean/lakefile.lean text eol=lf
+/lean/lake-manifest.json text eol=lf
+/pyproject.toml text eol=lf
+/compat/fep-lean/pyproject.toml text eol=lf
+/uv.lock text eol=lf
+/config/catalogue_metadata.yaml text eol=lf
+/config/theorem_maturity.yaml text eol=lf
+/config/formalism_novelty.yaml text eol=lf
+/config/formalism_relations.yaml text eol=lf
+/specs/openai-math-methods/positioning.yaml text eol=lf
+/specs/gnn-bridge-p1-finite-spike/projection.py text eol=lf
+/specs/gnn-bridge-p4b-continuous-emission/projection_continuous.py text eol=lf
+/docs/design/gnn-bridge/bridge-contract.md text eol=lf
+/docs/mathematical-positioning/*.json text eol=lf
+/docs/mathematical-positioning/positioning.md text eol=lf
+/docs/mathematical-positioning/mathematical-map.html text eol=lf
+/docs/mathematical-positioning/panels/*.svg text eol=lf
+
 # The portable vocabulary and theorem policy are bound to their exact bytes.
 specs/ontology-bridge/fixtures/formal-exchange.json -text
 specs/ontology-bridge/links.yaml -text

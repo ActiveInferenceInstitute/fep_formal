@@ -18,18 +18,30 @@ from pathlib import Path
 import pytest
 
 from fep_formal import cli
+from fep_formal.catalogue.generation import fep_all_projection_path
+from fep_formal.formal import formal_projection_pairs
 from fep_formal.methods import (
     PositioningError,
     build_mathematical_positioning,
     inspect_ontology,
     probes,
 )
-from fep_formal.methods.model import _ontology_exchange, _ontology_index, load_yaml
+from fep_formal.methods.model import (
+    _input_paths,
+    _ontology_exchange,
+    _ontology_index,
+    _source_paths,
+    load_yaml,
+)
 from fep_formal.methods.visualization import build_visual_model, render_html
+from fep_formal.verification import formalism_audit
+from tests import test_ontology_reader as reader
 from tests._support.resolution_review import RESOLUTION_OWNERS
+from tests.test_formalism_audit import LEAN_VERSION, _complete_axiom_stdout
 
 replay = import_module("specs.ontology-bridge.replay")
 ROOT = Path(__file__).resolve().parents[1]
+reader_roots = reader.roots
 
 
 @pytest.fixture(scope="module")
@@ -222,6 +234,7 @@ def test_prior_grid_and_display_have_exact_pivots_and_no_ambient_rounding(model)
     assert html.count('class="resolution-case"') == 8
     assert html.count('id="resolution-habit"') == 1
     assert 'id="ontology-controls" hidden' in html
+    assert 'id="ontology-data"' not in html  # No files beside an isolated view.
     assert 'id="resolution-select" class="controls" hidden' in html
     assert 'id="resolution-slider" hidden' in html
     assert html.count("<td data-percent=") == 122
@@ -802,6 +815,134 @@ def test_replay_does_not_ignore_a_rejected_audit(tmp_path, capsys):
     assert "duplicate key complete" in json.loads(output.err)["message"]
 
 
+@pytest.fixture
+def replay_checkout(tmp_path):
+    """Copy only the actual positioning and formalism inputs, including projections."""
+    paths = set(_source_paths(ROOT, _input_paths(ROOT)).values())
+    paths.update(ROOT / name for name in formalism_audit._DIGEST_PATHS)
+    paths.update(target for _, target in formal_projection_pairs(ROOT))
+    paths.add(fep_all_projection_path(ROOT))
+    for source in paths:
+        target = tmp_path / source.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    return tmp_path
+
+
+def _audit_receipt(root, monkeypatch):
+    """Simulate only the compiler. Use the actual producer and receipt validator."""
+    stdout = _complete_axiom_stdout()
+    with monkeypatch.context() as patch:
+        patch.setattr(formalism_audit, "find_executable", lambda *_: "/bin/lake")
+        patch.setattr(formalism_audit, "_check_mathlib_built", lambda _: (True, ""))
+        patch.setattr(
+            formalism_audit,
+            "_probe_lean_version",
+            lambda *_args, **_kwargs: (LEAN_VERSION, ""),
+        )
+        patch.setattr(
+            formalism_audit,
+            "run_process_group",
+            lambda args, **kw: subprocess.CompletedProcess(args, 0, stdout, ""),
+        )
+        result = formalism_audit.run_formalism_audit(root)
+    assert result.complete, result.failure_reason
+    return formalism_audit.write_formalism_audit_receipt(root / "audit.json", result)
+
+
+@pytest.mark.parametrize(
+    "change, restore", [("proof", False), ("proof", True), ("statement", False)]
+)
+def test_replay_refuses_a_valid_audit_of_another_revision(
+    replay_checkout, monkeypatch, change, restore
+):
+    root = replay_checkout
+    source = root / "src/fep_formal/formal/state_resolution.lean"
+    projection = root / "lean/FepSketches/state_resolution.lean"
+    original = source.read_bytes()
+    # Split a rewrite or change the conclusion of the same linked theorem.
+    # The compiler output fixture still covers exactly the same names.
+    if change == "proof":
+        changed = original.replace(
+            b"  rw [observed, observed, discarded,",
+            b"  rw [observed, observed]\n  rw [discarded,",
+            1,
+        )
+    else:
+        changed = original.replace(
+            b"-discarded q p C := by", b"-discarded q p C + 0 := by", 1
+        )
+    assert changed != original
+
+    def install(proof):
+        source.write_bytes(proof)
+        projection.write_bytes(proof)
+
+    install(changed)
+    receipt = _audit_receipt(root, monkeypatch)
+    install(original)
+
+    def validate_other_version(path, project):
+        assert project == root and source.read_bytes() == original
+        install(changed)
+        snapshot, errors = formalism_audit._validated_formalism_audit(path, project)
+        assert snapshot is not None and not errors
+        assert (
+            "FEP.StateResolution.observed_gap"
+            in snapshot.payload["evidence_declarations"]
+        )
+        if restore:
+            install(original)
+        return snapshot, errors
+
+    monkeypatch.setattr(replay, "_validated_formalism_audit", validate_other_version)
+    with pytest.raises(ValueError, match="formalism sources changed during replay"):
+        replay.audit(root, formalism_audit=receipt)
+    assert (root / replay.FIXTURE).read_bytes() == (ROOT / replay.FIXTURE).read_bytes()
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["specs/ontology-bridge/links.yaml", "specs/openai-math-methods/positioning.yaml"],
+)
+def test_replay_retains_the_validated_input_bytes(
+    replay_checkout, monkeypatch, relative
+):
+    def change_after_validation(root):
+        result = build_mathematical_positioning(root)
+        path = root / relative
+        path.write_bytes(path.read_bytes() + b"\n")
+        return result
+
+    monkeypatch.setattr(
+        replay, "build_mathematical_positioning", change_after_validation
+    )
+    with pytest.raises(ValueError, match="owner changed during replay"):
+        replay.audit(replay_checkout)
+
+
+@pytest.mark.parametrize("filename", ["state_resolution.lean", "fep_all.lean"])
+def test_replay_rechecks_projection_after_evidence_join(
+    replay_checkout, monkeypatch, filename
+):
+    receipt = _audit_receipt(replay_checkout, monkeypatch)
+    projection = replay_checkout / "lean/FepSketches" / filename
+    join = replay._linked_evidence
+
+    def change_after_join(index, snapshot):
+        evidence = join(index, snapshot)
+        # Text mode normalizes both encodings to the very same lines.
+        text = projection.read_text(encoding="utf-8")
+        newline = "\n" if b"\r\n" in projection.read_bytes() else "\r\n"
+        projection.write_text(text, encoding="utf-8", newline=newline)
+        assert projection.read_text(encoding="utf-8") == text
+        return evidence
+
+    monkeypatch.setattr(replay, "_linked_evidence", change_after_join)
+    with pytest.raises(ValueError, match="owner changed during replay"):
+        replay.audit(replay_checkout, formalism_audit=receipt)
+
+
 def test_policy_comparison_requires_common_future_and_the_stated_past_odds(exchange):
     cases = copy.deepcopy(exchange["examples"])
     cases["partition-mismatch"]["inputs"]["preference"].reverse()
@@ -926,6 +1067,59 @@ def test_live_check_fails_closed_on_missing_and_symlinked_owners(exchange, tmp_p
     assert outsider.read_text() == "not a valid pin"
 
 
+@pytest.mark.parametrize("status", ["draft", "retired"])
+def test_live_check_requires_publication_outside_the_link_selection(
+    reader_roots, status
+):
+    _, ontology, _, exchange = reader_roots
+    del exchange["terms"]["term-action"]
+    assert replay._check_live(ontology, exchange)["resolved"] == 5
+
+    # Rebuild the complete provenance chain so the only discrepancy is the
+    # lifecycle of a uniquely resolved term outside the linked selection.
+    terms = json.loads((ontology / "ontology.source.json").read_bytes())["terms"]
+    action = next(row for row in terms if row["id"] == "term-action")
+    action["status"] = status
+    source, export, bridge = reader._documents(terms, exchange["gnn"]["declared"])
+    bridge["terms"]["Action"]["status"] = status
+    releases = json.loads((ontology / "releases.json").read_bytes())
+    releases["releases"][0]["artifacts"] = [export["source"], bridge["export"]]
+    for name, document in (
+        ("ontology.source.json", source),
+        ("ontology.json", export),
+        (replay._BRIDGE, bridge),
+        ("releases.json", releases),
+    ):
+        reader._write(ontology, name, document)
+        exchange["owners_sha256"][name] = reader._digest(document)
+    with pytest.raises(ValueError, match="unpublished GNN target: Action"):
+        replay._check_live(ontology, exchange)
+
+
+@pytest.mark.parametrize(
+    "side, name",
+    [
+        ("ontology", "scripts/ontology.py"),
+        ("gnn", replay._VOCABULARY),
+        ("gnn", "src/gnn/main.py"),
+        ("fep", replay.PIN),
+        ("fep", "src/fep_formal/new_owner.py"),
+    ],
+)
+def test_live_owners_remain_bound_after_the_join(reader_roots, side, name):
+    fep, ontology, gnn, exchange = reader_roots
+    bindings = replay._Bindings()
+    replay._check_live(
+        ontology, exchange, fep_root=fep, gnn_root=gnn, bindings=bindings
+    )
+    bindings.check()
+    path = {"fep": fep, "ontology": ontology, "gnn": gnn}[side] / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="changed during replay"):
+        bindings.check()
+
+
 def test_reviewed_assignments_and_null_definitions(model, exchange):
     # Check the public assignments separately so a provenance refresh cannot
     # hide a change to any term's witnesses, topics, role or scope.
@@ -937,12 +1131,12 @@ def test_reviewed_assignments_and_null_definitions(model, exchange):
     ).encode()
     assert (
         hashlib.sha256(assignments).hexdigest()
-        == "814b95e3719f2a3a4b032ccadb96f8b4c095ac297c9b15be646ba5dc2a3bf897"
+        == "ee4f797ee3f04c122a9b72fac24378b1f127d699e7e9fd9eb4647d44457c8312"
     )
     policy = ROOT / "specs/ontology-bridge/links.yaml"
     assert (
         hashlib.sha256(policy.read_bytes()).hexdigest()
-        == "876c7437acbed4c64fe909f3b59623842c75e98333ad13cb4cbe67953eaf2b99"
+        == "7b41862d95267a0afc3c735c5a5a230adae5f160bfb0babc4a815133449ef424"
     )
     row = inspect_ontology(model, "term-bayesian-surprise")
     assert row["vocabulary"] == {
@@ -968,6 +1162,10 @@ def test_reviewed_assignments_and_null_definitions(model, exchange):
         "vocabulary",
         "missing",
         "aliased",
+        "repeated-alias",
+        "invalid-date",
+        "compact-date",
+        "utf16",
         "unresolved",
         "sentinel",
         "duplicate",
@@ -996,6 +1194,12 @@ def test_installed_vocabulary_rejects_changed_provenance_or_term_shape(
         x["terms"]["term-ambiguity"]["definitions"]["secondary"] = 42
     elif mutation == "aliased":
         x["terms"]["term-prior"]["aliases"] = "Prior"
+    elif mutation == "repeated-alias":
+        x["terms"]["term-prior"]["aliases"] = ["Z", "A", "Z"]
+    elif mutation == "invalid-date":
+        x["release"]["date"] = "2023-02-29"
+    elif mutation == "compact-date":
+        x["release"]["date"] = "20230525"
     elif mutation == "unresolved":
         x["gnn"]["declared"]["GeneralizedFreeEnergy"] = None
     elif mutation == "sentinel":
@@ -1016,7 +1220,7 @@ def test_installed_vocabulary_rejects_changed_provenance_or_term_shape(
         x["gnn"]["vocabulary_sha256"] = None
     elif mutation == "bad-gnn":
         x["gnn"] = []
-    raw = json.dumps(x).encode()
+    raw = json.dumps(x).encode("utf-16" if mutation == "utf16" else "utf-8")
     if mutation == "empty":
         raw = b"{}"
     if mutation == "duplicate":

@@ -19,7 +19,7 @@ from decimal import (
 from fractions import Fraction
 from numbers import Real
 from sys import float_info
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, TypeVar
 
 from fep_formal._paths import FepFormalError
 
@@ -1002,6 +1002,19 @@ def _deficiency_search(
     )
 
 
+def _input_float(value: float, label: str) -> float:
+    """Preserve the distinction between an exact input zero and underflow."""
+    try:
+        number = float(value)
+    except (ValueError, OverflowError) as exc:
+        raise BoundaryProbeError(f"{label} exceeds the finite float range") from exc
+    if not math.isfinite(number):
+        raise BoundaryProbeError(f"{label} needs finite real numbers")
+    if number == 0.0 and value != 0:
+        raise BoundaryProbeError(f"nonzero {label} underflows to zero in binary64")
+    return number
+
+
 def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:
     if not isinstance(values, Sequence) or not values:
         raise BoundaryProbeError(
@@ -1013,21 +1026,16 @@ def _finite_vector(values: Sequence[float], label: str) -> tuple[float, ...]:
             raise BoundaryProbeError(
                 f"{label} needs finite real numbers, excluding bool"
             )
-        try:
-            number = float(value)
-        except (ValueError, OverflowError) as exc:
-            raise BoundaryProbeError(f"{label} exceeds the finite float range") from exc
-        if not math.isfinite(number):
-            raise BoundaryProbeError(f"{label} needs finite real numbers")
-        converted.append(number)
+        converted.append(_input_float(value, label))
     return tuple(converted)
 
 
 def _finite_law(values: Sequence[float], label: str) -> tuple[float, ...]:
     law = _finite_vector(values, label)
-    if any(mass < 0 or mass > 1 + 1e-12 for mass in law) or not math.isclose(
-        math.fsum(law), 1, rel_tol=0, abs_tol=1e-12
-    ):
+    # Subtract one before rounding. A float total can move either side
+    # of the tolerance across its boundary or erase a small positive tail.
+    total = sum(map(Fraction.from_float, law), Fraction(0))
+    if any(mass < 0 for mass in law) or abs(total - 1) > Fraction(1, 10**12):
         raise BoundaryProbeError(f"{label} must be normalized and nonnegative")
     return law
 
@@ -1183,10 +1191,7 @@ def gibbs_duality_diagnostics(
     v = tuple(map(Fraction.from_float, values))
     zeros = [index for index, mass in enumerate(q) if not mass]
     outside = [index for index in zeros if p[index]]
-    sums = {
-        "candidate": math.fsum(candidate_values),
-        "reference": math.fsum(reference_values),
-    }
+    sums = {"candidate": p_sum, "reference": q_sum}
     with localcontext(_gibbs_context()):
         center, centered_partition, log_tilt, optimizer = _log_tilt(q, v)
         expectation = _fraction_expectation(p, v)
@@ -1195,8 +1200,10 @@ def gibbs_duality_diagnostics(
         )
         report: dict[str, Any] = {
             "evidence_boundary": "Numerical non-proof diagnostics; no native or scientific acceptance.",
-            "input_mass_sums": sums,
-            "input_mass_residuals": {name: mass - 1.0 for name, mass in sums.items()},
+            "input_mass_sums": {name: float(mass) for name, mass in sums.items()},
+            "input_mass_residuals": {
+                name: float(mass - 1) for name, mass in sums.items()
+            },
             "normalization_convention": (
                 "Diagnostics normalize accepted candidate/reference masses by their exact "
                 "binary rational sums; scalar helpers use supplied masses literally."
@@ -1279,14 +1286,12 @@ def bernoulli_fisher(parameter: float) -> float:
     return information
 
 
-def _law_pair(p: Sequence[float], q: Sequence[float]) -> None:
+def _law_pair(
+    p: Sequence[float], q: Sequence[float]
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
     if not p or len(p) != len(q):
         raise BoundaryProbeError("law comparison needs equal nonempty supports")
-    for law in (p, q):
-        if any(not math.isfinite(x) or x < 0 for x in law) or not math.isclose(
-            math.fsum(law), 1, rel_tol=0, abs_tol=1e-12
-        ):
-            raise BoundaryProbeError("numeric law must be normalized and nonnegative")
+    return _finite_law(p, "numeric law"), _finite_law(q, "numeric law")
 
 
 def _scaled_kl_term(source: float, reference: float) -> float:
@@ -1323,14 +1328,14 @@ def _scaled_kl_term(source: float, reference: float) -> float:
 
 def finite_kl_totalized(p: Sequence[float], q: Sequence[float]) -> float:
     """Sum q*klFun(p/q) on positive reference atoms, using supplied masses."""
-    _law_pair(p, q)
+    p, q = _law_pair(p, q)
     scaled = math.fsum(_scaled_kl_term(a, b) for a, b in zip(p, q, strict=True))
     return math.ldexp(scaled, -512)
 
 
 def extended_kl(p: Sequence[float], q: Sequence[float]) -> float:
     """Conventional extended-real discrete KL with its support-failure boundary."""
-    _law_pair(p, q)
+    p, q = _law_pair(p, q)
     if any(a > 0 and b == 0 for a, b in zip(p, q, strict=True)):
         return math.inf
     scaled = math.fsum(_scaled_kl_term(a, b) for a, b in zip(p, q, strict=True))
@@ -1465,9 +1470,20 @@ _RESOLUTION_CONVENTION = {
     "certificate": "log(ratio)/denominator",
 }
 
-# A linear combination of logs. The replay operates on sums of log masses.
-# The producer instead encodes conditional divergences as products of ratios.
-_LogTerms = tuple[tuple[Fraction, Fraction], ...]
+
+class _InformationLog(NamedTuple):
+    """An unexpanded log likelihood ratio on a positive state-report atom."""
+
+    state: Fraction
+    conditional: Fraction
+    report: Fraction
+
+
+# A linear combination of logs. Replay compares whole-experiment costs
+# independently of the producer's conditional divergences within cells.
+_Base = TypeVar("_Base", bound=Fraction | _InformationLog)
+_RationalLogTerms = tuple[tuple[Fraction, Fraction], ...]
+_LogTerms = tuple[tuple[Fraction, Fraction | _InformationLog], ...]
 _RationalLaw = tuple[Fraction, ...]
 _RationalKernel = tuple[_RationalLaw, ...]
 
@@ -1490,7 +1506,10 @@ def _exact_mass(text: str, *, limit: int = 16) -> Fraction:
         "expected a bounded rational string",
     )
     _exact_require(bool(re.fullmatch(r"[0-9]+(?:/[1-9][0-9]*)?", text)), "bad rational")
-    value = Fraction(text)
+    try:
+        value = Fraction(text)
+    except ValueError as exc:
+        raise BoundaryProbeError("rational exceeds the integer digit limit") from exc
     _exact_require(str(value) == text, "unreduced rational")
     return value
 
@@ -1514,17 +1533,19 @@ def _exact_channel(values: object, rows: int, cols: int) -> _RationalKernel:
     return table
 
 
-def _negate_terms(terms: _LogTerms) -> _LogTerms:
+def _negate_terms(
+    terms: tuple[tuple[Fraction, _Base], ...],
+) -> tuple[tuple[Fraction, _Base], ...]:
     return tuple((-w, y) for w, y in terms)
 
 
-def _cross_terms(law: _RationalLaw, reference: _RationalLaw) -> _LogTerms:
+def _cross_terms(law: _RationalLaw, reference: _RationalLaw) -> _RationalLogTerms:
     terms = tuple((-w, p) for w, p in zip(law, reference, strict=True) if w)
     _exact_require(all(p for _, p in terms), "positive mass outside reference support")
     return terms
 
 
-def _kl_terms(law: _RationalLaw, reference: _RationalLaw) -> _LogTerms:
+def _kl_terms(law: _RationalLaw, reference: _RationalLaw) -> _RationalLogTerms:
     return _cross_terms(law, reference) + _negate_terms(_cross_terms(law, law))
 
 
@@ -1536,11 +1557,14 @@ def _exact_push(law: _RationalLaw, channel: _RationalKernel) -> _RationalLaw:
 
 
 def _information_terms(law: _RationalLaw, channel: _RationalKernel) -> _LogTerms:
-    """I(state, report) via the joint and product of marginals."""
+    """Keep the factors of log((w * p) / (w * report)) until costs are combined."""
     reports = _exact_push(law, channel)
-    joint = tuple(w * p for w, row in zip(law, channel, strict=True) for p in row)
-    product = tuple(w * p for w in law for p in reports)
-    return _kl_terms(joint, product)
+    return tuple(
+        (w * p, _InformationLog(w, p, report))
+        for w, row in zip(law, channel, strict=True)
+        for p, report in zip(row, reports, strict=True)
+        if w and p
+    )
 
 
 def _cost_terms(
@@ -1564,32 +1588,73 @@ def _cost_terms(
     return {"VFE": past, "EFE": future(r), "GFE": past + _kl_terms(u, r) + future(u)}
 
 
+def _log_weights(terms: _LogTerms) -> Iterator[dict[Fraction, Fraction]]:
+    """Collect equal bases across the whole certificate before clearing fractions."""
+    # Use one expansion throughout each pass, including both sides of a
+    # difference. This bounds the search to three passes for any channel.
+    for form in ("entropy", "ratio", "joint"):
+        weights: dict[Fraction, Fraction] = {}
+        has_information = False
+        for weight, base in terms:
+            if isinstance(base, _InformationLog):
+                has_information = True
+                state, p, report = base
+                # The entropy form collects w*p*log(p) and -report*log(report).
+                # Ratios can cancel within a row. The original joint form can
+                # also cancel equal masses across states of different weights.
+                if form == "ratio":
+                    p, report = p / report, _ONE
+                elif form == "joint":
+                    p, report = state * p, state * report
+                weights[report] = weights.get(report, _ZERO) - weight
+                base = p
+            weights[base] = weights.get(base, _ZERO) + weight
+        yield {base: w for base, w in weights.items() if w and base != 1}
+        if not has_information:
+            break
+
+
+def _certificate_ratio(cert: dict[str, Any]) -> Fraction:
+    """A whole product may be much longer than any one input probability."""
+    return _exact_mass(cert["ratio"], limit=7400)
+
+
 def _check_log_product(terms: _LogTerms, cert: dict[str, Any], field: str) -> None:
-    """Clear denominators once and check the rational product is exactly one."""
+    """Choose a bounded expansion before raising any base to a power."""
     _exact_keys(cert, ("ratio", "denominator"), field)
     d = cert["denominator"]
     _exact_require(
         type(d) is int and 1 <= d <= 1_000_000, f"{field}: invalid denominator"
     )
-    x = _exact_mass(cert["ratio"], limit=7400)
+    x = _certificate_ratio(cert)
     _exact_require(x > 0, f"{field}: nonpositive product")
-    # Group by base to cancel repeated masses before forming any large powers.
-    weights: dict[Fraction, Fraction] = {x: Fraction(-1, d)}
-    for w, base in terms:
-        weights[base] = weights.get(base, Fraction(0)) + w
-    weights = {base: w for base, w in weights.items() if w and base != 1}
-    scale = 1
-    for w in weights.values():
-        scale = math.lcm(scale, w.denominator)
-        _exact_require(scale <= 10_000_000, f"{field}: exponent budget exceeded")
+    # Include the claimed value in every cancellation. A small information
+    # product alone need not give the smallest product for the complete cost.
+    best: dict[Fraction, int] | None = None
     budget = 100_000
+    exceeded = "exponent"
+    for weights in _log_weights(terms + ((Fraction(-1, d), x),)):
+        scale = 1
+        for w in weights.values():
+            scale = math.lcm(scale, w.denominator)
+            if scale > 10_000_000:
+                break
+        else:
+            exceeded = "product"
+            powers = {base: int(scale * w) for base, w in weights.items()}
+            cost = sum(
+                abs(exponent)
+                * max(base.numerator.bit_length(), base.denominator.bit_length())
+                for base, exponent in powers.items()
+            )
+            if cost <= budget:
+                best, budget = powers, cost
+                if not cost:
+                    break
+    if best is None:
+        raise BoundaryProbeError(f"{field}: {exceeded} budget exceeded")
     product = Fraction(1)
-    for base, w in weights.items():
-        exponent = int(scale * w)
-        budget -= abs(exponent) * max(
-            base.numerator.bit_length(), base.denominator.bit_length()
-        )
-        _exact_require(budget >= 0, f"{field}: product budget exceeded")
+    for base, exponent in best.items():
         product *= base**exponent
     _exact_require(product == 1, f"{field}: exact product mismatch")
 
@@ -1668,7 +1733,13 @@ def _resolution_inputs(case: dict[str, Any]) -> _ResolutionExperiment:
 
 def _replay_case(case: dict[str, Any]) -> dict[str, Any]:
     """Score both experiments in isolation and compare every certificate."""
-    j, q, r, a, b, c, group, reverse = _resolution_inputs(case)
+    return _score_experiment(case, _resolution_inputs(case))
+
+
+def _score_experiment(
+    case: dict[str, Any], model: _ResolutionExperiment
+) -> dict[str, Any]:
+    j, q, r, a, b, c, group, reverse = model
     t = _exact_push(r, group)
     pooled = tuple(_exact_push(row, a) for row in reverse)
     u = _exact_push(b, reverse)
@@ -1731,24 +1802,124 @@ def _replay_case(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _compare_cases(examples: dict[str, Any]) -> dict[str, Any]:
+def _check_controlled_inputs(cases: dict[str, _ResolutionExperiment]) -> None:
+    """Pin the roles and ordering used in the worked examples.
+
+    Exact products alone cannot distinguish a permutation, a different
+    matched posterior, or two states silently merged in a null-cell test.
+    These conditions belong to the named series, never to general replay.
+    """
+    left, right = (_ONE, _ZERO), (_ZERO, _ONE)
+    identity = (left, right)
+    half, third, quarter = Fraction(1, 2), Fraction(1, 3), Fraction(1, 4)
+    fair = (half, half)
+
+    mismatch = cases["partition-mismatch"]
+    posterior = cases["partition-posterior"]
+    predictive = cases["partition-predictive"]
+    _exact_require(
+        mismatch._replace(recognition=posterior.recognition) == posterior,
+        "uncontrolled partition comparison",
+    )
+    _exact_require(
+        mismatch.recognition[0] == _ONE,
+        "partition-mismatch must recognize the first state with certainty",
+    )
+    evidence = sum(posterior.joint, Fraction(0))
+    _exact_require(
+        posterior.recognition == tuple(w / evidence for w in posterior.joint),
+        "partition-posterior requires exact recognition",
+    )
+    _exact_require(
+        evidence == half
+        and posterior.recognition == posterior.prediction == (quarter, quarter, half)
+        and posterior.grouping == (left, left, right)
+        and posterior.sensor == (left, right, fair)
+        and posterior.preference == (third, 1 - third)
+        and posterior.candidate == (quarter, 1 - quarter),
+        "partition must merge the first two deterministic states in report order",
+    )
+    forecast = _exact_push(posterior.prediction, posterior.grouping)
+    _exact_require(
+        predictive == posterior._replace(candidate=forecast)
+        and posterior.candidate != forecast,
+        "partition-predictive must change only the trial to the cell forecast",
+    )
+
+    blind = cases["overlap-blind"]
+    revealing = cases["overlap-revealing"]
+    _exact_require(
+        revealing == blind._replace(sensor=revealing.sensor),
+        "uncontrolled overlap comparison",
+    )
+    _exact_require(
+        blind.joint == (quarter, quarter)
+        and blind.recognition == blind.prediction == blind.preference == fair
+        and blind.grouping == (fair, fair)
+        and _ONE in blind.candidate,
+        "overlap controls need a fair posterior, fair cells and a point trial",
+    )
+    _exact_require(
+        blind.sensor == (fair, fair) and revealing.sensor == identity,
+        "expected a blind sensor and a revealing sensor",
+    )
+
+    # The asymmetric comparison changes the recognition law, grouping,
+    # sensor and preferences. Its second state alone straddles the cells.
+    asymmetric = cases["overlap-asymmetric"]
+    _exact_require(
+        asymmetric.grouping == (left, fair, right),
+        "overlap-asymmetric needs overlapping cells, smaller first",
+    )
+    _exact_require(
+        asymmetric.joint == posterior.joint
+        and asymmetric.prediction == posterior.prediction
+        and asymmetric.candidate == posterior.candidate
+        and asymmetric.recognition == (half, _ZERO, half),
+        "asymmetric posterior or fixed trial changed",
+    )
+    _exact_require(
+        asymmetric.preference == (half, third, half - third)
+        and asymmetric.sensor
+        == ((half, half, _ZERO), (_ZERO, _ONE, _ZERO), (_ZERO, third, 1 - third)),
+        "asymmetric report order or probabilities changed",
+    )
+    empty = cases["null-cell"]
+    _exact_require(
+        empty.grouping == empty.sensor == identity
+        and empty.candidate == empty.prediction == left
+        and empty.preference == fair,
+        "null-cell needs an empty cell and an impossible report at index 1",
+    )
+    _exact_require(
+        empty.joint == (_ZERO, third) and empty.recognition == right,
+        "null-cell must observe only the state absent from the forecast",
+    )
+    optimum = cases["revealing-optimum"]
+    _exact_require(
+        optimum.joint == blind.joint and optimum.recognition == fair,
+        "revealing-optimum must start at the fair posterior",
+    )
+
+
+def _compare_cases(
+    examples: dict[str, Any],
+    inputs: dict[str, _ResolutionExperiment] | None = None,
+) -> dict[str, Any]:
     """Cross-case invariants and exact counterexamples used in the guide."""
+    if inputs is None:
+        inputs = {name: _resolution_inputs(case) for name, case in examples.items()}
+    _check_controlled_inputs(inputs)
     negative, positive = (
         examples[k] for k in ("partition-mismatch", "partition-posterior")
     )
-    for key in negative["inputs"]:
-        if key != "recognition":
-            _exact_require(
-                negative["inputs"][key] == positive["inputs"][key],
-                "uncontrolled partition comparison",
-            )
     for case, sign in ((negative, -1), (positive, 1)):
         changes = case["costs"]["coarse_minus_fine"]
         _exact_require(
-            sign * (_exact_mass(changes["GFE"]["ratio"]) - 1) > 0,
+            sign * (_certificate_ratio(changes["GFE"]) - 1) > 0,
             "GFE reversal missing",
         )
-        _exact_require(_exact_mass(changes["EFE"]["ratio"]) > 1, "EFE increase missing")
+        _exact_require(_certificate_ratio(changes["EFE"]) > 1, "EFE increase missing")
     blind, perfect = (examples[k] for k in ("overlap-blind", "overlap-revealing"))
     _exact_require(
         [r["mass"] for r in blind["posterior_gain"]["reports"]]
@@ -1767,13 +1938,16 @@ def _compare_cases(examples: dict[str, Any]) -> dict[str, Any]:
             "cell loss",
         )
     case = examples["revealing-optimum"]
-    inputs = case["inputs"]
+    optimum = inputs["revealing-optimum"]
+    identity = ((_ONE, _ZERO), (_ZERO, _ONE))
     _exact_require(
-        inputs["channel"] == inputs["grouping"] == [["1", "0"], ["0", "1"]],
+        optimum.sensor == optimum.grouping == identity,
         "expected perfect sensor",
     )
-    a, r, c = (
-        _exact_law(inputs[name]) for name in ("candidate", "prediction", "preference")
+    a, r, c = optimum.candidate, optimum.prediction, optimum.preference
+    _exact_require(
+        r[0] == r[1] and a[0] < a[1],
+        "revealing-optimum must shift a fair forecast toward the second state",
     )
     # With a perfect sensor the fixed point is proportional to sqrt(r_i c_i).
     # Check by squaring ratios over strictly positive atoms, without square roots.
@@ -1786,7 +1960,7 @@ def _compare_cases(examples: dict[str, Any]) -> dict[str, Any]:
     )
     fine = case["costs"]["fine"]
     improvement = tuple(
-        (Fraction(sign, fine[key]["denominator"]), _exact_mass(fine[key]["ratio"]))
+        (Fraction(sign, fine[key]["denominator"]), _certificate_ratio(fine[key]))
         for key, sign in (("VFE", 1), ("EFE", 1), ("GFE", -1))
     )
     _check_log_product(
@@ -1800,7 +1974,7 @@ def _compare_cases(examples: dict[str, Any]) -> dict[str, Any]:
         terms: list[tuple[Fraction, Fraction]] = []
         for case, sign in ((positive, 1), (negative, -1)):
             v = case["costs"][level]["VFE"]
-            terms.append((Fraction(sign, v["denominator"]), _exact_mass(v["ratio"])))
+            terms.append((Fraction(sign, v["denominator"]), _certificate_ratio(v)))
         _check_log_product(
             tuple(terms),
             {"ratio": str(factor), "denominator": 1},
@@ -1829,7 +2003,11 @@ def _resolution_examples(
         "unsupported resolution convention",
     )
     _exact_keys(examples, _RESOLUTION_CASES, "resolution examples")
-    checked = {name: _replay_case(case) for name, case in sorted(examples.items())}
+    inputs = {name: _resolution_inputs(case) for name, case in examples.items()}
+    checked = {
+        name: _score_experiment(case, inputs[name])
+        for name, case in sorted(examples.items())
+    }
     return {
         "convention": convention,
         "cases": checked,
@@ -1837,7 +2015,7 @@ def _resolution_examples(
             1 + sum(len(block) for block in case["costs"].values())
             for case in checked.values()
         ),
-        "joint_policy": _compare_cases(examples),
+        "joint_policy": _compare_cases(examples, inputs),
         "scope": (
             "Exact arithmetic for one policy and one future step per record. "
             "Null rows have no distinguished posterior. The two-policy comparison "

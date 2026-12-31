@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FEP_Formal ontology trace v1",
+  "description": "Structure of ontology-trace.json. Use read_trace.py with a trusted trace SHA-256 to verify the pair, its bindings and the joins to formal-exchange.json.",
+  "$comment": "Token patterns end with (?![\\s\\S]) because Python's $ also matches before a final newline.",
+  "type": "object",
+  "required": [
+    "schema", "policy", "owners_sha256", "declarations", "illustrations",
+    "joint_policy", "attribution", "scope", "experiment_scope", "analysis_boundary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "fep-formal/ontology-trace/v1"},
+    "policy": {
+      "type": "object",
+      "required": [
+        "schema", "repository", "release", "exchange_sha256", "source_sha256",
+        "export_sha256", "gnn_revision", "bindings_sha256", "links", "gnn_labels"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "fep-formal/ontology-links/v1"},
+        "repository": {"const": "ActiveInferenceInstitute/Active_Inference_Ontology"},
+        "release": {"const": "v5"},
+        "exchange_sha256": {"$ref": "#/$defs/sha256"},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "export_sha256": {"$ref": "#/$defs/sha256"},
+        "gnn_revision": {"type": "string", "pattern": "^[0-9a-f]{40}(?![\\s\\S])"},
+        "bindings_sha256": {"$ref": "#/$defs/sha256"},
+        "links": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/termId"},
+          "additionalProperties": {"$ref": "#/$defs/link"}
+        },
+        "gnn_labels": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^[A-Z][A-Za-z0-9]+(?![\\s\\S])"},
+          "additionalProperties": {
+            "anyOf": [{"$ref": "#/$defs/termId"}, {"enum": ["unresolved", "absent"]}]
+          }
+        }
+      }
+    },
+    "owners_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/owner"},
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "declarations": {
+      "type": "object",
+      "required": [
+        "FEP.StateResolution.observed_gap", "FEP.StateResolution.predictive_gap",
+        "FEP.StateResolution.generalized_gap", "FEP.GeneralizedInference.common_future_minimum"
+      ],
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/declaration"}
+    },
+    "illustrations": {
+      "const": {
+        "VFE": "FEP.StateResolution.observed_gap",
+        "EFE": "FEP.StateResolution.predictive_gap",
+        "GFE": "FEP.StateResolution.generalized_gap"
+      }
+    },
+    "joint_policy": {
+      "type": "object",
+      "required": ["theorem", "trial", "alternative", "habit_mass", "odds_multipliers", "optimal_trial_mass"],
+      "additionalProperties": false,
+      "properties": {
+        "theorem": {"const": "FEP.GeneralizedInference.common_future_minimum"},
+        "trial": {"const": "partition-mismatch"},
+        "alternative": {"const": "partition-posterior"},
+        "habit_mass": {"$ref": "#/$defs/ratio"},
+        "odds_multipliers": {"$ref": "#/$defs/ratioPair"},
+        "optimal_trial_mass": {"$ref": "#/$defs/ratioPair"}
+      }
+    },
+    "attribution": {"$ref": "#/$defs/text"},
+    "scope": {"$ref": "#/$defs/text"},
+    "experiment_scope": {"$ref": "#/$defs/text"},
+    "analysis_boundary": {"$ref": "#/$defs/text"}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "termId": {"type": "string", "pattern": "^term-[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"},
+    "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+(?![\\s\\S])"},
+    "link": {
+      "type": "object",
+      "required": ["label", "role", "scope", "topics", "declarations"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"$ref": "#/$defs/text"},
+        "role": {"enum": ["component", "convention", "boundary", "specialization"]},
+        "scope": {"$ref": "#/$defs/text"},
+        "topics": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^fep-[0-9]{3}(?![\\s\\S])"}
+        },
+        "declarations": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/name"}
+        }
+      }
+    },
+    "formalOwner": {
+      "type": "string",
+      "pattern": "^src/fep_formal/formal/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\\.lean(?![\\s\\S])"
+    },
+    "bodyOwner": {
+      "type": "string",
+      "pattern": "^src/fep_formal/catalogue/bodies/[A-Za-z0-9_]+\\.py(?![\\s\\S])"
+    },
+    "owner": {"anyOf": [{"$ref": "#/$defs/formalOwner"}, {"$ref": "#/$defs/bodyOwner"}]},
+    "declaration": {
+      "type": "object",
+      "required": [
+        "source_owner", "source_line", "line_coordinate_kind",
+        "statement", "statement_sha256", "namespace_variable_context"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_owner": {"$ref": "#/$defs/owner"},
+        "source_line": {
+          "description": "One-based line in the Lean resource or in the canonical topic body literal inside its Python owner.",
+          "type": "integer", "minimum": 1, "maximum": 9007199254740991
+        },
+        "line_coordinate_kind": {"type": "string"},
+        "statement": {"$ref": "#/$defs/text"},
+        "statement_sha256": {"$ref": "#/$defs/sha256"},
+        "namespace_variable_context": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+      },
+      "if": {"properties": {"source_owner": {"$ref": "#/$defs/formalOwner"}}},
+      "then": {"properties": {"line_coordinate_kind": {"const": "formal_resource_file"}}},
+      "else": {"properties": {"line_coordinate_kind": {"const": "canonical_topic_body_literal"}}}
+    },
+    "ratio": {
+      "type": "string",
+      "maxLength": 7400,
+      "pattern": "^[1-9][0-9]*(?:/(?:[2-9]|[1-9][0-9]+))?(?![\\s\\S])"
+    },
+    "ratioPair": {
+      "type": "object",
+      "required": ["fine", "coarse"],
+      "additionalProperties": false,
+      "properties": {
+        "fine": {"$ref": "#/$defs/ratio"},
+        "coarse": {"$ref": "#/$defs/ratio"}
+      }
+    }
+  }
+}

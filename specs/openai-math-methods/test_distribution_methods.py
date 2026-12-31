@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = {
     "positioning.json",
+    "formal-exchange.json",
+    "ontology-trace.json",
     "positioning.md",
     "visual-model.json",
     "mathematical-map.html",
@@ -167,7 +169,13 @@ print(json.dumps({{'runtime':runtime, 'version':data['package_version'],
     evidence = json.loads(result.stdout)
     assert evidence["version"] == expected_version
     assert evidence["origin"] == "installed_package"
-    assert evidence["artifacts"] == len(PRODUCTS) == 17
+    assert evidence["artifacts"] == len(PRODUCTS) == 19
+    # The installed query model uses packaged owners. Its two portable files
+    # must be identical to the canonical checkout export, including LF endings.
+    for name in ("formal-exchange.json", "ontology-trace.json"):
+        assert (api_output / name).read_bytes() == (
+            ROOT / "docs/mathematical-positioning" / name
+        ).read_bytes()
     assert len(evidence["mds_projection_sha256"]) == 64
     print("\nportable methods installed wheel:", json.dumps(evidence, sort_keys=True))
 
