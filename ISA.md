@@ -301,8 +301,9 @@ upstream proofs and the unopened H3 study are outside this integration.
 At release the model retained 1,946 lexical declarations (live totals belong to
 the [generated coverage inventory](docs/formalism-coverage.md)), twelve upstream source
 statements against 82 locked identities, and 34 comparison rows in 30 authored
-coordinates. Its export has 17 products and thirteen SVGs. Confirmed local
-evidence includes 112 focused mathematical tests, the final 168-topic native
+coordinates. At that checkpoint the export had 17 products and thirteen
+SVGs. The [current interface](specs/ontology-bridge/portable.md) adds two
+JSON downloads for a total of 19. Local evidence at the checkpoint includes 112 focused mathematical tests, the final 168-topic native
 receipt, and isolated installed-method checks on macOS Python 3.10.20,
 3.11.15, 3.12.13, 3.13.16 and 3.14.4 with identical MDS projection hashes.
 The final 385-page PDF passed version-2 receipt checks and independent

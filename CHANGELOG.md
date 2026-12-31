@@ -1,5 +1,18 @@
 ## Unreleased
 
+- Export a portable [exchange and theorem trace](specs/ontology-bridge/portable.md)
+  with exact source coordinates. Include both files with the offline map and
+  manuscript. Check the release inputs against all 19 canonical products.
+- Prove [exact minimum formulas](specs/ontology-bridge/optima.md) and
+  [locate strict reversals](specs/ontology-bridge/recognition.md#locate-both-ties-along-one-segment)
+  for the finite recognition experiments. Check the rational bounds on
+  each tie separately from the numerical search.
+- Validate the native declaration audit against local Lean imports and the
+  literal Python bodies on disk. Reject stale bytecode and Git revisions
+  borrowed from an enclosing checkout during a live GNN pin.
+- Check probability totals and compute diagnostic residuals before rounding.
+  Preserve small positive masses and accept equivalent bounded log products.
+
 - Count direct [topic imports](docs/formalism-coverage.md#mathlib-support-surface)
   by namespace. [Coverage schema 5](docs/development/testing.md) separates
   Mathlib from other modules and counts a public and a private import of

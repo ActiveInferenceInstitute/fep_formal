@@ -125,6 +125,9 @@ Choose the interface that matches the work:
   Run `fep-formal methods ontology --example partition-mismatch` to see
   the exact probabilities, then [vary the prior](../docs/mathematical-positioning/mathematical-map.html#policy-comparison)
   to find when grouping changes the most probable policy.
+  Use the [portable reader](../specs/ontology-bridge/portable.md) for an exact
+  lookup with Python alone, or [locate both ties](../specs/ontology-bridge/recognition.md#which-parameters-change-the-choice)
+  as recognition moves away from the posterior.
   See [when grouping hidden states changes a choice](../specs/ontology-bridge/README.md#protect-a-policy-choice),
   [how optimizing future beliefs can change the most probable policy](../specs/ontology-bridge/README.md#infer-the-policy-law)
   and [how to replay the calculations](../specs/ontology-bridge/README.md#reproduce-the-checks).
