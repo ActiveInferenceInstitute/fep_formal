@@ -16,6 +16,14 @@ variable {S Z Y : Type*} [Fintype S] [Fintype Z] [Fintype Y]
 /-- Only supported trials have the intended finite log scores. -/
 def Supported (q p : FiniteLaw S) : Prop := ∀ i, q i ≠ 0 → 0 < p i
 
+private theorem self_supported (p : FiniteLaw S) : Supported p p :=
+  fun i hi => lt_of_le_of_ne (p.nonneg i) hi.symm
+
+private theorem self_loss (p : FiniteLaw S) (C : FiniteKernel S Z) :
+    discarded p p C = 0 := by
+  rw [discarded, ← finiteKL_gap_eq_posterior p p C (self_supported p),
+    finiteKL_self, finiteKL_self, sub_self]
+
 /-- Expected posterior surprisal of state i after drawing its cell.
 Only states of positive posterior mass are eligible. Null cells have zero weight. -/
 def pointLoss (p : FiniteLaw S) (C : FiniteKernel S Z) (i : S) : ℝ :=
@@ -85,7 +93,7 @@ theorem upper_iff [DecidableEq S] (q p : FiniteLaw S) (C : FiniteKernel S Z)
       refine Finset.sum_eq_zero fun i _ => ?_
       by_cases hi : q i = 0
       · rw [hi, zero_mul]
-      · rw [maximal i (lt_of_le_of_ne (q.nonneg i) (Ne.symm hi)), sub_self, mul_zero]
+      · rw [maximal i (self_supported q i hi), sub_self, mul_zero]
     change conditionalEntropy (C.predictive q) R = 0 at certain
     linarith only [slack, zero, certain]
 
@@ -118,6 +126,51 @@ theorem point [DecidableEq S] (p : FiniteLaw S) (C : FiniteKernel S Z)
   refine ⟨hq, h.trans ?_⟩
   simp [q, FiniteLaw.pointMass]
 
+/-- The straight segment from the posterior to a supported alternative. -/
+def along (p q : FiniteLaw S) (t : Set.Icc (0 : ℝ) 1) : FiniteLaw S where
+  mass i := (1 - t.val) * p i + t.val * q i
+  nonneg i := add_nonneg (mul_nonneg (sub_nonneg.mpr t.property.2) (p.nonneg i))
+    (mul_nonneg t.property.1 (q.nonneg i))
+  sum_one := by
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, p.sum_one, q.sum_one]
+    ring
+
+private theorem along_apply (p q : FiniteLaw S) (t : Set.Icc (0 : ℝ) 1) (i : S) :
+    along p q t i = (1 - t.val) * p i + t.val * q i := rfl
+
+private theorem along_supported (p q : FiniteLaw S) (hq : Supported q p)
+    (t : Set.Icc (0 : ℝ) 1) : Supported (along p q t) p := by
+  intro i hi
+  by_cases h : p i = 0
+  · have hz : q i = 0 := Classical.byContradiction fun hn => (hq i hn).ne' h
+    exact False.elim (hi (by simp [along_apply, h, hz]))
+  · exact self_supported p i h
+
+-- Keep the reference probabilities fixed in both marginal KL terms.
+-- Continuity gives existence even when the endpoint loss is zero.
+private theorem exists_crossing (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (d : ℝ) (hd : d ∈ Set.Icc 0 (discarded q p C)) :
+    ∃ t : Set.Icc (0 : ℝ) 1, discarded (along p q t) p C = d := by
+  let v (t : ℝ) (i : S) := (1 - t) * p i + t * q i
+  let g (t : ℝ) :=
+    (∑ i, p i * InformationTheory.klFun (v t i / p i)) -
+      ∑ z, C.predictive p z * InformationTheory.klFun
+        ((∑ i, v t i * C i z) / C.predictive p z)
+  have cont : Continuous g := by
+    unfold g v
+    fun_prop
+  have spec (r : FiniteLaw S) (hr : Supported r p) (t : ℝ) (eq : ∀ i, v t i = r i) :
+      g t = discarded r p C := by
+    rw [discarded, ← finiteKL_gap_eq_posterior r p C hr]
+    simp only [g, eq, finiteKL, FiniteKernel.predictive_mass]
+  have first : g 0 = 0 := by
+    rw [spec p (self_supported p) 0 (by simp [v]), self_loss]
+  have last : g 1 = discarded q p C := spec q hq 1 (by simp [v])
+  have inside : d ∈ Set.Icc (g 0) (g 1) := by rw [first, last]; exact hd
+  obtain ⟨t, ht, h⟩ := intermediate_value_Icc zero_le_one cont.continuousOn inside
+  let u : Set.Icc (0 : ℝ) 1 := ⟨t, ht⟩
+  exact ⟨u, (spec _ (along_supported p q hq u) t (fun _ => rfl)).symm.trans h⟩
+
 /-- All intermediate losses occur between the posterior and a supported
 point mass. The reference law stays fixed in both KL terms. This makes
 the path continuous, including its endpoints and null cells. -/
@@ -130,44 +183,9 @@ theorem attainable (p : FiniteLaw S) (C : FiniteKernel S Z) (d : ℝ) :
     obtain ⟨i, hi, top⟩ := exists_largest p C
     exact ⟨conditionalKL_nonneg _ _ _, i, hi, (upper_iff q p C hq _ top).1⟩
   · rintro ⟨hd, i, hi, limit⟩
-    let a := FiniteLaw.pointMass i
     obtain ⟨ha, value⟩ := point p C i hi
-    let v (t : ℝ) (s : S) := (1 - t) * p s + t * a s
-    let g (t : ℝ) :=
-      (∑ s, p s * InformationTheory.klFun (v t s / p s)) -
-        ∑ z, C.predictive p z * InformationTheory.klFun
-          ((∑ s, v t s * C s z) / C.predictive p z)
-    have cont : Continuous g := by
-      unfold g v
-      fun_prop
-    have spec (q : FiniteLaw S) (hq : Supported q p) (t : ℝ) (h : ∀ s, v t s = q s) :
-        g t = discarded q p C := by
-      rw [discarded, ← finiteKL_gap_eq_posterior q p C hq]
-      simp only [g, h, finiteKL, FiniteKernel.predictive_mass]
-    have hp : Supported p p := fun s hs => lt_of_le_of_ne (p.nonneg s) hs.symm
-    have first : g 0 = 0 := by
-      rw [spec p hp 0 (by simp [v]), discarded, ← finiteKL_gap_eq_posterior p p C hp,
-        finiteKL_self, finiteKL_self, sub_self]
-    have last : g 1 = pointLoss p C i := by
-      exact (spec a ha 1 (by simp [v])).trans value
-    have inside : d ∈ Set.Icc (g 0) (g 1) := by rw [first, last]; exact ⟨hd, limit⟩
-    obtain ⟨t, ht, eq⟩ := intermediate_value_Icc zero_le_one cont.continuousOn inside
-    let q : FiniteLaw S := {
-      mass := v t
-      nonneg := fun s => add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) (p.nonneg s))
-        (mul_nonneg ht.1 (a.nonneg s))
-      sum_one := by
-        simp only [v, Finset.sum_add_distrib, ← Finset.mul_sum, p.sum_one, a.sum_one]
-        ring }
-    have hq : Supported q p := by
-      intro s hs
-      by_contra hn
-      have hz := le_antisymm (le_of_not_gt hn) (p.nonneg s)
-      have az : a s = 0 := Classical.byContradiction fun h => hn (ha s h)
-      apply hs
-      change v t s = 0
-      simp only [v, hz, az, mul_zero, add_zero]
-    exact ⟨q, hq, (spec q hq t (fun _ => rfl)).symm.trans eq⟩
+    obtain ⟨t, ht⟩ := exists_crossing p _ C ha d ⟨hd, limit.trans value.ge⟩
+    exact ⟨_, along_supported p _ ha t, ht⟩
 
 /-- Set the future comparison once. The best possible lower bound on the
 total gap over *all* supported recognition laws is obtained on a point. -/

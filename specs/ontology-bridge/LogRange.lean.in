@@ -1,0 +1,49 @@
+noncomputable section
+namespace OntologyReplay.Tick
+
+/-- The first five odd terms of the series for the inverse hyperbolic tangent. -/
+def S (z : ℝ) : ℝ := z + z ^ 3 / 3 + z ^ 5 / 5 + z ^ 7 / 7 + z ^ 9 / 9
+
+private theorem log_ratio (z : ℝ) (hz : 0 ≤ z) (hz' : z < 1) :
+    Real.log ((1 + z) / (1 - z)) ∈
+      Set.Icc (2 * S z) (2 * S z + 2 * z ^ 11 / (1 - z ^ 2)) := by
+  have series : (∑ i ∈ Finset.range 5, z ^ (2 * i + 1) / (2 * i + 1)) = S z := by
+    norm_num [Finset.sum_range_succ, S]
+  have twice (t : ℝ) : 2 * (1 / 2 * t) = t := by ring
+  have htwo : (0 : ℝ) ≤ 2 := by norm_num
+  have lower := mul_le_mul_of_nonneg_left (Real.sum_range_le_log_div hz hz' 5) htwo
+  have upper := mul_le_mul_of_nonneg_left (Real.log_div_le_sum_range_add hz hz' 5) htwo
+  rw [series, twice] at lower upper
+  rw [mul_add, ← mul_div_assoc] at upper
+  exact ⟨lower, upper⟩
+
+private theorem log_step :
+    Real.log (9 / 8) ∈ Set.Icc (1177830356563 / 10 ^ 13) (1177830356565 / 10 ^ 13) := by
+  have bounds := log_ratio (1 / 17) (by norm_num) (by norm_num)
+  rw [show (1 + (1 : ℝ) / 17) / (1 - 1 / 17) = 9 / 8 by norm_num] at bounds
+  exact ⟨le_trans (by norm_num [S]) bounds.1, le_trans bounds.2 (by norm_num [S])⟩
+
+/-- Reduce by an exact power of 9/8 and enclose the remaining logarithm. -/
+theorem log_range (x z : ℝ) (k : ℕ) (l h : ℝ) (hz : 0 ≤ z) (hz' : z < 1)
+    (eq : x = (9 / 8) ^ k * ((1 + z) / (1 - z)))
+    (lo : l ≤ (k : ℝ) * (1177830356563 / 10 ^ 13) + 2 * S z)
+    (hi : (k : ℝ) * (1177830356565 / 10 ^ 13) + 2 * S z + 2 * z ^ 11 / (1 - z ^ 2) ≤ h) :
+    Real.log x ∈ Set.Icc l h := by
+  have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg _
+  have hp : (9 / 8 : ℝ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hr : 0 < (1 + z) / (1 - z) :=
+    div_pos (add_pos_of_pos_of_nonneg one_pos hz) (sub_pos.mpr hz')
+  have bounds := log_ratio z hz hz'
+  rw [eq, Real.log_mul hp hr.ne', Real.log_pow]
+  rw [add_assoc] at hi
+  exact ⟨lo.trans (add_le_add (mul_le_mul_of_nonneg_left log_step.1 hk) bounds.1),
+    (add_le_add (mul_le_mul_of_nonneg_left log_step.2 hk) bounds.2).trans hi⟩
+
+theorem log_reciprocal (x l h : ℝ)
+    (bounds : Real.log x⁻¹ ∈ Set.Icc (-h) (-l)) :
+    Real.log x ∈ Set.Icc l h := by
+  rw [Real.log_inv] at bounds
+  exact ⟨neg_le_neg_iff.mp bounds.2, neg_le_neg_iff.mp bounds.1⟩
+
+end OntologyReplay.Tick
+end

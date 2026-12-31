@@ -119,6 +119,56 @@ theorem minimum_band (past : ℝ) (a r : FiniteLaw S) (A : FiniteKernel S Y) (c 
       add_zero, add_zero]
     exact (mid a har).2
 
+/-- One row-product check supplies a formula for all competing laws. -/
+theorem marginal_profile {S Y : Type} [Fintype S] [Fintype Y]
+    (past : ℝ) (b a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (D : ℕ) (m : S → Y → ℕ) (L : ℝ)
+    (ha : ∀ i, 0 < a i) (hr : ∀ i, 0 < r i) (hc : ∀ i, 0 < c i)
+    (hD : 0 < D) (hm : ∀ i j, (m i j : ℝ) = D * A i j)
+    (eq : ∀ i, marginalProduct a r A c D m i = L) :
+    generalized past b r A c = past + Real.log L / D +
+      finiteKL b a + finiteKL (A.predictive b) (A.predictive a) := by
+  have rows : marginalCost a r A c = fun _ => Real.log L / D := by
+    funext i
+    have proof := (marginalProduct_spec a r A c D m hm
+      (fun j => iff_of_true (ha j) (hr j)) (fun j _ => hc j) i (hr i)).2
+    rw [eq i] at proof
+    exact (eq_div_iff (by positivity : (D : ℝ) ≠ 0)).mpr (by rw [mul_comm, ← proof])
+  rw [generalized_expansion past b a r A c (fun i _ => hr i)
+        (fun i _ => ha i) (fun j _ => hc j),
+      rows, expectation, ← Finset.sum_mul, b.sum_one, one_mul]
+
+/-- The common row value supplies both a minimum and its unique attaining law.
+The two excess KL terms are nonnegative even at a boundary competitor. -/
+theorem row_optimum {S Y : Type} [Fintype S] [Fintype Y]
+    (past : ℝ) (a r : FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (D : ℕ) (m : S → Y → ℕ) (L : ℝ)
+    (ha : ∀ i, 0 < a i) (hr : ∀ i, 0 < r i) (hc : ∀ i, 0 < c i)
+    (hD : 0 < D) (hm : ∀ i j, (m i j : ℝ) = D * A i j)
+    (eq : ∀ i, marginalProduct a r A c D m i = L) :
+    minimumCost past r A c = past + Real.log L / D ∧
+      ∀ b, generalized past b r A c = past + Real.log L / D ↔ b = a := by
+  have profile (b : FiniteLaw S) :=
+    marginal_profile past b a r A c D m L ha hr hc hD hm eq
+  have tight (b : FiniteLaw S) :
+      generalized past b r A c = past + Real.log L / D ↔ b = a := by
+    rw [profile]
+    constructor
+    · intro e
+      apply (finiteKL_eq_zero_iff _ _).mp
+      exact le_antisymm (by linarith only [e, finiteKL_nonneg (A.predictive b) (A.predictive a)])
+        (finiteKL_nonneg b a)
+    · rintro rfl
+      rw [finiteKL_self, finiteKL_self, add_zero, add_zero]
+  have least : IsLeast {z | ∃ b : FiniteLaw S, (∀ i, b i ≠ 0 → 0 < r i) ∧
+      generalized past b r A c = z} (past + Real.log L / D) := by
+    refine ⟨⟨a, fun i _ => hr i, (tight a).mpr rfl⟩, ?_⟩
+    rintro _ ⟨b, _, rfl⟩
+    rw [profile]
+    exact (le_add_of_nonneg_right (finiteKL_nonneg b a)).trans
+      (le_add_of_nonneg_right (finiteKL_nonneg _ _))
+  exact ⟨least.csInf_eq, tight⟩
+
 open FEP.DecisionRisk
 
 variable {Z : Type*} [Fintype Z]

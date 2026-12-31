@@ -1,0 +1,155 @@
+/-!
+# Sensitivity of recognition along a segment
+
+Append after Recognition.lean.in. The posterior and the state-to-cell
+channel stay fixed. The channel may be stochastic, and the posterior
+and cell laws may have zeros.
+-/
+
+noncomputable section
+namespace OntologyReplay.Recognition
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution
+
+variable {S Z : Type*} [Fintype S] [Fintype Z]
+
+private theorem anchored_difference (q p m : FiniteLaw S) (C : FiniteKernel S Z)
+    (hp : Supported q p) (hm : Supported q m) :
+    discarded q p C - discarded q m C =
+      ∑ i, q i * (pointLoss p C i - pointLoss m C i) := by
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  linarith only [loss_add_entropy q p C hp, loss_add_entropy q m C hm]
+
+/-- The Jensen gap is exactly the average divergence discarded relative
+to the mixture. The mixing weights may be unequal. -/
+theorem mixture_gap (u v p m : FiniteLaw S) (C : FiniteKernel S Z)
+    (hu : Supported u p) (hv : Supported v p)
+    (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (blend : ∀ i, m i = a * u i + b * v i) :
+    a * discarded u p C + b * discarded v p C - discarded m p C =
+      a * discarded u m C + b * discarded v m C := by
+  have um : Supported u m := by
+    intro i hi
+    rw [blend]
+    exact add_pos_of_pos_of_nonneg
+      (mul_pos ha (self_supported u i hi)) (mul_nonneg hb.le (v.nonneg i))
+  have vm : Supported v m := by
+    intro i hi
+    rw [blend]
+    exact add_pos_of_nonneg_of_pos (mul_nonneg ha.le (u.nonneg i))
+      (mul_pos hb (self_supported v i hi))
+  have mp : Supported m p := by
+    intro i hi
+    by_cases h : u i = 0
+    · exact hv i (fun hvz => hi (by simp [blend, h, hvz]))
+    · exact hu i h
+  have diff := anchored_difference m p m C mp (self_supported m)
+  rw [self_loss, sub_zero] at diff
+  have ident : discarded m p C =
+      a * (discarded u p C - discarded u m C) + b * (discarded v p C - discarded v m C) := by
+    rw [diff, anchored_difference u p m C hu um, anchored_difference v p m C hv vm,
+      Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [blend]
+    ring
+  linarith only [ident]
+
+private theorem predictive_along (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (t : Set.Icc (0 : ℝ) 1) :
+    C.predictive (along p q t) = along (C.predictive p) (C.predictive q) t := by
+  apply FiniteLaw.ext_mass
+  funext z
+  simp only [FiniteKernel.predictive_mass, along_apply, add_mul, mul_assoc,
+    Finset.sum_add_distrib, Finset.mul_sum]
+
+private theorem recovered_iff (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) :
+    discarded q p C = 0 ↔ (bayesReverse p C (fun _ => p)).predictive (C.predictive q) = q := by
+  rw [discarded, ← finiteKL_gap_eq_posterior q p C hq, sub_eq_zero]
+  exact finiteKL_eq_iff_bayesReverse q p C hq _
+
+/-- Zero loss anywhere other than the initial posterior is equivalent to
+zero loss at the other end. The fixed Bayesian decoder acts linearly. -/
+theorem along_zero_iff (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (t : Set.Icc (0 : ℝ) 1) (ht : 0 < t.val) :
+    discarded (along p q t) p C = 0 ↔ discarded q p C = 0 := by
+  rw [recovered_iff p _ C (along_supported p q hq t), recovered_iff p q C hq,
+    predictive_along, predictive_along, bayesReverse_recovers]
+  constructor
+  · intro h
+    apply FiniteLaw.ext_mass
+    funext i
+    have e := congrArg (fun r : FiniteLaw S => r i) h
+    simp only [along_apply] at e
+    exact mul_left_cancel₀ ht.ne' (add_left_cancel e)
+  · intro h
+    rw [h]
+
+/-- Loss increases strictly along a supported segment with positive endpoint
+loss. Distinct endpoints can still have zero loss if the decoder recovers both. -/
+theorem along_strictMono (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (pos : 0 < discarded q p C) :
+    StrictMono (fun t => discarded (along p q t) p C) := by
+  intro s t hst
+  change s.val < t.val at hst
+  have ht := lt_of_le_of_lt s.property.1 hst
+  have hp : 0 < discarded (along p q t) p C :=
+    lt_of_le_of_ne (conditionalKL_nonneg _ _ _)
+      (Ne.symm (mt (along_zero_iff p q C hq t ht).mp pos.ne'))
+  by_cases hs : s.val = 0
+  · have eq : along p q s = p := by
+      apply FiniteLaw.ext_mass
+      funext i
+      simp [along_apply, hs]
+    change discarded (along p q s) p C < discarded (along p q t) p C
+    rw [eq, self_loss]
+    exact hp
+  have hb := div_pos (lt_of_le_of_ne s.property.1 (Ne.symm hs)) ht
+  have small : s.val / t.val < 1 := (div_lt_one ht).mpr hst
+  have ha := sub_pos.mpr small
+  have blend (i : S) :
+      along p q s i = (1 - s.val / t.val) * p i + s.val / t.val * along p q t i := by
+    simp only [along_apply]
+    field_simp
+    ring
+  have gap := mixture_gap p (along p q t) p (along p q s) C
+    (self_supported p) (along_supported p q hq t) _ _ ha hb blend
+  rw [self_loss, mul_zero, zero_add] at gap
+  have nonneg : 0 ≤ s.val / t.val * discarded (along p q t) p C -
+      discarded (along p q s) p C := by
+    rw [gap]
+    exact add_nonneg (mul_nonneg ha.le (conditionalKL_nonneg _ _ _))
+      (mul_nonneg hb.le (conditionalKL_nonneg _ _ _))
+  exact lt_of_le_of_lt (sub_nonneg.mp nonneg) (mul_lt_of_lt_one_left hp small)
+
+/-- Each interior or endpoint loss occurs at a unique parameter. The proof
+uses continuity of the two marginal KL expressions, including their zeros. -/
+theorem unique_crossing (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (pos : 0 < discarded q p C) (d : ℝ)
+    (hd : d ∈ Set.Icc 0 (discarded q p C)) :
+    ∃! t : Set.Icc (0 : ℝ) 1, discarded (along p q t) p C = d := by
+  obtain ⟨t, ht⟩ := exists_crossing p q C hq d hd
+  exact ⟨t, ht, fun _ he => (along_strictMono p q C hq pos).injective (he.trans ht.symm)⟩
+
+/-- For two ordered attainable penalties the ranking is reversed on
+one open interval. Both endpoints are ties, also when a penalty is zero
+or equals the maximum along the segment. -/
+theorem strict_band (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (x y : ℝ) (hx : 0 ≤ x) (hxy : x < y)
+    (hy : y ≤ discarded q p C) :
+    ∃ a b : Set.Icc (0 : ℝ) 1, a < b ∧
+      discarded (along p q a) p C = x ∧ discarded (along p q b) p C = y ∧
+      ∀ t : Set.Icc (0 : ℝ) 1, (x - discarded (along p q t) p C < 0 ∧
+        0 < y - discarded (along p q t) p C) ↔ a < t ∧ t < b := by
+  have pos := lt_of_lt_of_le (lt_of_le_of_lt hx hxy) hy
+  obtain ⟨a, ha, _⟩ := unique_crossing p q C hq pos x ⟨hx, hxy.le.trans hy⟩
+  obtain ⟨b, hb, _⟩ := unique_crossing p q C hq pos y ⟨hx.trans hxy.le, hy⟩
+  have mono := along_strictMono p q C hq pos
+  refine ⟨a, b, mono.lt_iff_lt.mp (by rw [ha, hb]; exact hxy), ha, hb, ?_⟩
+  intro t
+  rw [sub_neg, sub_pos, ← ha, ← hb]
+  exact and_congr mono.lt_iff_lt mono.lt_iff_lt
+
+end OntologyReplay.Recognition
+end

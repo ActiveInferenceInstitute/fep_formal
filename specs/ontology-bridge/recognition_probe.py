@@ -115,7 +115,13 @@ def general():
     folder = Path(__file__).parent
     return "\n".join(
         (folder / name).read_text(encoding="utf-8")
-        for name in ("Minimum.lean", "Recognition.lean.in", "Perfect.lean.in")
+        for name in (
+            "Minimum.lean",
+            "Recognition.lean.in",
+            "Sensitivity.lean.in",
+            "Reversal.lean.in",
+            "Perfect.lean.in",
+        )
     )
 
 
@@ -131,6 +137,15 @@ def render():
             "attainable",
             "lower_bound_iff",
             "reversal_possible",
+            "mixture_gap",
+            "along_zero_iff",
+            "along_strictMono",
+            "unique_crossing",
+            "strict_band",
+            "mem_reversalParameters",
+            "reversal_parameter_cases",
+            "rational_reversal_iff",
+            "cost_reversals_along",
             "forecast_bound",
             "forecast_iff",
             "perfect_gaps",

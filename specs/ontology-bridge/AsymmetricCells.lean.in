@@ -1,0 +1,73 @@
+noncomputable section
+namespace OntologyReplay.overlap_asymmetric.CellRoot
+
+open FEP FEP.GeneralizedInference FEP.StateResolution
+
+def law (v : ℝ) (hv : 0 < v) (hv1 : v < 1) : FiniteLaw (Fin 2) where
+  mass := ![v, 1 - v]
+  nonneg i := by
+    fin_cases i
+    · exact hv.le
+    · exact sub_nonneg.mpr hv1.le
+  sum_one := by
+    rw [Fin.sum_univ_two]
+    change v + (1 - v) = 1
+    ring
+
+def C (v : ℝ) : ℝ := 256 * v ^ 4 * (7 + 3 * v) ^ 2 / 75
+
+private def counts (i : Fin 2) (j : Fin 3) : ℕ := ![![5, 10, 0], ![0, 7, 8]] i j
+
+-- Keep the masses v = a 0, w = a 1 and the middle report numerator m
+-- separate until both row products have been reduced to monomials.
+private theorem products (a : FiniteLaw (Fin 2)) (m : ℝ)
+    (hm : 10 * a 0 + 7 * a 1 = m)
+    (root : 5 ^ 5 * 7 ^ 7 * a 0 ^ 20 * m ^ 3 = 2 ^ 13 * 3 ^ 20 * a 1 ^ 23)
+    (i : Fin 2) :
+    marginalProduct a (cells.predictive prediction) (sensor.comp expansion) preferences
+      15 counts i = (256 * a 0 ^ 4 * m ^ 2 / 75) ^ 5 := by
+  have middle : (sensor.comp expansion).predictive a 1 = m / 15 := by
+    rw [← hm]
+    norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, FiniteKernel.comp,
+      Fin.sum_univ_three, sensor, expansion]
+    ring
+  fin_cases i <;>
+    simp only [marginalProduct, Fin.prod_univ_three, middle] <;>
+    norm_num [counts, FiniteKernel.predictive_mass, Fin.sum_univ_two, Fin.sum_univ_three,
+      FiniteKernel.comp, sensor, expansion, cells, prediction, preferences]
+  · ring
+  · calc
+      _ = 2 ^ 40 * m ^ 7 / (3 ^ 5 * 5 ^ 15 * 7 ^ 7) *
+            (2 ^ 13 * 3 ^ 20 * a 1 ^ 23) := by ring
+      _ = (256 * a 0 ^ 4 * m ^ 2 / 75) ^ 5 := by
+        rw [← root]
+        ring
+
+/-- Every interior solution gives the exact coarse minimum for any past score.
+The equality characterization includes trials concentrated on one cell. -/
+theorem optimum (past v : ℝ) (hv : 0 < v) (hv1 : v < 1)
+    (root : 5 ^ 5 * 7 ^ 7 * v ^ 20 * (7 + 3 * v) ^ 3 =
+      2 ^ 13 * 3 ^ 20 * (1 - v) ^ 23) :
+    minimumCost past (cells.predictive prediction) (sensor.comp expansion) preferences =
+      past + Real.log (C v ^ 5) / 15 ∧
+    ∀ b, generalized past b (cells.predictive prediction) (sensor.comp expansion) preferences =
+      past + Real.log (C v ^ 5) / 15 ↔ b = law v hv hv1 := by
+  refine row_optimum past (law v hv hv1) (cells.predictive prediction) (sensor.comp expansion)
+    preferences 15 counts (C v ^ 5) ?_ ?_ ?_ (by decide) ?_ ?_
+  · intro i
+    fin_cases i
+    · exact hv
+    · exact sub_pos.mpr hv1
+  · intro i
+    fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_three, cells, prediction]
+  · intro j
+    fin_cases j <;> norm_num [preferences]
+  · intro i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [counts, FiniteKernel.comp, Fin.sum_univ_three, sensor, expansion]
+  · refine products (law v hv hv1) (7 + 3 * v) ?_ root
+    change 10 * v + 7 * (1 - v) = 7 + 3 * v
+    ring
+
+end OntologyReplay.overlap_asymmetric.CellRoot
+end

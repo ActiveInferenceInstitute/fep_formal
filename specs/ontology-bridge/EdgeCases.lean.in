@@ -1,0 +1,178 @@
+/-!
+# Endpoint ties and empty reversal sets
+
+The blind overlap swaps the order of the two crossings. The trial ties
+at the final point and the minimum ties at the posterior. The other
+three experiments exclude a strict reversal for every supported law.
+-/
+
+noncomputable section
+namespace OntologyReplay.Tick
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution OntologyReplay.Recognition
+
+private theorem identity₂ (A : FiniteKernel (Fin 2) (Fin 2))
+    (h : A.mass = ![![1, 0], ![0, 1]]) : A = FiniteKernel.identity := by
+  apply FiniteKernel.ext_mass
+  rw [h]
+  funext i j
+  fin_cases i <;> fin_cases j <;> norm_num [FiniteKernel.identity, FiniteKernel.deterministic]
+
+namespace overlap_blind
+
+private theorem reverseFair :
+    expansion = bayesReverse posterior cells (fun _ => posterior) := by
+  apply FiniteKernel.ext_mass
+  funext z i
+  have pos : 0 < cells.predictive posterior z := by
+    fin_cases z <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, cells, posterior]
+  apply mul_left_cancel₀ pos.ne'
+  rw [bayesReverse_joint]
+  fin_cases z <;> fin_cases i <;>
+    norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, cells, posterior, expansion]
+
+private theorem penalties :
+    fixed posterior cells expansion sensor preferences candidate =
+      discarded (FiniteLaw.pointMass 0) posterior cells ∧
+    best posterior cells expansion sensor preferences = 0 := by
+  have prior : cells.predictive posterior = posterior := by
+    apply FiniteLaw.ext_mass
+    funext i
+    fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, cells, posterior]
+  have pooled : sensor.comp expansion = sensor := by
+    apply FiniteKernel.ext_mass
+    funext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [FiniteKernel.comp, Fin.sum_univ_two, sensor, expansion]
+  have noInfo : within candidate expansion sensor = 0 := by
+    rw [within_eq_zero_iff, pooled]
+    intro z _ i _
+    fin_cases z <;> fin_cases i <;> rfl
+  have hb : Supported candidate posterior := by
+    intro i _
+    fin_cases i <;> norm_num [posterior]
+  have pointTrial : candidate = FiniteLaw.pointMass (0 : Fin 2) := by
+    apply FiniteLaw.ext_mass
+    funext i
+    fin_cases i <;> norm_num [candidate, FiniteLaw.pointMass]
+  constructor
+  · have state : finiteKL candidate posterior - finiteKL (expansion.predictive candidate) posterior =
+        discarded (FiniteLaw.pointMass 0) posterior cells := by
+      rw [show expansion = cells from rfl, ← pointTrial, discarded,
+          ← finiteKL_gap_eq_posterior candidate posterior cells hb, prior]
+    rw [fixed, prior]
+    unfold generalized
+    linarith only [state, (predictive_gap candidate expansion sensor preferences).trans noInfo]
+  · rw [best, prior, pooled, sub_self]
+
+/-- The strict reversal occupies the whole open segment, excluding both ties. -/
+theorem reversal (s : ℝ) (t : Parameter) :
+    let z := gapsAt (along posterior (FiniteLaw.pointMass 0) t) posterior prediction
+      cells expansion sensor preferences candidate s
+    (z.1 = 0 ↔ t = 1) ∧ (z.2 = 0 ↔ t = 0) ∧
+      (z.1 * z.2 < 0 ↔ 0 < t ∧ t < 1) := by
+  let q := FiniteLaw.pointMass (0 : Fin 2)
+  obtain ⟨hq, value⟩ := point posterior cells 0 (by norm_num [posterior])
+  have pos : 0 < discarded q posterior cells := by
+    have bit : pointLoss posterior cells 0 = Real.log 2 := by
+      rw [pointLoss, ← reverseFair]
+      norm_num [Fin.sum_univ_two, cells, expansion,
+        show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
+      ring
+    exact (Real.log_pos (by norm_num : (1 : ℝ) < 2)).trans_eq (value.trans bit).symm
+  have mono := along_strictMono posterior q cells hq pos
+  have first : discarded (along posterior q 0) posterior cells = 0 := by
+    have e : along posterior q 0 = posterior := by
+      apply FiniteLaw.ext_mass
+      funext i
+      simp [along_apply]
+    rw [e, self_loss]
+  have last := ray_end_loss posterior q cells
+  have hc (i : Fin 2) : 0 < preferences i := by fin_cases i <;> norm_num [preferences]
+  have path : gapsAt (along posterior q t) posterior prediction
+      cells expansion sensor preferences candidate s =
+      gaps posterior q cells expansion sensor preferences candidate s t := rfl
+  dsimp only
+  rw [path, gaps_eq posterior q cells expansion sensor preferences candidate hq hc,
+      penalties.1, penalties.2]
+  let d := fun u => discarded (along posterior q u) posterior cells
+  change (discarded q posterior cells - d t = 0 ↔ _) ∧ (0 - d t = 0 ↔ _) ∧
+    ((discarded q posterior cells - d t) * (0 - d t) < 0 ↔ _)
+  refine ⟨?_, ?_, ?_⟩
+  · rw [sub_eq_zero, eq_comm, ← last, mono.injective.eq_iff]
+  · rw [sub_eq_zero, eq_comm, ← first, mono.injective.eq_iff]
+  · rw [← mem_reversalParameters posterior q cells _ _ t]
+    change d t ∈ Set.Ioo (min (discarded q posterior cells) 0)
+      (max (discarded q posterior cells) 0) ↔ _
+    rw [Set.mem_Ioo, min_eq_right pos.le, max_eq_left pos.le, ← first, ← last]
+    exact and_congr mono.lt_iff_lt mono.lt_iff_lt
+
+end overlap_blind
+
+namespace overlap_revealing
+
+/-- Both nonnegative gaps include the conditional entropy left by the cells. -/
+theorem noReversal (q : FiniteLaw (Fin 2)) (hq : Supported q posterior) (s : ℝ) :
+    let z := gapsAt q posterior prediction cells expansion sensor preferences candidate s
+    ¬ z.1 * z.2 < 0 := by
+  have rev : expansion = bayesReverse posterior cells (fun _ => posterior) :=
+    overlap_blind.reverseFair
+  have same : EqualLosses posterior cells := by
+    simp only [EqualLosses, pointLoss, ← rev]
+    constructor <;> intro i _ <;> fin_cases i <;>
+      norm_num [conditionalEntropy, entropy, Real.negMulLog_eq_neg, FiniteKernel.row,
+        FiniteKernel.predictive_mass, Fin.sum_univ_two, cells, expansion, posterior] <;> ring
+  have hc : Supported posterior preferences := by
+    intro i _
+    fin_cases i <;> norm_num [preferences]
+  have hb : Supported candidate (cells.predictive posterior) := by
+    intro i _
+    fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, cells, posterior]
+  obtain ⟨extra, trial, optimum⟩ :=
+    perfect_gaps posterior q cells preferences candidate s same hq hc hb
+  simp only [gapsAt, show prediction = posterior from rfl, identity₂ sensor rfl, rev,
+    trial, optimum]
+  exact not_lt_of_ge (mul_nonneg
+    (add_nonneg (conditionalEntropy_nonneg _ _) (conditionalKL_nonneg _ _ _))
+    (add_nonneg (conditionalEntropy_nonneg _ _) extra))
+
+end overlap_revealing
+
+namespace revealing_optimum
+
+theorem noReversal (q : FiniteLaw (Fin 2)) (_hq : Supported q posterior) (s : ℝ) :
+    let z := gapsAt q posterior prediction cells expansion sensor preferences candidate s
+    ¬ z.1 * z.2 < 0 := by
+  simp [gapsAt, identity₂ cells rfl, identity₂ expansion rfl,
+    FiniteKernel.predictive_identity, FiniteKernel.comp_identity_right]
+
+end revealing_optimum
+
+namespace null_cell
+
+/-- The forecast and posterior are disjoint. Only the occupied expansion
+row is needed to show that the supplied trial always ties. -/
+theorem noReversal (q : FiniteLaw (Fin 2)) (_hq : Supported q posterior) (s : ℝ) :
+    let z := gapsAt q posterior prediction cells expansion sensor preferences candidate s
+    ¬ z.1 * z.2 < 0 := by
+  have lift : expansion.predictive candidate = candidate := by
+    apply FiniteLaw.ext_mass
+    funext i
+    fin_cases i <;>
+      norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_two, candidate, expansion]
+  have reports : predictiveCost candidate (sensor.comp expansion) preferences =
+      predictiveCost (expansion.predictive candidate) sensor preferences := by
+    rw [← sub_eq_zero, predictive_gap, within_eq_zero_iff]
+    intro z hz i hi
+    apply FiniteLaw.ext_mass
+    funext y
+    revert hz hi
+    fin_cases z <;> fin_cases i <;> fin_cases y <;>
+      norm_num [candidate, expansion, sensor, FiniteKernel.row, FiniteKernel.comp,
+        Fin.sum_univ_two]
+  simp [gapsAt, identity₂ cells rfl, FiniteKernel.predictive_identity, generalized,
+    reports, lift]
+
+end null_cell
+end OntologyReplay.Tick
+end

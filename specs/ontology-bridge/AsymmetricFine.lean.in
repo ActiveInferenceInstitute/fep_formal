@@ -1,0 +1,85 @@
+noncomputable section
+namespace OntologyReplay.overlap_asymmetric.FineRoot
+
+open FEP FEP.GeneralizedInference FEP.StateResolution
+
+def x (u : ℝ) : ℝ := 27 * u ^ 5
+def w (u : ℝ) : ℝ := 54 * u ^ 6
+
+def F (u : ℝ) : ℝ := 16 * x u ^ 3 / (1 + x u + w u) ^ 2
+
+/-- Normalize the three weights relative to the middle state. -/
+def law (u : ℝ) (hu : 0 < u) : FiniteLaw (Fin 3) where
+  mass := ![x u * (1 + x u + w u)⁻¹, (1 + x u + w u)⁻¹, w u * (1 + x u + w u)⁻¹]
+  nonneg i := by
+    fin_cases i <;> norm_num [x, w] <;> positivity
+  sum_one := by
+    rw [Fin.sum_univ_three]
+    let z := (1 + x u + w u)⁻¹
+    change x u * z + z + w u * z = 1
+    rw [← add_one_mul, ← add_mul, add_comm (x u) 1]
+    exact mul_inv_cancel₀ (by unfold x w; positivity)
+
+private def counts (i j : Fin 3) : ℕ := ![![3, 3, 0], ![0, 6, 0], ![0, 2, 4]] i j
+
+-- The middle report has unnormalized mass s. The two identities match
+-- the first and last row products to the middle one.
+private theorem balances (u : ℝ)
+    (h : 52488 * u ^ 15 = 36 * u ^ 6 + 27 * u ^ 5 + 2) :
+    let s := 1 + x u / 2 + w u / 3
+    4 * x u ^ 3 = 3 * s ∧ 3 * w u ^ 5 = 2 * s ^ 2 := by
+  intro s
+  have hs : s = 26244 * u ^ 15 := by
+    dsimp only [s, x, w]
+    linarith only [h]
+  rw [hs]
+  unfold x w
+  constructor <;> ring
+
+private theorem row_products (a : FiniteLaw (Fin 3)) (x w s z : ℝ)
+    (ha : ∀ i, a i = ![x * z, z, w * z] i)
+    (hs : s = 1 + x / 2 + w / 3)
+    (hx : 4 * x ^ 3 = 3 * s) (hw : 3 * w ^ 5 = 2 * s ^ 2) (i : Fin 3) :
+    marginalProduct a prediction sensor preferences 6 counts i = (16 * x ^ 3 * z ^ 2) ^ 6 := by
+  have report (j : Fin 3) : sensor.predictive a j =
+      ![x * z / 2, s * z, w * z * (2 / 3)] j := by
+    rw [hs]
+    fin_cases j <;>
+      norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_three, ha, sensor] <;> ring
+  rw [show 16 * x ^ 3 = 12 * s by linarith only [hx]]
+  simp only [marginalProduct, Fin.prod_univ_three, report, ha]
+  fin_cases i <;> norm_num [counts, prediction, sensor, preferences]
+  · calc
+      _ = (4 * x ^ 3 * (48 * s) * z ^ 4) ^ 3 := by ring
+      _ = _ := by rw [hx]; ring
+  · ring
+  · calc
+      _ = (3 * w ^ 5 * (864 * s) * z ^ 6) ^ 2 := by ring
+      _ = _ := by rw [hw]; ring
+
+/-- Every positive solution gives the exact fine minimum and its unique
+attaining law, for any fixed past score and all competing state laws. -/
+theorem optimum (u : ℝ) (hu : 0 < u)
+    (h : 52488 * u ^ 15 = 36 * u ^ 6 + 27 * u ^ 5 + 2) (past : ℝ) :
+    minimumCost past prediction sensor preferences = past + Real.log (F u) ∧
+      ∀ b, generalized past b prediction sensor preferences = past + Real.log (F u) ↔
+        b = law u hu := by
+  obtain ⟨hx, hw⟩ := balances u h
+  have rows (i : Fin 3) :
+      marginalProduct (law u hu) prediction sensor preferences 6 counts i = F u ^ 6 := by
+    rw [F, div_eq_mul_inv, ← inv_pow]
+    exact row_products (law u hu) (x u) (w u) (1 + x u / 2 + w u / 3)
+      (1 + x u + w u)⁻¹ (fun _ => rfl) rfl hx hw i
+  have result := row_optimum past (law u hu) prediction sensor preferences 6 counts (F u ^ 6)
+    (by intro i; fin_cases i <;> norm_num [law, x, w] <;> positivity)
+    (by intro i; fin_cases i <;> norm_num [prediction])
+    (by intro i; fin_cases i <;> norm_num [preferences])
+    (by norm_num)
+    (by intro i j; fin_cases i <;> fin_cases j <;> norm_num [counts, sensor]) rows
+  have value : Real.log (F u ^ 6) / ((6 : ℕ) : ℝ) = Real.log (F u) := by
+    rw [Real.log_pow]
+    exact mul_div_cancel_left₀ _ (by norm_num)
+  simpa only [value] using result
+
+end OntologyReplay.overlap_asymmetric.FineRoot
+end

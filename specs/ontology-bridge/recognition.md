@@ -18,11 +18,11 @@ uv run --locked pytest -q -n 0 --no-cov tests/test_state_resolution.py -k 'recog
 The first command checks the products and prints JSON. The second checks
 the endpoints independently using marginal KL differences. The last
 command needs the [Lean workspace](README.md#check-the-examples-in-lean).
-It checks eleven general theorems and four distinct witness models.
+It checks 20 general theorems and four distinct witness models.
 Two partition cases become identical after replacing recognition.
 The [generator](recognition_probe.py) checks this equality before
 sharing a proof. Lean checks the six absolute scores, both minimum
-bounds and the opposite signs in each model. The test audits all 67
+bounds and the opposite signs in each model. The test audits all 76
 declarations and rejects a change admitting an endpoint tie.
 An independent reader asks Lean to check eight tables in each
 witness namespace by definitional equality, including the recognition
@@ -96,6 +96,105 @@ Indeed $d(q)$ must lie strictly between the penalties. When $M$ equals
 the smaller penalty there can be a tie at the maximum, and no reversal.
 The theorem concerns real laws. A rational value of $\exp(Dd)$ need
 not come from a rational law on the path.
+
+## Locate both ties along one segment
+
+Move recognition from the posterior to a fixed supported law $w$.
+Write $q_a=(1-a)p+aw$ for $0\le a\le1$ and $D_*=d(w)$.
+The [mixture identity](Sensitivity.lean.in) gives, for $0<s<a$,
+
+$$
+d(q_s)\le (s/a)d(q_a).
+$$
+
+Equality of the forward and recovered laws at any positive parameter is
+equivalent to recovery at $w$. Thus if $D_*=0$, the loss is identically
+zero. Otherwise it is positive at every positive parameter and increases
+strictly. Continuity now gives a unique parameter for each loss in
+$[0,D_*]$. This conclusion uses no assumption of full support.
+
+Let $l=\min(x,y)$ and $h=\max(x,y)$. The [interval theorem](Reversal.lean.in)
+gives the complete set where the two gaps have opposite signs.
+
+| Condition | Parameters | Endpoints |
+| --- | --- | --- |
+| $x=y$ or $D_*\le l$ | Empty | A tie cannot reverse a ranking |
+| $l<h\le D_*$ | $(a_l,a_h)$ | $d(q_{a_l})=l$ and $d(q_{a_h})=h$ |
+| $l<D_*<h$ | $(a_l,1]$ | The larger penalty is never reached |
+
+In the middle case $a_h=1$ precisely when $h=D_*$. The final point
+then ties. Every nonempty interval contains a rational parameter strictly
+between zero and one. For rational $p$ and $w$ the resulting law is
+rational too. This gives a rational witness without requiring any
+particular intermediate value of the loss to have a rational preimage.
+
+### Which parameters change the choice?
+
+Choose $w$ as the first maximizing point in zero-based state order.
+Each pair below encloses one unique tie strictly between its entries.
+For example, `partition-predictive` has its trial tie just above
+$0.71240719$. It shares the optimized tie with the other partition
+experiments because they share a future model. The trial has changed.
+
+| Experiment | State | Trial tie | Optimized tie |
+| --- | --- | --- | --- |
+| `partition-posterior` | 0 | (0.48670216, 0.48670217) | (0.79870888, 0.79870889) |
+| `partition-mismatch` | 0 | (0.48670216, 0.48670217) | (0.79870888, 0.79870889) |
+| `partition-predictive` | 0 | (0.71240719, 0.71240720) | (0.79870888, 0.79870889) |
+| `overlap-asymmetric` | 1 | (0.39042005, 0.39042006) | (0.39292348, 0.39292349) |
+
+In these rows the trial favors grouping and the independently optimized
+models favor the fine resolution strictly between the ties. In
+`overlap-blind`, the direction reverses. The minimum ties at $0$, the
+trial at $1$, and every interior parameter gives a reversal. The three
+other experiments have none, even off this segment. The [boundary
+proofs](EdgeCases.lean.in) keep the distinct posterior and prediction
+of `null-cell`.
+
+### Check the numerical bounds in Lean
+
+The [search](crossings.py) uses rational bounds on logarithms and
+bisection on a grid of $10^8$ intervals. It reports `unresolved` when
+the available bounds cannot decide a comparison. The [independent
+test](../../tests/test_recognition_crossings.py) checks the enclosing
+intervals and finds 219 strict reversals across the eight grids
+$a=k/128$, $0\le k\le128$. Only one grid point lies in the asymmetric
+interval. A count alone could miss a wrong endpoint.
+
+The [Lean generator](tick_probe.py) takes the proposed endpoints and
+checks them by a different calculation. Write $F(u)=u\log u$, with
+$F(0)=0$. For the partition and asymmetric paths, respectively, the
+[loss identities](RayFormula.lean.in) are
+
+$$
+\begin{aligned}
+4d(q_a)&=F(1+3a)+F(1-a)-2F(1+a),\\
+8d(q_a)&=2F(1+3a)+6F(1-a)-3F(1+a/3)-5F(1-a/5).
+\end{aligned}
+$$
+
+Lean checks the trial penalties from the two absolute future scores
+and uses the [algebraic minima](optima.md) for $y$. To enclose each
+positive logarithm, [reduce its argument](LogRange.lean.in) by powers
+of $9/8$ after taking a reciprocal when needed. For the remaining
+argument $(1+z)/(1-z)$, use twice the first five odd powers divided
+by their exponents. The remaining sum lies between zero and
+$2z^{11}/(1-z^2)$. Four strict comparisons then suffice for
+[`Bracketed`](CrossingBand.lean.in), which names the two zero sets
+and the strict sign change for every parameter and common surprisal.
+
+From the prepared checkout, print the search results and proof source,
+then compile the independent consumer. Its negative control moves one
+bracket by $10^{-8}$ and recomputes all its logarithm bounds. Lean must
+reject the false comparison. The checked claims concern these inputs
+and intervals. The Python search algorithm remains outside the proof.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.crossings
+uv run --locked python -m specs.ontology-bridge.tick_probe
+uv run --locked pytest -q -n 0 --no-cov tests/test_recognition_crossings.py
+uv run --locked pytest -q -n 0 --no-cov tests/test_state_resolution.py -k crossing
+```
 
 ## Check the witnesses
 

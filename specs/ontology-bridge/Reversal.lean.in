@@ -1,0 +1,163 @@
+/-!
+# Strict reversals along a supported recognition segment
+
+The two future penalties need not be ordered. Only a strict change of sign
+counts, so a crossing at the final parameter and a reversal there differ.
+-/
+
+noncomputable section
+namespace OntologyReplay.Recognition
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution
+
+variable {S Z Y : Type*} [Fintype S] [Fintype Z] [Fintype Y]
+
+/-- The parameters whose loss lies strictly between the two penalties. -/
+def reversalParameters (p q : FiniteLaw S) (C : FiniteKernel S Z) (x y : ℝ) :
+    Set (Set.Icc (0 : ℝ) 1) :=
+  {t | discarded (along p q t) p C ∈ Set.Ioo (min x y) (max x y)}
+
+/-- Either penalty can give the negative gap. A zero gap is excluded. -/
+theorem mem_reversalParameters (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (x y : ℝ) (t : Set.Icc (0 : ℝ) 1) :
+    t ∈ reversalParameters p q C x y ↔
+      (x - discarded (along p q t) p C) * (y - discarded (along p q t) p C) < 0 := by
+  rw [reversalParameters, Set.mem_ofPred_eq, Set.Ioo_min_max, Set.uIoo_eq_union, mul_neg_iff]
+  simp only [Set.mem_union, Set.mem_Ioo, sub_neg, sub_pos]
+  tauto
+
+private theorem ray_end_loss (p q : FiniteLaw S) (C : FiniteKernel S Z) :
+    discarded (along p q 1) p C = discarded q p C := by
+  have e : along p q 1 = q := by
+    apply FiniteLaw.ext_mass
+    funext i
+    simp [along_apply]
+  rw [e]
+
+private theorem loss_le_end (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (t : Set.Icc (0 : ℝ) 1) :
+    discarded (along p q t) p C ≤ discarded q p C := by
+  rcases lt_or_eq_of_le (show 0 ≤ discarded q p C from conditionalKL_nonneg _ _ _) with pos | eq
+  · have h := (along_strictMono p q C hq pos).monotone (show t ≤ 1 from t.property.2)
+    exact h.trans_eq (ray_end_loss p q C)
+  rw [← eq]
+  rcases lt_or_eq_of_le t.property.1 with ht | ht
+  · exact ((along_zero_iff p q C hq t ht).mpr eq.symm).le
+  have e : along p q t = p := by
+    apply FiniteLaw.ext_mass
+    funext i
+    simp [along_apply, ← ht]
+  rw [e, self_loss]
+
+/-- Complete classification on the closed segment. When the upper penalty
+is reached, the second crossing is excluded even if it is the endpoint.
+When it exceeds the endpoint loss, the final parameter is included. -/
+theorem reversal_parameter_cases (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    let l := min x y
+    let h := max x y
+    let D := discarded q p C
+    let U := reversalParameters p q C x y
+    ((x = y ∨ D ≤ l) ∧ U = ∅) ∨
+    ((l < h ∧ h ≤ D) ∧ ∃ a b : Set.Icc (0 : ℝ) 1, a < b ∧
+      discarded (along p q a) p C = l ∧ discarded (along p q b) p C = h ∧
+      (b = 1 ↔ h = D) ∧ U = Set.Ioo a b) ∨
+    ((l < D ∧ D < h) ∧ ∃ a : Set.Icc (0 : ℝ) 1, a < 1 ∧
+      discarded (along p q a) p C = l ∧ U = Set.Ioc a 1) := by
+  intro l h D U
+  by_cases stop : x = y ∨ D ≤ l
+  · refine .inl ⟨stop, Set.eq_empty_of_forall_notMem ?_⟩
+    intro t ht
+    exact stop.elim (min_lt_max.mp (ht.1.trans ht.2)) fun small =>
+      ht.1.not_ge ((loss_le_end p q C hq t).trans small)
+  obtain ⟨ne, large⟩ := not_or.mp stop
+  have sep : l < h := min_lt_max.mpr ne
+  have low : 0 ≤ l := le_min hx hy
+  have reach : l < D := lt_of_not_ge large
+  have pos : 0 < D := low.trans_lt reach
+  have mono := along_strictMono p q C hq pos
+  rcases le_or_gt h D with top | top
+  · obtain ⟨a, b, hab, ha, hb, band⟩ := strict_band p q C hq l h low sep top
+    refine .inr (.inl ⟨⟨sep, top⟩, a, b, hab, ha, hb, ?_, Set.ext ?_⟩)
+    · constructor
+      · rintro rfl
+        exact hb.symm.trans (ray_end_loss p q C)
+      · intro he
+        exact mono.injective (hb.trans (he.trans (ray_end_loss p q C).symm))
+    · intro t
+      have ht := band t
+      rw [sub_neg, sub_pos] at ht
+      exact ht
+  · obtain ⟨a, ha, _⟩ := unique_crossing p q C hq pos l ⟨low, reach.le⟩
+    have last : a < 1 := by
+      apply mono.lt_iff_lt.mp
+      rw [ha, ray_end_loss]
+      exact reach
+    refine .inr (.inr ⟨⟨reach, top⟩, a, last, ha, Set.ext ?_⟩)
+    intro t
+    change (l < discarded (along p q t) p C ∧ discarded (along p q t) p C < h) ↔
+      a < t ∧ t ≤ 1
+    rw [← ha]
+    exact and_congr mono.lt_iff_lt
+      (iff_of_true ((loss_le_end p q C hq t).trans_lt top) t.property.2)
+
+/-- A rational parameter strictly inside the segment suffices whenever a
+reversal is possible. The loss at that parameter is not prescribed. -/
+theorem rational_reversal_iff (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (∃ r : ℚ, ∃ hr : (r : ℝ) ∈ Set.Ioo 0 1,
+      (⟨r, Set.mem_Icc_of_Ioo hr⟩ : Set.Icc (0 : ℝ) 1) ∈ reversalParameters p q C x y) ↔
+      x ≠ y ∧ min x y < discarded q p C := by
+  constructor
+  · rintro ⟨r, hr, ht⟩
+    exact ⟨min_lt_max.mp (ht.1.trans ht.2), ht.1.trans_le (loss_le_end p q C hq _)⟩
+  · rintro ⟨ne, reach⟩
+    have sep := lt_min (min_lt_max.mpr ne) reach
+    obtain ⟨a, b, hab, _, _, band⟩ :=
+      strict_band p q C hq _ _ (le_min hx hy) sep (min_le_right _ _)
+    obtain ⟨r, ha, hb⟩ := exists_rat_btwn (show a.val < b.val from hab)
+    have hr : (r : ℝ) ∈ Set.Ioo 0 1 := ⟨a.property.1.trans_lt ha, hb.trans_le b.property.2⟩
+    let t : Set.Icc (0 : ℝ) 1 := ⟨r, Set.mem_Icc_of_Ioo hr⟩
+    have signs := (band t).mpr ⟨ha, hb⟩
+    exact ⟨r, hr, sub_neg.mp signs.1, (sub_pos.mp signs.2).trans_le (min_le_left _ _)⟩
+
+/-- For the supplied cell trial and the independently optimized costs,
+the same set and rational criterion apply to the grouped-minus-fine gaps.
+The observed posterior and the future prediction may differ. -/
+theorem cost_reversals_along (p q r : FiniteLaw S) (C : FiniteKernel S Z)
+    (f : Z → FiniteLaw S) (A : FiniteKernel S Y) (c : FiniteLaw Y)
+    (b : FiniteLaw Z) (surprise : ℝ) (hq : Supported q p)
+    (hb : ∀ z, b z ≠ 0 → 0 < C.predictive r z)
+    (hc : ∀ y, A.predictive r y ≠ 0 → 0 < c y) :
+    let t := C.predictive r
+    let R := bayesReverse r C f
+    let x := within b R A + discarded b t R
+    let y := futureLoss t R A c
+    let U := {u : Set.Icc (0 : ℝ) 1 |
+      let w := along p q u
+      let vf := observed w p surprise
+      let vc := observed (C.predictive w) (C.predictive p) surprise
+      (generalized vc b t (A.comp R) c - generalized vf (R.predictive b) r A c) *
+        (minimumCost vc t (A.comp R) c - minimumCost vf r A c) < 0}
+    U = reversalParameters p q C x y ∧ 0 ≤ x ∧ 0 ≤ y ∧
+      ((∃ s : ℚ, ∃ hs : (s : ℝ) ∈ Set.Ioo 0 1,
+        (⟨s, Set.mem_Icc_of_Ioo hs⟩ : Set.Icc (0 : ℝ) 1) ∈ U) ↔
+        x ≠ y ∧ min x y < discarded q p C) := by
+  intro t R x y U
+  have eq : U = reversalParameters p q C x y := by
+    apply Set.ext
+    intro u
+    change _ ↔ discarded (along p q u) p C ∈ Set.Ioo (min x y) (max x y)
+    rw [Set.Ioo_min_max, Set.uIoo_eq_union]
+    exact reversal_iff (along p q u) p r C f A c b surprise (along_supported p q hq u) hb hc
+  have hx : 0 ≤ x := add_nonneg (within_nonneg _ _ _) (conditionalKL_nonneg _ _ _)
+  have hy : 0 ≤ y := by
+    apply futureLoss_nonneg
+    rw [show R.predictive t = r from bayesReverse_recovers r C f]
+    exact hc
+  refine ⟨eq, hx, hy, ?_⟩
+  rw [eq]
+  exact rational_reversal_iff p q C hq x y hx hy
+
+end OntologyReplay.Recognition
+end

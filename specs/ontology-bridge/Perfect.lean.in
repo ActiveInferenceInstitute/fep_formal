@@ -14,9 +14,6 @@ open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution FEP.Generali
 
 variable {S Z : Type*} [Fintype S] [Fintype Z]
 
-private theorem self (p : FiniteLaw S) : Supported p p :=
-  fun i hi => lt_of_le_of_ne (p.nonneg i) hi.symm
-
 private theorem mean_entropy (t : FiniteLaw Z) (R : FiniteKernel Z S) (d : ℝ)
     (rows : ∀ z, 0 < t z → entropy (R.row z) = d) :
     conditionalEntropy t R = d := by
@@ -25,7 +22,7 @@ private theorem mean_entropy (t : FiniteLaw Z) (R : FiniteKernel Z S) (d : ℝ)
       refine Finset.sum_congr rfl fun z _ => ?_
       by_cases hz : t z = 0
       · rw [hz, zero_mul, zero_mul]
-      rw [rows z (self t z hz)]
+      rw [rows z (self_supported t z hz)]
     _ = d := by rw [← Finset.sum_mul, t.sum_one, one_mul]
 
 variable [DecidableEq S]
@@ -50,9 +47,9 @@ theorem forecast_bound (t : FiniteLaw Z) (R : FiniteKernel Z S) :
   intro p h y
   have fine : minimumCost 0 p FiniteKernel.identity p = 0 := by
     obtain ⟨a, _, _, value, best⟩ := attained 0 p FiniteKernel.identity p
-      (by rw [FiniteKernel.predictive_identity]; exact self p)
+      (by rw [FiniteKernel.predictive_identity]; exact self_supported p)
     rw [value]
-    refine le_antisymm ((best p (self p)).trans ?_) ?_
+    refine le_antisymm ((best p (self_supported p)).trans ?_) ?_
     · simp only [generalized, predictiveCost, FiniteKernel.predictive_identity, finiteKL_self,
         conditionalEntropy, identity_entropy, mul_zero, Finset.sum_const_zero, add_zero, le_refl]
     · exact add_nonneg (add_nonneg le_rfl (finiteKL_nonneg _ _))
@@ -64,12 +61,12 @@ theorem forecast_bound (t : FiniteLaw Z) (R : FiniteKernel Z S) :
   have score : generalized 0 t t R p = h := by
     rw [generalized, predictiveCost, finiteKL_self, show R.predictive t = p from rfl,
       finiteKL_self, zero_add, zero_add, zero_add]
-  obtain ⟨a, _, _, value, best⟩ := attained 0 t R p (self p)
-  have top := best t (self t)
+  obtain ⟨a, _, _, value, best⟩ := attained 0 t R p (self_supported p)
+  have top := best t (self_supported t)
   refine ⟨by rw [cell, value, ← score]; exact top, ?_⟩
   constructor
   · intro eq
-    have fixed := minimizer_is_fixed_point 0 t t R p (self t) (self p) (by
+    have fixed := minimizer_is_fixed_point 0 t t R p (self_supported t) (self_supported p) (by
       rw [score, ← eq, cell, value]
       exact best)
     let e := fun z => 1 * rowCost R p (R.predictive t) z
@@ -86,7 +83,7 @@ theorem forecast_bound (t : FiniteLaw Z) (R : FiniteKernel Z S) :
     exact (same z hz).trans (mean_entropy t R k same).symm
   · intro rows
     exact le_antisymm (by rw [cell, value, ← score]; exact top)
-      (cell_bound t R p (self p) h rows)
+      (cell_bound t R p (self_supported p) h rows)
 
 /-- Two finite checks, one indexed by states and one by cells. A zero
 state or cell carries no condition. Neither list need be uniform in mass. -/
@@ -114,14 +111,13 @@ theorem forecast_iff (p : FiniteLaw S) (C : FiniteKernel S Z) :
   constructor
   · intro all
     have avg : h = ∑ i, p i * pointLoss p C i := by
-      have a := loss_add_entropy p p C (self p)
-      rw [discarded, ← finiteKL_gap_eq_posterior p p C (self p),
-        finiteKL_self, finiteKL_self, sub_self, zero_add] at a
+      have a := loss_add_entropy p p C (self_supported p)
+      rw [self_loss, zero_add] at a
       exact a
     have pos (i : S) (_ : i ∈ Finset.univ) : 0 ≤ p i * (y - pointLoss p C i) := by
       by_cases hi : p i = 0
       · rw [hi, zero_mul]
-      exact mul_nonneg (p.nonneg i) (sub_nonneg.mpr (all i (self p i hi)))
+      exact mul_nonneg (p.nonneg i) (sub_nonneg.mpr (all i (self_supported p i hi)))
     have diff : ∑ i, p i * (y - pointLoss p C i) = y - h := by
       simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, p.sum_one, one_mul, avg]
     have yh : y = h := le_antisymm bound.1 (sub_nonneg.mp (diff ▸ Finset.sum_nonneg pos))
@@ -186,12 +182,12 @@ theorem perfect_iff (p : FiniteLaw S) (C : FiniteKernel S Z) (surprise : ℝ) :
     apply (forecast_iff p C).mp
     intro i hi
     obtain ⟨hq, value⟩ := point p C i hi
-    have order := sub_nonneg.mpr (all p (self p) _ hq)
+    have order := sub_nonneg.mpr (all p (self_supported p) _ hq)
     rw [minimumCost_gap _ p p C (fun _ => p) _ p surprise hq
-      (by rw [FiniteKernel.predictive_identity]; exact self p), value] at order
+      (by rw [FiniteKernel.predictive_identity]; exact self_supported p), value] at order
     exact sub_nonneg.mp order
   · rintro ⟨points, rows⟩ c hc q hq
-    obtain ⟨positive, _, value⟩ := perfect_gaps p q C c t surprise ⟨points, rows⟩ hq hc (self t)
+    obtain ⟨positive, _, value⟩ := perfect_gaps p q C c t surprise ⟨points, rows⟩ hq hc (self_supported t)
     apply sub_nonneg.mp
     rw [value]
     exact add_nonneg (conditionalEntropy_nonneg _ _) positive

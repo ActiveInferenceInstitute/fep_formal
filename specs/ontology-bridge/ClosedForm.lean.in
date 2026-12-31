@@ -140,16 +140,8 @@ theorem constant_product {S Y : Type} [Fintype S] [Fintype Y]
     (hD : 0 < D) (hm : ∀ i j, (m i j : ℝ) = D * A i j)
     (eq : ∀ i, marginalProduct a r A c D m i = L) :
     generalized past b r A c = past + Real.log L / D +
-      finiteKL b a + finiteKL (A.predictive b) (A.predictive a) := by
-  have rows : marginalCost a r A c = fun _ => Real.log L / D := by
-    funext i
-    have proof := (marginalProduct_spec a r A c D m hm
-      (fun j => iff_of_true (ha j) (hr j)) (fun j _ => hc j) i (hr i)).2
-    rw [eq i] at proof
-    exact (eq_div_iff (by positivity : (D : ℝ) ≠ 0)).mpr (by rw [mul_comm, ← proof])
-  rw [generalized_expansion past b a r A c (fun i _ => hr i)
-        (fun i _ => ha i) (fun j _ => hc j),
-      rows, expectation, ← Finset.sum_mul, b.sum_one, one_mul]
+      finiteKL b a + finiteKL (A.predictive b) (A.predictive a) :=
+  marginal_profile past b a r A c D m L ha hr hc hD hm eq
 
 private theorem cellSensor : sensor.comp expansion = expansion := by
   apply FiniteKernel.ext_mass

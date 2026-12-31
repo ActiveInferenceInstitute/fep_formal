@@ -15,6 +15,11 @@ next to a separate formal interpretation, related topic IDs and the full
 qualified declaration names. A topic ID gives reading context. Only the
 listed declarations supply mathematical statements.
 
+For a lookup on another machine, download the exchange and trace together
+from the map. The [offline reader](portable.md) needs a separately trusted
+trace digest and Python 3.11 or newer. It returns the exact source statement,
+enclosing variables and provenance without importing the project.
+
 ```sh
 fep-formal methods ontology term-epistemic-value
 fep-formal methods ontology fep-041
@@ -353,6 +358,13 @@ attainable. Reversal is possible precisely when $x$ and $y$ differ
 and the smaller penalty is strictly below $M$. The [recognition guide](recognition.md)
 gives rational witnesses in five of the eight experiments, identifies
 the exact endpoint ties and derives a two-part test for perfect reports.
+
+To locate each switch, move from the posterior toward a maximizing
+state. The [crossing intervals](recognition.md#locate-both-ties-along-one-segment)
+separate the trial tie from the optimum tie, even in the narrow
+asymmetric example. The [algebraic solutions](optima.md) give unique
+minimizing laws for the partition and asymmetric models and bound the
+corresponding positive factors to 27 decimal places.
 
 #### Two reversals that persist for all positive preferences
 
@@ -702,10 +714,14 @@ other direction, run the producer in the ontology checkout using its own
 [installation instructions](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology).
 
 ```sh
-.venv/bin/python -m scripts.formal_exchange --check ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
+work="$(mktemp -d)" || exit 1
+.venv/bin/python -B -X pycache_prefix="$work/cache" -m scripts.formal_exchange --check \
+  ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
 ```
 
-The comparison is read-only. For a deliberate update, emit a new file
+The fresh cache prefix excludes preexisting Python bytecode. Record the
+ontology revision and keep its checkout unchanged during comparison.
+For a deliberate update, emit a new file
 with the ontology producer, review the source and definition changes,
 then replace the fixture with those exact bytes. Review the assignments,
 GNN matches and the Lean statements including their owners and enclosing
@@ -838,6 +854,12 @@ on another report. A fourth negative control swaps two preferences
 without changing the proof that pooling preserves them. Lean must reject
 that step. The independent arithmetic replay checks the signed component
 certificates and posterior lists.
+
+The same suite runs separate consumers for [exact minima](optima.md),
+[recognition and its crossings](recognition.md) and the [common report
+law](reference.md). Each has its own list of qualified declarations.
+These example proofs are outside the 74 declarations selected by the
+ontology link policy. They leave the catalog maturity decisions intact.
 
 ## Attribution
 

@@ -1,0 +1,140 @@
+/-!
+# Exact optimized penalties at the reviewed inputs
+
+Existence of each root is unconditional. The interval bounds isolate
+solutions to the equations used by the row-product certificates. The
+minimum gaps below are future penalties, before subtracting lost
+recognition information.
+-/
+
+noncomputable section
+namespace OntologyReplay
+
+private theorem band_of_factor {D : ℕ} {a b r y : ℝ}
+    (hD : 0 < D) (ha : 0 < a) (hx : y = Real.log r / D)
+    (lo : a ≤ r) (hi : r ≤ b) : LogBand D y a b := by
+  have hr := ha.trans_le lo
+  have h : 0 < (D : ℝ) := by exact_mod_cast hD
+  have value : (D : ℝ) * y = Real.log r := by rw [hx, mul_div_cancel₀ _ h.ne']
+  refine ⟨h, ha, hr.trans_le hi, ?_, ?_⟩
+  · rw [value]
+    exact Real.log_le_log ha lo
+  · rw [value]
+    exact Real.log_le_log hr hi
+
+end OntologyReplay
+
+namespace OntologyReplay.partition_posterior.Algebra
+
+/-- The same penalty applies to all three partition records. Only their
+recognition or candidate law changes. -/
+theorem certified :
+    ∃ z : ℝ, z ∈ Set.Ioo (812198440869924696939737855655 / 10 ^ 30)
+      (812198440869924696939737855656 / 10 ^ 30) ∧
+      4 * z ^ 4 + 2 * z ^ 3 = z + 2 ∧
+      minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+        minimumCost 0 prediction sensor preferences =
+          Real.log (S z ^ 4 / (2 * (z + 2) ^ 2)) / 2 := by
+  obtain ⟨z, hz, root⟩ := Roots.partition_root
+  exact ⟨z, hz, root, minimum_gap z (lt_trans (by norm_num) hz.1) root⟩
+
+/-- An independent 27-place enclosure of exp(2y), where y is the
+optimized future penalty. Use opposite ends for numerator and denominator. -/
+theorem penalty_band :
+    LogBand 2 (minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+      minimumCost 0 prediction sensor preferences)
+      (2360352651103868096925025989 / 10 ^ 27) (2360352651103868096925025990 / 10 ^ 27) := by
+  obtain ⟨z, hz, _, eq⟩ := certified
+  let a : ℝ := 812198440869924696939737855655 / 10 ^ 30
+  let b : ℝ := 812198440869924696939737855656 / 10 ^ 30
+  have ha : 0 < a := by norm_num [a]
+  have hl : a ≤ z := hz.1.le
+  have hh : z ≤ b := hz.2.le
+  have hp : 0 < z := ha.trans_le hl
+  have hb := hp.trans_le hh
+  refine band_of_factor (by decide) (by norm_num) eq ?_ ?_
+  · apply le_trans (b := S a ^ 4 / (2 * (b + 2) ^ 2))
+    · norm_num [S, a, b]
+    unfold S
+    gcongr
+  · apply le_trans (b := S b ^ 4 / (2 * (a + 2) ^ 2))
+    · unfold S
+      gcongr
+    norm_num [S, a, b]
+
+end OntologyReplay.partition_posterior.Algebra
+namespace OntologyReplay.overlap_asymmetric
+
+/-- The coarse and fine optimizations have different algebraic parameters. -/
+theorem minimum_gap (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (hv1 : v < 1)
+    (fine : 52488 * u ^ 15 = 36 * u ^ 6 + 27 * u ^ 5 + 2)
+    (coarse : 5 ^ 5 * 7 ^ 7 * v ^ 20 * (7 + 3 * v) ^ 3 =
+      2 ^ 13 * 3 ^ 20 * (1 - v) ^ 23) :
+    minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+        minimumCost 0 prediction sensor preferences =
+      Real.log (CellRoot.C v / FineRoot.F u ^ 3) / 3 := by
+  have hf : 0 < FineRoot.F u := by
+    unfold FineRoot.F FineRoot.x FineRoot.w
+    positivity
+  have hc : 0 < CellRoot.C v := by
+    unfold CellRoot.C
+    positivity
+  rw [(CellRoot.optimum 0 v hv hv1 coarse).1, (FineRoot.optimum u hu fine 0).1,
+    Real.log_div hc.ne' (pow_pos hf _).ne', Real.log_pow, Real.log_pow]
+  push_cast
+  ring
+
+/-- Both roots are strictly inside checkable rational brackets. -/
+theorem certified :
+    ∃ u v : ℝ,
+      u ∈ Set.Ioo (530977063893708400208394451277 / 10 ^ 30)
+        (530977063893708400208394451278 / 10 ^ 30) ∧
+      v ∈ Set.Ioo (509354087344991832668154347906 / 10 ^ 30)
+        (509354087344991832668154347907 / 10 ^ 30) ∧
+      52488 * u ^ 15 = 36 * u ^ 6 + 27 * u ^ 5 + 2 ∧
+      5 ^ 5 * 7 ^ 7 * v ^ 20 * (7 + 3 * v) ^ 3 = 2 ^ 13 * 3 ^ 20 * (1 - v) ^ 23 ∧
+      minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+        minimumCost 0 prediction sensor preferences =
+          Real.log (CellRoot.C v / FineRoot.F u ^ 3) / 3 := by
+  obtain ⟨u, hu, fine⟩ := Roots.fine_root
+  obtain ⟨v, hv, coarse⟩ := Roots.cell_root
+  exact ⟨u, v, hu, hv, fine, coarse, minimum_gap u v (lt_trans (by norm_num) hu.1)
+    (lt_trans (by norm_num) hv.1) (lt_trans hv.2 (by norm_num)) fine coarse⟩
+
+/-- An independent 27-place enclosure of exp(3y). Monotonicity of
+the full quotient is unnecessary. Each occurrence is bounded according to
+whether it is in the numerator or denominator. -/
+theorem penalty_band :
+    LogBand 3 (minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+      minimumCost 0 prediction sensor preferences)
+      (1778236494201096822288059532 / 10 ^ 27) (1778236494201096822288059533 / 10 ^ 27) := by
+  obtain ⟨u, v, hu, hv, _, _, eq⟩ := certified
+  let a : ℝ := 530977063893708400208394451277 / 10 ^ 30
+  let b : ℝ := 530977063893708400208394451278 / 10 ^ 30
+  let d : ℝ := 509354087344991832668154347906 / 10 ^ 30
+  let e : ℝ := 509354087344991832668154347907 / 10 ^ 30
+  have ha : 0 < a := by norm_num [a]
+  have hd : 0 < d := by norm_num [d]
+  have hau : a ≤ u := hu.1.le
+  have hub : u ≤ b := hu.2.le
+  have hdv : d ≤ v := hv.1.le
+  have hve : v ≤ e := hv.2.le
+  have hp := ha.trans_le hau
+  have hq := hd.trans_le hdv
+  have hb := hp.trans_le hub
+  have he := hq.trans_le hve
+  let f := fun x y : ℝ => 16 * (27 * x ^ 5) ^ 3 / (1 + 27 * y ^ 5 + 54 * y ^ 6) ^ 2
+  refine band_of_factor (by decide) (by norm_num) eq ?_ ?_
+  · apply le_trans (b := CellRoot.C d / f b a ^ 3)
+    · norm_num [CellRoot.C, f, a, b, d]
+    unfold CellRoot.C FineRoot.F FineRoot.x FineRoot.w
+    dsimp only [f]
+    gcongr
+  · apply le_trans (b := CellRoot.C e / f a b ^ 3)
+    · unfold CellRoot.C FineRoot.F FineRoot.x FineRoot.w
+      dsimp only [f]
+      gcongr
+    norm_num [CellRoot.C, f, a, b, e]
+
+end OntologyReplay.overlap_asymmetric
+end

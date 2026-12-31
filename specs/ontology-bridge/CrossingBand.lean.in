@@ -1,0 +1,101 @@
+/-!
+# From four strict tests to the full interval of reversals
+
+The observed posterior and prediction coincide in the examples here.
+The common surprise can be arbitrary. Both models optimize independently.
+-/
+
+noncomputable section
+namespace OntologyReplay.Tick
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution OntologyReplay.Recognition
+
+variable {X Z Y : Type*} [Fintype X] [Fintype Z] [Fintype Y]
+
+abbrev Parameter := Set.Icc (0 : ℝ) 1
+
+def tick (n : ℕ) (h : n ≤ 10 ^ 8) : Parameter :=
+  ⟨n / 10 ^ 8, by positivity, (div_le_one (by norm_num)).mpr (by exact_mod_cast h)⟩
+
+def fixed (p : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z) : ℝ :=
+  generalized 0 b (C.predictive p) (A.comp R) c - generalized 0 (R.predictive b) p A c
+
+def best (p : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) : ℝ :=
+  minimumCost 0 (C.predictive p) (A.comp R) c - minimumCost 0 p A c
+
+/-- Grouped minus fine scores at recognition law w. The observed posterior p
+and the future prediction r may have different supports. -/
+def gapsAt (w p r : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z) (s : ℝ) : ℝ × ℝ :=
+  let vc := observed (C.predictive w) (C.predictive p) s
+  let vf := observed w p s
+  (generalized vc b (C.predictive r) (A.comp R) c - generalized vf (R.predictive b) r A c,
+   minimumCost vc (C.predictive r) (A.comp R) c - minimumCost vf r A c)
+
+/-- The two grouped-minus-fine differences, including the observed score. -/
+def gaps (p q : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z)
+    (s : ℝ) (t : Parameter) : ℝ × ℝ :=
+  gapsAt (along p q t) p p C R A c b s
+
+private theorem gaps_eq (p q : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z)
+    (hq : Supported q p) (hc : ∀ j, 0 < c j) (s : ℝ) (t : Parameter) :
+    gaps p q C R A c b s t =
+      (fixed p C R A c b - discarded (along p q t) p C,
+       best p C R A c - discarded (along p q t) p C) := by
+  have e := observed_gap (along p q t) p C (along_supported p q hq t) s
+  unfold gaps gapsAt fixed best generalized
+  refine Prod.ext ?_ ?_
+  · dsimp only
+    linarith only [e]
+  · dsimp only
+    rw [minimumCost_shift _ _ _ _ (fun j _ => hc j),
+        minimumCost_shift (observed (along p q t) p s) _ _ _ (fun j _ => hc j)]
+    linarith only [e]
+
+/-- Both crossings are unique, strictly inside the supplied brackets.
+The gaps have opposite signs precisely between the two ties. -/
+def Bracketed (p q : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z)
+    (l₁ h₁ l₂ h₂ : Parameter) : Prop :=
+  ∃ u v : Parameter, u ∈ Set.Ioo l₁ h₁ ∧ v ∈ Set.Ioo l₂ h₂ ∧ u < v ∧
+    ∀ (s : ℝ) (t : Parameter),
+      let z := gaps p q C R A c b s t
+      (z.1 = 0 ↔ t = u) ∧ (z.2 = 0 ↔ t = v) ∧
+      (z.1 * z.2 < 0 ↔ u < t ∧ t < v)
+
+theorem certify (p q : FiniteLaw X) (C : FiniteKernel X Z) (R : FiniteKernel Z X)
+    (A : FiniteKernel X Y) (c : FiniteLaw Y) (b : FiniteLaw Z)
+    (l₁ h₁ l₂ h₂ : Parameter) (hq : Supported q p) (hc : ∀ j, 0 < c j)
+    (order : h₁ ≤ l₂)
+    (first : fixed p C R A c b ∈
+      Set.Ioo (discarded (along p q l₁) p C) (discarded (along p q h₁) p C))
+    (second : best p C R A c ∈
+      Set.Ioo (discarded (along p q l₂) p C) (discarded (along p q h₂) p C)) :
+    Bracketed p q C R A c b l₁ h₁ l₂ h₂ := by
+  let x := fixed p C R A c b
+  let y := best p C R A c
+  have hx : 0 < x := lt_of_le_of_lt (conditionalKL_nonneg _ _ _) first.1
+  have pos := hx.trans (first.2.trans_le (loss_le_end p q C hq h₁))
+  have mono := along_strictMono p q C hq pos
+  have xy : x < y := first.2.trans (lt_of_le_of_lt (mono.monotone order) second.1)
+  have hy : y ≤ discarded q p C := second.2.le.trans (loss_le_end p q C hq h₂)
+  obtain ⟨u, v, uv, hu, hv, band⟩ := strict_band p q C hq x y hx.le xy hy
+  refine ⟨u, v, ?_, ?_, uv, ?_⟩
+  · exact ⟨mono.lt_iff_lt.mp (first.1.trans_eq hu.symm), mono.lt_iff_lt.mp (hu.trans_lt first.2)⟩
+  · exact ⟨mono.lt_iff_lt.mp (second.1.trans_eq hv.symm), mono.lt_iff_lt.mp (hv.trans_lt second.2)⟩
+  intro s t
+  dsimp only
+  rw [gaps_eq p q C R A c b hq hc]
+  change (x - _ = 0 ↔ _) ∧ (y - _ = 0 ↔ _) ∧ ((x - _) * (y - _) < 0 ↔ _)
+  refine ⟨?_, ?_, ?_⟩
+  · rw [sub_eq_zero, eq_comm, ← hu, mono.injective.eq_iff]
+  · rw [sub_eq_zero, eq_comm, ← hv, mono.injective.eq_iff]
+  · rw [mul_neg_iff, ← band t]
+    exact or_iff_right (fun h => (xy.trans (sub_neg.mp h.2)).not_ge (sub_pos.mp h.1).le)
+
+end OntologyReplay.Tick
+end

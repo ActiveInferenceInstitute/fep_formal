@@ -1,0 +1,42 @@
+/-!
+# Existence certificates for the optimal laws
+
+Each equation uses real arithmetic. The bounds below are exact rational
+numbers. Opposite signs at their endpoints give a real solution strictly
+inside. No approximation to an optimizer enters the proof.
+-/
+
+noncomputable section
+namespace OntologyReplay.Roots
+
+private theorem crossing (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g)
+    (a b : ℝ) (hab : a ≤ b) (ha : f a < g a) (hb : g b < f b) :
+    ∃ x ∈ Set.Ioo a b, f x = g x := by
+  obtain ⟨x, hx, h⟩ := intermediate_value_Ioo (f := fun x => f x - g x) hab
+    (hf.sub hg).continuousOn (show (0 : ℝ) ∈ Set.Ioo (f a - g a) (f b - g b)
+      from ⟨sub_neg.mpr ha, sub_pos.mpr hb⟩)
+  exact ⟨x, hx, sub_eq_zero.mp h⟩
+
+theorem partition_root :
+    ∃ z : ℝ, z ∈ Set.Ioo (812198440869924696939737855655 / 10 ^ 30)
+      (812198440869924696939737855656 / 10 ^ 30) ∧
+      4 * z ^ 4 + 2 * z ^ 3 = z + 2 := by
+  apply crossing (fun z => 4 * z ^ 4 + 2 * z ^ 3) (fun z => z + 2)
+    (by fun_prop) (by fun_prop) <;> norm_num
+
+theorem fine_root :
+    ∃ u : ℝ, u ∈ Set.Ioo (530977063893708400208394451277 / 10 ^ 30)
+      (530977063893708400208394451278 / 10 ^ 30) ∧
+      52488 * u ^ 15 = 36 * u ^ 6 + 27 * u ^ 5 + 2 := by
+  apply crossing (fun u => 52488 * u ^ 15) (fun u => 36 * u ^ 6 + 27 * u ^ 5 + 2)
+    (by fun_prop) (by fun_prop) <;> norm_num
+
+theorem cell_root :
+    ∃ v : ℝ, v ∈ Set.Ioo (509354087344991832668154347906 / 10 ^ 30)
+      (509354087344991832668154347907 / 10 ^ 30) ∧
+      5 ^ 5 * 7 ^ 7 * v ^ 20 * (7 + 3 * v) ^ 3 = 2 ^ 13 * 3 ^ 20 * (1 - v) ^ 23 := by
+  apply crossing (fun v => 5 ^ 5 * 7 ^ 7 * v ^ 20 * (7 + 3 * v) ^ 3) (fun v => 2 ^ 13 * 3 ^ 20 * (1 - v) ^ 23)
+    (by fun_prop) (by fun_prop) <;> norm_num
+
+end OntologyReplay.Roots
+end

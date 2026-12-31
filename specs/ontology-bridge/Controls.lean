@@ -100,14 +100,16 @@ example :
   norm_num [crossEntropy, FiniteLaw.pointMass, boolFairLaw, Fintype.sum_bool,
     show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]]
 
+namespace OntologyControls
+
 -- A perfect sensor, fair forecast, and preferences (1/5, 4/5).
 -- The unique optimum is (1/3, 2/3), strictly better than using the forecast.
-private def preference : FiniteLaw Bool where
+def preference : FiniteLaw Bool where
   mass i := if i then 4 / 5 else 1 / 5
   nonneg i := by cases i <;> norm_num
   sum_one := by norm_num [Fintype.sum_bool]
 
-private def optimum : FiniteLaw Bool where
+def optimum : FiniteLaw Bool where
   mass i := if i then 2 / 3 else 1 / 3
   nonneg i := by cases i <;> norm_num
   sum_one := by norm_num [Fintype.sum_bool]
@@ -123,7 +125,7 @@ private theorem perfect_weight (v : FiniteLaw Bool) (hv : ∀ s, 0 < v s) (s : B
     cases s <;> norm_num [crossEntropy, Fintype.sum_bool, FiniteLaw.pointMass] <;> ring
   rw [score, one_mul, neg_sub, Real.exp_sub, Real.exp_log hc, Real.exp_log (hv s)]
 
-private def straight (v : FiniteLaw Bool) : FiniteLaw Bool :=
+def straight (v : FiniteLaw Bool) : FiniteLaw Bool :=
   ControlledMarkov.controlPosterior boolFairLaw 1
     (rowCost FiniteKernel.identity preference (FiniteKernel.identity.predictive v))
 
@@ -141,7 +143,7 @@ private theorem tilt_optimum : straight optimum = optimum := by
   cases s <;> norm_num [boolFairLaw, preference, optimum, Fintype.sum_bool]
 
 -- Direct substitution cycles, although a unique fixed point exists.
-example : straight boolFairLaw = preference ∧ straight preference = boolFairLaw ∧
+theorem direct_cycle : straight boolFairLaw = preference ∧ straight preference = boolFairLaw ∧
     preference ≠ boolFairLaw := by
   refine ⟨FiniteLaw.ext_mass ?_, FiniteLaw.ext_mass ?_, ?_⟩
   · funext s
@@ -294,17 +296,17 @@ example :
 
 -- With a common sensor, preferences and past, optimizing the state laws
 -- can reverse the posterior mode. Policy false resets and true preserves.
-private def habit : FiniteLaw Bool where
+def habit : FiniteLaw Bool where
   mass i := if i then 4 / 21 else 17 / 21
   nonneg i := by cases i <;> norm_num
   sum_one := by norm_num [Fintype.sum_bool]
 
-private def eitherLaw (w : FiniteLaw Bool) (i : Bool) : FiniteLaw Bool :=
+def eitherLaw (w : FiniteLaw Bool) (i : Bool) : FiniteLaw Bool :=
   if i then w else FiniteLaw.pointMass false
 
-private def forecast := eitherLaw boolFairLaw
-private def solution := eitherLaw optimum
-private def pastZero (_ : Bool) : ℝ := 0
+def forecast := eitherLaw boolFairLaw
+def solution := eitherLaw optimum
+def pastZero (_ : Bool) : ℝ := 0
 
 private theorem solution_fixed (i : Bool) (_ : 0 < habit i) :
     ControlledMarkov.controlPosterior (forecast i) 1
@@ -332,7 +334,7 @@ private theorem tilted_mass (u : FiniteLaw Bool) (k : ℝ) (hk : 0 < k)
     neg_neg, Real.exp_log hk, Real.exp_log (show (0 : ℝ) < 1/5 by norm_num), habit]
   field_simp
 
-example :
+theorem tilt_change :
     policyTilt habit pastZero forecast FiniteKernel.identity preference forecast true =
       16 / 33 ∧
     policyTilt habit pastZero forecast FiniteKernel.identity preference solution true =
@@ -365,7 +367,7 @@ example :
     norm_num [Fintype.sum_bool, boolFairLaw, preference, optimum]
 
 -- The larger probability in the preceding example is at a joint optimum.
-example (w : FiniteLaw Bool) (x : Bool → FiniteLaw Bool)
+theorem joint_optimum (w : FiniteLaw Bool) (x : Bool → FiniteLaw Bool)
     (hx : ∀ i, w i ≠ 0 → ∀ s, x i s ≠ 0 → 0 < forecast i s) :
     let v := policyTilt habit pastZero forecast FiniteKernel.identity preference solution
     total habit pastZero forecast FiniteKernel.identity preference v solution ≤
@@ -373,5 +375,7 @@ example (w : FiniteLaw Bool) (x : Bool → FiniteLaw Bool)
   exact (total_minimum habit pastZero forecast FiniteKernel.identity preference w x solution
     (by intro i _; cases i <;> norm_num [habit]) hx
     (by intro _ _ y _; cases y <;> norm_num [preference]) solution_fixed).1
+
+end OntologyControls
 
 end

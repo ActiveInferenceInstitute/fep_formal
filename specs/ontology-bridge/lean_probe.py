@@ -14,12 +14,12 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 from fep_formal.methods.probes import _RESOLUTION_CASES as CASES
+from fep_formal.methods.probes import _certificate_ratio
 from fep_formal.methods.probes import _check_log_product as _check_product
-from fep_formal.methods.probes import _exact_mass as _rational
 from fep_formal.methods.probes import _exact_push as _push
 from fep_formal.methods.probes import _exact_require as require
 from fep_formal.methods.probes import _kl_terms as _kl
-from fep_formal.methods.probes import _LogTerms as Terms
+from fep_formal.methods.probes import _RationalLogTerms as Terms
 from fep_formal.methods.probes import _resolution_inputs as reconstruct
 from fep_formal.methods.probes import _ResolutionExperiment as Experiment
 
@@ -96,7 +96,7 @@ def _kernel(name, table):
 def _expansion(terms: Terms, certificate):
     """Produce kernel-checkable hints even when the producer reduced the ratio."""
     _check_product(terms, certificate, "Lean logarithm")
-    ratio = _rational(certificate["ratio"], limit=7400)
+    ratio = _certificate_ratio(certificate)
     d = certificate["denominator"]
     weights: dict[Q, Q] = {}
     for w, base in terms:
@@ -214,7 +214,7 @@ def _past_proof(
 ) -> str:
     pad = " " * indent
     v = _number(result.past_factor)
-    base = _number(_rational(past["ratio"], limit=7400))
+    base = _number(_certificate_ratio(past))
     exponent = scale // past["denominator"]
     return f"""rw [{level}VFE]
 {pad}conv_lhs => rw [show ({v} : ℝ) = ({base} : ℝ) ^ ({exponent} : ℕ) by norm_num, Real.log_pow]

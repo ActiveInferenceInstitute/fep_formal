@@ -18,7 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.serial_lean
 def test_resolution_controls_and_trusted_axioms(tmp_path: Path) -> None:
     source = (ROOT / "specs/ontology-bridge/Controls.lean").read_text(encoding="utf-8")
-    expected = tuple(RESOLUTION_OWNERS)
+    expected = (
+        *RESOLUTION_OWNERS,
+        "OntologyControls.direct_cycle",
+        "OntologyControls.tilt_change",
+        "OntologyControls.joint_optimum",
+    )
     _compile(tmp_path, source, expected)
 
 
@@ -347,6 +352,237 @@ def test_lean_rejects_fine_coefficient_in_cell_profile(tmp_path: Path) -> None:
     ), output
 
 
+def _table_checks(namespace, data, **extra) -> str:
+    """Read the Bayesian lift from the joint state-cell law independently."""
+
+    def term(x):
+        if isinstance(x, (list, tuple)):
+            return "![" + ", ".join(map(term, x)) + "]"
+        v = Q(x)
+        return str(v) if v.denominator == 1 else f"({v})"
+
+    rows = []
+    for column in zip(*data["grouping"], strict=True):
+        masses = [Q(r) * Q(w) for r, w in zip(data["prediction"], column, strict=True)]
+        total = sum(masses)
+        # The exchange extends the predictive reverse by the forecast on
+        # a null cell. Check that row too, even though its trial mass is zero.
+        rows.append([m / total for m in masses] if total else data["prediction"])
+    checks = [""]
+    for key, law in {
+        "prediction": data["prediction"],
+        "preferences": data["preference"],
+        "sensor": data["channel"],
+        "cells": data["grouping"],
+        "expansion": rows,
+        **extra,
+    }.items():
+        target = f"OntologyReplay.{namespace}.{key}.mass"
+        checks.append(f"example : {target} = {term(law)} := rfl")
+    return "\n".join(checks) + "\n"
+
+
+def _algebraic_probe():
+    return import_module("specs.ontology-bridge.algebraic_probe")
+
+
+@pytest.mark.serial_lean
+def test_algebraic_minima_and_exact_penalty_bands(tmp_path: Path) -> None:
+    names = (
+        "OntologyReplay.marginal_profile",
+        "OntologyReplay.row_optimum",
+        "OntologyReplay.Roots.partition_root",
+        "OntologyReplay.Roots.fine_root",
+        "OntologyReplay.Roots.cell_root",
+        "OntologyReplay.partition_posterior.Algebra.fine_optimum",
+        "OntologyReplay.partition_posterior.Algebra.cell_forecast",
+        "OntologyReplay.partition_posterior.Algebra.pooled_sensor",
+        "OntologyReplay.partition_posterior.Algebra.coarse_optimum",
+        "OntologyReplay.partition_posterior.Algebra.minimum_gap",
+        "OntologyReplay.overlap_asymmetric.FineRoot.optimum",
+        "OntologyReplay.overlap_asymmetric.CellRoot.optimum",
+        "OntologyReplay.overlap_asymmetric.minimum_gap",
+        "OntologyReplay.partition_posterior.Algebra.certified",
+        "OntologyReplay.overlap_asymmetric.certified",
+        "OntologyReplay.partition_posterior.Algebra.penalty_band",
+        "OntologyReplay.overlap_asymmetric.penalty_band",
+    )
+    path = ROOT / "specs/ontology-bridge/fixtures/formal-exchange.json"
+    cases = json.loads(path.read_bytes())["examples"]
+    source, declared = _algebraic_probe().render()
+    assert declared == names and len(set(declared)) == 17
+    for name in ("partition-posterior", "partition-mismatch", "partition-predictive"):
+        source += _table_checks("partition_posterior", cases[name]["inputs"])
+    source += _table_checks("overlap_asymmetric", cases["overlap-asymmetric"]["inputs"])
+    # Require unconditional rational bounds on the actual two infima.
+    for case, fragment, scale, lower in (
+        ("partition_posterior", "Algebra.", 2, 2360352651103868096925025989),
+        ("overlap_asymmetric", "", 3, 1778236494201096822288059532),
+    ):
+        source += f"""
+namespace OntologyReplay.{case}
+example : LogBand {scale}
+    (minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+      minimumCost 0 prediction sensor preferences)
+    ({lower} / 10 ^ 27) ({lower + 1} / 10 ^ 27) :=
+  {fragment}penalty_band
+end OntologyReplay.{case}
+"""
+    _compile(tmp_path, source, names)
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_shifted_root_brackets(tmp_path: Path) -> None:
+    """Move each bracket by one last-place unit, retaining its width."""
+    source, _ = _algebraic_probe().render()
+    end = "end OntologyReplay.Roots\nend\n"
+    source = source.split(end, 1)[0] + end
+    lines = []
+    for name, n in (
+        ("partition_root", 812198440869924696939737855655),
+        ("fine_root", 530977063893708400208394451277),
+        ("cell_root", 509354087344991832668154347906),
+    ):
+        start = source.index("theorem " + name)
+        target = source.index(" := by", start)
+        lines.append(source[:target].count("\n") + 1)
+        for i in (n + 1, n):
+            assert source.count(str(i)) == 1
+            source = source.replace(str(i), str(i + 1))
+    result = _run_probe(tmp_path, source)
+    output = result.stdout + result.stderr
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert result.returncode == 1 and len(errors) == len(lines), output
+    assert all("unsolved goals" in e for e in errors), output
+    assert output.count("case ha") == len(lines), output
+    for line in lines:
+        assert any(f"ResolutionConsumer.lean:{line}:" in e for e in errors), output
+
+
+def _tick_probe():
+    return import_module("specs.ontology-bridge.tick_probe")
+
+
+@pytest.mark.serial_lean
+def test_lean_pins_both_reversal_crossings_for_the_reviewed_trials(
+    tmp_path: Path,
+) -> None:
+    names = (
+        "OntologyReplay.Tick.log_range",
+        "OntologyReplay.Tick.log_reciprocal",
+        "OntologyReplay.Tick.partition_loss",
+        "OntologyReplay.Tick.asymmetric_loss",
+        "OntologyReplay.Tick.certify",
+        "OntologyReplay.partition_posterior.Crossing.trial_score",
+        "OntologyReplay.partition_posterior.Crossing.trial_crossings",
+        "OntologyReplay.partition_posterior.Crossing.predictive_score",
+        "OntologyReplay.partition_posterior.Crossing.predictive_crossings",
+        "OntologyReplay.overlap_asymmetric.Crossing.trial_score",
+        "OntologyReplay.overlap_asymmetric.Crossing.trial_crossings",
+        "OntologyReplay.Tick.overlap_blind.reversal",
+        "OntologyReplay.Tick.overlap_revealing.noReversal",
+        "OntologyReplay.Tick.revealing_optimum.noReversal",
+        "OntologyReplay.Tick.null_cell.noReversal",
+    )
+    source, declared = _tick_probe().render()
+    assert declared == names
+    cases = json.loads(
+        (ROOT / "specs/ontology-bridge/fixtures/formal-exchange.json").read_bytes()
+    )["examples"]
+    # Bind the actual inputs, lift and choice of cell trial, then pin the
+    # exact claim from a second consumer independent of the tick finder.
+    for key, namespace, trial, state, left, right in (
+        ("partition-posterior", "partition_posterior", "trial", 0, 48670216, 79870888),
+        ("partition-mismatch", "partition_posterior", "trial", 0, 48670216, 79870888),
+        (
+            "partition-predictive",
+            "partition_posterior",
+            "predictive",
+            0,
+            71240719,
+            79870888,
+        ),
+        ("overlap-asymmetric", "overlap_asymmetric", "trial", 1, 39042005, 39292348),
+    ):
+        data = cases[key]["inputs"]
+        joint = tuple(map(Q, data["joint"]))
+        assert tuple(w / sum(joint) for w in joint) == tuple(map(Q, data["prediction"]))
+        source += _table_checks(
+            namespace, data, **{f"Crossing.{trial}": data["candidate"]}
+        )
+        source += f"""
+namespace OntologyReplay.{namespace}
+open Tick
+example : Bracketed prediction (FiniteLaw.pointMass {state}) cells expansion sensor
+    preferences Crossing.{trial}
+    (tick {left} (by decide)) (tick {left + 1} (by decide))
+    (tick {right} (by decide)) (tick {right + 1} (by decide)) :=
+  Crossing.{trial}_crossings
+end OntologyReplay.{namespace}
+"""
+    empty = ("null-cell", "revealing-optimum", "overlap-revealing")
+    for key in ("overlap-blind", *empty):
+        data = cases[key]["inputs"]
+        joint = tuple(map(Q, data["joint"]))
+        ns = "Tick." + key.replace("-", "_")
+        source += _table_checks(
+            ns,
+            data,
+            posterior=[w / sum(joint) for w in joint],
+            candidate=data["candidate"],
+        )
+        source += f"""
+namespace OntologyReplay.{ns}
+open OntologyReplay.Recognition
+"""
+        if key in empty:
+            source += """
+example (q : FiniteLaw (Fin 2)) (hq : Supported q posterior) (s : ℝ) :
+    let z := gapsAt q posterior prediction cells expansion sensor preferences candidate s
+    ¬ z.1 * z.2 < 0 := noReversal q hq s
+"""
+        else:
+            source += """
+example (s : ℝ) (t : Parameter) :
+    let z := gapsAt (along posterior (FiniteLaw.pointMass 0) t) posterior prediction
+      cells expansion sensor preferences candidate s
+    (z.1 = 0 ↔ t = 1) ∧ (z.2 = 0 ↔ t = 0) ∧
+      (z.1 * z.2 < 0 ↔ 0 < t ∧ t < 1) := reversal s t
+"""
+        source += f"end OntologyReplay.{ns}\n"
+    _compile(tmp_path, source, names)
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_a_shifted_crossing_with_recomputed_log_bounds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Feed a well-formed but false adjacent bracket to the proof generator."""
+    probe = _tick_probe()
+    path = probe.crossings.path
+
+    def shifted(case):
+        row = path(case)
+        if row["end"] == ["0.39292348", "0.39292349"]:
+            return {**row, "end": ["0.39292349", "0.39292350"]}
+        return row
+
+    monkeypatch.setattr(probe.crossings, "path", shifted)
+    source, _ = probe.render()
+    start = source.index("namespace overlap_asymmetric.Crossing")
+    assert "(tick 39292350 (by decide))" in source[start:]
+    point = source.index(
+        "linarith only", source.index("rw [best, asymmetric_loss]", start)
+    )
+    line = source[:point].count("\n") + 1
+    result = _run_probe(tmp_path, source)
+    output = result.stdout + result.stderr
+    errors = [s for s in output.splitlines() if ": error" in s]
+    assert result.returncode == 1 and len(errors) == 1, output
+    assert f"ResolutionConsumer.lean:{line}:" in errors[0], output
+    assert "linarith failed" in output, output
+
+
 def _pinned_recognition_inputs() -> str:
     """Check the elaborated probability tables independently of the generator.
 
@@ -364,38 +600,49 @@ def _pinned_recognition_inputs() -> str:
         "PredictiveWitness": ("partition-predictive", partition),
     }
 
-    def term(x):
-        if isinstance(x, (list, tuple)):
-            return "![" + ", ".join(map(term, x)) + "]"
-        v = Q(x)
-        return str(v) if v.denominator == 1 else f"({v})"
-
-    checks = [""]
+    checks = []
     for namespace, (name, q) in expected.items():
         data = cases[name]["inputs"]
         j = tuple(map(Q, data["joint"]))
         assert sum(j) == Q(1, 2)
-        rows = []
-        for column in zip(*data["grouping"], strict=True):
-            masses = [
-                Q(r) * Q(w) for r, w in zip(data["prediction"], column, strict=True)
-            ]
-            total = sum(masses)
-            assert total > 0
-            rows.append([m / total for m in masses])
-        for key, law in {
-            "posterior": [2 * w for w in j],
-            "trial": q,
-            "prediction": data["prediction"],
-            "candidate": data["candidate"],
-            "preferences": data["preference"],
-            "sensor": data["channel"],
-            "cells": data["grouping"],
-            "expansion": rows,
-        }.items():
-            target = f"OntologyReplay.{namespace}.{key}.mass"
-            checks.append(f"example : {target} = {term(law)} := rfl")
-    return "\n".join(checks) + "\n"
+        checks.append(
+            _table_checks(
+                namespace,
+                data,
+                posterior=[2 * w for w in j],
+                trial=q,
+                candidate=data["candidate"],
+            )
+        )
+    return "".join(checks)
+
+
+# Independent consumers pin the direction of both gaps and the open endpoints.
+_REVERSAL_READER = """
+
+namespace ReversalReader
+open FEP FEP.StateResolution OntologyReplay.Recognition
+variable {S Z : Type*} [Fintype S] [Fintype Z]
+
+example (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (support : Supported q p) (lo hi : ℝ)
+    (h₀ : 0 ≤ lo) (h₁ : lo < hi) (h₂ : hi ≤ discarded q p C) :
+    ∃ a b : Set.Icc (0 : ℝ) 1, a < b ∧
+      discarded (along p q a) p C = lo ∧ discarded (along p q b) p C = hi ∧
+      ∀ t : Set.Icc (0 : ℝ) 1,
+        (lo - discarded (along p q t) p C < 0 ∧ 0 < hi - discarded (along p q t) p C)
+          ↔ a < t ∧ t < b :=
+  strict_band p q C support lo hi h₀ h₁ h₂
+
+example (p q : FiniteLaw S) (C : FiniteKernel S Z)
+    (hq : Supported q p) (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (∃ r : ℚ, ∃ hr : (r : ℝ) ∈ Set.Ioo 0 1,
+      discarded (along p q ⟨r, Set.mem_Icc_of_Ioo hr⟩) p C ∈ Set.Ioo (min x y) (max x y)) ↔
+        x ≠ y ∧ min x y < discarded q p C :=
+  rational_reversal_iff p q C hq x y hx hy
+
+end ReversalReader
+"""
 
 
 def _recognition_probe():
@@ -414,6 +661,15 @@ def test_recognition_range_and_perfect_reports(tmp_path: Path) -> None:
             "attainable",
             "lower_bound_iff",
             "reversal_possible",
+            "mixture_gap",
+            "along_zero_iff",
+            "along_strictMono",
+            "unique_crossing",
+            "strict_band",
+            "mem_reversalParameters",
+            "reversal_parameter_cases",
+            "rational_reversal_iff",
+            "cost_reversals_along",
             "forecast_bound",
             "forecast_iff",
             "perfect_gaps",
@@ -428,8 +684,8 @@ def test_recognition_range_and_perfect_reports(tmp_path: Path) -> None:
         "PredictiveWitness",
     ):
         names += _expected_case(namespace) + (f"OntologyReplay.{namespace}.reversal",)
-    assert declared == names and len(set(declared)) == 67
-    _compile(tmp_path, source + _pinned_recognition_inputs(), names)
+    assert declared == names and len(set(declared)) == 76
+    _compile(tmp_path, source + _pinned_recognition_inputs() + _REVERSAL_READER, names)
 
 
 @pytest.mark.serial_lean
@@ -457,6 +713,64 @@ def test_lean_rejects_including_the_reversal_endpoint(tmp_path: Path) -> None:
         for line in errors
     ), output
     assert "mismatch" in output.lower(), output
+
+
+@pytest.mark.serial_lean
+def test_lean_rejects_both_closed_reversal_endpoints(tmp_path: Path) -> None:
+    """Compile both wrong statements with the original proof and require both errors."""
+    source = _recognition_probe().general()
+    target = "theorem strict_band "
+    prefix, theorem = source.split(target)
+    theorem = theorem.split("end OntologyReplay.Recognition", 1)[0]
+    band = "↔ a < t ∧ t < b"
+    assert theorem.count(band) == 1
+    wrong = prefix
+    lines = []
+    for name, changed in (("left", "↔ a ≤ t ∧ t < b"), ("right", "↔ a < t ∧ t ≤ b")):
+        wrong += f"theorem closed_{name} " + theorem.replace(band, changed)
+        # Only count failure in the final step of the affected proof.
+        end = "  exact and_congr mono.lt_iff_lt mono.lt_iff_lt"
+        lines.append(wrong[: wrong.rindex(end)].count("\n") + 1)
+    wrong += "end OntologyReplay.Recognition\nend\n"
+    result = _run_probe(tmp_path, wrong)
+    output = result.stdout + result.stderr
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert result.returncode == 1 and len(errors) == 2, output
+    for line in lines:
+        assert any(f"ResolutionConsumer.lean:{line}:" in e for e in errors), output
+
+
+@pytest.mark.serial_lean
+def test_reversal_endpoint_requires_positive_loss_and_correct_inclusion(
+    tmp_path: Path,
+) -> None:
+    """Reject removing positive loss and dropping a strictly reversing endpoint."""
+    source = _recognition_probe().general()
+    theorem = source.split("theorem reversal_parameter_cases ", 1)[1]
+    signature = theorem.split(" := by", 1)[0]
+    assert signature.count("U = Set.Ioc a 1") == 1
+    weakened = signature.replace("U = Set.Ioc a 1", "U = Set.Ioo a 1")
+    source += """
+open FEP FEP.StateResolution OntologyReplay.Recognition
+variable {S Z : Type*} [Fintype S] [Fintype Z]
+
+example (p q : FiniteLaw S) (C : FiniteKernel S Z) (hq : Supported q p) :
+    StrictMono (fun t => discarded (along p q t) p C) := by
+  exact along_strictMono p q C hq
+
+"""
+    source += f"example {weakened} := by\n"
+    source += "  exact reversal_parameter_cases p q C hq x y hx hy\n"
+    lines = [
+        source[: source.rindex("  exact " + name)].count("\n") + 1
+        for name in ("along_strictMono", "reversal_parameter_cases")
+    ]
+    result = _run_probe(tmp_path, source)
+    output = result.stdout + result.stderr
+    errors = [line for line in output.splitlines() if ": error" in line]
+    assert result.returncode == 1 and len(errors) == 2, output
+    for line in lines:
+        assert any(f"ResolutionConsumer.lean:{line}:" in e for e in errors), output
 
 
 def _run_probe(tmp_path: Path, source: str):

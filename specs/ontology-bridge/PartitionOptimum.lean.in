@@ -1,0 +1,110 @@
+noncomputable section
+namespace OntologyReplay.partition_posterior.Algebra
+
+open FEP FEP.GeneralizedInference FEP.StateResolution
+
+def S (z : ℝ) : ℝ := 1 + z + z ^ 2
+
+private theorem S_pos (z : ℝ) (hz : 0 < z) : 0 < S z := by
+  unfold S
+  positivity
+
+/-- The deterministic states have weights z² and 1. The fair row has weight z. -/
+def fineLaw (z : ℝ) (hz : 0 < z) : FiniteLaw (Fin 3) where
+  mass := ![z ^ 2 / S z, 1 / S z, z / S z]
+  nonneg i := by
+    have hs := S_pos z hz
+    fin_cases i <;> norm_num <;> positivity
+  sum_one := by
+    rw [Fin.sum_univ_three]
+    change z ^ 2 / S z + 1 / S z + z / S z = 1
+    rw [← add_div, ← add_div, add_assoc, add_comm (z ^ 2)]
+    exact div_self (S_pos z hz).ne'
+
+private def fineCounts (i : Fin 3) (j : Fin 2) : ℕ :=
+  ![![2, 0], ![0, 2], ![1, 1]] i j
+
+-- The mixed row contributes the product of the two deterministic factors.
+-- Their equality before squaring is exactly the quartic equation.
+private theorem fine_product (z : ℝ) (hz : 0 < z)
+    (hroot : 4 * z ^ 4 + 2 * z ^ 3 = z + 2) (i : Fin 3) :
+    marginalProduct (fineLaw z hz) prediction sensor preferences 2 fineCounts i =
+      (3 * (z + 2) / S z ^ 2) ^ 2 := by
+  let f (t : ℝ) := 3 * t / S z ^ 2
+  have rows : marginalProduct (fineLaw z hz) prediction sensor preferences 2 fineCounts i =
+      ![f (4 * z ^ 4 + 2 * z ^ 3) ^ 2, f (z + 2) ^ 2,
+        f (4 * z ^ 4 + 2 * z ^ 3) * f (z + 2)] i := by
+    fin_cases i <;>
+      norm_num [marginalProduct, fineCounts, Fin.prod_univ_two, FiniteKernel.predictive_mass,
+        Fin.sum_univ_three, sensor, prediction, preferences, fineLaw, f] <;>
+      ring
+  rw [rows, hroot]
+  fin_cases i
+  · rfl
+  · rfl
+  · exact (sq (f (z + 2))).symm
+
+theorem fine_optimum (past z : ℝ) (hz : 0 < z)
+    (hroot : 4 * z ^ 4 + 2 * z ^ 3 = z + 2) :
+    minimumCost past prediction sensor preferences =
+        past + Real.log ((3 * (z + 2) / S z ^ 2) ^ 2) / 2 ∧
+      ∀ b, generalized past b prediction sensor preferences =
+        past + Real.log ((3 * (z + 2) / S z ^ 2) ^ 2) / 2 ↔ b = fineLaw z hz := by
+  refine row_optimum past (fineLaw z hz) prediction sensor preferences 2 fineCounts
+    ((3 * (z + 2) / S z ^ 2) ^ 2) ?_ ?_ ?_ (by decide) ?_ (fine_product z hz hroot)
+  · intro i
+    have hs := S_pos z hz
+    fin_cases i <;> norm_num [fineLaw] <;> positivity
+  · intro i
+    fin_cases i <;> norm_num [prediction]
+  · intro j
+    fin_cases j <;> norm_num [preferences]
+  · intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [fineCounts, sensor]
+
+theorem cell_forecast (i : Fin 2) : cells.predictive prediction i = 1 / 2 := by
+  fin_cases i <;> norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_three, cells, prediction]
+
+theorem pooled_sensor (i j : Fin 2) : (sensor.comp expansion) i j = 1 / 2 := by
+  fin_cases i <;> fin_cases j <;>
+    norm_num [FiniteKernel.comp, Fin.sum_univ_three, sensor, expansion]
+
+theorem coarse_optimum (past : ℝ) :
+    minimumCost past (cells.predictive prediction) (sensor.comp expansion) preferences =
+        past + Real.log (9 / 2) / 2 ∧
+      ∀ b, generalized past b (cells.predictive prediction) (sensor.comp expansion) preferences =
+        past + Real.log (9 / 2) / 2 ↔ b = cells.predictive prediction := by
+  have pos (i : Fin 2) : 0 < cells.predictive prediction i := by
+    rw [cell_forecast]
+    norm_num
+  have report (j : Fin 2) :
+      (sensor.comp expansion).predictive (cells.predictive prediction) j = 1 / 2 := by
+    rw [FiniteKernel.predictive_mass, Fin.sum_univ_two]
+    simp only [cell_forecast, pooled_sensor]
+    norm_num
+  refine row_optimum past (cells.predictive prediction) (cells.predictive prediction)
+    (sensor.comp expansion) preferences 2 (fun _ _ => 1) (9 / 2) pos pos ?_ (by decide) ?_ ?_
+  · intro j
+    fin_cases j <;> norm_num [preferences]
+  · intro i j
+    rw [pooled_sensor]
+    norm_num
+  · intro i
+    simp only [marginalProduct, Fin.prod_univ_two, report, cell_forecast, pooled_sensor]
+    norm_num [preferences]
+
+/-- The future cost of pooling the two deterministic states after reoptimization. -/
+theorem minimum_gap (z : ℝ) (hz : 0 < z) (hroot : 4 * z ^ 4 + 2 * z ^ 3 = z + 2) :
+    minimumCost 0 (cells.predictive prediction) (sensor.comp expansion) preferences -
+        minimumCost 0 prediction sensor preferences =
+      Real.log (S z ^ 4 / (2 * (z + 2) ^ 2)) / 2 := by
+  have hs := S_pos z hz
+  have ratio (s t : ℝ) : (9 / 2 : ℝ) / (3 * t / s ^ 2) ^ 2 = s ^ 4 / (2 * t ^ 2) := by
+    rw [div_pow, div_div_eq_mul_div]
+    ring
+  rw [(coarse_optimum 0).1, (fine_optimum 0 z hz hroot).1, zero_add, zero_add, ← sub_div,
+    ← Real.log_div (by norm_num : (9 / 2 : ℝ) ≠ 0)
+      (by positivity : (3 * (z + 2) / S z ^ 2) ^ 2 ≠ 0), ratio]
+
+end OntologyReplay.partition_posterior.Algebra
+end

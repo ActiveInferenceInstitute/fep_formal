@@ -1,0 +1,62 @@
+noncomputable section
+namespace OntologyReplay.Tick
+
+open FEP FEP.DecisionRisk FEP.FiniteInformation FEP.StateResolution OntologyReplay.Recognition
+
+/-- The factor x log x vanishes at zero, so the formulas include both endpoints. -/
+def xlog (x : ℝ) : ℝ := x * Real.log x
+
+-- Substitute the fine and cell likelihood ratios before expanding the KL integrands.
+private theorem loss_of_ratios {S Z : Type*} [Fintype S] [Fintype Z]
+    (q p : FiniteLaw S) (C : FiniteKernel S Z) (u : S → ℝ) (v : Z → ℝ)
+    (hp : ∀ i, 0 < p i) (hu : ∀ i, q i / p i = u i)
+    (hv : ∀ z, C.predictive q z / C.predictive p z = v z) :
+    discarded q p C =
+      (∑ i, p i * (xlog (u i) + 1 - u i)) -
+        ∑ z, C.predictive p z * (xlog (v z) + 1 - v z) := by
+  rw [discarded, ← finiteKL_gap_eq_posterior q p C (fun i _ => hp i)]
+  simp only [finiteKL, hu, hv, InformationTheory.klFun_apply, xlog]
+
+open OntologyReplay.partition_posterior in
+theorem partition_loss (t : Set.Icc (0 : ℝ) 1) :
+    discarded (along prediction (FiniteLaw.pointMass 0) t) prediction cells =
+      (xlog (1 + 3 * t.val) + xlog (1 - t.val) - 2 * xlog (1 + t.val)) / 4 := by
+  refine (loss_of_ratios _ prediction cells
+    ![1 + 3 * t.val, 1 - t.val, 1 - t.val] ![1 + t.val, 1 - t.val] ?_ ?_ ?_).trans ?_
+  · intro i
+    fin_cases i <;> norm_num [prediction]
+  · intro i
+    fin_cases i <;> norm_num [along, prediction, FiniteLaw.pointMass]
+    ring
+  · intro z
+    fin_cases z <;>
+      norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_three, along, prediction,
+        FiniteLaw.pointMass, cells]
+    ring
+  · norm_num [Fin.sum_univ_three, Fin.sum_univ_two, FiniteKernel.predictive_mass,
+      prediction, cells]
+    ring
+
+open OntologyReplay.overlap_asymmetric in
+theorem asymmetric_loss (t : Set.Icc (0 : ℝ) 1) :
+    discarded (along prediction (FiniteLaw.pointMass 1) t) prediction cells =
+      (2 * xlog (1 + 3 * t.val) + 6 * xlog (1 - t.val) -
+        3 * xlog (1 + t.val / 3) - 5 * xlog (1 - t.val / 5)) / 8 := by
+  refine (loss_of_ratios _ prediction cells
+    ![1 - t.val, 1 + 3 * t.val, 1 - t.val] ![1 + t.val / 3, 1 - t.val / 5] ?_ ?_ ?_).trans ?_
+  · intro i
+    fin_cases i <;> norm_num [prediction]
+  · intro i
+    fin_cases i <;> norm_num [along, prediction, FiniteLaw.pointMass]
+    ring
+  · intro z
+    fin_cases z <;>
+      norm_num [FiniteKernel.predictive_mass, Fin.sum_univ_three, along, prediction,
+        FiniteLaw.pointMass, cells] <;>
+      ring
+  · norm_num [Fin.sum_univ_three, Fin.sum_univ_two, FiniteKernel.predictive_mass,
+      prediction, cells]
+    ring
+
+end OntologyReplay.Tick
+end
