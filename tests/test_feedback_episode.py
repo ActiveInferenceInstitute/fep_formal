@@ -370,3 +370,33 @@ def test_sparse_metadata_minimum_and_cross_check() -> None:
     study["four"]["hidden"]["power"] = "1/2"
     with pytest.raises(ValueError, match="hidden"):
         calc(study)
+
+
+def test_public_frontier_and_whole_episode_mixture() -> None:
+    from fractions import Fraction as Q
+
+    command = [sys.executable, "-B", str(SPEC / "curve.py")]
+    rows = json.loads(subprocess.check_output(command, cwd=SPEC))
+    assert rows["classes"] == {
+        "raw": 192,
+        "hidden": 81,
+        "five": 86,
+        "alternative": 86,
+        "all": 137,
+        "ratio_only": 15,
+    }
+    assert rows["mean_bits"][1] == "6183/16384"
+    assert rows["maxima"]["five"]["gap"] == "12977/1080000"
+    assert rows["maxima"]["five"]["at"] == ["889/32768"]
+    assert rows["five_pair"]["lower"] == "1/600"
+    data = {Q(a): (Q(x), Q(y), Q(z)) for a, x, y, z in rows["grid"]}
+    assert len(data) == len(rows["grid"]) == 50
+    assert data[Q(1, 10)][:2] == (Q(482359, 2560000),) * 2
+    for a, (full, five, hidden) in data.items():
+        assert a <= hidden <= five <= full <= 1
+    codes = {r["word"]: len(r["ratios"]) for r in rows["menu"]}
+    assert len(codes) == 81
+    assert {w for w, k in codes.items() if k > 1} == {
+        w for w in codes if "00" in w or "11" in w
+    }
+    assert {w for w, k in codes.items() if k == 4} == {"0000", "0011", "1100", "1111"}

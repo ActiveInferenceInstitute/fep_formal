@@ -324,6 +324,57 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
             "control",
         )
     )
+    names += tuple(
+        "FEP.Curve." + name
+        for name in (
+            "piece_nonneg",
+            "stochastic",
+            "split_mass",
+            "bounded",
+            "regroup",
+            "exact_mean",
+            "sufficient",
+            "cut_bounds",
+            "cut_threshold",
+            "strict_loss",
+            "necessary",
+            "universal_iff",
+            "finite_choices",
+            "score_iff",
+            "minimal",
+            "refine",
+            "authority",
+            "blend_mean",
+            "scaled_loss",
+            "frontier",
+            "blend_optimal",
+        )
+    )
+    names += tuple(
+        "FEP.FourReports." + name
+        for name in (
+            "joint",
+            "census",
+            "four",
+            "minimum",
+            "construction",
+            "arithmetic",
+            "integer_total",
+            "equality_on_list",
+            "benefit_sum",
+            "point",
+            "strict_votes",
+            "mark",
+            "on_tape",
+            "forced_accept",
+            "mandatory_subset",
+            "impossible_four",
+            "sharp_lower",
+            "sharp_upper",
+            "best",
+            "five_is_minimum",
+        )
+    )
     monkeypatch.setenv("LEAN_PATH", str(tmp_path))
     for module in (
         "FeedbackPaths",
@@ -337,6 +388,9 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         "RobustThreshold",
         "MaskLoss",
         "Recorder",
+        "Curve",
+        "Counts",
+        "Sharp",
         "PrivateObserver",
         "JetEvidence",
     ):
@@ -351,7 +405,7 @@ def test_sparse_feedback_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         assert result.returncode == 0 and "warning:" not in output.lower(), output
     probe = tmp_path / "SparseRecords.lean"
     probe.write_text(
-        "import Recorder\nimport PrivateObserver\nimport JetEvidence\n"
+        "import Sharp\nimport PrivateObserver\nimport JetEvidence\n"
         + "".join(f"#print axioms {n}\n" for n in names),
         encoding="utf-8",
     )

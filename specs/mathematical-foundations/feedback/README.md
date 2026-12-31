@@ -6,6 +6,10 @@ The first panel asks whether to buy information. The second holds a
 recognition algorithm fixed and asks how much its measured error can
 change when the controller adapts. They use different tasks. The remaining panels compare whole and partial records, weak interventions, a two-step retry and finite-sample power.
 
+[Which records preserve every decision?](frontier.md) compares the
+five-word recorder at a single size with a sufficient statistic for the
+whole testing curve. It includes a kernel proof of the five-word minimum.
+
 ## Composing a finite model
 
 Reuse `FEP.PolicyTrees.PolicyTreeModel` with finite memory, action and
@@ -354,5 +358,8 @@ supported histories. Only ten words mix strict decisions or ties.
 It checks all 638 subsets of up to five such words, even allowing
 full flags on those selected for the lower bound. The optional argument
 `--study study.json` compares the marked and hidden four-slot decisions
-with the GNN example. The Lean proof covers the general criterion and
-the interval arithmetic. History enumeration is a separate calculation.
+with the GNN example. The Recorder proof covers the general criterion
+and the interval arithmetic.
+[Counts](../Counts.lean) and [Sharp](../Sharp.lean) independently check
+the integer table, optimal decision and lower bound. The two programs use
+different enumerations of the same finite experiment.
