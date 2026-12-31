@@ -12,6 +12,10 @@ methods inputs without relying on a checkout.
   The selected v5 definitions and aliases are from the Active Inference
   Institute's [Active Inference Ontology](https://doi.org/10.5281/zenodo.7972289)
   under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `ontology-gnn.yaml` mirrors the [reviewed crosswalk](../../../specs/ontology-gnn/bindings.yaml).
+  Run `uv run python specs/ontology-gnn/check.py` for its default read-only
+  check. Its [refresh procedure](../../../specs/ontology-gnn/README.md#verify-and-update)
+  checks both upstream vocabularies before writing.
 - The remaining portable inputs copy maintained configuration and positioning
   policy. [`generate_package_methods.py`](../../../specs/openai-math-methods/generate_package_methods.py)
   uses the same `RESOURCE_OWNERS` as the [methods model](../methods/model.py).

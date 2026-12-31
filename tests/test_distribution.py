@@ -315,6 +315,10 @@ before = dict(os.environ)
 def forbidden(*args, **kwargs):
     raise AssertionError('installed query started a process or network operation')
 with patch('subprocess.run', forbidden), patch('subprocess.Popen', forbidden), patch('socket.socket', forbidden):
+    from fep_formal.bridge import ontology_bindings
+    binding = ontology_bindings(label="LikelihoodMatrix")
+    assert binding["annotations"] == [{"model":"finite", "variable":"A","label":"LikelihoodMatrix"}]
+    assert binding["compared_owners"] == []
     assert legacy_import_modules is lean_import_modules
     header = 'public import FepSketches.A\\nimport all FepSketches.A\\nmeta import Lean'
     assert legacy_import_modules(header) == ('FepSketches.A', 'Lean')

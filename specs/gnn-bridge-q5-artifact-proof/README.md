@@ -100,19 +100,37 @@ fail. That native rejection test passed; exact results are recorded in the deliv
 
 ## Reproduction and retained checks
 
-Run from the FEP_Formal repository root. Set `GNN_ROOT` to the actual GNN
-checkout. An existing current source pin and finite input are prerequisites;
-these commands do not silently re-pin or reinterpret stale inputs.
+Use a clean, isolated FEP_Formal worktree with a prepared Lean workspace.
+The refresh writes a fixture and its provenance. The native verifier reads
+three generated files at fixed paths, so review and install the checked
+candidate in this worktree only. Preserve the original worktree and its
+historical receipt. Set `GNN_ROOT` to the matching GNN checkout and
+`CANDIDATE` to a new, unused absolute directory outside the worktree.
+The source pin and finite input must already be current.
 
 ```bash
-GNN_ROOT=/absolute/path/to/GeneralizedNotationNotation
+set -eu
+slice=specs/gnn-bridge-q5-artifact-proof
+test -n "$GNN_ROOT"
+test -n "$CANDIDATE"
+test ! -e "$CANDIDATE"
+test -z "$(git status --porcelain)"
+uv run python "$slice/refresh_render.py" --gnn-root "$GNN_ROOT"
+uv run python "$slice/generate_probe.py" --output-root "$CANDIDATE"
+uv run python "$slice/generate_probe.py" --check --output-root "$CANDIDATE"
+git diff --stat -- "$slice"
+```
 
-uv run python specs/gnn-bridge-q5-artifact-proof/refresh_render.py \
-  --gnn-root "$GNN_ROOT"
-uv run python specs/gnn-bridge-q5-artifact-proof/generate_probe.py
-uv run python specs/gnn-bridge-q5-artifact-proof/verify_native.py \
-  --compile --gnn-root "$GNN_ROOT" \
-  --receipt output/bridge/q5-native-candidate.json
+Compare the new tables and probes to their predecessors before adopting
+them. After review, use the same shell and worktree.
+
+```bash
+for file in artifact_proof_manifest.json probe_symmetric.lean probe_asymmetric.lean; do
+  cp "$CANDIDATE/generated/$file" "$slice/generated/$file"
+done
+uv run python "$slice/generate_probe.py" --check --output-root "$slice"
+uv run python "$slice/verify_native.py" --compile --gnn-root "$GNN_ROOT" \
+  --receipt "$CANDIDATE/native.json"
 ```
 
 `refresh_render.py` explicitly invokes the current GNN extractor
@@ -134,11 +152,15 @@ Use a fresh candidate path for each capture; preserve the historical
 GNN root. For subsequent read-only checks:
 
 ```bash
-uv run python specs/gnn-bridge-q5-artifact-proof/generate_probe.py --check
-uv run python specs/gnn-bridge-q5-artifact-proof/verify_native.py \
-  --check --gnn-root "$GNN_ROOT" \
-  --receipt output/bridge/q5-native-candidate.json
+uv run python "$slice/generate_probe.py" --check --output-root "$slice"
+uv run python "$slice/verify_native.py" --check --gnn-root "$GNN_ROOT" \
+  --receipt "$CANDIDATE/native.json"
 ```
+
+For a read-only check of the historical projection, run
+`uv run python specs/gnn-bridge-q5-artifact-proof/generate_probe.py --check`
+in the original checkout. Omitting `--output-root` selects the historical
+extractor for this check. Current generation requires an explicit new root.
 
 The native CLI defaults to `--check` when neither mode is supplied. It
 reparses retained transcripts, recomputes verdicts, and checks current source,

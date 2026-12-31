@@ -776,19 +776,31 @@ def neighbors(
     embedding: Mapping[str, Any], family: str, limit: int = 3
 ) -> list[dict[str, Any]]:
     """Rank incidence candidates; retain exact intersection and union cardinalities."""
-    vectors = embedding["vectors"]
-    if family not in vectors or limit < 1:
+    return _rank_neighbors(_domain_masks(embedding), family, limit)
+
+
+def _domain_masks(embedding: Mapping[str, Any]) -> dict[str, int]:
+    """Pack incidence rows once, preserving their common domain coordinates."""
+    return {
+        family: sum(1 << i for i, value in enumerate(row) if value)
+        for family, row in embedding["vectors"].items()
+    }
+
+
+def _rank_neighbors(
+    masks: Mapping[str, int], family: str, limit: int = 3
+) -> list[dict[str, Any]]:
+    if family not in masks or limit < 1:
         raise PositioningError(
             "neighbor request needs a known family and positive limit"
         )
-    origin = {i for i, value in enumerate(vectors[family]) if value}
-    results = []
-    for target, values in vectors.items():
+    origin = masks[family]
+    results: list[dict[str, Any]] = []
+    for target, candidate in masks.items():
         if target == family:
             continue
-        candidate = {i for i, value in enumerate(values) if value}
-        shared = len(origin & candidate)
-        union = len(origin | candidate)
+        shared = (origin & candidate).bit_count()
+        union = (origin | candidate).bit_count()
         results.append(
             {
                 "family": target,
@@ -857,6 +869,8 @@ class MathematicalPositioning:
         for name, declaration in data["theorem_analysis"]["declarations"].items():
             add("fully qualified theorem", name, declaration)
         add("ontology", "", data["ontology"])
+        add("domains", "", _domain_masks(data["feature_embedding"]))
+        add("coordinates", "", {"value": data["cross_corpus_embedding"]})
         return tuple(sorted(rows))
 
     def _read_row(self, kind: str, key: str) -> dict[str, Any]:
@@ -1154,6 +1168,7 @@ def build_mathematical_positioning(
         for module in FORMAL_MODULES
     ]
     embedding = feature_embedding(policy["families"], list(policy["domains"]))
+    masks = _domain_masks(embedding)
     cross_corpus = _cross_corpus_model(policy, before)
     origin = (
         SourceOrigin.CHECKOUT
@@ -1200,7 +1215,7 @@ def build_mathematical_positioning(
         "feature_embedding": embedding,
         "cross_corpus_embedding": cross_corpus,
         "retrieval_candidates": {
-            row["family"]: neighbors(embedding, row["family"])
+            row["family"]: _rank_neighbors(masks, row["family"])
             for row in policy["families"]
         },
         "numerical_probes": evaluate_boundary_probes(),
@@ -1571,7 +1586,7 @@ def analyze_topic(model: MathematicalPositioning, topic_id: str) -> dict[str, An
 
 def cross_corpus_embedding(model: MathematicalPositioning) -> dict[str, Any]:
     """Read the common authored mathematical coordinates and their diagnostic MDS."""
-    result = model.as_dict()["cross_corpus_embedding"]
+    result = model._read_row("coordinates", "")["value"]
     if result is None:
         raise PositioningError("cross-corpus coordinate table is not configured")
     return cast(dict[str, Any], result)
@@ -1586,7 +1601,7 @@ def positioning_neighbors(
     model: MathematicalPositioning, family: str, limit: int = 3
 ) -> list[dict[str, Any]]:
     """Read feature-space comparison candidates, independent of authored edges."""
-    return neighbors(model.as_dict()["feature_embedding"], family, limit)
+    return _rank_neighbors(model._read_row("domains", ""), family, limit)
 
 
 def _installed_query_binding() -> tuple[str, tuple[tuple[str, str, int], ...]]:

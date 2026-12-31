@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from fep_formal.catalogue.schema import topic_ids_sha256
+from fep_formal.catalogue.schema import _TOPIC_ID_RE, topic_ids_sha256
 from fep_formal.catalogue.topics import FEPTopicCatalogue
 from fep_formal.llm.hermes import (
     lean_semantic_contract_sha256,
@@ -39,7 +39,6 @@ from fep_formal.verification.environment import (
 )
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-_TOPIC_ID_RE = re.compile(r"^fep-\d{3}$")
 REPORT_RECEIPT_SCHEMA_VERSION = 4
 _REQUIRED_REPORT_ARTIFACTS = frozenset(
     {
@@ -165,15 +164,18 @@ def _selected_topic_ids(
         selected = catalogue_ids
     else:
         selected = catalogue_ids[: int(getattr(result, "catalogue_topics", 0) or 0)]
-    if len(selected) != len(set(selected)):
+    selected_set = set(selected)
+    if len(selected) != len(selected_set):
         raise ValueError("selected report topic IDs must be unique")
-    unknown = sorted(set(selected) - set(catalogue_ids))
+    unknown = sorted(selected_set - set(catalogue_ids))
     if unknown:
         raise ValueError(
             "selected report topic IDs are absent from the catalog: "
             + ", ".join(unknown)
         )
-    canonical_order = [topic_id for topic_id in catalogue_ids if topic_id in selected]
+    canonical_order = [
+        topic_id for topic_id in catalogue_ids if topic_id in selected_set
+    ]
     if selected != canonical_order:
         raise ValueError("selected report topic IDs must preserve catalog order")
     if rows and row_ids != selected:
@@ -1386,17 +1388,18 @@ def _validate_live_binding(
         if live_selection.get("total_catalogue_topics") != len(live_ids):
             facts.source_bound = False
             errors.append("summary selection total does not match the live catalog")
-        if any(topic_id not in live_ids for topic_id in facts.selected_topic_ids):
+        live_by_id = {topic.id: topic for topic in live_catalogue.topics}
+        selected_set = set(facts.selected_topic_ids)
+        if not selected_set.issubset(live_by_id):
             facts.source_bound = False
             errors.append("summary selects a topic absent from the live catalog")
         live_selected_order = [
-            topic_id for topic_id in live_ids if topic_id in facts.selected_topic_ids
+            topic_id for topic_id in live_ids if topic_id in selected_set
         ]
         if facts.selected_topic_ids != live_selected_order:
             facts.source_bound = False
             errors.append("summary selection does not preserve live catalog order")
 
-        live_by_id = {topic.id: topic for topic in live_catalogue.topics}
         for row in facts.summary_rows:
             live_topic_id = row.get("topic_id")
             if not isinstance(live_topic_id, str) or live_topic_id not in live_by_id:

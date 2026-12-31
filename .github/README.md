@@ -46,7 +46,14 @@ can share notation and still have different arguments.
 | [Formalism atlas](../docs/formalism-atlas.html) | Offline interactive exploration of the same reviewed graph; download and open the HTML locally |
 | [Research workbench](../specs/mathematical-foundations/research-workbench.html) | Download and open offline to reverse a policy choice, design a sensor, vary the time horizon and search the Lean proofs. Start with the [worked example](../specs/mathematical-foundations/workbench/README.md). |
 | [Interactive finite experiments](../specs/mathematical-foundations/README.md#six-experiments) | Download one offline lab, vary the assumptions and print a six-page companion to the paper |
+| [Carried portfolios and market impact](../docs/research/portfolio-control.md) | [Compare two rates and trade two synthetic assets](../specs/filter-actions/portfolio.html) or [check the exact held-out scores](../specs/filter-actions/examples/PortfolioPanel.lean) |
+| [Market fees and active sensing](../docs/research/market-control.md) | [Explore the fee boundary](../specs/filter-actions/market.html) and [replay two signed reports](../specs/filter-actions/signed_reports.py) |
+| [Continuous belief and average cost](../docs/research/belief-control.md) | [Steer a hidden bit](../specs/filter-actions/belief.html) and see when a vector forecast changes the best control |
+| [Time series and control](../docs/research/active-series.md) | Update correlated readings, price continuous actions and [explore the infinite horizon offline](../specs/filter-actions/discounted.html) |
+| [Ontology and GNN labels](../specs/ontology-gnn/README.md) | Follow `A=LikelihoodMatrix` to exact Lean statements and compare the two vocabulary revisions |
+| [Growing the formal library](../docs/development/modular-growth.md) | Find the module behind a topic and see which consumers depend on a change |
 | [Mathematical methods](../docs/research/mathematical-methods.md) | Python methods, source-grounded theorem analysis and the positioning explorer |
+| [Resolution and control](../specs/ontology-gnn/control.md) | Bound the long-run cost of choosing actions with a grouped state forecast |
 | [Active Inference Ontology](../specs/ontology-bridge/README.md) | Look up a published term, read the Lean assumptions and replay eight finite examples |
 | [GNN interoperability](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job) | Current source pins, conformance checks and native proof scope |
 | [Manuscript sources](../docs/manuscript/README.md) | Authored chapters and bibliographic inputs |
@@ -191,6 +198,33 @@ biased cycle still produces positive path entropy. A finite Schrödinger
 bridge changes endpoint probabilities while preserving conditional paths.
 The [kernel methods](../docs/research/formal-kernel-methods.md) explain the
 support conditions and counterexamples.
+
+The [active inference guide](../docs/research/active-series.md) connects
+multivariate filtering to vector decisions and discounted replanning.
+The [Lean examples](../specs/filter-actions/examples/ActiveSeries.lean)
+import the public aggregate. The [Gaussian example](../specs/filter-actions/gaussian-series.md)
+works out how much a present observation improves a future forecast.
+
+The [continuous belief model](../docs/research/belief-control.md) uses every
+probability law on a finite hidden state space. A nonlinear actuator and a
+noisy sensor give an exact example where one command is best at every
+finite horizon, yet changing the first command can leave the long-run
+average unchanged. With a vector forecast there is [one cutoff price](../specs/filter-actions/integration/PriceCutoff.lean)
+between 0.834 and 0.848. Above that price a different actuator policy wins.
+
+In the [synthetic market](../docs/research/market-control.md), a fee changes
+how much future information is worth. As the fee approaches one half
+from below, the optimality threshold for the original actuator tends
+to 8/9. At one half it jumps to 16/9. The [Lean proof](../specs/filter-actions/integration/MarketFrontier.lean)
+also shows the optimal average cost stays continuous in the fee.
+
+With [carried inventory](../docs/research/portfolio-control.md), a two-asset
+controller can buy once and keep both positions indefinitely. Its one-period
+optimum is flat. A [smaller order](../specs/filter-actions/integration/PortfolioPlan.lean)
+wins at two periods, while the long-run target first breaks even
+at four. A separate
+[forecast study](../specs/filter-actions/portfolio.html) compares two
+predictors on 94 held-out observations from the European Central Bank.
 
 The generated [coverage report](../docs/formalism-coverage.md) owns current counts
 and the exact topic-to-declaration join. The [maturity audit](../docs/theorem-maturity-audit.md)

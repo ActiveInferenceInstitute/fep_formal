@@ -14,7 +14,10 @@ from importlib.machinery import PathFinder
 from pathlib import Path
 from threading import RLock
 from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from fep_formal.methods import MathematicalPositioning
 
 from fep_formal.bridge.certificates import (
     TOLERANCE,
@@ -893,3 +896,253 @@ def verify_document(
         _require_distinct_outputs((receipt,), inputs)
         write_json(receipt, payload)
     return payload
+
+
+# The wheel can answer ontology queries offline. Seal the complete reviewed
+# snapshot in a rostered owner, independent of the model execution pins.
+_ONTOLOGY_SHA256 = "99af3689916780f1fb39f79794d1daa553ca7cf9fdb32cdf773b84e3be64d799"
+
+
+def ontology_bindings(
+    *,
+    symbol: str | None = None,
+    term_id: str | None = None,
+    label: str | None = None,
+    ontology_root: Path | None = None,
+    gnn_root: Path | None = None,
+    project_root: Path | None = None,
+) -> dict[str, Any]:
+    """Look up a reviewed Lean symbol, ontology ID or GNN label exactly.
+
+    All selectors are case-sensitive. A declared but unresolved label is a
+    valid lookup. Supplying a root requests a read-only owner-byte comparison,
+    never imports sibling code and never changes the selected revisions.
+    """
+    from importlib.resources import files
+
+    if sum(key is not None for key in (symbol, term_id, label)) > 1:
+        raise ValueError("select only one of symbol, term_id and label")
+    raw = files("fep_formal.data").joinpath("ontology-gnn.yaml").read_bytes()
+    if sha256_bytes(raw) != _ONTOLOGY_SHA256:
+        raise ValueError("packaged ontology bindings differ from the reviewed digest")
+    data = json.loads(raw)
+    compared = []
+    if project_root is not None:
+        owner = contained_file(project_root, "specs/ontology-gnn/bindings.yaml")
+        if owner.read_bytes() != raw:
+            raise ValueError("checkout and packaged ontology bindings differ")
+        compared.append("bindings")
+    for role, root in (("ontology", ontology_root), ("gnn", gnn_root)):
+        if root is not None:
+            owners = data["sources"][role]["sha256"]
+            errors = validate_binding(root, owners, owners)
+            if errors:
+                raise ValueError(f"{role} vocabulary: " + ", ".join(errors))
+            compared.append(role)
+
+    rows = data["bindings"]
+    vocabulary = data["vocabulary"]
+    annotations = [
+        {"model": name, "variable": var, "label": value}
+        for name, variables in data["models"].items()
+        for var, value in variables.items()
+    ]
+    labels = set(vocabulary) | {item["label"] for item in annotations}
+    if label is not None:
+        labels &= {label}
+        rows = [row for row in rows if label in row["gnn_labels"]]
+    if symbol is not None:
+        rows = [row for row in rows if row["symbol"] == symbol]
+        labels = {value for row in rows for value in row["gnn_labels"]}
+    if term_id is not None:
+        rows = [row for row in rows if row["term_id"] == term_id]
+        labels = {
+            key
+            for key, item in vocabulary.items()
+            if item["ontology_term_id"] == term_id
+        }
+    if not rows and not labels:
+        raise ValueError("unknown ontology selector")
+    return {
+        "schema": data["schema"],
+        "binding_sha256": _ONTOLOGY_SHA256,
+        "sources": data["sources"],
+        "gnn_ontology_commit": data["gnn_ontology_commit"],
+        "compared_owners": compared,
+        "bindings": rows,
+        "annotations": [item for item in annotations if item["label"] in labels],
+        "labels": {
+            key: {"declared": key in vocabulary, **vocabulary.get(key, {})}
+            for key in sorted(labels)
+        },
+        "scope": "Reviewed source correspondences only. No semantic equivalence or execution is certified.",
+    }
+
+
+def ontology_trace(
+    model: MathematicalPositioning | None = None,
+    *,
+    symbol: str | None = None,
+    term_id: str | None = None,
+    label: str | None = None,
+    project_root: Path | None = None,
+    ontology_root: Path | None = None,
+    gnn_root: Path | None = None,
+) -> dict[str, Any]:
+    """Join two independent reviews by stable ID and exact qualified name.
+
+    A selected symbol returns its own edges. A term or label returns the
+    complete term view. Reuse a positioning model for repeated queries.
+    The two historical GNN copies and the ontology need not resolve the
+    same labels. The ontology in the methods exchange must agree with
+    the ontology in the reviewed crosswalk.
+    """
+    from fep_formal.methods import (
+        build_mathematical_positioning,
+        inspect_ontology,
+        inspect_theorem,
+    )
+
+    if sum(k is not None for k in (symbol, term_id, label)) > 1:
+        raise ValueError("select only one of symbol, term_id and label")
+    if model is not None and project_root is not None:
+        raise ValueError("select a positioning model or a project root")
+    cross = ontology_bindings(
+        project_root=project_root, ontology_root=ontology_root, gnn_root=gnn_root
+    )
+    if model is None:
+        model = build_mathematical_positioning(project_root)
+    methods = inspect_ontology(model)
+    _check_trace_sources(cross, methods)
+    methods_labels = methods["gnn_labels"]
+    if label is not None:
+        if label not in methods_labels and label not in cross["labels"]:
+            raise ValueError("unknown ontology label")
+        term_id = cross["labels"].get(label, {}).get("ontology_term_id")
+
+    terms: dict[str, dict[str, Any]] = {}
+    owners: dict[str, str] = {}
+
+    # Keep both roles on a shared edge. A topic is never a witness.
+    def include(key: str, name: str) -> bool:
+        if label is not None and term_id is None:
+            return False
+        return (term_id is None or key == term_id) and (
+            symbol is None or name == symbol
+        )
+
+    def vertex(key: str, title: str) -> dict[str, Any]:
+        row = terms.setdefault(key, {"term": title, "methods": None, "crosswalk": []})
+        if row["term"] != title:
+            raise ValueError(f"conflicting term identity: {key}")
+        return row
+
+    pairs: set[tuple[str, str]] = set()
+    for key, link in methods["links"].items():
+        selected = [n for n in link["declarations"] if include(key, n)]
+        if selected:
+            vertex(key, link["label"])["methods"] = {**link, "declarations": selected}
+            pairs.update((key, n) for n in selected)
+
+    for row in cross["bindings"]:
+        key, name = row["term_id"], row["symbol"]
+        if include(key, name):
+            vertex(key, row["term"])["crosswalk"].append(
+                {k: row[k] for k in ("symbol", "scope", "relation")}
+            )
+            pairs.add((key, name))
+            if owners.setdefault(name, row["module"]) != row["module"]:
+                raise ValueError(f"conflicting Lean module for {name}")
+
+    if not terms and label is None:
+        raise ValueError("unknown ontology selector")
+    declarations = {}
+    for name in sorted({name for _, name in pairs}):
+        item = inspect_theorem(model, name)
+        module = _trace_module(item["source_owner"])
+        if item["qualified_name"] != name or owners.get(name, module) != module:
+            raise ValueError(f"declaration owner mismatch: {name}")
+        declarations[name] = {
+            "module": module,
+            **{
+                k: item[k]
+                for k in (
+                    "source_owner",
+                    "source_line",
+                    "line_coordinate_kind",
+                    "namespace_variable_context",
+                    "statement",
+                    "statement_sha256",
+                )
+            },
+        }
+
+    vocabulary = {**{k: {"declared": False} for k in methods_labels}, **cross["labels"]}
+    chosen = {
+        k: v
+        for k, v in vocabulary.items()
+        if (
+            k == label
+            if label is not None
+            else (symbol is None and term_id is None)
+            or v.get("ontology_term_id") in terms
+        )
+    }
+    return {
+        "schema": "fep-formal/ontology-trace-union/v1",
+        "sources": cross["sources"],
+        "compared_owners": cross["compared_owners"],
+        "binding_sha256": cross["binding_sha256"],
+        "methods_sha256": methods["bindings_sha256"],
+        "exchange_sha256": methods["exchange_sha256"],
+        "gnn_ontology_commit": cross["gnn_ontology_commit"],
+        "terms": dict(sorted(terms.items())),
+        "declarations": declarations,
+        "labels": dict(sorted(chosen.items())),
+        "annotations": [
+            item for item in cross["annotations"] if item["label"] in chosen
+        ],
+        "counts": {
+            "terms": len(terms),
+            "symbols": len(declarations),
+            "pairs": len(pairs),
+        },
+        "scope": "Reviewed associations and source statements. No compilation, execution or semantic equivalence is inferred.",
+    }
+
+
+def _trace_module(owner: str) -> str:
+    """Resolve the same canonical owners used by the formal planner."""
+    if owner.startswith("src/fep_formal/formal/") and owner.endswith(".lean"):
+        stem = owner.removeprefix("src/fep_formal/formal/").removesuffix(".lean")
+        return "FepSketches." + stem.replace("/", ".")
+    from fep_formal.catalogue.registry import BODY_MODULE_MANIFEST
+
+    for entry in BODY_MODULE_MANIFEST:
+        if entry.source_relative_path == owner:
+            return (
+                entry.lean_projection_relative_path.removeprefix("lean/")
+                .removesuffix(".lean")
+                .replace("/", ".")
+            )
+    raise ValueError(f"unrecognized formal source: {owner}")
+
+
+def _check_trace_sources(cross: dict[str, Any], methods: dict[str, Any]) -> None:
+    """Reject label reassignment even if counts and the set of terms agree."""
+    sources = cross["sources"]
+    hashes = sources["ontology"]["sha256"]
+    if (
+        hashes["ontology.source.json"] != methods["source_sha256"]
+        or hashes["ontology.json"] != methods["export_sha256"]
+        or sources["gnn"]["sha256"]["src/gnn/ontology/act_inf_ontology_terms.json"]
+        != methods["gnn_vocabulary_sha256"]
+    ):
+        raise ValueError("incompatible ontology or GNN sources")
+    targets = {
+        k: v["ontology_term_id"] or "unresolved"
+        for k, v in cross["labels"].items()
+        if v["declared"]
+    }
+    if targets != {k: v for k, v in methods["gnn_labels"].items() if v != "absent"}:
+        raise ValueError("ontology label assignment mismatch")

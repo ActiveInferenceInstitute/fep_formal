@@ -56,6 +56,7 @@ from tests._support.lean_module_contract import (
     proof_performance_theorem_extension,
 )
 from tests._support.resolution_review import RESOLUTION_OWNERS, before_resolution
+from tests._support.series_review import SERIES_MODULES, series_extension
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -221,6 +222,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
     math_extension = finite_math_extension(declarations)
     feedback = feedback_extension(before_resolution(declarations))
     assert math_extension.isdisjoint(feedback)
+    series = series_extension(declarations)
     landauer_extension = theorem_extension(declarations)
     kernel_action_extension = gaussian_kernel_action_theorem_extension(declarations)
     for selected in sorted(kernel_action_extension):
@@ -312,6 +314,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - math_extension
             - feedback
             - RESOLUTION_OWNERS.keys()
+            - series
             - {factorized_vector_law}
         )
         == 2196
@@ -1733,3 +1736,43 @@ def test_installed_query_reuses_model_and_rechecks_binding(
     else:
         assert load_packaged_formalism_query() is packaged
     assert calls == [True] and dict(os.environ) == before
+
+
+def test_series_review_rejects_ownership_and_signature_drift(packaged):
+    declarations = packaged.as_dict()["theorem_analysis"]["declarations"]
+    series = series_extension(declarations)
+    assert len(series) == 151 + 204 + 128 + 152
+    for namespace, names, _ in SERIES_MODULES.values():
+        name = f"{namespace}.{names[0]}"
+        assert name in series
+        changed = dict(declarations)
+        original = changed.pop(name)
+        with pytest.raises(AssertionError):
+            series_extension(changed)
+        for substitution in (
+            {"source_owner": "unreviewed.lean"},
+            {"namespace": "FEPComposed.Unreviewed"},
+            {"qualified_name": name + "_unreviewed"},
+            {"statement_sha256": "0" * 64},
+            {
+                "statement": "altered statement",
+                "statement_sha256": hashlib.sha256(b"altered statement").hexdigest(),
+            },
+            {"namespace_variable_context": ["variable (extra : True)"]},
+        ):
+            changed[name] = {**original, **substitution}
+            with pytest.raises(AssertionError):
+                series_extension(changed)
+        extra = name + "_unreviewed"
+        for owner in (original["source_owner"], "unreviewed.lean"):
+            with pytest.raises(AssertionError):
+                series_extension(
+                    {
+                        **declarations,
+                        extra: {
+                            **original,
+                            "qualified_name": extra,
+                            "source_owner": owner,
+                        },
+                    }
+                )

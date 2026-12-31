@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two rates, one lag · FEP_Formal</title>
+<style>
+:root {--ink:#122e32;--mute:#476067;--sea:#00695d;--rust:#a74016;--line:#c5d2ce;--wash:#dfeee7;--card:#fffefa}
+* {box-sizing:border-box}
+body {max-width:1220px;margin:auto;padding:30px 4% 46px;color:var(--ink);background:#f7f6ef;
+  font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.bar,.controls,label,footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}
+header,.cap {color:var(--sea);font-size:.74rem;font-weight:740;text-transform:uppercase;letter-spacing:.12em}
+header {border-bottom:1px solid var(--ink);padding-bottom:13px}
+h1,h2 {margin:.36em 0 .2em;font:500 clamp(2.75rem,5vw,4.15rem)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2 {font-size:clamp(1.7rem,3vw,2.1rem);margin:.18em 0 .35em}
+h3 {font-size:1.08rem;margin:0 0 8px}
+p {margin:.5em 0}
+.lede {font-size:1.1rem;max-width:78ch;color:var(--mute);margin:0 0 22px}
+section {background:var(--card);padding:22px;border:1px solid var(--line);border-radius:16px;margin:16px 0;min-width:0}
+.split,.pair,.tiles {display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:24px;margin:15px 0}
+.pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.split>*,.pair>*,.tiles>* {min-width:0}
+.tiles {grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.tiles div {border-left:1px solid var(--line);padding-left:14px}
+.tiles div:first-child {border:none;padding:0}
+.tiles b {display:block;color:var(--sea);font:500 clamp(1.45rem,2.65vw,2.2rem)/1.3 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+small,.hint,footer {font-size:.86rem;color:var(--mute);line-height:1.47}
+small {display:block}
+label,summary {font-weight:670;cursor:pointer}
+label {margin-top:12px}
+label:first-child {margin-top:0}
+input[type=range] {display:block;width:100%;min-height:25px;accent-color:var(--sea);cursor:pointer;margin:4px 0}
+input[type=checkbox] {width:19px;height:19px;margin:0;accent-color:var(--sea)}
+input:disabled,button:disabled {opacity:.55;cursor:default}
+button {background:var(--card);color:var(--sea);font:630 .88rem system-ui;cursor:pointer;
+  border:1px solid var(--sea);border-radius:24px;min-height:40px;padding:8px 13px}
+button:enabled:hover,button[aria-pressed=true],button.primary {color:white;background:var(--sea)}
+button.primary:enabled:hover {background:#104640}
+:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+.controls,footer,.check {justify-content:flex-start}
+.controls {margin:10px 0}
+.check {font-size:.9rem;margin:12px 0}
+output,.sea {color:var(--sea)}
+.rust {color:var(--rust)}
+a {color:var(--sea);text-underline-offset:3px}
+svg {width:100%;display:block;margin:8px 0}
+.note {background:var(--wash);border-radius:9px;padding:12px 15px;font-size:.93rem;margin:12px 0}
+table {width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.94rem}
+th,td {text-align:right;border-bottom:1px solid var(--line);padding:8px 2px}
+th {font-size:.85rem;font-weight:660}
+th:first-child,td:first-child {text-align:left}
+caption {font-size:.9rem;text-align:left;font-weight:660;margin:4px 0}
+details {border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+details p {max-width:85ch}
+footer {gap:7px 18px;margin:20px 0}
+#ledger {background:#fffaf5}
+#ledger .note {background:#f8e8db}
+#lag {font-size:.92rem}
+#orderState {margin:14px 0}
+#terms {font-size:.93rem}
+#entry .tiles b {font-size:clamp(1.13rem,2.2vw,1.85rem)}
+.entryRail {height:16px;background:#f0eee5;position:relative;border-radius:4px;margin:6px 0 15px}
+.entryRail span {display:block;height:100%;background:#34917e;border-radius:4px}
+.entryRail::after {content:"";position:absolute;right:0;top:-3px;bottom:-3px;border-right:2px dashed var(--ink)}
+.entryRail.half::after {right:50%}
+#sizeB {background:#b4582e}
+#entry .controls button {min-width:42px}
+#entry .bar {font-size:.94rem}
+#entry .tiles {gap:4px}
+@media(max-width:450px){
+  #entry .tiles {grid-template-columns:1fr}
+  #entry .tiles div {border:none;padding:0;display:flex;justify-content:space-between;align-items:center}
+  #entry .tiles small {font-size:.84rem}
+}
+@media(max-width:900px){
+  .split,.pair {grid-template-columns:minmax(0,1fr);gap:15px}
+  section {padding:18px}
+}
+@media(max-width:550px){
+  body {padding:17px 3% 30px}
+  header {font-size:.67rem;gap:3px}
+  h1 {font-size:2.45rem}
+  .lede {font-size:1rem}
+  section {padding:14px}
+  button {min-height:44px}
+  table,th {font-size:.79rem}
+  th,td {padding:7px 1px}
+  .tiles div {padding-left:8px}
+  .tiles b {font-size:clamp(1.05rem,5vw,1.4rem)}
+  .tiles small {font-size:.75rem}
+  .note {font-size:.88rem;padding:10px}
+}
+@media(max-width:370px){
+  section {padding:10px}
+  table,th {font-size:.71rem}
+  .controls {gap:5px}
+  button {font-size:.81rem;padding-inline:10px}
+}
+@media print {body {padding:0} button,input {display:none} table,svg {break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><span>FEP_Formal &nbsp; / &nbsp; Filter experiments</span><span>06 &nbsp; Paired series</span></header>
+<h1>Two rates, one lag</h1>
+<p class="lede">Does the latest change in the dollar quote help predict the next move in either exchange rate? Freeze a model on the first part of 2024 and test it on the rest. Then explore how an order moves two marks in a separate synthetic ledger.</p>
+<noscript>This page needs JavaScript for its offline calculations.</noscript>
+<main>
+<section>
+<div class="bar"><div class="cap">01 &nbsp; European Central Bank · 2024</div><a class="hint" href="ecb-2024.csv">View 256 observations</a></div>
+<h2>Draw the training boundary</h2>
+<p>The ECB quotes US dollars and pounds sterling per euro. The chart sets both series to 100 on the first observation. Each step spans consecutive published rates, including gaps over weekends and holidays.</p>
+<div class="split">
+<div>
+<label for="train">Training pairs <output id="count" for="train"></output></label>
+<input id="train" type="range" min="40" max="234" step="1" value="160">
+<small id="trainingDates"></small>
+<label for="cursor">Test target <output id="target" for="cursor"></output></label>
+<input id="cursor" type="range" min="0" max="93" step="1" value="0">
+<small id="testDates"></small>
+<div class="controls">
+<button id="previous">Previous</button><button id="next">Next</button><button id="reset">Reset split</button>
+</div>
+<small>Each training pair uses a lag and its next return. Two initial price rows establish the first lag. Moving the boundary refits the estimates.</small>
+</div>
+<div>
+<div class="bar hint"><strong class="sea">━ USD per EUR</strong><strong class="rust">┅ GBP per EUR</strong><span>Shaded test period</span></div>
+<svg id="series" viewBox="0 0 620 228" role="img" aria-label="Indexed ECB reference rates"></svg>
+<small id="cursorHint"></small>
+</div>
+</div>
+<div class="bar"><h3 id="lag"></h3><span id="event" class="cap"></span></div>
+<table aria-label="Selected observation, conditional forecasts and realized returns">
+<thead><tr><th>Per EUR</th><th>Origin<br>quote</th><th>Next<br>quote</th><th>Forecast<br>up</th><th>Mean<br>bp</th><th>Actual<br>bp</th></tr></thead>
+<tbody id="preview"></tbody>
+</table>
+<small>One basis point (bp) is 0.0001 of a simple return. A rise means more units of the quoted currency per euro. Each forecast uses the last known USD move and training data only.</small>
+<details>
+<summary>Training means and population covariance</summary>
+<table aria-label="Frozen conditional and unconditional training estimates">
+<thead><tr><th>USD lag</th><th>Pairs</th><th>USD<br>mean bp</th><th>GBP<br>mean bp</th><th>USD<br>up</th><th>GBP<br>up</th></tr></thead>
+<tbody id="fit"></tbody></table>
+<table aria-label="Law of total covariance in squared basis points">
+<thead><tr><th>bp²</th><th>Within</th><th>Between</th><th>Total</th></tr></thead><tbody id="cov"></tbody>
+</table>
+<p class="hint">Each lag group supplies two average returns and two proportions of positive returns. The population covariance divides by the number of training pairs. It equals the weighted average of the two group covariances plus the covariance of their means.</p>
+</details>
+</section>
+
+<section>
+<div class="cap">02 &nbsp; Frozen forecasts</div>
+<div class="bar"><h2>Did the lag help?</h2><div class="controls">
+<button id="usd" aria-pressed="true">USD</button><button id="gbp" aria-pressed="false">GBP</button>
+</div></div>
+<p>Every held-out target gets a forecast from its lag group and a baseline from all training targets. Both sets of estimates stay fixed. Lower scores are better.</p>
+<div class="pair">
+<div>
+<table aria-label="Forecast error comparison">
+<thead><tr><th id="asset"></th><th>Lag group</th><th>Baseline</th></tr></thead><tbody id="scores"></tbody></table>
+<small>SSE sums the squared return errors. Brier averages squared errors for the event of a rise. Log loss averages negative log probabilities in nats. The smoothed version adds one up and one non-up to each fitted count.</small>
+</div>
+<div>
+<h3>Where the Brier score comes from</h3>
+<table aria-label="Observed success by distinct predicted probability">
+<thead><tr><th>Forecast</th><th>Observed</th><th>Targets</th></tr></thead><tbody id="bins"></tbody></table>
+<p id="identity" class="note"></p>
+<small>Uncertainty measures variation of the up event. Resolution rewards separation of observed frequencies across forecasts. Reliability penalizes disagreement between forecasts and observed frequencies.</small>
+</div>
+</div>
+<p id="summary" aria-live="polite"></p>
+<p class="hint">Changing the split after viewing outcomes makes this an exploratory comparison. The scores describe one historical panel and give no evidence of a causal response to trading. The browser uses floating point. The <a href="calibrate_portfolio.py">Python study</a> checks the identities with rational arithmetic before rounding.</p>
+</section>
+
+<section id="ledger">
+<div class="cap rust">03 &nbsp; Synthetic experiment · independent of the ECB data</div>
+<h2>How one order changes two marks</h2>
+<p>Start with +0.6 units of A, −0.4 of B, marks of 10 and 8, and 20 cash units. A simultaneous order changes both marks through one shared factor. All quantities and price changes below are invented. No observed rate enters this ledger. The ledger allows arbitrary positions. The long-run controller theorem restricts each position to [−1, 1].</p>
+<div class="split">
+<div>
+<label for="qa">Target A <output id="qaOut" for="qa"></output></label>
+<input id="qa" type="range" min="-1.5" max="1.5" step=".1" value="1.2">
+<label for="qb">Target B <output id="qbOut" for="qb"></output></label>
+<input id="qb" type="range" min="-1.5" max="1.5" step=".1" value="-.4">
+<label for="impact">Impact γ <output id="gamma" for="impact"></output></label>
+<input id="impact" type="range" min="0" max="1.5" step=".05" value=".6">
+<small>Impact stays fixed after the first order until reset.</small>
+<label class="check"><input type="checkbox" id="move">After the fill, add +0.12 to A and −0.08 to B</label>
+<div class="controls">
+<button class="primary" id="book">Book order</button><button id="close">Return to start</button><button id="clear">Reset ledger</button>
+</div>
+<small>Return to start places a fresh order for the opening inventory with no external move. Each order pays fees and slippage.</small>
+</div>
+<div>
+<h3>Order preview</h3>
+<table aria-label="Preview of the next simultaneous fill">
+<thead><tr><th>Asset</th><th>Units<br>held</th><th>Trade</th><th>Old<br>mark</th><th>Fill<br>quote</th><th>New<br>mark</th></tr></thead>
+<tbody id="orders"></tbody></table>
+<p id="effect" class="hint"></p>
+<div class="tiles">
+<div><small>Fees + slip</small><b id="cost"></b></div>
+<div><small>Impact term</small><b id="potential"></b></div>
+<div><small>Wealth change</small><b id="wealth"></b></div>
+</div>
+<p id="orderState" class="note" role="status"></p>
+</div>
+</div>
+<div class="bar"><h3 id="booked"></h3><span id="balance"></span></div>
+<table aria-label="Most recent booked trades">
+<thead><tr><th>Step</th><th>Units A</th><th>Units B</th><th>Mark A</th><th>Mark B</th><th>Cash</th></tr></thead>
+<tbody id="history"></tbody></table>
+<p id="ledgerIdentity" class="hint"></p>
+<details id="terms">
+<summary>Midpoint execution and the endpoint identity</summary>
+<p>The factor is F(q) = q<sub>A</sub> + ½ q<sub>B</sub>. A change ΔF shifts the two marks by γ ΔF and ½ γ ΔF. This shift persists. Each fill uses the midpoint of the old and impacted marks plus slippage of 0.05 or 0.08 times the signed trade. Fees of 0.03 or 0.02 apply per absolute unit, respectively.</p>
+<p>Cash pays each signed trade at its fill quote plus fees. An external price change R then accrues to the new inventory. Wealth equals cash plus the marked value of both holdings. The permanent component of wealth change is the change in γ F(q)²/2. Along any path these changes cancel except for the two endpoints.</p>
+<p>With no external moves, returning to the starting positions restores both original marks. Cash falls by the accumulated fees and quadratic slippage. Try the default order, then return to start.</p>
+<a href="../../src/fep_formal/formal/compositions/portfolio_impact.lean">Read the pathwise proof</a>
+</details>
+</section>
+<section id="entry">
+<div class="cap">04 &nbsp; Separate synthetic model · finite horizon</div>
+<h2>How much is worth buying once?</h2>
+<p>Start flat and choose how many periods to hold. Each unit bought or sold costs 2. This model has zero slippage, zero permanent impact and no liquidation at the end. The drift stays fixed as reports arrive. No settings from the ledger carry over.</p>
+<div class="split">
+<div>
+<label for="horizon">Periods n <output id="periods" for="horizon"></output></label>
+<input id="horizon" type="range" min="1" max="40" step="1" value="2">
+<div class="controls" role="group" aria-label="Choose a holding period">
+<button id="onePeriod">1</button><button id="twoPeriods">2</button><button id="fourPeriods">4</button>
+<button id="fivePeriods">5</button><button id="fortyPeriods">40</button>
+</div>
+<small>One period favors staying flat. At two, a smaller order wins. The full long-run target breaks even at four. B first enters at five.</small>
+</div>
+<div>
+<div class="bar"><strong class="sea" id="holdingA"></strong><span>Long-run A = 1/2</span></div>
+<div class="entryRail" aria-hidden="true"><span id="sizeA"></span></div>
+<div class="bar"><strong class="rust" id="holdingB"></strong><span>Long-run B = 1/4</span></div>
+<div class="entryRail half" aria-hidden="true"><span id="sizeB"></span></div>
+<small>Both bars run from 0 to 1/2 unit. The dashed marks show long-run holdings.</small>
+</div>
+</div>
+<h3>Total cost savings over the holding period</h3>
+<div class="tiles">
+<div><small>Best entry vs flat</small><b id="entrySaving"></b></div>
+<div><small>Full target vs flat</small><b id="fullSaving"></b></div>
+<div><small>Best entry vs full</small><b id="targetGain"></b></div>
+</div>
+<p class="note" id="entryNote" role="status"></p>
+<p class="hint">Positive savings mean lower cost. Pairing the horizon-specific entry with the myopic sensing rule minimizes expected total cost even against policies that can change both holdings and sensing after each report.</p>
+<details>
+<summary>Why does B enter later?</summary>
+<p>For a fixed entry (a, b), the total cost relative to staying flat with the same sensing rule is n[a² + b² + (a − b)² − 3a/2] + 2(|a| + |b|). A has a direct benefit. B reduces the mismatch penalty (a − b)². Its marginal benefit at b = 0 first reaches the fee at n = 4, with the best b still zero.</p>
+<p>At n = 1 both sizes vanish. From two through four periods, A is (3n − 4)/(8n) and B stays at zero. Thereafter both sizes equal their long-run values minus 1/n. For n &gt; 4 the saving over the full target is exactly 2/n.</p>
+<p><a href="integration/PortfolioEntry.lean">Entry and fee calculations</a> · <a href="integration/PortfolioPlan.lean">Optimality against history-dependent policies</a></p>
+</details>
+</section>
+</main>
+<p class="hint">Source © European Central Bank. <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">Free ECB reference rates</a> are for information. The <a href="extract_ecb.py">extraction</a> selects 2024 dates, orders them chronologically and renames the USD and GBP columns. Indexing, returns, estimates and scores are calculations for this study. The example offers no trading recommendations.</p>
+<footer>Runs offline
+<a href="../../docs/research/portfolio-control.md">Portfolio guide</a>
+<a href="market.html">Synthetic market</a>
+<a href="test-portfolio.mjs">Browser logic checks</a>
+<a href="test_calibrate_portfolio.py">Exact study checks</a>
+</footer>
+<script type="text/plain" id="panel">date,asset_a,asset_b
+2024-01-02,1.0956,0.86645
+2024-01-03,1.0919,0.8647
+2024-01-04,1.0953,0.86278
+2024-01-05,1.0921,0.8621
+2024-01-08,1.0946,0.8615
+2024-01-09,1.094,0.85938
+2024-01-10,1.0946,0.86023
+2024-01-11,1.0987,0.86145
+2024-01-12,1.0942,0.8595
+2024-01-15,1.0945,0.86075
+2024-01-16,1.0882,0.86078
+2024-01-17,1.0877,0.85818
+2024-01-18,1.0875,0.85773
+2024-01-19,1.0887,0.85825
+2024-01-22,1.089,0.85575
+2024-01-23,1.0872,0.85493
+2024-01-24,1.0905,0.85543
+2024-01-25,1.0893,0.85538
+2024-01-26,1.0871,0.85368
+2024-01-29,1.0823,0.8525
+2024-01-30,1.0846,0.85628
+2024-01-31,1.0837,0.85435
+2024-02-01,1.0814,0.85353
+2024-02-02,1.0883,0.85263
+2024-02-05,1.0746,0.85595
+2024-02-06,1.0743,0.8546
+2024-02-07,1.0776,0.85305
+2024-02-08,1.0758,0.85378
+2024-02-09,1.0772,0.8544
+2024-02-12,1.0773,0.85391
+2024-02-13,1.0793,0.85098
+2024-02-14,1.0713,0.85258
+2024-02-15,1.0743,0.85635
+2024-02-16,1.0768,0.85605
+2024-02-19,1.0776,0.85448
+2024-02-20,1.0802,0.8566
+2024-02-21,1.0809,0.85619
+2024-02-22,1.0844,0.85625
+2024-02-23,1.0834,0.8534
+2024-02-26,1.0852,0.85495
+2024-02-27,1.0856,0.8562
+2024-02-28,1.0808,0.85548
+2024-02-29,1.0826,0.85655
+2024-03-01,1.0813,0.85588
+2024-03-04,1.0846,0.85583
+2024-03-05,1.0849,0.85543
+2024-03-06,1.0874,0.85498
+2024-03-07,1.0895,0.85445
+2024-03-08,1.0932,0.85168
+2024-03-11,1.0926,0.85208
+2024-03-12,1.0916,0.85458
+2024-03-13,1.0939,0.85451
+2024-03-14,1.0925,0.8542
+2024-03-15,1.0892,0.8541
+2024-03-18,1.0892,0.85525
+2024-03-19,1.0854,0.85445
+2024-03-20,1.0844,0.85438
+2024-03-21,1.0907,0.85678
+2024-03-22,1.0823,0.85795
+2024-03-25,1.0835,0.85698
+2024-03-26,1.0855,0.85846
+2024-03-27,1.0816,0.85768
+2024-03-28,1.0811,0.8551
+2024-04-02,1.0749,0.8551
+2024-04-03,1.0783,0.85713
+2024-04-04,1.0852,0.85788
+2024-04-05,1.0841,0.85773
+2024-04-08,1.0823,0.85795
+2024-04-09,1.0867,0.85663
+2024-04-10,1.086,0.85515
+2024-04-11,1.0729,0.85525
+2024-04-12,1.0652,0.85424
+2024-04-15,1.0656,0.85405
+2024-04-16,1.0637,0.8544
+2024-04-17,1.0638,0.854
+2024-04-18,1.0679,0.85628
+2024-04-19,1.0653,0.8562
+2024-04-22,1.0632,0.86328
+2024-04-23,1.0674,0.8605
+2024-04-24,1.0686,0.85945
+2024-04-25,1.072,0.85675
+2024-04-26,1.0714,0.85643
+2024-04-29,1.072,0.85493
+2024-04-30,1.0718,0.85478
+2024-05-02,1.0698,0.85538
+2024-05-03,1.0744,0.85573
+2024-05-06,1.0776,0.8566
+2024-05-07,1.0766,0.85805
+2024-05-08,1.0743,0.86083
+2024-05-09,1.0732,0.85995
+2024-05-10,1.0779,0.86055
+2024-05-13,1.0795,0.86023
+2024-05-14,1.0796,0.85983
+2024-05-15,1.0832,0.8584
+2024-05-16,1.0866,0.8585
+2024-05-17,1.0844,0.85685
+2024-05-20,1.0861,0.85548
+2024-05-21,1.0864,0.8544
+2024-05-22,1.083,0.85165
+2024-05-23,1.0854,0.85175
+2024-05-24,1.084,0.85241
+2024-05-27,1.0843,0.8507
+2024-05-28,1.0882,0.8508
+2024-05-29,1.0857,0.8513
+2024-05-30,1.0815,0.85105
+2024-05-31,1.0852,0.85365
+2024-06-03,1.0842,0.85175
+2024-06-04,1.0865,0.85143
+2024-06-05,1.0872,0.85048
+2024-06-06,1.0865,0.85088
+2024-06-07,1.0898,0.8512
+2024-06-10,1.0756,0.84565
+2024-06-11,1.073,0.84198
+2024-06-12,1.0765,0.84365
+2024-06-13,1.0784,0.84468
+2024-06-14,1.0686,0.84205
+2024-06-17,1.0712,0.84573
+2024-06-18,1.0715,0.8454
+2024-06-19,1.0749,0.84455
+2024-06-20,1.0719,0.84513
+2024-06-21,1.0688,0.84531
+2024-06-24,1.073,0.8473
+2024-06-25,1.0714,0.84465
+2024-06-26,1.0689,0.84453
+2024-06-27,1.0696,0.8459
+2024-06-28,1.0705,0.84638
+2024-07-01,1.0745,0.8479
+2024-07-02,1.0729,0.84755
+2024-07-03,1.0758,0.8468
+2024-07-04,1.08,0.84663
+2024-07-05,1.0824,0.84613
+2024-07-08,1.0835,0.8441
+2024-07-09,1.0814,0.84491
+2024-07-10,1.0825,0.84518
+2024-07-11,1.0855,0.84305
+2024-07-12,1.089,0.84029
+2024-07-15,1.0907,0.84045
+2024-07-16,1.0902,0.84058
+2024-07-17,1.0934,0.83915
+2024-07-18,1.093,0.84175
+2024-07-19,1.089,0.8428
+2024-07-22,1.0888,0.84215
+2024-07-23,1.086,0.84073
+2024-07-24,1.0848,0.83973
+2024-07-25,1.0851,0.8428
+2024-07-26,1.086,0.84378
+2024-07-29,1.0817,0.84345
+2024-07-30,1.0824,0.8426
+2024-07-31,1.0828,0.8438
+2024-08-01,1.0789,0.84328
+2024-08-02,1.0835,0.85
+2024-08-05,1.0966,0.85878
+2024-08-06,1.0915,0.85998
+2024-08-07,1.0922,0.85808
+2024-08-08,1.093,0.86093
+2024-08-09,1.0917,0.85708
+2024-08-12,1.0925,0.85554
+2024-08-13,1.0931,0.85458
+2024-08-14,1.1019,0.85783
+2024-08-15,1.1011,0.85615
+2024-08-16,1.0994,0.85128
+2024-08-19,1.1041,0.85243
+2024-08-20,1.1084,0.85194
+2024-08-21,1.1116,0.85303
+2024-08-22,1.1135,0.84943
+2024-08-23,1.1121,0.84733
+2024-08-26,1.1163,0.84645
+2024-08-27,1.1162,0.84438
+2024-08-28,1.1117,0.84163
+2024-08-29,1.1088,0.84175
+2024-08-30,1.1087,0.8412
+2024-09-02,1.1061,0.84218
+2024-09-03,1.1035,0.84085
+2024-09-04,1.105,0.84248
+2024-09-05,1.1097,0.84318
+2024-09-06,1.1103,0.84293
+2024-09-09,1.1043,0.84365
+2024-09-10,1.1031,0.84265
+2024-09-11,1.1043,0.84375
+2024-09-12,1.1016,0.8446
+2024-09-13,1.1081,0.84475
+2024-09-16,1.1126,0.84278
+2024-09-17,1.1139,0.84278
+2024-09-18,1.1124,0.84225
+2024-09-19,1.1156,0.83953
+2024-09-20,1.1166,0.8391
+2024-09-23,1.1119,0.83518
+2024-09-24,1.1133,0.8322
+2024-09-25,1.1194,0.83653
+2024-09-26,1.1155,0.83428
+2024-09-27,1.1158,0.83338
+2024-09-30,1.1196,0.83543
+2024-10-01,1.1086,0.83193
+2024-10-02,1.1071,0.83288
+2024-10-03,1.1039,0.84258
+2024-10-04,1.1029,0.83735
+2024-10-07,1.0982,0.83918
+2024-10-08,1.0982,0.83778
+2024-10-09,1.0957,0.8374
+2024-10-10,1.0932,0.83686
+2024-10-11,1.0938,0.83705
+2024-10-14,1.0915,0.83665
+2024-10-15,1.0903,0.83355
+2024-10-16,1.0897,0.83605
+2024-10-17,1.0866,0.83455
+2024-10-18,1.0847,0.83165
+2024-10-21,1.0853,0.83315
+2024-10-22,1.0821,0.8334
+2024-10-23,1.0767,0.83148
+2024-10-24,1.0801,0.8321
+2024-10-25,1.0825,0.83358
+2024-10-28,1.0818,0.8329
+2024-10-29,1.0774,0.8302
+2024-10-30,1.0815,0.83425
+2024-10-31,1.0882,0.83753
+2024-11-01,1.0885,0.83998
+2024-11-04,1.0904,0.84063
+2024-11-05,1.0897,0.8392
+2024-11-06,1.0695,0.83223
+2024-11-07,1.0785,0.83185
+2024-11-08,1.0772,0.83188
+2024-11-11,1.0651,0.8268
+2024-11-12,1.0617,0.82835
+2024-11-13,1.0629,0.83413
+2024-11-14,1.0533,0.83158
+2024-11-15,1.0583,0.83455
+2024-11-18,1.0552,0.8356
+2024-11-19,1.0578,0.83638
+2024-11-20,1.0562,0.8338
+2024-11-21,1.0526,0.83273
+2024-11-22,1.0412,0.83205
+2024-11-25,1.0495,0.83465
+2024-11-26,1.0522,0.8348
+2024-11-27,1.0531,0.834
+2024-11-28,1.0542,0.8323
+2024-11-29,1.0562,0.83205
+2024-12-02,1.0507,0.82898
+2024-12-03,1.0512,0.83123
+2024-12-04,1.0492,0.8283
+2024-12-05,1.054,0.828
+2024-12-06,1.0581,0.82855
+2024-12-09,1.0568,0.82805
+2024-12-10,1.0527,0.82555
+2024-12-11,1.0507,0.82458
+2024-12-12,1.0491,0.82428
+2024-12-13,1.0518,0.83043
+2024-12-16,1.0498,0.82945
+2024-12-17,1.0497,0.82648
+2024-12-18,1.0496,0.8252
+2024-12-19,1.0395,0.82445
+2024-12-20,1.039,0.82965
+2024-12-23,1.0393,0.82995
+2024-12-24,1.0395,0.82805
+2024-12-27,1.0435,0.83098
+2024-12-30,1.0444,0.8295
+2024-12-31,1.0389,0.82918
+</script>
+<script id="model">
+"use strict";
+const axes=[0,1], currencies=["USD","GBP"];
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+const mean=xs=>sum(xs)/xs.length;
+const matrix=fn=>axes.map(i=>axes.map(j=>fn(i,j)));
+function parsePanel(text) {
+  const [header,...lines]=text.trimEnd().split("\n");
+  if(header!=="date,asset_a,asset_b") throw Error("Invalid columns");
+  let last="";
+  return lines.map(line=>{
+    const [day,...fields]=line.split(","), values=fields.map(Number);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day) || day<=last || fields.length!==2 ||
+       fields.some(x=>!/^\d+(\.\d+)?$/.test(x)) || values.some(x=>!Number.isFinite(x)||x<=0))
+      throw Error("Invalid panel row");
+    last=day;
+    return {day,values,fields};
+  });
+}
+function sample(panel) {
+  return panel.slice(2).map((end,i)=>{
+    const origin=panel[i+1], lag=origin.values[0]>panel[i].values[0];
+    const returns=axes.map(a=>end.values[a]/origin.values[a]-1);
+    return {origin,end,lag,returns};
+  });
+}
+function estimate(rows) {
+  if(!rows.length) throw Error("Missing training lag");
+  const mu=axes.map(i=>mean(rows.map(r=>r.returns[i])));
+  const covariance=matrix((i,j)=>mean(rows.map(r=>(r.returns[i]-mu[i])*(r.returns[j]-mu[j]))));
+  const up=axes.map(i=>rows.filter(r=>r.returns[i]>0).length);
+  return {n:rows.length,mu,covariance,up,prob:up.map(x=>x/rows.length)};
+}
+function fit(rows) {
+  const all=estimate(rows), higher=estimate(rows.filter(x=>x.lag)), other=estimate(rows.filter(x=>!x.lag));
+  const groups=[higher,other];
+  const within=matrix((i,j)=>sum(groups.map(m=>m.n*m.covariance[i][j]))/all.n);
+  const between=matrix((i,j)=>sum(groups.map(m=>m.n*(m.mu[i]-all.mu[i])*(m.mu[j]-all.mu[j])))/all.n);
+  return {all,higher,other,within,between};
+}
+function evaluate(rows,asset) {
+  const bins=new Map(), positive=rows.filter(x=>x.returns[asset]>0).length/rows.length;
+  let sse=0,brier=0,log=0,laplace=0;
+  for(const {prediction:m,returns} of rows) {
+    const y=returns[asset], event=Number(y>0), p=m.prob[asset];
+    const hits=event?m.up[asset]:m.n-m.up[asset];
+    sse+=(m.mu[asset]-y)**2;
+    brier+=(p-event)**2;
+    log-=Math.log(hits/m.n);
+    laplace-=Math.log((hits+1)/(m.n+2));
+    const bin=bins.get(p)||{n:0,hits:0};
+    bin.n++; bin.hits+=event;
+    bins.set(p,bin);
+  }
+  const n=rows.length, byProb=Array.from(bins,([p,b])=>({p,n:b.n,observed:b.hits/b.n})).sort((a,b)=>a.p-b.p);
+  const resolution=sum(byProb.map(b=>b.n*(b.observed-positive)**2))/n;
+  const reliability=sum(byProb.map(b=>b.n*(b.observed-b.p)**2))/n;
+  return {sse,brier:brier/n,log:log/n,laplace:laplace/n,bins:byProb,
+    uncertainty:positive*(1-positive),resolution,reliability};
+}
+function study(panel,train) {
+  const rows=sample(panel);
+  if(!Number.isInteger(train)||train<=0||train>=rows.length) throw RangeError("Invalid split");
+  const model=fit(rows.slice(0,train));
+  const test=rows.slice(train).map(row=>({...row,prediction:row.lag?model.higher:model.other}));
+  const baseline=test.map(row=>({...row,prediction:model.all}));
+  const scores=axes.map(i=>({conditional:evaluate(test,i),baseline:evaluate(baseline,i)}));
+  return {model,test,scores};
+}
+
+// The fixed holding cost is measured relative to staying flat with the same sensor.
+function bestEntry(n) {
+  if(!Number.isInteger(n)||n<1||n>40) throw RangeError("Invalid horizon");
+  const x=n===1?0:n<=4?(3*n-4)/(8*n):.5-1/n;
+  const y=n<=4?0:.25-1/n;
+  const saving=n===1?0:n<=4?(3*n-4)**2/(32*n):3*n/8-1.5+2/n;
+  const full=3*n/8-1.5;
+  return {x,y,saving,full,gain:n>4?2/n:saving-full};
+}
+
+// The ledger is independent of the prices and forecast scores.
+const opening={cash:20,units:[.6,-.4],marks:[10,8]};
+const loadings=[1,.5], fee=[.03,.02], slip=[.05,.08];
+const dot=(a,b)=>sum(axes.map(i=>a[i]*b[i]));
+const factor=q=>dot(loadings,q);
+const value=book=>book.cash+dot(book.units,book.marks);
+function execute(book,target,move,gamma) {
+  if(!Number.isFinite(gamma)||gamma<0||[target,move].some(v=>v.length!==2||!v.every(Number.isFinite)))
+    throw RangeError("Invalid synthetic order");
+  const trade=axes.map(i=>target[i]-book.units[i]);
+  const shift=loadings.map(l=>gamma*l*factor(trade));
+  const quotes=axes.map(i=>book.marks[i]+shift[i]/2+slip[i]*trade[i]);
+  const marks=axes.map(i=>book.marks[i]+shift[i]+move[i]);
+  const fees=sum(axes.map(i=>fee[i]*Math.abs(trade[i])));
+  const slippage=sum(axes.map(i=>slip[i]*trade[i]**2));
+  const cash=book.cash-dot(trade,quotes)-fees;
+  const after={cash,units:[...target],marks};
+  const potential=gamma*(factor(target)**2-factor(book.units)**2)/2;
+  return {after,trade,shift,quotes,fees,slippage,gross:dot(target,move),potential,
+    change:value(after)-value(book)};
+}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,text)=>{el(id).textContent=text};
+const listen=(id,event,fn)=>el(id).addEventListener(event,fn);
+const num=id=>Number(el(id).value);
+const fixed=(n,d=3)=>Math.abs(n)<.5*10**(-d)?(0).toFixed(d):n.toFixed(d);
+const signed=(n,d=3)=>(n>=.5*10**(-d)?"+":"")+fixed(n,d);
+const pct=x=>fixed(100*x,2)+"%";
+const bp=x=>signed(x*10000,2);
+const row=(heading,...cells)=>'<tr><th scope="row">'+heading+'</th>'+cells.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const panel=parsePanel(el("panel").textContent);
+let selected=0, results;
+
+function drawSeries() {
+  const svg=el("series"), width=Math.max(250,Math.round(svg.clientWidth||620));
+  const start=41,stop=width-13,top=17,bottom=190,axis="#486168";
+  const split=num("train")+1, focus=split+1+num("cursor");
+  const time=panel.map(p=>Date.parse(p.day+"T00:00:00Z"));
+  const x=i=>start+(stop-start)*(time[i]-time[0])/(time.at(-1)-time[0]);
+  const series=axes.map(a=>panel.map(p=>100*p.values[a]/panel[0].values[a]));
+  const low=Math.floor(Math.min(...series.flat())), high=Math.ceil(Math.max(...series.flat()));
+  const y=v=>bottom-(bottom-top)*(v-low)/(high-low);
+  const parts=['<rect x="'+x(split)+'" y="'+top+'" width="'+(stop-x(split))+'" height="'+(bottom-top)+'" fill="#e4eee8"/>'];
+  function label(a,b,text,anchor="middle") {
+    parts.push('<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+axis+'" font-size="12">'+text+'</text>');
+  }
+  for(let v=low;v<=high;v+=2) {
+    parts.push('<path d="M'+start+' '+y(v)+'H'+stop+'" stroke="#c5d2ce"/>');
+    label(start-7,y(v)+4,v,"end");
+  }
+  for(const [month,name] of [["01","Jan"],["04","Apr"],["07","Jul"],["10","Oct"]]) {
+    const i=panel.findIndex(p=>p.day.slice(5,7)===month);
+    label(x(i),212,name);
+  }
+  label(stop,212,"Dec","end");
+  const colors=["#00695d","#a74016"];
+  for(const a of axes) {
+    const points=series[a].map((v,i)=>fixed(x(i),2)+","+fixed(y(v),2));
+    parts.push('<polyline points="'+points.join(" ")+'" fill="none" stroke="'+colors[a]+
+      '" stroke-width="1.9" stroke-linejoin="round"'+(a?' stroke-dasharray="5 2"':'')+'/>');
+  }
+  parts.push('<path d="M'+x(split)+' '+top+'V'+bottom+'" stroke="#486168" stroke-dasharray="3 3"/>');
+  parts.push('<path d="M'+x(focus)+' '+top+'V'+bottom+'" stroke="#122e32"/>');
+  for(const a of axes) parts.push('<circle cx="'+x(focus)+'" cy="'+y(series[a][focus])+
+    '" r="4.2" stroke="white" stroke-width="1.3" fill="'+colors[a]+'"/>');
+  const hint="Through "+panel[split].day+" for training. On "+panel[focus].day+
+    " the indices are "+fixed(series[0][focus],2)+" USD and "+fixed(series[1][focus],2)+" GBP.";
+  put("cursorHint",hint);
+  svg.setAttribute("viewBox","0 0 "+width+" 225");
+  svg.setAttribute("aria-label","Indexed ECB rates with a shaded test period. "+hint);
+  svg.innerHTML=parts.join("");
+}
+function showDay() {
+  const k=num("cursor"), test=results.test, obs=test[k], m=obs.prediction;
+  el("previous").disabled=k===0;
+  el("next").disabled=k===test.length-1;
+  put("target",(k+1)+" / "+test.length);
+  put("testDates","Targets "+test[0].end.day+" to "+test.at(-1).end.day+".");
+  put("lag",obs.origin.day+" → "+obs.end.day);
+  put("event",obs.lag?"USD lag up":"USD lag flat or down");
+  el("preview").innerHTML=axes.map(i=>row(currencies[i],obs.origin.fields[i],obs.end.fields[i],
+    pct(m.prob[i]),bp(m.mu[i]),bp(obs.returns[i]))).join("");
+  drawSeries();
+}
+function scores() {
+  const {conditional:c,baseline:b}=results.scores[selected];
+  el("usd").setAttribute("aria-pressed",String(!selected));
+  el("gbp").setAttribute("aria-pressed",String(!!selected));
+  put("asset",currencies[selected]);
+  const metric=(name,key)=>row(name,fixed(c[key],6),fixed(b[key],6));
+  el("scores").innerHTML=row("SSE (bp²)",fixed(c.sse*1e8,1),fixed(b.sse*1e8,1))+
+    metric("Brier","brier")+metric("Log loss","log")+metric("Smoothed log","laplace");
+  el("bins").innerHTML=c.bins.map(z=>row(pct(z.p),pct(z.observed),z.n)).join("");
+  put("identity","Uncertainty − resolution + reliability ≈ "+fixed(c.uncertainty,6)+" − "+
+    fixed(c.resolution,6)+" + "+fixed(c.reliability,6)+" = "+fixed(c.brier,6)+" before display rounding.");
+  function contrast(n,d=6) {
+    return Math.abs(n)<.5*10**(-d)?"unchanged at this precision":(n>0?"lower by ":"higher by ")+fixed(Math.abs(n),d);
+  }
+  put("summary","Across "+results.test.length+" "+currencies[selected]+" targets, the lag model’s Brier score is "+
+    contrast(b.brier-c.brier)+" and its squared error sum in bp² is "+contrast(1e8*(b.sse-c.sse),1)+" relative to the baseline.");
+}
+function refit() {
+  const n=num("train");
+  results=study(panel,n);
+  el("cursor").max=results.test.length-1;
+  el("cursor").value=0;
+  put("count",n);
+  put("trainingDates","Targets "+panel[2].day+" to "+panel[n+1].day+".");
+  const m=results.model;
+  function group(name,z) {
+    return row(name,z.n,bp(z.mu[0]),bp(z.mu[1]),pct(z.prob[0]),pct(z.prob[1]));
+  }
+  el("fit").innerHTML=group("Up",m.higher)+group("Flat/down",m.other)+group("All",m.all);
+  function cov(name,i,j) {
+    return row(name,...[m.within,m.between,m.all.covariance].map(c=>fixed(c[i][j]*1e8,2)));
+  }
+  el("cov").innerHTML=cov("USD variance",0,0)+cov("GBP variance",1,1)+cov("Covariance",0,1);
+  showDay(); scores();
+}
+
+let book=opening, records=[], gross=0, friction=0;
+const target=()=>[num("qa"),num("qb")];
+const move=()=>el("move").checked?[.12,-.08]:[0,0];
+const ledgerRow=(s,i)=>row(i,...s.units.map(x=>signed(x,1)),...s.marks.map(x=>fixed(x)),fixed(s.cash));
+function preview() {
+  const q=target(), gamma=num("impact"), next=execute(book,q,move(),gamma);
+  put("qaOut",signed(q[0],1)); put("qbOut",signed(q[1],1)); put("gamma",fixed(gamma,2));
+  el("orders").innerHTML=axes.map(i=>row(["A","B"][i],signed(book.units[i],1),signed(next.trade[i],1),
+    fixed(book.marks[i]),fixed(next.quotes[i]),fixed(next.after.marks[i]))).join("");
+  put("effect","Permanent shift in A is "+signed(next.shift[0])+" and in B is "+signed(next.shift[1])+
+    ". The new holdings earn "+signed(next.gross)+" from external moves.");
+  put("cost",fixed(next.fees+next.slippage,4));
+  put("potential",signed(next.potential,4));
+  put("wealth",signed(next.change,4));
+  el("book").disabled=!el("move").checked && next.trade.every(x=>x===0);
+}
+function showLedger(message) {
+  const n=records.length;
+  el("impact").disabled=n>0;
+  el("close").disabled=axes.every(i=>book.units[i]===opening.units[i]);
+  put("orderState",message);
+  put("booked",n+" orders booked · latest five");
+  put("balance","Marked wealth "+fixed(value(book),4));
+  el("history").innerHTML=ledgerRow(opening,"Start")+records.slice(-5).join("");
+  const potential=num("impact")*(factor(book.units)**2-factor(opening.units)**2)/2;
+  put("ledgerIdentity","Cumulative wealth change "+signed(value(book)-value(opening),4)+
+    " equals external gains "+signed(gross,4)+" minus friction "+fixed(friction,4)+
+    " plus the endpoint impact "+signed(potential,4)+".");
+  preview();
+}
+function place(close) {
+  const fill=execute(book,close?opening.units:target(),close?[0,0]:move(),num("impact"));
+  book=fill.after;
+  records.push(ledgerRow(book,records.length+1));
+  gross+=fill.gross; friction+=fill.fees+fill.slippage;
+  if(close) {
+    el("qa").value=opening.units[0]; el("qb").value=opening.units[1]; el("move").checked=false;
+  }
+  showLedger((close?"Opening inventory restored. ":"Order booked. ")+"Fees were "+fixed(fill.fees,4)+
+    " and slippage cost "+fixed(fill.slippage,4)+". The preview now starts at the updated marks.");
+}
+function clearBook() {
+  book=opening; records=[]; gross=0; friction=0;
+  el("qa").value=1.2; el("qb").value=-.4; el("impact").value=.6; el("move").checked=false;
+  showLedger("No orders booked. The default trade buys A and leaves B untouched. Notice how the mark of B still changes.");
+}
+const horizons={onePeriod:1,twoPeriods:2,fourPeriods:4,fivePeriods:5,fortyPeriods:40};
+function showEntry() {
+  const n=num("horizon"), m=bestEntry(n);
+  put("periods",String(n));
+  for(const [id,k] of Object.entries(horizons)) el(id).setAttribute("aria-pressed",String(n===k));
+  put("holdingA","A = "+fixed(m.x,4)); put("holdingB","B = "+fixed(m.y,4));
+  el("sizeA").style.width=pct(2*m.x); el("sizeB").style.width=pct(2*m.y);
+  put("entrySaving",fixed(m.saving,4)); put("fullSaving",signed(m.full,4));
+  put("targetGain",fixed(m.gain,4));
+  const note=n===1?"Stay flat. One period of benefit cannot cover the entry fee.":
+    n===2?"Buying 1/8 unit of A saves 1/16 against flat. Buying the full target costs 3/4 more than staying flat.":
+    n===3?"Only A enters. The smaller order saves cost while the full target still loses to flat.":
+    n===4?"The full target breaks even against flat. Buying only 1/4 unit of A saves 1/2.":
+    (n===5?"B enters at 1/20 unit. ":"Both assets enter. ")+
+    "Each position falls short of its long-run target by 1/"+n+". The saving over that target is 2/"+n+".";
+  put("entryNote",note);
+}
+for(const [id,n] of Object.entries(horizons))
+  listen(id,"click",()=>{el("horizon").value=n; showEntry()});
+listen("horizon","input",showEntry);
+showEntry();
+listen("train","input",refit);
+listen("cursor","input",showDay);
+listen("previous","click",()=>{el("cursor").value=Math.max(0,num("cursor")-1);showDay()});
+listen("next","click",()=>{el("cursor").value=Math.min(results.test.length-1,num("cursor")+1);showDay()});
+listen("reset","click",()=>{el("train").value=160;selected=0;refit()});
+listen("usd","click",()=>{selected=0;scores()});
+listen("gbp","click",()=>{selected=1;scores()});
+for(const id of ["qa","qb","impact"]) listen(id,"input",preview);
+listen("move","change",preview);
+listen("book","click",()=>place(false));
+listen("close","click",()=>place(true));
+listen("clear","click",clearBook);
+window.addEventListener("resize",drawSeries);
+refit();
+clearBook();
+</script>
+</body>
+</html>

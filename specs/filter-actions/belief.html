@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steering a hidden bit · FEP_Formal</title>
+<style>
+:root {
+  --ink:#142f32; --muted:#496268; --sea:#00695d; --rust:#a94018;
+  --paper:#f7f6ef; --card:#fffefa; --wash:#e2efe8; --line:#c6d3cd
+}
+* {box-sizing:border-box}
+body {
+  margin:auto;max-width:1250px;padding:30px 4% 44px;background:var(--paper);color:var(--ink);
+  font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+header,.row,label,.tools,footer {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,.cap {font-size:.74rem;font-weight:740;text-transform:uppercase;letter-spacing:.12em;color:var(--sea)}
+header {border-bottom:1px solid var(--ink);padding-bottom:13px}
+h1,h2 {margin:.45em 0 .23em;font:500 clamp(2.6rem,5vw,4.15rem)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2 {font-size:1.85rem;margin:.1em 0 .3em}
+p {margin:8px 0}
+.lede {max-width:77ch;font-size:1.08rem;color:var(--muted);margin:0 0 23px}
+.hero,.split,.branches,.stats {display:grid;gap:16px;grid-template-columns:minmax(260px,1fr) minmax(0,2.15fr)}
+.split,.branches {grid-template-columns:repeat(2,minmax(0,1fr))}
+.split {margin:16px 0}
+article,aside {min-width:0;background:var(--card);border:1px solid var(--line);padding:22px;border-radius:15px}
+aside {background:#edf2eb}
+label,summary {font-weight:650}
+label {margin-top:20px}
+output,.sea {color:var(--sea)}
+input[type=range] {display:block;width:100%;min-height:24px;margin:6px 0;accent-color:var(--sea);cursor:pointer}
+input[type=range]:disabled {cursor:default}
+.toggle {justify-content:flex-start;font-size:.94rem;gap:9px;cursor:pointer;margin:15px 0 8px}
+input[type=checkbox] {width:19px;height:19px;accent-color:var(--sea);margin:0}
+small,.hint,footer {font-size:.86rem;line-height:1.46;color:var(--muted)}
+small {display:block}
+a {color:var(--sea);text-underline-offset:3px}
+button,select {font:600 .86rem system-ui;cursor:pointer;background:var(--card);color:var(--sea);
+  border:1px solid var(--sea);border-radius:20px;padding:9px 13px;min-height:40px}
+button:hover:enabled {background:var(--sea);color:white}
+button:disabled {color:var(--muted);border-color:var(--line);cursor:default}
+:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+.tools {justify-content:flex-start;gap:7px;margin-top:15px}
+.rule,.note {padding:12px 14px;background:var(--wash);border-radius:8px}
+.rule {margin:15px 0 0;background:#fffefa;font-size:.9rem}
+.rule strong {font-size:1.3rem;font-weight:620;color:var(--sea)}
+.stats {grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 4px;gap:0}
+.stats div {padding-left:16px;border-left:1px solid var(--line)}
+.stats div:first-child {padding:0;border:none}
+.stats span {font-size:.83rem;color:var(--muted);display:block}
+.stats strong {display:block;color:var(--sea);font:500 clamp(1.65rem,3.1vw,2.65rem)/1.22 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+svg {display:block;width:100%;margin:10px 0}
+.branches {gap:12px;margin:14px 0 5px}
+.branches button {border-radius:10px;text-align:left;padding:11px 14px;line-height:1.55}
+#zero {border-color:var(--rust);color:var(--rust)}
+#zero:hover {background:var(--rust);color:white}
+.branches span {display:block;font-size:1rem}
+.branches b {font-size:1.05rem}
+.branches small {color:inherit}
+.note {font-size:.94rem;margin:14px 0 0}
+#word {font:600 1rem ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere}
+dl {margin:10px 0}
+dl div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+dd {font-weight:670;color:var(--sea);margin:0;text-align:right;white-space:nowrap}
+.estimate {margin-top:12px}
+.estimate label {margin:0;font-size:.9rem}
+details {padding:14px 0;border-block:1px solid var(--line);margin-bottom:15px}
+details p {max-width:86ch}
+summary {cursor:pointer}
+footer {justify-content:flex-start;gap:6px 18px}
+#pricing {border-top:2px solid var(--ink);padding-top:20px;margin-top:32px}
+#pricing h2 {font-size:clamp(1.85rem,3.4vw,2.7rem);margin:.25em 0}
+#pricing h3 {margin:.1em 0 .5em;font-weight:650;font-size:1.08rem}
+#pricing .hero {margin:16px 0}
+#pricing aside {background:#f7eae0;border-color:#dfc9ba}
+#pricing input {accent-color:var(--rust)}
+#pricing output,.rust {color:var(--rust)}
+#pricing .tools button {padding-inline:10px;border-color:var(--rust);color:var(--rust)}
+#pricing .tools button:hover {background:var(--rust);color:white}
+#pricing .note {margin:0 0 16px}
+#pricing .hint {margin:.4em 0}
+#pricing dl {font-size:.88rem}
+table {width:100%;border-collapse:collapse;font-size:.92rem}
+th,td {text-align:right;padding:8px 1px;border-bottom:1px solid var(--line)}
+th {font-weight:620}
+th:first-child {text-align:left}
+@media(max-width:550px){
+  #pricing table {font-size:.79rem}
+  #pricing th,#pricing td {padding:6px 2px}
+  #pricing th:first-child {width:25%}
+  #pricing .row {gap:4px}
+}
+@media(max-width:890px){
+  .hero,.split {grid-template-columns:minmax(0,1fr)}
+  .fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  article,aside {padding:18px}
+}
+@media(max-width:550px){
+  body {padding:17px 3% 32px}
+  header {gap:3px;font-size:.67rem}
+  h1 {font-size:2.32rem}
+  h2 {font-size:1.58rem}
+  .lede {font-size:1rem}
+  .fields {grid-template-columns:minmax(0,1fr);gap:0}
+  article,aside {padding:14px}
+  .stats div {padding-left:6px}
+  .stats strong {font-size:clamp(1.13rem,5.6vw,1.65rem)}
+  .stats span {font-size:.73rem}
+  .branches {gap:7px}
+  .branches button {padding:9px}
+  .branches b,.branches span {font-size:.92rem}
+  dl,.branches small {font-size:.845rem}
+  .tools button {min-height:44px}
+}
+@media print {body {padding:0} .tools,input {display:none} article,aside {break-inside:avoid} }
+</style>
+</head>
+<body>
+<header><span>FEP_Formal &nbsp; / &nbsp; Filter experiments</span><span>04 &nbsp; Continuous belief</span></header>
+<h1>Steering a hidden bit</h1>
+<p class="lede">A sensor reads a hidden bit correctly three times out of four. Set the actuator,
+then choose a reading to see how the next decision changes. The first experiment uses expected free energy alone and favors equally likely readings.
+The second adds a price for prediction error.</p>
+<noscript>This interactive guide requires JavaScript. The model equations below also work by hand.</noscript>
+<main>
+<div class="hero">
+<aside>
+<div class="cap">01 &nbsp; No prediction charge</div>
+<div class="fields">
+<div>
+<label for="prior">Belief x <output id="priorOut" for="prior"></output></label>
+<input type="range" min="0" max="1" step="any" id="prior" value="0.9" aria-describedby="priorHint">
+<small id="priorHint">Chance the bit is 1 now. Moving this slider starts a new sequence.</small>
+</div>
+<div>
+<label for="action">Actuator u <output id="actionOut" for="action"></output></label>
+<input type="range" min="0" max="1" step="any" id="action" value="0.85" aria-describedby="actionHint">
+<small id="actionHint">The effect grows with u². A command of 0.5 has a quarter of the full effect.</small>
+</div>
+</div>
+<label class="toggle"><input type="checkbox" id="auto">Follow the optimal rule</label>
+<div class="rule">
+<div class="row"><span>Best command u*</span><strong id="best"></strong></div>
+<p id="ruleText"></p>
+<small>u* = √clamp(1.5 − 2x, 0, 1)</small>
+</div>
+<div class="tools">
+<button id="middle">Start at 50%</button><button id="reset">Reset example</button>
+</div>
+</aside>
+<article>
+<div class="row"><h2>Two possible readings</h2><span id="step" class="cap"></span></div>
+<div class="stats" aria-live="polite">
+<div><span>Next bit is 1</span><strong id="signal"></strong></div>
+<div><span>Report is 1</span><strong id="response"></strong></div>
+<div><span>Cost in nats</span><strong id="cost"></strong></div>
+</div>
+<svg id="branches" viewBox="0 0 620 204" role="img" aria-label="Prior, prediction and the two posterior beliefs"></svg>
+<p class="hint">The shaded band marks beliefs from 25% to 75%. In this band the right command can make the next report fair.</p>
+<div class="branches">
+<button id="zero"><span>Take report 0</span><small id="chance0"></small><b id="after0"></b></button>
+<button id="one"><span>Take report 1</span><small id="chance1"></small><b id="after1"></b></button>
+</div>
+<p id="difference" class="note"></p>
+</article>
+</div>
+<div class="split">
+<article>
+<div class="row"><h2>Your sequence</h2><button id="undo">Undo reading</button></div>
+<p class="hint">Each chosen report sets the next belief. Costs accumulate along this particular sequence of commands and reports.</p>
+<svg id="trace" viewBox="0 0 460 145" role="img" aria-label="Beliefs along your selected report sequence"></svg>
+<p id="trail" class="hint"></p>
+<div aria-live="polite">
+<div class="cap">Reports in time order</div>
+<p id="word"></p>
+<p id="last"></p>
+</div>
+<dl>
+<div><dt>Sequence probability</dt><dd id="probability"></dd></div>
+<div><dt>Total cost over completed steps</dt><dd id="sum"></dd></div>
+<div><dt>Excess above the noise floor</dt><dd id="realized"></dd></div>
+</dl>
+<p class="hint">Probability multiplies the report chances under your chosen commands. Selecting a rare branch can keep the belief outside the band.</p>
+</article>
+<article>
+<h2>All possible sequences</h2>
+<p>Start at the <strong>current belief</strong> and use the optimal rule after every reading.
+This calculation weights both branches at each step, even when you use manual control above.</p>
+<div class="row estimate">
+<label for="horizon">Future steps n</label>
+<select id="horizon">
+<option value="1">1 step</option><option value="2">2 steps</option>
+<option value="10" selected>10 steps</option><option value="100">100 steps</option>
+<option value="1000">1,000 steps</option><option value="10000">10,000 steps</option>
+</select>
+</div>
+<dl aria-live="polite">
+<div><dt>Expected total excess</dt><dd id="expected"></dd></div>
+<div><dt>Upper bound on total excess</dt><dd id="bound"></dd></div>
+<div><dt>Upper bound per step</dt><dd id="perStep"></dd></div>
+<div><dt>Expected average cost</dt><dd id="mean"></dd></div>
+</dl>
+<p class="note" id="limit"></p>
+<p class="hint" id="bandText"></p>
+</article>
+</div>
+</main>
+<details>
+<summary>How the filter and cost bound work</summary>
+<p><strong>Prediction.</strong> For current bit s and command u in [0, 1], the next bit is 1 with probability (1 + 2s + u²)/5.
+A belief x gives the prediction p = (1 + 2x + u²)/5. The sensor flips the next bit with probability 1/4, so report 1 has probability r = 1/4 + p/2.</p>
+<p><strong>Conditioning.</strong> Bayes’ rule gives the two updated beliefs x₀ = p/(3 − 2p) and x₁ = 3p/(1 + 2p).
+Their probability-weighted mean is p. Define d(x) = max(0, |x − 1/2| − 1/4), the distance from the shaded band.
+For any command the expected next distance is (1 − r)d(x₀) + rd(x₁) = (3/8)|p − 1/2|.</p>
+<p><strong>Cost.</strong> With a uniform preference for reports and no command charge, expected free energy per step is
+h(1/4) + r ln(2r) + (1 − r) ln(2(1 − r)), where h(t) = −t ln t − (1 − t) ln(1 − t).
+The first term is unavoidable sensor noise. The remaining terms are the excess cost of biasing the report.</p>
+<p><strong>Feedback.</strong> The square-root command brings p as close to 1/2 as possible.
+Clamping keeps the value under the root in [0, 1]. This uniquely minimizes the current cost and attains the optimal long-run expected average.
+Under this rule |p − 1/2| = (2/5)d(x), so the expected next distance is (3/20)d(x).
+At most one branch can remain outside the band. Once inside, the rule keeps both successors inside.
+The calculation above follows the remaining outside branch and weights it by its probability.</p>
+<p><strong>Finite horizons.</strong> The excess at one step is at most (p − 1/2)² ≤ d(x)/25 under the rule.
+Summing the geometric bound gives expected total excess at most (4/85)d(x) for every horizon.
+Divide this bound by n for the average excess. The guide uses floating-point calculations. The two displayed upper bounds are rounded up.</p>
+</details>
+<section id="pricing" aria-labelledby="pricingTitle">
+<div class="cap rust">02 &nbsp; Priced predictions</div>
+<h2 id="pricingTitle">When is it worth biasing the next reading?</h2>
+<p class="lede">Now add w x(1 − x) to each step’s cost. This is the price of predicting the current hidden bit with squared error using the best estimate x.
+Today’s command can reduce tomorrow’s uncertainty, even if it makes a fair report less likely.</p>
+<div class="hero">
+<aside>
+<h3>Compare two feedback rules</h3>
+<small>These controls are independent of the sequence above.</small>
+<label for="pricedX">Belief x <output id="pricedXOut" for="pricedX"></output></label>
+<input type="range" min="0" max="1" step=".001" id="pricedX" value="0.5">
+<label for="weight">Price w <output id="weightOut" for="weight"></output></label>
+<input type="range" min="0" max="2" step="any" id="weight" value="1">
+<div class="tools">
+<button id="light">0.834</button><button id="gap">0.84</button>
+<button id="strict">0.848</button><button id="heavy">1.00</button>
+</div>
+<dl>
+<div><dt>Current forecast charge</dt><dd id="currentCharge"></dd></div>
+<div><dt>Square-root average B</dt><dd id="baseline"></dd></div>
+<div><dt>Push rule upper limit</dt><dd id="ceiling"></dd></div>
+</dl>
+<small>Push chooses u = 0 when x ≤ 50% and u = 1 otherwise. Move x across 50% to see it switch.</small>
+</aside>
+<article>
+<div class="row"><h3>Raw one-step residual</h3><span class="cap">By command u</span></div>
+<svg id="residual" role="img" viewBox="0 0 600 200" aria-label="One-step cost residual by command"></svg>
+<table aria-label="Comparison of the two commands at the selected belief">
+<thead><tr><th>Rule</th><th>u</th><th>Next mean<br>variance</th><th>Raw residual</th></tr></thead>
+<tbody>
+<tr><th class="sea" scope="row">● Square root</th><td id="rootU"></td><td id="rootV"></td><td id="rootR"></td></tr>
+<tr><th class="rust" scope="row">◆ Push</th><td id="pushU"></td><td id="pushV"></td><td id="pushR"></td></tr>
+</tbody>
+</table>
+<p class="hint">The graph adds the expected change in forecast charge to the current cost and subtracts B. Its sign at one belief alone cannot settle the long-run comparison.</p>
+<p class="hint"><strong>Corrected push residual <span id="adjusted"></span>.</strong> The correction accounts for movement toward or away from the central band. Try w = 0.848 and x = 50% to see opposite signs.</p>
+</article>
+</div>
+<div class="note" aria-live="polite"><strong id="regime"></strong> <span id="proof"></span></div>
+<p><strong>One cutoff price c lies in 0.834 ≤ c &lt; 0.848.</strong> The square-root rule minimizes long-run expected average cost at every price up to and including c. Above c it is strictly suboptimal. The exact cutoff is still unknown.</p>
+<details>
+<summary>How a one-step comparison gives a long-run guarantee</summary>
+<p>Write g = h(1/4), B = g + 3w/16 and z = p − 1/2. The report probability is r = (1 + z)/2.
+The expected variance of the next belief is 3/16 − (9/16) z²/(1 − z²).
+The plotted residual is R = D(z) − w(9/16) z²/(1 − z²), where D(z) = r ln(2r) + (1 − r) ln(2(1 − r)).</p>
+<p>Across steps the changes in forecast charge cancel except at the two endpoints. The charge is bounded, so the endpoint terms vanish in the average.
+For every starting belief and every displayed w, the square-root rule’s expected average tends to B.</p>
+<p><strong>Lower endpoint.</strong> For 0 ≤ w ≤ 41/50 all commands have R ≥ 0 at every belief.
+After the first report the belief always lies in [1/13, 12/13], so |z| ≤ 7/26.
+This narrower range keeps R ≥ 0 up to w = 417/500 = 0.834 after the first step. The first cost has no effect on the limiting average.</p>
+<p><strong>Upper endpoint.</strong> Let d(x) be the distance to [1/4, 3/4]. Add (d(x) − 3|z|/8)/175 to R.
+Since the next expected distance is 3|z|/8, the correction cancels across steps except at the endpoints.
+Under push, the corrected residual is at most −1/400000 whenever w ≥ 106/125 = 0.848, even where the raw residual is positive.</p>
+<p><strong>Finite horizons.</strong> For 0.848 ≤ w &lt; 8/9 the push rule’s expected average after n ≥ 1 steps is at most
+B − 1/400000 + [w x(1 − x) + (1/4 − d(x))/175]/n.
+For 8/9 ≤ w &lt; 1 the raw residual gives a bound of B − 1/40000 + w x(1 − x)/n.
+For w ≥ 1 the margin increases to 1/1600. The exact best rule at these prices may improve on push.</p>
+<p>Each fixed policy’s expected cost over a finite horizon is affine in w. The square-root rule attains the baseline B, also affine in w, in the long-run limit.
+Its region of average optimality is a closed interval. The two bounds locate the end of that interval without determining it exactly.</p>
+<p>At w = 1 the same reversal holds for the joint problem of choosing a command and an unrestricted two-coordinate forecast.
+The optimal average lies between g + 12/169 and g + 3/16 − 1/1600.</p>
+</details>
+</section>
+<footer>Runs offline
+<a href="../../docs/research/belief-control.md">Belief control guide</a>
+<a href="examples/ForecastChoice.lean">Forecast pricing</a>
+<a href="integration/PriceBounds.lean">Price bounds</a>
+<a href="integration/JointForecast.lean">Joint control proof</a>
+<a href="../../src/fep_formal/formal/compositions/nonlinear_sensor.lean">Lean model</a>
+<a href="../../src/fep_formal/formal/compositions/belief_pomdp.lean">Bayesian filter</a>
+<a href="../../src/fep_formal/formal/compositions/nonlinear_average.lean">Average cost proof</a>
+<a href="test-belief.mjs">Independent checks</a></footer>
+<script id="model">
+"use strict";
+const floor = -.25*Math.log(.25) - .75*Math.log(.75);
+const band = x => Math.max(0, Math.abs(x-.5)-.25);
+const unit = x => Number.isFinite(x) && x>=0 && x<=1;
+const command = x => Math.sqrt(Math.max(0,Math.min(1,1.5-2*x)));
+
+// KL(Bernoulli(1/2+t) || Bernoulli(1/2)), stable near t = 0.
+function excess(t) {
+  return .5*Math.log1p(-4*t*t) + t*(Math.log1p(2*t)-Math.log1p(-2*t));
+}
+function reading(x,u) {
+  if(!unit(x) || !unit(u)) throw RangeError("Outside the sensor domain");
+  const p=(1+2*x+u*u)/5, r=.25+p/2;
+  const chance=[1-r,r], after=[p/(3-2*p),3*p/(1+2*p)];
+  const extra=excess(r-.5);
+  return {x,u,p,r,chance,after,extra,cost:floor+extra,best:command(x),
+    nextDistance:chance[0]*band(after[0])+chance[1]*band(after[1])};
+}
+function pricePoint(x,w,u) {
+  if(!Number.isFinite(w) || w<0 || w>2) throw RangeError("Outside the price domain");
+  const m=reading(x,u), z=m.p-.5, reduction=(9/16)*z*z/(1-z*z);
+  const residual=m.extra-w*reduction;
+  const corrected=residual+(band(x)-(3/8)*Math.abs(z))/175;
+  return {u,variance:3/16-reduction,residual,corrected};
+}
+function priced(x,w) {
+  const root=pricePoint(x,w,command(x)), push=pricePoint(x,w,x<=.5?0:1);
+  const baseline=floor+w*(3/16);
+  const margin=w>=1?1/1600:w>=8/9?1/40000:w>=106/125?1/400000:null;
+  return {x,w,root,push,baseline,charge:w*x*(1-x),margin,
+    regime:w<=417/500?"light":w<106/125?"gap":w<8/9?"corrected":w<1?"strict":"heavy",
+    ceiling:margin===null?null:baseline-margin};
+}
+function forecast(x,n) {
+  if(!unit(x) || !Number.isInteger(n) || n<1 || n>10000) {
+    throw RangeError("Outside the forecast domain");
+  }
+  const start=band(x), bound=4/85*start;
+  let d=start, weight=1, total=0;
+  // Symmetry reduces both tails to the same surviving branch. Its
+  // probability is q and its next distance solves q*d' = (3/20)*d.
+  for(let k=0;k<n && weight*d>0;k++) {
+    total+=weight*excess(d/5);
+    const q=.5+d/5;
+    weight*=q;
+    d=(3/20)*d/q;
+  }
+  return {total,bound,perStep:bound/n,mean:floor+total/n,nextDistance:(3/20)*start};
+}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,text)=>{el(id).textContent=text};
+const pct=(v,digits=1)=>(100*v).toFixed(digits)+"%";
+const fmt=(v,digits=6)=>v===0?"0":v<10**(1-digits)?v.toExponential(3):v.toFixed(digits);
+function upper(v) {
+  if(v===0) return "0";
+  const places=v<.0001?4-Math.floor(Math.log10(v)):8;
+  const rounded=Math.ceil(v*10**places)/10**places;
+  return places===8?rounded.toFixed(8):rounded.toExponential(4);
+}
+const teal="#00695d", rust="#a94018", ink="#142f32";
+let x=.9, u=.85, rows=[];
+
+function chart(id,height,summary) {
+  const node=el(id), w=Math.max(262,Math.round(node.clientWidth || 450));
+  const top=34, bottom=height-15;
+  const y=t=>bottom-(bottom-top)*t;
+  const parts=[];
+  function line(a,b,c,d,color,size=1) {
+    parts.push('<path d="M'+a+' '+b+' L'+c+' '+d+'" fill="none" stroke="'+color+'" stroke-width="'+size+'"/>');
+  }
+  function dot(a,b,color,r=5) {
+    parts.push('<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="1.5"/>');
+  }
+  function label(a,b,text,anchor="middle",color="#496268") {
+    parts.push('<text x="'+a+'" y="'+b+'" fill="'+color+'" text-anchor="'+anchor+'" font-size="12.5" font-weight="550">'+text+'</text>');
+  }
+  function finish() {
+    node.setAttribute("viewBox","0 0 "+w+" "+height);
+    node.setAttribute("aria-label",summary);
+    node.innerHTML=parts.join("");
+  }
+  parts.push('<rect x="43" width="'+(w-48)+'" y="'+y(.75)+'" height="'+(y(.25)-y(.75))+'" rx="5" fill="#e2efe8"/>');
+  for(const v of [0,.5,1]) {
+    label(36,y(v)+4,pct(v,0),"end");
+    line(43,y(v),w-5,y(v),"#c6d3cd");
+  }
+  return {w,y,line,dot,label,finish};
+}
+
+function drawBranches(m) {
+  const {w,y,line,dot,label,finish}=chart("branches",204,
+    "Belief "+pct(m.x)+", next bit "+pct(m.p)+". Report 0 gives "+pct(m.after[0])+
+    " and report 1 gives "+pct(m.after[1])+".");
+  const a=60,b=w*.46+10,c=w-61;
+  label(a,16,"Now");
+  label(b,16,"Predicted");
+  label(c,16,"Updated");
+  line(a,y(m.x),b,y(m.p),ink,2.5);
+  for(const bit of [0,1]) {
+    const color=bit?teal:rust, t=y(m.after[bit]);
+    line(b,y(m.p),c,t,color,1+6*m.chance[bit]);
+    dot(c,t,color,10);
+    label(c,t+4,bit,"middle","white");
+    label(w-3,t+4,pct(m.after[bit]),"end",color);
+  }
+  dot(a,y(m.x),ink,6);
+  dot(b,y(m.p),ink,6);
+  finish();
+}
+
+function drawTrace() {
+  const start=Math.max(0,rows.length-20);
+  const points=rows.slice(start).map(row=>row.x).concat(x);
+  const {w,y,line,dot,label,finish}=chart("trace",150,
+    "Beliefs from step "+start+" through "+rows.length+" are "+points.map(v=>pct(v)).join(", ")+".");
+  const a=i=>54+(w-72)*i/Math.max(1,points.length-1);
+  for(let i=1;i<points.length;i++) line(a(i-1),y(points[i-1]),a(i),y(points[i]),ink,2);
+  points.forEach((v,i)=>dot(a(i),y(v),i===0?ink:rows[start+i-1].bit?teal:rust,4.5));
+  label(47,16,"Step "+start,"start");
+  if(rows.length) label(w-6,16,"Step "+rows.length,"end");
+  else label((w+58)/2,y(.5)-8,"Choose a reading above");
+  finish();
+  put("trail",rows.length?"Each dot shows a belief after the indicated step. The chart shows up to the last 20 updates.":
+    "The first dot is your starting belief.");
+}
+
+function showForecast() {
+  const n=Number(el("horizon").value), f=forecast(x,n);
+  put("expected",fmt(f.total,8));
+  put("bound",upper(f.bound));
+  put("perStep",upper(f.perStep));
+  put("mean",f.mean.toFixed(8));
+  put("limit","The best long-run average is the noise floor h(1/4) ≈ "+floor.toFixed(6)+
+    " nats per step. "+(f.bound===0?"From here the rule reaches it immediately.":
+    "The bound on total expected excess stays fixed as the horizon grows."));
+  put("bandText","Starting at "+pct(x,2)+", the distance from the band is "+fmt(band(x),5)+
+    ". After one step under feedback its expectation is "+fmt(f.nextDistance,5)+".");
+}
+
+function render() {
+  if(el("auto").checked) u=command(x);
+  const m=reading(x,u), best=reading(x,m.best);
+  el("action").disabled=el("auto").checked;
+  el("prior").value=x;
+  el("action").value=u;
+  put("priorOut",pct(x,2));
+  put("actionOut",u.toFixed(4));
+  put("best",m.best.toFixed(4));
+  put("ruleText",x<.25?"Even at full power, report 1 is less likely.":
+    x>.75?"Even at zero power, report 1 is more likely.":"This command gives each report a 50% chance.");
+  put("step","Step "+(rows.length+1));
+  put("signal",pct(m.p));
+  put("response",pct(m.r));
+  put("cost",m.cost.toFixed(5));
+  for(const bit of [0,1]) {
+    put("chance"+bit,pct(m.chance[bit],2)+" chance");
+    put("after"+bit,"Belief "+pct(m.after[bit],2));
+  }
+  const saving=Math.max(0,m.extra-best.extra);
+  put("difference",(Math.abs(u-m.best)<1e-12?"The current command minimizes the next cost.":
+    "Using u* would save "+fmt(saving)+" nats this step.")+
+    " With the selected command, the expected distance from the band after the reading is "+fmt(m.nextDistance,5)+".");
+  drawBranches(m);
+  drawTrace();
+  el("undo").disabled=rows.length===0;
+  put("word",rows.length?rows.map(row=>row.bit).join(""):"No readings yet");
+  const last=rows.at(-1);
+  put("last",last?"At step "+rows.length+" the command was "+last.u.toFixed(4)+
+    ". Report "+last.bit+" moved the belief from "+pct(last.x,2)+" to "+pct(x,2)+".":"");
+  const logP=rows.reduce((a,row)=>a+Math.log10(row.chance[row.bit]),0);
+  const sum=rows.reduce((a,row)=>a+row.extra,0);
+  put("probability",logP< -4?"10^("+logP.toFixed(2)+")":pct(10**logP,3));
+  put("sum",fmt(floor*rows.length+sum));
+  put("realized",fmt(sum));
+  showForecast();
+}
+
+function take(bit) {
+  const m=reading(x,u);
+  rows.push({...m,bit,auto:el("auto").checked});
+  x=m.after[bit];
+  render();
+}
+el("zero").addEventListener("click",()=>take(0));
+el("one").addEventListener("click",()=>take(1));
+el("undo").addEventListener("click",()=>{
+  const last=rows.pop();
+  if(!last) return;
+  x=last.x;
+  u=last.u;
+  el("auto").checked=last.auto;
+  render();
+});
+el("prior").addEventListener("input",()=>{x=Number(el("prior").value); rows=[]; render()});
+el("action").addEventListener("input",()=>{u=Number(el("action").value); render()});
+el("auto").addEventListener("change",render);
+el("horizon").addEventListener("change",showForecast);
+el("middle").addEventListener("click",()=>{x=.5; el("auto").checked=true; rows=[]; render()});
+el("reset").addEventListener("click",()=>{
+  x=.9; u=.85; rows=[]; el("auto").checked=false; el("horizon").value="10"; render();
+});
+function drawResidual(m) {
+  const node=el("residual"), width=Math.max(262,Math.round(node.clientWidth||500));
+  const samples=Array.from({length:121},(_,i)=>pricePoint(m.x,m.w,i/120));
+  const range=Math.max(.00001,...samples.map(row=>Math.abs(row.residual)));
+  const scale=10**Math.floor(Math.log10(range));
+  const span=Math.ceil(range/scale)*scale;
+  const a=u=>67+(width-83)*u, b=r=>87-70*r/span;
+  const parts=[];
+  function text(x,y,t,side="middle") {
+    parts.push('<text x="'+x+'" y="'+y+'" text-anchor="'+side+'" font-size="12" fill="#496268">'+t+'</text>');
+  }
+  for(const level of [-span,0,span]) {
+    const y=b(level);
+    parts.push('<path d="M60 '+y+'H'+(width-8)+'" stroke="'+(level?"#c6d3cd":ink)+'" stroke-dasharray="'+(level?"0":"4 4")+'"/>');
+    text(55,y+4,level===0?"0":Number(level.toPrecision(2)),"end");
+  }
+  for(const u of [0,.25,.5,.75,1]) text(a(u),184,u);
+  parts.push('<polyline fill="none" stroke="'+ink+'" stroke-width="2.4" points="'+
+    samples.map(row=>a(row.u)+","+b(row.residual)).join(" ")+'"/>');
+  const px=a(m.push.u), py=b(m.push.residual);
+  parts.push('<circle cx="'+a(m.root.u)+'" cy="'+b(m.root.residual)+'" r="6.5" fill="'+teal+'" stroke="white"/>',
+    '<path d="M'+px+' '+(py-8)+'l8 8 -8 8 -8 -8Z" fill="'+rust+'" stroke="white"/>');
+  node.setAttribute("viewBox","0 0 "+width+" 200");
+  node.setAttribute("aria-label","Raw residual at belief "+pct(m.x)+" and price "+m.w+
+    ". Square root "+m.root.residual.toFixed(6)+", push "+m.push.residual.toFixed(6)+".");
+  node.innerHTML=parts.join("");
+}
+
+function showPrice() {
+  const m=priced(Number(el("pricedX").value),Number(el("weight").value));
+  put("pricedXOut",pct(m.x));
+  put("weightOut",m.w===8/9?"8/9":Number(m.w.toFixed(6)).toString());
+  put("currentCharge",m.charge.toFixed(6));
+  put("baseline",m.baseline.toFixed(7));
+  put("ceiling",m.ceiling===null?"Uncertified":"≤ "+upper(m.ceiling));
+  const signed=r=>Math.abs(r)<1e-16?"0":(r<0?"−":"+")+fmt(Math.abs(r),7);
+  put("adjusted",signed(m.push.corrected));
+  for(const name of ["root","push"]) {
+    const row=m[name], r=row.residual;
+    put(name+"U",row.u.toFixed(3));
+    put(name+"V",row.variance.toFixed(5));
+    put(name+"R",signed(r));
+  }
+  const conclusions={
+    light:["The square-root rule stays optimal.",m.w<=41/50?
+      "Every command has a nonnegative raw residual at every belief. The best long-run average is B.":
+      "After the first report, every command has a nonnegative raw residual. The first step cannot change the optimal long-run average B."],
+    gap:["The comparison is open at this price.","For 0.834 < w < 0.848 the bounds leave the selected price’s position relative to the cutoff uncertain."],
+    corrected:["Push beats the square-root rule.","The corrected residual bounds the upper limit of the expected average by B − 1/400000 from every starting belief. The plotted raw residual can still be positive."],
+    strict:["Push beats the square-root rule.","For 8/9 ≤ w < 1 the upper limit of its expected average is at most B − 1/40000 from every starting belief. The exact optimum may be lower."],
+    heavy:["Push beats the square-root rule.","For w ≥ 1 the upper limit of its expected average is at most B − 1/1600 from every starting belief. The exact optimum may be lower."]
+  };
+  put("regime",conclusions[m.regime][0]);
+  put("proof",conclusions[m.regime][1]);
+  drawResidual(m);
+}
+for(const id of ["weight","pricedX"]) el(id).addEventListener("input",showPrice);
+for(const [id,w] of [["light",.834],["gap",.84],["strict",.848],["heavy",1]]) {
+  el(id).addEventListener("click",()=>{el("weight").value=w; showPrice()});
+}
+window.addEventListener("resize",()=>{drawBranches(reading(x,u)); drawTrace(); showPrice()});
+showPrice();
+render();
+</script>
+</body>
+</html>

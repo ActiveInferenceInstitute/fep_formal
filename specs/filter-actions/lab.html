@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does a filter forget? · FEP_Formal</title>
+<style>
+:root {
+  --paper:#f8f7f1; --ink:#172f34; --muted:#506366; --rule:#c5ceca;
+  --teal:#006e61; --rust:#a63e13; --wash:#e4efea; --panel:#fffefa;
+}
+* { box-sizing:border-box }
+body {
+  margin:auto; max-width:1160px; padding:28px 4%;
+  font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  color:var(--ink); background:var(--paper)
+}
+header, .line, .tools, .choices { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+header, .line, .tools { justify-content:space-between }
+header { border-bottom:1px solid; padding-bottom:13px }
+header, .eyebrow { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em }
+h1, h2, .formula { font-family:Georgia,serif; font-weight:400; line-height:1.1 }
+h1 { font-size:clamp(37px,5.2vw,64px); letter-spacing:-.04em; margin:26px 0 12px }
+h2 { font-size:25px; margin:0 0 6px }
+p { margin:0 0 12px }
+.intro { max-width:86ch; font-size:17px }
+.note, figcaption, small { font-size:14px; color:var(--muted) }
+.study { display:grid; grid-template-columns:270px minmax(0,1fr); gap:32px; margin:22px 0 }
+.controls { border-block:1px solid var(--rule); padding:16px 0; min-width:0 }
+.choices { display:grid; grid-template-columns:1fr 1fr; margin:11px 0 18px }
+button, input { font:inherit; color:inherit; accent-color:var(--teal) }
+button, input[type=number] {
+  background:var(--panel); border:1px solid #96a8a6; border-radius:6px;
+  padding:7px 8px; font-size:14px; min-height:41px
+}
+button { cursor:pointer }
+button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+button:hover { border-color:var(--ink) }
+:focus-visible { outline:3px solid #276ad0; outline-offset:3px }
+label, .line, summary { font-size:14px; font-weight:600 }
+input[type=range] { width:100%; margin:0 0 9px; min-height:32px; cursor:pointer }
+input[type=number] { width:100px; text-align:right }
+input:invalid { border-color:var(--rust) }
+.teal, output { color:var(--teal) }
+.rust { color:var(--rust) }
+output { font-size:18px; font-weight:650 }
+figure { margin:0; min-width:0 }
+.tools { margin-bottom:8px }
+.tools label { display:flex; align-items:center; gap:6px; min-height:36px }
+svg { width:100%; height:350px; display:block; font:12px system-ui,sans-serif }
+svg text { fill:var(--muted) }
+.metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:0 }
+.metrics div { padding:10px 0; border-top:1px solid var(--rule) }
+dt { font-size:14px; font-weight:600 }
+dd { margin:0; font-size:clamp(19px,2.1vw,27px); font-weight:600; letter-spacing:-.03em }
+.explain { background:var(--wash); padding:16px 20px; border-left:4px solid var(--teal); margin-top:14px }
+.explain p:last-child { margin:0 }
+details { padding:15px 0; border-bottom:1px solid var(--rule) }
+summary { cursor:pointer }
+details p { max-width:85ch; margin:12px 0 0 }
+.formula { font-size:19px; line-height:1.65 }
+@media(max-width:850px) {
+  body { padding:18px 4% } .study { grid-template-columns:1fr; gap:16px }
+  .controls { display:grid; grid-template-columns:1fr 1fr; column-gap:20px; align-items:center }
+  .presets { grid-column:1/-1 } .choices { grid-template-columns:repeat(4,1fr) }
+}
+@media(max-width:560px) {
+  header { font-size:10px } .choices { grid-template-columns:1fr 1fr }
+  .controls { column-gap:12px } .controls .line { gap:2px } output { font-size:16px }
+  .metrics { display:block } .metrics div { display:flex; align-items:center; justify-content:space-between; gap:6px }
+  .line label { font-size:13px } .intro { font-size:16px }
+}
+</style>
+</head>
+<body>
+<header><span class="teal">FEP_Formal &nbsp; / &nbsp; Time series</span><span>Filtering and action selection</span></header>
+<main>
+<h1>When does a filter forget?</h1>
+<p class="intro">Two observers see the same string of hits. One starts with the signal on the left, the other on the right. Either signal can disappear permanently. They keep choosing opposite sides. How much does that disagreement cost?</p>
+<p class="note">At each step a live signal survives with probability <i>d</i>. Otherwise it resets.
+A hit has probability ½ while live and <i>e</i>/2 after reset.</p>
+<noscript>Enable JavaScript for the plots. At d = ½, e = ¼ and initial live mass ⅔, each hit leaves the mass at ⅔ and adds another ⅔ of regret.</noscript>
+<section class="study" aria-label="Repeated hits experiment">
+  <div class="controls">
+    <div class="presets">
+      <div class="eyebrow teal">Compare regimes</div>
+      <div class="choices" role="group" aria-label="Model presets">
+        <button data-e="75" data-x="300">Decay · d &lt; e</button>
+        <button data-e="50" data-x="300">Critical · d = e</button>
+        <button data-e="25" data-x="300">Persist · d &gt; e</button>
+        <button data-e="25" data-x="200">Fixed at ⅔</button>
+      </div>
+    </div>
+    <div>
+      <div class="line"><label for="d">Retention d</label><output id="showD" for="d"></output></div>
+      <input id="d" type="range" min="1" max="99" value="50">
+    </div>
+    <div>
+      <div class="line"><label for="e">Relative hit rate e</label><output id="showE" for="e"></output></div>
+      <input id="e" type="range" min="1" max="99" value="50">
+    </div>
+    <div>
+      <div class="line"><label for="x">Initial live mass x₀</label><output id="showX" for="x"></output></div>
+      <input id="x" type="range" min="1" max="300" value="300">
+    </div>
+    <div>
+      <div class="line"><label for="n">Hits n</label><input id="n" type="number" min="0" max="10000" required value="100"></div>
+      <div class="choices" role="group" aria-label="Record length">
+        <button data-n="10">10</button><button data-n="100">100</button>
+        <button data-n="1000">1,000</button><button data-n="10000">10,000</button>
+      </div>
+      <small>Each record has n + 1 decisions, including the initial choice.</small>
+    </div>
+  </div>
+  <figure>
+    <div class="tools">
+      <h2 id="title">Regret along the record</h2>
+      <label><input type="checkbox" id="log">Log scale for live mass</label>
+    </div>
+    <dl class="metrics" aria-live="polite" aria-atomic="true">
+      <div class="teal"><dt>Live mass xₙ</dt><dd id="mass"></dd></div>
+      <div class="rust"><dt>Cumulative regret</dt><dd id="sum"></dd></div>
+      <div><dt>log₁₀ P(all hits)</dt><dd id="probability"></dd></div>
+    </dl>
+    <svg id="chart" role="img" aria-labelledby="plot-title plot-desc">
+      <title id="plot-title">Regret per choice and cumulative regret by prefix length</title>
+      <desc id="plot-desc"></desc>
+      <g id="curves"></g>
+    </svg>
+    <figcaption id="caption"></figcaption>
+  </figure>
+</section>
+<section class="explain">
+  <h2 id="regime">The critical case</h2>
+  <p id="conclusion"></p>
+  <p><strong>Their actions stay different.</strong> A wrong guess costs one while live and zero after reset. At every finite prefix the live mass is positive. Either observer would pay exactly that mass in extra expected loss by following the other.</p>
+</section>
+<details open>
+  <summary>Why a rare record matters</summary>
+  <p id="average"></p>
+  <p>The curves condition on hits at every step. Averaging over hits and misses gives mean regret x₀ d<sup>k</sup> at decision k, the probability that the signal survives. The inclusive mean total is x₀ (1 − d<sup>n+1</sup>) / (1 − d). A log probability of −6 means one such record per million trials on average.</p>
+</details>
+<details>
+  <summary>Reproduce the update</summary>
+  <p>After k hits, a live signal has posterior mass x<sub>k</sub>. The two state distributions are
+  (x<sub>k</sub>, 0, 1 − x<sub>k</sub>) and (0, x<sub>k</sub>, 1 − x<sub>k</sub>). Their total variation distance is x<sub>k</sub>.</p>
+  <p class="formula">s<sub>k</sub> = e + (1 − e) d x<sub>k</sub><br>
+  P(next hit | k hits) = s<sub>k</sub> / 2<br>
+  x<sub>k+1</sub> = d x<sub>k</sub> / s<sub>k</sub></p>
+  <p>The plot adds x₀ through xₙ for cumulative regret. The log probability adds the base-10 logarithm of each of the n conditional hit probabilities. Calculations use floating point. Very small live masses appear in scientific notation.</p>
+</details>
+</main>
+<script id="model">
+function simulate(d, e, x0, n) {
+  if (!(d > 0 && d < 1 && e > 0 && e < 1 && x0 > 0 && x0 <= 1 && Number.isInteger(n) && n >= 0))
+    throw new RangeError("Invalid retention, likelihood ratio, initial mass or horizon");
+  let x = x0, regret = x0, log10P = 0, log10X = Math.log10(x0);
+  const rows = [{k: 0, x, regret, log10P, log10X}];
+  for (let k = 1; k <= n; k++) {
+    const scale = e + (1 - e) * d * x;
+    log10P += Math.log10(scale / 2);
+    log10X += Math.log10(d / scale);
+    x = log10X < -300 ? 10 ** log10X : d * x / scale;
+    regret += x;
+    rows.push({k, x, regret, log10P, log10X});
+  }
+  return rows;
+}
+
+function meanTotal(d, x0, n) {
+  return x0 * (1 - d ** (n + 1)) / (1 - d);
+}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US", {maximumSignificantDigits: 6});
+function liveLabel(log) {
+  if (log >= -4) return fmt(10 ** log);
+  const power = Math.floor(log);
+  const mantissa = (10 ** (log - power)).toFixed(2);
+  return mantissa === "10.00" ? "1.00e" + (power + 1) : mantissa + "e" + power;
+}
+
+function plot(rows, log) {
+  const last = rows.at(-1), n = last.k;
+  const width = byId("chart").clientWidth, left = 61, right = width - 14;
+  const logTime = n > 20, elapsed = k => logTime ? Math.log1p(k) : k;
+  const px = k => left + (right - left) * elapsed(k) / elapsed(n || 1);
+  let html = "";
+  const mark = (x, y, label, anchor = "start") =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + label + '</text>';
+  const topMass = Math.max(rows[0].x, last.x);
+  const panels = [
+    ["Wrong-action regret per choice" + (log ? " · log₁₀" : ""), "teal",
+     log ? Math.min(-1, Math.floor(last.log10X), Math.floor(rows[0].log10X)) : 0,
+     log ? 0 : Math.min(1, 1.05 * topMass), row => log ? row.log10X : row.x],
+    ["Cumulative regret", "rust", 0, last.regret, row => row.regret]
+  ];
+  const ticks = [n];
+  for (const k of (logTime ? [3000,1000,300,100,30,10,3,1] : [Math.floor(n/2)]))
+    if (k > 0 && px(k) < px(ticks.at(-1)) - (ticks.length === 1 ? 62 : 43) && px(k) > left + 29) ticks.push(k);
+  if (n) ticks.push(0);
+  const round = value => Math.abs(value) >= 100 ? Math.round(value) : +value.toPrecision(3);
+  panels.forEach(([title, color, low, high, value], index) => {
+    const top = 35 + index * 155, bottom = top + 105;
+    const py = v => bottom - 105 * (v - low) / (high - low);
+    html += '<text x="0" y="' + (top - 19) + '" style="font-weight:600;fill:var(--' + color + ')">' + title + '</text>';
+    for (const y of [low, (low + high) / 2, high]) {
+      html += '<path stroke="var(--rule)" d="M' + left + ' ' + py(y) + 'H' + right + '"/>';
+      html += mark(left - 9, py(y) + 4, round(y), "end");
+    }
+    const path = rows.map(row => px(row.k).toFixed(2) + ',' + py(value(row)).toFixed(2)).join(' ');
+    html += '<polyline points="' + path + '" stroke="var(--' + color + ')" stroke-width="2.5" fill="none" stroke-linejoin="round"/>';
+    for (const row of [rows[0], last])
+      html += '<circle cx="' + px(row.k) + '" cy="' + py(value(row)) + '" r="4" fill="var(--' + color + ')"/>';
+  });
+  for (const k of ticks) {
+    html += mark(px(k), 315, fmt(k), k === n && n ? "end" : "middle");
+    for (const y of [140,295]) html += '<path stroke="var(--muted)" d="M' + px(k) + ' ' + y + 'v5"/>';
+  }
+  html += mark((left + right) / 2, 341, logTime ? "Hits k · log spacing in 1 + k" : "Hits k", "middle");
+  byId("curves").innerHTML = html;
+  byId("plot-desc").textContent = "The initial regret is " + fmt(rows[0].x) +
+    ". At " + fmt(n) + " hits the regret per choice is " + liveLabel(last.log10X) +
+    " and the cumulative regret is " + fmt(last.regret) + ".";
+}
+
+function render() {
+  if (!byId("n").validity.valid) return;
+  const d = byId("d").value / 100, e = byId("e").value / 100;
+  const x0 = byId("x").value / 300, n = byId("n").valueAsNumber;
+  for (const [id, value] of [["d", d.toFixed(2)], ["e", e.toFixed(2)], ["x", x0 === 2/3 ? "⅔" : fmt(x0)]]) {
+    byId("show" + id.toUpperCase()).value = value;
+    byId(id).setAttribute("aria-valuetext", value);
+  }
+  document.querySelectorAll("[data-e]").forEach(b => b.setAttribute("aria-pressed",
+    d === 0.5 && b.dataset.e === byId("e").value && b.dataset.x === byId("x").value));
+  document.querySelectorAll("[data-n]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.n) === n));
+  const rows = simulate(d, e, x0, n), last = rows.at(-1);
+  byId("mass").textContent = liveLabel(last.log10X);
+  byId("sum").textContent = fmt(last.regret);
+  byId("probability").textContent = fmt(last.log10P);
+  byId("title").textContent = fmt(n) + (n === 1 ? " hit" : " hits") + " · " + fmt(n+1) + " choices";
+  const mean = meanTotal(d, x0, n);
+  byId("average").textContent = "At this horizon, cumulative regret averages " + fmt(mean) +
+    " across all possible records. The all-hit record gives " + fmt(last.regret) + ".";
+  const limit = (d - e) / (d * (1 - e));
+  const fixed = Math.abs(x0 - limit) < 1e-12;
+  const [heading, text] = d < e
+    ? ["Decay · d < e", "The cost per choice falls at least as fast as x₀(d/e)ᵏ. The total regret stays bounded even for an arbitrarily long string of hits."]
+    : d === e
+    ? ["Critical · d = e", "The reciprocal live mass rises by " + fmt(1-e) + " with each hit. Individual costs shrink like 1/k, yet their sum grows logarithmically."]
+    : [fixed ? "Fixed point · d > e" : "Persistence · d > e",
+       "The cost per choice " + (fixed ? "stays at " : "approaches ") + fmt(limit) +
+       ". This positive level makes cumulative regret grow linearly in the long run."];
+  byId("regime").textContent = heading;
+  byId("conclusion").textContent = text;
+  byId("caption").textContent = n === 0 ? "No observations yet. The initial decision already contributes x₀." :
+    "The record starts at x₀ = " + fmt(x0) + ". After " + fmt(n) + (n === 1 ? " hit" : " hits") +
+    ", following the other observer costs " + liveLabel(last.log10X) + " extra on the next choice.";
+  plot(rows, byId("log").checked);
+}
+
+document.querySelectorAll("input").forEach(input => input.addEventListener("input", render));
+document.querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => {
+  byId("d").value = 50;
+  byId("e").value = b.dataset.e;
+  byId("x").value = b.dataset.x;
+  render();
+}));
+document.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => {
+  byId("n").value = b.dataset.n;
+  render();
+}));
+window.addEventListener("resize", render);
+render();
+</script>
+</body>
+</html>

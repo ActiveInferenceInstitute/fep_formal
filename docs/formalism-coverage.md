@@ -11,29 +11,29 @@ Counts describe canonical source coverage. Compilation evidence and full externa
 | Metric | Count |
 | --- | ---: |
 | Stable topics | 168 |
-| Maintained formal modules | 84 |
+| Maintained formal modules | 117 |
 | Foundation modules | 54 |
 | Topic theorem declarations | 590 |
-| Formal-resource theorem declarations | 2379 |
+| Formal-resource theorem declarations | 3014 |
 | Foundation theorem declarations | 1984 |
-| Total theorem declarations | 2969 |
+| Total theorem declarations | 3604 |
 | Topic definitions | 95 |
-| Formal-resource definitions | 1195 |
-| Total definitions | 1290 |
+| Formal-resource definitions | 1418 |
+| Total definitions | 1513 |
 | Topic abbreviations | 7 |
-| Formal-resource abbreviations | 42 |
-| Total abbreviations | 49 |
-| Formal-resource structures | 68 |
+| Formal-resource abbreviations | 55 |
+| Total abbreviations | 62 |
+| Formal-resource structures | 85 |
 | Distinct modules imported by topics | 80 |
 | Distinct Mathlib imports | 55 |
 | Topic-to-import edges | 268 |
-| Formal-resource import edges | 478 |
-| Internal formal-module dependencies | 222 |
+| Formal-resource import edges | 583 |
+| Internal formal-module dependencies | 312 |
 | Authored formalism relations | 156 |
 | Derivational formal relations | 32 |
 | Checked formal pairings | 118 |
 | All theorem-witnessed relations | 150 |
-| Composed theorem declarations | 395 |
+| Composed theorem declarations | 1030 |
 | Capability nodes (retained history) | 51 |
 | Unresolved capability nodes | 0 |
 | Satisfied capability nodes | 51 |
@@ -320,8 +320,41 @@ These packaged modules are a distinct proof surface from the generated topic ske
 | `FepSketches.compositions.h3_case_study_model_control` | `composition` | 63 | 61 | 1 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
 | `FepSketches.compositions.h3_case_study_path_information` | `composition` | 8 | 25 | 0 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
 | `FepSketches.compositions.h3_case_study_cost_feedback` | `composition` | 22 | 5 | 0 | `FepSketches.causal_dynamics`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.h3_reference_model`, `FepSketches.markov_blanket`, `FepSketches.native_blanket`, `FepSketches.path_thermodynamics` |
+| `FepSketches.compositions.multivariate_filter` | `composition` | 35 | 21 | 2 | `FepSketches.controlled_markov`, `FepSketches.temporal_inference` |
+| `FepSketches.compositions.vector_control` | `composition` | 33 | 12 | 0 | `FepSketches.temporal_inference` |
+| `FepSketches.compositions.gaussian_series` | `composition` | 20 | 7 | 2 | `FepSketches.linear_gaussian_semigroup` |
+| `FepSketches.compositions.discounted_control` | `composition` | 29 | 10 | 1 | `FepSketches.controlled_markov` |
+| `FepSketches.compositions.discounted_efe` | `composition` | 12 | 5 | 1 | `FepSketches.active_inference`, `FepSketches.compositions.discounted_control`, `FepSketches.temporal_inference` |
+| `FepSketches.compositions.continuous_gate` | `composition` | 10 | 6 | 0 | `FepSketches.compositions.discounted_control`, `FepSketches.intervention` |
+| `FepSketches.compositions.active_series` | `composition` | 12 | 5 | 1 | `FepSketches.compositions.continuous_gate`, `FepSketches.compositions.discounted_efe`, `FepSketches.compositions.multivariate_filter`, `FepSketches.compositions.vector_control` |
+| `FepSketches.compositions.compact_control` | `composition` | 22 | 6 | 1 | `FepSketches.compositions.discounted_control` |
+| `FepSketches.compositions.belief_pomdp` | `composition` | 20 | 8 | 1 | `FepSketches.compositions.discounted_efe` |
+| `FepSketches.compositions.belief_control` | `composition` | 8 | 3 | 0 | `FepSketches.compositions.belief_pomdp`, `FepSketches.compositions.compact_control` |
+| `FepSketches.compositions.average_control` | `composition` | 13 | 6 | 1 | `FepSketches.compositions.discounted_control` |
+| `FepSketches.compositions.gain_bounds` | `composition` | 9 | 2 | 0 | `FepSketches.compositions.average_control`, `FepSketches.compositions.compact_control`, `FepSketches.compositions.discounted_efe` |
+| `FepSketches.compositions.vanishing_discount` | `composition` | 11 | 7 | 0 | `FepSketches.compositions.compact_control` |
+| `FepSketches.compositions.average_limit` | `composition` | 10 | 0 | 1 | `FepSketches.compositions.gain_bounds`, `FepSketches.compositions.vanishing_discount` |
+| `FepSketches.compositions.nonlinear_sensor` | `composition` | 30 | 11 | 0 | `FepSketches.compositions.belief_pomdp`, `FepSketches.compositions.continuous_gate` |
+| `FepSketches.compositions.sensor_stability` | `composition` | 14 | 3 | 0 | `FepSketches.compositions.nonlinear_sensor` |
+| `FepSketches.compositions.nonlinear_feedback` | `composition` | 30 | 8 | 0 | `FepSketches.compositions.belief_control`, `FepSketches.compositions.nonlinear_sensor` |
+| `FepSketches.compositions.nonlinear_average` | `composition` | 18 | 3 | 0 | `FepSketches.compositions.average_control`, `FepSketches.compositions.nonlinear_sensor` |
+| `FepSketches.compositions.sensor_limit` | `composition` | 19 | 3 | 1 | `FepSketches.compositions.average_limit`, `FepSketches.compositions.nonlinear_average`, `FepSketches.compositions.nonlinear_feedback`, `FepSketches.compositions.sensor_stability` |
+| `FepSketches.compositions.authenticated_reports` | `composition` | 40 | 9 | 2 | `FepSketches.compositions.belief_pomdp` |
+| `FepSketches.compositions.report_codec` | `composition` | 16 | 11 | 0 | `FepSketches.compositions.authenticated_reports` |
+| `FepSketches.compositions.market_hedge` | `composition` | 31 | 6 | 0 | `FepSketches.inventory_control` |
+| `FepSketches.compositions.market_control` | `composition` | 12 | 3 | 0 | `FepSketches.compositions.average_limit`, `FepSketches.compositions.market_hedge` |
+| `FepSketches.compositions.market_sensor` | `composition` | 10 | 7 | 0 | `FepSketches.compositions.market_control`, `FepSketches.compositions.sensor_limit` |
+| `FepSketches.compositions.market_comparative` | `composition` | 8 | 0 | 0 | `FepSketches.compositions.market_sensor` |
+| `FepSketches.compositions.signed_market` | `composition` | 11 | 5 | 0 | `FepSketches.compositions.market_sensor`, `FepSketches.compositions.report_codec` |
+| `FepSketches.compositions.potential_control` | `composition` | 33 | 2 | 0 | `FepSketches.compositions.average_control` |
+| `FepSketches.compositions.portfolio_impact` | `composition` | 19 | 13 | 1 | `FepSketches.inventory_control` |
+| `FepSketches.compositions.portfolio_choice` | `composition` | 27 | 7 | 0 | `FepSketches.compositions.portfolio_impact` |
+| `FepSketches.compositions.portfolio_calibration` | `composition` | 31 | 9 | 0 | `FepSketches.compositions.vector_control` |
+| `FepSketches.compositions.portfolio_control` | `composition` | 19 | 16 | 2 | `FepSketches.compositions.portfolio_impact`, `FepSketches.compositions.potential_control`, `FepSketches.compositions.sensor_limit` |
+| `FepSketches.compositions.portfolio_transfer` | `composition` | 10 | 3 | 0 | `FepSketches.compositions.portfolio_calibration`, `FepSketches.compositions.portfolio_control` |
+| `FepSketches.compositions.portfolio_target` | `composition` | 13 | 6 | 0 | `FepSketches.compositions.portfolio_choice`, `FepSketches.compositions.portfolio_control` |
 | `FepSketches.compositions.h3_case_study` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.h3_case_study_cost_feedback`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information` |
-| `FepSketches.composed` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.bayesian_model_reduction`, `FepSketches.compositions.causal_predictive`, `FepSketches.compositions.collective_learning`, `FepSketches.compositions.continuous_time`, `FepSketches.compositions.control_temporal`, `FepSketches.compositions.core`, `FepSketches.compositions.efe_policy_selection`, `FepSketches.compositions.efe_time_scale_separation`, `FepSketches.compositions.exponential_family`, `FepSketches.compositions.finite_kernel_category`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_reference_agent`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.geometric_mechanics`, `FepSketches.compositions.h3_case_study_cost_feedback`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information`, `FepSketches.compositions.helmholtz_ao_ness`, `FepSketches.compositions.measure_variational`, `FepSketches.compositions.native_blanket_transfer`, `FepSketches.compositions.perception_action_loop`, `FepSketches.compositions.policy_trees`, `FepSketches.compositions.risk_calibration`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.compositions.thermo_geometry` |
+| `FepSketches.composed` | `aggregate` | 0 | 0 | 0 | `FepSketches.compositions.active_series`, `FepSketches.compositions.authenticated_reports`, `FepSketches.compositions.average_control`, `FepSketches.compositions.average_limit`, `FepSketches.compositions.bayesian_model_reduction`, `FepSketches.compositions.belief_control`, `FepSketches.compositions.belief_pomdp`, `FepSketches.compositions.causal_predictive`, `FepSketches.compositions.collective_learning`, `FepSketches.compositions.compact_control`, `FepSketches.compositions.continuous_gate`, `FepSketches.compositions.continuous_time`, `FepSketches.compositions.control_temporal`, `FepSketches.compositions.core`, `FepSketches.compositions.discounted_control`, `FepSketches.compositions.discounted_efe`, `FepSketches.compositions.efe_policy_selection`, `FepSketches.compositions.efe_time_scale_separation`, `FepSketches.compositions.exponential_family`, `FepSketches.compositions.finite_kernel_category`, `FepSketches.compositions.finite_policy_action`, `FepSketches.compositions.finite_reference_agent`, `FepSketches.compositions.finite_scientific_implications`, `FepSketches.compositions.gain_bounds`, `FepSketches.compositions.gaussian_control`, `FepSketches.compositions.gaussian_filter`, `FepSketches.compositions.gaussian_grid_path`, `FepSketches.compositions.gaussian_series`, `FepSketches.compositions.geometric_mechanics`, `FepSketches.compositions.h3_case_study_cost_feedback`, `FepSketches.compositions.h3_case_study_model_control`, `FepSketches.compositions.h3_case_study_path_information`, `FepSketches.compositions.helmholtz_ao_ness`, `FepSketches.compositions.market_comparative`, `FepSketches.compositions.market_control`, `FepSketches.compositions.market_hedge`, `FepSketches.compositions.market_sensor`, `FepSketches.compositions.measure_variational`, `FepSketches.compositions.multivariate_filter`, `FepSketches.compositions.native_blanket_transfer`, `FepSketches.compositions.nonlinear_average`, `FepSketches.compositions.nonlinear_feedback`, `FepSketches.compositions.nonlinear_sensor`, `FepSketches.compositions.perception_action_loop`, `FepSketches.compositions.policy_trees`, `FepSketches.compositions.portfolio_calibration`, `FepSketches.compositions.portfolio_choice`, `FepSketches.compositions.portfolio_control`, `FepSketches.compositions.portfolio_impact`, `FepSketches.compositions.portfolio_target`, `FepSketches.compositions.portfolio_transfer`, `FepSketches.compositions.potential_control`, `FepSketches.compositions.report_codec`, `FepSketches.compositions.risk_calibration`, `FepSketches.compositions.sensor_limit`, `FepSketches.compositions.sensor_stability`, `FepSketches.compositions.signed_market`, `FepSketches.compositions.smooth_reference_kernel`, `FepSketches.compositions.thermo_geometry`, `FepSketches.compositions.vanishing_discount`, `FepSketches.compositions.vector_control` |
 
 ## Authored formalism relations
 

@@ -48,7 +48,9 @@ def _module(path: Path, root: Path) -> str:
 def _workspace_imports(path: Path) -> tuple[str, ...]:
     return tuple(
         name.removeprefix(WORKSPACE_PREFIX)
-        for name in lean_source.lean_import_modules(path.read_text(encoding="utf-8"))
+        for name in lean_source.lean_import_modules(
+            path.read_text(encoding="utf-8"), strict=True
+        )
         if name.startswith(WORKSPACE_PREFIX)
     )
 

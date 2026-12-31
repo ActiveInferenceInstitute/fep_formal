@@ -69,13 +69,14 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `native_blanket` | foundation | `FEP.NativeBlanket` | markov_blanket |
 | `path_thermodynamics` | foundation | `FEP.PathThermodynamics` | finite_markov_dynamics, variational_duality |
 
-## Layer 4 (12 modules)
+## Layer 4 (13 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `compositions.bayesian_model_reduction` | composition | `FEPComposed` | families.standalone_efe_formalizations, families.variational_duality, families.learning_theory, bayesian_model_reduction |
 | `compositions.causal_predictive` | composition | `FEPComposed` | families.causal_blankets_interventions, families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.predictive_coding_generalized, causal_dynamics, predictive_coding |
 | `compositions.collective_learning` | composition | `FEPComposed` | families.collective_inference, families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_thermodynamics, families.learning_theory, collective_inference, learning_theory |
+| `compositions.discounted_control` | composition | `FEPComposed.DiscountedControl` | controlled_markov |
 | `compositions.finite_scientific_implications` | composition | `FEPComposed.FiniteScientificImplications` | finite_probability, causal_dynamics, finite_markov_dynamics, active_inference, information_geometry |
 | `compositions.thermo_geometry` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, families.path_thermodynamics, path_thermodynamics, geometric_optimization |
 | `decision_risk` | foundation | `FEP.DecisionRisk` | native_blanket, finite_information |
@@ -86,10 +87,13 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `jet_transport` | foundation | `FEP.JetTransport` | controlled_markov |
 | `policy_tree` | foundation | `FEP.PolicyTrees` | controlled_markov, variational_duality |
 
-## Layer 5 (7 modules)
+## Layer 5 (10 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `compositions.average_control` | composition | `FEPComposed.AverageControl` | compositions.discounted_control |
+| `compositions.compact_control` | composition | `FEPComposed.CompactControl` | compositions.discounted_control |
+| `compositions.continuous_gate` | composition | `FEPComposed.ContinuousGate` | compositions.discounted_control, intervention |
 | `compositions.policy_trees` | composition | `FEPComposed` | families.closed_loop_policy_trees, families.controlled_markov, families.core_active_inference, policy_tree |
 | `compositions.risk_calibration` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.finite_sample_risk_calibration, families.learning_theory, empirical_risk |
 | `continuous_time_markov` | foundation | `FEP.ContinuousTimeMarkov` | finite_markov_dynamics, active_inference, decision_risk, markov_blanket |
@@ -98,16 +102,21 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `finite_posterior_learning` | foundation | `FEP.FinitePosteriorLearning` | learning_theory, statistical_convergence, native_blanket, decision_risk |
 | `temporal_inference` | foundation | `FEP.TemporalInference` | controlled_markov, variational_duality, decision_risk |
 
-## Layer 6 (13 modules)
+## Layer 6 (18 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `compositions.continuous_time` | composition | `FEPComposed` | families.continuous_time_thermodynamics, families.core_bayesian_mechanics, families.core_free_energy, continuous_time_markov, path_thermodynamics |
 | `compositions.control_temporal` | composition | `FEPComposed` | families.controlled_markov, families.core_active_inference, families.core_bayesian_mechanics, families.core_thermodynamics, families.temporal_inference, controlled_markov, temporal_inference |
 | `compositions.core` | composition | `FEPComposed` | families.core_active_inference, families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.geometric_optimization, active_inference, information_geometry, markov_blanket, statistical_convergence, controlled_markov, temporal_inference, path_thermodynamics, geometric_optimization, variational_duality |
+| `compositions.discounted_efe` | composition | `FEPComposed.DiscountedEFE` | compositions.discounted_control, active_inference, temporal_inference |
 | `compositions.efe_policy_selection` | composition | `FEPComposed` | families.core_active_inference, families.standalone_efe_formalizations, efe_policy_selection |
 | `compositions.exponential_family` | composition | `FEPComposed` | families.core_bayesian_mechanics, families.core_free_energy, families.core_information_geometry, families.core_thermodynamics, families.exponential_family_geometry, families.geometric_optimization, exponential_family |
 | `compositions.finite_policy_action` | composition | `FEPComposed.FinitePolicyAction` | policy_tree, active_inference, controlled_markov, decision_risk, finite_posterior_learning, families.core_active_inference, families.core_free_energy |
+| `compositions.multivariate_filter` | composition | `FEPComposed.MultivariateFilter` | temporal_inference, controlled_markov |
+| `compositions.potential_control` | composition | `FEPComposed.PotentialControl` | compositions.average_control |
+| `compositions.vanishing_discount` | composition | `FEPComposed.VanishingDiscount` | compositions.compact_control |
+| `compositions.vector_control` | composition | `FEPComposed.VectorControl` | temporal_inference |
 | `efe_time_scale_separation` | foundation | `FEP.TimeScaleEFE` | continuous_time_markov, path_thermodynamics, active_inference, ness_flow |
 | `helmholtz_ao_ness` | foundation | `FEP.HelmholtzAoNess` | continuous_time_markov, geometric_mechanics |
 | `markov_semigroup` | foundation | `FEP.MarkovSemigroup` | continuous_time_markov, native_blanket |
@@ -116,56 +125,80 @@ The exact roster and roles live in the manifest; this page projects them for nav
 | `posterior_convergence` | foundation | `FEP.PosteriorConvergence` | gaussian_information_geometry, finite_posterior_learning, measure_bayes |
 | `state_resolution` | foundation | `FEP.StateResolution` | decision_risk, efe_policy_selection |
 
-## Layer 7 (8 modules)
+## Layer 7 (12 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `adaptive_value` | foundation | `FEP.AdaptiveValue` | intervention, packet_fusion, efe_policy_selection |
+| `compositions.active_series` | composition | `FEPComposed.ActiveSeries` | compositions.multivariate_filter, compositions.vector_control, compositions.discounted_efe, compositions.continuous_gate |
+| `compositions.belief_pomdp` | composition | `FEPComposed.BeliefPOMDP` | compositions.discounted_efe |
 | `compositions.efe_time_scale_separation` | composition | `FEPComposed` | families.continuous_time_thermodynamics, families.standalone_efe_formalizations, efe_time_scale_separation |
 | `compositions.finite_reference_agent` | composition | `FEPComposed.FiniteReferenceAgent` | finite_posterior_learning, compositions.finite_policy_action, compositions.finite_scientific_implications, native_blanket, continuous_time_markov |
+| `compositions.gain_bounds` | composition | `FEPComposed.GainBounds` | compositions.average_control, compositions.compact_control, compositions.discounted_efe |
 | `compositions.helmholtz_ao_ness` | composition | `FEPComposed` | families.core_thermodynamics, families.standalone_efe_formalizations, helmholtz_ao_ness |
 | `compositions.perception_action_loop` | composition | `FEPComposed` | families.controlled_markov, families.standalone_efe_formalizations, perception_action_loop |
+| `compositions.portfolio_calibration` | composition | `FEPComposed.PortfolioCalibration` | compositions.vector_control |
 | `generalized_inference` | foundation | `FEP.GeneralizedInference` | state_resolution |
 | `law_weighted_split` | foundation | `FEP.LawWeightedSplit` | helmholtz_ao_ness |
 | `scalar_gaussian_semigroup` | foundation | `FEP.ScalarGaussianSemigroup` | gaussian_information_geometry, markov_semigroup |
 
-## Layer 8 (4 modules)
+## Layer 8 (8 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `compositions.authenticated_reports` | composition | `FEPComposed.AuthenticatedReports` | compositions.belief_pomdp |
+| `compositions.average_limit` | composition | `FEPComposed.AverageLimit` | compositions.vanishing_discount, compositions.gain_bounds |
+| `compositions.belief_control` | composition | `FEPComposed.BeliefControl` | compositions.belief_pomdp, compositions.compact_control |
 | `compositions.gaussian_filter` | composition | `FEPComposed.GaussianFilter` | gaussian_information_geometry, scalar_gaussian_semigroup |
 | `compositions.gaussian_grid_path` | composition | `FEPComposed.GaussianGridPath` | scalar_gaussian_semigroup |
+| `compositions.nonlinear_sensor` | composition | `FEPComposed.NonlinearSensor` | compositions.continuous_gate, compositions.belief_pomdp |
 | `inventory_control` | foundation | `FEP.InventoryControl` | adaptive_value |
 | `linear_gaussian_semigroup` | foundation | `FEP.LinearGaussianSemigroup` | markov_semigroup, scalar_gaussian_semigroup |
 
-## Layer 9 (4 modules)
+## Layer 9 (11 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `agency_witness` | foundation | `FEP.AgencyWitness` | inventory_control |
 | `compositions.gaussian_control` | composition | `FEPComposed.GaussianControl` | compositions.gaussian_filter, controlled_markov, gaussian_information_geometry, markov_semigroup, scalar_gaussian_semigroup |
+| `compositions.gaussian_series` | composition | `FEPComposed.GaussianSeries` | linear_gaussian_semigroup |
+| `compositions.market_hedge` | composition | `FEPComposed.MarketHedge` | inventory_control |
+| `compositions.nonlinear_average` | composition | `FEPComposed.NonlinearAverage` | compositions.nonlinear_sensor, compositions.average_control |
+| `compositions.nonlinear_feedback` | composition | `FEPComposed.NonlinearFeedback` | compositions.nonlinear_sensor, compositions.belief_control |
+| `compositions.portfolio_impact` | composition | `FEPComposed.PortfolioImpact` | inventory_control |
+| `compositions.report_codec` | composition | `FEPComposed.ReportCodec` | compositions.authenticated_reports |
+| `compositions.sensor_stability` | composition | `FEPComposed.SensorStability` | compositions.nonlinear_sensor |
 | `fin4_gaussian_semigroup` | foundation | `FEP.Fin4GaussianSemigroup` | linear_gaussian_semigroup |
 | `gnn_denotation_continuous` | foundation | `FEP.GnnContinuous` | gnn_document, linear_gaussian_semigroup |
 
-## Layer 10 (2 modules)
+## Layer 10 (5 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `compositions.market_control` | composition | `FEPComposed.MarketControl` | compositions.market_hedge, compositions.average_limit |
+| `compositions.portfolio_choice` | composition | `FEPComposed.PortfolioChoice` | compositions.portfolio_impact |
+| `compositions.sensor_limit` | composition | `FEPComposed.SensorLimit` | compositions.average_limit, compositions.nonlinear_average, compositions.nonlinear_feedback, compositions.sensor_stability |
 | `gaussian_precision_conditioning` | foundation | `FEP.GaussianPrecisionConditioning` | fin4_gaussian_semigroup |
 | `h3_reference_model` | foundation | `FEP.H3ReferenceModel` | fin4_gaussian_semigroup, markov_semigroup |
 
-## Layer 11 (2 modules)
+## Layer 11 (4 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
+| `compositions.market_sensor` | composition | `FEPComposed.MarketSensor` | compositions.market_control, compositions.sensor_limit |
 | `compositions.native_blanket_transfer` | composition | `FEPComposed` | families.causal_blankets_interventions, families.core_bayesian_mechanics, families.core_free_energy, families.native_blanket_independence, native_blanket, gaussian_precision_conditioning |
+| `compositions.portfolio_control` | composition | `FEPComposed.PortfolioControl` | compositions.potential_control, compositions.portfolio_impact, compositions.sensor_limit |
 | `compositions.smooth_reference_kernel` | composition | `FEPComposed.SmoothReferenceKernel` | gaussian_information_geometry, smooth_information_geometry, posterior_convergence, markov_semigroup, scalar_gaussian_semigroup, fin4_gaussian_semigroup, gaussian_precision_conditioning, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path |
 
-## Layer 12 (1 module)
+## Layer 12 (5 modules)
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
 | `compositions.h3_case_study_model_control` | composition | `FEPComposed.H3CaseStudy` | h3_reference_model, markov_blanket, native_blanket, causal_dynamics, compositions.finite_scientific_implications, compositions.smooth_reference_kernel, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.finite_policy_action, path_thermodynamics |
+| `compositions.market_comparative` | composition | `FEPComposed.MarketComparative` | compositions.market_sensor |
+| `compositions.portfolio_target` | composition | `FEPComposed.PortfolioTarget` | compositions.portfolio_choice, compositions.portfolio_control |
+| `compositions.portfolio_transfer` | composition | `FEPComposed.PortfolioTransfer` | compositions.portfolio_control, compositions.portfolio_calibration |
+| `compositions.signed_market` | composition | `FEPComposed.SignedMarket` | compositions.report_codec, compositions.market_sensor |
 
 ## Layer 13 (1 module)
 
@@ -183,10 +216,10 @@ The exact roster and roles live in the manifest; this page projects them for nav
 
 | Module | Role | Namespace | Depends on |
 | --- | --- | --- | --- |
-| `composed` | aggregate | `—` | compositions.core, compositions.measure_variational, compositions.control_temporal, compositions.causal_predictive, compositions.thermo_geometry, compositions.collective_learning, compositions.risk_calibration, compositions.policy_trees, compositions.native_blanket_transfer, compositions.exponential_family, compositions.continuous_time, compositions.finite_scientific_implications, compositions.finite_policy_action, compositions.finite_reference_agent, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.smooth_reference_kernel, compositions.finite_kernel_category, compositions.efe_policy_selection, compositions.perception_action_loop, compositions.bayesian_model_reduction, compositions.efe_time_scale_separation, compositions.helmholtz_ao_ness, compositions.geometric_mechanics, compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
+| `composed` | aggregate | `—` | compositions.core, compositions.measure_variational, compositions.control_temporal, compositions.causal_predictive, compositions.thermo_geometry, compositions.collective_learning, compositions.risk_calibration, compositions.policy_trees, compositions.native_blanket_transfer, compositions.exponential_family, compositions.continuous_time, compositions.finite_scientific_implications, compositions.finite_policy_action, compositions.finite_reference_agent, compositions.gaussian_filter, compositions.gaussian_control, compositions.gaussian_grid_path, compositions.smooth_reference_kernel, compositions.finite_kernel_category, compositions.efe_policy_selection, compositions.perception_action_loop, compositions.bayesian_model_reduction, compositions.efe_time_scale_separation, compositions.helmholtz_ao_ness, compositions.geometric_mechanics, compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback, compositions.multivariate_filter, compositions.vector_control, compositions.gaussian_series, compositions.discounted_control, compositions.discounted_efe, compositions.continuous_gate, compositions.active_series, compositions.compact_control, compositions.belief_pomdp, compositions.belief_control, compositions.average_control, compositions.gain_bounds, compositions.vanishing_discount, compositions.average_limit, compositions.nonlinear_sensor, compositions.sensor_stability, compositions.nonlinear_feedback, compositions.nonlinear_average, compositions.sensor_limit, compositions.authenticated_reports, compositions.report_codec, compositions.market_hedge, compositions.market_control, compositions.market_sensor, compositions.market_comparative, compositions.signed_market, compositions.potential_control, compositions.portfolio_impact, compositions.portfolio_choice, compositions.portfolio_calibration, compositions.portfolio_control, compositions.portfolio_transfer, compositions.portfolio_target |
 | `compositions.h3_case_study` | aggregate | `—` | compositions.h3_case_study_model_control, compositions.h3_case_study_path_information, compositions.h3_case_study_cost_feedback |
 
-Total maintained formal modules: **84** across **16** dependency layers.
+Total maintained formal modules: **117** across **16** dependency layers.
 
 
 ## Reading order

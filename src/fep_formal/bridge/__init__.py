@@ -3,6 +3,8 @@
 Checks are read-only. Emission and custody pin changes are explicit operations.
 No bridge result establishes native Lean or full-provider verification.
 
+Offline ontology lookup: ``ontology_bindings``.
+
 Operations surface (contract v0.7):
 ``status``, ``pin_sources``, ``check_sources``, ``emit``,
 ``certificate_receipt``, ``emit_certificate``, ``validate_certificate``,
@@ -25,6 +27,8 @@ from fep_formal.bridge.operations import (
     check_sources,
     emit,
     emit_certificate,
+    ontology_bindings,
+    ontology_trace,
     owner_roster,
     pin_sources,
     status,
@@ -46,6 +50,8 @@ __all__ = [
     "emit",
     "emit_certificate",
     "fingerprint",
+    "ontology_bindings",
+    "ontology_trace",
     "owner_roster",
     "pin_sources",
     "status",

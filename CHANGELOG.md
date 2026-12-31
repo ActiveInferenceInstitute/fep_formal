@@ -1,5 +1,65 @@
 ## Unreleased
 
+- Join the methods and model reviews with `bridge ontology --trace`.
+  Replay the shared exchange independently, with one canonical fixture.
+  Prove a [regret bound and average-cost limit](specs/ontology-gnn/control.md)
+  for adaptive decisions with grouped state forecasts.
+- Add [offline ontology lookups](specs/ontology-gnn/README.md) across
+  reviewed Lean declarations, published term IDs and both emitted GNN
+  models. Preserve unresolved labels and distinct upstream revisions.
+- Add a [dependency planner](docs/development/modular-growth.md) that
+  accepts module names, source paths and catalog IDs. Compare the import plan with Lean headers, retain separate checks for every
+  formal resource and
+  leave unchanged projection timestamps intact.
+- Index repeated exact mathematical queries per snapshot. Accept canonical
+  four- and five-digit topic suffixes in numeric order while preserving
+  the current roster and its generated topic and Lean bytes.
+
+- Prove joint sensing and [multi-asset control](docs/research/portfolio-control.md)
+  with carried inventory, shared cash and permanent impact. Identify
+  the effect of execution prices on round trips, bound refitting costs
+  and track realized costs through the signed receiver. Add an
+  [offline comparison](specs/filter-actions/portfolio.html) and
+  [exact directional scores](specs/filter-actions/examples/PortfolioPanel.lean)
+  for a 2024 ECB panel. Refresh the formal owner inventory, generated
+  maps and W2 source references.
+
+- Connect the self-financing inventory ledger to a
+  [nonlinear belief controller](docs/research/market-control.md).
+  Prove the fee-dependent change in average-optimal sensing, a
+  finite-memory regret bound and [signed report processing](src/fep_formal/formal/compositions/signed_market.lean).
+  Add an [offline experiment](specs/filter-actions/market.html), an optional
+  [Ed25519 replay](specs/filter-actions/signed_reports.py) and updated W2
+  source records. The six GNN owners and both model bodies are unchanged.
+
+- Extend [Bayesian control to the full simplex](docs/research/belief-control.md).
+  Prove the compact discounted and stable average-cost equations, a
+  nonlinear feedback law and its vanishing-discount expansion. Connect
+  unrestricted vector prediction to a [single cutoff price](specs/filter-actions/integration/PriceCutoff.lean)
+  for average optimality. Bound the loss from using a
+  [finite table of commands and forecasts](specs/filter-actions/integration/SensorTable.lean).
+  Add a [noisy sensor experiment](specs/filter-actions/belief.html).
+  Refresh the W2 source signatures while retaining the GNN revision
+  and historical receipts.
+
+- Integrate [multivariate filtering and continuous control](docs/research/active-series.md)
+  into the Lean aggregate. Prove Gaussian lag and forecast identities,
+  convergence of discounted replanning and optimality against policies
+  with memory. Compare the first intervention across horizons in an
+  [offline experiment](specs/filter-actions/discounted.html).
+
+- Extend the [filter study](specs/filter-actions/README.md) to irregular Gaussian
+  observations, model errors, memory windows and all-time loss bounds.
+  Prove [multistep planning guarantees](specs/filter-actions/information-planning.md)
+  and [optimal stopping for a paid sensor](specs/filter-actions/acquisition.md).
+  Add a [second offline experiment](specs/filter-actions/sensing.html) with
+  exact comparisons and tests for the effect of longer budgets.
+
+- Prove [filter stability and greedy action agreement](specs/filter-actions/README.md)
+  along finite observation records. Derive a sharp regret threshold for repeated
+  hits in a reset model and the expected excess loss over all observation words.
+  Include an offline experiment, exact rational checks and a Lean axiom replay.
+
 - Export a portable [exchange and theorem trace](specs/ontology-bridge/portable.md)
   with exact source coordinates. Include both files with the offline map and
   manuscript. Check the release inputs against all 19 canonical products.

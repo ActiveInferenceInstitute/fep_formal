@@ -237,6 +237,12 @@ Lean hypotheses.
    [formal-kernel methods](../../research/formal-kernel-methods.md); on the GNN side,
    the mirror folder `GeneralizedNotationNotation/docs/other/fep_lean/`.
 
+For the [joined review](../../../specs/ontology-gnn/README.md), use
+`uv run fep-formal bridge ontology --trace --term-id term-policy`.
+The [exchange replay](../../../specs/ontology-gnn/exchange.md) also checks
+the newer GNN adoption against the recorded source files. This comparison
+leaves the execution pin unchanged.
+
 ## Source pin and conformance job
 
 The repository has no `.github/gnn-pin.json` and no `gnn-importer-pin/v1`

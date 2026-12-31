@@ -16,6 +16,7 @@ from fep_formal.output.fsutil import (
     sha256_bytes,
     sha256_file,
     write_json,
+    write_projection_bytes,
 )
 
 
@@ -167,3 +168,19 @@ def test_sha256_file_digests_and_reports_absent_as_empty(tmp_path: Path) -> None
     target.write_bytes(b"fep_lean")
     assert sha256_file(target) == sha256_bytes(b"fep_lean")
     assert sha256_file(tmp_path / "absent.bin") == ""
+
+
+def test_projection_write_retains_current_bytes_and_rejects_links(
+    tmp_path: Path,
+) -> None:
+    target = tmp_path / "projection.yaml"
+    assert write_projection_bytes(target, b"a\r\n")
+    before = target.stat().st_mtime_ns
+    assert not write_projection_bytes(target, b"a\r\n")
+    assert target.stat().st_mtime_ns == before
+    assert write_projection_bytes(target, b"a\n")
+    alias = tmp_path / "alias"
+    alias.symlink_to(target)
+    with pytest.raises(ValueError, match="symlinked"):
+        write_projection_bytes(alias, b"b")
+    assert target.read_bytes() == b"a\n"

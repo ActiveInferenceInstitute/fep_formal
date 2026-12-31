@@ -6,6 +6,42 @@ roles and declaration namespaces. The generated
 [`lean/FepSketches/`](../../../lean/FepSketches/) tree is a projection of those
 owners, not a second authoring location.
 
+## Time series and continuous control
+
+The [composition guide](../../../docs/research/active-series.md) maps the
+multivariate filter, vector and Gaussian forecasts, discounted control,
+expected free energy and intervention intensity to their Lean owners.
+[ActiveSeries](compositions/active_series.lean) combines a finite Bayesian
+chart with a real vector action and a priced choice of intervention.
+Import `FepSketches.composed` for the full interface.
+
+## Control on the belief simplex
+
+The [continuous belief guide](../../../docs/research/belief-control.md)
+connects [Bayesian filtering](compositions/belief_pomdp.lean) and
+[discounted optimization](compositions/belief_control.lean) to
+[undiscounted average cost](compositions/average_limit.lean).
+The [binary plant](compositions/nonlinear_sensor.lean) instantiates
+the stability assumptions and [identifies the limiting bias](compositions/sensor_limit.lean).
+
+The [market guide](../../../docs/research/market-control.md) explains the
+[round-trip ledger](compositions/market_hedge.lean), [action elimination](compositions/market_control.lean),
+[nonlinear sensor](compositions/market_sensor.lean) and
+[price comparisons](compositions/market_comparative.lean). A separate
+[byte codec](compositions/report_codec.lean) feeds the
+[sequence gate](compositions/authenticated_reports.lean) and
+[paired controller](compositions/signed_market.lean).
+
+The [portfolio guide](../../../docs/research/portfolio-control.md) connects
+[execution](compositions/portfolio_impact.lean) and
+[constrained rebalancing](compositions/portfolio_choice.lean) to a
+[controller with carried holdings](compositions/portfolio_control.lean).
+[Potential transfer](compositions/potential_control.lean) accounts for
+the impact term. [Constant means](compositions/portfolio_target.lean)
+give an explicit target. [Conditional calibration](compositions/portfolio_calibration.lean)
+and [forecast transfer](compositions/portfolio_transfer.lean) connect
+fitted group means to expected cost bounds.
+
 ## Feedback and information
 
 The [feedback guide](../../../specs/mathematical-foundations/feedback.md)

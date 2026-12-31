@@ -4,6 +4,10 @@ Mathematical context, Lean formalization, and the evidence that supports current
 
 ## Start with a question
 
+- **When does an initial trade repay its fee?** [Follow two positions](portfolio-control.md), [try a cross-asset order](../../specs/filter-actions/portfolio.html) and [check a held-out forecast](portfolio-control.md#test-a-lagged-forecast-on-historical-data).
+- **Can a fee change how an agent senses?** [Follow a round trip](market-control.md), [explore the policy boundary](../../specs/filter-actions/market.html) and [replay signed reports](market-control.md#replay-two-decisions).
+- **Can a forecast change the best actuator?** [Control a continuous belief](belief-control.md) and [try a nonlinear sensor](../../specs/filter-actions/belief.html). Compare total and average costs.
+- **Can a longer horizon reverse a decision?** [Follow a multivariate observation into a continuous controller](active-series.md) and [compare policies offline](../../specs/filter-actions/discounted.html).
 - **What can a sensor tell me?** [Compare two sensors on the same four states](../reference/python/methods.md#compare-two-equally-informative-sensors). Switch the loss and check both directions of simulation with exact fractions.
 - **Which distribution should change?** [Reconstruct a two-step bridge](support-aware-variational-methods.md#reconstruct-a-bridge-by-hand). Compare conditioning, control with a fixed initial law, and matching both endpoint marginals.
 - **Which proof supports this calculation?** [Find a mathematical result](mathematical-methods.md#find-a-mathematical-result) gives the qualified Lean names, assumptions and independent finite-decision checks.

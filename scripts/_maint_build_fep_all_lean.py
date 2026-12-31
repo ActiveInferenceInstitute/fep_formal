@@ -26,6 +26,7 @@ from fep_formal.catalogue.generation import (
     fep_all_projection_sources,
 )
 from fep_formal.catalogue.registry import BODIES
+from fep_formal.output.fsutil import write_projection_bytes
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LEAN_OUT_DIR = PROJECT_ROOT / "lean" / "FepSketches"
@@ -48,8 +49,7 @@ def write_aggregate(out_dir: Path | None = None) -> tuple[Path, int]:
         raise ValueError(f"unmanifested family projections: {sorted(unexpected)}")
     for relative, text in sources.items():
         path = out_dir / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        write_projection_bytes(path, text.encode("utf-8"))
     fep_all_path = out_dir / "fep_all.lean"
     return fep_all_path, len(bodies)
 

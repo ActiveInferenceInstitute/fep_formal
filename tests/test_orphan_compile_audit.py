@@ -19,6 +19,7 @@ from fep_formal.catalogue.registry import BODIES, body_source_relative_paths
 from fep_formal.formal import FORMAL_MODULES
 from fep_formal.lean_source import (
     LEAN_IMPORT_RE,
+    formal_import_graph,
     lean_code_without_comments,
     lean_import_modules,
     lean_module_source,
@@ -178,7 +179,11 @@ def test_checkout_plan_lists_every_source_and_resolves_real_families(
     )
     # Independent snapshot from Lean's header parser. Review both counts
     # alongside the native comparison when the import graph changes.
-    assert (len(reachable), len(orphans)) == (31, 53)
+    assert (len(reachable), len(orphans)) == (31, 86)
+    planned = set(formal_import_graph(PROJECT_ROOT).dependencies("FepSketches.fep_all"))
+    assert {m.lean_module for m in FORMAL_MODULES if m.lean_module in planned} == {
+        f"FepSketches.{key}" for key in reachable
+    }
     assert orphans.isdisjoint(reachable)
     assert "finite_probability" in reachable
     assert {
@@ -187,6 +192,7 @@ def test_checkout_plan_lists_every_source_and_resolves_real_families(
         "compositions.finite_policy_action",
         "generalized_inference",
         "state_resolution",
+        "compositions.portfolio_target",
     } <= orphans
     assert (
         f"orphaned formal modules outside fep_all's import closure: {len(orphans)}"
@@ -208,6 +214,7 @@ def test_import_inventory_matches_lean_headers(tmp_path: Path) -> None:
     root = PROJECT_ROOT / "lean"
     workspace = root / "FepSketches"
     paths = sorted(workspace.rglob("*.lean"))
+    plan = formal_import_graph(PROJECT_ROOT)
     assert {workspace / m.resource for m in FORMAL_MODULES} <= set(paths)
     coverage = json.loads((PROJECT_ROOT / "docs/formalism-coverage.json").read_bytes())
     reported = {
@@ -259,6 +266,13 @@ def test_import_inventory_matches_lean_headers(tmp_path: Path) -> None:
         assert commands == parsed_commands, path
         targets = tuple(dict.fromkeys(i["module"] for i in imports[2:]))
         assert lean_import_modules(source) == targets, path
+        if path.is_relative_to(workspace):
+            name = ".".join(path.relative_to(root).with_suffix("").parts)
+            assert plan.direct[name] == tuple(
+                sorted(
+                    target for target in targets if target.startswith("FepSketches.")
+                )
+            ), path
         if path in reported:
             assert reported[path] == list(targets), path
 

@@ -28,6 +28,7 @@ from fep_formal.formal.declarations import (
     formal_theorem_modules,
 )
 from fep_formal.formal.manifest import FORMAL_MODULES, FormalModuleRole
+from fep_formal.lean_source import formal_import_graph
 
 PROJ = Path(__file__).resolve().parent.parent
 
@@ -124,6 +125,14 @@ def test_formalism_coverage_counts_canonical_breadth_and_depth() -> None:
     assert metrics["formal_module_dependency_edges"] == sum(
         len(row["formal_dependencies"]) for row in formal_module_rows
     )
+    plan = formal_import_graph(PROJ)
+    formal_names = {m.lean_module for m in FORMAL_MODULES}
+    for row in formal_module_rows:
+        assert "all" not in row["imports"]
+        assert len(row["imports"]) == len(set(row["imports"]))
+        assert row["formal_dependencies"] == [
+            dep for dep in plan.direct[row["lean_module"]] if dep in formal_names
+        ]
     assert metrics["authored_relation_edges"] == len(graph.edges)
     assert metrics["formal_relation_witnesses"] == relation_counts["formal"]
     assert metrics["formal_pairing_witnesses"] == relation_counts["formal_pairing"]
@@ -153,6 +162,12 @@ def test_formalism_coverage_counts_canonical_breadth_and_depth() -> None:
         node["blocked_topics"] or node["status"] == "satisfied"
         for node in coverage["capabilities"]
     )
+    for node in coverage["capabilities"]:
+        assert node["blocked_topics"] == [
+            edge.source
+            for edge in graph.edges
+            if edge.kind is EdgeKind.BLOCKED_BY and edge.target == node["id"]
+        ]
 
     markdown = render_formalism_coverage_markdown(coverage)
     assert "## Authored formalism relations" in markdown
@@ -213,6 +228,10 @@ def test_coverage_writer_and_drift_check_are_deterministic(tmp_path: Path) -> No
     assert markdown_path.is_file()
     assert formalism_coverage_drift(tmp_path) == ()
 
+    paths = (json_path, markdown_path)
+    before = [(p.stat().st_ino, p.stat().st_mtime_ns) for p in paths]
+    assert write_formalism_coverage(tmp_path) == paths
+    assert [(p.stat().st_ino, p.stat().st_mtime_ns) for p in paths] == before
     markdown_path.write_text("stale\n", encoding="utf-8")
     assert formalism_coverage_drift(tmp_path) == (markdown_path,)
 

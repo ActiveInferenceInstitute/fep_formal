@@ -1,0 +1,1463 @@
+{
+  "schema": "fep-formal/ontology-gnn/v1",
+  "sources": {
+    "ontology": {
+      "repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
+      "commit": "8ae7cd4bbf15c62954419ec55d04055c1d828956",
+      "sha256": {
+        "ontology.source.json": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03",
+        "ontology.json": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228",
+        "GNN/declared-labels.json": "fd616b14ac97bc60d4ebe80e0d4b0c16d3370b8165e24d29cc0ab1f14bb9f4cd",
+        "GNN/act_inf_ontology_terms.json": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff"
+      }
+    },
+    "gnn": {
+      "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
+      "commit": "7b484f20184d3bdba6939731cdf7239d17cd8002",
+      "sha256": {
+        "src/gnn/ontology/act_inf_ontology_terms.json": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
+        "src/gnn/ontology/ontology-pin.json": "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9",
+        "src/gnn/ontology/active_inference_ontology_terms.json": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0"
+      }
+    },
+    "gnn_w2": {
+      "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
+      "commit": "16188499178b1c6249eb16315900a8961108b850",
+      "sha256": {
+        "src/gnn/ontology/act_inf_ontology_terms.json": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
+        "src/gnn/ontology/ontology-pin.json": "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9",
+        "src/gnn/ontology/active_inference_ontology_terms.json": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.actionLaw_mass",
+      "relation": "represents",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "With full support, action probability sums posterior policy mass over all policies mapped to that action."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.cumulativeExpectedFreeEnergyFrom_append",
+      "relation": "applies",
+      "term_id": "term-temporal-depth",
+      "term": "Temporal Depth",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Cumulative expected free energy along a concatenated plan splits at the state distribution reached by its first segment."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.epistemicValue_eq_entropy_sub_ambiguity",
+      "relation": "specializes",
+      "term_id": "term-epistemic-value",
+      "term": "Epistemic value",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Under full support, one-step state and outcome mutual information equals predictive entropy less expected likelihood entropy."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.exists_expectedFreeEnergy_minimizer",
+      "relation": "specializes",
+      "term_id": "term-policy-selection",
+      "term": "Policy selection",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The real-valued one-step expected free energy attains a minimum on the model's finite policy type."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity",
+      "relation": "specializes",
+      "term_id": "term-expected-free-energy",
+      "term": "Expected Free Energy",
+      "gnn_labels": [
+        "ExpectedFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "ExpectedFreeEnergy"
+      ],
+      "scope": "Under full support, one-step pragmatic cost minus epistemic value equals outcome preference divergence plus expected likelihood entropy."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.inferSelectActKernel_mass",
+      "relation": "represents",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "The policy interface emits its specified action deterministically and pairs it with the corresponding predicted state law."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy",
+      "relation": "applies",
+      "term_id": "term-surprise",
+      "term": "Surprise",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Negative log probability for an outcome of positive mass bounds the finite variational objective from below."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.policyPosterior_antitone_expectedFreeEnergy",
+      "relation": "applies",
+      "term_id": "term-precision",
+      "term": "Precision",
+      "gnn_labels": [
+        "Precision"
+      ],
+      "gnn_resolved": [
+        "Precision"
+      ],
+      "scope": "In a full-support model with nonnegative policy precision, lower expected free energy gives at least as much posterior mass for equal policy priors."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.posteriorState_mul_evidence",
+      "relation": "specializes",
+      "term_id": "term-posterior",
+      "term": "Posterior",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Given positive predictive probability, posterior mass times outcome evidence equals predicted state mass times likelihood."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.pragmaticValue_eq_negPragmaticCost",
+      "relation": "specializes",
+      "term_id": "term-pragmatic-value",
+      "term": "Pragmatic Value",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Under the finite log convention, the predicted expectation of log preference is the negative of pragmatic cost."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.predictedJoint_sndMarginal",
+      "relation": "represents",
+      "term_id": "term-outcome",
+      "term": "Outcome",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Marginalizing the policy-conditioned joint over predicted states yields the outcome law."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.symmetricBoolModel_policyPosterior_eq_prior",
+      "relation": "applies",
+      "term_id": "term-policy",
+      "term": "Policy",
+      "gnn_labels": [
+        "Policy"
+      ],
+      "gnn_resolved": [
+        "Policy"
+      ],
+      "scope": "In the symmetric Boolean example every policy has the same score, so Boltzmann weighting preserves the prior over policies."
+    },
+    {
+      "module": "FepSketches.active_inference",
+      "symbol": "FEP.ActiveInference.variationalFreeEnergy_eq_surprisal_iff",
+      "relation": "specializes",
+      "term_id": "term-variational-free-energy",
+      "term": "Variational Free Energy",
+      "gnn_labels": [
+        "VariationalFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "VariationalFreeEnergy"
+      ],
+      "scope": "For a positive-probability outcome, finite variational free energy equals its surprisal exactly at the posterior."
+    },
+    {
+      "module": "FepSketches.agency_witness",
+      "symbol": "FEP.AgencyWitness.duplicate_overconfidence",
+      "relation": "applies",
+      "term_id": "term-observation",
+      "term": "Observation",
+      "gnn_labels": [
+        "Observation"
+      ],
+      "gnn_resolved": [
+        "Observation"
+      ],
+      "scope": "Counting the same position report twice changes the Boolean example’s updated mass from 3/4 to 9/10."
+    },
+    {
+      "module": "FepSketches.finite_information",
+      "symbol": "FEP.FiniteInformation.entropy_eq_log_card_iff",
+      "relation": "specializes",
+      "term_id": "term-entropy",
+      "term": "Entropy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "On a nonempty finite carrier, entropy in nats equals the logarithm of cardinality exactly for the uniform law."
+    },
+    {
+      "module": "FepSketches.finite_information",
+      "symbol": "FEP.FiniteInformation.finiteKL_disjoint_pointMass_totalized",
+      "relation": "represents",
+      "term_id": "term-relative-entropy",
+      "term": "relative entropy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The totalized real formula gives one on disjoint Boolean point masses, where extended-real KL would be infinite."
+    },
+    {
+      "module": "FepSketches.finite_information",
+      "symbol": "FEP.FiniteInformation.mutualInformation_eq_predictive_entropy_sub_conditional",
+      "relation": "specializes",
+      "term_id": "term-information",
+      "term": "Information",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "With positive prior and predictive masses, finite channel mutual information is the reduction in outcome entropy, measured here in nats."
+    },
+    {
+      "module": "FepSketches.finite_posterior_learning",
+      "symbol": "FEP.FinitePosteriorLearning.trajectoryCoordinate_map",
+      "relation": "represents",
+      "term_id": "term-generative-process",
+      "term": "Generative Process",
+      "gnn_labels": [
+        "GenerativeProcess"
+      ],
+      "gnn_resolved": [
+        "GenerativeProcess"
+      ],
+      "scope": "Each coordinate of the chosen independent Boolean sample process has the observation law under the selected true hypothesis."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_continuous",
+      "symbol": "FEP.GnnContinuous.sdDoc_covariance",
+      "relation": "represents",
+      "term_id": "term-prior",
+      "term": "Prior",
+      "gnn_labels": [
+        "Prior",
+        "PriorOverHiddenStates"
+      ],
+      "gnn_resolved": [
+        "Prior"
+      ],
+      "scope": "The Gaussian carrier recovers the declared prior covariance using the inverse-covariance convention."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_continuous",
+      "symbol": "FEP.GnnContinuous.sdDoc_denotation",
+      "relation": "represents",
+      "term_id": "term-precision",
+      "term": "Precision",
+      "gnn_labels": [
+        "Precision"
+      ],
+      "gnn_resolved": [
+        "Precision"
+      ],
+      "scope": "The two-axis example takes the inverse prior covariance as state precision in a fixed axis order."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_continuous",
+      "symbol": "FEP.GnnContinuous.sdDoc_transitionMean_zero",
+      "relation": "represents",
+      "term_id": "term-time",
+      "term": "time",
+      "gnn_labels": [
+        "Time"
+      ],
+      "gnn_resolved": [
+        "Time"
+      ],
+      "scope": "At elapsed time zero the transition mean is the initial state. The ontology supplies a label only."
+    },
+    {
+      "module": "FepSketches.gnn_denotation",
+      "symbol": "FEP.GnnDenotation.symBoolDoc_denotation",
+      "relation": "represents",
+      "term_id": "term-generative-model",
+      "term": "Generative Model",
+      "gnn_labels": [
+        "GenerativeModel"
+      ],
+      "gnn_resolved": [
+        "GenerativeModel"
+      ],
+      "scope": "With the supplied typed tables, the Boolean GNN document denotes the symmetric finite model with the specified biased policy prior."
+    },
+    {
+      "module": "FepSketches.gnn_denotation",
+      "symbol": "FEP.GnnDenotation.symBoolDoc_predictedOutcome",
+      "relation": "represents",
+      "term_id": "term-observation",
+      "term": "Observation",
+      "gnn_labels": [
+        "Observation"
+      ],
+      "gnn_resolved": [
+        "Observation"
+      ],
+      "scope": "In the broad sensory-input sense, each policy predicts a fair observation law for this Boolean example."
+    },
+    {
+      "module": "FepSketches.gnn_denotation",
+      "symbol": "FEP.GnnDenotation.symBoolDoc_predictedState",
+      "relation": "represents",
+      "term_id": "term-hidden-state",
+      "term": "Hidden State",
+      "gnn_labels": [
+        "HiddenState"
+      ],
+      "gnn_resolved": [
+        "HiddenState"
+      ],
+      "scope": "Every Boolean policy in this example predicts a fair law on the hidden state."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_factorized",
+      "symbol": "FEP.GnnFactorized.joint_initialState",
+      "relation": "represents",
+      "term_id": "term-prior",
+      "term": "Prior",
+      "gnn_labels": [
+        "Prior",
+        "PriorOverHiddenStates"
+      ],
+      "gnn_resolved": [
+        "Prior"
+      ],
+      "scope": "The initial hidden-state law is a product of normalized factor priors."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_factorized",
+      "symbol": "FEP.GnnFactorized.joint_kernelPayload",
+      "relation": "represents",
+      "term_id": "term-transition",
+      "term": "transition",
+      "gnn_labels": [
+        "TransitionMatrix"
+      ],
+      "gnn_resolved": [
+        "TransitionMatrix"
+      ],
+      "scope": "Products of lawful factor kernels normalize over successor states for each previous state and policy tuple."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_factorized",
+      "symbol": "FEP.GnnFactorized.joint_likelihoodPayload",
+      "relation": "represents",
+      "term_id": "term-likelihood",
+      "term": "Likelihood",
+      "gnn_labels": [
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
+      ],
+      "gnn_resolved": [
+        "LikelihoodMapping"
+      ],
+      "scope": "Multiplying normalized modality likelihoods conditional on the same state gives a normalized joint outcome law."
+    },
+    {
+      "module": "FepSketches.gnn_denotation_factorized",
+      "symbol": "FEP.GnnFactorized.joint_preferences",
+      "relation": "represents",
+      "term_id": "term-preference",
+      "term": "Preference",
+      "gnn_labels": [
+        "Preference",
+        "Preferences"
+      ],
+      "gnn_resolved": [
+        "Preference",
+        "Preferences"
+      ],
+      "scope": "A product of finite outcome preference laws is again normalized."
+    },
+    {
+      "module": "FepSketches.gnn_render_statements",
+      "symbol": "FEP.GnnRenderStatements.policyRollout_eq_plannedState",
+      "relation": "represents",
+      "term_id": "term-policy",
+      "term": "Policy",
+      "gnn_labels": [
+        "Policy"
+      ],
+      "gnn_resolved": [
+        "Policy"
+      ],
+      "scope": "A fixed policy repeated for n steps induces the same state law as the corresponding constant plan."
+    },
+    {
+      "module": "FepSketches.gnn_render_statements",
+      "symbol": "FEP.GnnRenderStatements.statement5DiscreteMatrices_holds",
+      "relation": "represents",
+      "term_id": "term-likelihood",
+      "term": "Likelihood",
+      "gnn_labels": [
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
+      ],
+      "gnn_resolved": [
+        "LikelihoodMapping"
+      ],
+      "scope": "Given discrete conformance and faithful target tables, A indexed by outcome then state recovers the denoted likelihood mass."
+    },
+    {
+      "module": "FepSketches.gnn_render_statements",
+      "symbol": "FEP.GnnRenderStatements.statement5DiscreteMatrices_holds",
+      "relation": "represents",
+      "term_id": "term-preference",
+      "term": "Preference",
+      "gnn_labels": [
+        "Preference",
+        "Preferences"
+      ],
+      "gnn_resolved": [
+        "Preference",
+        "Preferences"
+      ],
+      "scope": "The C vector agrees with normalized outcome preferences under the discrete conformance and table fidelity hypotheses."
+    },
+    {
+      "module": "FepSketches.gnn_render_statements",
+      "symbol": "FEP.GnnRenderStatements.statement5DiscreteMatrices_holds",
+      "relation": "represents",
+      "term_id": "term-prior",
+      "term": "Prior",
+      "gnn_labels": [
+        "Prior",
+        "PriorOverHiddenStates"
+      ],
+      "gnn_resolved": [
+        "Prior"
+      ],
+      "scope": "The D vector agrees with the initial state law under the discrete conformance and table fidelity hypotheses."
+    },
+    {
+      "module": "FepSketches.gnn_render_statements",
+      "symbol": "FEP.GnnRenderStatements.statement5DiscreteMatrices_holds",
+      "relation": "represents",
+      "term_id": "term-transition",
+      "term": "transition",
+      "gnn_labels": [
+        "TransitionMatrix"
+      ],
+      "gnn_resolved": [
+        "TransitionMatrix"
+      ],
+      "scope": "Given discrete conformance and faithful target tables, B at next state, previous state and policy recovers the transition mass."
+    },
+    {
+      "module": "FepSketches.packet_fusion",
+      "symbol": "FEP.PacketFusion.posterior_of_channel",
+      "relation": "specializes",
+      "term_id": "term-posterior",
+      "term": "Posterior",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "If packet weights equal a channel likelihood at the observed outcome and evidence is positive, normalized fusion agrees with the Bayesian posterior."
+    },
+    {
+      "module": "FepSketches.packet_fusion",
+      "symbol": "FEP.PacketFusion.replay_late",
+      "relation": "applies",
+      "term_id": "term-belief-updating",
+      "term": "Belief updating",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For ordered cutoffs with positive evidence, applying newly arrived packet weights to the first fused law gives the later fused law."
+    },
+    {
+      "module": "FepSketches.packet_fusion",
+      "symbol": "FEP.PacketFusion.smoothed_readout",
+      "relation": "applies",
+      "term_id": "term-coarse-graining",
+      "term": "Coarse graining",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "At positive evidence, a readout groups fine states by summing weighted prior mass over each fiber, without assuming autonomous coarse dynamics."
+    },
+    {
+      "module": "FepSketches.perception_action_loop",
+      "symbol": "FEP.PerceptionActionLoop.selectedPolicy_minimizes",
+      "relation": "applies",
+      "term_id": "term-action-planning",
+      "term": "Action Planning",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For each supplied belief in the finite perception and action loop, the selected policy minimizes one-step expected free energy."
+    },
+    {
+      "module": "FepSketches.compositions.active_series",
+      "symbol": "FEPComposed.ActiveSeries.separate",
+      "relation": "applies",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "When the vector estimate leaves the environment unchanged, the joint continuation objective separates into the mode-control objective and current quadratic estimation risk."
+    },
+    {
+      "module": "FepSketches.compositions.active_series",
+      "symbol": "FEPComposed.ActiveSeries.stationary_decision",
+      "relation": "applies",
+      "term_id": "term-policy",
+      "term": "Policy",
+      "gnn_labels": [
+        "Policy"
+      ],
+      "gnn_resolved": [
+        "Policy"
+      ],
+      "scope": "The stationary feedback action combines a sensing intensity and a vector estimate for a finite belief chart with positive quadratic weights."
+    },
+    {
+      "module": "FepSketches.compositions.belief_control",
+      "symbol": "FEPComposed.BeliefControl.attained",
+      "relation": "applies",
+      "term_id": "term-action-planning",
+      "term": "Action Planning",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "With a compact nonempty action space, the selected action attains the discounted belief value through expected free energy, a continuous charge and expected continuation."
+    },
+    {
+      "module": "FepSketches.compositions.belief_control",
+      "symbol": "FEPComposed.BeliefControl.continuous_act",
+      "relation": "applies",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "When the minimizing action is unique at every belief, the selected action varies continuously on the belief simplex."
+    },
+    {
+      "module": "FepSketches.compositions.belief_pomdp",
+      "symbol": "FEPComposed.BeliefPOMDP.continuous_update",
+      "relation": "specializes",
+      "term_id": "term-belief-updating",
+      "term": "Belief updating",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For the finite hidden-state system with positive report probabilities and continuous kernels, each fixed report induces a continuous update in belief and action."
+    },
+    {
+      "module": "FepSketches.compositions.belief_pomdp",
+      "symbol": "FEPComposed.BeliefPOMDP.posterior_mean",
+      "relation": "applies",
+      "term_id": "term-belief",
+      "term": "Belief",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Averaging each updated state probability over the controlled report law recovers the predicted probability."
+    },
+    {
+      "module": "FepSketches.compositions.discounted_efe",
+      "symbol": "FEPComposed.DiscountedEFE.sophisticated_limit",
+      "relation": "applies",
+      "term_id": "term-expected-free-energy",
+      "term": "Expected Free Energy",
+      "gnn_labels": [
+        "ExpectedFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "ExpectedFreeEnergy"
+      ],
+      "scope": "On a finite Bayes-closed chart with full support and discount in [0,1), the absorbing-state recursion converges to the optimal discounted expected-free-energy value."
+    },
+    {
+      "module": "FepSketches.compositions.gaussian_control",
+      "symbol": "FEPComposed.GaussianControl.selectedAction_ae_eq_nativePosteriorSelectedAction",
+      "relation": "applies",
+      "term_id": "term-posterior",
+      "term": "Posterior",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The actions selected from closed-form and measure-kernel Gaussian posteriors agree almost everywhere under the evidence law."
+    },
+    {
+      "module": "FepSketches.compositions.gaussian_control",
+      "symbol": "FEPComposed.GaussianControl.selectedAction_le",
+      "relation": "applies",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "A finite nonempty menu admits an action minimizing the filtered quadratic cost at the observed value."
+    },
+    {
+      "module": "FepSketches.compositions.gaussian_series",
+      "symbol": "FEPComposed.GaussianSeries.homogeneous",
+      "relation": "applies",
+      "term_id": "term-time",
+      "term": "time",
+      "gnn_labels": [
+        "Time"
+      ],
+      "gnn_resolved": [
+        "Time"
+      ],
+      "scope": "For a fixed linear Gaussian model, composing transition kernels on an irregular grid uses only total nonnegative elapsed time. The ontology supplies a label only."
+    },
+    {
+      "module": "FepSketches.compositions.gaussian_series",
+      "symbol": "FEPComposed.GaussianSeries.observation_gain",
+      "relation": "applies",
+      "term_id": "term-variance",
+      "term": "Variance",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Revealing the initial state reduces mean squared prediction error by the trace of the transported initial covariance."
+    },
+    {
+      "module": "FepSketches.compositions.gaussian_series",
+      "symbol": "FEPComposed.GaussianSeries.strict_optimal",
+      "relation": "specializes",
+      "term_id": "term-prediction",
+      "term": "Prediction",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "After a finite sequence of linear Gaussian frames, the predictive mean uniquely minimizes expected squared Euclidean error."
+    },
+    {
+      "module": "FepSketches.compositions.multivariate_filter",
+      "symbol": "FEPComposed.MultivariateFilter.chronological_filter",
+      "relation": "specializes",
+      "term_id": "term-belief-updating",
+      "term": "Belief updating",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Appending a reading to a positive-evidence record agrees with one forward filter step when the new reading also has positive conditional evidence."
+    },
+    {
+      "module": "FepSketches.compositions.multivariate_filter",
+      "symbol": "FEPComposed.MultivariateFilter.cut_smoothing",
+      "relation": "specializes",
+      "term_id": "term-hidden-state",
+      "term": "Hidden State",
+      "gnn_labels": [
+        "HiddenState"
+      ],
+      "gnn_resolved": [
+        "HiddenState"
+      ],
+      "scope": "At any cut of a positive-evidence record, forward weights times backward likelihood reconstruct the evidence-weighted smoothed state probabilities."
+    },
+    {
+      "module": "FepSketches.compositions.multivariate_filter",
+      "symbol": "FEPComposed.MultivariateFilter.missing_filter",
+      "relation": "applies",
+      "term_id": "term-observation",
+      "term": "Observation",
+      "gnn_labels": [
+        "Observation"
+      ],
+      "gnn_resolved": [
+        "Observation"
+      ],
+      "scope": "At positive visible evidence, filtering with a missing coordinate averages the completed-record posteriors under the conditional completion law."
+    },
+    {
+      "module": "FepSketches.compositions.multivariate_filter",
+      "symbol": "FEPComposed.MultivariateFilter.recovery_zero_iff",
+      "relation": "applies",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "For a finite nonempty action set, recovering a missing coordinate has zero decision value exactly when one action minimizes expected loss for every positive-probability completion."
+    },
+    {
+      "module": "FepSketches.compositions.multivariate_filter",
+      "symbol": "FEPComposed.MultivariateFilter.split_filter",
+      "relation": "specializes",
+      "term_id": "term-conditional-probability",
+      "term": "Conditional Probability",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "At positive joint evidence, filtering the first reading and then conditioning on the second produces the simultaneous posterior."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_calibration",
+      "symbol": "FEPComposed.PortfolioCalibration.grouped_brier",
+      "relation": "applies",
+      "term_id": "term-accuracy",
+      "term": "Accuracy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For a finite binary sample, grouped Brier loss decomposes into pooled variance, a reduction from distinguishing groups and squared within-group calibration error."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_calibration",
+      "symbol": "FEPComposed.PortfolioCalibration.variance_project",
+      "relation": "specializes",
+      "term_id": "term-variance",
+      "term": "Variance",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "With equal mass on each sample, the variance of a linear projection equals the empirical covariance quadratic form."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_choice",
+      "symbol": "FEPComposed.PortfolioChoice.forecast_regret",
+      "relation": "applies",
+      "term_id": "term-prediction",
+      "term": "Prediction",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Positive diagonal risk plus slippage on each asset bounds excess one-step cost of a certified portfolio by weighted squared forecast errors."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_control",
+      "symbol": "FEPComposed.PortfolioControl.common_feedback",
+      "relation": "applies",
+      "term_id": "term-policy",
+      "term": "Policy",
+      "gnn_labels": [
+        "Policy"
+      ],
+      "gnn_resolved": [
+        "Policy"
+      ],
+      "scope": "For fixed model terms and bounded positions, a common stationary policy solves the average-cost equation for every fixed rank-one midpoint impact parameter."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_control",
+      "symbol": "FEPComposed.PortfolioControl.settlement",
+      "relation": "applies",
+      "term_id": "term-action",
+      "term": "Action",
+      "gnn_labels": [
+        "Action"
+      ],
+      "gnn_resolved": [
+        "Action"
+      ],
+      "scope": "With aligned holdings and a move equal to the modeled forecast, the sensing and rebalancing action incurs the sensor cost plus weighted penalty less weighted wealth change."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_target",
+      "symbol": "FEPComposed.PortfolioTarget.average_target",
+      "relation": "applies",
+      "term_id": "term-policy",
+      "term": "Policy",
+      "gnn_labels": [
+        "Policy"
+      ],
+      "gnn_resolved": [
+        "Policy"
+      ],
+      "scope": "With identical conditional mean vectors, buying a frictionless target once and keeping it with myopic sensing attains the stated limiting average cost."
+    },
+    {
+      "module": "FepSketches.compositions.portfolio_transfer",
+      "symbol": "FEPComposed.PortfolioTransfer.deployment",
+      "relation": "applies",
+      "term_id": "term-prediction",
+      "term": "Prediction",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Changing the two conditional mean vectors while retaining the report kernel gives a finite-horizon expected cost comparison against all deterministic history policies."
+    },
+    {
+      "module": "FepSketches.compositions.sensor_stability",
+      "symbol": "FEPComposed.SensorStability.filter_bound",
+      "relation": "applies",
+      "term_id": "term-belief",
+      "term": "Belief",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "At a shared sensor intensity, averaging a Lipschitz function over next beliefs reduces its Lipschitz bound by a factor of 2/5 in this binary model."
+    },
+    {
+      "module": "FepSketches.compositions.signed_market",
+      "symbol": "FEPComposed.SignedMarket.faithful",
+      "relation": "applies",
+      "term_id": "term-observation",
+      "term": "Observation",
+      "gnn_labels": [
+        "Observation"
+      ],
+      "gnn_resolved": [
+        "Observation"
+      ],
+      "scope": "Given the external verifier and issuance contracts, accepted reports drive exactly the actions and belief updates of the corresponding source slice."
+    },
+    {
+      "module": "FepSketches.compositions.smooth_reference_kernel",
+      "symbol": "FEPComposed.SmoothReferenceKernel.gaussianVariationalFreeEnergy_sub_surprisal_eq_nativeKL",
+      "relation": "specializes",
+      "term_id": "term-variational-free-energy",
+      "term": "Variational Free Energy",
+      "gnn_labels": [
+        "VariationalFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "VariationalFreeEnergy"
+      ],
+      "scope": "In a scalar Gaussian recognition family of fixed posterior variance, the gap above evidence surprisal is the real value of the native KL from recognition to posterior."
+    },
+    {
+      "module": "FepSketches.compositions.smooth_reference_kernel",
+      "symbol": "FEPComposed.SmoothReferenceKernel.selectedPosterior_variance",
+      "relation": "applies",
+      "term_id": "term-variance",
+      "term": "Variance",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The selected scalar Ornstein–Uhlenbeck filter with unit prior and measurement variances has posterior variance 1/2."
+    },
+    {
+      "module": "FepSketches.families.core_free_energy",
+      "symbol": "fep_fep001.FEP001.fep001_variationalUpperBound_eq_iff",
+      "relation": "specializes",
+      "term_id": "term-free-energy",
+      "term": "Free Energy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For finite measures and finite surprisal, the variational bound is tight exactly when the two posterior measures coincide."
+    },
+    {
+      "module": "FepSketches.families.core_free_energy",
+      "symbol": "fep_fep011.FEP011.fep011_surprise_eq_zero_iff",
+      "relation": "specializes",
+      "term_id": "term-surprise",
+      "term": "Surprise",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For positive mass p, the negative natural logarithm vanishes precisely at p = 1."
+    },
+    {
+      "module": "FepSketches.families.core_information_geometry",
+      "symbol": "fep_fep014.FEP014.fep014_kl_chain_rule",
+      "relation": "specializes",
+      "term_id": "term-relative-entropy",
+      "term": "relative entropy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The measure KL chain rule separates the contributions of finite base measures and Markov kernels."
+    },
+    {
+      "module": "FepSketches.families.core_bayesian_mechanics",
+      "symbol": "fep_fep017.FEP017.fep017_posterior_joint_reconstruction",
+      "relation": "specializes",
+      "term_id": "term-bayesian-inference",
+      "term": "Bayesian Inference",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "With a nonempty standard Borel latent space, finite prior and finite kernel, the posterior and predictive law reconstruct the swapped joint law."
+    },
+    {
+      "module": "FepSketches.families.core_information_geometry",
+      "symbol": "fep_fep018.FEP018.fep018_fisherRaoDistance_eq_zero_iff",
+      "relation": "specializes",
+      "term_id": "term-information-geometry",
+      "term": "Information Geometry",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The Bernoulli Fisher–Rao coordinate distance separates parameters on the closed probability interval."
+    },
+    {
+      "module": "FepSketches.families.core_active_inference",
+      "symbol": "fep_fep021.FEP021.fep021_efe_epistemic_balance",
+      "relation": "represents",
+      "term_id": "term-expected-free-energy",
+      "term": "Expected Free Energy",
+      "gnn_labels": [
+        "ExpectedFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "ExpectedFreeEnergy"
+      ],
+      "scope": "With truncated subtraction on extended nonnegative reals, adding epistemic value back recovers pragmatic cost when that value does not exceed the cost."
+    },
+    {
+      "module": "FepSketches.families.core_thermodynamics",
+      "symbol": "fep_fep025.FEP025.fep025_cycleCurrent_stationary",
+      "relation": "represents",
+      "term_id": "term-current",
+      "term": "current",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The directed three-state cycle has zero net probability current divergence at each node. The ontology supplies a label only."
+    },
+    {
+      "module": "FepSketches.families.core_active_inference",
+      "symbol": "fep_fep033.FEP033.fep033_bellman",
+      "relation": "applies",
+      "term_id": "term-temporal-depth",
+      "term": "Temporal Depth",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The deterministic recursion separates a horizon of n + 1 into current cost and the discounted n-step continuation."
+    },
+    {
+      "module": "FepSketches.families.core_active_inference",
+      "symbol": "fep_fep034.FEP034.fep034_filter_joint_reconstruction",
+      "relation": "specializes",
+      "term_id": "term-belief-updating",
+      "term": "Belief updating",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "With a nonempty standard Borel latent space and finite prior and kernels, the observation posterior reconstructs the joint after prediction."
+    },
+    {
+      "module": "FepSketches.families.core_active_inference",
+      "symbol": "fep_fep041.FEP041.fep041_expectedInformationGain_zero",
+      "relation": "applies",
+      "term_id": "term-epistemic-value",
+      "term": "Epistemic value",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Expected KL information gain vanishes when posterior and sigma-finite prior agree almost everywhere under the predictive measure."
+    },
+    {
+      "module": "FepSketches.families.measure_bayesian_inversion",
+      "symbol": "fep_fep052.FEP052.fep052_posterior_density_tilt",
+      "relation": "represents",
+      "term_id": "term-likelihood",
+      "term": "Likelihood",
+      "gnn_labels": [
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
+      ],
+      "gnn_resolved": [
+        "LikelihoodMapping"
+      ],
+      "scope": "Under the stated finite-kernel and absolute-continuity assumptions, the likelihood density relative to the predictive law tilts the prior for almost every observation."
+    },
+    {
+      "module": "FepSketches.families.variational_duality",
+      "symbol": "fep_fep063.FEP063.fep063_finiteChannel_klDataProcessing_of_relativeSupport",
+      "relation": "applies",
+      "term_id": "term-relative-entropy",
+      "term": "relative entropy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "A shared finite channel cannot increase KL when the reference law is positive on the actual input support."
+    },
+    {
+      "module": "FepSketches.families.controlled_markov",
+      "symbol": "fep_fep066.FEP066.fep066_actionConditioned_bayes_reconstruction",
+      "relation": "specializes",
+      "term_id": "term-conditional-probability",
+      "term": "Conditional Probability",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For a fixed action and positive evidence in a finite model, the updated state probability times evidence reconstructs the predicted joint mass."
+    },
+    {
+      "module": "FepSketches.families.controlled_markov",
+      "symbol": "fep_fep067.FEP067.fep067_reachableBelief_policyValue_equivalence",
+      "relation": "represents",
+      "term_id": "term-partially-observed-markov-decision-process",
+      "term": "Partially Observed Markov Decision Process",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "A sound finite reachable-belief representation preserves fixed feedback-policy values over finite horizons. The ontology supplies a label only."
+    },
+    {
+      "module": "FepSketches.families.controlled_markov",
+      "symbol": "fep_fep071.FEP071.fep071_sophisticatedEFE_backward_step",
+      "relation": "applies",
+      "term_id": "term-action-planning",
+      "term": "Action Planning",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "A finite action set permits backward selection using supplied stage EFE and observation-dependent continuation costs, without deriving that stage from a generative model."
+    },
+    {
+      "module": "FepSketches.families.temporal_inference",
+      "symbol": "fep_fep072.FEP072.fep072_forward_filtering_recursion",
+      "relation": "specializes",
+      "term_id": "term-belief-updating",
+      "term": "Belief updating",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "In finite hidden Markov filtering, the forward posterior times positive evidence reconstructs predicted state and observation mass."
+    },
+    {
+      "module": "FepSketches.families.causal_blankets_interventions",
+      "symbol": "fep_fep079.FEP079.fep079_blanketFactorization_iff_conditionalMutualInformation_zero",
+      "relation": "specializes",
+      "term_id": "term-markov-blanket",
+      "term": "Markov Blanket",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For a finite blanket with full support, zero conditional mutual information characterizes internal and external factorization given each blanket state."
+    },
+    {
+      "module": "FepSketches.families.predictive_coding_generalized",
+      "symbol": "fep_fep086.FEP086.fep086_precisionWeighted_zero_iff_exactPrediction",
+      "relation": "applies",
+      "term_id": "term-precision",
+      "term": "Precision",
+      "gnn_labels": [
+        "Precision"
+      ],
+      "gnn_resolved": [
+        "Precision"
+      ],
+      "scope": "A strictly positive scalar precision makes quadratic prediction-error energy vanish only at an exact prediction."
+    },
+    {
+      "module": "FepSketches.families.path_thermodynamics",
+      "symbol": "fep_fep094.FEP094.fep094_entropyProduction_as_pathKL",
+      "relation": "represents",
+      "term_id": "term-relative-entropy",
+      "term": "relative entropy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The finite path protocol defines entropy production as KL from the forward law to the reverse-aligned law."
+    },
+    {
+      "module": "FepSketches.families.geometric_optimization",
+      "symbol": "fep_fep100.FEP100.fep100_categoricalFisher_simplexTangent_positivity",
+      "relation": "specializes",
+      "term_id": "term-information-geometry",
+      "term": "Information Geometry",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The certified full-support categorical Fisher metric is positive on nonzero simplex tangents."
+    },
+    {
+      "module": "FepSketches.families.collective_inference",
+      "symbol": "fep_fep109.FEP109.fep109_independentEFE_additive",
+      "relation": "specializes",
+      "term_id": "term-expected-free-energy",
+      "term": "Expected Free Energy",
+      "gnn_labels": [
+        "ExpectedFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "ExpectedFreeEnergy"
+      ],
+      "scope": "The joint score adds across product predictive and preference laws with full-support preferences and additive ambiguity."
+    },
+    {
+      "module": "FepSketches.families.learning_theory",
+      "symbol": "fep_fep117.FEP117.fep117_posteriorOdds_recursion",
+      "relation": "applies",
+      "term_id": "term-learning",
+      "term": "Learning",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For a finite hypothesis model with positive evidence, reference prior and reference likelihood, posterior odds update by the likelihood ratio."
+    },
+    {
+      "module": "FepSketches.families.finite_sample_risk_calibration",
+      "symbol": "fep_fep125.FEP125.fep125_brierExcess_eq_sqError",
+      "relation": "specializes",
+      "term_id": "term-accuracy",
+      "term": "Accuracy",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For Bernoulli probabilities the Brier excess risk is the squared forecast error, a specific measure of closeness."
+    },
+    {
+      "module": "FepSketches.families.closed_loop_policy_trees",
+      "symbol": "fep_fep133.FEP133.fep133_policyTree_efe_eq_risk_add_ambiguity",
+      "relation": "specializes",
+      "term_id": "term-expected-free-energy",
+      "term": "Expected Free Energy",
+      "gnn_labels": [
+        "ExpectedFreeEnergy"
+      ],
+      "gnn_resolved": [
+        "ExpectedFreeEnergy"
+      ],
+      "scope": "With full support at each belief, risk plus ambiguity yields the same value as expected free energy on every finite policy tree."
+    },
+    {
+      "module": "FepSketches.families.native_blanket_independence",
+      "symbol": "fep_fep139.FEP139.fep139_staticJoint_condIndepFun",
+      "relation": "specializes",
+      "term_id": "term-markov-blanket",
+      "term": "Markov Blanket",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "The embedded finite static model makes internal and external coordinates conditionally independent given sensory and active coordinates."
+    },
+    {
+      "module": "FepSketches.families.exponential_family_geometry",
+      "symbol": "fep_fep146.FEP146.fep146_logPartition_secondDeriv_eq_variance",
+      "relation": "specializes",
+      "term_id": "term-variance",
+      "term": "Variance",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "In a finite scalar exponential family the derivative of the mean with respect to the natural parameter equals the statistic variance."
+    },
+    {
+      "module": "FepSketches.families.continuous_time_thermodynamics",
+      "symbol": "fep_fep151.FEP151.fep151_twoStateSemigroup_add",
+      "relation": "specializes",
+      "term_id": "term-transition",
+      "term": "transition",
+      "gnn_labels": [
+        "TransitionMatrix"
+      ],
+      "gnn_resolved": [
+        "TransitionMatrix"
+      ],
+      "scope": "The two-state positive-rate transition matrices compose by addition of elapsed times, with the stochastic interpretation for nonnegative times."
+    },
+    {
+      "module": "FepSketches.families.standalone_efe_formalizations",
+      "symbol": "fep_fep156.FEP156.fep156_boltzmann_control_posterior_minimizes_efe",
+      "relation": "specializes",
+      "term_id": "term-policy-selection",
+      "term": "Policy selection",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For positive precision and a finite prior with full support, the Boltzmann law uniquely minimizes expected supplied cost plus the prior KL penalty scaled by inverse precision."
+    },
+    {
+      "module": "FepSketches.families.standalone_efe_formalizations",
+      "symbol": "fep_fep157.FEP157.fep157_loop_invariant_surprisal_bound",
+      "relation": "applies",
+      "term_id": "term-active-inference",
+      "term": "Active Inference",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "For a positive-evidence observation and a filtered model with full support, one step combines a variational surprisal bound with a selected-policy EFE decomposition."
+    },
+    {
+      "module": "FepSketches.families.standalone_efe_formalizations",
+      "symbol": "fep_fep160.FEP160.fep160_cycle_ao_ness",
+      "relation": "represents",
+      "term_id": "term-non-equilibrium-steady-state",
+      "term": "Non-Equilibrium Steady State",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "A stationary three-state cycle has divergence-free nonzero probability current, a finite example of circulation at steady state."
+    },
+    {
+      "module": "FepSketches.families.geometric_mechanics",
+      "symbol": "fep_fep163.FEP163.fep163_solenoidal_expansion",
+      "relation": "represents",
+      "term_id": "term-solenoidal",
+      "term": "solenoidal",
+      "gnn_labels": [],
+      "gnn_resolved": [],
+      "scope": "Under a specified density-gradient relation, the finite weighted divergence expands into three terms. The ontology supplies a label only."
+    }
+  ],
+  "vocabulary": {
+    "Action": {
+      "ontology_term_id": "term-action",
+      "gnn_term_id": "term-action"
+    },
+    "ActionFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "BetaParameter": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "BetaUpdateTerm": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ConstraintParameter": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ControlInputMatrix": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ControlVariance": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ExpectedFreeEnergy": {
+      "ontology_term_id": "term-expected-free-energy",
+      "gnn_term_id": "term-expected-free-energy"
+    },
+    "ExpectedFreeEnergyPerPolicy": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "GammaParameter": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "GenerativeModel": {
+      "ontology_term_id": "term-generative-model",
+      "gnn_term_id": "term-generative-model"
+    },
+    "GenerativeProcess": {
+      "ontology_term_id": "term-generative-process",
+      "gnn_term_id": "term-generative-process"
+    },
+    "GoalConstraintVariance": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Habit": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "HiddenState": {
+      "ontology_term_id": "term-hidden-state",
+      "gnn_term_id": "term-hidden-state"
+    },
+    "HiddenStateFactor0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "HiddenStateFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "InferenceIterations": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "InitialBeta": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "InitialPolicyProbability": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "InitialStateVariance": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LikelihoodMapping": {
+      "ontology_term_id": "term-likelihood",
+      "gnn_term_id": "term-likelihood"
+    },
+    "LikelihoodMatrix": {
+      "ontology_term_id": "term-likelihood",
+      "gnn_term_id": null
+    },
+    "LikelihoodMatrixModality0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LikelihoodMatrixModality1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LikelihoodMatrixModality2": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LogPreferenceVector": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LogPreferenceVectorModality0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LogPreferenceVectorModality1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "LogPreferenceVectorModality2": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "NextHiddenState": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "NextHiddenStateFactor0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "NextHiddenStateFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "NumberOfAgents": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ObservableState": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Observation": {
+      "ontology_term_id": "term-observation",
+      "gnn_term_id": "term-observation"
+    },
+    "ObservationMatrix": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ObservationModality0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ObservationModality1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "ObservationModality2": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Policy": {
+      "ontology_term_id": "term-policy",
+      "gnn_term_id": "term-policy"
+    },
+    "PolicyVector": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "PolicyVectorFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "PosteriorBelief": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Precision": {
+      "ontology_term_id": "term-precision",
+      "gnn_term_id": "term-precision"
+    },
+    "PrecisionParameter": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Preference": {
+      "ontology_term_id": "term-preference",
+      "gnn_term_id": "term-preference"
+    },
+    "Preferences": {
+      "ontology_term_id": "term-preference",
+      "gnn_term_id": "term-preference"
+    },
+    "Prior": {
+      "ontology_term_id": "term-prior",
+      "gnn_term_id": "term-prior"
+    },
+    "PriorBelief": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "PriorOnAction": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "PriorOverHiddenStates": {
+      "ontology_term_id": "term-prior",
+      "gnn_term_id": null
+    },
+    "PriorOverHiddenStatesFactor0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "PriorOverHiddenStatesFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "RecognitionMatrix": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "SoftminTemperature": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "StateTransitionMatrix": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "Time": {
+      "ontology_term_id": "term-time",
+      "gnn_term_id": "term-time"
+    },
+    "TimeStep": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "TrajectoryLength": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "TransitionMatrix": {
+      "ontology_term_id": "term-transition",
+      "gnn_term_id": "term-transition"
+    },
+    "TransitionMatrixFactor0": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "TransitionMatrixFactor1": {
+      "ontology_term_id": null,
+      "gnn_term_id": null
+    },
+    "VariationalFreeEnergy": {
+      "ontology_term_id": "term-variational-free-energy",
+      "gnn_term_id": "term-variational-free-energy"
+    }
+  },
+  "models": {
+    "finite": {
+      "A": "LikelihoodMatrix",
+      "B": "TransitionMatrix",
+      "C": "Preferences",
+      "D": "PriorOverHiddenStates",
+      "E": "Habit",
+      "F": "VariationalFreeEnergy",
+      "G": "ExpectedFreeEnergy",
+      "s": "HiddenState",
+      "s_prime": "NextHiddenState",
+      "o": "Observation",
+      "π": "PolicyVector",
+      "t": "Time"
+    },
+    "continuous": {
+      "F": "StateTransitionMatrix",
+      "H": "ObservationMatrix",
+      "Q": "ProcessNoiseCovariance",
+      "R": "ObservationNoiseCovariance",
+      "prior_mean": "PriorMean",
+      "prior_cov": "PriorCovariance",
+      "x": "ContinuousHiddenState",
+      "y": "ContinuousObservation",
+      "t": "Time"
+    }
+  },
+  "gnn_ontology_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc"
+}

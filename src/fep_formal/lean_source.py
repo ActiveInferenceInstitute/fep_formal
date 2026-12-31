@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from functools import lru_cache
+from graphlib import CycleError, TopologicalSorter
+from pathlib import Path
+from types import MappingProxyType
 
 _LEAN_QUALIFIED_NAME = r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*"
 _LEAN_NAMESPACE_RE = re.compile(rf"^\s*namespace\s+({_LEAN_QUALIFIED_NAME})\s*$")
@@ -443,6 +447,137 @@ def lean_syntax_mask(source: str) -> str:
     if "«" in code or "»" in code:
         raise ValueError("unsupported or unterminated Lean quoted identifier")
     return code
+
+
+def lean_dependency_order(direct: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
+    """Order a closed adjacency map, prerequisites first, without recursion."""
+    sorter: TopologicalSorter[str] = TopologicalSorter()
+    for name in sorted(direct):
+        dependencies = sorted(set(direct[name]))
+        for dependency in dependencies:
+            if dependency not in direct:
+                raise ValueError(f"{name}: unknown local Lean import {dependency}")
+        sorter.add(name, *dependencies)
+    try:
+        return tuple(sorter.static_order())
+    except CycleError as error:
+        # graphlib follows successor links. Display the actual import direction
+        # and choose a reproducible start even when the cycle has other users.
+        cycle = list(reversed(error.args[1][1:]))
+        start = cycle.index(min(cycle))
+        path = cycle[start:] + cycle[:start] + [cycle[start]]
+        raise ValueError("cyclic formal Lean imports: " + " -> ".join(path)) from error
+
+
+@dataclass(frozen=True)
+class LeanImportGraph:
+    """Local build dependencies only. Imports supply no scientific claims."""
+
+    direct: Mapping[str, tuple[str, ...]]
+    reverse: Mapping[str, tuple[str, ...]]
+    order: tuple[str, ...]
+
+    @classmethod
+    def from_sources(
+        cls,
+        sources: Mapping[str, str],
+        *,
+        forbidden: Iterable[str] = ("FepSketches.composed", "FepSketches.fep_all"),
+    ) -> LeanImportGraph:
+        """Index the complete module universe or reject inconsistent inputs."""
+        blocked = frozenset(forbidden)
+        direct: dict[str, tuple[str, ...]] = {}
+        for name in sorted(sources):
+            if not name.startswith("FepSketches.") or not is_lean_qualified_name(name):
+                raise ValueError(f"invalid local Lean module: {name!r}")
+            try:
+                imports = lean_import_modules(sources[name], strict=True)
+            except ValueError as error:
+                raise ValueError(f"{name}: {error}") from error
+            local = tuple(
+                sorted(
+                    target
+                    for target in imports
+                    if target == "FepSketches" or target.startswith("FepSketches.")
+                )
+            )
+            for target in local:
+                if target in blocked:
+                    raise ValueError(f"{name}: forbidden aggregate import {target}")
+            direct[name] = local
+        order = lean_dependency_order(direct)
+        reverse: dict[str, list[str]] = {name: [] for name in direct}
+        for name, imports in direct.items():
+            for dependency in imports:
+                reverse[dependency].append(name)
+        return cls(
+            MappingProxyType(direct),
+            MappingProxyType({k: tuple(v) for k, v in reverse.items()}),
+            order,
+        )
+
+    def _closure(
+        self, targets: Iterable[str], edges: Mapping[str, tuple[str, ...]]
+    ) -> tuple[str, ...]:
+        seen = {targets} if isinstance(targets, str) else set(targets)
+        unknown = sorted(name for name in seen if name not in edges)
+        if unknown:
+            raise ValueError("unknown Lean target: " + ", ".join(unknown))
+        stack = list(seen)
+        while stack:
+            for name in edges[stack.pop()]:
+                if name not in seen:
+                    seen.add(name)
+                    stack.append(name)
+        return tuple(name for name in self.order if name in seen)
+
+    def dependencies(self, targets: Iterable[str]) -> tuple[str, ...]:
+        """Targets and all their transitive imports in dependency order."""
+        return self._closure(targets, self.direct)
+
+    def affected(self, targets: Iterable[str]) -> tuple[str, ...]:
+        """Targets and all their transitive importers in dependency order."""
+        return self._closure(targets, self.reverse)
+
+
+def formal_import_graph(project_root: Path) -> LeanImportGraph:
+    """Plan the canonical formal and catalogue projections entirely in memory.
+
+    Import generators lazily because both generators depend on this lexer.
+    Inventory and namespace checks use the formal manifest. Workspace copies
+    may still be stale when maintainers ask what a source edit will affect.
+    """
+    from fep_formal.catalogue.generation import fep_all_projection_sources
+    from fep_formal.formal import (
+        formal_module_imports,
+        formal_resource_manifest_drift,
+        formal_resource_paths,
+        render_formal_aggregate,
+    )
+
+    drift = formal_resource_manifest_drift(project_root)
+    if drift:
+        raise ValueError(
+            "formal resource manifest drift: " + ", ".join(map(str, drift))
+        )
+    sources = {
+        name: (
+            render_formal_aggregate()
+            if name == "FepSketches.composed"
+            else path.read_text(encoding="utf-8")
+        )
+        for name, path in zip(
+            formal_module_imports(),
+            formal_resource_paths(project_root=project_root),
+            strict=True,
+        )
+    }
+    for relative, source in fep_all_projection_sources().items():
+        name = "FepSketches." + ".".join(relative.with_suffix("").parts)
+        if name in sources:
+            raise ValueError(f"duplicate Lean module owner: {name}")
+        sources[name] = source
+    return LeanImportGraph.from_sources(sources)
 
 
 def lean_theorem_header_delimiters(source: str, start: int) -> tuple[int, int]:

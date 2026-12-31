@@ -11,6 +11,7 @@ from fep_formal.lean_source import lean_code_without_comments
 
 from . import registry as _registry
 from .coverage import topic_import_modules
+from .schema import _TOPIC_DIGITS
 from .topics import TopicEntry
 
 _DECLARATION_RE = re.compile(
@@ -18,7 +19,7 @@ _DECLARATION_RE = re.compile(
     r"([A-Za-z][A-Za-z0-9_]*)",
     re.MULTILINE,
 )
-_REFERENCE_RE = re.compile(r"\bfep\d{3}_[A-Za-z0-9_]+\b")
+_REFERENCE_RE = re.compile(rf"\bfep{_TOPIC_DIGITS}_[A-Za-z0-9_]+\b")
 _FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 # A ``lean``-tagged fence is typeset as a catalog body, so a ``fepNNN_`` name
 # inside it is a claim about a real declaration. Blanking every fence made this
@@ -29,7 +30,7 @@ _LEAN_FENCE_RE = re.compile(r"^```lean[^\n]*\n.*?^```", re.DOTALL | re.MULTILINE
 _ANY_FENCE_RE = re.compile(r"^```[^\n]*\n.*?^```", re.DOTALL | re.MULTILINE)
 # A line that names a ``fep-NNN`` row and quotes an identifier-shaped token is
 # telling the reader that token is one of that row's declarations.
-_ROW_RE = re.compile(r"\bfep-\d{3}\b")
+_ROW_RE = re.compile(rf"\bfep-{_TOPIC_DIGITS}\b")
 _BACKTICK_RE = re.compile(r"`([^`]+)`")
 # The framework chapters print each row's module column. It used to be
 # hand-maintained "Mathlib navigation hint" prose, and forty-two of its
@@ -38,7 +39,7 @@ _BACKTICK_RE = re.compile(r"`([^`]+)`")
 # own imports. This pattern matches a five-column ``fep-NNN`` row and captures
 # that column so a hand-typed value can be rejected before it drifts again.
 _MODULE_ROW_RE = re.compile(
-    r"^\|\s*(?P<topic>fep-\d{3})\s*\|[^|]*\|[^|]*\|(?P<modules>[^|]*)\|[^|]*\|\s*$"
+    rf"^\|\s*(?P<topic>fep-{_TOPIC_DIGITS})\s*\|[^|]*\|[^|]*\|(?P<modules>[^|]*)\|[^|]*\|\s*$"
 )
 _IMPORTED_MODULES_TOKEN = "{{{{topics.{topic}.imported_modules}}}}"
 # ``areas.<Area>.count`` counts catalogue *rows*; it is projected from

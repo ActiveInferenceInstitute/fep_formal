@@ -8,6 +8,10 @@ wrappers for environments that discover Python scripts automatically:
 - `03_lean_verify_only.py` → `fep-formal verify` (Lean only; no Hermes/Gauss)
 - `04_generate_reports.py` → `fep-formal report`
 
+For a read-only [change plan](../docs/development/modular-growth.md), run
+`uv run python scripts/_maint_build_formal_modules.py --plan fep-001 --compact`.
+Omit `--compact` to include the direct and reverse import maps.
+
 Maintenance adapters are prefixed with `_maint_`. Canonical topic bodies live
 in family modules under `src/fep_formal/catalogue/bodies/` and are merged by the
 validated registry; metadata, semantic review, novelty, and relation review

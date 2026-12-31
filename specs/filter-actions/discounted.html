@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does the first decision reverse? · FEP_Formal</title>
+<style>
+:root {
+  --ink:#122e32; --teal:#006c61; --rust:#ae4419; --wash:#e2efe8;
+  --mute:#456167; --paper:#f7f6f0; --line:#c7d2ce; --card:#fffefa
+}
+* {box-sizing:border-box}
+body {
+  margin:auto; padding:32px 4% 48px; max-width:1280px; color:var(--ink);
+  background:var(--paper); font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums
+}
+header, .row, .legend, label, .buttons {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header, .cap {font-size:.76rem;font-weight:730;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+header {padding-bottom:14px;border-bottom:1px solid var(--ink)}
+h1,h2 {font:500 clamp(2.6rem,5vw,4rem)/1.07 Georgia,serif;letter-spacing:-.035em;margin:.5em 0 .28em}
+h2 {font-size:1.85rem;margin:.1em 0 .35em}
+.lede {max-width:76ch;font-size:1.1rem;color:var(--mute);margin:0 0 26px}
+main,.split {display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.65fr);gap:18px}
+.split {grid-template-columns:1fr 1fr;margin-top:18px}
+article,aside {border:1px solid var(--line);background:var(--card);padding:24px;border-radius:14px;min-width:0}
+aside {background:#edf1eb}
+p {margin:8px 0}
+a {color:var(--teal);text-underline-offset:3px}
+label {font-weight:620;gap:6px;margin-top:17px;font-size:.94rem}
+output {font-weight:700;color:var(--teal)}
+input {display:block;width:100%;margin:8px 0 1px;accent-color:var(--teal);cursor:pointer}
+small,footer,.hint {font-size:.86rem;color:var(--mute)}
+.buttons {justify-content:start;gap:8px;margin-top:19px}
+button {font:600 .83rem system-ui;cursor:pointer;border:1px solid var(--teal);color:var(--teal);background:var(--card);border-radius:22px;padding:8px 12px}
+button:first-child,button:hover {background:var(--teal);color:white}
+:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+.legend {gap:18px;font-weight:640;font-size:.9rem}
+.s0 {color:var(--teal)} .s1 {color:var(--rust)}
+.stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:19px 0 8px}
+.stats div {padding-left:17px;border-left:1px solid var(--line)}
+.stats div:first-child {padding-left:0;border:0}
+.stats strong {display:block;font:500 clamp(1.8rem,3.75vw,3.15rem)/1.19 Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--teal)}
+.stats span {display:block;font-size:.87rem;color:var(--mute)}
+svg {display:block;width:100%;overflow:visible}
+#callout {background:var(--wash);padding:13px 17px;border-radius:8px;font-weight:550;line-height:1.45;margin:8px 0 0}
+table {border-collapse:collapse;width:100%;font-size:.94rem;margin:13px 0}
+th,td {text-align:right;padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:bottom}
+th {font-size:.84rem;font-weight:600}
+th:first-child,td:first-child {text-align:left}
+.range {position:relative;height:14px;background:#dfe7e1;border-radius:10px;margin:20px 6px 2px}
+.range::before {position:absolute;content:"";left:50%;top:-6px;bottom:-6px;width:1px;background:var(--ink);z-index:1}
+#band {position:absolute;background:var(--teal);height:100%;border-radius:10px}
+#dot {position:absolute;width:13px;height:13px;border-radius:50%;background:var(--rust);border:2px solid white;top:0;transform:translateX(-50%);box-shadow:0 0 0 1px var(--rust);z-index:2}
+#bounds {font-size:1.55rem;font-weight:600;color:var(--teal)}
+details {margin:18px 0;border-block:1px solid var(--line);padding:13px 0}
+details p {max-width:85ch}
+summary {cursor:pointer;font-weight:600}
+@media(max-width:880px) {
+  main,.split {grid-template-columns:minmax(0,1fr)}
+  .inputs {display:grid;grid-template-columns:1fr 1fr;gap:0 19px}
+  aside,article {padding:18px}
+}
+@media(max-width:560px) {
+  body {padding:18px 3%}
+  header {font-size:.68rem;gap:3px}
+  h1 {font-size:2.25rem}
+  .inputs {grid-template-columns:1fr}
+  .stats div {padding-left:8px}
+  .stats strong {font-size:clamp(1.25rem,5.7vw,1.9rem)}
+  .stats span {font-size:.75rem}
+  aside,article {padding:14px}
+  th,td {font-size:.8rem}
+}
+@media print {body {padding:0} .buttons,input {display:none} article,aside {break-inside:avoid} }
+</style>
+</head>
+<body>
+<header><span>FEP_Formal &nbsp; / &nbsp; Filter experiments</span><span>03 &nbsp; Discounted control</span></header>
+<h1>When does the first decision reverse?</h1>
+<p class="lede">Choose how often to intervene. In state zero, intervention can cost more today
+yet make tomorrow cheaper. Compare a single decision with a plan that can respond to every new report.</p>
+<main>
+<aside>
+<div class="cap">Model settings</div>
+<div class="inputs">
+<div><label for="beta">Discount β <output id="betaOut" for="beta"></output></label>
+<input id="beta" type="range" min="0" max="98" value="90"><small>How much tomorrow counts</small></div>
+<div><label for="pref">Preference for state 1 <output id="prefOut" for="pref"></output></label>
+<input id="pref" type="range" min="5" max="95" value="50"><small>Desired probability of report 1</small></div>
+<div><label for="price">Adjustment price c <output id="priceOut" for="price"></output></label>
+<input id="price" type="range" min="5" max="200" step="5" value="50"><small>Cost of leaving the reference</small></div>
+<div><label for="reference">Reference w <output id="referenceOut" for="reference"></output></label>
+<input id="reference" type="range" min="0" max="100" value="50"><small>Default intervention probability</small></div>
+<div><label for="steps">Value updates n <output id="stepsOut" for="steps"></output></label>
+<input id="steps" type="range" min="0" max="120" value="30"><small>The next choice plans n + 1 steps.</small></div>
+</div>
+<div class="buttons"><button id="reset">Restore example</button><button id="now">One step</button></div>
+</aside>
+<article>
+<div class="row"><h2>First intervention</h2>
+<div class="legend"><span class="s0">● &nbsp;State 0</span><span class="s1">◆ &nbsp;State 1</span></div></div>
+<div class="cap">Starting in state zero</div>
+<div class="stats" aria-live="polite">
+<div><span>One step</span><strong id="first"></strong></div>
+<div><span>Two steps</span><strong id="second"></strong></div>
+<div><span>Infinite limit</span><strong id="limit"></strong></div>
+</div>
+<svg id="plot" viewBox="0 0 700 252" role="img" aria-label="Intervention probabilities as the planning horizon grows"></svg>
+<p class="hint">The first 12 planning horizons and the stationary limit. The dashed line marks an even chance of intervening.</p>
+<p id="callout"></p>
+</article>
+</main>
+<div class="split">
+<article>
+<h2>Why the choice changes</h2>
+<p>Each mode gives a different chance of moving to state one. The next state is observed perfectly.</p>
+<table><thead><tr><th>From</th><th>Mode 0</th><th>Mode 1</th><th>Optimal u<br>at limit</th><th>Value<br>at limit</th></tr></thead>
+<tbody id="states"></tbody></table>
+<p id="gap"></p>
+<p class="hint">Mode 1 is the intervention. Positive differences in cost favor mode 0. Values use natural logarithms and include the adjustment charge.</p>
+</article>
+<article aria-live="polite">
+<h2>How much is still uncertain?</h2>
+<p id="trial"></p>
+<p id="bounds"></p>
+<div class="range" aria-hidden="true"><div id="band"></div><div id="dot"></div></div>
+<div class="row hint"><span>0%</span><span>50%</span><span>100%</span></div>
+<p id="status"></p>
+<p id="error" class="hint"></p>
+</article>
+</div>
+<details><summary>How the experiment computes a policy</summary>
+<p>The report includes the executed mode. For each mode with transition probability t and preference p,
+the expected free energy is t log(t/p) + (1−t) log((1−t)/(1−p)).
+Add β times the expected next value to obtain Q₀ or Q₁. The controller minimizes
+(1−u)Q₀ + uQ₁ + c(u−w)² by clipping w − (Q₁−Q₀)/(2c) to the unit interval.</p>
+<p>Start with zero continuation and update both states simultaneously.
+A separate two-equation solve checks the stationary policy. The green interval uses the bound
+β ‖Tv−v‖∞ / (c(1−β)) around the trial probability. The orange dot marks the stationary estimate.
+All calculations here use floating point. Very small differences can round to zero.
+The Lean results concern exact arithmetic.</p>
+</details>
+<footer>Runs locally without a network connection. &nbsp; <a href="../../docs/research/active-series.md">Mathematical guide</a>
+ &nbsp;·&nbsp; <a href="examples/ActiveSeries.lean">Lean example</a> &nbsp;·&nbsp;
+<a href="check_discounted.py">Independent decimal check</a></footer>
+<script id="model">
+"use strict";
+const rows = [[.10,.95],[.40,.60]];
+const clip = u => Math.max(0,Math.min(1,u));
+const distance = (v,z) => Math.max(Math.abs(v[0]-z[0]),Math.abs(v[1]-z[1]));
+function experiment(beta,p,c,w,n) {
+  if (!(0<=beta && beta<=.98 && .05<=p && p<=.95 && .05<=c && c<=2 &&
+        0<=w && w<=1 && Number.isInteger(n) && 0<=n && n<=120)) {
+    throw RangeError("Outside the experiment domain");
+  }
+  const stage=rows.map(row=>row.map(t=>t*Math.log(t/p)+(1-t)*Math.log((1-t)/(1-p))));
+  function backup(v) {
+    const q=rows.map((row,s)=>row.map((t,i)=>stage[s][i]+beta*((1-t)*v[0]+t*v[1])));
+    const u=q.map(([l,r])=>clip(w-(r-l)/(2*c)));
+    return {u,q,value:q.map(([l,r],s)=>(1-u[s])*l+u[s]*r+c*(u[s]-w)**2)};
+  }
+  // Solve (I - β Pᵤ)V = gᵤ with a determinant factored to avoid cancellation.
+  function evaluate(u) {
+    const [a,b]=rows.map(([l,r],s)=>(1-u[s])*l+u[s]*r);
+    const [g,h]=stage.map(([l,r],s)=>(1-u[s])*l+u[s]*r+c*(u[s]-w)**2);
+    const det=(1-beta)*(1+beta*(a-b));
+    return [((1-beta*b)*g+beta*a*h)/det,(beta*(1-b)*g+(1-beta+beta*a)*h)/det];
+  }
+  const path=[];
+  let v=[0,0];
+  for(let i=0;i<=Math.max(11,n);i++) {
+    const plan=backup(v);
+    path.push({...plan,residual:distance(plan.value,v)});
+    v=plan.value;
+  }
+  // Policy iteration is independent of the chosen number of trial updates.
+  let exact=evaluate([w,w]);
+  for(let i=0;i<64;i++) {
+    const step=backup(exact);
+    if(distance(exact,step.value)<1e-12) break;
+    exact=evaluate(step.u);
+  }
+  const limit=backup(exact);
+  if(distance(exact,limit.value)>1e-10) throw Error("Stationary solve failed");
+  const trial=path[n], radius=beta*trial.residual/(c*(1-beta));
+  return {path,limit,trial,lo:clip(trial.u[0]-radius),hi:clip(trial.u[0]+radius)};
+}
+</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const set=(id,value)=>{get(id).textContent=value};
+const percent=(value,d=1)=>(100*value).toFixed(d)+"%";
+const signed=x=>(x>0?"+":"")+x.toFixed(4);
+const teal="#006c61",rust="#ae4419";
+const mark=(s,x,y)=>s===0
+  ? '<circle cx="'+x+'" cy="'+y+'" r="4.8" fill="'+teal+'" stroke="white"/>'
+  : '<path d="M'+x+' '+(y-6)+'l6 6 -6 6 -6 -6Z" fill="'+rust+'" stroke="white"/>';
+function draw(path,limit) {
+  const mobile=get("plot").clientWidth<490;
+  const width=mobile?380:700, right=width-23;
+  const x=i=>46+(right-93)*i/11,y=a=>218-190*a;
+  const shapes=[];
+  const text=(x,y,value,side="middle")=>'<text x="'+x+'" y="'+y+'" fill="#456167" text-anchor="'+side+'" font-size="14">'+value+'</text>';
+  for(const a of [0,.25,.50,.75,1]) {
+    shapes.push(text(39,y(a)+5,percent(a,0),"end"),
+      '<path d="M46 '+y(a)+'H'+right+'" stroke="'+(a===.5?'#627e78':'#d2dcd6')+'" '+(a===.5?'stroke-dasharray="4 5"':'')+'/>');
+  }
+  for(let i=0;i<12;i++) if(!mobile||i<2||i%2) shapes.push(text(x(i),240,i+1));
+  shapes.push(text(right,240,"∞"));
+  for(const s of [0,1]) {
+    const pts=path.slice(0,12).map((r,i)=>[x(i),y(r.u[s])]);
+    shapes.push('<polyline points="'+pts.map(p=>p.join(",")).join(" ")+'" fill="none" stroke="'+(s?rust:teal)+'" stroke-width="2.5" stroke-linejoin="round"/>');
+    for(const [i,[a,b]] of pts.entries()) {
+      shapes.push('<g><title>State '+s+' at horizon '+(i+1)+' · '+percent(path[i].u[s],3)+'</title>'+mark(s,a,b)+'</g>');
+    }
+    shapes.push(mark(s,right,y(limit.u[s])));
+  }
+  get("plot").setAttribute("viewBox","0 0 "+width+" 252");
+  get("plot").innerHTML=shapes.join("");
+  get("plot").setAttribute("aria-label",[0,1].map(s=>"State "+s+" at horizons one, two and infinity: "+
+    [path[0],path[1],limit].map(o=>percent(o.u[s],2)).join(", ")).join(". "));
+}
+function refresh() {
+  const [beta,p,c,w,n]=["beta","pref","price","reference","steps"].map(id=>{
+    const v=Number(get(id).value)/(id==="steps"?1:100);
+    set(id+"Out",id==="steps"?v:id==="pref"||id==="reference"?percent(v,0):v.toFixed(2));
+    return v;
+  });
+  const {path,limit,trial,lo,hi}=experiment(beta,p,c,w,n);
+  for(const [key,row] of [["first",path[0]],["second",path[1]],["limit",limit]]) set(key,percent(row.u[0],2));
+  draw(path,limit);
+  const a=path[0].u[0], b=limit.u[0];
+  set("callout",Math.abs(a-b)<1e-9?"The first and stationary probabilities coincide here.":
+    ((a-.5)*(b-.5)<-1e-12?"The more likely mode reverses. ":"")+
+    "Planning ahead "+(b>a?"raises":"lowers")+" the intervention probability by "+(Math.abs(b-a)*100).toFixed(2)+" percentage points in state zero.");
+  get("states").innerHTML=rows.map(([t,r],s)=>'<tr><th class="s'+s+'">State '+s+'</th><td>'+percent(t,0)+'</td><td>'+percent(r,0)+'</td><td>'+percent(limit.u[s],2)+'</td><td>'+limit.value[s].toFixed(4)+'</td></tr>').join("");
+  const gap=r=>r.q[0][1]-r.q[0][0];
+  set("gap","In state zero, mode 1 changes immediate cost by "+signed(gap(path[0]))+". Future costs add "+signed(gap(limit)-gap(path[0]))+", giving a total difference of "+signed(gap(limit))+" before the adjustment charge.");
+  set("trial","Using "+n+" value updates, the next intervention probability in state zero is "+percent(trial.u[0],3)+". The residual puts the stationary choice in this estimated range.");
+  set("bounds",percent(lo,3)+" – "+percent(hi,3));
+  get("band").style.left=percent(lo,6); get("band").style.width=percent(hi-lo,6);
+  get("dot").style.left=percent(b,6);
+  set("status",lo>.500000001?"The entire range favors intervening.":hi<.499999999?"The entire range favors staying with mode zero.":"The range reaches 50%. This estimate cannot separate the two modes.");
+  set("error","Bellman residual ≈ "+trial.residual.toPrecision(4)+" · value error bound ≈ "+(trial.residual/(1-beta)).toPrecision(4)+".");
+}
+for(const control of document.querySelectorAll("input")) control.addEventListener("input",refresh);
+get("reset").addEventListener("click",()=>{for(const c of document.querySelectorAll("input"))c.value=c.defaultValue;refresh()});
+get("now").addEventListener("click",()=>{get("steps").value=0;refresh()});
+window.addEventListener("resize",refresh);
+refresh();
+</script>
+</body>
+</html>

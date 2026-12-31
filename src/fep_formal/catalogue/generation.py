@@ -14,11 +14,12 @@ from fep_formal.lean_source import (
     lean_import_modules,
     lean_module_source,
 )
+from fep_formal.output.fsutil import write_projection_bytes
 
 from . import registry as _registry
 from .novelty import load_formalism_novelty
 from .registry import assert_roster, validate_body_family_ownership
-from .schema import load_catalogue_metadata
+from .schema import _topic_number, load_catalogue_metadata
 from .semantics import load_theorem_maturity, render_proxy_statement
 
 
@@ -115,13 +116,8 @@ def hoisted_sketch_imports(sketches: Mapping[str, str]) -> tuple[str, ...]:
 
 
 def topic_id_to_namespace(topic_id: str) -> str:
-    """Convert ``fep-NNN`` to the aggregate's ``fep_fepNNN`` namespace."""
-    if not topic_id.startswith("fep-"):
-        raise ValueError(f"unexpected topic id format: {topic_id!r}")
-    suffix = topic_id.removeprefix("fep-")
-    if not suffix.isdigit():
-        raise ValueError(f"non-numeric topic suffix: {topic_id!r}")
-    return f"fep_fep{suffix}"
+    """Preserve the canonical numeric suffix in the aggregate namespace."""
+    return f"fep_fep{_topic_number(topic_id):03d}"
 
 
 def render_fep_all_lean(sketches: Mapping[str, str] | None = None) -> str:
@@ -157,7 +153,7 @@ def render_fep_all_lean(sketches: Mapping[str, str] | None = None) -> str:
         *hoisted_sketch_imports(source),
         "",
     ]
-    for topic_id in sorted(source):
+    for topic_id in sorted(source, key=_topic_number):
         namespace = topic_id_to_namespace(topic_id)
         body = strip_sketch_imports(source[topic_id]).rstrip()
         parts.extend((f"namespace {namespace}", "", body, "", f"end {namespace}", ""))
@@ -313,11 +309,10 @@ def catalogue_projection_paths(project_root: Path) -> tuple[Path, Path]:
 
 def write_topics_catalogues(project_root: Path) -> tuple[Path, Path]:
     """Write both generated projections from one rendered byte sequence."""
-    rendered = render_topics_yaml(project_root)
+    rendered = render_topics_yaml(project_root).encode("utf-8")
     paths = catalogue_projection_paths(project_root)
     for path in paths:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(rendered, encoding="utf-8")
+        write_projection_bytes(path, rendered)
     return paths
 
 
