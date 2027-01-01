@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "bdb95104a36e36229f024b4cd4553384c81bbb10",
+    "commit": "90052b7d875634f8aa0ec93456b7ab0d136db01c",
     "owners": {
       "compat/fep-lean/pyproject.toml": "c64852d45abd54e9d2981b0ec2a47fe86f18656401d3c940fe961c06643ca5c6",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -186,12 +186,12 @@
       "src/fep_formal/gauss/__init__.py": "f1c2048a5641561701dbc4d78c5efe206042323454ea175d8a6bc0ab4761a88c",
       "src/fep_formal/gauss/client.py": "d5ff8bef2a8f3f474a1650d9f6ac2cf0cabd7dcc3a390207902d269ddbb78a33",
       "src/fep_formal/gauss/runner.py": "0e0fc977b5dbcc122b4c2de9c9a1c1b3951a93c302a61ea55f0537be11373c01",
-      "src/fep_formal/lean_source.py": "c009a19d2da86dede2117b8a6b10ee3110319398f84294f1222bf6a5aa9c5ed6",
+      "src/fep_formal/lean_source.py": "ea5ca70db02657dbfb5d7c804ce0956d9050f176b37dbb6d57cf397ba5fcb83c",
       "src/fep_formal/llm/__init__.py": "5906c97bad8a1cdd716bdf1da897e2c0f01b8397047a8fe013bebd1ebab48e87",
       "src/fep_formal/llm/hermes.py": "8b8b1c861e551722ef7c72aae491d184b43310c5e3d888f497560858aa7a5089",
       "src/fep_formal/methods/__init__.py": "7cc748a7d04142a7b8d5624b2aefb45418c9b3a1ea97df852ae29eb89a7a6802",
       "src/fep_formal/methods/jet_control.py": "7ae30c115773f2b2f0370fb9240aa9a72a166cad2619640d2af5574a79468b66",
-      "src/fep_formal/methods/model.py": "94375c3530cc73c897df382b087dbe61ed0ec183218201f21e122b5f66f1ed31",
+      "src/fep_formal/methods/model.py": "c79306b397b83b5a93d8b0bb14fe7d96e20098e6b39756a287357a8ceb290075",
       "src/fep_formal/methods/probes.py": "1d2292acacab9183f275b89a11977112345c269b90793a370ef7f18a06f4914c",
       "src/fep_formal/methods/projection.py": "ffb866dde074122ef9e0094f8057f246ab276ad42a66f0055286ad9829b2917d",
       "src/fep_formal/methods/visualization.py": "223877af605d1a76edf330d57c520b3ecc36cd1a19193b08716a27270023dd93",
