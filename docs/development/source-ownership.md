@@ -52,6 +52,8 @@ limits of numerical witnesses, see
 
 ## Roster expansion
 
+The [growth guide](modular-growth.md) explains identifier width, numeric
+order and how to inspect downstream imports before an expansion.
 The current schema deliberately seals a reviewed, family-partitioned roster.
 Adding another topic is a policy/schema change, not a YAML append. It requires
 updating the roster seal and family metadata, semantic record, canonical body,

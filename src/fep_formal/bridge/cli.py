@@ -15,6 +15,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "operation",
         choices=(
+            "ontology",
             "status",
             "pin",
             "emit",
@@ -27,10 +28,21 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--gnn-root",
         type=Path,
-        required=True,
-        help="explicit GNN checkout; no sibling dependency for normal fep-formal commands",
+        help="explicit GNN checkout (optional owner check for ontology, otherwise required)",
     )
-    parser.add_argument("--model", choices=("finite", "continuous"), default="finite")
+    parser.add_argument(
+        "--ontology-root", type=Path, help="ontology: compare ontology export owners"
+    )
+    parser.add_argument(
+        "--trace",
+        action="store_true",
+        help="ontology: join methods and crosswalk reviews with exact source statements",
+    )
+    lookup = parser.add_mutually_exclusive_group()
+    lookup.add_argument("--symbol", help="ontology: exact qualified Lean theorem")
+    lookup.add_argument("--term-id", help="ontology: exact canonical term ID")
+    lookup.add_argument("--label", help="ontology: exact GNN annotation label")
+    parser.add_argument("--model", choices=("finite", "continuous"))
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
         "--check", action="store_true", help="check emitted bytes without writes"
@@ -62,10 +74,54 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def run_ontology(root: Path | None, args: argparse.Namespace) -> int:
+    """Run the portable operation without requiring a source checkout."""
+    if any(
+        (
+            args.model is not None,
+            args.results,
+            args.receipt,
+            args.document,
+            args.check,
+            args.refresh_digests,
+            args.fail_on_warnings,
+        )
+    ):
+        return _emit_failure("ontology accepts only lookup selectors and owner roots")
+    try:
+        query = (
+            operations.ontology_trace if args.trace else operations.ontology_bindings
+        )
+        result = query(
+            symbol=args.symbol,
+            term_id=args.term_id,
+            label=args.label,
+            ontology_root=args.ontology_root,
+            gnn_root=args.gnn_root,
+            project_root=root,
+        )
+    except (ValueError, OSError) as exc:
+        return _emit_failure(str(exc))
+    print(json.dumps({"status": "ok", **result}, indent=2, ensure_ascii=False))
+    return 0
+
+
 def run(root: Path, args: argparse.Namespace) -> int:
     try:
         if args.operation != "emit" and (args.check or args.refresh_digests):
             raise ValueError("--check and --refresh-digests apply only to emit")
+        if args.operation == "ontology":
+            return run_ontology(root, args)
+        if args.trace or any(
+            value is not None
+            for value in (args.ontology_root, args.symbol, args.term_id, args.label)
+        ):
+            raise ValueError(
+                "ontology selectors and --ontology-root require bridge ontology"
+            )
+        if args.gnn_root is None:
+            raise ValueError("--gnn-root is required for this operation")
+        model = args.model or "finite"
         gnn = args.gnn_root.resolve()
         if args.operation == "status":
             result = operations.status(root, gnn)
@@ -80,11 +136,11 @@ def run(root: Path, args: argparse.Namespace) -> int:
             }
         elif args.operation == "emit":
             ok = operations.emit(
-                root, gnn, args.model, check=args.check, refresh=args.refresh_digests
+                root, gnn, model, check=args.check, refresh=args.refresh_digests
             )
             result = {
                 "status": "ok" if ok else "error",
-                "model": args.model,
+                "model": model,
                 "read_only": args.check,
             }
         elif args.operation == "certify":
@@ -131,7 +187,7 @@ def run(root: Path, args: argparse.Namespace) -> int:
                 root,
                 gnn,
                 args.document,
-                model=args.model,
+                model=model,
                 receipt=args.receipt,
                 fail_on_warnings=args.fail_on_warnings,
             )

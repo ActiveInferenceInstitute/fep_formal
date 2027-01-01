@@ -742,6 +742,12 @@ def _dispatch_command(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if (
+        args.command == "bridge"
+        and args.operation != "ontology"
+        and args.gnn_root is None
+    ):
+        parser.error("--gnn-root is required for this bridge operation")
     _configure_logging(
         args.verbose or resolve_environment("FEP_FORMAL_VERIFY_VERBOSE") == "1"
     )
@@ -753,7 +759,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         ):
             root = project_root()
             explicit_root = explicit_project_root()
-            if args.command == "methods":
+            if args.command == "methods" or (
+                args.command == "bridge" and args.operation == "ontology"
+            ):
                 selected = (
                     root
                     if args.project_root is not None
@@ -761,6 +769,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     or (not project_root_errors(root))
                     else None
                 )
+                if args.command == "bridge":
+                    from fep_formal.bridge.cli import run_ontology
+
+                    return run_ontology(selected, args)
                 return _methods(args, selected)
             missing = project_root_errors(root)
             if missing:

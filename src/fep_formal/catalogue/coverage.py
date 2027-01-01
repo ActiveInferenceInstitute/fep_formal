@@ -27,6 +27,7 @@ from fep_formal.lean_source import (
     lean_declaration_conclusion,
     lean_import_modules,
 )
+from fep_formal.output.fsutil import write_projection_bytes
 
 from . import registry as _registry
 from .registry import validate_body_family_ownership
@@ -248,6 +249,9 @@ def _formal_source_coverage(root: Path) -> _FormalCoverage:
     formal_declaration_modules = formal_theorem_modules(root)
     composed_declarations = composed_theorem_declarations(root)
     manifested_module_names = {module.lean_module for module in FORMAL_MODULES}
+    declarations_by_module: dict[str, list[str]] = defaultdict(list)
+    for declaration, owner in formal_declaration_modules.items():
+        declarations_by_module[owner].append(declaration)
     formal_modules: list[dict[str, Any]] = []
     formal_definition_count = 0
     formal_abbreviation_count = 0
@@ -261,11 +265,7 @@ def _formal_source_coverage(root: Path) -> _FormalCoverage:
     ):
         source = path.read_text(encoding="utf-8")
         body = lean_code_without_comments(source)
-        theorem_declarations = sorted(
-            declaration
-            for declaration, owner in formal_declaration_modules.items()
-            if owner == module.lean_module
-        )
+        theorem_declarations = sorted(declarations_by_module[module.lean_module])
         definitions = _DEFINITION_RE.findall(body)
         abbreviations = _ABBREV_RE.findall(body)
         structures = _STRUCTURE_RE.findall(body)
@@ -351,9 +351,11 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
         for row in topic_coverage.rows
         if row["semantic_disposition"] in _OPEN_DISPOSITIONS
     }
-    blocked_sources = {
-        edge.source for edge in graph.edges if edge.kind is EdgeKind.BLOCKED_BY
-    }
+    blocked_by: dict[str, list[str]] = defaultdict(list)
+    for edge in graph.edges:
+        if edge.kind is EdgeKind.BLOCKED_BY:
+            blocked_by[edge.target].append(edge.source)
+    blocked_sources = {source for group in blocked_by.values() for source in group}
     formalized_ids = {
         row["id"]
         for row in topic_coverage.rows
@@ -449,11 +451,7 @@ def build_formalism_coverage(project_root: Path) -> dict[str, Any]:
                 "description": node.description,
                 "status": node.status.value,
                 "evidence": list(node.evidence),
-                "blocked_topics": [
-                    edge.source
-                    for edge in graph.edges
-                    if edge.kind is EdgeKind.BLOCKED_BY and edge.target == node.id
-                ],
+                "blocked_topics": blocked_by[node.id],
             }
             for node in graph.capabilities
         ],
@@ -732,9 +730,14 @@ def coverage_projection_paths(project_root: Path) -> tuple[Path, Path]:
 def write_formalism_coverage(project_root: Path) -> tuple[Path, Path]:
     coverage = build_formalism_coverage(project_root)
     json_path, markdown_path = coverage_projection_paths(project_root)
-    json_path.write_text(render_formalism_coverage_json(coverage), encoding="utf-8")
-    markdown_path.write_text(
-        render_formalism_coverage_markdown(coverage), encoding="utf-8"
+    for path in (json_path, markdown_path):
+        if path.is_symlink() or path.parent.is_symlink():
+            raise ValueError(f"refusing symlinked projection: {path}")
+    write_projection_bytes(
+        json_path, render_formalism_coverage_json(coverage).encode("utf-8")
+    )
+    write_projection_bytes(
+        markdown_path, render_formalism_coverage_markdown(coverage).encode("utf-8")
     )
     return json_path, markdown_path
 
@@ -749,5 +752,8 @@ def formalism_coverage_drift(project_root: Path) -> tuple[Path, ...]:
     return tuple(
         path
         for path, content in expected.items()
-        if not path.is_file() or path.read_text(encoding="utf-8") != content
+        if path.is_symlink()
+        or path.parent.is_symlink()
+        or not path.is_file()
+        or path.read_bytes() != content.encode("utf-8")
     )

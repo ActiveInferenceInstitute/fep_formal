@@ -5,6 +5,7 @@ from fep_formal.output.fsutil import atomic_write_text as atomic_write_text
 from fep_formal.output.fsutil import sha256_bytes as sha256_bytes
 from fep_formal.output.fsutil import sha256_file as sha256_file
 from fep_formal.output.fsutil import write_json as write_json
+from fep_formal.output.fsutil import write_projection_bytes as write_projection_bytes
 
 __all__ = [
     "SHA256_HEX_RE",
@@ -13,4 +14,5 @@ __all__ = [
     "sha256_bytes",
     "sha256_file",
     "write_json",
+    "write_projection_bytes",
 ]

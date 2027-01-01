@@ -9,6 +9,30 @@ The repository qualifies stable Lean/Mathlib pairs together. The
 [root check inventory](../AGENTS.md#required-checks) includes the pin audit;
 a pair upgrade requires a reviewed migration and refreshed evidence.
 
+## Use the time series results
+
+Import `FepSketches.composed` and open `FEPComposed`. The
+[composition guide](../docs/research/active-series.md) traces the assumptions
+through each module. The [two-state consumer](../specs/filter-actions/examples/ActiveSeries.lean)
+constructs an exact Bayesian chart and checks a downstream controller.
+The [continuous belief guide](../docs/research/belief-control.md)
+connects the full simplex and compact action space to the average-cost
+equation. [JointForecast](../specs/filter-actions/integration/JointForecast.lean)
+combines two consumers of the same aggregate.
+
+The [market guide](../docs/research/market-control.md) joins the same
+sensor to inventory, proportional fees and authenticated reports.
+[MarketFrontier](../specs/filter-actions/integration/MarketFrontier.lean)
+proves the limiting thresholds. [MarketPackets](../specs/filter-actions/integration/MarketPackets.lean)
+checks a binary wire fixture against the posterior equations.
+
+The [portfolio guide](../docs/research/portfolio-control.md) follows a
+shared cash account through the same receiver.
+[PortfolioStream](../specs/filter-actions/examples/PortfolioStream.lean)
+tracks the physical book and expected cost.
+[PortfolioPanel](../specs/filter-actions/examples/PortfolioPanel.lean)
+checks both historical Brier comparisons from dated integer observations.
+
 ## Setup and maintenance
 
 Run explicit dependency setup from the project root:

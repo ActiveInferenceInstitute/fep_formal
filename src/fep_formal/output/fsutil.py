@@ -23,6 +23,7 @@ __all__ = [
     "sha256_bytes",
     "sha256_file",
     "write_json",
+    "write_projection_bytes",
 ]
 
 import re
@@ -70,6 +71,16 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
     finally:
         if os.path.exists(raw_path):
             os.unlink(raw_path)
+
+
+def write_projection_bytes(path: Path, data: bytes) -> bool:
+    """Atomically replace stale generated content. Preserve unchanged timestamps."""
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError(f"refusing symlinked projection: {path}")
+    if path.is_file() and path.read_bytes() == data:
+        return False
+    atomic_write_bytes(path, data)
+    return True
 
 
 def atomic_write_text(path: Path, text: str) -> None:

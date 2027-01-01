@@ -12,6 +12,8 @@ from fep_formal.bridge import check_sources as check_sources
 from fep_formal.bridge import emit as emit
 from fep_formal.bridge import emit_certificate as emit_certificate
 from fep_formal.bridge import fingerprint as fingerprint
+from fep_formal.bridge import ontology_bindings as ontology_bindings
+from fep_formal.bridge import ontology_trace as ontology_trace
 from fep_formal.bridge import owner_roster as owner_roster
 from fep_formal.bridge import pin_sources as pin_sources
 from fep_formal.bridge import status as status
@@ -33,6 +35,8 @@ __all__ = [
     "emit",
     "emit_certificate",
     "fingerprint",
+    "ontology_bindings",
+    "ontology_trace",
     "owner_roster",
     "pin_sources",
     "status",

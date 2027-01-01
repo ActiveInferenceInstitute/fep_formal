@@ -18,9 +18,14 @@ flowchart TD
   C --> X[manifested formal kernel]
   E --> X
   X --> D[separate module-dependency projection]
+  X --> O[reviewed theorem and term bindings]
+  B[ontology and GNN vocabularies] --> O
+  O --> U[offline bridge lookup]
   X --> Q[declaration + axiom audit]
   X --> W[deterministic numerical witness dashboard]
 ```
+
+See [Growing the formal library](modular-growth.md) for a worked change plan, the boundaries between the graphs and a scale review.
 
 FEP_Formal's installable `fep_formal` namespace separates these responsibilities:
 

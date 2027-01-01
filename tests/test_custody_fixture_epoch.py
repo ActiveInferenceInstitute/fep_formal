@@ -20,6 +20,7 @@ from tests._support.lean435_migration import (
     historical_metadata_bytes,
 )
 from tests._support.release_lineage import custody_root, record_release_metadata
+from tests._support.series_review import SERIES_MODULES
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -139,6 +140,7 @@ def test_synthetic_epoch_uses_real_isolated_historical_validator(
         "compositions/h3_case_study_model_control.lean",
         "compositions/h3_case_study_path_information.lean",
         "compositions/h3_case_study_cost_feedback.lean",
+        *(f"compositions/{name}.lean" for name in SERIES_MODULES),
     }
     assert {
         name: current_by_resource[name] for name in old_by_resource

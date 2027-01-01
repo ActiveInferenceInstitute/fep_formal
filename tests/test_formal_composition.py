@@ -24,6 +24,7 @@ from fep_formal.formal import manifest as formal_manifest
 from tests._support.h2_r0_custody import validate_h2_r0_custody
 from tests._support.lake import lake_executable
 from tests._support.lean_runner import run_lake_lean_probe, run_lean_probe
+from tests._support.series_review import SERIES_MODULES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -169,6 +170,7 @@ def test_formal_module_manifest_is_the_single_explicit_resource_roster() -> None
         "compositions/h3_case_study_model_control.lean",
         "compositions/h3_case_study_path_information.lean",
         "compositions/h3_case_study_cost_feedback.lean",
+        *(f"compositions/{name}.lean" for name in SERIES_MODULES),
     )
     aggregate_resources = ("compositions/h3_case_study.lean", "composed.lean")
     resources = (
@@ -255,6 +257,7 @@ def test_formal_module_manifest_is_the_single_explicit_resource_roster() -> None
         "FEPComposed.H3CaseStudy",
         "FEPComposed.H3CaseStudy",
         "FEPComposed.H3CaseStudy",
+        *(namespace for namespace, _, _ in SERIES_MODULES.values()),
         None,
         None,
     )
@@ -450,6 +453,9 @@ def test_formal_projection_writer_and_drift_are_byte_exact(tmp_path: Path) -> No
         tmp_path / "lean" / "FepSketches" / module.resource for module in FORMAL_MODULES
     )
     assert formal_projection_drift(tmp_path) == ()
+    timestamps = {path: path.stat().st_mtime_ns for path in written}
+    assert write_formal_projections(tmp_path) == written
+    assert {path: path.stat().st_mtime_ns for path in written} == timestamps
 
     canonical = tmp_path / "src" / "fep_formal" / "formal" / FORMAL_MODULES[0].resource
     original = canonical.read_bytes()
@@ -465,6 +471,14 @@ def test_formal_projection_writer_and_drift_are_byte_exact(tmp_path: Path) -> No
 
     written[0].write_text("tampered\n", encoding="utf-8")
     assert formal_projection_drift(tmp_path) == (written[0],)
+    # Reject the alias before refreshing even the earlier stale projection.
+    last = written[-1]
+    moved = last.rename(tmp_path / "held.lean")
+    last.symlink_to(moved)
+    assert formal_projection_drift(tmp_path) == (written[0], last)
+    with pytest.raises(ValueError, match="symlinked projection"):
+        write_formal_projections(tmp_path)
+    assert written[0].read_text() == "tampered\n"
 
 
 def test_public_composition_aggregate_is_manifest_generated(tmp_path: Path) -> None:

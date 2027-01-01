@@ -11,6 +11,9 @@ surface; `lean/FepSketches/families/` is its generated projection.
   in the reviewed manifest order in the same change. An unregistered module is
   not validated.
 - Keys are `fep-NNN` IDs. Each ID appears in exactly one module.
+  Use the [catalog grammar](../schema.py) for every suffix. ASCII decimal
+  numbers 1 through 999 use three digits, then the suffix grows without
+  extra zeroes through 99999. Keep the same suffix in all Lean identifiers.
 - Each body declares exactly one namespace, `FEPNNN`, with one named
   `end FEPNNN`. It declares at least one theorem, and every theorem name starts
   with `fepNNN_`. Declarations are unique inside the body.

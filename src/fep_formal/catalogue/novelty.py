@@ -13,7 +13,8 @@ import yaml
 from fep_formal._paths import FepFormalError
 from fep_formal.lean_source import lean_code_without_comments
 
-_TOPIC_ID_RE = re.compile(r"^fep-(\d{3})$")
+from .schema import _TOPIC_ID_RE
+
 _BRIDGE_RE = re.compile(
     r"^FEPComposed\.[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*$"
 )
@@ -103,7 +104,8 @@ def load_formalism_novelty(
         raise NoveltyValidationError("formalism novelty schema_version must be 1")
 
     roster = tuple(roster_ids)
-    if not roster or len(roster) != len(set(roster)):
+    roster_set = set(roster)
+    if not roster or len(roster) != len(roster_set):
         raise NoveltyValidationError("catalog roster must be non-empty and unique")
     for index, topic_id in enumerate(roster, 1):
         if _topic_number(topic_id, "catalog roster ID") != index:
@@ -115,7 +117,7 @@ def load_formalism_novelty(
         raw, "baseline_last_id", "formalism novelty ledger"
     )
     baseline_number = _topic_number(baseline_last_id, "baseline_last_id")
-    if baseline_last_id not in roster:
+    if baseline_last_id not in roster_set:
         raise NoveltyValidationError("baseline_last_id must occur in the live roster")
     expected_ids = roster[baseline_number:]
 
@@ -157,7 +159,7 @@ def load_formalism_novelty(
             )
         for nearest in nearest_topics:
             nearest_number = _topic_number(nearest, f"{topic_id}.nearest_topics")
-            if nearest not in roster:
+            if nearest not in roster_set:
                 raise NoveltyValidationError(
                     f"{topic_id}: nearest topic {nearest} is absent from the roster"
                 )

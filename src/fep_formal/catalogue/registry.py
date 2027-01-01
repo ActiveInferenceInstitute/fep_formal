@@ -38,8 +38,8 @@ from .bodies import (
     variational_duality,
 )
 from .latex import build_theorem_latex, build_topic_latex_equations
+from .schema import _TOPIC_ID_RE, _topic_number
 
-_TOPIC_ID_RE = re.compile(r"^fep-(\d{3})$")
 _NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z][A-Za-z0-9_]*)\s*$", re.MULTILINE)
 _END_RE = re.compile(r"^\s*end\s+([A-Za-z][A-Za-z0-9_]*)\s*$", re.MULTILINE)
 _DECLARATION_RE = re.compile(
@@ -277,7 +277,7 @@ def build_body_registry(
                     )
                 qualified_declarations[qualified] = topic_id
             merged[topic_id] = body
-    ordered = dict(sorted(merged.items()))
+    ordered = {key: merged[key] for key in sorted(merged, key=_topic_number)}
     return MappingProxyType(ordered)
 
 
@@ -287,7 +287,8 @@ def validate_body_roster(bodies: Mapping[str, str], topic_ids: Sequence[str]) ->
     actual = tuple(bodies)
     if actual != expected:
         missing = tuple(topic_id for topic_id in expected if topic_id not in bodies)
-        extra = tuple(topic_id for topic_id in actual if topic_id not in expected)
+        expected_set = set(expected)
+        extra = tuple(topic_id for topic_id in actual if topic_id not in expected_set)
         raise RegistryValidationError(
             "body registry does not match the sealed roster: "
             f"missing={missing!r} extra={extra!r} order_matches={actual == expected}"

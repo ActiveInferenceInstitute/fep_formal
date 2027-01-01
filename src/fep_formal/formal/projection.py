@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fep_formal.lean_source import lean_module_source
+from fep_formal.output.fsutil import write_projection_bytes
 
 from .manifest import (
     FORMAL_MODULES,
@@ -53,14 +54,20 @@ def formal_aggregate_drift(project_root: Path) -> tuple[Path, ...]:
     """Return the canonical aggregate when it differs from its manifest."""
     path = _aggregate_path(Path(project_root))
     expected = render_formal_aggregate().encode("utf-8")
-    return () if path.is_file() and path.read_bytes() == expected else (path,)
+    return (
+        ()
+        if not path.is_symlink()
+        and not path.parent.is_symlink()
+        and path.is_file()
+        and path.read_bytes() == expected
+        else (path,)
+    )
 
 
 def write_formal_aggregate(project_root: Path) -> Path:
     """Materialize the canonical aggregate from the composition-leaf roster."""
     path = _aggregate_path(Path(project_root))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_formal_aggregate(), encoding="utf-8")
+    write_projection_bytes(path, render_formal_aggregate().encode("utf-8"))
     return path
 
 
@@ -84,12 +91,13 @@ def write_formal_projections(project_root: Path) -> tuple[Path, ...]:
     if drift:
         rendered = ", ".join(path.as_posix() for path in drift)
         raise ValueError(f"formal resource manifest is incomplete: {rendered}")
-    written: list[Path] = []
-    for source, target in formal_projection_pairs(project_root):
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(source.read_bytes())
-        written.append(target)
-    return tuple(written)
+    pairs = formal_projection_pairs(project_root)
+    for _, target in pairs:
+        if target.is_symlink() or target.parent.is_symlink():
+            raise ValueError(f"refusing symlinked projection: {target}")
+    for source, target in pairs:
+        write_projection_bytes(target, source.read_bytes())
+    return tuple(target for _, target in pairs)
 
 
 def formal_projection_drift(project_root: Path) -> tuple[Path, ...]:
@@ -100,6 +108,11 @@ def formal_projection_drift(project_root: Path) -> tuple[Path, ...]:
         target
         for source, target in formal_projection_pairs(root)
         if source.is_file()
-        and (not target.is_file() or target.read_bytes() != source.read_bytes())
+        and (
+            target.is_symlink()
+            or target.parent.is_symlink()
+            or not target.is_file()
+            or target.read_bytes() != source.read_bytes()
+        )
     )
     return (*manifest_drift, *projection_drift)

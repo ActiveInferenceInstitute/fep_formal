@@ -50,6 +50,91 @@ def test_partition_and_exact_source_preimages_are_static_only(current):
         assert source_epoch._sha(before) == pair["before_sha256"]
 
 
+def test_series_roster_and_aggregate_preserve_exact_prior_epoch():
+    formal = ROOT / "src/fep_formal/formal"
+    manifest = (formal / "manifest.py").read_bytes()
+    aggregate = (formal / "composed.lean").read_bytes()
+    earlier_manifest = source_epoch.before_portfolio_manifest(manifest)
+    earlier_aggregate = source_epoch.before_portfolio_aggregate(aggregate)
+    for live, earlier, inverse in (
+        (manifest, earlier_manifest, source_epoch.before_portfolio_manifest),
+        (aggregate, earlier_aggregate, source_epoch.before_portfolio_aggregate),
+    ):
+        assert b"portfolio_target" in live and b"portfolio_target" not in earlier
+        for changed in (
+            earlier,
+            live.replace(b"portfolio_target", b"unreviewed"),
+            live.replace(b"signed_market", b"changed_previous"),
+            live + b"\n",
+        ):
+            with pytest.raises(AssertionError):
+                inverse(changed)
+    assert source_epoch.predecessor_source(
+        ROOT, source_epoch.MANIFEST, manifest
+    ) == source_epoch.predecessor_source(ROOT, source_epoch.MANIFEST, earlier_manifest)
+    manifest, aggregate = earlier_manifest, earlier_aggregate
+    earlier_manifest = source_epoch.before_market_manifest(manifest)
+    earlier_aggregate = source_epoch.before_market_aggregate(aggregate)
+    for live, earlier, inverse in (
+        (manifest, earlier_manifest, source_epoch.before_market_manifest),
+        (aggregate, earlier_aggregate, source_epoch.before_market_aggregate),
+    ):
+        assert b"signed_market" in live and b"signed_market" not in earlier
+        for changed in (
+            earlier,
+            live.replace(b"signed_market", b"unreviewed"),
+            live.replace(b"sensor_limit", b"changed_previous"),
+            live + b"\n",
+        ):
+            with pytest.raises(AssertionError):
+                inverse(changed)
+    assert source_epoch.predecessor_source(
+        ROOT, source_epoch.MANIFEST, manifest
+    ) == source_epoch.predecessor_source(ROOT, source_epoch.MANIFEST, earlier_manifest)
+    manifest, aggregate = earlier_manifest, earlier_aggregate
+    earlier_manifest = source_epoch.before_belief_manifest(manifest)
+    earlier_aggregate = source_epoch.before_belief_aggregate(aggregate)
+    for live, earlier, inverse in (
+        (manifest, earlier_manifest, source_epoch.before_belief_manifest),
+        (aggregate, earlier_aggregate, source_epoch.before_belief_aggregate),
+    ):
+        assert b"sensor_limit" in live and b"sensor_limit" not in earlier
+        for changed in (
+            earlier,
+            live.replace(b"sensor_limit", b"unreviewed"),
+            live.replace(b"active_series", b"changed_previous"),
+            live + b"\n",
+        ):
+            with pytest.raises(AssertionError):
+                inverse(changed)
+    assert source_epoch.predecessor_source(
+        ROOT, source_epoch.MANIFEST, manifest
+    ) == source_epoch.predecessor_source(ROOT, source_epoch.MANIFEST, earlier_manifest)
+    manifest, aggregate = earlier_manifest, earlier_aggregate
+    prior = source_epoch.before_series_manifest(manifest)
+    prior_aggregate = source_epoch.before_series_aggregate(aggregate)
+    assert source_epoch.predecessor_source(
+        ROOT, source_epoch.MANIFEST, manifest
+    ) == source_epoch.predecessor_source(ROOT, source_epoch.MANIFEST, prior)
+    for live, earlier, inverse in (
+        (manifest, prior, source_epoch.before_series_manifest),
+        (aggregate, prior_aggregate, source_epoch.before_series_aggregate),
+    ):
+        assert b"active_series" in live and b"active_series" not in earlier
+        for changed in (
+            earlier,
+            live.replace(b"active_series", b"unreviewed"),
+            live.replace(b"h3_case_study_cost_feedback", b"changed_baseline"),
+            live + b"\n",
+        ):
+            with pytest.raises(AssertionError):
+                inverse(changed)
+    tampered = manifest.replace(b"vector_control", b"unreviewed")
+    assert not source_epoch.recognized_postimage(ROOT, source_epoch.MANIFEST, tampered)
+    with pytest.raises(AssertionError, match="unrecognized current source epoch"):
+        source_epoch.predecessor_source(ROOT, source_epoch.MANIFEST, tampered)
+
+
 @pytest.mark.parametrize(
     "leaf",
     [

@@ -4,7 +4,7 @@ Use `fep-formal` for all current commands. The package installs `fep-lean`
 as a deprecated alias during the
 [2.x compatibility period](../development/identity-migration.md).
 
-`methods` supports portable installed resources and numerical inputs without a checkout. The other
+`methods` and `bridge ontology` support portable installed resources without a checkout. The other
 substantive commands are source-checkout-bound and reject a
 `site-packages` ancestor or incomplete directory with a structured error. Use
 `fep-formal --project-root /path/to/fep_formal COMMAND` when the current process is
@@ -20,7 +20,7 @@ fep-formal dashboard   Generate or drift-check finite numerical witnesses.
 fep-formal run         Execute Hermes, Lean, and SQLite verification.
 fep-formal topic ID    Execute one topic in full mode.
 fep-formal report      Generate the offline catalogue report.
-fep-formal bridge      Inspect, pin, emit, certify, or verify GNN bridge custody.
+fep-formal bridge      Query ontology bindings or inspect, pin, emit, certify and verify GNN models.
 fep-formal status      Read-only evidence-currency report over existing checks.
 fep-formal methods     Analyze portable mathematical contracts and visualizations.
 fep-formal custody     Census, staged apply and guarded custody refresh.
@@ -43,8 +43,17 @@ JSON is unchanged. Parser errors remain exit 2; help remains exit 0.
 is unchanged. Direct Python setup and drift-check callers retain their default
 text behavior.
 
-`bridge` operates on an explicit sibling GNN checkout (`--gnn-root PATH` is
-required for every verb). The current bridge surface is contract v0.7;
+Use `bridge ontology` with zero or one of `--symbol NAME`, `--term-id ID`
+and `--label LABEL` to [look up annotations and theorems](../../specs/ontology-gnn/README.md).
+Add `--trace` to join the two reviews and include qualified Lean statements.
+For example, `fep-formal bridge ontology --trace --term-id term-risk`
+includes the methods review of outcome risk even though that term has
+no separate model crosswalk row.
+The optional `--ontology-root PATH` and `--gnn-root PATH` compare vocabulary
+owner bytes. Neither argument changes the packaged snapshot.
+
+All other bridge operations require an explicit `--gnn-root PATH`.
+The current model interchange contract is v0.7;
 `verify-document` was added in contract v0.5. `status` and
 `verify-certificate` are read-only; `verify-document` writes a receipt only
 with `--receipt PATH`. `pin` and `emit` write receipts; `certify` writes one
@@ -146,6 +155,7 @@ operation runs. Installed help remains available outside a checkout.
 | `status` | Checkout and existing evidence; optional `--gnn-root PATH` | Reads existing inputs; no dependency acquisition, test collection, compiler or provider process, or evidence repair | Static inspection on supported Python platforms | 0 means the report composed, including missing/stale/unverified sections. Inspect each finding and explicitly run its owning operation after reviewing the inputs. Omitting GNN leaves that side unverified; pin presence alone never compares an omitted checkout. |
 | `preflight` | Checkout plus full-mode tool/settings configuration | Read-only capability inspection, including bounded executable availability/version probes; no build, database creation, report or provider request | Platforms supported by the configured tools | 0 means capability checks report `ok`; 1 means a capability failed. Inspect its reason; use explicit `setup` only when acquisition is intended. Preflight success is no topic verification. |
 | `verify` | Checkout and built pinned Lean/Mathlib workspace; optional topic/area filters | Starts native Lean compilation with temporary probe files; `--receipt PATH` writes the requested receipt. No Hermes or full pipeline | Platforms supported by the pinned Lean workspace | 0 means every selected body passed the requested policy. Use `--fail-on-warnings` for publication and independently validate the receipt; a filtered run does not establish the full sealed roster. |
+| `bridge ontology` | Installed snapshot, optional explicit vocabulary roots and one exact selector | Read-only JSON lookup. No subprocess or network access. | Installed wheel or checkout | Unknown selectors or owner drift fail. A declared unresolved label is a valid result. |
 | `bridge status`, `bridge emit --check`, `bridge verify-certificate` | Explicit `--gnn-root PATH`, current source bindings and the verb's identified document/result/receipt inputs | Read-only source/projection or certificate comparison; no model, compiler or emitting subprocess | Static inspection with the named checkout's Python dependencies | 0 means the named check passed; stale/malformed custody or failed comparison returns nonzero. Review changed owners before any explicit re-pin. Numerical certificate agreement does not prove generated-runner execution. |
 | `bridge verify-document` | Explicit GNN checkout, `--document PATH` and built Lean workspace | Imports the named extraction route and starts a temporary native Lean probe; writes a receipt only when requested | Named GNN/Python and pinned Lean runtime | 0 means the selected route passed and the extracted Lean projection is well formed. Model-specific conformance and runner execution require separate evidence. |
 | `bridge audit-semantic` | Explicit `--gnn-root PATH` and `--results WITNESS.json` with a self-contained `gnn-semantic-witness-v2` receipt | Reads both live source-owner sets and replays the supported numerical quantities. Writes audit JSON when `--receipt PATH` is supplied. | Python with both named source checkouts | 0 means the audit passed. Inspect the per-quantity outcomes and evidence scope in the audit receipt. |

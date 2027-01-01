@@ -17,7 +17,9 @@ AREAS = frozenset(
     {"FEP", "ActiveInference", "BayesianMechanics", "InfoGeometry", "Thermodynamics"}
 )
 MATHLIB_STATUSES = frozenset({"real", "partial", "aspirational"})
-_TOPIC_ID_RE = re.compile(r"^fep-(\d{3})$")
+# Decimal IDs start at 001. The five-digit cap bounds even a standalone seal.
+_TOPIC_DIGITS = r"(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,4})"
+_TOPIC_ID_RE = re.compile(rf"^fep-({_TOPIC_DIGITS})$")
 _FAMILY_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 _DOCUMENT_FIELDS = frozenset({"schema_version", "roster", "families", "topics"})
 _ROSTER_FIELDS = frozenset({"first_id", "last_id"})
@@ -56,17 +58,18 @@ class RosterSeal:
     first_id: str
     last_id: str
 
-    @property
-    def topic_ids(self) -> tuple[str, ...]:
+    def _numbers(self) -> range:
         first = _topic_number(self.first_id, "roster.first_id")
         last = _topic_number(self.last_id, "roster.last_id")
-        if first < 1:
-            raise SemanticValidationError("roster.first_id must start at fep-001")
         if first > last:
             raise SemanticValidationError(
                 "roster.first_id must not follow roster.last_id"
             )
-        return tuple(f"fep-{index:03d}" for index in range(first, last + 1))
+        return range(first, last + 1)
+
+    @property
+    def topic_ids(self) -> tuple[str, ...]:
+        return tuple(f"fep-{index:03d}" for index in self._numbers())
 
     @property
     def sha256(self) -> str:
@@ -130,7 +133,7 @@ def _required_text(row: Mapping[str, Any], field: str, owner: str) -> str:
     return value.strip()
 
 
-def _topic_number(value: object, owner: str) -> int:
+def _topic_number(value: object, owner: str = "topic ID") -> int:
     if not isinstance(value, str) or (match := _TOPIC_ID_RE.fullmatch(value)) is None:
         raise SemanticValidationError(f"{owner} must be a canonical fep-NNN ID")
     return int(match.group(1))
@@ -182,7 +185,7 @@ def load_catalogue_metadata(
         first_id=_required_text(roster_raw, "first_id", "roster"),
         last_id=_required_text(roster_raw, "last_id", "roster"),
     )
-    topic_ids = roster.topic_ids
+    numbers = roster._numbers()
 
     raw_families = raw.get("families")
     if not isinstance(raw_families, list) or not raw_families:
@@ -203,8 +206,11 @@ def load_catalogue_metadata(
     rows = raw.get("topics")
     if not isinstance(rows, list):
         raise SemanticValidationError("catalog metadata topics must be a list")
-    ids = tuple(row.get("id") if isinstance(row, dict) else None for row in rows)
-    if ids != topic_ids:
+    # Reject a mismatched seal before generating IDs for any missing rows.
+    if len(rows) != len(numbers) or any(
+        not isinstance(row, dict) or row.get("id") != f"fep-{number:03d}"
+        for row, number in zip(rows, numbers, strict=True)
+    ):
         raise SemanticValidationError(
             "catalog metadata rows must exactly match the sealed roster in order"
         )

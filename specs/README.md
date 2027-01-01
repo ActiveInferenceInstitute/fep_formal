@@ -33,6 +33,35 @@ six-observation examples, direct Gaussian conditioning and a reference
 observer that omits motion. The study checks the local variance residuals
 on those records independently of the historical Q7 evidence.
 
+[When do two filters choose the same action?](filter-actions/README.md)
+bounds belief differences along observed time series and certifies greedy
+actions under feedback. A [three-state experiment](filter-actions/lab.html)
+shows why rare readings can preserve disagreement even as average regret falls.
+The study covers [irregular Gaussian observations](filter-actions/gaussian-actions.md),
+[multistep expected free energy](filter-actions/information-planning.md)
+and [optimal stopping](filter-actions/acquisition.md). Try the
+[sequential sensing experiment](filter-actions/sensing.html) to see why a
+second chance to read can change the first decision.
+
+[Carried portfolios](../docs/research/portfolio-control.md) extend the
+sensor model to a shared book with permanent impact. [Try two rates and
+one lag](filter-actions/portfolio.html) and compare the
+[historical scores](filter-actions/examples/PortfolioPanel.lean).
+
+[Market control](../docs/research/market-control.md) adds a proportional
+fee, a signed position, and a report receiver. [Compare sensing policies](filter-actions/market.html)
+or [replay a signed tape](filter-actions/signed_reports.py) with ephemeral keys.
+
+[Continuous belief control](../docs/research/belief-control.md) treats
+a nonlinear actuator, average cost and simultaneous vector prediction.
+[Follow a hidden bit](filter-actions/belief.html) through the filter and
+compare alternative controls.
+
+[Multivariate inference and control](../docs/research/active-series.md)
+connects correlated observations to vector predictions and continuous
+interventions. The [discounted experiment](filter-actions/discounted.html)
+compares one decision with replanning over an infinite horizon.
+
 [Robust policy margins](robust-policy-margins/README.md) gives the exact
 minimum expected loss gap throughout a total variation ball. A Lean proof
 and an [interactive example](robust-policy-margins/lab.html) show why two

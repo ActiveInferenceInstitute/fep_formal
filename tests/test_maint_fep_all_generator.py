@@ -240,3 +240,21 @@ def test_family_writer_preserves_foreign_or_symlinked_output(
         assert (foreign / shard.name).read_bytes() == expected
     else:
         assert foreign.read_bytes() == expected
+
+
+def test_family_writer_preserves_unchanged_timestamps(
+    tmp_path: Path, generator_module
+) -> None:
+    generator_module.write_aggregate(out_dir=tmp_path)
+    outputs = sorted(tmp_path.rglob("*.lean"))
+    original = {path: path.stat().st_mtime_ns for path in outputs}
+    shard = next(path for path in outputs if path.parent.name == "families")
+    data = shard.read_bytes()
+    shard.write_bytes(data + b"-- changed\n")
+    generator_module.write_aggregate(out_dir=tmp_path)
+    assert shard.read_bytes() == data
+    assert all(
+        path.stat().st_mtime_ns == stamp
+        for path, stamp in original.items()
+        if path != shard
+    )

@@ -56,6 +56,7 @@ from tests._support.lean_module_contract import (
     proof_performance_theorem_extension,
 )
 from tests._support.resolution_review import RESOLUTION_OWNERS, before_resolution
+from tests._support.series_review import SERIES_MODULES, series_extension
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -221,6 +222,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
     math_extension = finite_math_extension(declarations)
     feedback = feedback_extension(before_resolution(declarations))
     assert math_extension.isdisjoint(feedback)
+    series = series_extension(declarations)
     landauer_extension = theorem_extension(declarations)
     kernel_action_extension = gaussian_kernel_action_theorem_extension(declarations)
     for selected in sorted(kernel_action_extension):
@@ -312,6 +314,7 @@ def test_exact_statement_analysis_preserves_all_reviewed_contracts(packaged):
             - math_extension
             - feedback
             - RESOLUTION_OWNERS.keys()
+            - series
             - {factorized_vector_law}
         )
         == 2196
@@ -1733,3 +1736,129 @@ def test_installed_query_reuses_model_and_rechecks_binding(
     else:
         assert load_packaged_formalism_query() is packaged
     assert calls == [True] and dict(os.environ) == before
+
+
+def test_series_review_rejects_ownership_and_signature_drift(packaged):
+    declarations = packaged.as_dict()["theorem_analysis"]["declarations"]
+    series = series_extension(declarations)
+    assert len(series) == 151 + 204 + 128 + 152
+    for namespace, names, _ in SERIES_MODULES.values():
+        name = f"{namespace}.{names[0]}"
+        assert name in series
+        changed = dict(declarations)
+        original = changed.pop(name)
+        with pytest.raises(AssertionError):
+            series_extension(changed)
+        for substitution in (
+            {"source_owner": "unreviewed.lean"},
+            {"namespace": "FEPComposed.Unreviewed"},
+            {"qualified_name": name + "_unreviewed"},
+            {"statement_sha256": "0" * 64},
+            {
+                "statement": "altered statement",
+                "statement_sha256": hashlib.sha256(b"altered statement").hexdigest(),
+            },
+            {"namespace_variable_context": ["variable (extra : True)"]},
+        ):
+            changed[name] = {**original, **substitution}
+            with pytest.raises(AssertionError):
+                series_extension(changed)
+        extra = name + "_unreviewed"
+        for owner in (original["source_owner"], "unreviewed.lean"):
+            with pytest.raises(AssertionError):
+                series_extension(
+                    {
+                        **declarations,
+                        extra: {
+                            **original,
+                            "qualified_name": extra,
+                            "source_owner": owner,
+                        },
+                    }
+                )
+
+
+def test_ordered_context_tracks_closing_scopes_and_keeps_exact_offsets():
+    source = """public import Core.One
+meta import Core.Two
+/- include ignored
+import Masked -/
+namespace Outer.Inner
+variable (α : Type)
+section Nested
+variable {x :
+  α} (h : x = x)
+include h
+@[simp]
+theorem first : x = x := by exact h
+omit h
+theorem second : True := by trivial
+end Nested
+theorem third : True := by trivial
+end Inner
+theorem last : True := by trivial
+"""
+    rows = model_module._theorem_sources(source, "scope.lean", shared_context=True)
+    first, second, third, last = rows.values()
+    assert [row["source_line"] for row in rows.values()] == [12, 14, 16, 18]
+    assert first["namespace_variable_context"] == [
+        "(α : Type)",
+        "{x :\n  α} (h : x = x)",
+    ]
+    assert second["namespace_variable_context"] == first["namespace_variable_context"]
+    assert third["namespace_variable_context"] == ["(α : Type)"]
+    assert last["namespace_variable_context"] == []
+    assert last["qualified_name"] == "last"
+    assert first["proof_source"] == "by exact h"
+    assert [v["source"] for v in first["preceding_scope_directives"]] == ["include h"]
+    assert [v["source"] for v in second["preceding_scope_directives"]] == [
+        "include h",
+        "omit h",
+    ]
+    for row in rows.values():
+        assert row["import_context"] == ["Core.One", "Core.Two"]
+    first["preceding_scope_directives"][0]["source"] = "changed"
+    assert second["preceding_scope_directives"][0]["source"] == "include h"
+
+
+def test_many_headers_share_one_mask_and_one_variable_scan(monkeypatch):
+    """Guard the amount of repeated parsing independently of host speed."""
+    source = (
+        "section\nvariable (x : Nat)\n"
+        + "".join(f"theorem t{i} : x = x := by rfl\n" for i in range(120))
+        + "end\n"
+    )
+    masks = []
+    variables = []
+    header = model_module._theorem_header_in_mask
+    groups = model_module._variable_groups
+
+    def observe_header(masked, start):
+        masks.append(masked)
+        return header(masked, start)
+
+    def observe_group(value):
+        variables.append(value)
+        return groups(value)
+
+    monkeypatch.setattr(model_module, "_theorem_header_in_mask", observe_header)
+    monkeypatch.setattr(model_module, "_variable_groups", observe_group)
+    rows = model_module._theorem_sources(source, "width.lean", shared_context=True)
+    assert len(rows) == len(masks) == 120
+    assert all(
+        row["namespace_variable_context"] == ["(x : Nat)"] for row in rows.values()
+    )
+    assert all(mask is masks[0] for mask in masks)
+    assert variables == ["(x : Nat)"]
+
+
+@pytest.mark.parametrize("modifier", ["noncomputable", "private", "partial"])
+def test_long_blank_prefix_respects_modifier_word_boundaries(modifier):
+    padding = "\n" * 512 + " " * 48
+    theorem = "theorem name : True := by trivial"
+    with pytest.raises(PositioningError, match="unsupported multiline"):
+        model_module._theorem_sources(modifier + padding + theorem, "modifier.lean")
+    rows = model_module._theorem_sources(
+        "α" + modifier + padding + theorem, "prefix.lean"
+    )
+    assert rows["name"]["statement"] == "theorem name : True"

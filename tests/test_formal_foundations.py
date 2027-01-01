@@ -30,6 +30,7 @@ from tests._support.lean_module_contract import (
     primary_alignment_review,
 )
 from tests._support.resolution_review import RESOLUTION_OWNERS
+from tests._support.series_review import SERIES_MODULES, SERIES_OWNERS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -153,6 +154,7 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         name for name in owners if name.startswith("FEPComposed.H3CaseStudy.")
     } == set(relocations)
     assert {name: owners[name] for name in AGENCY_OWNERS} == AGENCY_OWNERS
+    assert {name: owners[name] for name in SERIES_OWNERS} == SERIES_OWNERS
     historical_owners = dict(owners)
     for name, move in relocations.items():
         current_module = (
@@ -267,6 +269,10 @@ def test_formal_kernel_has_exact_manifested_declaration_closure() -> None:
         "FepSketches.law_weighted_split": 7,
         "FepSketches.h3_reference_model": 53,
         "FepSketches.compositions.h3_case_study": 93,
+        **{
+            f"FepSketches.compositions.{key}": len(names)
+            for key, (_, names, _) in SERIES_MODULES.items()
+        },
     }
 
 

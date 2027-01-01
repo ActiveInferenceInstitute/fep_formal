@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is another reading worth the price? · FEP_Formal</title>
+<style>
+:root {
+  --paper:#f8f7f1; --ink:#172f34; --muted:#506366; --rule:#c5ceca;
+  --teal:#006e61; --rust:#a63e13; --wash:#e4efea; --panel:#fffefa
+}
+* { box-sizing:border-box }
+body {
+  margin:auto; max-width:1160px; padding:28px 4%;
+  font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  color:var(--ink); background:var(--paper)
+}
+header,.line,.legend { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+header,.line { justify-content:space-between }
+header { border-bottom:1px solid; padding-bottom:13px }
+header,.eyebrow { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em }
+h1,h2,h3,.formula { font-family:Georgia,serif; font-weight:400; line-height:1.1 }
+h1 { font-size:clamp(36px,5vw,62px); letter-spacing:-.04em; margin:26px 0 12px }
+h2 { font-size:25px; margin:0 0 8px }
+h3 { font-size:22px; margin:0 }
+.explain h3 { font-size:20px; margin:16px 0 6px }
+p { margin:0 0 12px }
+.intro { max-width:88ch; font-size:17px }
+.note,figcaption,small { font-size:14px; color:var(--muted) }
+.study { display:grid; grid-template-columns:260px minmax(0,1fr); gap:32px; margin:22px 0 }
+.controls { border-block:1px solid var(--rule); padding:16px 0; min-width:0 }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:11px 0 18px }
+button,input { font:inherit; color:inherit; accent-color:var(--teal) }
+button {
+  background:var(--panel); border:1px solid #96a8a6; border-radius:6px;
+  padding:7px 8px; font-size:14px; min-height:41px; cursor:pointer
+}
+button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+button:hover { border-color:var(--ink) }
+:focus-visible { outline:3px solid #276ad0; outline-offset:3px }
+label,.line,summary,dt { font-size:14px; font-weight:600 }
+input { width:100%; margin:0 0 9px; min-height:32px; cursor:pointer }
+.teal,output { color:var(--teal) }
+.rust { color:var(--rust) }
+output { font-size:18px; font-weight:650 }
+figure { margin:0; min-width:0 }
+.legend { gap:16px; font-size:13px; margin:0 0 4px }
+.legend span::before { content:""; display:inline-block; width:13px; height:10px; margin-right:5px }
+.stop::before { background:#dce3de }
+.buy::before { background:var(--teal) }
+.tie::before { background:#da732a }
+svg { width:100%; height:300px; display:block; font:12px system-ui,sans-serif; cursor:crosshair }
+svg text { fill:var(--muted) }
+dl { margin:0 }
+.metrics { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:12px; margin:0 0 12px }
+.metrics div { padding:9px 0; border-top:1px solid var(--rule) }
+dd { margin:0; font-size:clamp(20px,2.2vw,27px); font-weight:600; letter-spacing:-.03em }
+.explain { background:var(--wash); padding:16px 20px; border-left:4px solid var(--teal); margin:14px 0 22px }
+.explain p:last-child { margin:0 }
+.branches[hidden] { display:none }
+.branches { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:12px 0 }
+article { background:var(--panel); border-top:2px solid var(--teal); padding:15px 18px }
+article .line { margin-bottom:8px }
+article dl div { display:flex; align-items:baseline; justify-content:space-between; gap:8px }
+article dd { font-size:17px }
+article dt { color:var(--muted); font-weight:400 }
+details { padding:15px 0; border-block:1px solid var(--rule); margin:22px 0 }
+summary { cursor:pointer }
+details p { max-width:85ch; margin:12px 0 0 }
+.formula { font-size:19px; line-height:1.65 }
+@media(max-width:850px) {
+  body { padding:18px 4% } .study { grid-template-columns:1fr; gap:16px }
+  .controls { display:grid; grid-template-columns:1fr 1fr; column-gap:20px }
+  .presets,.controls small { grid-column:1/-1 } .choices { grid-template-columns:repeat(4,1fr) }
+}
+@media(max-width:620px) {
+  header { font-size:10px } .choices { grid-template-columns:1fr 1fr }
+  .controls { column-gap:12px } .line { gap:2px } output { font-size:16px }
+  .line label { font-size:13px } .intro { font-size:16px }
+  .branches { grid-template-columns:1fr } .metrics { display:block }
+  .metrics div { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 0 }
+}
+</style>
+</head>
+<body>
+<header><span class="teal">FEP_Formal &nbsp; / &nbsp; Time series</span><span>Sequential decisions</span></header>
+<main>
+<h1>Is another reading worth the price?</h1>
+<p class="intro">A hidden bit stays fixed. Guess it now or pay to read a noisy sensor. A wrong guess costs one. You can stop after any report. Sometimes the chance to read twice makes the first reading worth buying.</p>
+<noscript>Enable JavaScript to explore the decision map. In the initial example a single reading is too expensive, but the option of a second reading reduces the optimal cost from 0.25 to 0.225.</noscript>
+<section class="study" aria-label="Sequential sensing experiment">
+  <div class="controls">
+    <div class="presets">
+      <div class="eyebrow teal">Try a decision</div>
+      <div class="choices" role="group" aria-label="Experiment presets">
+        <button data-case="25,75,50,2">Two chances</button>
+        <button data-case="50,75,250,1">Exact tie</button>
+        <button data-case="50,65,15,10">Long search</button>
+        <button data-case="10,90,150,5">Stop early</button>
+      </div>
+    </div>
+    <div>
+      <div class="line"><label for="b">Prior P(bit = 1)</label><output id="prior" for="b"></output></div>
+      <input id="b" type="range" min="0" max="100" value="25">
+    </div>
+    <div>
+      <div class="line"><label for="p">Accuracy</label><output id="accuracy" for="p"></output></div>
+      <input id="p" type="range" min="51" max="99" value="75">
+    </div>
+    <div>
+      <div class="line"><label for="c">Price per reading</label><output id="fee" for="c"></output></div>
+      <input id="c" type="range" min="0" max="500" step="5" value="50">
+    </div>
+    <div>
+      <div class="line"><label for="n">Readings available</label><output id="budget" for="n"></output></div>
+      <input id="n" type="range" min="0" max="10" value="2">
+    </div>
+    <small>Accuracy is the probability of reporting the correct bit. Readings are independent given that bit. At a tie we stop to save a reading.</small>
+  </div>
+  <figure>
+    <dl class="metrics" aria-live="polite" aria-atomic="true">
+      <div class="teal"><dt>Best first move</dt><dd id="choice"></dd></div>
+      <div><dt>Expected cost</dt><dd id="cost"></dd></div>
+      <div class="rust"><dt>Mean readings</dt><dd id="count"></dd></div>
+    </dl>
+    <h2>Where does it pay to read?</h2>
+    <div class="legend"><span class="stop">Stop</span><span class="buy">Read</span><span class="tie">Tie</span></div>
+    <svg id="map" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">First move by prior probability and number of readings available</title>
+      <desc id="map-desc"></desc>
+      <g id="grid"></g>
+    </svg>
+    <figcaption id="summary"></figcaption>
+  </figure>
+</section>
+<section class="explain">
+  <h2 id="comparison"></h2>
+  <p id="reason"></p>
+  <h3>Could more time change the first move?</h3>
+  <p id="future" aria-live="polite"></p>
+</section>
+<section aria-labelledby="next">
+  <h2 id="next">What happens if you buy one reading?</h2>
+  <p class="note" id="remaining"></p>
+  <div class="branches" id="branches"></div>
+  <p id="equation" class="note"></p>
+</section>
+<details>
+  <summary>How the decision is computed</summary>
+  <p>Let b be the probability of one, p the accuracy and c the price.
+  With no readings left, guess the likelier bit and pay expected loss S(b) = min(b, 1 − b).
+  A report of one has probability z = bp + (1 − b)(1 − p). It moves the belief to
+  b₁ = bp/z. A report of zero moves it to b₀ = b(1 − p)/(1 − z).</p>
+  <p class="formula">V₀(b) = S(b)<br>
+  Vₙ(b) = min { S(b), c + (1 − z) Vₙ₋₁(b₀) + z Vₙ₋₁(b₁) }</p>
+  <p>After each purchase the rule is applied again with one fewer reading available.
+  Expected cost includes fees and the probability of a wrong final guess.
+  The average reading count includes early stops. At equal costs we stop. At a 50% belief either guess is optimal.
+  The chart evaluates every percentage point of the prior. The computation compares integer costs exactly on the slider grid and rounds only the displayed numbers.</p>
+  <p>For the longer horizon test, a strict gain from reading persists at every larger budget.
+  If c ≥ p − ½, guessing remains optimal at every budget for all priors. A fee of at least S(b) also suffices at this prior.
+  Otherwise write B for the cost of buying first with n readings available. For n ≥ 1, no later budget can
+  reduce that cost below either of these bounds.</p>
+  <p class="formula">(c + 2c(n − 1) B) / (1 + 2c(n − 1))<br>
+  B − √(b(1 − b)) (2√(p(1 − p)))ⁿ</p>
+  <p>The first bound uses the fee already paid. The second uses the overlap of the two report distributions.
+  If either lower bound reaches S(b), guessing now remains optimal. An inconclusive test gives no prediction.</p>
+</details>
+</main>
+<script id="model">
+// Inputs are integer percentages and a price in thousandths of a mistake.
+// Unnormalized branch weights retain a common denominator at each depth.
+function plan(b, p, fee, n) {
+  if (![b, p, fee, n].every(Number.isInteger) || b < 0 || b > 100 ||
+      p <= 50 || p >= 100 || fee < 0 || fee > 500 || n < 0 || n > 10)
+    throw new RangeError("Invalid prior, sensor, price or horizon");
+  const hit = BigInt(p), miss = 100n - hit, price = BigInt(fee);
+  const cache = new Map();
+  function visit(zero, one, left, ones) {
+    // Equal report counts at equal depth give identical joint masses.
+    const key = 11 * left + ones;
+    if (cache.has(key)) return cache.get(key);
+    const mass = (zero + one) * 100n ** BigInt(left);
+    const stop = 1000n * (zero < one ? zero : one) * 100n ** BigInt(left);
+    let sense = null, cost = stop, count = 0n, move = "Stop", children = [];
+    if (left) {
+      const low = visit(zero * hit, one * miss, left - 1, ones);
+      const high = visit(zero * miss, one * hit, left - 1, ones + 1);
+      children = [low, high];
+      sense = price * mass + low.cost + high.cost;
+      if (sense === stop) move = "Tie";
+      if (sense < stop) {
+        move = "Read";
+        cost = sense;
+        count = mass + low.count + high.count;
+      }
+    }
+    const row = {mass, stop, sense, cost, count, move, children, zero, one};
+    cache.set(key, row);
+    return row;
+  }
+  const root = visit(BigInt(100 - b), BigInt(b), n, 0);
+  function view(row) {
+    const priceOf = x => Number(x) / Number(1000n * row.mass);
+    const guess = row.zero === row.one ? "either" : row.zero > row.one ? "0" : "1";
+    return {
+      move: row.move, guess, cost: priceOf(row.cost), stop: priceOf(row.stop),
+      sense: row.sense === null ? null : priceOf(row.sense),
+      count: Number(row.count) / Number(row.mass),
+      belief: Number(row.one) / Number(row.one + row.zero),
+      probability: Number(row.mass) / Number(root.mass)
+    };
+  }
+  // Compare the forced-purchase bounds in integer units of 1/(1000*mass).
+  // Squaring the overlap test is safe only with a nonnegative difference.
+  let future = "unknown";
+  if (root.move === "Read") future = "read";
+  else if (fee >= 10 * (p - 50) || price * root.mass >= root.stop) future = "stop";
+  else if (n) {
+    const diff = root.sense - root.stop;
+    const feePass = 1000n * (price * root.mass - root.stop) +
+      2n * price * BigInt(n - 1) * diff >= 0n;
+    const overlap = 1000000n * BigInt(b * (100 - b)) *
+      BigInt(4 * p * (100 - p)) ** BigInt(n);
+    if (feePass || (diff >= 0n && diff ** 2n >= overlap)) future = "stop";
+  }
+  return {...view(root), branches: root.children.map(view), future};
+}
+</script>
+<script>
+const el = id => document.getElementById(id);
+const fmt = x => x > 0 && x < 0.000001 ? x.toExponential(2) : Number(x.toFixed(6)).toString();
+const percent = x => fmt(100 * x) + "%";
+const decision = r => r.move === "Read" ? "Read" :
+  (r.move === "Tie" ? "Tie · " : "") + "Guess " + r.guess;
+const ids = ["b", "p", "c", "n"];
+const geometry = () => ({left:44, width:Math.max(80, el("map").clientWidth - 114), top:25, pitch:21});
+let samples, previous;
+function draw(b, p, fee, n) {
+  if (previous !== p + "," + fee) {
+    samples = Array.from({length:11}, (_, k) =>
+      Array.from({length:101}, (_, x) => plan(x, p, fee, k).move));
+    previous = p + "," + fee;
+  }
+  const {left, width, top, pitch} = geometry();
+  const x = i => left + width * i / 101;
+  const text = (a, y, s, anchor = "middle") =>
+    '<text x="' + a + '" y="' + y + '" text-anchor="' + anchor + '">' + s + '</text>';
+  let svg = text(1, 15, "Left", "start") + text(x(101)+9, 15, "Cost", "start");
+  for (let k = 0; k <= 10; k++) {
+    const row = samples[k], y = top + pitch * k;
+    svg += text(left - 16, y + 12, k, "end");
+    for (let i = 0; i <= 100;) {
+      let j = i + 1;
+      while (row[j] === row[i]) j++;
+      const color = {Read:"var(--teal)", Stop:"#dce3de", Tie:"#da732a"}[row[i]];
+      svg += '<rect x="' + x(i) + '" y="' + y + '" width="' + (x(j)-x(i)) +
+        '" height="16" fill="' + color + '"/>';
+      i = j;
+    }
+    svg += text(x(101)+9, y + 12, plan(b, p, fee, k).cost.toFixed(4), "start");
+    if (k === n) svg += '<rect x="' + (left-3) + '" y="' + (y-2) + '" width="' + (width+6) +
+      '" height="20" fill="none" stroke="var(--ink)" stroke-width="1.8"/>';
+  }
+  const cx = x(b + .5), cy = top + n * pitch + 8;
+  svg += '<path fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3" d="M' +
+    cx + ' ' + (top - 6) + 'V255"/><circle cx="' + cx + '" cy="' + cy +
+    '" r="5" stroke="white" stroke-width="2" fill="var(--ink)"/>';
+  for (const t of [0,25,50,75,100]) svg += text(x(t + .5), 272, t + "%");
+  svg += text(left + width/2, 294, "Prior probability of one");
+  el("grid").innerHTML = svg;
+  const region = move => {
+    const first = samples[n].indexOf(move), last = samples[n].lastIndexOf(move);
+    return first < 0 ? "none" : first === last ? first + "%" : first + "% to " + last + "%";
+  };
+  const ties = samples[n].flatMap((m,i) => m === "Tie" ? [i] : []);
+  const range = region("Read");
+  const desc = n === 0 ? "No readings left. Stop for every prior." :
+    (range === "none" ? "Reading is never strictly better" :
+      "Read for priors from " + range + " on the 1% grid") +
+    (ties.length ? ". Tied at " + (ties.length > 4 ? ties.length + " grid points" :
+      ties.map(i => i + "%").join(" and ")) : "") + ".";
+  el("map-desc").textContent = desc;
+  el("summary").textContent = desc + " Costs use your prior. Select a row and prior on the chart or use the sliders.";
+}
+function render() {
+  const [b,p,fee,n] = ids.map(id => el(id).valueAsNumber);
+  const values = [b+"%",p+"%",(fee/1000).toFixed(3),String(n)];
+  ids.forEach((id,i) => {
+    el(["prior","accuracy","fee","budget"][i]).value = values[i];
+    el(id).setAttribute("aria-valuetext",values[i]);
+  });
+  document.querySelectorAll("[data-case]").forEach(button =>
+    button.setAttribute("aria-pressed",button.dataset.case === [b,p,fee,n].join(",")));
+  const r = plan(b,p,fee,n), single = plan(b,p,fee,1);
+  el("choice").textContent = decision(r);
+  el("cost").textContent = fmt(r.cost);
+  el("count").textContent = fmt(r.count);
+  draw(b,p,fee,n);
+  el("comparison").textContent = "One reading available · " + decision(single);
+  el("reason").textContent = "With one chance, buying costs " + fmt(single.sense) +
+    " including error, against " + fmt(r.stop) + " to stop now. " +
+    (n === 0 ? "The current budget requires an immediate guess." :
+      "With " + n + (n === 1 ? " chance" : " chances") + ", buying first costs " + fmt(r.sense) +
+      (r.move === "Tie" ? ". Either move minimizes cost." : r.move === "Read" ?
+       ", saving " + fmt(r.stop - r.sense) + " over stopping." : ". Stopping costs less."));
+  const verdict = {
+    read:"Reading first beats guessing now for every larger budget.",
+    stop:"Guessing now stays optimal for every larger budget. Another move may tie.",
+    unknown:"This budget does not settle the choice at larger budgets. Try another row."
+  };
+  const paired = (b === 25 || b === 75) && p === 75 && fee === 50;
+  el("future").textContent = verdict[r.future] + (paired ?
+    " Here each extra pair of readings cuts the gap to the limiting cost of 0.21 by 62.5%." : "");
+  el("remaining").textContent = n ? "After this purchase, " + (n-1) +
+    (n === 2 ? " reading remains." : " readings remain.") + " The choices below minimize the remaining cost." :
+    "No readings remain. Guess now, or increase the budget to compare the two reports.";
+  el("branches").hidden = !n;
+  el("branches").innerHTML = r.branches.map((s,i) =>
+    '<article><div class="line"><h3>Report ' + i + '</h3><span class="teal">' + percent(s.probability) +
+    ' chance</span></div><dl><div><dt>Posterior P(bit = 1)</dt><dd>' + percent(s.belief) +
+    '</dd></div><div><dt>Next move</dt><dd>' + decision(s) +
+    '</dd></div><div><dt>Remaining cost</dt><dd>' + fmt(s.cost) + '</dd></div></dl></article>').join("");
+  el("equation").textContent = n ? "Cost of reading first ≈ " + fmt(fee/1000) + " + " +
+    r.branches.map(s => percent(s.probability) + " × " + fmt(s.cost)).join(" + ") + " = " + fmt(r.sense) + "." : "";
+}
+document.querySelectorAll("input").forEach(input => input.addEventListener("input",render));
+document.querySelectorAll("[data-case]").forEach(button => button.addEventListener("click",() => {
+  button.dataset.case.split(",").forEach((v,i) => el(ids[i]).value = v);
+  render();
+}));
+el("map").addEventListener("click",event => {
+  const {left,width,top,pitch} = geometry(), rect = el("map").getBoundingClientRect();
+  const x = event.clientX - rect.left - left, y = event.clientY - rect.top - top;
+  if (x < 0 || x >= width || y < 0 || y >= 11*pitch) return;
+  el("b").value = Math.floor(x*101/width);
+  el("n").value = Math.floor(y/pitch);
+  render();
+});
+window.addEventListener("resize",render);
+render();
+</script>
+</body>
+</html>

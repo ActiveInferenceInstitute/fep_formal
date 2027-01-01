@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do fees erase an edge? · FEP_Formal</title>
+<style>
+:root {
+  --ink:#122e32; --mute:#486168; --sea:#00695d; --rust:#a74016; --wash:#dfeee7;
+  --paper:#f7f6ef; --line:#c5d2ce; --card:#fffefa; --sand:#faeadf
+}
+* {box-sizing:border-box}
+body {max-width:1250px;margin:auto;padding:30px 4% 44px;background:var(--paper);color:var(--ink);
+  font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,label,.tools,.key,footer {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,.cap {font-size:.74rem;font-weight:740;text-transform:uppercase;letter-spacing:.12em;color:var(--sea)}
+header {border-bottom:1px solid var(--ink);padding-bottom:13px}
+h1,h2 {margin:.45em 0 .25em;font:500 clamp(2.6rem,5vw,4.15rem)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2 {font-size:1.95rem;margin:.14em 0 .36em}
+h3 {font-size:1.07rem;margin:.2em 0}
+p {margin:8px 0}
+.lede {max-width:79ch;font-size:1.08rem;color:var(--mute);margin:0 0 23px}
+.hero,.pair,.stats,.choices,.fields {display:grid;gap:16px;grid-template-columns:minmax(272px,1fr) minmax(0,2fr)}
+.pair,.choices {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair {margin-block:16px}
+article,aside {min-width:0;background:var(--card);border:1px solid var(--line);padding:22px;border-radius:15px}
+aside {background:#edf2eb}
+label,summary {font-weight:650}
+label {margin-top:17px}
+output,.sea {color:var(--sea)}
+.rust {color:var(--rust)}
+input[type=range] {display:block;width:100%;min-height:24px;margin:5px 0;accent-color:var(--sea);cursor:pointer}
+input[type=range]:disabled {cursor:default}
+.toggle {justify-content:flex-start;font-size:.92rem;gap:9px;cursor:pointer;margin:12px 0 6px}
+input[type=checkbox] {width:19px;height:19px;accent-color:var(--sea);margin:0}
+small,.hint,footer {font-size:.86rem;line-height:1.48;color:var(--mute)}
+small {display:block}
+a {color:var(--sea);text-underline-offset:3px}
+button,select,input[type=number] {font:600 .87rem system-ui;cursor:pointer;background:var(--card);color:var(--sea);
+  border:1px solid var(--sea);border-radius:22px;padding:9px 13px;min-height:40px}
+button:hover,button[aria-pressed=true] {background:var(--sea);color:white}
+:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+.tools,.key,footer {justify-content:flex-start;gap:8px;margin-top:15px}
+.tools.tight {margin-top:0}
+.tools.tight button {padding:6px 11px;font-size:.8rem;min-height:36px}
+.key {gap:18px;font-size:.85rem;font-weight:670;margin:9px 0}
+.note {padding:12px 14px;background:var(--wash);border-radius:8px;font-size:.93rem;margin-top:14px}
+.stats {grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 8px;gap:0}
+.stats div {padding-left:16px;border-left:1px solid var(--line)}
+.stats div:first-child {padding:0;border:none}
+.stats span {font-size:.83rem;color:var(--mute);display:block}
+.stats strong {display:block;color:var(--sea);font:500 clamp(1.6rem,3vw,2.55rem)/1.22 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+#regret {color:var(--rust)}
+svg {display:block;width:100%;margin:10px 0}
+.strip {height:13px;position:relative;background:linear-gradient(to right,#db9e81,#93c6b7);margin:18px 6px 4px;border-radius:20px}
+#band {background:#fffefa;position:absolute;height:100%;border-inline:1px solid var(--mute)}
+#pin {position:absolute;top:-2px;width:17px;height:17px;background:var(--ink);border:2px solid white;border-radius:50%;transform:translateX(-50%)}
+table {border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}
+th,td {text-align:right;border-bottom:1px solid var(--line);padding:8px 2px}
+th {font-size:.84rem;font-weight:660}
+th:first-child,td:first-child {text-align:left}
+tfoot {font-weight:660;color:var(--sea)}
+dl {margin:10px 0}
+dl div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+dd {font-weight:660;color:var(--sea);margin:0;text-align:right;white-space:nowrap}
+#gate {background:#fffaf5}
+.fields {grid-template-columns:1fr 1fr;gap:10px}
+.fields label {font-size:.88rem;display:block}
+select,input[type=number] {display:block;width:100%;min-width:0;margin-top:6px;border-radius:8px;padding-inline:9px}
+input[type=number] {cursor:text}
+.choices {gap:12px;margin:14px 0}
+.choices button {border-radius:10px;text-align:left;padding:12px;line-height:1.55}
+#zero {border-color:var(--rust);color:var(--rust)}
+#zero:hover {background:var(--rust);color:white}
+.choices b,.choices span {display:block;font-size:1rem}
+.choices small {color:inherit}
+#status[data-rejected=true] {background:var(--sand);color:#87300c}
+#log {margin-top:16px}
+#history {margin-top:8px}
+#pricing {margin:16px 0}
+#pricing .pair {grid-template-columns:minmax(230px,1fr) minmax(0,2fr)}
+#pricing label {margin:0}
+#pricing .note {margin:0}
+#pricing .tools {margin-bottom:17px}
+#pricing .key {justify-content:center}
+#conclusion[data-state=open] {background:#eeeee8}
+#conclusion[data-state=strict] {background:var(--sand);color:#87300c}
+details {padding:14px 0;border-block:1px solid var(--line);margin-top:16px}
+details p {max-width:85ch}
+summary {cursor:pointer}
+footer {gap:6px 18px}
+@media(max-width:900px){
+  .hero,.pair,#pricing .pair {grid-template-columns:minmax(0,1fr)}
+  article,aside {padding:18px}
+}
+@media(max-width:550px){
+  body {padding:17px 3% 32px}
+  header {gap:3px;font-size:.67rem}
+  h1 {font-size:2.35rem}
+  h2 {font-size:1.55rem}
+  .lede {font-size:1rem}
+  article,aside {padding:14px}
+  .stats div {padding-left:7px}
+  .stats strong {font-size:clamp(1.08rem,5.3vw,1.65rem)}
+  .stats span {font-size:.72rem}
+  .choices {gap:7px}
+  .choices button {padding:9px}
+  .choices b,.choices span {font-size:.93rem}
+  dl,.choices small {font-size:.84rem}
+  .tools button,.tools.tight button,select,input[type=number] {min-height:44px}
+  table,th {font-size:.78rem}
+  th,td {padding:7px 1px}
+  #log table,#log th {font-size:.73rem}
+  .key {gap:5px 12px;font-size:.8rem}
+}
+@media(max-width:370px){
+  article,aside {padding:11px}
+  .fields {grid-template-columns:minmax(0,1fr);gap:0}
+  table,th {font-size:.72rem}
+  #log table,#log th {font-size:.68rem}
+}
+@media print {body {padding:0} .tools,input {display:none} article,aside {break-inside:avoid} }
+</style>
+</head>
+<body>
+<header><span>FEP_Formal &nbsp; / &nbsp; Filter experiments</span><span>05 &nbsp; Synthetic market</span></header>
+<h1>When do fees erase an edge?</h1>
+<p class="lede">A hidden regime sets a one-unit price move up or down. Choose a signed exposure before the next report.
+See when the fee makes zero exposure best, then follow a sequence of noisy reports. This offline model uses synthetic quotes and has no order or account connection.</p>
+<noscript>Enable JavaScript to explore the model. The equations are available below.</noscript>
+<main>
+<div class="hero">
+<aside>
+<div class="cap">01 &nbsp; Current regime</div>
+<label for="prior">Chance of up x <output id="priorOut" for="prior"></output></label>
+<input type="range" id="prior" min="0" max="1" step="any" value=".75" aria-describedby="priorHint">
+<small id="priorHint">Changing x starts a new report sequence.</small>
+<label for="fee">Round-trip fee f <output id="feeOut" for="fee"></output></label>
+<input type="range" id="fee" min="0" max="1.2" step=".001" value=".20">
+<small id="legs"></small>
+<label for="exposure">Exposure q <output id="exposureOut" for="exposure"></output></label>
+<input type="range" id="exposure" min="-1" max="1" step="any" value=".45">
+<small>Negative is short. Positive is long. Each round trip starts and ends flat.</small>
+<label class="toggle"><input type="checkbox" id="follow">Use the best exposure q*</label>
+<div class="tools">
+<button id="flat">At 50%</button><button id="short">At 20%</button><button id="reset">Reset</button>
+</div>
+<h3 style="margin-top:22px">No-trade band</h3>
+<div class="strip" aria-hidden="true"><div id="band"></div><div id="pin"></div></div>
+<div class="row hint"><span>0%</span><span>50%</span><span>100%</span></div>
+<p class="hint" id="bandText"></p>
+</aside>
+<article>
+<div class="row"><h2>Exposure and loss</h2>
+<div class="tools tight" role="group" aria-label="Chart view">
+<button id="lossView" aria-pressed="true">Loss by q</button>
+<button id="ruleView" aria-pressed="false">Best q by x</button>
+</div></div>
+<div class="stats" aria-live="polite">
+<div><span>Best q*</span><strong id="best"></strong></div>
+<div><span>Expected loss</span><strong id="loss"></strong></div>
+<div><span>Regret</span><strong id="regret"></strong></div>
+</div>
+<svg id="plot" viewBox="0 0 630 210" role="img" aria-label="Expected loss over signed exposures"></svg>
+<div class="key"><span class="sea">● Minimum loss</span><span class="rust">◆ Your choice</span></div>
+<p class="hint" id="caption"></p>
+<p class="note" id="explanation"></p>
+<h3>Possible current outcomes</h3>
+<table aria-label="Profit and loss by current regime">
+<thead><tr><th>Move</th><th>Chance</th><th>Gross<br>P&amp;L</th><th>After<br>fees</th><th>Loss with<br>inventory</th></tr></thead>
+<tbody id="outcomes"></tbody><tfoot id="average"></tfoot>
+</table>
+<p class="hint" id="charges"></p>
+</article>
+</div>
+
+<div class="pair">
+<article>
+<div class="cap">02 &nbsp; Next regime</div>
+<h2>Move the next belief</h2>
+<p>The actuator shifts the next hidden state. A fresh report reads that state correctly 75% of the time.</p>
+<label for="actuator">Actuator u <output id="actuatorOut" for="actuator"></output></label>
+<input type="range" id="actuator" min="0" max="1" step=".01" value=".5">
+<dl>
+<div><dt>Next regime is up</dt><dd id="signal"></dd></div>
+<div><dt>Report is 1</dt><dd id="chance"></dd></div>
+<div><dt>Expected free energy</dt><dd id="efe"></dd></div>
+</dl>
+<svg id="branches" viewBox="0 0 460 180" role="img" aria-label="Current, predicted and posterior probabilities"></svg>
+<p class="hint">Only the accepted report updates x. The current move, settlement, exposure and any wealth change stay outside the information used for filtering.</p>
+</article>
+<article id="gate">
+<div class="row"><div class="cap rust">03 &nbsp; Simulated signed reports</div><strong id="step"></strong></div>
+<h2>Choose a report</h2>
+<p>Each packet needs the expected stream ID, the exact next sequence number and a valid signature verdict.</p>
+<div class="fields">
+<label for="stream">Stream ID
+<select id="stream"><option value="SIM-A">SIM-A</option><option value="SIM-B">SIM-B</option></select></label>
+<label for="seq">Packet sequence
+<input type="number" id="seq" min="1" step="1" value="1"></label>
+</div>
+<label class="toggle"><input type="checkbox" id="valid" checked>External verifier reports a valid signature</label>
+<small>This checkbox simulates an external result. The page performs no signature verification.</small>
+<div class="row"><span class="hint" id="expected"></span><button id="restore">Restore fields</button></div>
+<div class="choices">
+<button id="zero"><b>Take report 0</b><small id="chance0"></small><span id="after0"></span></button>
+<button id="one"><b>Take report 1</b><small id="chance1"></small><span id="after1"></span></button>
+</div>
+<p class="note" id="status" role="status">Ready for the first report. Try changing a packet field to see a rejection.</p>
+</article>
+</div>
+
+<article id="log">
+<div class="row"><h2>Accepted reports</h2><button id="restart">Clear history</button></div>
+<p class="hint" id="historySummary"></p>
+<table id="history" aria-label="Accepted reports with the pre-report decisions and new belief">
+<thead><tr><th>Seq.</th><th>Prior</th><th>q</th><th>f</th><th>u</th><th>Report</th><th>Updated</th></tr></thead>
+<tbody id="records"></tbody>
+</table>
+</article>
+
+<article id="pricing">
+<div class="cap">04 &nbsp; The feedback question</div>
+<h2>When is the square-root rule optimal?</h2>
+<p>Pair q* with u = √clamp(1.5 − 2x, 0, 1). Each step costs expected free energy plus w times the minimum expected exposure loss. Compare the long-run expected average at fixed f and w, from any starting belief.</p>
+<div class="pair">
+<div>
+<label for="phaseFee">Round-trip fee f <output id="phaseFeeOut" for="phaseFee"></output></label>
+<input type="range" id="phaseFee" min="0" max="1.2" step=".001" value=".2">
+<small>Shared with the exposure panel above.</small>
+<div class="tools tight">
+<button id="zeroFee">0</button><button id="priced">0.20</button><button id="feeBelow">0.499</button>
+<button id="feeHalf">1/2</button><button id="feeHigh">0.60</button><button id="feeAll">0.812</button>
+</div>
+<label for="weight">Loss weight w <output id="weightOut" for="weight"></output></label>
+<input type="range" id="weight" min="0" max="10" step="any" value="1">
+<div class="tools tight">
+<button id="lowWeight">0.834</button><button id="probeWeight">8/9</button><button id="unitWeight">1</button>
+<button id="halfWeight">16/9</button><button id="highWeight">10</button>
+</div>
+<dl>
+<div><dt>Minimum loss now</dt><dd id="minimum"></dd></div>
+<div><dt>Stage at current u</dt><dd id="stage"></dd></div>
+<div><dt>Rule’s limiting average</dt><dd id="ruleCost"></dd></div>
+</dl>
+<small>The rule’s limit is h(1/4) − w max(0, 1/4 − f/2)². The chosen u and the recorded reports affect only the current comparison.</small>
+</div>
+<div>
+<p id="conclusion" class="note" aria-live="polite"></p>
+<svg id="policyMap" viewBox="0 0 460 231" role="img" aria-label="Fee and weight regions for the square-root policy"></svg>
+<div class="key"><span class="sea">■ Optimal</span><span class="rust">■ Strictly worse</span><span>□ Unresolved</span><span>● Selection</span></div>
+<p class="hint">Weight uses a compressed scale. The gray region shows where these bounds leave the decision open. The thin vertical line at f = 1/2 marks an exact jump. Try w = 1, then switch f between 0.499 and 1/2.</p>
+</div>
+</div>
+<p><strong>One threshold per fee.</strong> For f below θ = (√105 − 7)/4 ≈ 0.81174, the rule is optimal up to and including a finite weight cutoff. This cutoff can only rise as the fee grows. It approaches 8/9 from below as f tends to 1/2 from the left and jumps to 16/9 at 1/2.</p>
+<p>At and above θ, the rule is optimal for every nonnegative weight. This long-run result allows trading from an extreme starting belief. A fee of at least 1 forces zero exposure at every belief.</p>
+<details>
+<summary>How to read the bounds</summary>
+<p><strong>Zero fee.</strong> The minimum loss is x(1 − x) − 1/4. The objective differs from the <a href="belief.html">priced prediction model</a> by −w/4 per step. Its cutoff lies in 0.834 ≤ c &lt; 0.848.</p>
+<p><strong>Below one half.</strong> Optimality at a lower fee carries over to a higher fee. This certifies every weight w ≤ 0.834. A second sufficient condition is w + (128/81)(1/2 − f)² ≤ 8/9. A necessary condition is w &lt; 8/9.</p>
+<p><strong>Above one half and below θ.</strong> The test w [(22 − 26f)/9]² ≤ 16/9 is sufficient. Restricting attention to an invariant interval of beliefs gives the stronger test w [(θ − f)/(θ − 1/2)]² ≤ 16/9. The green curve shows the stronger guarantee. It gives a lower bound on the actual cutoff. Sufficiently large weights favor a different rule.</p>
+<p class="hint">Lean proofs of <a href="integration/MarketLight.lean">inheritance</a>,
+<a href="integration/MarketProbe.lean">strict improvement</a>,
+<a href="integration/MarketApproach.lean">the quadratic bound</a>,
+<a href="integration/MarketIdle.lean">the half-fee boundary</a>,
+<a href="integration/MarketCeiling.lean">the higher-fee bound</a>,
+<a href="integration/MarketReach.lean">the all-weight fee</a> and
+<a href="integration/MarketPhase.lean">monotonicity</a>.</p>
+</details>
+</article>
+</main>
+<details>
+<summary>Equations and timing</summary>
+<p><strong>Round trip.</strong> The current regime gives a return R of +1 or −1. Gross profit is qR and each leg costs f|q|/2. Subtracting profit after fees from the inventory charge q² gives loss q² + f|q| − qR.</p>
+<p><strong>Best exposure.</strong> Write a = 2x − 1. The expected loss L(q) = q² + f|q| − aq is minimized by q* = [max(0, a − f) − max(0, −a − f)]/2. Thus |a| ≤ f gives q* = 0, including both boundaries.</p>
+<p><strong>Regret.</strong> The minimum is −(q*)². The excess loss L(q) − L(q*) equals (q − q*)² + f|q| − (a − 2q*)q. The final two terms together are nonnegative.</p>
+<p><strong>Filter.</strong> Let p = (1 + 2x + u²)/5 be the next up probability. Report 1 has probability r = 1/4 + p/2. The updated beliefs for reports 0 and 1 are p/(3 − 2p) and 3p/(1 + 2p). The round trip is chosen before the report. Its settlement supplies no additional observation.</p>
+<p><strong>Expected free energy.</strong> With a uniform preference for reports this is h(1/4) + r ln(2r) + (1 − r) ln(2(1 − r)), where h(t) = −t ln t − (1 − t) ln(1 − t). Costs use natural logarithms and synthetic units. The weight converts exposure loss into the same units as the information cost.</p>
+<p><strong>Zero-fee feedback.</strong> The square-root actuator uses u = √clamp(1.5 − 2x, 0, 1).
+Push uses u = 0 when x ≤ 1/2 and u = 1 otherwise. For f = 0, push beats the square-root rule in the long run when w ≥ 0.848. The best attainable cost may be lower still.</p>
+<p><strong>Report gate.</strong> Sequence numbers start at 1. A rejection leaves the pending sequence, belief and accepted history unchanged. Restarting the local example resets the sequence. All state lives in this page until reload.</p>
+</details>
+<footer>Runs offline
+<a href="../../docs/research/market-control.md">Market control guide</a>
+<a href="belief.html">Belief experiment</a>
+<a href="test-market.mjs">Independent checks</a>
+</footer>
+<script id="model">
+"use strict";
+const streamID="SIM-A";
+const noise=-.25*Math.log(.25)-.75*Math.log(.75);
+const unit=x=>Number.isFinite(x) && x>=0 && x<=1;
+function quote(x,q,f) {
+  if(!unit(x) || !unit(Math.abs(q)) || !Number.isFinite(q) || !Number.isFinite(f) || f<0 || f>1.2)
+    throw RangeError("Outside the quote domain");
+  const edge=2*x-1, lo=Math.max(0,(1-f)/2), hi=Math.min(1,(1+f)/2);
+  // Comparing x with the endpoints keeps both boundary beliefs exactly flat.
+  const best=Math.abs(edge)<=f?0:x<lo?x-lo:x>hi?x-hi:0;
+  const inventory=q*q, fees=f*Math.abs(q), minimum=-best*best;
+  const net=edge*q-fees, loss=inventory-net;
+  const distance=(q-best)**2;
+  const penalty=fees-Math.max(-f,Math.min(f,edge))*q;
+  const outcomes=[-1,1].map(move=>{
+    const gross=move*q, net=gross-fees;
+    return {move,prob:move===1?x:1-x,gross,net,loss:inventory-net};
+  });
+  return {x,q,f,edge,lo,hi,best,inventory,fees,minimum,net,loss,distance,penalty,
+    regret:distance+penalty,outcomes};
+}
+
+function sensor(x,u) {
+  if(!unit(x) || !unit(u)) throw RangeError("Outside the sensor domain");
+  const p=(1+2*x+u*u)/5, r=.25+p/2;
+  const chance=[1-r,r], after=[p/(3-2*p),3*p/(1+2*p)];
+  const efe=noise+r*Math.log(2*r)+(1-r)*Math.log(2*(1-r));
+  return {x,u,p,r,chance,after,efe};
+}
+
+const theta=(Math.sqrt(105)-7)/4;
+const lightFloor=f=>Math.max(417/500,8/9-(128/81)*(.5-f)**2);
+const heavyFloor=f=>(16/9)*((theta-.5)/(theta-f))**2;
+
+// These are certificates. A sufficient curve alone cannot establish a loss.
+function policy(f,w) {
+  if(!Number.isFinite(f) || !Number.isFinite(w) || f<0 || w<0)
+    throw RangeError("Outside the policy domain");
+  if(f===0) return w<=417/500?"inherit":w<106/125?"gap":"push";
+  if(f<.5) {
+    if(w>=8/9) return "probe";
+    if(w<=417/500) return "inherit";
+    // Exact integer comparison on the sliders' thousandths, including equality.
+    const fee=Math.round(1000*f), price=Math.round(1000*w);
+    const sufficient=fee/1000===f && price/1000===w ?
+      81000*price+128*(500-fee)**2<=72000000 : w<=lightFloor(f);
+    return sufficient?"quadratic":"gap";
+  }
+  if(f===.5) return w<=16/9?"half":"halfLoss";
+  if(f>=theta) return "all";
+  return w<=heavyFloor(f)?"bound":"gap";
+}
+
+function combined(x,f,u,w) {
+  const reason=policy(f,w), chosen=quote(x,0,f), next=sensor(x,u);
+  const regime=reason==="gap"?"open":["push","probe","halfLoss"].includes(reason)?"strict":"root";
+  const limit=noise-w*Math.max(0,.25-f/2)**2;
+  return {minimum:chosen.minimum,stage:next.efe+w*chosen.minimum,regime,reason,limit};
+}
+
+function initial(x) {
+  if(!unit(x)) throw RangeError("Outside the belief domain");
+  return {x,next:1,history:[],logP:0};
+}
+
+// This accepts a simulated verdict supplied by the caller. No keys,
+// signatures, accounts or transport are handled by this local model.
+function receive(state,packet,decision) {
+  const reject=reason=>({ok:false,state,reason});
+  if(packet.verified!==true) return reject("The external verdict must be valid.");
+  if(packet.stream!==streamID) return reject("The stream ID must be "+streamID+".");
+  if(!Number.isSafeInteger(packet.sequence) || packet.sequence!==state.next)
+    return reject("Expected sequence "+state.next+".");
+  if(packet.bit!==0 && packet.bit!==1) return reject("Expected a binary report.");
+  const {x,next,history,logP}=state, {q,f,u}=decision, {bit}=packet;
+  quote(x,q,f);
+  const forecast=sensor(x,u), after=forecast.after[bit], chance=forecast.chance[bit];
+  const entry={sequence:next,x,q,f,u,bit,after,chance};
+  return {ok:true,state:{x:after,next:next+1,history:history.concat(entry),logP:logP+Math.log10(chance)}};
+}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const put=(id,text)=>{el(id).textContent=text};
+const pct=(x,d=1)=>(100*x).toFixed(d)+"%";
+const signed=(x,d=3)=>Math.abs(x)<.5*10**(-d)?"0":(x<0?"−":"+")+Math.abs(x).toFixed(d);
+const amount=x=>x===0?"0":Math.abs(x)<.00005?x.toExponential(2):x.toFixed(4);
+const sea="#00695d", rust="#a74016", ink="#122e32", line="#c5d2ce";
+let state=initial(.75), ruleView=false;
+// Keep rational presets independent of a browser’s range-value serialization.
+let currentWeight=Number(el("weight").value);
+
+function chart(id,height,summary) {
+  const node=el(id), width=Math.max(250,Math.round(node.clientWidth||480)), parts=[];
+  function label(x,y,value,anchor="middle",color="#486168") {
+    parts.push('<text x="'+x+'" y="'+y+'" font-size="12" font-weight="550" text-anchor="'+anchor+'" fill="'+color+'">'+value+'</text>');
+  }
+  function path(x,y,a,b,color,size=1,dash=false) {
+    parts.push('<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+color+'" stroke-width="'+size+'"'+(dash?' stroke-dasharray="4 4"':'')+'/>');
+  }
+  function dot(x,y,color,r=5) {
+    parts.push('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="1.5"/>');
+  }
+  function finish() {
+    node.setAttribute("viewBox","0 0 "+width+" "+height);
+    node.setAttribute("aria-label",summary);
+    node.innerHTML=parts.join("");
+  }
+  return {width,parts,label,path,dot,finish};
+}
+
+function drawLoss(m) {
+  const summary=ruleView?"Best exposure by belief. No-trade band from "+pct(m.lo,2)+" to "+pct(m.hi,2)+".":
+    "Expected loss by exposure. Minimum "+amount(m.minimum)+" at "+signed(m.best)+".";
+  const {width,parts,label,path,dot,finish}=chart("plot",214,summary+
+    " Selected exposure "+signed(m.q)+", loss "+amount(m.loss)+".");
+  const left=39,right=width-20, top=15,bottom=181;
+  const low=ruleView?-1:-.4,high=ruleView?1:Math.ceil(1+m.f+Math.abs(m.edge));
+  const x=v=>left+(right-left)*(ruleView?v:(v+1)/2);
+  const y=v=>top+(high-v)/(high-low)*(bottom-top);
+  if(ruleView) parts.push('<rect fill="#dfeee7" x="'+x(m.lo)+'" y="'+top+'" width="'+(x(m.hi)-x(m.lo))+'" height="'+(bottom-top)+'"/>');
+  const ticks=ruleView?[-1,-.5,0,.5,1]:[0,...Array.from({length:high},(_,i)=>i+1)];
+  for(const t of ticks) {
+    path(left,y(t),right,y(t),t===0?"#78938b":line);
+    label(left-6,y(t)+4,t,"end");
+  }
+  for(const a of ruleView?[0,.25,.5,.75,1]:[-1,-.5,0,.5,1]) {
+    label(x(a),204,ruleView?pct(a,0):a);
+    path(x(a),bottom,x(a),bottom+4,ink);
+  }
+  const coords=ruleView?[[0,-m.lo],[m.lo,0],[m.hi,0],[1,1-m.hi]]:
+    Array.from({length:161},(_,i)=>{
+      const q=i/80-1;
+      return [q,quote(m.x,q,m.f).loss];
+    });
+  const a=x(ruleView?m.x:m.q), b=y(ruleView?m.q:m.loss);
+  const c=x(ruleView?m.x:m.best), d=y(ruleView?m.best:m.minimum);
+  path(a,top,a,bottom,rust,1.3,true);
+  parts.push('<polyline fill="none" stroke="'+ink+'" stroke-width="2.6" stroke-linejoin="round" points="'+
+    coords.map(([p,v])=>x(p)+","+y(v)).join(" ")+'"/>');
+  dot(c,d,sea,8);
+  parts.push('<path d="M'+a+' '+(b-5.5)+'l5.5 5.5 -5.5 5.5 -5.5 -5.5Z" fill="'+rust+'" stroke="white"/>');
+  finish();
+  put("caption",ruleView?"Horizontal axis shows the chance of up. The shaded band marks beliefs where q* is zero.":
+    "Horizontal axis shows exposure from short to long. The minimum marks the best exposure for the current belief.");
+}
+
+function drawBranches(m) {
+  const {width,label,path,dot,finish}=chart("branches",171,
+    "Belief "+pct(m.x)+" predicts "+pct(m.p)+". Posterior after 0 is "+pct(m.after[0])+
+    ", after 1 is "+pct(m.after[1])+".");
+  const a=29,b=width*.43,c=width-58,y=v=>151-117*v;
+  for(const [px,text] of [[a,"Now"],[b,"Next"],[c,"Updated"]]) label(px,14,text);
+  path(9,y(.5),width-6,y(.5),line,1,true);
+  path(a,y(m.x),b,y(m.p),ink,2.6);
+  for(const bit of [0,1]) {
+    const color=bit?sea:rust,t=y(m.after[bit]);
+    path(b,y(m.p),c,t,color,1+6*m.chance[bit]);
+    dot(c,t,color,10);
+    label(c,t+4,bit,"middle","white");
+    label(width-3,t+4,pct(m.after[bit]),"end",color);
+  }
+  dot(a,y(m.x),ink,6);
+  dot(b,y(m.p),ink,6);
+  label(a,y(m.x)+(m.x>.5?20:-10),pct(m.x));
+  label(b,y(m.p)+(m.p>.5?22:-14),pct(m.p));
+  finish();
+}
+
+function showExposure(m) {
+  put("priorOut",pct(m.x,2));
+  put("feeOut",m.f.toFixed(3));
+  put("legs","Entry and exit each cost "+(m.f/2).toFixed(4)+" per unit.");
+  put("exposureOut",signed(m.q,4));
+  put("best",signed(m.best,4));
+  put("loss",amount(m.loss));
+  put("regret",amount(m.regret));
+  put("bandText","Zero exposure minimizes loss from "+pct(m.lo,2)+" to "+pct(m.hi,2)+
+    " chance of up, including both endpoints. The dot marks your current belief.");
+  el("band").style.left=pct(m.lo,5);
+  el("band").style.width=pct(m.hi-m.lo,5);
+  el("pin").style.left=pct(m.x,5);
+  drawLoss(m);
+  const direction=m.best===0?"The fee covers the entire expected edge.":m.best<0?
+    "The expected down move exceeds the fee. Short exposure minimizes loss.":
+    "The expected up move exceeds the fee. Long exposure minimizes loss.";
+  put("explanation",direction+" Regret equals the squared exposure error ("+amount(m.distance)+
+    ") plus a fee-related penalty ("+amount(m.penalty)+").");
+  function row(title,prob,gross,net,loss) {
+    return '<tr><th scope="row">'+title+'</th><td>'+pct(prob)+'</td><td>'+signed(gross)+
+      '</td><td>'+signed(net)+'</td><td>'+signed(loss)+'</td></tr>';
+  }
+  el("outcomes").innerHTML=m.outcomes.map(b=>row(b.move>0?"Up +1":"Down −1",b.prob,b.gross,b.net,b.loss)).join("");
+  el("average").innerHTML=row("Mean",1,m.edge*m.q,m.net,m.loss);
+  put("charges","Round-trip fees total "+amount(m.fees)+". Subtract after-fee profit from the inventory charge of "+
+    amount(m.inventory)+" to get loss. A negative loss is favorable.");
+}
+
+function drawPolicy(f,w,verdict) {
+  const {width,parts,path,label,dot,finish}=chart("policyMap",231,
+    "Weight against fee. The cutoff jumps from a left limit of 8/9 to 16/9 at fee 1/2. "+verdict);
+  const left=42,right=width-15,top=19,bottom=185;
+  const x=v=>left+(right-left)*v/1.2, y=v=>bottom-(bottom-top)*v/(v+2);
+  const half=x(.5), all=x(theta);
+  function polygon(points,fill) {
+    parts.push('<polygon points="'+points.map(p=>p.join(",")).join(" ")+'" fill="'+fill+'"/>');
+  }
+  polygon([[left,top],[right,top],[right,bottom],[left,bottom]],"#e7e6df");
+  polygon([[left,top],[half,top],[half,y(8/9)],[left,y(8/9)]],"#f0c2ad");
+  const curve=fun=>Array.from({length:81},(_,i)=>fun(i/80));
+  const light=curve(t=>[x(.5*t),y(lightFloor(.5*t))]);
+  const heavy=curve(t=>{
+    const fee=.5+t*(theta-.5);
+    return [x(fee),t===1?top:y(heavyFloor(fee))];
+  });
+  polygon([[left,bottom],...light,...heavy,[right,top],[right,bottom]],"#aedbcd");
+  for(const points of [light,heavy])
+    parts.push('<polyline points="'+points.map(p=>p.join(",")).join(" ")+'" stroke="'+sea+'" stroke-width="1.5" fill="none"/>');
+  for(const tick of [0,8/9,16/9,10]) {
+    path(left,y(tick),right,y(tick),"#798e87",.65,true);
+    label(left-6,y(tick)+4,tick===8/9?"8/9":tick===16/9?"16/9":tick,"end");
+  }
+  label(left-6,top+4,"∞","end");
+  label(left,12,"Weight w","start");
+  path(left,top,left,y(.848),rust,2);
+  path(half,top,half,y(16/9),rust,2);
+  path(half,y(16/9),half,bottom,sea,2);
+  path(all,top,all,bottom,sea,1,true);
+  dot(half,y(16/9),sea,4);
+  for(const [v,name] of [[0,"0"],[.5,"1/2"],[theta,"θ"],[1.2,"1.2"]]) label(x(v),bottom+18,name);
+  label((right+left)/2,224,"Fee f");
+  dot(x(f),y(w),ink,5);
+  finish();
+}
+
+function showPricing(m) {
+  const w=currentWeight, cut=combined(m.x,m.f,m.u,w);
+  el("phaseFee").value=m.f;
+  put("phaseFeeOut",m.f.toFixed(3));
+  put("weightOut",w===8/9?"8/9":w===16/9?"16/9":w.toFixed(3));
+  put("minimum",amount(cut.minimum));
+  put("stage",cut.stage.toFixed(6));
+  put("ruleCost",cut.limit.toFixed(6));
+  const text={
+    inherit:"Optimal. The square-root rule minimizes average cost at zero fee for w ≤ 0.834. Raising the fee preserves this guarantee.",
+    quadratic:"Optimal. The quadratic bound certifies this weight near the half-fee boundary.",
+    push:"Strictly worse. At zero fee and w ≥ 0.848 the push rule beats the square-root rule.",
+    probe:"Strictly worse. A competing actuator beats the rule at every f below 1/2 for w ≥ 8/9.",
+    half:"Optimal. At exactly f = 1/2, the rule minimizes average cost if and only if w ≤ 16/9.",
+    halfLoss:"Strictly worse. At exactly f = 1/2, a competing actuator improves average cost for w > 16/9.",
+    bound:"Optimal. This weight satisfies the higher-fee bound based on the reachable beliefs.",
+    all:"Optimal for every nonnegative weight. The fee reaches or exceeds θ.",
+    gap:m.f===0?"Decision unresolved. The zero-fee cutoff lies in 0.834 ≤ c < 0.848.":
+      m.f<.5?"Decision unresolved. This weight lies above the guarantees and below the 8/9 reversal.":
+      "Decision unresolved. This weight exceeds the sufficient bound. The exact cutoff here is unknown."
+  };
+  put("conclusion",text[cut.reason]);
+  el("conclusion").setAttribute("data-state",cut.regime);
+  drawPolicy(m.f,w,text[cut.reason]);
+}
+
+function showHistory() {
+  const count=state.history.length;
+  const prob=state.logP< -4?"10^("+state.logP.toFixed(2)+")":pct(10**state.logP,3);
+  put("historySummary",count?count+" accepted. Probability of this report word under the recorded commands is "+prob+
+    ". Each row records the decision made before the report. Showing the last "+Math.min(12,count)+".":
+    "No reports yet. Choose a report above to record your first decision.");
+  el("history").hidden=count===0;
+  el("records").innerHTML=state.history.slice(-12).map(row=>
+    '<tr><th scope="row">'+row.sequence+'</th><td>'+pct(row.x)+'</td><td>'+signed(row.q,2)+
+    '</td><td>'+row.f.toFixed(3)+'</td><td>'+row.u.toFixed(2)+'</td><td class="'+(row.bit?"sea":"rust")+
+    '">'+row.bit+'</td><td>'+pct(row.after)+'</td></tr>').join("");
+}
+
+function decision() {
+  const f=Number(el("fee").value), u=Number(el("actuator").value);
+  const q=el("follow").checked?quote(state.x,0,f).best:Number(el("exposure").value);
+  return {q,f,u};
+}
+function render() {
+  const {q,f,u}=decision(), m=quote(state.x,q,f), next=sensor(state.x,u);
+  el("prior").value=state.x;
+  el("exposure").value=q;
+  el("exposure").disabled=el("follow").checked;
+  el("lossView").setAttribute("aria-pressed",String(!ruleView));
+  el("ruleView").setAttribute("aria-pressed",String(ruleView));
+  showExposure(m);
+  put("step","Step "+state.next);
+  put("expected","Expect "+streamID+" · seq "+state.next);
+  put("actuatorOut",u.toFixed(2));
+  put("signal",pct(next.p,2));
+  put("chance",pct(next.r,2));
+  put("efe",next.efe.toFixed(6)+" nats");
+  for(const bit of [0,1]) {
+    put("chance"+bit,pct(next.chance[bit],2)+" chance");
+    put("after"+bit,"Belief "+pct(next.after[bit],2));
+  }
+  drawBranches(next);
+  showPricing({x:state.x,u,f});
+  showHistory();
+}
+
+function statusMessage(message,rejected=false) {
+  el("status").setAttribute("data-rejected",String(rejected));
+  put("status",message);
+}
+function restoreFields() {
+  el("stream").value=streamID;
+  el("seq").value=state.next;
+  el("valid").checked=true;
+}
+function take(bit) {
+  const packet={stream:el("stream").value,sequence:Number(el("seq").value),
+    verified:el("valid").checked,bit};
+  const result=receive(state,packet,decision());
+  if(!result.ok) {
+    statusMessage("Rejected. "+result.reason+" Step "+state.next+" and the belief are unchanged.",true);
+    return;
+  }
+  state=result.state;
+  el("seq").value=state.next;
+  statusMessage("Accepted report "+bit+" at sequence "+packet.sequence+". The new up probability is "+pct(state.x,2)+".");
+  render();
+}
+function restart(x) {
+  state=initial(x);
+  restoreFields();
+  statusMessage("Ready for sequence 1 at a starting belief of "+pct(x,2)+".");
+  render();
+}
+el("prior").addEventListener("input",()=>restart(Number(el("prior").value)));
+for(const id of ["fee","exposure","actuator"]) el(id).addEventListener("input",render);
+el("follow").addEventListener("change",render);
+el("flat").addEventListener("click",()=>restart(.5));
+el("short").addEventListener("click",()=>restart(.2));
+el("lossView").addEventListener("click",()=>{ruleView=false; render()});
+el("ruleView").addEventListener("click",()=>{ruleView=true; render()});
+el("zero").addEventListener("click",()=>take(0));
+el("one").addEventListener("click",()=>take(1));
+el("restore").addEventListener("click",()=>{restoreFields(); statusMessage("Packet fields restored for sequence "+state.next+".")});
+el("restart").addEventListener("click",()=>restart(state.x));
+function setFee(f) {el("fee").value=f; render()}
+function setWeight(w) {currentWeight=w; el("weight").value=w; render()}
+el("phaseFee").addEventListener("input",()=>setFee(el("phaseFee").value));
+el("weight").addEventListener("input",()=>setWeight(Math.round(1000*Number(el("weight").value))/1000));
+for(const [id,f] of Object.entries({zeroFee:0,priced:.2,feeBelow:.499,feeHalf:.5,feeHigh:.6,feeAll:.812})) {
+  el(id).setAttribute("aria-label","Set fee to "+(f===.5?"1/2":f));
+  el(id).addEventListener("click",()=>setFee(f));
+}
+for(const [id,w] of Object.entries({lowWeight:.834,probeWeight:8/9,unitWeight:1,halfWeight:16/9,highWeight:10})) {
+  el(id).setAttribute("aria-label","Set weight to "+(w===8/9?"8/9":w===16/9?"16/9":w));
+  el(id).addEventListener("click",()=>setWeight(w));
+}
+el("reset").addEventListener("click",()=>{
+  el("fee").value=.2; el("actuator").value=.5; el("exposure").value=.45;
+  currentWeight=1; el("weight").value=currentWeight; el("follow").checked=false; ruleView=false; restart(.75);
+});
+window.addEventListener("resize",()=>{
+  const {q,f,u}=decision();
+  drawLoss(quote(state.x,q,f));
+  drawBranches(sensor(state.x,u));
+  showPricing({x:state.x,u,f});
+});
+restoreFields();
+render();
+</script>
+</body>
+</html>

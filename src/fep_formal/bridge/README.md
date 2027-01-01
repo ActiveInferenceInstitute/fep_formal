@@ -9,7 +9,10 @@ explicit source pin → deterministic GNN document → renderer artifact
                                                 → numerical comparison receipt
 ```
 
-Use `uv run fep-formal bridge --help`. Every operation names `--gnn-root`.
+Use `uv run fep-formal bridge --help`. The portable
+[ontology lookup](../../../specs/ontology-gnn/README.md) reads a sealed
+snapshot. It can optionally compare local vocabulary owners via
+`--ontology-root` and `--gnn-root`. The other operations require `--gnn-root`.
 `status`, `emit --check`, `verify-certificate`, and `certify` without
 `--receipt` perform no writes. `pin`, `emit`, and `certify --receipt PATH`
 are explicit mutations. `emit --refresh-digests` refuses content drift.

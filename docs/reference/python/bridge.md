@@ -6,6 +6,28 @@ Inspect GNN source custody, bridge artifacts, and their formal Lean contracts.
 
 ## GNN bridge
 
+The portable [ontology crosswalk](../../../specs/ontology-gnn/README.md) supports exact lookups.
+
+```python
+from fep_formal.bridge import ontology_bindings, ontology_trace
+from fep_formal.methods import build_mathematical_positioning
+
+query = ontology_bindings(label="LikelihoodMatrix")
+snapshot = build_mathematical_positioning()
+policy = ontology_trace(snapshot, term_id="term-policy")
+cost = ontology_trace(snapshot, symbol="FEP.StateResolution.policy_regret_le")
+for row in query["bindings"]:
+    print(row["term_id"], row["module"], row["symbol"], row["scope"])
+```
+
+Use at most one of `symbol`, `term_id` and `label`. With no selector the
+result includes all rows. `project_root` compares the canonical bindings,
+while `ontology_root` and `gnn_root` compare the recorded vocabulary
+files. Each accepts a `pathlib.Path`. The returned `compared_owners`
+lists only the comparisons performed. The installed snapshot is checked
+against its digest on every call. Unresolved labels never become inferred
+IDs. The correspondence check is independent of execution custody.
+
 `fep_formal.bridge` exposes the cross-repo operations surface (contract v0.7):
 
 - CLI: `fep-formal bridge {status,pin,emit,certify,verify-certificate,verify-document} --gnn-root PATH`.

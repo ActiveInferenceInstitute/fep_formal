@@ -16,6 +16,7 @@ import yaml
 import fep_formal.output.manuscript as manuscript_module
 from fep_formal.catalogue.coverage import build_formalism_coverage
 from fep_formal.catalogue.relations import EdgeKind
+from fep_formal.catalogue.schema import _TOPIC_DIGITS
 from fep_formal.catalogue.topics import FEPTopicCatalogue
 from fep_formal.output.graphical_abstract import render_graphical_abstract
 from fep_formal.output.manuscript import (
@@ -501,7 +502,7 @@ def test_build_unified_formalism_appendix_markdown_structure() -> None:
     assert md.count("### Lean sketch") == len(c.topics)
     assert md.count("### Typeset statement signatures") == len(c.topics)
     equation_count = sum(len(topic.latex_equations) for topic in c.topics)
-    labels = re.findall(r"\{#(eq:fep-\d{3}-\d+)\}", md)
+    labels = re.findall(rf"\{{#(eq:fep-{_TOPIC_DIGITS}-\d+)\}}", md)
     assert len(labels) == equation_count
     assert len(set(labels)) == equation_count
     assert "\\label{eq:" not in md
