@@ -128,3 +128,49 @@ expanded family. Require a complete union of disjoint family inventories
 before combining any sharded evidence. Keep the compatibility aggregates,
 current receipt schemas and complete release gates until a replacement
 has demonstrated equivalence on the same source tree.
+
+## Measure theorem discovery separately from lookup
+
+Building the mathematical positioning model walks the Lean declarations in
+source order. Each source has one local command cursor, one syntax mask for
+all its headers, and indexed import and scope directives. Advancing the
+cursor visits intervening variable commands once. An individual declaration
+still owns the context rows it reports. Retaining a long list of directives
+at every declaration can therefore grow with the output size. No cursor
+survives a source change.
+
+For a cold measurement run this command in a new process for each sample.
+The timer begins after imports. Use the same input checkout and locked
+dependencies for every interpreter and compare the analysis hashes first.
+
+```bash
+uv run --locked python -IB - <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+from time import perf_counter
+from fep_formal.methods import build_mathematical_positioning, positioning_neighbors
+
+start = perf_counter()
+model = build_mathematical_positioning(Path.cwd())
+built = perf_counter()
+view = model.as_dict()
+analysis = view["theorem_analysis"]
+digest = sha256(json.dumps(analysis, ensure_ascii=False, sort_keys=True).encode())
+families = tuple(view["feature_embedding"]["vectors"])
+first = perf_counter()
+positioning_neighbors(model, families[0])
+warm = perf_counter()
+answers = {family: positioning_neighbors(model, family) for family in families}
+done = perf_counter()
+assert answers == view["retrieval_candidates"]
+print(len(analysis["declarations"]), digest.hexdigest())
+print("build", built - start, "first query", warm - first, "batch", done - warm)
+PY
+```
+
+Use distinct virtual environments when comparing Python versions. Record
+the commit and dependency versions alongside the medians. The analysis
+digest covers the declaration records. The complete export also includes
+the hashes of its validation code, which must change after a parser edit.
+Run the full projection checks before accepting a change.

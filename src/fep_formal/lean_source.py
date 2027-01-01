@@ -589,7 +589,14 @@ def lean_theorem_header_delimiters(source: str, start: int) -> tuple[int, int]:
     tactic/binder constructs in such initializers are refused rather than
     returning a truncated proposition. Returned offsets address original text.
     """
-    code = lean_syntax_mask(source)
+    return _theorem_header_in_mask(lean_syntax_mask(source), start)
+
+
+_HEADER_WORD = re.compile(r"[\w'.]+")
+
+
+def _theorem_header_in_mask(code: str, start: int) -> tuple[int, int]:
+    """Read one header in the shared syntax mask, preserving source offsets."""
     command = re.compile(
         r"(?m)^[ \t]*(?:@\[[^\]\r\n]*\][ \t]*)*"
         r"(?:(?:public|private|protected|noncomputable|unsafe|partial)\s+)*"
@@ -605,7 +612,12 @@ def lean_theorem_header_delimiters(source: str, start: int) -> tuple[int, int]:
         for match in command.finditer(code, start)
         if len(match[0]) - len(match[0].lstrip()) <= declaration_indent
     )
-    before_declaration = code[:declaration_line].rstrip()
+    # Only the final token before the line can be a misplaced modifier.
+    # Keep one extra character for the word boundary at the longest spelling.
+    previous = declaration_line
+    while previous and code[previous - 1].isspace():
+        previous -= 1
+    before_declaration = code[max(0, previous - len("noncomputable") - 1) : previous]
     if re.search(
         r"\b(?:private|protected|noncomputable|unsafe|partial)\s*$", before_declaration
     ):
@@ -664,7 +676,7 @@ def lean_theorem_header_delimiters(source: str, start: int) -> tuple[int, int]:
         elif char == ":" and not stack and goal is None:
             goal = index
         elif not stack and (char.isalpha() or char == "_"):
-            match = re.match(r"[\w'.]+", code[index:])
+            match = _HEADER_WORD.match(code, index)
             assert match is not None
             token = match[0]
             if goal is not None:

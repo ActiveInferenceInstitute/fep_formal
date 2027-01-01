@@ -6,7 +6,7 @@ import dataclasses
 import hashlib
 import json
 import re
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -50,6 +50,7 @@ from fep_formal.formal.declarations import (
 from fep_formal.formal.manifest import FORMAL_MODULES, formal_resource_paths
 from fep_formal.lean_source import (
     LEAN_THEOREM_RE,
+    _theorem_header_in_mask,
     iter_lean_namespace_scopes,
     lean_code_without_comments,
     lean_declaration_conclusion,
@@ -128,16 +129,6 @@ _COMMAND = re.compile(
 )
 
 
-def _header_delimiters(code: str, start: int) -> tuple[int, int]:
-    """Find the goal colon and proof delimiter without entering nested binders."""
-    from fep_formal.lean_source import lean_theorem_header_delimiters
-
-    try:
-        return lean_theorem_header_delimiters(code, start)
-    except ValueError as error:
-        raise PositioningError(str(error)) from error
-
-
 def _binder_groups(text: str) -> list[dict[str, Any]]:
     """Preserve complete top-level binder groups; make only syntactic assertions."""
     names_source = lean_code_without_comments(text)
@@ -192,54 +183,105 @@ def _binder_groups(text: str) -> list[dict[str, Any]]:
     return result
 
 
-def _variable_context(
-    source: str, before: int, *, masked_source: str | None = None
-) -> list[str]:
-    """Retain active namespace/section variable commands, including multiline groups."""
-    code = (
-        lean_code_without_comments(source) if masked_source is None else masked_source
-    )
-    scopes: list[tuple[str | None, list[str]]] = [(None, [])]
-    commands = list(_COMMAND.finditer(code, 0, before))
-    for index, match in enumerate(commands):
-        kind = match.group(1)
-        line_end = code.find("\n", match.end())
-        if line_end < 0:
-            line_end = len(code)
-        name = code[match.end() : line_end].strip()
-        if kind in {"namespace", "section"}:
-            scopes.append((name or None, []))
-        elif kind == "end" and len(scopes) > 1:
-            if not name:
-                scopes.pop()
-            else:
-                for scope_index in range(len(scopes) - 1, 0, -1):
-                    scope_name = scopes[scope_index][0]
-                    if scope_name and (
-                        scope_name == name or scope_name.endswith("." + name)
-                    ):
-                        del scopes[scope_index:]
-                        break
-        elif kind == "variable":
-            end = commands[index + 1].start() if index + 1 < len(commands) else before
-            # Only complete groups are part of a variable command; trailing
-            # open/include/omit commands are retained separately in source context.
-            tail = source[match.end() : end].strip()
-            cleaned = lean_code_without_comments(tail)
-            depth = 0
-            last_end = 0
-            for position, char in enumerate(cleaned):
-                if char in "({[":
-                    depth += 1
-                elif char in ")}]":
-                    depth -= 1
-                    if depth == 0:
-                        last_end = position + 1
-                elif depth == 0 and not char.isspace():
-                    break
-            if last_end:
-                scopes[-1][1].append(tail[:last_end])
-    return [item for _name, variables in scopes for item in variables]
+_IMPORT_LINE = re.compile(
+    r"(?m)^[ \t]*(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+([^\n]+)"
+)
+_SCOPE_LINE = re.compile(r"(?m)^[ \t]*(include|omit)[ \t]+[^\n]+")
+
+
+def _variable_groups(tail: str) -> str:
+    """Keep complete binder groups, including comments inside those groups."""
+    depth = last_end = 0
+    for position, char in enumerate(lean_code_without_comments(tail)):
+        if char in "({[":
+            depth += 1
+        elif char in ")}]":
+            depth -= 1
+            if depth == 0:
+                last_end = position + 1
+        elif depth == 0 and not char.isspace():
+            break
+    return tail[:last_end]
+
+
+class _SourceCursor:
+    """Walk lexical commands once in declaration order, without retaining prior files."""
+
+    def __init__(self, source: str, code: str) -> None:
+        self.source = source
+        self.code = code
+        self.commands = list(_COMMAND.finditer(code))
+        self.starts = [match.start() for match in self.commands]
+        self.index = 0
+        self.scopes: list[tuple[str | None, list[str]]] = [(None, [])]
+        self.line = 1
+        self.position = 0
+        self.imports = list(_IMPORT_LINE.finditer(code))
+        self.directives = list(_SCOPE_LINE.finditer(code))
+
+    def _close(self, name: str) -> None:
+        for i in range(len(self.scopes) - 1, 0, -1):
+            opened = self.scopes[i][0]
+            if not name or (opened and (opened == name or opened.endswith("." + name))):
+                del self.scopes[i:]
+                return
+
+    def advance(self, before: int) -> list[str]:
+        self.line += self.source.count("\n", self.position, before)
+        self.position = before
+        while self.index < len(self.commands):
+            match = self.commands[self.index]
+            if match.end() > before:
+                break
+            self.index += 1
+            kind = match.group(1)
+            if kind == "variable":
+                end = (
+                    self.starts[self.index] if self.index < len(self.starts) else before
+                )
+                groups = _variable_groups(
+                    self.source[match.end() : min(end, before)].strip()
+                )
+                if groups:
+                    self.scopes[-1][1].append(groups)
+            elif kind in {"namespace", "section", "end"}:
+                end = self.code.find("\n", match.end())
+                name = self.code[match.end() : end if end >= 0 else None].strip()
+                if kind == "end":
+                    self._close(name)
+                else:
+                    self.scopes.append((name or None, []))
+        return [item for _name, variables in self.scopes for item in variables]
+
+    def proof_end(self, start: int, indent: int) -> int:
+        for i in range(bisect_right(self.starts, start), len(self.commands)):
+            command = self.commands[i][0]
+            if len(command) - len(command.lstrip()) <= indent:
+                return self.starts[i]
+        return len(self.source)
+
+    def context(self) -> dict[str, Any]:
+        """Snapshot only the prefix rows required in this declaration's output."""
+        return {
+            "import_context": [
+                m.group(1)
+                for m in self.imports[
+                    : bisect_right(self.imports, self.position, key=lambda m: m.end())
+                ]
+            ],
+            "preceding_scope_directives": [
+                {
+                    "directive": m.group(1),
+                    "source": self.source[m.start() : m.end()].strip(),
+                    "interpretation": "Preceding source directive; active scopes and elaborated binder inclusion are not inferred.",
+                }
+                for m in self.directives[
+                    : bisect_right(
+                        self.directives, self.position, key=lambda m: m.end()
+                    )
+                ]
+            ],
+        }
 
 
 def _theorem_sources(
@@ -253,7 +295,13 @@ def _theorem_sources(
         namespaces[offset] = scope
         offset += len(line) + 1
     matches = list(LEAN_THEOREM_RE.finditer(code))
-    commands = list(_COMMAND.finditer(code))
+    if not matches:
+        return {}
+    cursor = _SourceCursor(source, code)
+    try:
+        mask = lean_syntax_mask(code)
+    except ValueError as error:
+        raise PositioningError(str(error)) from error
     result: dict[str, dict[str, Any]] = {}
     for match in matches:
         name_start = match.start(1)
@@ -264,32 +312,26 @@ def _theorem_sources(
         )
         if qualified in result:
             raise PositioningError(f"ambiguous Lean theorem source: {qualified}")
-        colon, proof_start = _header_delimiters(code, match.end())
+        try:
+            colon, proof_start = _theorem_header_in_mask(mask, match.end())
+        except ValueError as error:
+            raise PositioningError(str(error)) from error
         keyword = re.search(
             r"\b(?:theorem|lemma)\s*$", code[match.start() : name_start]
         )
         if keyword is None:
             raise PositioningError("Lean theorem declaration keyword is unresolved")
         declaration_start = match.start() + keyword.start()
-        declaration_line = code.rfind("\n", 0, name_start) + 1
-        declaration_indent = len(code[declaration_line:name_start]) - len(
-            code[declaration_line:name_start].lstrip()
+        indentation = code[line_start:name_start]
+        end = cursor.proof_end(
+            proof_start, len(indentation) - len(indentation.lstrip())
         )
-        end = next(
-            (
-                item.start()
-                for item in commands
-                if item.start() > proof_start
-                and len(item[0]) - len(item[0].lstrip()) <= declaration_indent
-            ),
-            len(source),
-        )
-        variables = _variable_context(source, declaration_start, masked_source=code)
+        variables = cursor.advance(declaration_start)
         statement = source[declaration_start:proof_start].strip()
         result[qualified] = {
             "qualified_name": qualified,
             "source_owner": source_owner,
-            "source_line": source.count("\n", 0, declaration_start) + 1,
+            "source_line": cursor.line,
             "line_coordinate_kind": "canonical_topic_body_literal"
             if source_owner.endswith(".py")
             else "formal_resource_file",
@@ -306,9 +348,11 @@ def _theorem_sources(
                 proof_start
                 + (2 if code[proof_start : proof_start + 2] == ":=" else 0) : end
             ].strip(),
-            "source_context": (source, code, declaration_start)
-            if shared_context
-            else source[:declaration_start],
+            **(
+                cursor.context()
+                if shared_context
+                else {"source_context": source[:declaration_start]}
+            ),
             "analysis_boundary": ANALYSIS_BOUNDARY,
         }
     return result
@@ -385,23 +429,6 @@ def _cached_theorem_analysis(
                         }
                     )
         record["declaration_mentions"] = dependencies
-        context, masked_context, context_end = record.pop("source_context")
-        record["import_context"] = [
-            match.group(1)
-            for match in re.compile(
-                r"(?m)^[ \t]*(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+([^\n]+)"
-            ).finditer(masked_context, 0, context_end)
-        ]
-        record["preceding_scope_directives"] = [
-            {
-                "directive": match.group(1),
-                "source": context[match.start() : match.end()].strip(),
-                "interpretation": "Preceding source directive; active scopes and elaborated binder inclusion are not inferred.",
-            }
-            for match in re.compile(r"(?m)^[ \t]*(include|omit)[ \t]+[^\n]+").finditer(
-                masked_context, 0, context_end
-            )
-        ]
         record["dependency_boundary"] = (
             "Lexical declaration mentions and import context, not elaborated or minimal proof dependencies. Unresolved names remain unresolved."
         )

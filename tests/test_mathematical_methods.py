@@ -1776,3 +1776,89 @@ def test_series_review_rejects_ownership_and_signature_drift(packaged):
                         },
                     }
                 )
+
+
+def test_ordered_context_tracks_closing_scopes_and_keeps_exact_offsets():
+    source = """public import Core.One
+meta import Core.Two
+/- include ignored
+import Masked -/
+namespace Outer.Inner
+variable (α : Type)
+section Nested
+variable {x :
+  α} (h : x = x)
+include h
+@[simp]
+theorem first : x = x := by exact h
+omit h
+theorem second : True := by trivial
+end Nested
+theorem third : True := by trivial
+end Inner
+theorem last : True := by trivial
+"""
+    rows = model_module._theorem_sources(source, "scope.lean", shared_context=True)
+    first, second, third, last = rows.values()
+    assert [row["source_line"] for row in rows.values()] == [12, 14, 16, 18]
+    assert first["namespace_variable_context"] == [
+        "(α : Type)",
+        "{x :\n  α} (h : x = x)",
+    ]
+    assert second["namespace_variable_context"] == first["namespace_variable_context"]
+    assert third["namespace_variable_context"] == ["(α : Type)"]
+    assert last["namespace_variable_context"] == []
+    assert last["qualified_name"] == "last"
+    assert first["proof_source"] == "by exact h"
+    assert [v["source"] for v in first["preceding_scope_directives"]] == ["include h"]
+    assert [v["source"] for v in second["preceding_scope_directives"]] == [
+        "include h",
+        "omit h",
+    ]
+    for row in rows.values():
+        assert row["import_context"] == ["Core.One", "Core.Two"]
+    first["preceding_scope_directives"][0]["source"] = "changed"
+    assert second["preceding_scope_directives"][0]["source"] == "include h"
+
+
+def test_many_headers_share_one_mask_and_one_variable_scan(monkeypatch):
+    """Guard the amount of repeated parsing independently of host speed."""
+    source = (
+        "section\nvariable (x : Nat)\n"
+        + "".join(f"theorem t{i} : x = x := by rfl\n" for i in range(120))
+        + "end\n"
+    )
+    masks = []
+    variables = []
+    header = model_module._theorem_header_in_mask
+    groups = model_module._variable_groups
+
+    def observe_header(masked, start):
+        masks.append(masked)
+        return header(masked, start)
+
+    def observe_group(value):
+        variables.append(value)
+        return groups(value)
+
+    monkeypatch.setattr(model_module, "_theorem_header_in_mask", observe_header)
+    monkeypatch.setattr(model_module, "_variable_groups", observe_group)
+    rows = model_module._theorem_sources(source, "width.lean", shared_context=True)
+    assert len(rows) == len(masks) == 120
+    assert all(
+        row["namespace_variable_context"] == ["(x : Nat)"] for row in rows.values()
+    )
+    assert all(mask is masks[0] for mask in masks)
+    assert variables == ["(x : Nat)"]
+
+
+@pytest.mark.parametrize("modifier", ["noncomputable", "private", "partial"])
+def test_long_blank_prefix_respects_modifier_word_boundaries(modifier):
+    padding = "\n" * 512 + " " * 48
+    theorem = "theorem name : True := by trivial"
+    with pytest.raises(PositioningError, match="unsupported multiline"):
+        model_module._theorem_sources(modifier + padding + theorem, "modifier.lean")
+    rows = model_module._theorem_sources(
+        "α" + modifier + padding + theorem, "prefix.lean"
+    )
+    assert rows["name"]["statement"] == "theorem name : True"
