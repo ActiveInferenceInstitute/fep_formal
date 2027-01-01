@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Record the exact current on a circulant three-cycle and the contraction of a
+  two-state reversible chain in
+  [verify_three_cycle_currents.py](specs/mathematical-foundations/verify_three_cycle_currents.py).
+  Fractions separate a stationary current from relaxation. This is not a Lean
+  proof and it does not change the topic inventory.
+
 - Join the methods and model reviews with `bridge ontology --trace`.
   Replay the shared exchange independently, with one canonical fixture.
   Prove a [regret bound and average-cost limit](specs/ontology-gnn/control.md)
