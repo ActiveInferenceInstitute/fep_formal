@@ -34,18 +34,27 @@ def test_offline_lookup_keeps_the_execution_pin_and_the_adoption_distinct() -> N
     result = run_review("--term-id", "term-policy", "--example", "overlap-asymmetric")
     source = result["sources"]
     assert source["external_owners_checked"] == 0
+    assert source["execution_gnn_owners_checked"] == 0
+    assert (
+        source["gnn_crosswalk_w2_revision"]
+        == "16188499178b1c6249eb16315900a8961108b850"
+    )
+    assert (
+        source["gnn_execution_revision"] == "129df468984f3177376a666112bd39432541de5b"
+    )
     assert (
         len(
             {
                 source[k]
                 for k in (
                     "gnn_crosswalk_revision",
+                    "gnn_crosswalk_w2_revision",
                     "gnn_execution_revision",
                     "gnn_comparison_revision",
                 )
             }
         )
-        == 3
+        == 4
     )
     vocabulary = result["vocabulary"]
     assert (
@@ -112,6 +121,7 @@ def test_missing_owner_and_unreadable_audit_do_not_claim_evidence(
         str(tmp_path),
         error="missing or uncontained owner",
     )
+    run_review("--execution-root", str(tmp_path), error="execution reader:")
     invalid = tmp_path / "invalid.json"
     invalid.write_text("[]", encoding="utf-8")
     run_review("--formalism-audit", str(invalid), error="invalid formalism audit")

@@ -28,6 +28,10 @@ DECLARED = "GNN/declared-labels.json"
 EXPORT = "GNN/act_inf_ontology_terms.json"
 ONTOLOGY = "ontology.json"
 TERMS = "ontology.source.json"
+# The sealed crosswalk records two historical readers with identical labels.
+# The execution reader is reviewed separately against the newer export.
+CROSSWALK_W2 = "16188499178b1c6249eb16315900a8961108b850"
+EXECUTION_W2 = "129df468984f3177376a666112bd39432541de5b"
 ROSTERS = {
     "ontology": (AIO, {TERMS, ONTOLOGY, DECLARED, EXPORT}),
     "gnn": (GNN, {LABELS, GNN_PIN, GNN_COPY}),
@@ -74,6 +78,15 @@ def theorem_owners() -> dict[str, str]:
     return owners
 
 
+def execution_pin() -> Object:
+    pin = read_object(contained_file(ROOT, PIN))
+    require(
+        pin["gnn"]["commit"] == EXECUTION_W2,
+        "unreviewed GNN W2 execution revision",
+    )
+    return pin
+
+
 def check_sources(sources: Object) -> None:
     require(sources.keys() == ROSTERS.keys(), "incorrect source roster")
     for role, (repository, paths) in ROSTERS.items():
@@ -93,7 +106,7 @@ def check_sources(sources: Object) -> None:
             f"invalid source owners: {role}",
         )
     require(
-        sources["gnn_w2"]["commit"] == read_object(ROOT / PIN)["gnn"]["commit"],
+        sources["gnn_w2"]["commit"] == CROSSWALK_W2,
         "GNN W2 source mismatch",
     )
     require(
@@ -268,6 +281,7 @@ def check(roots: dict[str, Path], *, write: bool = False) -> Object:
         "unknown binding schema",
     )
     check_sources(data["sources"])
+    execution = execution_pin()
     models = {
         name: model_annotations(contained_file(ROOT, path).read_text(encoding="utf-8"))
         for name, path in DOCUMENTS.items()
@@ -299,6 +313,8 @@ def check(roots: dict[str, Path], *, write: bool = False) -> Object:
         "labels": len(vocabulary),
         "variables": {name: len(values) for name, values in models.items()},
         "external_owners_checked": sorted(roots),
+        "gnn_crosswalk_w2_revision": data["sources"]["gnn_w2"]["commit"],
+        "gnn_execution_revision": execution["gnn"]["commit"],
         "written": write,
     }
 

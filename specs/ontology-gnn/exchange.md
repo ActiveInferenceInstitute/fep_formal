@@ -58,12 +58,12 @@ rows use 44 distinct Lean symbols. The remaining nine appear in
 `term-relative-entropy` is a different identifier. Review the definition
 and the Lean assumptions before proposing an additional row.
 
-The package and W2 source pins remain reproducible. In this comparison
+The packaged crosswalk preserves its two historical sources. In this comparison
 [Generalized_Notation_Notation at 92f9ce9](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/92f9ce9159c9702a7d7019c8a560ac70a32dbad3/src/gnn/ontology/ontology-pin.json)
 adopts the ontology bridge from `8ae7cd4`. The ontology revision used
 to produce the exchange still exports those same vocabulary bytes.
 The two [reviewed GNN baselines](README.md) resolve 15 of 64 labels.
-The comparison revision resolves 17. The finite variables `A` and `D`
+The comparison revision and the current W2 reader resolve 17. The finite variables `A` and `D`
 gain mappings from `LikelihoodMatrix` to `term-likelihood` and from
 `PriorOverHiddenStates` to `term-prior`. The comparison leaves the
 execution contract and authors' annotations untouched.
@@ -80,6 +80,22 @@ uv run python specs/ontology-gnn/exchange.py \
   --ontology-root ../Active_Inference_Ontology \
   --gnn-root ../Generalized_Notation_Notation
 ```
+
+The [current GNN reader](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/129df468984f3177376a666112bd39432541de5b/src/gnn/ontology)
+and the comparison revision share the three reviewed ontology files.
+Pass `--execution-root` to verify those files and the W2 source bindings
+in the current reader checkout. It can be used alone or with both roots
+above. The comparison and execution paths may point to different checkouts.
+
+```bash
+uv run python specs/ontology-gnn/exchange.py \
+  --execution-root ../Generalized_Notation_Notation-129df468
+```
+
+The output separates `gnn_crosswalk_w2_revision` (historical) from
+`gnn_execution_revision` (current). `execution_gnn_owners_checked` counts
+the six source owners and three ontology files when the reader is supplied.
+Offline it remains zero. File checks do not run a renderer.
 
 To include native evidence, first build the pinned Lean workspace and
 choose a fresh receipt path. An existing validated receipt for identical

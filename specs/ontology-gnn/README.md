@@ -128,7 +128,7 @@ for the files used in each comparison.
 | --- | --- |
 | [Ontology snapshot](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/8ae7cd4bbf15c62954419ec55d04055c1d828956) | `ontology.source.json` supplies stable IDs, spellings, definitions and aliases. `ontology.json` exports the same term records. `GNN/declared-labels.json` records the reviewed vocabulary and `GNN/act_inf_ontology_terms.json` resolves labels. |
 | [GNN snapshot](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/7b484f20184d3bdba6939731cdf7239d17cd8002/src/gnn/ontology) | `act_inf_ontology_terms.json` declares labels. `ontology-pin.json` identifies the ontology revision used for the bundled `active_inference_ontology_terms.json`. |
-| [GNN at the FEP_Formal W2 revision](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/16188499178b1c6249eb16315900a8961108b850/src/gnn/ontology) | The same three files are byte-identical to those in the reviewed GNN snapshot. The [W2 custody pin](../gnn-bridge-w2-source-custody/source-pin.json) separately names the revision used for the existing bridge. |
+| [Historical GNN reader used to construct the crosswalk](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/16188499178b1c6249eb16315900a8961108b850/src/gnn/ontology) | The same three files are byte-identical to those in the reviewed GNN snapshot. The [current W2 reader](../gnn-bridge-w2-source-custody/source-pin.json) is checked separately in the [exchange replay](exchange.md#verify-the-sources-and-lean-evidence). |
 
 The ontology export has 429 published term IDs. The two GNN snapshots
 bundle an [earlier ontology bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ad808b12d51ec990227d52c528f62db36dfd54bc/GNN/act_inf_ontology_terms.json).
@@ -181,13 +181,14 @@ uv run python specs/ontology-gnn/check.py
 
 For the external check, supply all three local roots together. The command
 compares file bytes and parses the exports as data without running sibling
-code. Paths below name example local directories.
+code. The `--w2-root` argument refers to the historical `16188499` checkout.
+The example paths name local directories.
 
 ```bash
 uv run python specs/ontology-gnn/check.py \
   --ontology-root ../Active_Inference_Ontology-current \
   --gnn-root ../Generalized_Notation_Notation-current \
-  --w2-root ../Generalized_Notation_Notation
+  --w2-root ../Generalized_Notation_Notation-16188499
 ```
 
 To revise a binding, compare the Lean statement with the published term,
