@@ -53,8 +53,8 @@ for repeated Python queries.
 The [exchange summary](exchange.md) deliberately measures only the
 second review against the 27 terms in the exchange. The nine terms with
 no crosswalk row all have a methods review, including `term-risk`.
-The [control example](control.md) supplies a downstream proof using both
-libraries. A query itself does not compile a declaration.
+The [control example](control.md) uses both libraries to bound regret from
+grouped scores. It covers [continuous actions with no minimizing choice](control.md#an-unattained-minimum-on-a-continuous-action-space). A query itself does not compile a declaration.
 
 ## Look up a result
 
