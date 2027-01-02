@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Extend the circulant current to cycles of size 3, 4 and 5, and to the
+  product of an independent three-cycle with a two-state reversible chain, in
+  [verify_cycle_product.py](specs/mathematical-foundations/verify_cycle_product.py).
+  Exact fractions and full enumeration for horizons 0, 1 and 2 keep the
+  expected net clockwise count equal to n(p-q). This is not a Lean proof.
+
 - Record the exact current on a circulant three-cycle and the contraction of a
   two-state reversible chain in
   [verify_three_cycle_currents.py](specs/mathematical-foundations/verify_three_cycle_currents.py).
