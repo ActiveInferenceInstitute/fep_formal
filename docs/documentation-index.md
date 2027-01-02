@@ -36,6 +36,7 @@ Alphabetical paths to authored documentation and public evidence views. The
 - [development/scaffold-portability.md](development/scaffold-portability.md)
 - [development/source-ownership.md](development/source-ownership.md)
 - [development/testing.md](development/testing.md)
+- [development/theorem-foundations.md](development/theorem-foundations.md)
 - [documentation-index.md](documentation-index.md)
 - [fep_2_1_0_manuscript_archive.json](fep_2_1_0_manuscript_archive.json)
 - [fep_2_2_0_manuscript_archive.json](fep_2_2_0_manuscript_archive.json)

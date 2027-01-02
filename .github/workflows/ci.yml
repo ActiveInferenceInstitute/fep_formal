@@ -1308,6 +1308,11 @@ jobs:
           print({"valid": not errors, "errors": errors})
           raise SystemExit(0 if not errors else 1)
           PY
+      - name: Classify library and research theorems
+        if: (github.event_name != 'workflow_dispatch' || inputs.native_supplement_profile != 'native-api-cli-supplement-v1')
+        run: |
+          uv run python specs/theorem-foundations/test_profiles.py
+          uv run python specs/theorem-foundations/audit.py
       # Refresh-save after every step that may write lean/.lake/build: it
       # converges the cache to the current leaves so the next run restores
       # near-fresh bytes. The always() saves partial-but-valid incremental
@@ -1377,6 +1382,7 @@ jobs:
             output/native-catalogue-producer.intent.json
             output/native-catalogue-producer.json
             output/formalism-audit.json
+            output/theorem-foundations/
             output/serial-lean-warning-inventory.log
             output/serial-lean-acceptance.xml
             output/native-entropy-consumer.log

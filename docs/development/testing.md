@@ -1,5 +1,7 @@
 # Testing
 
+The [theorem inventory](theorem-foundations.md) reports dependencies and execution evidence for the library and active Lean research modules.
+
 Run from the project root:
 
 ```bash

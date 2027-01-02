@@ -6,6 +6,7 @@ Architecture, contribution workflow, and validation for changes to the maintaine
 | --- | --- |
 | [Architecture](architecture.md) | Package boundaries and the data flow between the catalog, Lean, Hermes, and SQLite session state. |
 | [Growing the formal library](modular-growth.md) | Estimate change impact, follow ontology links and select a narrow owner. |
+| [Theorem foundations](theorem-foundations.md) | Inspect axioms, executable definitions and the finite policy example. |
 | [Pipeline](pipeline.md) | Stages, execution modes, and programmatic result contracts. |
 | [Development guide](development.md) | Local setup and change loop. |
 | [Development runtimes](runtime.md) | Validator, installed-wheel compatibility, and profiling. |
