@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Record the exact stationary entropy production of a three-state kernel in
+  [verify_three_state_production.py](specs/mathematical-foundations/verify_three_state_production.py).
+  This is an exact rational witness, not a Lean proof: the weight is zero
+  only under detailed balance. The circulant multiplier of log(p/q) is (p-q).
+
 - Extend the circulant current to cycles of size 3, 4 and 5, and to the
   product of an independent three-cycle with a two-state reversible chain, in
   [verify_cycle_product.py](specs/mathematical-foundations/verify_cycle_product.py).
