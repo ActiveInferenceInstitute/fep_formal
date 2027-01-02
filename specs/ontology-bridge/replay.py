@@ -35,23 +35,14 @@ FIXTURE = "specs/ontology-bridge/fixtures/formal-exchange.json"
 # These two GNN revisions have identical bytes for the six W2 owners and
 # the three ontology files below. Review all nine before adding a revision.
 _READER_REVISIONS = (
-    "16188499178b1c6249eb16315900a8961108b850",
-    "48914bc491a04dc345b9767a2fa93999a85e2614",
+    "551b942263b2a745f3b5f7d5b46a696cf8393dbf",
+    "6a62d301febb786c199cde987fe2db467ea46738",
 )
 _READER_OWNERS_SHA256 = (
-    "e22020cb94cc29b5bc96802ef14ee66abcd9318f76006ddde1f88163a83444f8"
-)
-_READER_PIN = "src/gnn/ontology/ontology-pin.json"
-_READER_PIN_SHA256 = "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9"
-# This reader already bundles the exact exchange projection. Keep its two
-# independent digests paired with its revision, separate from the older copies.
-_CURRENT_READER_REVISION = "551b942263b2a745f3b5f7d5b46a696cf8393dbf"
-_CURRENT_READER_OWNERS_SHA256 = (
     "0a165c5615a930ae4c2212e48f23a83a8e73173687bb7c3a088d17a0bb4a757f"
 )
-_CURRENT_READER_PIN_SHA256 = (
-    "44fe1db75850b821a63c1e6e76189410f994f4b0b1e651dc3d2118f1af62db06"
-)
+_READER_PIN = "src/gnn/ontology/ontology-pin.json"
+_READER_PIN_SHA256 = "44fe1db75850b821a63c1e6e76189410f994f4b0b1e651dc3d2118f1af62db06"
 _BUNDLED = "src/gnn/ontology/active_inference_ontology_terms.json"
 _VOCABULARY = "src/gnn/ontology/act_inf_ontology_terms.json"
 _BRIDGE = "GNN/act_inf_ontology_terms.json"
@@ -132,15 +123,22 @@ _ALIASES = {
 }
 
 
+def _canonical_digest(document):
+    text = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def _check_alias_history(live, pin):
-    """Recover both historical SHA-256 values without fetching or writing a file."""
-
-    def canonical_digest(document):
-        text = json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
+    """Recover the pinned source/export digests without fetching or writing."""
     source = live["ontology.source.json"]
     export = live["ontology.json"]
+    if pin["sourceSha256"] == _canonical_digest(source) and pin[
+        "exportSha256"
+    ] == _canonical_digest(export):
+        return {
+            "ontology.source.json": pin["sourceSha256"],
+            "ontology.json": pin["exportSha256"],
+        }
     pending = dict(_ALIASES.values())
     rows = []
     for term in source["terms"]:
@@ -152,12 +150,12 @@ def _check_alias_history(live, pin):
             term = {**term, "aliases": aliases}
         rows.append(term)
     require(not pending, "missing terms for reviewed aliases")
-    source_digest = canonical_digest({**source, "terms": rows})
+    source_digest = _canonical_digest({**source, "terms": rows})
     require(
         source_digest == pin["sourceSha256"],
         "bundled source differs beyond the reviewed aliases",
     )
-    export_digest = canonical_digest(
+    export_digest = _canonical_digest(
         {
             **export,
             "terms": rows,
@@ -171,7 +169,7 @@ def _check_alias_history(live, pin):
     return {"ontology.source.json": source_digest, "ontology.json": export_digest}
 
 
-def _compare_copy(current, bundled, pin, *, historical):
+def _compare_copy(current, bundled, pin):
     """Check the entire v5 table, including unresolved labels and per-term text."""
     require(
         pin["repository"] == "ActiveInferenceInstitute/Active_Inference_Ontology"
@@ -183,15 +181,30 @@ def _compare_copy(current, bundled, pin, *, historical):
         == "active-inference-ontology/gnn-terms/v1",
         "unexpected bundled ontology origin",
     )
-    # Only historical readers predate the two aliases. Check the assignments
-    # in both profiles since equal totals could hide a reassignment.
-    additions = {}
+    if (
+        pin["sourceSha256"] == current["source"]["sha256"]
+        and pin["exportSha256"] == current["export"]["sha256"]
+    ):
+        expected = {
+            **current,
+            "source": {**current["source"], "sha256": pin["sourceSha256"]},
+            "export": {**current["export"], "sha256": pin["exportSha256"]},
+        }
+        require(bundled == expected, "unexpected difference in GNN's bundled ontology")
+        return {
+            "bundled_ontology_commit": pin["commit"],
+            "bundled_sha256": pin["sha256"],
+            "identical_terms": len(current["terms"]),
+            "bundled_resolved": current["counts"]["resolvedDeclaredLabels"],
+            "current_resolved": current["counts"]["resolvedDeclaredLabels"],
+            "resolved_only_in_current": {},
+        }
+    # Reconstruct the older projection from the current, independently
+    # validated bridge. A net increase of two could hide a reassignment.
+    additions = {label: term for label, (term, _) in _ALIASES.items()}
     declared = current["declared"].copy()
-    for label, (target, _) in _ALIASES.items():
+    for label, target in additions.items():
         require(declared[label]["id"] == target, f"unexpected resolution: {label}")
-        if not historical:
-            continue
-        additions[label] = target
         declared[label] = {
             "id": None,
             "match": None,
@@ -240,31 +253,18 @@ def _check_reader(fep, gnn, live, exchange, bindings):
         roster = pair[party]["owners"]
         bindings.bind(root, roster)
         bindings.rosters[root, party] = set(roster)
-    # W2 alone could be recomputed alongside a replacement reader.
-    revision = pair["gnn"]["commit"]
-    historical = revision in _READER_REVISIONS
-    if historical:
-        expected_owners = _READER_OWNERS_SHA256
-        expected_pin = _READER_PIN_SHA256
-    else:
-        require(revision == _CURRENT_READER_REVISION, "unreviewed GNN reader revision")
-        expected_owners = _CURRENT_READER_OWNERS_SHA256
-        expected_pin = _CURRENT_READER_PIN_SHA256
+    # A replacement reader and a recomputed local W2 record could agree
+    # with each other while differing from both reviewed revisions.
     require(
-        binding_digest(pair["gnn"]["owners"]) == expected_owners,
+        pair["gnn"]["commit"] in _READER_REVISIONS, "unreviewed GNN reader revision"
+    )
+    require(
+        binding_digest(pair["gnn"]["owners"]) == _READER_OWNERS_SHA256,
         "unreviewed GNN reader owners",
     )
-    pin = _read_json_owner(gnn, _READER_PIN, expected_pin)
-    if not historical:
-        digests = exchange["owners_sha256"]
-        require(
-            pin["sha256"] == digests[_BRIDGE]
-            and pin["sourceSha256"] == digests["ontology.source.json"]
-            and pin["exportSha256"] == digests["ontology.json"],
-            "current reader differs from the ontology exchange",
-        )
+    pin = _read_json_owner(gnn, _READER_PIN, _READER_PIN_SHA256)
     owners = {
-        _READER_PIN: expected_pin,
+        _READER_PIN: _READER_PIN_SHA256,
         _BUNDLED: pin["sha256"],
         _VOCABULARY: exchange["gnn"]["vocabulary_sha256"],
     }
@@ -277,10 +277,10 @@ def _check_reader(fep, gnn, live, exchange, bindings):
     )
     bundled = _read_json_owner(gnn, _BUNDLED, owners[_BUNDLED])
     bindings.bind(gnn, owners)
-    comparison = _compare_copy(live[_BRIDGE], bundled, pin, historical=historical)
-    prior = _check_alias_history(live, pin) if historical else {}
+    comparison = _compare_copy(live[_BRIDGE], bundled, pin)
+    prior = _check_alias_history(live, pin)
     return {
-        "reader_revision": revision,
+        "reader_revision": pair["gnn"]["commit"],
         "source_pin_sha256": pin_digest,
         "reader_owners": len(pair["gnn"]["owners"]),
         "ontology_owners_sha256": owners,

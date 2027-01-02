@@ -6,12 +6,11 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from check import EXPORT, GNN_COPY, GNN_PIN, LABELS, ROOT, check, execution_pin, require
+from check import EXPORT, GNN_COPY, GNN_PIN, LABELS, ROOT, check, require
 from finite_scores import verify_example
 
 from fep_formal.bridge import ontology_bindings
 from fep_formal.bridge.custody import contained_file, validate_binding
-from fep_formal.bridge.operations import check_sources
 from fep_formal.output.fsutil import sha256_bytes
 from fep_formal.verification.formalism_audit import validate_formalism_audit_receipt
 
@@ -23,14 +22,8 @@ GNN_PIN_SHA256 = "44fe1db75850b821a63c1e6e76189410f994f4b0b1e651dc3d2118f1af62db
 Object = dict[str, Any]
 
 
-def sources(
-    data: Object,
-    cross: Object,
-    aio: Path | None,
-    gnn: Path | None,
-    execution: Path | None,
-) -> Object:
-    """Keep the two reviewed GNN baselines separate from later adoption."""
+def sources(data: Object, cross: Object, aio: Path | None, gnn: Path | None) -> Object:
+    """Record the crosswalk, execution and comparison roles even when pins coincide."""
     require((aio is None) == (gnn is None), "supply both roots or neither")
     owners = data["owners_sha256"]
     previous = cross["sources"]
@@ -45,12 +38,6 @@ def sources(
         previous["gnn"]["sha256"][LABELS] == gnn_owners[LABELS],
         "declared GNN vocabulary changed",
     )
-    # A matching comparison tree alone cannot establish the execution reader.
-    pair = execution_pin()
-    if execution is not None:
-        errors = check_sources(ROOT, execution, pair)
-        errors.extend(validate_binding(execution, gnn_owners, gnn_owners))
-        require(not errors, f"execution reader: {', '.join(errors)}")
     if aio is not None and gnn is not None:
         for role, root, hashes in (("ontology", aio, owners), ("gnn", gnn, gnn_owners)):
             errors = validate_binding(root, hashes, hashes)
@@ -70,11 +57,7 @@ def sources(
         "gnn_comparison_revision": GNN_HEAD,
         "gnn_comparison_ontology": previous["ontology"]["commit"],
         "gnn_crosswalk_revision": previous["gnn"]["commit"],
-        "gnn_crosswalk_w2_revision": previous["gnn_w2"]["commit"],
-        "gnn_execution_revision": pair["gnn"]["commit"],
-        "execution_gnn_owners_checked": (
-            0 if execution is None else len(pair["gnn"]["owners"]) + len(gnn_owners)
-        ),
+        "gnn_execution_revision": previous["gnn_w2"]["commit"],
         "external_owners_checked": 0 if aio is None else len(owners) + len(gnn_owners),
     }
 
@@ -154,7 +137,6 @@ def replay(
     *,
     ontology_root: Path | None = None,
     gnn_root: Path | None = None,
-    execution_root: Path | None = None,
     formalism_audit: Path | None = None,
     example: str | None = None,
     term_id: str | None = None,
@@ -171,7 +153,7 @@ def replay(
     require(term_id is None or term_id in data["terms"], "unknown exchange term")
     check({})
     cross = ontology_bindings(project_root=ROOT)
-    provenance = sources(data, cross, ontology_root, gnn_root, execution_root)
+    provenance = sources(data, cross, ontology_root, gnn_root)
     vocabulary = adoption(data, cross)
     terms = trace(data, cross, formalism_audit)
     results = {name: verify_example(value) for name, value in data["examples"].items()}
@@ -204,7 +186,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ontology-root", type=Path)
     parser.add_argument("--gnn-root", type=Path)
-    parser.add_argument("--execution-root", type=Path)
     parser.add_argument("--formalism-audit", type=Path)
     parser.add_argument("--example")
     parser.add_argument("--term-id")

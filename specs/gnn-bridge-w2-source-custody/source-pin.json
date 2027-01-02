@@ -17,7 +17,7 @@
       "src/fep_formal/bridge/certificates.py": "5808fb694951aeeee0398a8ecfe864b94618dc62f256403cc8143875cf19fcee",
       "src/fep_formal/bridge/cli.py": "f5052371034d6863bd9effbff364c0d13585345be0b4a29cf3b339dd97ac3b4c",
       "src/fep_formal/bridge/custody.py": "56f89c1e2d75af2b28d227dec01371fe8686322a9310701f50abbe0a36000fae",
-      "src/fep_formal/bridge/operations.py": "2aa3dc166e398c3f26df5d264b99f30f3ec2297739faa8e49078f763722c7428",
+      "src/fep_formal/bridge/operations.py": "f1d0f98fcebb328f0fa0cf2d7f2d75f855569d938a5a912d5fbce8de991309af",
       "src/fep_formal/catalogue/__init__.py": "8adb85af29296b38802dc7a593add98220966c4378481d21f8bab2a741c4c6f9",
       "src/fep_formal/catalogue/bodies/__init__.py": "05fb8d3ba5898df1ade0bb3279736b82e120a5211cac5da404f4d6eea5055c29",
       "src/fep_formal/catalogue/bodies/causal_blankets_interventions.py": "392a9cdc8fc401ca4b684f160049b1b48144dc59c986cbb2ad01760e9643bf99",
