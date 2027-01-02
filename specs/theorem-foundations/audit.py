@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from links import OWNERS, linked_evidence
 from profiles import CERTIFICATES, PROGRAM, Tag, check_limits, limits, parse, totals
 from research import compile_research, modules, omission
 
@@ -67,6 +68,7 @@ def snapshot() -> tuple[
         raise ValueError("unreviewed Lean workspace files")
     inputs = [
         *kernel.values(),
+        *OWNERS,
         *(
             p.relative_to(ROOT)
             for p in (ROOT / "src/fep_formal/formal").rglob("*.lean")
@@ -189,27 +191,37 @@ def probe(
 
 
 def verify_program(stage: Path, lean: str, env: dict[str, str]) -> Tag:
-    """Check both executable definitions as well as their supporting proofs."""
-    names = (PROGRAM + "plan", PROGRAM + "certified")
+    """Check the decision program and strict stability test independently."""
+    names = tuple(PROGRAM + n for n in ("plan", "certified", "budget", "marginCheck"))
     path = stage / "FepProgramProbe.lean"
     path.write_text(
-        "import ExactControl\n"
+        "import PlanStability\n"
         + "".join(f"#print axioms {n}\n" for n in names)
-        + "#eval (FEP.ExactControl.sensor 1).certified.val.1\n",
+        + "#eval (FEP.ExactControl.sensor 1).certified.val.1\n"
+        + "#eval (FEP.ExactControl.StabilityExample.quote true).marginCheck 1\n"
+        + "#eval (FEP.ExactControl.StabilityExample.quote true).marginCheck 2\n",
         encoding="utf-8",
     )
     stdout = _run([lean, "-DwarningAsError=true", path.name], env, stage)
-    proofs, _, result = stdout.strip().rpartition("\n")
+    output = stdout.strip().splitlines()
+    proofs = "\n".join(output[:-3])
     axioms, errors = native.parse_axiom_output(proofs, expected=names)
     if (
         errors
         or set(axioms) != set(names)
         or axioms[names[0]]
         or not set(axioms[names[1]]) <= {"propext"}
-        or result != "true"
+        or axioms[names[2]]
+        or axioms[names[3]]
+        or output[-3:] != ["true", "true", "false"]
     ):
         raise ValueError(f"unexpected program evidence: {stdout[:600]}")
-    return {"axioms": axioms, "sensor_at_unit_price": True}
+    return {
+        "axioms": axioms,
+        "sensor_at_unit_price": True,
+        "margin_one": True,
+        "margin_two": False,
+    }
 
 
 def inspect(scope: str) -> Tag:
@@ -234,6 +246,7 @@ def inspect(scope: str) -> Tag:
                 >= CERTIFICATES
             ):
                 raise ValueError("failed to verify the exact plan")
+    ontology = linked_evidence(rows, ROOT)
     if snapshot() != (kernel, other, omitted, hashes):
         raise ValueError("sources changed during inventory")
     rows.sort(key=lambda r: (r["module"], r["name"]))
@@ -242,6 +255,7 @@ def inspect(scope: str) -> Tag:
         "scope": scope,
         "pins": pins,
         "program": program,
+        "ontology": ontology,
         "allowed_axioms": sorted(native._ALLOWED_AXIOMS),
         "sources": hashes,
         "modules": {n: p.as_posix() for n, p in sorted(selected.items())},
@@ -283,6 +297,11 @@ def write_reports(receipt: Tag, directory: Path) -> None:
         )
     atomic_write_text(directory / "theorems.csv", buf.getvalue())
     atomic_write_text(
+        directory / "ontology-links.json",
+        json.dumps(receipt["ontology"], sort_keys=True, ensure_ascii=False, indent=2)
+        + "\n",
+    )
+    atomic_write_text(
         directory / "inventory.json",
         json.dumps(receipt, sort_keys=True, ensure_ascii=False) + "\n",
     )
@@ -321,7 +340,11 @@ def main() -> None:
         check_limits(receipt["theorems"], policy)
         receipt["policy"] = "passed"
     write_reports(receipt, args.output)
-    print(json.dumps(receipt["summary"], indent=2))
+    print(
+        json.dumps(
+            {**receipt["summary"], "ontology": receipt["ontology"]["summary"]}, indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

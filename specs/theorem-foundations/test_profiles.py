@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from links import join
 from profiles import CHOICE, PROGRAM, check_limits, classify, limits, parse, totals
 from research import modules, omission
 
@@ -123,6 +124,60 @@ class InventoryTests(unittest.TestCase):
         prior = limits([record(axioms=[CHOICE])])
         with self.assertRaises(ValueError):
             check_limits([record(axioms=[CHOICE], statement_axioms=[CHOICE])], prior)
+
+    def test_ontology_links_preserve_module_and_model_identity(self):
+        binding = {
+            "module": "ExactControl",
+            "symbol": "example",
+            "term_id": "term-fee",
+            "relation": "represents",
+            "gnn_labels": ["Fee"],
+            "gnn_resolved": ["Fee"],
+        }
+        data = {
+            "bindings": [binding],
+            "sources": {},
+            "binding_sha256": "demo",
+            "labels": {
+                "Fee": {
+                    "declared": True,
+                    "ontology_term_id": "term-fee",
+                    "gnn_term_id": "term-fee",
+                },
+                "Other": {"declared": False},
+                "Blank": {
+                    "declared": True,
+                    "ontology_term_id": None,
+                    "gnn_term_id": None,
+                },
+            },
+            "annotations": [
+                {"model": "finite", "variable": "F", "label": "Fee"},
+                {"model": "continuous", "variable": "F", "label": "Other"},
+                {"model": "continuous", "variable": "G", "label": "Blank"},
+            ],
+        }
+        report = join([record()], data)
+        linked, unknown, blank = report["variables"]
+        self.assertEqual(linked["theorems"][0]["name"], "example")
+        self.assertEqual(unknown["status"], "undeclared")
+        self.assertEqual(blank["status"], "unresolved")
+        self.assertFalse(unknown["theorems"] or blank["theorems"])
+        for rows in (
+            [],
+            [record(private=True)],
+            [record(), record()],
+            [{**record(), "module": "Wrong"}],
+        ):
+            with self.assertRaises(ValueError):
+                join(rows, data)
+        with self.assertRaises(ValueError):
+            join([record()], {**data, "bindings": [binding, binding]})
+        with self.assertRaises(ValueError):
+            join([record()], {**data, "annotations": data["annotations"] * 2})
+        data["labels"]["Fee"]["gnn_term_id"] = "term-changed"
+        with self.assertRaises(ValueError):
+            join([record()], data)
 
     def test_distinct_consumers_and_exclusions(self):
         inputs = [Path("specs/a/Audit.lean"), Path("specs/b/Audit.lean")]

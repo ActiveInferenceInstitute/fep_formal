@@ -109,6 +109,14 @@ private theorem total_le {Row : Type} (f g : Row → Nat) (rows : List Row)
     exact Nat.add_le_add (h r List.mem_cons_self)
       (ih (fun s hs => h s (List.mem_cons_of_mem _ hs)))
 
+/-- Additive error on a list of rows. Each occurrence contributes its own
+allowance, and bounds are needed only on rows that actually occur. -/
+theorem total_le_add_error {Row : Type} (f g error : Row → Nat) (rows : List Row)
+    (h : ∀ r ∈ rows, f r ≤ g r + error r) :
+    total f rows ≤ total g rows + total error rows := by
+  rw [← total_add_scores]
+  exact total_le _ _ rows h
+
 private theorem total_eq_iff {Row : Type} (f g : Row → Nat) (rows : List Row)
     (h : ∀ r ∈ rows, f r ≤ g r) :
     total f rows = total g rows ↔ ∀ r ∈ rows, f r = g r := by

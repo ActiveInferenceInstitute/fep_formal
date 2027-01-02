@@ -372,6 +372,7 @@
     "free FEP.FiniteMAP.policy_le_observed",
     "free FEP.FiniteMAP.total_add_scores",
     "free FEP.FiniteMAP.total_append",
+    "free FEP.FiniteMAP.total_le_add_error",
     "free FEP.FiniteMAP.total_mul_right",
     "free FEP.FiniteMAP.total_zero",
     "free FEP.FiniteMAP.winner_mem",
@@ -449,6 +450,18 @@
     "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.fair_le_stop",
     "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.more_eq",
     "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.stop_eq"
+  ],
+  "PlanStability": [
+    "free FEP.ExactControl.Problem.Upper.bill_le",
+    "free FEP.ExactControl.Problem.Upper.cost",
+    "free FEP.ExactControl.Problem.Upper.fee",
+    "free FEP.ExactControl.Problem.Upper.menu",
+    "free FEP.ExactControl.Problem.Upper.rows",
+    "free FEP.ExactControl.Problem.Upper.transport",
+    "free FEP.ExactControl.Problem.deployment_regret",
+    "free FEP.ExactControl.Problem.initial_stable",
+    "free FEP.ExactControl.StabilityExample.fee_shift",
+    "free FEP.ExactControl.StabilityExample.tight"
   ],
   "PortfolioPanel": [
     "free FilterActions.PortfolioPanel.chronological"
