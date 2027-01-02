@@ -948,3 +948,38 @@ def test_mutable_comment_boundaries_are_not_cached_or_exposed():
     boundaries.clear()
     assert _lean_source.lean_code_without_comments(text) == expected == masked
     assert _lean_source._lean_source_mask(text)[1]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "theorem h' : True := by trivial",
+        "theorem h'' := 1 -- ignored /- block\r\ndef t := 2",
+        "α /- outer /- nested -/ end -/ β -- more\n/- unfinished",
+        "x---/-\n/- -- -/ y /--/- inner -/-/ z",
+        "a /- α\r\nβ\n\n -/ -- γ",
+    ],
+)
+def test_comment_scanner_matches_complete_lexer(source):
+    # Force the general path without changing the offsets of the original
+    # characters. A leading string also works for unterminated comments.
+    prefix = '""\n'
+    for expose in (False, True):
+        masked, spans = _lean_source._lean_source_mask(
+            prefix + source, expose_interpolations=expose
+        )
+        expected = [
+            (a - len(prefix), None if b is None else b - len(prefix)) for a, b in spans
+        ]
+        assert _lean_source._lean_source_mask(source, expose_interpolations=expose) == (
+            masked[len(prefix) :],
+            expected,
+        )
+
+
+def test_quoted_tokens_never_open_comments():
+    name = "«-- /- hidden -/»"
+    text = name + " '\\x2d' '-' " + 'r#"-- /- hidden"#'
+    masked, spans = _lean_source._lean_source_mask(text)
+    assert spans == []
+    assert masked == name + " " * (len(text) - len(name))

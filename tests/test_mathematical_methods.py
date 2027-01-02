@@ -527,6 +527,31 @@ end Example
     )
 
 
+def test_jacobi_pivots_match_full_scan_after_row_and_column_changes():
+    from decimal import Decimal
+    from random import Random
+
+    from fep_formal.methods.probes import _JacobiPivots
+
+    # Frequent exact ties, including an earlier column regaining first place.
+    rng = Random(841)
+    for n in (2, 3, 8, 17):
+        rows = [[Decimal(0)] * n for _ in range(n)]
+        pivots = _JacobiPivots(rows)
+        for _ in range(100):
+            expected = max(
+                ((abs(rows[i][j]), i, j) for i in range(n) for j in range(i + 1, n)),
+                key=lambda item: item[0],
+            )
+            assert pivots.largest() == expected
+            _, p, q = expected
+            for i in range(n):
+                for j in (p, q):
+                    rows[i][j] = rows[j][i] = Decimal(rng.randrange(-3, 4))
+            rows[p][q] = rows[q][p] = Decimal(0)
+            pivots.rotated(p, q)
+
+
 def test_classical_mds_exact_distances_rank_zero_and_repeated_eigenspaces():
     two = classical_mds([[0, 0], [1, 1]])
     assert two["distances"][0][1] == math.sqrt(2)

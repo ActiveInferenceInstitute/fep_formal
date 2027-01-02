@@ -57,9 +57,12 @@ _ID_PART = rf"(?:[{_ID_FIRST}][{_ID_REST}]*|«[^»]*»)"
 _IDENTIFIER = re.compile(rf"{_ID_PART}(?:\.{_ID_PART})*")
 # Lean.Parser.fieldIdxFn accepts a positive decimal index with no leading zero.
 _FIELD_INDEX = re.compile(r"[1-9][0-9]*")
+_CHAR_LITERAL = re.compile(
+    r"'(?:\\(?:x[\da-fA-F]{2}|u[\da-fA-F]{4}|u\{[\da-fA-F]+\}|.)|[^'\\\n])'"
+)
+_COMMENT_START = re.compile(r"--[^\n]*|/-")
 _LEAN_TOKEN = re.compile(
-    r'--[^\n]*|/-|r#*"'
-    r"|'(?:\\(?:x[\da-fA-F]{2}|u[\da-fA-F]{4}|u\{[\da-fA-F]+\}|.)|[^'\\\n])'"
+    rf'{_COMMENT_START.pattern}|r#*"|{_CHAR_LITERAL.pattern}'
     rf"|`?{_IDENTIFIER.pattern}|{_FIELD_INDEX.pattern}|\S"
 )
 _COMMENT_DELIMITER = re.compile(r"/-|-/")
@@ -199,6 +202,15 @@ def _lean_source_mask(
     source: str, *, expose_interpolations: bool = False
 ) -> tuple[str, list[tuple[int, int | None]]]:
     """Mask literals and comments, optionally keeping executable string terms."""
+    # Ordinary Lean identifiers (including primes) cannot hide a comment
+    # opener. Only skip tokenization when there is no possible literal or
+    # quoted identifier. Both paths consume nested comments identically.
+    has_strings = '"' in source
+    tokens = _LEAN_TOKEN
+    if not has_strings and "«" not in source and not _CHAR_LITERAL.search(source):
+        if "--" not in source and "/-" not in source:
+            return source, []
+        tokens = _COMMENT_START
     output: list[str] = []
     block_comments: list[tuple[int, int | None]] = []
     context = _StringContext()
@@ -206,8 +218,7 @@ def _lean_source_mask(
     # in a term (e.g. structure literals) must not resume the enclosing string.
     interpolations: list[int] = []
     outer_start = copied = pos = previous_end = 0
-    has_strings = '"' in source
-    while match := _LEAN_TOKEN.search(source, pos):
+    while match := tokens.search(source, pos):
         token = match[0]
         start, pos = match.span()
         adjacent = start == previous_end
@@ -252,14 +263,21 @@ def _lean_source_mask(
             continue
         if not interpolations or expose_interpolations:
             output.append(source[copied:start])
-            output.append(re.sub(r"[^\n]", " ", source[start:pos]))
+            output.append(_blank(source[start:pos]))
             copied = pos
     if interpolations and not expose_interpolations:
         output.append(source[copied:outer_start])
-        output.append(re.sub(r"[^\n]", " ", source[outer_start:]))
+        output.append(_blank(source[outer_start:]))
     else:
         output.append(source[copied:])
     return "".join(output), block_comments
+
+
+def _blank(text: str) -> str:
+    """Blank whole runs without changing offsets, including CR before LF."""
+    if "\n" not in text:
+        return " " * len(text)
+    return re.sub(r"[^\n]+", lambda run: " " * len(run[0]), text)
 
 
 def _lean_proof_tokens(source: str) -> Iterator[str]:

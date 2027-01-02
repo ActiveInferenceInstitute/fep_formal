@@ -2083,6 +2083,49 @@ def evaluate_boundary_probes() -> list[dict[str, Any]]:
     ]
 
 
+class _JacobiPivots:
+    """Largest upper-triangle entry in each row of a symmetric matrix.
+
+    A rotation touches just two rows and columns. Rescan a row only if
+    its winner may have shrunk. Otherwise only the two changed entries
+    can beat the old winner. Resolve ties in original row-major order.
+    """
+
+    def __init__(self, matrix: list[list[Decimal]]) -> None:
+        self.matrix = matrix
+        self._rows = [self._winner(i) for i in range(len(matrix) - 1)]
+
+    def _winner(self, i: int) -> tuple[Decimal, int]:
+        row = self.matrix[i]
+        best, column = abs(row[i + 1]), i + 1
+        for j in range(i + 2, len(row)):
+            value = abs(row[j])
+            if value > best:
+                best, column = value, j
+        return best, column
+
+    def largest(self) -> tuple[Decimal, int, int]:
+        if not self._rows:
+            return Decimal(0), 0, 0
+        i = max(range(len(self._rows)), key=lambda k: self._rows[k][0])
+        value, column = self._rows[i]
+        return value, i, column
+
+    def rotated(self, p: int, q: int) -> None:
+        """Refresh after rotating p < q. Rows below q have no changed upper entries."""
+        for i in range(min(q + 1, len(self._rows))):
+            best, column = self._rows[i]
+            if i in (p, q) or column in (p, q):
+                self._rows[i] = self._winner(i)
+                continue
+            for j in (p, q):
+                if j > i:
+                    value = abs(self.matrix[i][j])
+                    if value > best or (value == best and j < column):
+                        best, column = value, j
+            self._rows[i] = best, column
+
+
 def classical_mds(vectors: Sequence[Sequence[int]]) -> dict[str, Any]:
     """Deterministic two-dimensional classical MDS of binary feature assignments.
 
@@ -2132,21 +2175,13 @@ def classical_mds(vectors: Sequence[Sequence[int]]) -> dict[str, Any]:
         norm_bound = max(sum((abs(value) for value in row), zero) for row in gram)
         residual_limit = Decimal("1e-60") * max(norm_bound, one)
         matrix = [row[:] for row in gram]
+        pivots = _JacobiPivots(matrix)
         basis = [[one if i == j else zero for j in range(count)] for i in range(count)]
         iteration_limit = max(1, 100 * count * count)
         residual = zero
         iterations = 0
         for iteration in range(iteration_limit):
-            candidates = [
-                (abs(matrix[i][j]), i, j)
-                for i in range(count)
-                for j in range(i + 1, count)
-            ]
-            residual, p, q = (
-                max(candidates, key=lambda item: (item[0], -item[1], -item[2]))
-                if candidates
-                else (zero, 0, 0)
-            )
+            residual, p, q = pivots.largest()
             if residual <= residual_limit:
                 iterations = iteration
                 break
@@ -2168,6 +2203,7 @@ def classical_mds(vectors: Sequence[Sequence[int]]) -> dict[str, Any]:
                 left, right = basis[row][p], basis[row][q]
                 basis[row][p] = cosine * left - sine * right
                 basis[row][q] = sine * left + cosine * right
+            pivots.rotated(p, q)
         else:
             raise BoundaryProbeError(
                 "deterministic MDS Jacobi residual did not converge within its fixed cap"

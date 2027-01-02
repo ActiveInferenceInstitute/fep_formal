@@ -141,6 +141,46 @@ def test_query_batch_decodes_at_most_one_full_document(
     assert reads <= 1
 
 
+def test_exact_ontology_queries_match_all_ordered_reverse_links(
+    model: MathematicalPositioning,
+) -> None:
+    from fep_formal.methods import inspect_ontology
+
+    whole = inspect_ontology(model)
+    labels = whole["gnn_labels"]
+    selectors = set(labels) | set(whole["links"])
+    for row in whole["links"].values():
+        selectors.update(row["topics"])
+        selectors.update(row["declarations"])
+    for selector in sorted(selectors):
+        selected = labels.get(selector, selector)
+        links = {
+            k: v
+            for k, v in whole["links"].items()
+            if selected in (k, *v["topics"], *v["declarations"])
+        }
+        result = inspect_ontology(model, selector)
+        assert list(result["links"].items()) == list(links.items())
+        assert result["vocabulary"] == {k: whole["vocabulary"][k] for k in links}
+        assert result["gnn_labels"] == {
+            k: v
+            for k, v in labels.items()
+            if k == selector or (selector not in labels and v in links)
+        }
+        assert result["declaration_count"] == len(
+            {n for row in links.values() for n in row["declarations"]}
+        )
+        assert "experiments" not in result
+        result["links"].clear()
+        assert inspect_ontology(model, selector)["links"] == links
+    for name, calculation in whole["experiments"]["cases"].items():
+        result = inspect_ontology(model, example=name)
+        assert result["calculation"] == calculation
+        result["calculation"].clear()
+        assert inspect_ontology(model, example=name)["calculation"] == calculation
+    assert inspect_ontology(model) == whole
+
+
 def test_joint_ontology_trace_counts_both_reviews_once(
     model: MathematicalPositioning,
 ) -> None:
