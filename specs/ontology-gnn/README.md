@@ -8,8 +8,8 @@ annotation means at the recorded revisions. Try the finite model's
 uv run fep-formal bridge ontology --label LikelihoodMatrix
 ```
 
-The ontology resolves this label to `term-likelihood`. Both pinned GNN revisions
-declare it but leave its target unresolved. The returned bindings include
+The ontology and the bundled GNN table both resolve this label to
+`term-likelihood`. The returned bindings include
 `FEP.GnnRenderStatements.statement5DiscreteMatrices_holds`. Its
 [Lean statement](../../src/fep_formal/formal/gnn_render_statements.lean)
 identifies the table entry indexed by outcome and state with the likelihood
@@ -17,10 +17,10 @@ mass indexed by state and outcome, **assuming** discrete conformance and
 faithful target tables. Neither a label match nor that conditional theorem
 checks a particular renderer's output.
 
-The [finite exchange replay](exchange.md) compares this snapshot with a
-later GNN revision that resolves both previously missing labels. It also
-checks eight numerical examples and can join the reviewed term IDs to a
-native declaration audit. The offline CLI below keeps its original revisions.
+The [finite exchange replay](exchange.md) compares all 64 declared labels
+with a separately pinned GNN revision. Both resolve the same 17 labels to
+the same term IDs. The replay checks eight numerical examples and can join
+the reviewed term IDs to a native declaration audit.
 
 ## Join the two reviews
 

@@ -219,6 +219,41 @@ def _join(roots):
     return replay._check_live(ontology, exchange, fep_root=fep, gnn_root=gnn)
 
 
+@pytest.mark.parametrize("swap", [False, True], ids=["current", "reassigned"])
+def test_reader_checks_current_assignments_even_when_totals_agree(
+    roots, monkeypatch, swap
+):
+    _, ontology, gnn, _ = roots
+    bundled = json.loads((ontology / replay._BRIDGE).read_bytes())
+    if swap:
+        labels = bundled["declared"]
+        first, second = "LikelihoodMatrix", "PriorOverHiddenStates"
+        labels[first], labels[second] = labels[second], labels[first]
+    # Bind the exact bytes so a reassignment has to fail on meaning, not a stale hash.
+    pin = json.loads((gnn / replay._READER_PIN).read_bytes())
+    pin.update(
+        sourceSha256=bundled["source"]["sha256"],
+        exportSha256=bundled["export"]["sha256"],
+        sha256=_digest(bundled),
+    )
+    _write(gnn, replay._READER_PIN, pin)
+    _write(gnn, replay._BUNDLED, bundled)
+    monkeypatch.setattr(replay, "_READER_PIN_SHA256", _digest(pin))
+    if swap:
+        with pytest.raises(
+            ValueError, match="unexpected difference in GNN's bundled ontology"
+        ):
+            _join(roots)
+        return
+    reader = _join(roots)["reader"]
+    assert reader["bundled_resolved"] == reader["current_resolved"] == 5
+    assert reader["resolved_only_in_current"] == {}
+    assert reader["reconstructed_sha256"] == {
+        "ontology.source.json": pin["sourceSha256"],
+        "ontology.json": pin["exportSha256"],
+    }
+
+
 @pytest.mark.parametrize("revision", replay._READER_REVISIONS)
 def test_three_root_replay_checks_actual_owner_files(roots, revision):
     fep, ontology, gnn, exchange = roots

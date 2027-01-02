@@ -741,7 +741,7 @@ Retain the previous acceptance evidence.
 ### Compare the ontology export with the copy bundled in GNN
 
 The ontology and FEP_Formal pin different GNN revisions. Both use the same
-vocabulary file. The bundled copy of the ontology affects two lookups.
+vocabulary file and agree on every lookup.
 
 | Source of resolutions | Resolved | Unresolved |
 | --- | ---: | ---: |
@@ -751,7 +751,7 @@ vocabulary file. The bundled copy of the ontology affects two lookups.
 The reader's copy names ontology commit
 `8ae7cd4bbf15c62954419ec55d04055c1d828956`. In that copy,
 `LikelihoodMatrix` and `PriorOverHiddenStates` resolve through the
-*Likelihood Matrix* and *Prior over Hidden States* aliases to
+aliases *Likelihood Matrix* and *Prior over Hidden States* to
 `term-likelihood` and `term-prior`, respectively, matching the current
 export. All 64 declarations and all 429 projected term records agree,
 including IDs, status, tags and primary definitions. These counts describe
@@ -792,12 +792,12 @@ at another commit can pass with identical owner bytes. This comparison
 does not certify any other GNN files or transfer a native proof between
 source pairs.
 
-The replay removes the two aliases in memory, serializes the source using
-the ontology's canonical JSON format, and updates the source digest in
-the corresponding export. It requires both SHA-256 values to match the
-reader's pin. The source, export and generated GNN table also match the
-three files at [ontology revision 3e58b10](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/3e58b10a8abb5405944f0d97191ca76a965ab4d5).
-That is a file comparison. The two Git commit IDs remain distinct.
+For both accepted GNN revisions the replay checks the canonical source and
+export digests directly and compares the entire bundled table with the export.
+The historical comparison with [ontology revision 3e58b10](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/3e58b10a8abb5405944f0d97191ca76a965ab4d5)
+used a projection without the two aliases. Tests retain that comparison
+separately. Reconstructing those earlier bytes does not add a revision to
+the list of accepted readers.
 
 The
 [December 25 Q7 run](../gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
