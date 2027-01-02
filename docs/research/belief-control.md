@@ -337,6 +337,21 @@ limit. No general measurable selection for arbitrary observation spaces,
 continuous latent-state filtering theorem or unconditional average-cost
 existence theorem is assumed.
 
+## What if there is no minimizing action?
+
+Consider a single belief with a positive real payment as the action.
+Paying any fixed amount forever leaves a positive average. Paying
+$1/2,1/4,1/8,\ldots$ keeps the total below one, so the average tends to
+zero. No strategy achieves zero at any positive finite horizon.
+
+The [downstream control proofs](../../specs/ontology-gnn/control.md#certify-control-without-solving-the-bellman-equation)
+use the same expected-cost recursion as above. A bounded trial function
+and two inequalities for grouped scores give finite-horizon bounds.
+Arbitrarily narrow bounds imply uniform convergence of the optimal
+finite-horizon averages. Each tolerance can use a different trial and
+policy. Convergence of a particular policy requires a separate argument,
+as in the [halving example](../../specs/ontology-gnn/control.md#an-unattained-minimum-on-a-continuous-action-space).
+
 ## Check the proofs and examples
 
 Follow the [pinned replay commands](active-series.md#reproduce-the-results).
