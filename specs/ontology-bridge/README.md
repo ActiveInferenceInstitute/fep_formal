@@ -742,7 +742,7 @@ Retain the previous acceptance evidence.
 
 The ontology and FEP_Formal pin different GNN revisions. Both use the same
 vocabulary. The current [W2 reader](../gnn-bridge-w2-source-custody/source-pin.json)
-at `129df468984f3177376a666112bd39432541de5b` names ontology commit
+at `b7b963ea1b88d511f61fd7134e4ff38803668a2a` names ontology commit
 `8ae7cd4bbf15c62954419ec55d04055c1d828956`. Its bundled table matches
 the [ontology exchange](fixtures/formal-exchange.json) byte for byte.
 

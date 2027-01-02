@@ -31,7 +31,7 @@ TERMS = "ontology.source.json"
 # The sealed crosswalk records two historical readers with identical labels.
 # The execution reader is reviewed separately against the newer export.
 CROSSWALK_W2 = "16188499178b1c6249eb16315900a8961108b850"
-EXECUTION_W2 = "129df468984f3177376a666112bd39432541de5b"
+EXECUTION_W2 = "b7b963ea1b88d511f61fd7134e4ff38803668a2a"
 ROSTERS = {
     "ontology": (AIO, {TERMS, ONTOLOGY, DECLARED, EXPORT}),
     "gnn": (GNN, {LABELS, GNN_PIN, GNN_COPY}),

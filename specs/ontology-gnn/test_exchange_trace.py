@@ -40,7 +40,7 @@ def test_offline_lookup_keeps_the_execution_pin_and_the_adoption_distinct() -> N
         == "16188499178b1c6249eb16315900a8961108b850"
     )
     assert (
-        source["gnn_execution_revision"] == "129df468984f3177376a666112bd39432541de5b"
+        source["gnn_execution_revision"] == "b7b963ea1b88d511f61fd7134e4ff38803668a2a"
     )
     assert (
         len(

@@ -45,7 +45,7 @@ _READER_PIN = "src/gnn/ontology/ontology-pin.json"
 _READER_PIN_SHA256 = "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9"
 # This reader already bundles the exact exchange projection. Keep its two
 # independent digests paired with its revision, separate from the older copies.
-_CURRENT_READER_REVISION = "129df468984f3177376a666112bd39432541de5b"
+_CURRENT_READER_REVISION = "b7b963ea1b88d511f61fd7134e4ff38803668a2a"
 _CURRENT_READER_OWNERS_SHA256 = (
     "a8c42279c460c3a34d2e7399a483ecb888ecf6663e050c46d8239a9bd45d6e12"
 )

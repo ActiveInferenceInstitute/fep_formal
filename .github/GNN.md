@@ -3,13 +3,25 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `129df468984f3177376a666112bd39432541de5b`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/129df468984f3177376a666112bd39432541de5b),
+Its `gnn` entry names `b7b963ea1b88d511f61fd7134e4ff38803668a2a`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/b7b963ea1b88d511f61fd7134e4ff38803668a2a),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
 repository's owner bytes separately. Update this pointer when `gnn.commit` in
 the custody record changes.
+
+Before merging a reader update, check that the pinned commit can be fetched
+from the public repository. Check the [current reader](../specs/ontology-bridge/README.md#compare-the-ontology-export-with-the-copy-bundled-in-gnn)
+and the [historical crosswalk](../specs/ontology-gnn/README.md#which-identifiers-travel-between-repositories)
+separately. The active reader has its own owner and ontology digests.
+
+```bash
+bash scripts/gate.sh gnn
+uv run python specs/ontology-gnn/check.py
+uv run python specs/ontology-gnn/exchange.py --execution-root ../Generalized_Notation_Notation
+uv run pytest tests/test_ontology_reader.py tests/test_ontology_gnn.py specs/ontology-gnn -q --no-cov
+```
 
 Read `fep_lean.commit` and `fep_lean.owners` in that file together. The
 [2.6.0 snapshot](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)

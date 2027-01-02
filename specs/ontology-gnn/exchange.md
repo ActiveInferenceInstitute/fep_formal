@@ -81,7 +81,7 @@ uv run python specs/ontology-gnn/exchange.py \
   --gnn-root ../Generalized_Notation_Notation
 ```
 
-The [current GNN reader](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/129df468984f3177376a666112bd39432541de5b/src/gnn/ontology)
+The [current GNN reader](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b7b963ea1b88d511f61fd7134e4ff38803668a2a/src/gnn/ontology)
 and the comparison revision share the three reviewed ontology files.
 Pass `--execution-root` to verify those files and the W2 source bindings
 in the current reader checkout. It can be used alone or with both roots
@@ -89,7 +89,7 @@ above. The comparison and execution paths may point to different checkouts.
 
 ```bash
 uv run python specs/ontology-gnn/exchange.py \
-  --execution-root ../Generalized_Notation_Notation-129df468
+  --execution-root ../Generalized_Notation_Notation-b7b963ea
 ```
 
 The output separates `gnn_crosswalk_w2_revision` (historical) from
