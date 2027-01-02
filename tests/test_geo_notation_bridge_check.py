@@ -173,3 +173,127 @@ def test_unreadable_maturity_fails_closed(tmp_path: Path) -> None:
 def test_checker_output_is_deterministic(tmp_path: Path) -> None:
     stage(tmp_path, [entry()])
     assert validate_map(tmp_path) == validate_map(tmp_path) == []
+
+
+@pytest.mark.parametrize("file", [MAP, MATURITY])
+def test_duplicate_yaml_keys_are_drift(tmp_path: Path, file: str) -> None:
+    root = stage(tmp_path, [entry()])
+    path = root / file
+    text = path.read_text(encoding="utf-8")
+    schema_line = next(
+        line for line in text.splitlines() if line.startswith("schema_version:")
+    )
+    path.write_text(text + schema_line + "\n", encoding="utf-8")
+    assert validate_map(root)
+
+
+@pytest.mark.parametrize("field", ["topic_id", "symbol"])
+@pytest.mark.parametrize("value", [None, "", " ", 123, ["text"]])
+def test_fep_bindings_require_nonempty_strings(tmp_path: Path, field, value) -> None:
+    row = entry()
+    row["fep_lean"][field] = value
+    assert validate_map(stage(tmp_path, [row]))
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_mixed_entry_key_types_are_drift(tmp_path: Path, nested: bool) -> None:
+    row = entry()
+    target = row["fep_lean"] if nested else row
+    target[123] = "unexpected"
+    assert validate_map(stage(tmp_path, [row]))
+
+
+@pytest.mark.parametrize(
+    ("file", "version"), [(MAP, True), (MAP, 1.0), (MATURITY, True), (MATURITY, 2.0)]
+)
+def test_schema_requires_an_exact_integer(tmp_path: Path, file: str, version) -> None:
+    root = stage(tmp_path, [entry()])
+    path = root / file
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["schema_version"] = version
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    assert validate_map(root)
+
+
+@pytest.mark.parametrize("duplicate", ["topic", "symbol"])
+def test_duplicate_maturity_topics_or_symbols_are_drift(
+    tmp_path: Path, duplicate: str
+) -> None:
+    root = stage(tmp_path, [entry()])
+    data = maturity_payload()
+    first = data["topics"][0]
+    if duplicate == "topic":
+        data["topics"].append(first.copy())
+    else:
+        first["supporting_theorems"].append(first["primary_theorem"])
+    (root / MATURITY).write_text(yaml.safe_dump(data), encoding="utf-8")
+    assert validate_map(root)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("primary_theorem", ["fep002_vfe_ge_surprisal"]),
+        ("primary_theorem", 123),
+        ("supporting_theorems", "fep002_prob_measure_univ"),
+        ("supporting_theorems", ["fep002_prob_measure_univ", 123]),
+        ("boundary_theorems", {"fep002_prob_measure_univ": True}),
+    ],
+)
+def test_maturity_symbol_fields_reject_bad_types(tmp_path: Path, field, value) -> None:
+    root = stage(tmp_path, [entry(symbol="fep002_prob_measure_univ")])
+    data = maturity_payload()
+    data["topics"][0][field] = value
+    (root / MATURITY).write_text(yaml.safe_dump(data), encoding="utf-8")
+    assert validate_map(root)
+
+
+@pytest.mark.parametrize("segment", ["../", "./", "/", "\n"])
+def test_anchor_rejects_noncanonical_paths(tmp_path: Path, segment: str) -> None:
+    row = entry()
+    row["geo_anchor"] = (
+        VALID_ANCHOR + segment
+        if segment == "\n"
+        else VALID_ANCHOR.replace("/core/", f"/core/{segment}")
+    )
+    assert validate_map(stage(tmp_path, [row]))
+
+
+@pytest.mark.parametrize("file", [MAP, MATURITY])
+def test_invalid_utf8_is_reported_without_traceback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    file: str,
+) -> None:
+    root = stage(tmp_path, [entry()])
+    (root / file).write_bytes(b"\xff\n")
+    defects = validate_map(root)
+    assert defects and all(isinstance(defect, str) for defect in defects)
+
+    monkeypatch.setattr("check_geo_notation_bridge.ROOT", root)
+    assert main(["--check"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "MISMATCH:" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_unexpected_top_level_field_is_reported(tmp_path: Path) -> None:
+    root = stage(tmp_path, [entry()])
+    with (root / MAP).open("a", encoding="utf-8") as stream:
+        stream.write("entry: []\n")
+    assert any("schema_version and entries" in defect for defect in validate_map(root))
+
+
+def test_nested_duplicate_symbol_is_not_overwritten(tmp_path: Path) -> None:
+    root = stage(tmp_path, [entry()])
+    path = root / MAP
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        text.replace("    symbol:", "    symbol: wrong\n    symbol:"), encoding="utf-8"
+    )
+    assert any(
+        "duplicate YAML key" in defect and "symbol" in defect
+        for defect in validate_map(root)
+    )
