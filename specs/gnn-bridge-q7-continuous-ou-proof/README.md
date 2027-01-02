@@ -830,6 +830,21 @@ fixed. The scalar JAX render and the Lean probe are byte-identical, and earlier
 native receipts remain bound to their source pairs. No generated runner was
 executed.
 
+## Working source pair
+
+The [working fixture](fixtures/FepLeanContinuousOU.md) records FEP_Formal
+`ccb3b84fa895a177d6efabd889111f4962ed4351` and GNN
+`551b942263b2a745f3b5f7d5b46a696cf8393dbf`. The
+[render record](render_provenance.json) binds the input and the 364 FEP
+and six GNN owner files. The [proof manifest](generated/artifact_proof_manifest.json)
+records the refreshed inputs. The scalar JAX program, canonical scaffold
+and Lean probe are byte-identical to the previous working projections.
+CPython 3.11 through 3.15 produced the same scaffold bytes.
+
+When renewing the fixture, record the source pair here and verify the
+fresh native receipt separately. Earlier hosted runs cover their recorded
+inputs only. The render and parser checks do not execute the JAX program.
+
 ## Rewritten history renewal (2026-12-25)
 
 Both repositories rewrote their Git history on 24 December 2026, so the two

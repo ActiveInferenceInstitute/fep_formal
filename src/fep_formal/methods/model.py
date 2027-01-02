@@ -8,7 +8,7 @@ import json
 import re
 from bisect import bisect_left, bisect_right
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from enum import Enum
@@ -895,7 +895,8 @@ class MathematicalPositioning:
             add("family", name, {**row, "topic_ids": by_family.get(name, [])})
         for name, declaration in data["theorem_analysis"]["declarations"].items():
             add("fully qualified theorem", name, declaration)
-        add("ontology", "", data["ontology"])
+        for kind, key, payload in _ontology_query_rows(data["ontology"]):
+            add(kind, key, payload)
         add("domains", "", _domain_masks(data["feature_embedding"]))
         add("coordinates", "", {"value": data["cross_corpus_embedding"]})
         return tuple(sorted(rows))
@@ -1181,16 +1182,14 @@ def build_mathematical_positioning(
                 ),
             }
         )
-    modules = formal_theorem_modules(project_root)
+    theorem_counts = Counter(formal_theorem_modules(project_root).values())
     inventory = [
         {
             "resource": module.resource,
             "lean_module": module.lean_module,
             "role": module.role.value,
             "declaration_namespace": module.declaration_namespace,
-            "theorem_count": sum(
-                value == module.lean_module for value in modules.values()
-            ),
+            "theorem_count": theorem_counts[module.lean_module],
         }
         for module in FORMAL_MODULES
     ]
@@ -1498,6 +1497,88 @@ def _ontology_index(
     }
 
 
+def _ontology_query_rows(
+    index: dict[str, Any],
+) -> Iterator[tuple[str, str, dict[str, Any]]]:
+    """Keep one term payload per ID, with ordered reverse lists for exact selectors."""
+    yield "ontology", "", index
+    yield (
+        "ontology metadata",
+        "",
+        {
+            key: value
+            for key, value in index.items()
+            if key not in {"experiments", "links", "vocabulary", "gnn_labels"}
+        },
+    )
+    selectors: dict[str, list[str]] = {}
+    labels: dict[str, dict[str, str]] = {}
+    for label, target in index["gnn_labels"].items():
+        labels.setdefault(target, {})[label] = target
+    for term, link in index["links"].items():
+        yield "ontology term", term, {"link": link, "term": index["vocabulary"][term]}
+        for key in (term, *link["topics"], *link["declarations"]):
+            selectors.setdefault(key, []).append(term)
+    # Label spelling takes precedence even if the target has no curated links.
+    for key, terms in selectors.items():
+        if key not in index["gnn_labels"]:
+            yield (
+                "ontology selector",
+                key,
+                {
+                    "terms": terms,
+                    "gnn_match": None,
+                    "gnn_labels": dict(
+                        sorted(
+                            (k, v)
+                            for term in terms
+                            for k, v in labels.get(term, {}).items()
+                        )
+                    ),
+                },
+            )
+    for label, target in index["gnn_labels"].items():
+        terms = selectors.get(target, [])
+        unresolved = target in ("absent", "unresolved")
+        yield (
+            "ontology selector",
+            label,
+            {
+                "terms": terms,
+                "gnn_match": {
+                    "label": label,
+                    "status": target
+                    if unresolved
+                    else "linked"
+                    if terms
+                    else "outside-selection",
+                    "term_id": None if unresolved else target,
+                },
+                "gnn_labels": {label: target},
+            },
+        )
+
+    experiments = index["experiments"]
+    choice = experiments["joint_policy"]
+    for name, calculation in experiments["cases"].items():
+        yield (
+            "ontology example",
+            name,
+            {
+                "example": name,
+                "exchange_sha256": index["exchange_sha256"],
+                "release": index["release"],
+                "attribution": index["attribution"],
+                "scope": experiments["scope"],
+                "convention": experiments["convention"],
+                "calculation": calculation,
+                "joint_policy": choice
+                if name in (choice["trial"], choice["alternative"])
+                else None,
+            },
+        )
+
+
 def inspect_ontology(
     model: MathematicalPositioning,
     selector: str | None = None,
@@ -1505,68 +1586,24 @@ def inspect_ontology(
     example: str | None = None,
 ) -> dict[str, Any]:
     """Select a term link by identity or retrieve a checked experiment by name."""
-    index = model._read_row("ontology", "")
     if example is not None:
         if selector is not None:
             raise PositioningError("choose an ontology selector or an example")
-        experiments = index["experiments"]
-        if not isinstance(example, str) or example not in experiments["cases"]:
-            raise PositioningError(f"unknown ontology example: {example}")
-        choice = experiments["joint_policy"]
-        return {
-            "example": example,
-            "exchange_sha256": index["exchange_sha256"],
-            "release": index["release"],
-            "attribution": index["attribution"],
-            "scope": experiments["scope"],
-            "convention": experiments["convention"],
-            "calculation": experiments["cases"][example],
-            "joint_policy": choice
-            if example in (choice["trial"], choice["alternative"])
-            else None,
-        }
+        return model._read_row("ontology example", example)
     if selector is None:
-        return index
-    del index["experiments"]
-    labels = index["gnn_labels"]
-    if not isinstance(selector, str):
-        raise PositioningError(f"unknown ontology selector: {selector}")
-    selected = labels.get(selector, selector)
-    links = {
-        key: row
-        for key, row in index["links"].items()
-        if selected == key
-        or selected in row["topics"]
-        or selected in row["declarations"]
-    }
-    if not links and selector not in labels:
-        raise PositioningError(f"unknown ontology selector: {selector}")
-    match = None
-    if selector in labels:
-        unresolved = selected in ("absent", "unresolved")
-        match = {
-            "label": selector,
-            "status": selected
-            if unresolved
-            else "linked"
-            if links
-            else "outside-selection",
-            "term_id": None if unresolved else selected,
-        }
+        return model._read_row("ontology", "")
+    selection = model._read_row("ontology selector", selector)
+    rows = {key: model._read_row("ontology term", key) for key in selection["terms"]}
     return {
-        **index,
+        **model._read_row("ontology metadata", ""),
         "selector": selector,
-        "gnn_match": match,
-        "vocabulary": {key: index["vocabulary"][key] for key in links},
+        "gnn_match": selection["gnn_match"],
+        "vocabulary": {k: row["term"] for k, row in rows.items()},
         "declaration_count": len(
-            {name for link in links.values() for name in link["declarations"]}
+            {name for row in rows.values() for name in row["link"]["declarations"]}
         ),
-        "links": links,
-        "gnn_labels": {
-            k: v
-            for k, v in labels.items()
-            if k == selector or (selector not in labels and v in links)
-        },
+        "links": {k: row["link"] for k, row in rows.items()},
+        "gnn_labels": selection["gnn_labels"],
     }
 
 

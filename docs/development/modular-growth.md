@@ -129,6 +129,36 @@ before combining any sharded evidence. Keep the compatibility aggregates,
 current receipt schemas and complete release gates until a replacement
 has demonstrated equivalence on the same source tree.
 
+## Keep repeated work local to one analysis
+
+For a batch of ontology queries, construct one model and pass it to
+`inspect_ontology`. Term IDs, topics and qualified theorem names index
+the same ordered links. A GNN label keeps its own resolution status.
+Each answer is a detached view. Mutating it leaves later queries intact.
+
+```python
+from fep_formal.methods import build_mathematical_positioning, inspect_ontology
+
+model = build_mathematical_positioning()
+policy = inspect_ontology(model, "term-policy")
+for symbol in policy["links"]["term-policy"]["declarations"]:
+    print(symbol, list(inspect_ontology(model, symbol)["links"]))
+```
+
+The index holds immutable rows belonging to that validated snapshot.
+Build another snapshot to observe updated inputs. Opening a wheel still
+checks its installed files against its own record.
+
+Two other costs grow with the corpus. The Lean reader scans comment
+openers directly when it can exclude quoted names and literals. It uses
+the complete lexer on ambiguous input. Both paths preserve line breaks,
+character offsets and nested comment boundaries. In the feature map,
+each Jacobi rotation affects only two rows and columns. The solver
+keeps the largest upper-triangle entry per row, rescanning a row when
+its previous maximum could have decreased. Ties still prefer the first
+row and then the first column. This preserves the sequence of rotations
+and the decimal projection used in the exported documents.
+
 ## Measure theorem discovery separately from lookup
 
 Building the mathematical positioning model walks the Lean declarations in
