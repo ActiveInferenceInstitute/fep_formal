@@ -194,7 +194,7 @@ def test_joint_trace_exact_selection_and_distinct_label_versions(
     assert list(label["terms"]) == ["term-likelihood"]
     assert label["labels"]["LikelihoodMatrix"] == {
         "declared": True,
-        "gnn_term_id": None,
+        "gnn_term_id": "term-likelihood",
         "ontology_term_id": "term-likelihood",
     }
     assert label["annotations"] == [

@@ -62,11 +62,11 @@ The package and W2 source pins remain reproducible. In this comparison
 [Generalized_Notation_Notation at 92f9ce9](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/92f9ce9159c9702a7d7019c8a560ac70a32dbad3/src/gnn/ontology/ontology-pin.json)
 adopts the ontology bridge from `8ae7cd4`. The ontology revision used
 to produce the exchange still exports those same vocabulary bytes.
-The two [reviewed GNN baselines](README.md) resolve 15 of 64 labels.
-The comparison revision resolves 17. The finite variables `A` and `D`
-gain mappings from `LikelihoodMatrix` to `term-likelihood` and from
-`PriorOverHiddenStates` to `term-prior`. The comparison leaves the
-execution contract and authors' annotations untouched.
+The [crosswalk and execution records](README.md) both use `551b942`.
+That revision and the comparison revision resolve the same 17 of 64 labels.
+For finite variable `A`, both map `LikelihoodMatrix` to `term-likelihood`.
+For `D`, both map `PriorOverHiddenStates` to `term-prior`. The replay
+compares each assignment and reports an empty `vocabulary.changes` object.
 
 ## Verify the sources and Lean evidence
 

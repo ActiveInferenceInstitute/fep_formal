@@ -23,7 +23,7 @@ Object = dict[str, Any]
 
 
 def sources(data: Object, cross: Object, aio: Path | None, gnn: Path | None) -> Object:
-    """Keep the two reviewed GNN baselines separate from later adoption."""
+    """Record the crosswalk, execution and comparison roles even when pins coincide."""
     require((aio is None) == (gnn is None), "supply both roots or neither")
     owners = data["owners_sha256"]
     previous = cross["sources"]
