@@ -741,19 +741,19 @@ Retain the previous acceptance evidence.
 ### Compare the ontology export with the copy bundled in GNN
 
 The ontology and FEP_Formal pin different GNN revisions. Both use the same
-vocabulary file. The bundled copy of the ontology affects two lookups.
+vocabulary file and agree on every lookup.
 
 | Source of resolutions | Resolved | Unresolved |
 | --- | ---: | ---: |
-| Ontology copy bundled with the [FEP_Formal reader](../gnn-bridge-w2-source-custody/source-pin.json) | 15 | 49 |
+| Ontology copy bundled with the [FEP_Formal reader](../gnn-bridge-w2-source-custody/source-pin.json) | 17 | 47 |
 | [Ontology exchange](fixtures/formal-exchange.json) used by the CLI and map | 17 | 47 |
 
 The reader's copy names ontology commit
-`ad808b12d51ec990227d52c528f62db36dfd54bc`. In that copy,
-`LikelihoodMatrix` and `PriorOverHiddenStates` are unresolved. The current
-export includes the aliases *Likelihood Matrix* and *Prior over Hidden
-States*. They lead to `term-likelihood` and `term-prior`, respectively.
-The other 62 declarations agree. All 429 projected term records agree,
+`8ae7cd4bbf15c62954419ec55d04055c1d828956`. In that copy,
+`LikelihoodMatrix` and `PriorOverHiddenStates` resolve through the
+aliases *Likelihood Matrix* and *Prior over Hidden States* to
+`term-likelihood` and `term-prior`, respectively, matching the current
+export. All 64 declarations and all 429 projected term records agree,
 including IDs, status, tags and primary definitions. These counts describe
 lexical matches. Only the [reviewed links](links.yaml) assign Lean evidence.
 
@@ -773,13 +773,13 @@ exchange records the vocabulary digest. The [replay](replay.py) checks
 the digest of the reader's ontology pin and uses that pin to check the
 bundled copy. It compares every declared spelling and placeholder URI
 with the ontology input. URIs never select a term.
-`live_check.reader.resolved_only_in_current` reports the two additional
-matches. A reassignment fails even if the totals stay unchanged.
+`live_check.reader.resolved_only_in_current` is empty for the current pin.
+A reassignment fails even if the totals stay unchanged.
 
 The following GNN revisions have identical bytes for all nine files.
 
-* `16188499178b1c6249eb16315900a8961108b850`
-* `48914bc491a04dc345b9767a2fa93999a85e2614`
+* `551b942263b2a745f3b5f7d5b46a696cf8393dbf`
+* `6a62d301febb786c199cde987fe2db467ea46738`
 
 The replay accepts either reference in W2. It independently checks the
 six GNN owner digests as a group, so changing a file and updating W2 to
@@ -792,12 +792,12 @@ at another commit can pass with identical owner bytes. This comparison
 does not certify any other GNN files or transfer a native proof between
 source pairs.
 
-The replay removes the two aliases in memory, serializes the source using
-the ontology's canonical JSON format, and updates the source digest in
-the corresponding export. It requires both SHA-256 values to match the
-reader's pin. The source, export and generated GNN table also match the
-three files at [ontology revision 3e58b10](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/3e58b10a8abb5405944f0d97191ca76a965ab4d5).
-That is a file comparison. The two Git commit IDs remain distinct.
+For both accepted GNN revisions the replay checks the canonical source and
+export digests directly and compares the entire bundled table with the export.
+The historical comparison with [ontology revision 3e58b10](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/3e58b10a8abb5405944f0d97191ca76a965ab4d5)
+used a projection without the two aliases. Tests retain that comparison
+separately. Reconstructing those earlier bytes does not add a revision to
+the list of accepted readers.
 
 The
 [December 25 Q7 run](../gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)

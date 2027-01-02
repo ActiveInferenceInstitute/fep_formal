@@ -46,7 +46,7 @@ def test_crosswalk_matches_both_package_and_declared_lean_owners(
         in modules
         for entry in BODY_MODULE_MANIFEST
     )
-    assert lookup["gnn_ontology_commit"] != lookup["sources"]["ontology"]["commit"]
+    assert lookup["gnn_ontology_commit"] == lookup["sources"]["ontology"]["commit"]
     for role in ("ontology_term_id", "gnn_term_id"):
         resolved = {label for label, item in lookup["labels"].items() if item.get(role)}
         expected = "gnn_labels" if role == "ontology_term_id" else "gnn_resolved"
@@ -64,7 +64,7 @@ def test_bidirectional_exact_queries_return_independent_scoped_rows() -> None:
         "LikelihoodMatrix": {
             "declared": True,
             "ontology_term_id": "term-likelihood",
-            "gnn_term_id": None,
+            "gnn_term_id": "term-likelihood",
         }
     }
     term = ontology_bindings(term_id="term-likelihood")
