@@ -34,7 +34,7 @@ def _repo_root() -> Path:
             return candidate
     raise SystemExit(
         "check_geo_notation_bridge.py: no pyproject.toml above "
-        f"{Path(__file__).resolve().parent}; run it inside the fep_lean checkout"
+        f"{Path(__file__).resolve().parent}; run it inside the fep_formal checkout"
     )
 
 
@@ -43,6 +43,7 @@ MAP_REL = Path("specs/geo-infer-notation-bridge/data/notation-map.yaml")
 MATURITY_REL = Path("config/theorem_maturity.yaml")
 
 MAP_SCHEMA_VERSION = 1
+MATURITY_SCHEMA_VERSION = 2
 ENTRY_KEYS = frozenset(
     {"concept", "fep_lean", "geo_anchor", "correspondence", "reference"}
 )
@@ -58,53 +59,87 @@ def _nonempty_str(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+class _StrictLoader(yaml.SafeLoader):
+    """Both inputs use string-keyed mappings. Never discard a repeated field."""
+
+    def construct_mapping(
+        self, node: yaml.MappingNode, deep: bool = False
+    ) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key_node, value_node in node.value:
+            key = self.construct_object(key_node, deep=True)
+            line = key_node.start_mark.line + 1
+            if not isinstance(key, str):
+                raise TypeError(f"line {line}: expected a string key")
+            if key in result:
+                raise ValueError(f"line {line}: duplicate YAML key {key!r}")
+            result[key] = self.construct_object(value_node, deep=deep)
+        return result
+
+
+def _document(path: Path, version: int) -> dict[str, Any]:
+    payload = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictLoader)
+    if not isinstance(payload, dict):
+        raise TypeError("root must be a mapping")
+    actual = payload.get("schema_version")
+    if type(actual) is not int or actual != version:
+        raise ValueError(f"schema_version must be {version}, got {actual!r}")
+    return payload
+
+
 def _maturity_symbols(root: Path) -> dict[str, set[str]]:
-    """Return ``topic_id -> accepted fep_lean symbols`` from the maturity file."""
-    payload = yaml.safe_load((root / MATURITY_REL).read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or not isinstance(payload.get("topics"), list):
-        raise TypeError("config/theorem_maturity.yaml has no topics list")
+    """Require an unambiguous catalog of primary, supporting and boundary symbols."""
+    topics = _document(root / MATURITY_REL, MATURITY_SCHEMA_VERSION).get("topics")
+    if not isinstance(topics, list) or not topics:
+        raise ValueError("expected a nonempty topics list")
     symbols: dict[str, set[str]] = {}
-    for row in payload["topics"]:
+    for row in topics:
         if not isinstance(row, dict) or not _nonempty_str(row.get("id")):
             raise ValueError("theorem maturity rows must carry a string id")
-        accepted: set[str] = set()
-        for field in ("primary_theorem", "supporting_theorems", "boundary_theorems"):
+        topic = row["id"]
+        if topic in symbols:
+            raise ValueError(f"duplicate topic id {topic}")
+        primary = row.get("primary_theorem")
+        if not _nonempty_str(primary):
+            raise ValueError(f"{topic}: invalid primary_theorem")
+        accepted = {primary}
+        for field in ("supporting_theorems", "boundary_theorems"):
             values = row.get(field)
-            if isinstance(values, str):
-                accepted.add(values)
-            elif isinstance(values, list):
-                accepted.update(v for v in values if isinstance(v, str))
-        symbols[str(row["id"])] = accepted
+            if not isinstance(values, list) or not all(map(_nonempty_str, values)):
+                raise ValueError(
+                    f"{topic}: expected a list of theorem names in {field}"
+                )
+            for symbol in values:
+                if symbol in accepted:
+                    raise ValueError(f"{topic}: duplicate theorem {symbol}")
+                accepted.add(symbol)
+        symbols[topic] = accepted
     return symbols
 
 
 def _load_entries(root: Path) -> tuple[list[Any] | None, list[str]]:
     """Load the map's entries; return them with any structural defect lines."""
     try:
-        payload = yaml.safe_load((root / MAP_REL).read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
+        payload = _document(root / MAP_REL, MAP_SCHEMA_VERSION)
+    except (OSError, ValueError, TypeError, yaml.YAMLError) as exc:
         return None, [f"{MAP_REL}: unreadable notation map ({exc})"]
-    if not isinstance(payload, dict):
-        return None, [f"{MAP_REL}: root must be a mapping"]
-    if payload.get("schema_version") != MAP_SCHEMA_VERSION:
-        return None, [
-            f"schema_version must be {MAP_SCHEMA_VERSION}, got {payload.get('schema_version')!r}",
-        ]
+    if set(payload) != {"schema_version", "entries"}:
+        return None, [f"{MAP_REL}: expected only schema_version and entries"]
     entries = payload.get("entries")
     if not isinstance(entries, list) or not entries:
         return None, [f"{MAP_REL}: entries must be a nonempty list"]
     return entries, []
 
 
-def validate_map(root: Path = ROOT) -> list[str]:
-    """Return one defect line per schema, roster, symbol, or grammar drift."""
+def _check_map(root: Path) -> tuple[int, list[str]]:
+    """Report the count from the same read that passed validation."""
     entries, defects = _load_entries(root)
     if entries is None:
-        return defects
+        return 0, defects
     try:
         symbols = _maturity_symbols(root)
     except (OSError, ValueError, TypeError, yaml.YAMLError) as exc:
-        return defects + [f"config/theorem_maturity.yaml: unreadable ({exc})"]
+        return 0, [f"{MATURITY_REL}: unreadable ({exc})"]
 
     seen_topics: set[str] = set()
     previous_topic: str | None = None
@@ -134,7 +169,9 @@ def validate_map(root: Path = ROOT) -> list[str]:
                 defects.append(f"{label}: {field} must be a nonempty string")
         topic_id = fep_lean.get("topic_id") if fep_lean else None
         symbol = fep_lean.get("symbol") if fep_lean else None
-        if topic_id is not None and symbol is not None:
+        if not _nonempty_str(topic_id) or not _nonempty_str(symbol):
+            defects.append(f"{label}: topic_id and symbol must be nonempty strings")
+        else:
             label = f"entry {index + 1} ({topic_id})"
             if topic_id in seen_topics:
                 defects.append(f"{label}: duplicate topic id")
@@ -156,12 +193,20 @@ def validate_map(root: Path = ROOT) -> list[str]:
                 )
             previous_topic = topic_id
         anchor = entry["geo_anchor"]
-        if _nonempty_str(anchor) and not ANCHOR_RE.match(anchor):
+        if _nonempty_str(anchor) and (
+            not ANCHOR_RE.fullmatch(anchor)
+            or any(part in {"", ".", ".."} for part in anchor.split("/"))
+        ):
             defects.append(
                 f"{label}: geo_anchor {anchor!r} does not match "
                 "GEO-INFER-<MOD>/<path>.py::<Symbol>"
             )
-    return defects
+    return len(entries), defects
+
+
+def validate_map(root: Path = ROOT) -> list[str]:
+    """Return one defect line per schema, roster, symbol, or grammar drift."""
+    return _check_map(root)[1]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -175,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.parse_args(argv)
-    defects = validate_map()
+    count, defects = _check_map(ROOT)
     if defects:
         for defect in defects:
             print(f"MISMATCH: {defect}", file=sys.stderr)
@@ -184,7 +229,6 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    count = len(yaml.safe_load((ROOT / MAP_REL).read_text(encoding="utf-8"))["entries"])
     print(f"OK: {count} notation rows validated")
     return 0
 
