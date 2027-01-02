@@ -75,7 +75,7 @@ theorem rejected (domain start : ℕ) (p : Packet Y Sig) (ps : List (Packet Y Si
 theorem rejected_iff (domain start : ℕ) (p : Packet Y Sig) :
     eligible verify key domain start p = false ↔
       p.message.domain ≠ domain ∨ p.message.seq ≠ start ∨ verify key p.message p.signature = false := by
-  simp only [← Bool.not_eq_true, eligible_iff, not_and_or]
+  simp only [eligible, Bool.and_eq_false_iff, beq_eq_false_iff_ne, or_assoc]
 
 theorem trace_sublist (domain start : ℕ) (ps : List (Packet Y Sig)) :
     (trace verify key domain start ps).Sublist ps := by
@@ -101,7 +101,7 @@ theorem cursor_eq (domain start : ℕ) (ps : List (Packet Y Sig)) :
     cases h : eligible verify key domain start p
     · rw [ite_eq_right (by decide), (rejected verify key domain start p ps h).1, ih]
     rw [ite_eq_left rfl, accepted_cons verify key domain start p ps h, List.length_cons, ih]
-    omega
+    exact Nat.succ_add _ _
 
 theorem cursor_bounds (domain start : ℕ) (ps : List (Packet Y Sig)) :
     start ≤ cursor verify key domain start ps ∧ cursor verify key domain start ps ≤ start + ps.length := by
@@ -149,7 +149,15 @@ theorem ticks (domain start : ℕ) (ps : List (Packet Y Sig)) :
 theorem distinct_ticks (domain start : ℕ) (ps : List (Packet Y Sig)) :
     ((trace verify key domain start ps).map (fun p ↦ p.message.seq)).Nodup := by
   rw [ticks]
-  exact List.nodup_range' 1
+  generalize (accepted verify key domain start ps).length = n
+  induction n generalizing start with
+  | zero => exact List.nodup_nil
+  | succ n ih =>
+    rw [List.range'_succ, List.nodup_cons]
+    refine ⟨?_, ih _⟩
+    intro hin
+    obtain ⟨i, _, he⟩ := List.mem_range'.mp hin
+    exact Nat.ne_of_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_add_right _ _)) he
 
 theorem cursor_order (domain a b : ℕ) (ps : List (Packet Y Sig)) (hab : a ≤ b) :
     cursor verify key domain a ps ≤ cursor verify key domain b ps := by
@@ -158,9 +166,13 @@ theorem cursor_order (domain a b : ℕ) (ps : List (Packet Y Sig)) (hab : a ≤ 
   | cons p ps ih =>
     rw [cursor_cons, cursor_cons]
     apply ih
-    rcases hab.eq_or_lt with h|h
+    rcases Nat.eq_or_lt_of_le hab with h|h
     · rw [h]
-    split <;> split <;> omega
+    split <;> split
+    · exact Nat.succ_le_succ hab
+    · exact h
+    · exact Nat.le_succ_of_le hab
+    · exact hab
 
 theorem verified (domain start : ℕ) (ps : List (Packet Y Sig)) (p : Packet Y Sig)
     (hp : p ∈ trace verify key domain start ps) :
@@ -184,8 +196,8 @@ theorem consumed_tick (domain start : ℕ) (ps : List (Packet Y Sig)) (p : Packe
   have ht := List.mem_map_of_mem (f := fun q : Packet Y Sig ↦ q.message.seq) hp
   rw [ticks] at ht
   obtain ⟨i, hi, he⟩ := List.mem_range'.mp ht
-  rw [cursor_eq, he, one_mul]
-  omega
+  rw [cursor_eq, he, Nat.one_mul]
+  exact ⟨Nat.le_add_right _ _, Nat.add_lt_add_left hi _⟩
 
 /-- Any later packet with an already consumed sequence number is
 discarded, even after intervening batches have advanced the cursor. -/
@@ -217,14 +229,16 @@ theorem signed_append (domain start : ℕ) (ys zs : List Y) :
   | nil => rfl
   | cons y ys ih =>
     simp only [List.cons_append, signed, List.length_cons, ih]
-    rw [show start+1+ys.length = start+(ys.length+1) by omega]
+    rw [show start+1+ys.length = start+(ys.length+1) from Nat.succ_add _ _]
 
 theorem signed_trace (complete : ∀ m, verify key m (sign sk m) = true)
     (domain start : ℕ) (ys : List Y) :
     trace verify key domain start (signed sign sk domain start ys) = signed sign sk domain start ys := by
   induction ys generalizing start with
   | nil => rfl
-  | cons y ys ih => simp [signed, trace, eligible, complete, ih]
+  | cons y ys ih =>
+    rw [signed, trace, ite_eq_left, ih]
+    exact (eligible_iff verify key _ _ _).mpr ⟨rfl, rfl, complete _⟩
 
 theorem accepted_signed (complete : ∀ m, verify key m (sign sk m) = true)
     (domain start : ℕ) (ys : List Y) :
@@ -232,7 +246,8 @@ theorem accepted_signed (complete : ∀ m, verify key m (sign sk m) = true)
   rw [accepted, signed_trace verify key sign sk complete]
   induction ys generalizing start with
   | nil => rfl
-  | cons y ys ih => simp [signed, ih]
+  | cons y ys ih =>
+    rw [signed, List.map_cons, ih]
 
 theorem cursor_signed (complete : ∀ m, verify key m (sign sk m) = true)
     (domain start : ℕ) (ys : List Y) :
@@ -274,7 +289,7 @@ theorem origin_prefix (issued : Message Y → Prop) (ha : IssuedOnly verify key 
   intro i hi
   have he := origin_payloads verify key issued ha (fun d n ↦ (stream d)[n]?) hr domain start ps
   have hv := congrArg (fun xs ↦ xs[i]?) he
-  simp only [List.getElem?_map, List.getElem?_range' hi, List.getElem?_eq_getElem hi, one_mul,
+  simp only [List.getElem?_map, List.getElem?_range' hi, List.getElem?_eq_getElem hi, Nat.one_mul,
     Option.map_some, Option.some.injEq] at hv
   rw [List.getElem?_drop]
   exact hv.symm
@@ -299,9 +314,11 @@ theorem stale_batch (domain start next : ℕ) (ys : List Y) (h : start + ys.leng
     let m : Message Y := ⟨domain, start, y⟩
     have hr : eligible verify key domain next ⟨m, sign sk m⟩ = false := by
       apply (rejected_iff verify key _ _ _).mpr
-      exact Or.inr (Or.inl (show start ≠ next by omega))
+      have hlt : start < next := Nat.lt_of_lt_of_le (Nat.lt_succ_of_le (Nat.le_add_right _ _)) h
+      exact Or.inr (Or.inl (Nat.ne_of_lt hlt))
     rw [signed]
-    exact (rejected verify key domain next _ _ hr).1.trans (ih (start+1) (by omega))
+    rw [Nat.add_succ, ← Nat.succ_add] at h
+    exact (rejected verify key domain next _ _ hr).1.trans (ih (start+1) h)
 
 /-- After an arbitrary transmission whose accepted payloads form a prefix,
 a complete consecutive redelivery fills in exactly the missing suffix.

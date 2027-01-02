@@ -83,7 +83,9 @@ theorem total_add_scores {Row : Type} (f g : Row → Nat) (rows : List Row) :
     total (fun x => f x + g x) rows = total f rows + total g rows := by
   induction rows with
   | nil => rfl
-  | cons x xs ih => simp only [total, ih]; omega
+  | cons x xs ih =>
+    simp only [total, ih]
+    exact Nat.add_add_add_comm _ _ _ _
 
 /-- A common right-hand factor can be taken outside the sum. -/
 theorem total_mul_right {Row : Type} (f : Row → Nat) (rows : List Row) (a : Nat) :
@@ -107,6 +109,14 @@ private theorem total_le {Row : Type} (f g : Row → Nat) (rows : List Row)
     exact Nat.add_le_add (h r List.mem_cons_self)
       (ih (fun s hs => h s (List.mem_cons_of_mem _ hs)))
 
+/-- Additive error on a list of rows. Each occurrence contributes its own
+allowance, and bounds are needed only on rows that actually occur. -/
+theorem total_le_add_error {Row : Type} (f g error : Row → Nat) (rows : List Row)
+    (h : ∀ r ∈ rows, f r ≤ g r + error r) :
+    total f rows ≤ total g rows + total error rows := by
+  rw [← total_add_scores]
+  exact total_le _ _ rows h
+
 private theorem total_eq_iff {Row : Type} (f g : Row → Nat) (rows : List Row)
     (h : ∀ r ∈ rows, f r ≤ g r) :
     total f rows = total g rows ↔ ∀ r ∈ rows, f r = g r := by
@@ -119,10 +129,14 @@ private theorem total_eq_iff {Row : Type} (f g : Row → Nat) (rows : List Row)
     constructor
     · intro heq
       change f r + total f rs = g r + total g rs at heq
+      have same : f r = g r := Nat.add_right_cancel (Nat.le_antisymm
+        (Nat.add_le_add_right hhead (total f rs))
+        (Nat.le_trans (Nat.add_le_add_left hsum _) (Nat.le_of_eq heq.symm)))
+      rw [same] at heq
       intro s hs
       rcases List.mem_cons.mp hs with rfl | hs
-      · omega
-      · exact (ih htail).mp (by omega) s hs
+      · exact same
+      · exact (ih htail).mp (Nat.add_left_cancel heq) s hs
     · intro heq
       have hs := (ih htail).mpr fun s hs => heq s (List.mem_cons_of_mem _ hs)
       simp only [total, heq r List.mem_cons_self, hs]
@@ -346,7 +360,9 @@ private theorem min_add_max (cost correct : Class → Nat) (first : Class) (othe
   have h₂ := pair _ high
   have h₃ := minimumAction_le cost first others high
   have h₄ := le_winner correct first others low
-  omega
+  exact Nat.le_antisymm
+    (Nat.le_trans (Nat.add_le_add_right h₃ _) (Nat.le_of_eq h₂))
+    (Nat.le_trans (Nat.le_of_eq h₁.symm) (Nat.add_le_add_left h₄ _))
 
 /-- The observed minimum zero–one loss is exactly the mass minus observed
 MAP successes, including at tied, null, and empty observation lists. -/
@@ -375,7 +391,8 @@ theorem zeroOne_loss_reduction_eq_correct_gain (first : Class) (others : List Cl
       observedCorrect first others rows - erasedCorrect first others rows := by
   have h₁ := zeroOne_erasedLoss_add_erasedCorrect first others hd rows
   have h₂ := zeroOne_observedLoss_add_observedCorrect first others hd rows
-  omega
+  rw [← Nat.add_sub_add_right _ (erasedCorrect first others rows) _,
+    h₁, ← h₂, Nat.add_sub_add_left]
 
 /-- A fixed class attains the observed minimum zero–one loss exactly when it
 attains the observed maximum correct count. This identifies all tied actions. -/

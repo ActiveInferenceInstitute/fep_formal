@@ -11660,7 +11660,7 @@
     "formal/collective_inference.lean": "f29ed5c7a736b84da55ca1fcbc9b0e89e34b7d8616775029615f362c546ac784",
     "formal/composed.lean": "d2baf2b5a138fcbc369c731d3bf60b35e083bfc199c81f4cdaf6028a6e2e06c3",
     "formal/compositions/active_series.lean": "f0a2c43656d165954f3b38cd760850d26726debc624bbbe10a3de4f811c3212c",
-    "formal/compositions/authenticated_reports.lean": "5cfd3085fa85344ef871d502a7b3349dc2cb5d195d0305949f0057af4b376ca6",
+    "formal/compositions/authenticated_reports.lean": "7d4f0a84b4866fde7eac3c0e4e4019b4c88ff258dca9c0ec5630e4be4a5c71ab",
     "formal/compositions/average_control.lean": "1f57114df488d1e1a604b0c3cf04a283eb9002e5a938d4ad617f4aa4627cf00a",
     "formal/compositions/average_limit.lean": "40709681275b9e07343ab9c521294c29eeaa83409994991086ecfe455d71b165",
     "formal/compositions/bayesian_model_reduction.lean": "4a6e5113397c66cd4ec3967a14830eec685fb409fd9a6b95547263cd50e9b817",
@@ -11680,7 +11680,7 @@
     "formal/compositions/exponential_family.lean": "f9597994791db5f07d770aedee8d9972851f1954fc59deb39b6a4b74b505c3bc",
     "formal/compositions/finite_kernel_category.lean": "b47e8ae41f53b96e0b6f53b8dbfbd850f401d98c45bc80531bfc2be891457e47",
     "formal/compositions/finite_policy_action.lean": "25f4bec435db845832cae0ff9a3ada4017bac2845aba922bbe96a96d4ca34507",
-    "formal/compositions/finite_reference_agent.lean": "af13e798f61a038f9760b2f019ddcfb01e1c86a5fa0f324c6be0e76edeff8f00",
+    "formal/compositions/finite_reference_agent.lean": "61bb9fa3a3c3951d9c9b5e38cf22f98e1510a805f8b7238be859b7f7fe78453e",
     "formal/compositions/finite_scientific_implications.lean": "e45a35a2de0b1b746b07daca1d675b840a26d276f47646025592773be19147b0",
     "formal/compositions/gain_bounds.lean": "efaa7e20f004a2734c8276a907f5efaa4b7fc02f27c4b14f90e84a1f9d46bea4",
     "formal/compositions/gaussian_control.lean": "5d0100081de0c1e67b8a2e0f521c2c73bfe461a3140a684311eb82440c54a1d6",
@@ -11699,7 +11699,7 @@
     "formal/compositions/market_sensor.lean": "5d41a7108df22cb6d5b86a279416fb42c6c5cbdbad046cd352df3390dc9876a1",
     "formal/compositions/measure_variational.lean": "63496c6d4add85393bcdbc5b147e94873f8533ee1d88311cf7865c6e7496e69d",
     "formal/compositions/multivariate_filter.lean": "7a7fa57ac1e9c7c5b3980fda056149c911c15e77d66d100e05df371c1e619938",
-    "formal/compositions/native_blanket_transfer.lean": "24f47ab14eb59463cccf85a9d79b7d666ad9763f81d1557d7301ae8772b290e7",
+    "formal/compositions/native_blanket_transfer.lean": "359e0cb356d7bb756c0a1c64a7e3c1fd9fe220e6069c8e2625dd5ef53fc588a0",
     "formal/compositions/nonlinear_average.lean": "e25dd22e8321c756bfa72f4f5d8a0056da965534b6027307c6ce8d2283a0cf05",
     "formal/compositions/nonlinear_feedback.lean": "3f7a96a45703687a8e333f6fced0154c55acedd1b935cf541545e0a297789759",
     "formal/compositions/nonlinear_sensor.lean": "b83ca703697baaeebb42976a46cba0a6f8205119a3b153a3daa072af6770447e",
@@ -11712,7 +11712,7 @@
     "formal/compositions/portfolio_target.lean": "3560428649327d2d60776507166f58fd0dba9a1e8d9801208cabd3b8614f1c39",
     "formal/compositions/portfolio_transfer.lean": "040029e93de13981baa9b4f96ff8206334cdc780bac15a81b99b1a7e6f900d98",
     "formal/compositions/potential_control.lean": "a2675976070bd46fc4baff54988cd72b48b6715e01bce984b8012353f5017e3a",
-    "formal/compositions/report_codec.lean": "7185b1e5f51b085fa15323fe132f70531d74fdf208225c9771d6d048f4986597",
+    "formal/compositions/report_codec.lean": "5ff2a2b7be851343265686641914a98e19f01c0a22433df1203688562b49aa4c",
     "formal/compositions/risk_calibration.lean": "9361a95299a697b0bb13135b0cd7fcead79ae3f3f0cc546052ad753d3474132f",
     "formal/compositions/sensor_limit.lean": "95b742b58a4468124495946f1d31cacb547a82d42b12b02dc51906fee802aca4",
     "formal/compositions/sensor_stability.lean": "9ae41b54e19ddb7eef654c61154b7cc6d83341d1cde3be67d2b39515fed0e6d8",
@@ -11722,7 +11722,7 @@
     "formal/compositions/vanishing_discount.lean": "b05afd45a74f2b547f0ce79d0ee9628fbaaed6393946364454a6f5fd7dffb8e0",
     "formal/compositions/vector_control.lean": "651ebb91fe7f807410a6fec19aaa7a2235afa9eedcb2b74abdbdebf59772bddd",
     "formal/continuous_time_markov.lean": "778fa045dacc5d60140560042fe71b422b4ab122e3cf99c57b82b9bb63e45a5b",
-    "formal/controlled_markov.lean": "ac2d26fd847b86185a3e981cfbaa24107209093bc767733027752ad0bc9610e8",
+    "formal/controlled_markov.lean": "ca8a657d5c162fba74523910505c1f77294f25fc4288ff77ae3854a7a1bb597e",
     "formal/decision_risk.lean": "2a17712653ed2671a93dfd9562316d2587cbf8355bf8873a94f8621586e359e9",
     "formal/declarations.py": "f06d0f2d10edca4b4ef6eb8c96a924b0c6c1b8251055e1d40fa18fe278b774c6",
     "formal/efe_policy_selection.lean": "66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f",
@@ -11738,7 +11738,7 @@
     "formal/gaussian_precision_conditioning.lean": "b77f3f9187f93d15a359df5c22d4b28ee5ccfc6290d8c4bb9d59a8fadb87b93a",
     "formal/generalized_inference.lean": "ca17418f919a65fa3384db7fcdb31282e71777c53a64179c198d6028f561b1f5",
     "formal/geometric_mechanics.lean": "db8b3193566e100ace144840145bcbe2db912e3cd125ac894d75feb9315bc792",
-    "formal/geometric_optimization.lean": "3226fd4ec390454c12e6b6404dbba7e5b482986667562b48b2caeadd8d3fe873",
+    "formal/geometric_optimization.lean": "9010d736e46e64186996e8aeda874f1854dcbd142178cf2a3768da8670477459",
     "formal/gnn_denotation.lean": "4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc",
     "formal/gnn_denotation_continuous.lean": "129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585",
     "formal/gnn_denotation_factorized.lean": "b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d",
@@ -11760,9 +11760,9 @@
     "formal/native_blanket.lean": "75390e5966d433782ef1e6dd150a7079bcefac7208f0c0003dcc172a2ecc8860",
     "formal/ness_flow.lean": "d09408edccda4103d6da2b8680c2c4dfcab9ead185983efa5fe25110a462fb38",
     "formal/packet_fusion.lean": "c2f4b20235e873ae0ece5aa9bf2634f43c0bad75ea67746d3b57f4401e510089",
-    "formal/path_thermodynamics.lean": "701a47a603767a4a31d56f5eb64beb45447496acdde4234f1871a0035debb673",
+    "formal/path_thermodynamics.lean": "658b6bdce765afbd3a2dee03b8b8def5b6278ccee24bced51c244a43d379acad",
     "formal/perception_action_loop.lean": "671af9c3966259aab59b71356449d39fd4cfbf712d5efb31e346fbba09dd7149",
-    "formal/policy_tree.lean": "a7070ae5e01cb2773478eeeb4bfa06feae562112b8be1d68626e235058235c8d",
+    "formal/policy_tree.lean": "0b70676df753ed2e46f7192e6dc9efe1e6afa73c6732807786e92c4b69cab4fa",
     "formal/posterior_convergence.lean": "21c78105a1c318a717fd67e0c6f0df28cbdc458e4b6a3b3e6b422be19149dd6f",
     "formal/predictive_coding.lean": "ef30d3fbe10511613f48bf6ec165d03c1ba89c356deaa47d61ed285ee4f814d0",
     "formal/scalar_gaussian_semigroup.lean": "cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff",
@@ -68690,7 +68690,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.Motion.advance_add",
-        "source_line": 783,
+        "source_line": 780,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem advance_add (x : Motion) (s t : ℝ) :\n    (x.advance s).advance t = x.advance (s+t)",
         "statement_sha256": "e9050b549f8ced60ccb016e617b337a329c3fb3071ee4d04d7d7b9594e21c596"
@@ -68803,7 +68803,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.Motion.delayed_shift",
-        "source_line": 790,
+        "source_line": 787,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem delayed_shift (x : Motion) (delay remaining : ℝ)\n    (feedback : Motion → ℝ) :\n    (({ x.advance delay with acceleration := feedback (x.advance delay) } : Motion).advance\n      remaining).position - (x.advance (delay + remaining)).position =\n    remaining^2 * (feedback (x.advance delay) - x.acceleration) / 2",
         "statement_sha256": "05187e82a874c7d76eaa3e0ed8fdc29c39c0a7d931d04995a5e660046465d805"
@@ -69372,7 +69372,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.authority_evidence",
-        "source_line": 719,
+        "source_line": 716,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem authority_evidence :\n    actionEvidence p (authority b d w l h) e a o =\n      (1-w) * e.predictive (b.predictive p) o + w * actionEvidence p d e a o",
         "statement_sha256": "8fdafce65358101ad4d238ee50946280b10e1a9055043c89b9c7b744915291f2"
@@ -69583,7 +69583,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.authority_posterior_bound",
-        "source_line": 747,
+        "source_line": 744,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem authority_posterior_bound\n    (hb : 0 < e.predictive (b.predictive p) o)\n    (hm : 0 < actionEvidence p (authority b d w l h) e a o) (y : State) :\n    |actionBeliefUpdate p (authority b d w l h) e a o hm y -\n      e.posterior (b.predictive p) o hb y| ≤\n      w / actionEvidence p (authority b d w l h) e a o",
         "statement_sha256": "79e4b8108a6d62362908f5e2888cc541733431bb90a4311e197b7ab305ca3e73"
@@ -69798,7 +69798,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.authority_posterior_shift",
-        "source_line": 733,
+        "source_line": 730,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem authority_posterior_shift\n    (hb : 0 < e.predictive (b.predictive p) o)\n    (hm : 0 < actionEvidence p (authority b d w l h) e a o) (y : State) :\n    (actionBeliefUpdate p (authority b d w l h) e a o hm y -\n      e.posterior (b.predictive p) o hb y) *\n      actionEvidence p (authority b d w l h) e a o =\n    w * (actionPrediction p d a y * e y o -\n      e.posterior (b.predictive p) o hb y * actionEvidence p d e a o)",
         "statement_sha256": "e9b4b526dacb9aa79e61ac14f493d40c5f0705efe8c4e19750c1a3687382c79d"
@@ -69983,7 +69983,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.authority_prediction",
-        "source_line": 708,
+        "source_line": 705,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem authority_prediction (y : State) :\n    actionPrediction p (authority b d w l h) a y =\n      (1-w) * b.predictive p y + w * actionPrediction p d a y",
         "statement_sha256": "b39d7545cfeedb38fce8ea4f463cd43e719e275c7fe1603437bb973a250d5fe7"
@@ -70582,7 +70582,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.boolReachablePOMDP_update_sound",
-        "source_line": 619,
+        "source_line": 616,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem boolReachablePOMDP_update_sound (belief action observation : Bool)\n    (hEvidence : 0 < actionEvidence\n      (boolReachablePOMDP.interpret belief) boolReachablePOMDP.transition\n      boolReachablePOMDP.emission action observation) :\n    boolReachablePOMDP.interpret\n        (boolReachablePOMDP.update belief action observation) =\n      actionBeliefUpdate (boolReachablePOMDP.interpret belief)\n        boolReachablePOMDP.transition boolReachablePOMDP.emission action observation\n        hEvidence",
         "statement_sha256": "991cdf5d71c884e0fef75bea235957b474e215e58993c85728aa8501f51a03fc"
@@ -70704,7 +70704,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.bool_actionBeliefUpdate_eq",
-        "source_line": 575,
+        "source_line": 572,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem bool_actionBeliefUpdate_eq (belief action observation : Bool)\n    (hEvidence : 0 < actionEvidence (boolBeliefInterpret belief)\n      boolActionTransition boolObservationKernel action observation) :\n    actionBeliefUpdate (boolBeliefInterpret belief) boolActionTransition\n        boolObservationKernel action observation hEvidence =\n      boolBeliefInterpret (boolBeliefUpdate belief action observation)",
         "statement_sha256": "b44d25715b746539dca26347931594f583114bcc78682b49d50bf43ce0053467"
@@ -70798,7 +70798,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.bool_actionEvidence_eq",
-        "source_line": 553,
+        "source_line": 550,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem bool_actionEvidence_eq (belief action observation : Bool) :\n    actionEvidence (boolBeliefInterpret belief) boolActionTransition\n        boolObservationKernel action observation =\n      if observation = action then 1 else 0",
         "statement_sha256": "4be1324ea537ccda2a8f6a808a772a35c0bedb282d1686aa09cbe0ca124c4796"
@@ -70884,7 +70884,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.bool_actionPrediction_eq",
-        "source_line": 542,
+        "source_line": 539,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem bool_actionPrediction_eq (belief action : Bool) :\n    actionPrediction (boolBeliefInterpret belief) boolActionTransition action =\n      FiniteLaw.pointMass action",
         "statement_sha256": "bc8fea5d13d052d808fb89d3ca2414494fbead026236a8e2bc42c16630f54174"
@@ -70988,7 +70988,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.bool_positiveEvidence_observation_eq_action",
-        "source_line": 564,
+        "source_line": 561,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem bool_positiveEvidence_observation_eq_action\n    (belief action observation : Bool)\n    (hEvidence : 0 < actionEvidence (boolBeliefInterpret belief)\n      boolActionTransition boolObservationKernel action observation) :\n    observation = action",
         "statement_sha256": "37876acc8b32e3603dbc7636b8e854dfbc274f5abd9b04699c3301103fc8e620"
@@ -71732,7 +71732,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.finiteArgmin_le",
-        "source_line": 449,
+        "source_line": 446,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem finiteArgmin_le {ι : Type*} [Fintype ι] [Nonempty ι]\n    (objective : ι → ℝ) (alternative : ι) :\n    objective (finiteArgmin objective) ≤ objective alternative",
         "statement_sha256": "5a5d8669c3d09d4e2b8ca33716a681ecd1fdff7638184b108b6c05def20121f8"
@@ -72678,7 +72678,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.sophisticatedEFEAction_le",
-        "source_line": 501,
+        "source_line": 498,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem sophisticatedEFEAction_le [Nonempty Action]\n    (model : SophisticatedEFEModel Belief Action Observation)\n    (horizon : ℕ) (belief : Belief) (alternative : Action) :\n    model.stageEFE horizon belief (sophisticatedEFEAction model horizon belief) +\n        ∑ observation,\n          model.observationLaw belief (sophisticatedEFEAction model horizon belief)\n              observation *\n            sophisticatedEFEValue model horizon\n              (model.update belief (sophisticatedEFEAction model horizon belief)\n                observation) ≤\n      model.stageEFE horizon belief alternative +\n        ∑ observation, model.observationLaw belief alternative observation *\n          sophisticatedEFEValue model horizon\n            (model.update belief alternative observation)",
         "statement_sha256": "f16289f57f1639a01f6fe6d303b4e613e715c62f5bacfca350a2fb4e7433b423"
@@ -72791,7 +72791,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.sophisticatedEFEValue_succ",
-        "source_line": 486,
+        "source_line": 483,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem sophisticatedEFEValue_succ [Nonempty Action]\n    (model : SophisticatedEFEModel Belief Action Observation)\n    (horizon : ℕ) (belief : Belief) :\n    sophisticatedEFEValue model (horizon + 1) belief =\n      model.stageEFE horizon belief (sophisticatedEFEAction model horizon belief) +\n        ∑ observation,\n          model.observationLaw belief (sophisticatedEFEAction model horizon belief)\n              observation *\n            sophisticatedEFEValue model horizon\n              (model.update belief (sophisticatedEFEAction model horizon belief)\n                observation)",
         "statement_sha256": "649418f0ebd46bc65ad52e975c7eb03bd06b9828827f47045871fbc6de7dce69"
@@ -72872,7 +72872,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.twoStageFeedbackExpectedCost_zero",
-        "source_line": 668,
+        "source_line": 665,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem twoStageFeedbackExpectedCost_zero :\n    twoStageFeedbackExpectedCost = 0",
         "statement_sha256": "3cacca59e7d5f417f22ecf1f79153cea0037e5964c576f83a837aee958a852e2"
@@ -72970,7 +72970,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.twoStageFeedback_beats_openLoop",
-        "source_line": 682,
+        "source_line": 679,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem twoStageFeedback_beats_openLoop (action : Bool) :\n    twoStageFeedbackExpectedCost < twoStageOpenLoopExpectedCost action",
         "statement_sha256": "ee5ff03790b8e6de8b267d703520a5a550bb31f848aa64ef72a23772615b8960"
@@ -73051,7 +73051,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.twoStageFeedback_changes_action",
-        "source_line": 650,
+        "source_line": 647,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem twoStageFeedback_changes_action :\n    twoStageFeedback false ≠ twoStageFeedback true",
         "statement_sha256": "88c9fb5cd85736a29fcf86e9f20b5593d3bbae6170faa8dd11ca52dd41217929"
@@ -73151,7 +73151,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.twoStageFeedback_eq_observation",
-        "source_line": 640,
+        "source_line": 637,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem twoStageFeedback_eq_observation (observation : Bool) :\n    twoStageFeedback observation = observation",
         "statement_sha256": "75f89290630a57d012e136cd01d1d94240a16367a659e62fb2bbd61234173b13"
@@ -73236,7 +73236,7 @@
           }
         ],
         "qualified_name": "FEP.ControlledMarkov.twoStageOpenLoopExpectedCost_eq_half",
-        "source_line": 674,
+        "source_line": 671,
         "source_owner": "src/fep_formal/formal/controlled_markov.lean",
         "statement": "theorem twoStageOpenLoopExpectedCost_eq_half (action : Bool) :\n    twoStageOpenLoopExpectedCost action = 1 / 2",
         "statement_sha256": "cba609e57d77d1c26d861358a99fd1290dd33469780229e9f63a86b39fc70b5b"
@@ -130170,7 +130170,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.classification",
-        "source_line": 1023,
+        "source_line": 1039,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem classification (g : Family) (hg : Invariant g) (hc : InteriorContinuous g)\n    (hm : 2 ≤ m) (p : FiniteLaw (Fin m)) (hp : ∀ i, 0 < p i)\n    (u v : Fin m → ℝ) (hu : IsSimplexTangent u) (hv : IsSimplexTangent v) :\n    g m p u v = scale g * ∑ i, u i * v i / p i",
         "statement_sha256": "1b261a945a9afdfefed4997f7ab28a7294151cc41a8cb80f803d5680ad9447a2"
@@ -130276,7 +130276,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.erasure_control",
-        "source_line": 1164,
+        "source_line": 1180,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem erasure_control :\n    let K := FiniteKernel.deterministic (fun _ : Fin 2 ↦ (0 : Fin 2))\n    twoCategoricalTangent ≠ 0 ∧ push K twoCategoricalTangent = 0 ∧ ¬ IsSplit K",
         "statement_sha256": "8c0b2bd67f73fd468c5979ed6ea55e58421cecabb434413850c379caba085048"
@@ -130395,7 +130395,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.euclidean_relabeling",
-        "source_line": 1180,
+        "source_line": 1196,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem euclidean_relabeling (e : Equiv.Perm (Fin m)) (v : Fin m → ℝ) :\n    let w := push (FiniteKernel.deterministic e) v\n    (w ⬝ᵥ w) = (v ⬝ᵥ v)",
         "statement_sha256": "b7e20c034a8ae292d7ba8ef354ce222aa5b6d4093cd1cfcbd6fe5302522256f0"
@@ -130493,7 +130493,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.fisherFamily_continuous",
-        "source_line": 1104,
+        "source_line": 1120,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem fisherFamily_continuous : InteriorContinuous fisherFamily",
         "statement_sha256": "aae7b97c81297dfaefccb0c4bda62690d07932d95e328b61e15c9681b00477ba"
@@ -130645,7 +130645,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.fisherFamily_eq",
-        "source_line": 1093,
+        "source_line": 1109,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem fisherFamily_eq (p : FiniteLaw (Fin m)) (hp : ∀ i, 0 < p i)\n    (u v : Fin m → ℝ) (hu : IsSimplexTangent u) (hv : IsSimplexTangent v) :\n    fisherFamily m p u v = ∑ i, u i * v i / p i",
         "statement_sha256": "803ebbdd2e47f53f674fb5a92bc994e883e1e18d93d8bf9013ad498dc0dea6e6"
@@ -130761,7 +130761,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.fisherFamily_invariant",
-        "source_line": 1110,
+        "source_line": 1126,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem fisherFamily_invariant : Invariant fisherFamily",
         "statement_sha256": "931ca1ab1bf4b76446cca58f31a69ac0e3f788918aa926a8e9f75582502fb65f"
@@ -130875,7 +130875,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.fisherFamily_pos",
-        "source_line": 1099,
+        "source_line": 1115,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem fisherFamily_pos : Positive fisherFamily",
         "statement_sha256": "c3d9933fbddc6f0bae5185e869a71d5590de493828c1b7a944f4123640bb151a"
@@ -131163,7 +131163,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.invariant_iff_scaled_fisher",
-        "source_line": 1063,
+        "source_line": 1079,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem invariant_iff_scaled_fisher (g : Family) (hpos : Positive g)\n    (hc : InteriorContinuous g) :\n    Invariant g ↔ ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ}, 2 ≤ d → ∀ (p : FiniteLaw (Fin d)),\n      (∀ i, 0 < p i) → ∀ u v, IsSimplexTangent u → IsSimplexTangent v →\n        g d p u v = c * ∑ i, u i * v i / p i",
         "statement_sha256": "c77d381e8e7196905f9ed0591423521944b1cc0d09c52ef0c62878c4ab984437"
@@ -131750,7 +131750,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.rational_classification",
-        "source_line": 977,
+        "source_line": 993,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem rational_classification (g : Family) (hg : Invariant g) (hm : 2 ≤ m)\n    (p : FiniteLaw (Fin m)) (hp : ∀ i, 0 < p i)\n    (k : Fin m → ℕ) (hk : ∀ i, 0 < k i)\n    (hn : 0 < n) (hsum : ∑ i, k i = n) (hcount : ∀ i, p i = (k i : ℝ) / n)\n    (u v : Fin m → ℝ) (hu : IsSimplexTangent u) (hv : IsSimplexTangent v) :\n    g m p u v = scale g * ∑ i, u i * v i / p i",
         "statement_sha256": "e8e79b60353c2f6c10b9a86e773c5ec6b7c33d5935b5dee36bb949d14540b438"
@@ -132060,7 +132060,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.scale_pos",
-        "source_line": 1018,
+        "source_line": 1034,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem scale_pos (g : Family) (h : Positive g) : 0 < scale g",
         "statement_sha256": "416963a503b65253501e926a0bcb4a4eec849112a14b83922d8f2229b95625be"
@@ -132178,7 +132178,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.splitTwoThree_energies",
-        "source_line": 1138,
+        "source_line": 1154,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem splitTwoThree_energies :\n    let v := twoCategoricalTangent\n    let w := push splitTwoThree v\n    w = ![1, -(1 / 2), -(1 / 2)] ∧\n      fisherFamily 2 splitSource v v = 9 / 2 ∧\n      fisherFamily 3 FiniteLaw.uniform w w = 9 / 2 ∧\n      (v ⬝ᵥ v) = 2 ∧ (w ⬝ᵥ w) = 3 / 2",
         "statement_sha256": "2da534533309d0830277dee22c500895f38d923b83465bd1284b453bd8b7e9ba"
@@ -132276,7 +132276,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.splitTwoThree_law",
-        "source_line": 1126,
+        "source_line": 1142,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem splitTwoThree_law :\n    IsSplit splitTwoThree ∧ splitTwoThree.predictive splitSource = FiniteLaw.uniform",
         "statement_sha256": "396e421bfc80ed9ab87fe68d9343d659f0b5654ca982b4ba74c38f6497a3ef9b"
@@ -132530,7 +132530,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.split_uniform",
-        "source_line": 913,
+        "source_line": 929,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem split_uniform (p : FiniteLaw (Fin m)) (k : Fin m → ℕ) (hk : ∀ i, 0 < k i)\n    (hsum : ∑ i, k i = n) (hcount : ∀ i, p i = (k i : ℝ) / n) :\n    ∃ K : FiniteKernel (Fin m) (Fin n), IsSplit K ∧\n      K.predictive p = FiniteLaw.uniform",
         "statement_sha256": "69d2de2b4fe1e21fb4f44e18b73e6590068c55fd4e43148ee99470bc2c564ed5"
@@ -132787,7 +132787,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.transport_uniform_ratio",
-        "source_line": 952,
+        "source_line": 968,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem transport_uniform_ratio (g : Family) (hg : Invariant g) (hm : 2 ≤ m)\n    (hn : 2 ≤ n) (c : ℝ)\n    (hc : ∀ u v : Fin n → ℝ, IsSimplexTangent u → IsSimplexTangent v →\n      g n FiniteLaw.uniform u v =\n        c * ∑ i, u i * v i / (FiniteLaw.uniform : FiniteLaw (Fin n)) i)\n    (p : FiniteLaw (Fin m)) (hp : ∀ i, 0 < p i)\n    (k : Fin m → ℕ) (hk : ∀ i, 0 < k i)\n    (hsum : ∑ i, k i = n) (hcount : ∀ i, p i = (k i : ℝ) / n)\n    (u v : Fin m → ℝ) (hu : IsSimplexTangent u) (hv : IsSimplexTangent v) :\n    g m p u v = c * ∑ i, u i * v i / p i",
         "statement_sha256": "a37398c59f290a4418a54d17c10d849ab06e54fee6a7cc0fb0f752dcd51d4491"
@@ -132931,7 +132931,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.uniform_dot",
-        "source_line": 880,
+        "source_line": 896,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem uniform_dot (g : Family) (hg : Invariant g) (hn : 2 ≤ n) :\n    ∃ a : ℝ, ∀ u v : Fin n → ℝ, IsSimplexTangent u → IsSimplexTangent v →\n      g n FiniteLaw.uniform u v = a * (u ⬝ᵥ v)",
         "statement_sha256": "12ef43b4b954a9bc37618292e83339bccdc3032519e16b66d66003e1baed55b0"
@@ -133207,7 +133207,7 @@
           }
         ],
         "qualified_name": "FEP.GeometricOptimization.Refinement.uniform_ratio",
-        "source_line": 941,
+        "source_line": 957,
         "source_owner": "src/fep_formal/formal/geometric_optimization.lean",
         "statement": "theorem uniform_ratio (g : Family) (hg : Invariant g) (hn : 2 ≤ n) :\n    ∃ c : ℝ, ∀ u v : Fin n → ℝ, IsSimplexTangent u → IsSimplexTangent v →\n      g n FiniteLaw.uniform u v =\n        c * ∑ i, u i * v i / (FiniteLaw.uniform : FiniteLaw (Fin n)) i",
         "statement_sha256": "851fe0b845895ce2590ef999966d0a48f2fe2085dd8843c84d64ca0f4075f152"
@@ -185301,7 +185301,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.boolFeedbackTree_strictlyBetter",
-        "source_line": 441,
+        "source_line": 442,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem boolFeedbackTree_strictlyBetter (action : Bool) :\n    policyTreeValue boolFeedbackModel boolFeedbackTree false <\n      openLoopValue boolFeedbackModel (boolOpenLoopPlan action) false",
         "statement_sha256": "98b6fc5f81ff14f527570303ef9ca4f89b1501d555cb488600b09791c6914b1c"
@@ -185397,7 +185397,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.boolFeedbackTree_value_zero",
-        "source_line": 427,
+        "source_line": 428,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem boolFeedbackTree_value_zero :\n    policyTreeValue boolFeedbackModel boolFeedbackTree false = 0",
         "statement_sha256": "4194278d5a79921e450c6e9ec8ad4a1dc459df4e84faf91d5a60f0774bb1de2a"
@@ -185504,7 +185504,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.boolOpenLoop_value_half",
-        "source_line": 433,
+        "source_line": 434,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem boolOpenLoop_value_half (action : Bool) :\n    openLoopValue boolFeedbackModel (boolOpenLoopPlan action) false = 1 / 2",
         "statement_sha256": "aa782330da010c4dcbf5beea6fe5c63adc9adb86d8e2c23b5d4b5a3bd454e412"
@@ -185652,7 +185652,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.exists_optimalPolicyTree",
-        "source_line": 245,
+        "source_line": 246,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem exists_optimalPolicyTree [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation)\n    (depth : ℕ) (belief : Belief) :\n    ∃ tree : PolicyTree Action Observation depth,\n      policyTreeValue model tree belief = optimalTreeValue model depth belief ∧\n        ∀ alternative : PolicyTree Action Observation depth,\n          policyTreeValue model tree belief ≤\n            policyTreeValue model alternative belief",
         "statement_sha256": "279641de02d01775a49352e1bf7b616feb23b25183d555805c0a72c9c1e59ad5"
@@ -185818,7 +185818,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.feedback_path_information",
-        "source_line": 924,
+        "source_line": 925,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem feedback_path_information :\n    let L := fun _ : Bool => freshBitKernel\n    let I := filterSum boolActionTransition L (fun _ => fairBoolLaw)\n      (sensingInformation boolActionTransition L) 2 boolFeedbackTree [] fairBoolLaw\n    let J := twoStepPathJoint boolActionTransition L boolFeedbackTree fairBoolLaw\n    I = 0 ∧ mutualInformation J = Real.log 2 ∧ I < mutualInformation J",
         "statement_sha256": "5946aaefd667b28907e172dd242e65cf13fff586523433dadc4eb8481c8f6301"
@@ -186009,7 +186009,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filterSum_sub",
-        "source_line": 745,
+        "source_line": 746,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filterSum_sub (u v : List Observation → FiniteLaw State → Action → ℝ)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    filterSum T L f (fun s q a => u s q a - v s q a) n t h p =\n      filterSum T L f u n t h p - filterSum T L f v n t h p",
         "statement_sha256": "1f4f49089ecf8bb6fc7a5f946b6b50005d217fbaf83dcfce224091a58c38143e"
@@ -186228,7 +186228,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filterValue_fallback_independent",
-        "source_line": 709,
+        "source_line": 710,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filterValue_fallback_independent (g : List Observation → FiniteLaw State)\n    (stage : List Observation → FiniteLaw State → Action → ℝ)\n    (terminal : List Observation → FiniteLaw State → ℝ)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    filterValue T L f stage terminal n t h p = filterValue T L g stage terminal n t h p",
         "statement_sha256": "145fa85e09021322846fff22cb2056f8aae5d98c1f5de43771e706eafcee7791"
@@ -186457,7 +186457,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filterValue_nonneg",
-        "source_line": 726,
+        "source_line": 727,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filterValue_nonneg\n    (stage : List Observation → FiniteLaw State → Action → ℝ)\n    (terminal : List Observation → FiniteLaw State → ℝ)\n    (hs : ∀ h p a, 0 ≤ stage h p a) (ht : ∀ h p, 0 ≤ terminal h p)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    0 ≤ filterValue T L f stage terminal n t h p",
         "statement_sha256": "fa87ce6b900457b8ec03f103e6598769683e9f88c5922c7b8ea4f3caadbe6c16"
@@ -186656,7 +186656,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filter_information_balance",
-        "source_line": 786,
+        "source_line": 787,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filter_information_balance\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    filterSum T L f (sensingInformation T L) n t h p + terminalEntropy T L f n t h p +\n      filterSum T L f (fun _ q a => forgottenEntropy q (T a)) n t h p =\n      entropy p + filterSum T L f (fun _ q a => conditionalEntropy q (T a)) n t h p",
         "statement_sha256": "c2a96e08a0f155a7c92625b8b51f57035a05656b8ba4e1ceb13555b4ff954c4e"
@@ -186865,7 +186865,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filter_information_bounds",
-        "source_line": 799,
+        "source_line": 800,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filter_information_bounds\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    0 ≤ filterSum T L f (sensingInformation T L) n t h p ∧\n    filterSum T L f (sensingInformation T L) n t h p ≤\n      entropy p + filterSum T L f (fun _ q a => conditionalEntropy q (T a)) n t h p",
         "statement_sha256": "cc1a6a81f0cf3819104f3c20df7238f20a5ccbba425cd6776c84f70e846b4f35"
@@ -187070,7 +187070,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filter_information_deterministic_le_entropy",
-        "source_line": 841,
+        "source_line": 842,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filter_information_deterministic_le_entropy [DecidableEq State]\n    (d : Action → State → State)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    let D := fun a => FiniteKernel.deterministic (d a)\n    filterSum D L f (sensingInformation D L) n t h p ≤ entropy p",
         "statement_sha256": "c334b574755df3dddbfbb33e685b0e6583b0caca710be0a2b47dc304873f8fc9"
@@ -187258,7 +187258,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filter_information_static",
-        "source_line": 817,
+        "source_line": 818,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filter_information_static [DecidableEq State]\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    filterSum (fun _ => FiniteKernel.identity) L f\n        (sensingInformation (fun _ => FiniteKernel.identity) L) n t h p =\n      historySum L f (fun _ q K => mutualInformation (K.joint q)) n t h p",
         "statement_sha256": "5c1e1ab4ac0b8addb1040966972fbe9718df73b3e173e01d49d9a7d745687eec"
@@ -187451,7 +187451,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.filter_information_telescope",
-        "source_line": 768,
+        "source_line": 769,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem filter_information_telescope\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    filterSum T L f (sensingInformation T L) n t h p =\n      entropy p - terminalEntropy T L f n t h p +\n        filterSum T L f (fun _ q a => entropy ((T a).predictive q) - entropy q) n t h p",
         "statement_sha256": "29bcf571ec81997b840447d2eded57f70a45bc3f7e9a1c7f85a28ca09384402f"
@@ -187635,7 +187635,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.historySum_fallback_independent",
-        "source_line": 559,
+        "source_line": 560,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem historySum_fallback_independent (K : Action → FiniteKernel State Observation)\n    (f g : List Observation → FiniteLaw State)\n    (stage : List Observation → FiniteLaw State → FiniteKernel State Observation → ℝ)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    historySum K f stage n t h p = historySum K g stage n t h p",
         "statement_sha256": "c51f2f3d599afe2520cc76db6516e86bf19b7f86a2da101369debfb8c9ed5b36"
@@ -187810,7 +187810,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.historySum_sub",
-        "source_line": 619,
+        "source_line": 620,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem historySum_sub (K : Action → FiniteKernel State Observation)\n    (f : List Observation → FiniteLaw State)\n    (u v : List Observation → FiniteLaw State → FiniteKernel State Observation → ℝ)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    historySum K f (fun s q L => u s q L - v s q L) n t h p =\n      historySum K f u n t h p - historySum K f v n t h p",
         "statement_sha256": "c0b5ccb2e5fe7854f7a681f7bf847fbedb158fae1178a7ab934569999ebbea62"
@@ -187994,7 +187994,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.information_eq_entropy_sub_sensed_mean",
-        "source_line": 649,
+        "source_line": 650,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem information_eq_entropy_sub_sensed_mean\n    (p : FiniteLaw State) (L : FiniteKernel State Observation)\n    (b : Observation → FiniteLaw State)\n    (hb : ∀ y x, L.predictive p y * b y x = p x * L x y) :\n    mutualInformation (L.joint p) =\n      entropy p - ∑ y, L.predictive p y * entropy (b y)",
         "statement_sha256": "59d83fca5f41929994280d10c8372c4bc51600efcacff712a99158a62a88b5e6"
@@ -188186,7 +188186,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.leafBelief_fallback_independent",
-        "source_line": 537,
+        "source_line": 538,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem leafBelief_fallback_independent (K : Action → FiniteKernel State Observation)\n    (f g : List Observation → FiniteLaw State)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)\n    (w : Fin n → Observation) (hw : 0 < (transcriptKernel K n t).predictive p w) :\n    leafBelief K f n t h p w = leafBelief K g n t h p w",
         "statement_sha256": "72ae3e2d678bc034109395e8a765097b4d7a07ec3cfc807ce49d9157d4f2c6c6"
@@ -188383,7 +188383,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.leafBelief_reconstruction",
-        "source_line": 523,
+        "source_line": 524,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem leafBelief_reconstruction (K : Action → FiniteKernel State Observation)\n    (f : List Observation → FiniteLaw State)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State)\n    (w : Fin n → Observation) (x : State) :\n    (transcriptKernel K n t).predictive p w * leafBelief K f n t h p w x =\n      p x * transcriptKernel K n t x w",
         "statement_sha256": "0d60fe310b4104604f9f5e01baf4d55dace311fdca49172db033f813f33e45fb"
@@ -188499,7 +188499,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.openLoopEmbedding_value",
-        "source_line": 287,
+        "source_line": 288,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem openLoopEmbedding_value\n    (model : PolicyTreeModel Belief Action Observation) :\n    ∀ {depth : ℕ} (plan : OpenLoopPlan Action depth) (belief : Belief),\n      policyTreeValue model (openLoopEmbedding plan) belief =\n        openLoopValue model plan belief",
         "statement_sha256": "f1e96f79984aa04ef0ff513bc68194027ffcf705c49ff4ea889a21eda7575d96"
@@ -188653,7 +188653,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalEFEValue_eq_riskAmbiguity",
-        "source_line": 378,
+        "source_line": 379,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalEFEValue_eq_riskAmbiguity [Nonempty Action]\n    (model : EFEPolicyTreeModel Belief State Action Observation)\n    (depth : ℕ) (belief : Belief) :\n    optimalTreeValue (efePolicyTreeModel model) depth belief =\n      optimalTreeValue (riskAmbiguityPolicyTreeModel model) depth belief",
         "statement_sha256": "87848ff9e714f406462a28963f6069a9b7c74023c0d0979610f6061528405c19"
@@ -188783,7 +188783,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalPolicyTree_value",
-        "source_line": 171,
+        "source_line": 172,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalPolicyTree_value [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation) :\n    ∀ (depth : ℕ) (belief : Belief),\n      policyTreeValue model (optimalPolicyTree model depth belief) belief =\n        optimalTreeValue model depth belief",
         "statement_sha256": "e982299f52547366df14004ebf34c5b32eb33e5ae325bb8fd7d4cf0eccc96850"
@@ -188945,7 +188945,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalTreeAction_le",
-        "source_line": 136,
+        "source_line": 137,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalTreeAction_le [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation)\n    (depth : ℕ) (belief : Belief) (alternative : Action) :\n    model.stageCost depth belief (optimalTreeAction model depth belief) +\n        ∑ observation,\n          model.observationLaw belief (optimalTreeAction model depth belief)\n              observation *\n            optimalTreeValue model depth\n              (model.update belief (optimalTreeAction model depth belief)\n                observation) ≤\n      model.stageCost depth belief alternative +\n        ∑ observation,\n          model.observationLaw belief alternative observation *\n            optimalTreeValue model depth\n              (model.update belief alternative observation)",
         "statement_sha256": "0047db757d1a515d610ecd243b327f138df7eb2a8da1c1db649fec5173d1f273"
@@ -189080,7 +189080,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalTreeValue_eq_min",
-        "source_line": 122,
+        "source_line": 123,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalTreeValue_eq_min [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation)\n    (depth : ℕ) (belief : Belief) :\n    optimalTreeValue model (depth + 1) belief =\n      model.stageCost depth belief (optimalTreeAction model depth belief) +\n        ∑ observation,\n          model.observationLaw belief (optimalTreeAction model depth belief)\n              observation *\n            optimalTreeValue model depth\n              (model.update belief (optimalTreeAction model depth belief)\n                observation)",
         "statement_sha256": "95eed588f3796d1f5af708cad578eed39373c3b38927d86f1807389b7474fb21"
@@ -189212,7 +189212,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalTreeValue_le_tree",
-        "source_line": 197,
+        "source_line": 198,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalTreeValue_le_tree [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation) :\n    ∀ {depth : ℕ} (tree : PolicyTree Action Observation depth)\n      (belief : Belief),\n      optimalTreeValue model depth belief ≤ policyTreeValue model tree belief",
         "statement_sha256": "7bfdb091599550edcdd7e1d0a08ccb4532a739eb39b298aba1dad4d3dbd8ab1b"
@@ -189370,7 +189370,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.optimalTree_le_openLoop",
-        "source_line": 306,
+        "source_line": 307,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem optimalTree_le_openLoop [Nonempty Action]\n    (model : PolicyTreeModel Belief Action Observation)\n    {depth : ℕ} (plan : OpenLoopPlan Action depth) (belief : Belief) :\n    optimalTreeValue model depth belief ≤ openLoopValue model plan belief",
         "statement_sha256": "4312faa163f45119d4c5a59e6a593db05886e6070fbc2357b7020075d076788b"
@@ -189517,7 +189517,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.policyTreeValue_node",
-        "source_line": 80,
+        "source_line": 81,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem policyTreeValue_node\n    (model : PolicyTreeModel Belief Action Observation)\n    {depth : ℕ} (action : Action)\n    (continuation : Observation → PolicyTree Action Observation depth)\n    (belief : Belief) :\n    policyTreeValue (depth := depth + 1) model (action, continuation) belief =\n      model.stageCost depth belief action +\n        ∑ observation,\n          model.observationLaw belief action observation *\n            policyTreeValue model (continuation observation)\n              (model.update belief action observation)",
         "statement_sha256": "68beb17f3a4ad3555ff26043bbba9d7bb3af57024cd442e473c8195f34b52131"
@@ -189641,7 +189641,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEP.PolicyTrees.policyTree_efe_eq_risk_add_ambiguity",
-        "source_line": 347,
+        "source_line": 348,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem policyTree_efe_eq_risk_add_ambiguity\n    (model : EFEPolicyTreeModel Belief State Action Observation) :\n    ∀ {depth : ℕ} (tree : PolicyTree Action Observation depth)\n      (belief : Belief),\n      policyTreeValue (efePolicyTreeModel model) tree belief =\n        policyTreeValue (riskAmbiguityPolicyTreeModel model) tree belief",
         "statement_sha256": "4db7e9e63e9a2c29d2afc7ebc399fb1c9f01b7351bb81d38ba71ed19d8b510a2"
@@ -189817,7 +189817,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.predictive_entropy_change",
-        "source_line": 691,
+        "source_line": 692,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem predictive_entropy_change (p : FiniteLaw State) (K : FiniteKernel State State) :\n    entropy (K.predictive p) - entropy p = conditionalEntropy p K - forgottenEntropy p K",
         "statement_sha256": "522aa885583c4b8202843d0b2aa49c23d9c335eb8cd6bda201f512eeee515715"
@@ -189966,7 +189966,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.resetOnTrue_information",
-        "source_line": 879,
+        "source_line": 880,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem resetOnTrue_information :\n    let L := fun _ : Bool => (FiniteKernel.identity : FiniteKernel Bool Bool)\n    let I := filterSum resetOnTrue L (fun _ => fairBoolLaw)\n      (sensingInformation resetOnTrue L) 2 boolFeedbackTree [] fairBoolLaw\n    entropy fairBoolLaw = Real.log 2 ∧ I = 3 * Real.log 2 / 2 ∧ entropy fairBoolLaw < I",
         "statement_sha256": "ea5a5c6a07a8ccae6409b433737f151f36326a4bc8e0162321fb37439a7b57d6"
@@ -190130,7 +190130,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.sensedBelief_reconstruction",
-        "source_line": 485,
+        "source_line": 486,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem sensedBelief_reconstruction (p : FiniteLaw State) (L : FiniteKernel State Observation)\n    (y : Observation) (fallback : FiniteLaw State) (x : State) :\n    L.predictive p y * sensedBelief p L y fallback x = p x * L x y",
         "statement_sha256": "db91504392916d2a8038bb37c5373df754ec3d696282e6b84986f3378a489132"
@@ -190254,7 +190254,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.sum_transcript_succ",
-        "source_line": 461,
+        "source_line": 462,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem sum_transcript_succ (f : (Fin (n+1) → Observation) → ℝ) :\n    ∑ w, f w = ∑ y : Observation, ∑ v : Fin n → Observation, f (Fin.cons y v)",
         "statement_sha256": "7c553cd80ea2c08aab15b6fe73d20512a2fd42b4ab07191f74c08d855c533378"
@@ -190431,7 +190431,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.transcript_expectation_step",
-        "source_line": 578,
+        "source_line": 579,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem transcript_expectation_step (K : Action → FiniteKernel State Observation)\n    (f : Observation → FiniteLaw State) (t : PolicyTree Action Observation (n+1))\n    (p : FiniteLaw State) (g : (Fin (n+1) → Observation) → ℝ) :\n    ∑ w, (transcriptKernel K (n+1) t).predictive p w * g w =\n      ∑ y, (K t.1).predictive p y *\n        ∑ v, (transcriptKernel K n (t.2 y)).predictive\n          (sensedBelief p (K t.1) y (f y)) v * g (Fin.cons y v)",
         "statement_sha256": "093795229c98a9e8fa3d95ffd1c8e67004dc7b2d2dc85e7964349f6ca9b49f39"
@@ -190612,7 +190612,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.transcript_expected_surprisal",
-        "source_line": 601,
+        "source_line": 602,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem transcript_expected_surprisal (K : Action → FiniteKernel State Observation)\n    (f : List Observation → FiniteLaw State) (c : List Observation → FiniteLaw Observation)\n    (t : PolicyTree Action Observation n) (h : List Observation) (p : FiniteLaw State) :\n    ∑ w, (transcriptKernel K n t).predictive p w * transcriptSurprisal c n h w =\n      historySum K f (fun u q L => FiniteInformation.crossEntropy (L.predictive q) (c u))\n        n t h p",
         "statement_sha256": "36d2b650d79a6d4728be85faf336ae8cccc58264a94f39e4bc0a095ebf2c5ffa"
@@ -190774,7 +190774,7 @@
           }
         ],
         "qualified_name": "FEP.PolicyTrees.transcript_predictive_step",
-        "source_line": 496,
+        "source_line": 497,
         "source_owner": "src/fep_formal/formal/policy_tree.lean",
         "statement": "theorem transcript_predictive_step (K : Action → FiniteKernel State Observation)\n    (t : PolicyTree Action Observation (n+1)) (p fallback : FiniteLaw State)\n    (w : Fin (n+1) → Observation) :\n    (transcriptKernel K (n+1) t).predictive p w =\n      (K t.1).predictive p (w 0) *\n        (transcriptKernel K n (t.2 (w 0))).predictive\n          (sensedBelief p (K t.1) (w 0) fallback) (Fin.tail w)",
         "statement_sha256": "9e34c328d394bed974de5cb0e1f23c01b9c3a852675738d79b24fd9611333183"
@@ -249517,7 +249517,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.accepted_recovery",
-        "source_line": 309,
+        "source_line": 326,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem accepted_recovery (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) (ys : List Y)\n    (hp : (accepted verify key domain start ps).IsPrefix ys) :\n    accepted verify key domain start (ps ++ signed sign sk domain start ys) = ys",
         "statement_sha256": "9ad678baaf46d11f1f9e7b31e4982f903e047a9e8edb8979eab0f8cd20fac36b"
@@ -249633,7 +249633,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.accepted_signed",
-        "source_line": 229,
+        "source_line": 243,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem accepted_signed (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ys : List Y) :\n    accepted verify key domain start (signed sign sk domain start ys) = ys",
         "statement_sha256": "862a381cae2be32e575ee13568672fcfa20467c1c407ceb804d961a28684278c"
@@ -249808,7 +249808,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.advance_rejected",
-        "source_line": 364,
+        "source_line": 381,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem advance_rejected (domain start : ℕ) (p : Packet Y Sig)\n    (h : eligible verify key domain start p = false) :\n    advance verify key D act domain (start,b) p = (start,b)",
         "statement_sha256": "00e9424b6338e8b6e38bf175be4014a86ebb94284442c0ca71db070bad7b8124"
@@ -249974,7 +249974,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consume_append",
-        "source_line": 369,
+        "source_line": 386,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consume_append (domain start : ℕ) (xs ys : List (Packet Y Sig)) :\n    let state := consume verify key D act b domain start xs\n    consume verify key D act b domain start (xs ++ ys) =\n      consume verify key D act state.2 domain state.1 ys",
         "statement_sha256": "c39aa6a71ebf8c65319f8f71f5a0382509812bac4492da363304e286a5d1fa67"
@@ -250197,7 +250197,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consume_duplicate",
-        "source_line": 400,
+        "source_line": 417,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consume_duplicate (domain start : ℕ) (xs ys zs : List (Packet Y Sig))\n    (p q : Packet Y Sig) (hp : p ∈ trace verify key domain start xs)\n    (hq : q.message.seq = p.message.seq) :\n    consume verify key D act b domain start ((xs ++ ys) ++ q :: zs) =\n      consume verify key D act b domain start ((xs ++ ys) ++ zs)",
         "statement_sha256": "26c9f1166f3a720da9e2186e0c2493255792392a9e669bad800d1736503b1896"
@@ -250393,7 +250393,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consume_eq",
-        "source_line": 375,
+        "source_line": 392,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consume_eq (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    consume verify key D act b domain start ps =\n      (cursor verify key domain start ps, observe D act b (accepted verify key domain start ps))",
         "statement_sha256": "e11a22f6ba2dd62f42888c299d7697280faaaded5474cd0c5a278be2b3cc84e4"
@@ -250607,7 +250607,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consume_recovery",
-        "source_line": 409,
+        "source_line": 426,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consume_recovery (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) (ys : List Y)\n    (hp : (accepted verify key domain start ps).IsPrefix ys) :\n    consume verify key D act b domain start (ps ++ signed sign sk domain start ys) =\n      (start + ys.length, observe D act b ys)",
         "statement_sha256": "6b575014a89b5a22856a108ac1017f1616fc3b6d5b870db1ab397a61acedec46"
@@ -250801,7 +250801,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consume_signed",
-        "source_line": 393,
+        "source_line": 410,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consume_signed (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ys : List Y) :\n    consume verify key D act b domain start (signed sign sk domain start ys) =\n      (start + ys.length, observe D act b ys)",
         "statement_sha256": "538876ec0d390e43ecc504893c6085ac3add756c538690c653bf30114327498e"
@@ -250912,7 +250912,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.consumed_tick",
-        "source_line": 181,
+        "source_line": 193,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem consumed_tick (domain start : ℕ) (ps : List (Packet Y Sig)) (p : Packet Y Sig)\n    (hp : p ∈ trace verify key domain start ps) :\n    start ≤ p.message.seq ∧ p.message.seq < cursor verify key domain start ps",
         "statement_sha256": "fc9ea7e5e9b33485f2677889fa783b99416352c58038ea97b0e2231d55d4a1b9"
@@ -251455,7 +251455,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.cursor_order",
-        "source_line": 154,
+        "source_line": 162,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem cursor_order (domain a b : ℕ) (ps : List (Packet Y Sig)) (hab : a ≤ b) :\n    cursor verify key domain a ps ≤ cursor verify key domain b ps",
         "statement_sha256": "bf043bcabf53eb9e4b60f5aa4770b2a62cacd3d646429a48d32cb3823a6e586a"
@@ -251577,7 +251577,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.cursor_signed",
-        "source_line": 237,
+        "source_line": 252,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem cursor_signed (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ys : List Y) :\n    cursor verify key domain start (signed sign sk domain start ys) = start + ys.length",
         "statement_sha256": "253413726e071b3f2a981c3e6c0082001fb5249ed88d30a34ee9d02e0b4d0f1f"
@@ -251798,7 +251798,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.duplicate_discarded",
-        "source_line": 192,
+        "source_line": 204,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem duplicate_discarded (domain start : ℕ) (xs ys zs : List (Packet Y Sig))\n    (p q : Packet Y Sig) (hp : p ∈ trace verify key domain start xs)\n    (hq : q.message.seq = p.message.seq) :\n    let next := cursor verify key domain start (xs ++ ys)\n    accepted verify key domain next (q :: zs) = accepted verify key domain next zs ∧\n      cursor verify key domain next (q :: zs) = cursor verify key domain next zs",
         "statement_sha256": "401c00f9f77190561a4f2755e5be9a05b992244ffd7b34882104b9082c05a16f"
@@ -252116,7 +252116,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.observe_append",
-        "source_line": 329,
+        "source_line": 346,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem observe_append (ys zs : List Y) :\n    observe D act b (ys ++ zs) = observe D act (observe D act b ys) zs",
         "statement_sha256": "26ca30ecb96e9475525747d0807c4720962655794ac93aff45d0126c4cdcf2fc"
@@ -252295,7 +252295,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.observe_batches",
-        "source_line": 333,
+        "source_line": 350,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem observe_batches (domain start : ℕ) (xs ys : List (Packet Y Sig)) :\n    observe D act b (accepted verify key domain start (xs ++ ys)) =\n      observe D act (observe D act b (accepted verify key domain start xs))\n        (accepted verify key domain (cursor verify key domain start xs) ys)",
         "statement_sha256": "8dd637d33ecb6a1ea2345c5e398a3746f00039d342cf7d3a7a39d6c31da0cb90"
@@ -252459,7 +252459,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.observe_cons",
-        "source_line": 326,
+        "source_line": 343,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem observe_cons (y : Y) (ys : List Y) :\n    observe D act b (y :: ys) = observe D act (posterior D b (act b) y) ys",
         "statement_sha256": "b2f81b23c4b1200ce9373a06b00055efee449f1fb13cfdd2162a589763d379b8"
@@ -252671,7 +252671,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.observe_origin",
-        "source_line": 345,
+        "source_line": 362,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem observe_origin (issued : Message Y → Prop) (ha : IssuedOnly verify key issued)\n    (stream : ℕ → List Y)\n    (hr : ∀ m, issued m → (stream m.domain)[m.seq]? = some m.payload)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    observe D act b (accepted verify key domain start ps) =\n      observe D act b (((stream domain).drop start).take (cursor verify key domain start ps - start))",
         "statement_sha256": "b91465408bb280dff57889233d67ac78cb077a2839d0d81a155cb78c82e7bd4b"
@@ -252853,7 +252853,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.observe_signed",
-        "source_line": 339,
+        "source_line": 356,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem observe_signed (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ys : List Y) :\n    observe D act b (accepted verify key domain start (signed sign sk domain start ys)) =\n      observe D act b ys",
         "statement_sha256": "4282445eec1496347372665fa46a388900985e7ab9b1060939e52dda585f836c"
@@ -253011,7 +253011,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.origin_payloads",
-        "source_line": 254,
+        "source_line": 269,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem origin_payloads (issued : Message Y → Prop) (ha : IssuedOnly verify key issued)\n    (source : ℕ → ℕ → Option Y)\n    (hr : ∀ m, issued m → source m.domain m.seq = some m.payload)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    (accepted verify key domain start ps).map some =\n      (List.range' start (accepted verify key domain start ps).length).map (source domain)",
         "statement_sha256": "87334f086a0b6cb4bdcd27c75e0499691afd17fc5a8aee5365b301f850e5950b"
@@ -253157,7 +253157,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.origin_prefix",
-        "source_line": 268,
+        "source_line": 283,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem origin_prefix (issued : Message Y → Prop) (ha : IssuedOnly verify key issued)\n    (stream : ℕ → List Y)\n    (hr : ∀ m, issued m → (stream m.domain)[m.seq]? = some m.payload)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    (accepted verify key domain start ps).IsPrefix ((stream domain).drop start)",
         "statement_sha256": "adbb9a1486aae5558a0b74cb17095bece86aea462c30b85b7a71ea49cb961be5"
@@ -253309,7 +253309,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.origin_slice",
-        "source_line": 282,
+        "source_line": 297,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem origin_slice (issued : Message Y → Prop) (ha : IssuedOnly verify key issued)\n    (stream : ℕ → List Y)\n    (hr : ∀ m, issued m → (stream m.domain)[m.seq]? = some m.payload)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    accepted verify key domain start ps =\n      ((stream domain).drop start).take (cursor verify key domain start ps - start)",
         "statement_sha256": "61a467743bb6e0ffbaa610ffbaa503bb41cc0cfd4f56edce32580b77ebffb9e0"
@@ -253435,7 +253435,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.origin_trace",
-        "source_line": 247,
+        "source_line": 262,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem origin_trace (issued : Message Y → Prop) (ha : IssuedOnly verify key issued)\n    (domain start : ℕ) (ps : List (Packet Y Sig)) :\n    ∀ p ∈ trace verify key domain start ps, issued p.message",
         "statement_sha256": "a2f5b6398847232441105394c758d393709d106ed2feacb2e0c66fe7950aa9d0"
@@ -253606,14 +253606,7 @@
             "visibility": "explicit"
           }
         ],
-        "declaration_mentions": [
-          {
-            "identifier": "eligible_iff",
-            "qualified_name": "FEPComposed.AuthenticatedReports.eligible_iff",
-            "resolution": "exact or same-namespace source identifier",
-            "role": "proof_reference"
-          }
-        ],
+        "declaration_mentions": [],
         "dependency_boundary": "Lexical declaration mentions and import context, not elaborated or minimal proof dependencies. Unresolved names remain unresolved.",
         "import_context": [
           "FepSketches.compositions.belief_pomdp"
@@ -253725,7 +253718,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.signed_append",
-        "source_line": 213,
+        "source_line": 225,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem signed_append (domain start : ℕ) (ys zs : List Y) :\n    signed sign sk domain start (ys ++ zs) =\n      signed sign sk domain start ys ++ signed sign sk domain (start + ys.length) zs",
         "statement_sha256": "9c8f8fcb90a8546bde68b3367d225bffd89a645f23369ec9a7e17bfe3e197173"
@@ -253821,7 +253814,14 @@
             "visibility": "explicit"
           }
         ],
-        "declaration_mentions": [],
+        "declaration_mentions": [
+          {
+            "identifier": "eligible_iff",
+            "qualified_name": "FEPComposed.AuthenticatedReports.eligible_iff",
+            "resolution": "exact or same-namespace source identifier",
+            "role": "proof_reference"
+          }
+        ],
         "dependency_boundary": "Lexical declaration mentions and import context, not elaborated or minimal proof dependencies. Unresolved names remain unresolved.",
         "import_context": [
           "FepSketches.compositions.belief_pomdp"
@@ -253834,7 +253834,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.signed_trace",
-        "source_line": 222,
+        "source_line": 234,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem signed_trace (complete : ∀ m, verify key m (sign sk m) = true)\n    (domain start : ℕ) (ys : List Y) :\n    trace verify key domain start (signed sign sk domain start ys) = signed sign sk domain start ys",
         "statement_sha256": "e54b3e4f277e94a0e9a6004ee8922f4b5116f1cc3b9eb9603dc334fcd3dce8be"
@@ -253957,7 +253957,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.stale_batch",
-        "source_line": 293,
+        "source_line": 308,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem stale_batch (domain start next : ℕ) (ys : List Y) (h : start + ys.length ≤ next) :\n    accepted verify key domain next (signed sign sk domain start ys) = []",
         "statement_sha256": "8e91d989f8b6a2934ec4e98d2b2f534646ba486c54250e3ea1f624bd83335946"
@@ -254323,7 +254323,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.AuthenticatedReports.verified",
-        "source_line": 165,
+        "source_line": 177,
         "source_owner": "src/fep_formal/formal/compositions/authenticated_reports.lean",
         "statement": "theorem verified (domain start : ℕ) (ps : List (Packet Y Sig)) (p : Packet Y Sig)\n    (hp : p ∈ trace verify key domain start ps) :\n    p.message.domain = domain ∧ verify key p.message p.signature = true",
         "statement_sha256": "01615ba191db2716a69a119e762d59bbc89649e10123eb418abd3cf6ec192b28"
@@ -273619,7 +273619,7 @@
         "namespace_variable_context": [],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.FiniteReferenceAgent.finiteReferenceAgent_terminal",
-        "source_line": 363,
+        "source_line": 368,
         "source_owner": "src/fep_formal/formal/compositions/finite_reference_agent.lean",
         "statement": "theorem finiteReferenceAgent_terminal :\n    let learned : FiniteLaw Bool :=\n      posteriorAfter selectedPrior (fun _ => true) 2\n    let updatedInternal : FiniteLaw Bool := posteriorUpdate learned true\n    let liftedLearned : FiniteLaw BoolBlanketState := liftInternalLaw learned\n    let liftedUpdated : FiniteLaw BoolBlanketState :=\n      liftInternalLaw updatedInternal\n    let model :=\n      boolBlanketGenerativeModel liftedLearned\n        (liftInternalLikelihood selectedLikelihood)\n        (FiniteLaw.uniform : FiniteLaw Bool)\n        (FiniteLaw.uniform : FiniteLaw Bool)\n    let actionInterface :=\n      boolBlanketGenerativeModelActionInterface liftedLearned\n        (liftInternalLikelihood selectedLikelihood)\n        (FiniteLaw.uniform : FiniteLaw Bool)\n        (FiniteLaw.uniform : FiniteLaw Bool)\n    let emittedTrueAction : Bool :=\n      actionInterface.policyToAction\n        (selectedPosteriorFeedbackTree.2 true).1\n    let selectedKernel : FiniteKernel BoolBlanketState BoolBlanketState :=\n      actionInterface.actionTransition emittedTrueAction\n    let stationary : FiniteLaw BoolBlanketState := boolBlanketStationaryLaw\n    ∃ hEvidence : 0 < predictedOutcome model false true,\n      learned false = 1 / 10 ∧\n      learned true = 9 / 10 ∧\n      learned ≠ selectedPrior ∧\n      liftedLearned.fstMarginal = learned ∧\n      selectedBeliefInterpret SelectedBeliefIndex.learned = learned ∧\n      (∑ hypothesis, updatedInternal hypothesis = 1) ∧\n      updatedInternal ≠ learned ∧\n      trajectoryLaw.real\n          (posteriorBadMassFailure selectedPrior 2 (identificationGap / 2)) ≤\n        Real.exp\n          (-((2 : ℝ) * (identificationGap / 2)) ^ 2 /\n            (2 * ∑ _index : Fin 2, logLikelihoodRatioProxy)) ∧\n      predictedOutcome model false = selectedLikelihood.predictive learned ∧\n      posteriorState model false true hEvidence = liftedUpdated ∧\n      (posteriorState model false true hEvidence).fstMarginal =\n        selectedBeliefInterpret\n          (selectedBeliefUpdate SelectedBeliefIndex.learned false true) ∧\n      (posteriorState model false true hEvidence).fstMarginal =\n        selectedBeliefInterpret\n          (selectedPosteriorFeedbackModel.update\n            SelectedBeliefIndex.learned false true) ∧\n      (∀ recognition : FiniteLaw BoolBlanketState,\n        variationalFreeEnergy model false true hEvidence recognition =\n            outcomeSurprisal model false true ↔\n          recognition = liftedUpdated) ∧\n      optimalTreeAction selectedPosteriorFeedbackModel 0\n          (SelectedBeliefIndex.afterObservation true) =\n        (selectedPosteriorFeedbackTree.2 true).1 ∧\n      (∀ fixedAction,\n        policyTreeValue selectedPosteriorFeedbackModel\n            selectedPosteriorFeedbackTree SelectedBeliefIndex.learned <\n          openLoopValue selectedPosteriorFeedbackModel\n            (selectedPosteriorOpenLoopPlan fixedAction)\n            SelectedBeliefIndex.learned) ∧\n      emittedTrueAction = true ∧\n      selectedKernel =\n        model.transition (selectedPosteriorFeedbackTree.2 true).1 ∧\n      selectedKernel =\n        boolBlanketActionIndexedSemigroup.sampledKernel true ∧\n      boolBlanketActionIndexedSemigroup.sampledKernel true =\n        boolBlanketRefreshKernel ∧\n      (FiniteLaw.uniform : FiniteLaw Bool).product\n          (FiniteLaw.uniform : FiniteLaw (Bool × (Bool × Bool))) = stationary ∧\n      (∃ blanketModel :\n          ConditionalBlanketModel\n            (FEP.MarkovBlanket.Blanket Bool Bool) Bool Bool,\n        (∀ blanket, 0 < blanketModel.blanketLaw blanket) ∧\n          (∃ blanketFirst blanketSecond,\n            blanketFirst ≠ blanketSecond ∧\n              0 < blanketModel.blanketLaw blanketFirst ∧\n              0 < blanketModel.blanketLaw blanketSecond) ∧\n          Factorizes blanketModel ∧\n          ∀ internal sensory active external,\n            stationary (internal, (sensory, (active, external))) =\n              blanketModel.blanketLaw (sensory, active) *\n                blanketModel.conditional (sensory, active)\n                  (internal, external)) ∧\n      IsInvariant stationary selectedKernel ∧\n      Fintype.card BoolBlanketState = 16 ∧\n      boolBlanketOrigin ≠ boolBlanketAlternative ∧\n      0 < stationary boolBlanketOrigin ∧\n      0 < stationary boolBlanketAlternative ∧\n      0 < liftedUpdated boolBlanketOrigin ∧\n      0 < liftedUpdated boolBlanketAlternative ∧\n      InformationTheory.klDiv\n          (embeddedLaw (selectedKernel.predictive liftedUpdated))\n          (embeddedLaw stationary) ≤\n        InformationTheory.klDiv\n          (embeddedLaw liftedUpdated) (embeddedLaw stationary) ∧\n      finiteKL (selectedKernel.predictive liftedUpdated) stationary <\n        finiteKL liftedUpdated stationary ∧\n      InformationTheory.klDiv\n          (embeddedLaw (selectedKernel.predictive liftedUpdated))\n          (embeddedLaw stationary) <\n        InformationTheory.klDiv\n          (embeddedLaw liftedUpdated) (embeddedLaw stationary)",
         "statement_sha256": "5e649cf2658e5cfb2eb88ab77b88fa4f340b47111c88224088867ceaa5de99de"
@@ -273631,8 +273631,8 @@
         "context_binders": [],
         "declaration_mentions": [
           {
-            "identifier": "learnedPosterior_ne_boolBeliefInterpret",
-            "qualified_name": "FEPComposed.FiniteReferenceAgent.learnedPosterior_ne_boolBeliefInterpret",
+            "identifier": "boolPolicyState_not_equiv_boolBlanketState",
+            "qualified_name": "FEPComposed.FiniteReferenceAgent.boolPolicyState_not_equiv_boolBlanketState",
             "resolution": "exact or same-namespace source identifier",
             "role": "proof_reference"
           }
@@ -273650,7 +273650,7 @@
         "namespace_variable_context": [],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.FiniteReferenceAgent.finiteReferenceCoherence_uninhabited",
-        "source_line": 66,
+        "source_line": 74,
         "source_owner": "src/fep_formal/formal/compositions/finite_reference_agent.lean",
         "statement": "theorem finiteReferenceCoherence_uninhabited :\n    ¬Nonempty FiniteReferenceCoherence",
         "statement_sha256": "9ab172eae218ef849ecb797f3fef92659231fae6e4f1fa48877687af9c7b7e02"
@@ -273809,7 +273809,7 @@
         "namespace_variable_context": [],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.FiniteReferenceAgent.retainedFiniteReference_predecessors",
-        "source_line": 81,
+        "source_line": 86,
         "source_owner": "src/fep_formal/formal/compositions/finite_reference_agent.lean",
         "statement": "theorem retainedFiniteReference_predecessors :\n    0 < selectedLikelihood.predictive selectedPrior true ∧\n      (∑ hypothesis, posteriorUpdate selectedPrior true hypothesis = 1) ∧\n      (posteriorAfter selectedPrior (fun _ => true) 2 false = 1 / 10 ∧\n        posteriorAfter selectedPrior (fun _ => true) 2 true = 9 / 10 ∧\n        posteriorAfter selectedPrior (fun _ => true) 2 ≠ selectedPrior) ∧\n      trajectoryLaw.real\n          (posteriorBadMassFailure selectedPrior 2 (identificationGap / 2)) ≤\n        Real.exp\n          (-((2 : ℝ) * (identificationGap / 2)) ^ 2 /\n            (2 * ∑ _index : Fin 2, logLikelihoodRatioProxy)) ∧\n      (∃ hEvidence :\n          0 < predictedOutcome\n            (symmetricBoolModel selectedPrior) false true,\n        (∀ recognition : FiniteLaw Bool,\n          variationalFreeEnergy (symmetricBoolModel selectedPrior) false true\n                hEvidence recognition =\n              outcomeSurprisal (symmetricBoolModel selectedPrior) false true ↔\n            recognition = posteriorState\n              (symmetricBoolModel selectedPrior) false true hEvidence) ∧\n          ((variationalFreeEnergy\n                (symmetricBoolModel selectedPrior) false true hEvidence\n                selectedPrior -\n              variationalFreeEnergy\n                (symmetricBoolModel selectedPrior) false true hEvidence\n                (posteriorState\n                  (symmetricBoolModel selectedPrior) false true hEvidence) =\n              finiteKL selectedPrior\n                (posteriorState\n                  (symmetricBoolModel selectedPrior) false true hEvidence)) ∧\n            InformationTheory.klDiv\n                (embeddedLaw selectedPrior)\n                (embeddedLaw\n                  (posteriorState\n                    (symmetricBoolModel selectedPrior) false true hEvidence)) =\n              ENNReal.ofReal\n                (variationalFreeEnergy\n                    (symmetricBoolModel selectedPrior) false true hEvidence\n                    selectedPrior -\n                  variationalFreeEnergy\n                    (symmetricBoolModel selectedPrior) false true hEvidence\n                    (posteriorState\n                      (symmetricBoolModel selectedPrior) false true\n                        hEvidence)))) ∧\n      (policyTreeValue boolFeedbackModel boolFeedbackTree false = 0 ∧\n        (∀ fixedAction,\n          policyTreeValue boolFeedbackModel boolFeedbackTree false <\n            openLoopValue boolFeedbackModel\n              (boolOpenLoopPlan fixedAction) false) ∧\n        FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n              (boolFeedbackTree.2 false) ≠\n          FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n              (boolFeedbackTree.2 true) ∧\n        ∀ observation,\n          FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n                (boolFeedbackTree.2 observation) = observation ∧\n            boolMismatchCost\n                (boolFeedbackModel.update false false observation)\n                (FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n                  (boolFeedbackTree.2 observation)) = 0 ∧\n            optimalTreeAction boolFeedbackModel 0\n                (boolFeedbackModel.update false false observation) =\n              FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n                (boolFeedbackTree.2 observation) ∧\n            boolBeliefInterpret\n                (boolFeedbackModel.update false false observation) =\n              actionPrediction (boolBeliefInterpret false) boolActionTransition\n                (FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n                  (boolFeedbackTree.2 observation)) ∧\n            FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.actionTransition\n                (FEPComposed.FinitePolicyAction.boolFeedbackActionInterface.policyToAction\n                  (boolFeedbackTree.2 observation)) =\n              FEPComposed.FinitePolicyAction.boolFeedbackActionModel.transition\n                (boolFeedbackTree.2 observation)) ∧\n      (((FiniteLaw.uniform : FiniteLaw Bool).product\n            (FiniteLaw.uniform : FiniteLaw (Bool × (Bool × Bool))) =\n          boolBlanketStationaryLaw) ∧\n        IsInvariant\n          ((FiniteLaw.uniform : FiniteLaw Bool).product\n            (FiniteLaw.uniform : FiniteLaw (Bool × (Bool × Bool))))\n          (pairedKernel\n            (FiniteKernel.identity : FiniteKernel Bool Bool)\n            (FiniteKernel.identity :\n              FiniteKernel (Bool × (Bool × Bool)) (Bool × (Bool × Bool)))) ∧\n        ∃ blanketModel :\n            ConditionalBlanketModel Unit Bool (Bool × (Bool × Bool)),\n          blanketModel.conditional () =\n              (FiniteLaw.uniform : FiniteLaw Bool).product\n                (FiniteLaw.uniform : FiniteLaw (Bool × (Bool × Bool))) ∧\n            Factorizes blanketModel ∧ blanketModel.blanketLaw () = 1) ∧\n      IsInvariant boolBlanketStationaryLaw boolBlanketRefreshKernel ∧\n      (∀ source target, 0 < boolBlanketRefreshKernel source target) ∧\n      boolBlanketOrigin ≠ boolBlanketAlternative ∧\n      0 < boolBlanketStationaryLaw boolBlanketOrigin ∧\n      0 < boolBlanketStationaryLaw boolBlanketAlternative ∧\n      InformationTheory.klDiv\n          (embeddedLaw boolBlanketEvolvedLaw)\n          (embeddedLaw boolBlanketStationaryLaw) ≤\n        InformationTheory.klDiv\n          (embeddedLaw boolBlanketInitialLaw)\n          (embeddedLaw boolBlanketStationaryLaw) ∧\n      finiteKL boolBlanketEvolvedLaw boolBlanketStationaryLaw <\n        finiteKL boolBlanketInitialLaw boolBlanketStationaryLaw ∧\n      InformationTheory.klDiv\n          (embeddedLaw boolBlanketEvolvedLaw)\n          (embeddedLaw boolBlanketStationaryLaw) <\n        InformationTheory.klDiv\n          (embeddedLaw boolBlanketInitialLaw)\n          (embeddedLaw boolBlanketStationaryLaw)",
         "statement_sha256": "835d49fed6205113fe0b36cafd9292e56ae3d433f6ad75a9c726074aaa22311d"
@@ -276787,7 +276787,7 @@
           }
         ],
         "qualified_name": "FEPComposed.GaussianBlanket.nonSparseBlanketPrecision_posDef",
-        "source_line": 447,
+        "source_line": 448,
         "source_owner": "src/fep_formal/formal/compositions/native_blanket_transfer.lean",
         "statement": "theorem nonSparseBlanketPrecision_posDef : nonSparseBlanketPrecision.PosDef",
         "statement_sha256": "20016aac06891f89662226a65ad92a2661b56338f27738d7a8efadca5367d609"
@@ -276849,7 +276849,7 @@
           }
         ],
         "qualified_name": "FEPComposed.GaussianBlanket.nonSparseBlanket_conditionalCovariance_cross_ne_zero",
-        "source_line": 452,
+        "source_line": 453,
         "source_owner": "src/fep_formal/formal/compositions/native_blanket_transfer.lean",
         "statement": "theorem nonSparseBlanket_conditionalCovariance_cross_ne_zero :\n    nonSparseBlanketPrecision (Sum.inl (Sum.inl ())) (Sum.inl (Sum.inr ())) ≠ 0 ∧\n      (blanketConditionalCovariance nonSparseBlanketPrecision).toBlocks₁₂ ≠ 0",
         "statement_sha256": "c43c8428f41b7489c95fffe7b7cbd84d1aa798a2c1c5d7687f38302ab4cac958"
@@ -323704,8 +323704,22 @@
         "context_binders": [],
         "declaration_mentions": [
           {
-            "identifier": "fields_body",
-            "qualified_name": "FEPComposed.ReportCodec.fields_body",
+            "candidates": [
+              "FEPComposed.PortfolioControl.change"
+            ],
+            "identifier": "change",
+            "resolution": "unresolved lexical scope",
+            "role": "proof_reference"
+          },
+          {
+            "identifier": "read_word",
+            "qualified_name": "FEPComposed.ReportCodec.read_word",
+            "resolution": "exact or same-namespace source identifier",
+            "role": "proof_reference"
+          },
+          {
+            "identifier": "split_word",
+            "qualified_name": "FEPComposed.ReportCodec.split_word",
             "resolution": "exact or same-namespace source identifier",
             "role": "proof_reference"
           }
@@ -323931,8 +323945,16 @@
             "role": "proof_reference"
           },
           {
-            "identifier": "exhausted",
-            "qualified_name": "FEPComposed.ReportCodec.exhausted",
+            "candidates": [
+              "FEPComposed.AuthenticatedReports.eligible_iff"
+            ],
+            "identifier": "eligible_iff",
+            "resolution": "unresolved lexical scope",
+            "role": "proof_reference"
+          },
+          {
+            "identifier": "verified",
+            "qualified_name": "FEPComposed.ReportCodec.verified",
             "resolution": "exact or same-namespace source identifier",
             "role": "proof_reference"
           }
@@ -323948,7 +323970,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.ReportCodec.cursor_bound",
-        "source_line": 162,
+        "source_line": 182,
         "source_owner": "src/fep_formal/formal/compositions/report_codec.lean",
         "statement": "theorem cursor_bound (d s : ℕ) (hs : s ≤ 2^64) (ps : List (Packet Bool Sig)) :\n    cursor (verifier check) key d s ps ≤ 2^64",
         "statement_sha256": "b1a1bfebd9af8dbb9e467df6aa13bfad061b3816183cf510fb2407838d4c0b20"
@@ -324098,7 +324120,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.ReportCodec.exhausted",
-        "source_line": 156,
+        "source_line": 176,
         "source_owner": "src/fep_formal/formal/compositions/report_codec.lean",
         "statement": "theorem exhausted (d s : ℕ) (h : 2^64 ≤ s) (p : Packet Bool Sig) :\n    eligible (verifier check) key d s p = false",
         "statement_sha256": "e9d2616a1b2d2ea7b4edf7694b586484c5fbfe8506eb46142298ba4791581681"
@@ -324280,7 +324302,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.ReportCodec.only_issued",
-        "source_line": 177,
+        "source_line": 197,
         "source_owner": "src/fep_formal/formal/compositions/report_codec.lean",
         "statement": "theorem only_issued (issued : Message Bool → Prop)\n    (hc : ∀ bs sig, check key bs sig = true → ∃ m, valid m ∧ issued m ∧ bs = body m) :\n    IssuedOnly (verifier check) key issued",
         "statement_sha256": "79b3663b447d50ecb1dc5932cdb8562caf839dea2ec5980fb0a5a59855fdceab"
@@ -324350,7 +324372,7 @@
         "namespace_variable_context": [],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.ReportCodec.packet_iff",
-        "source_line": 123,
+        "source_line": 143,
         "source_owner": "src/fep_formal/formal/compositions/report_codec.lean",
         "statement": "theorem packet_iff (bs : Bytes) (m : Message Bool) (sig : Bytes) :\n    packet bs = some ⟨m,sig⟩ ↔ valid m ∧ sig.length = 64 ∧ bs = body m ++ sig",
         "statement_sha256": "842713105b1a63a05d38490369b9daf50a3007ce0896f6ab038b1a6914933bb1"
@@ -324569,7 +324591,7 @@
         ],
         "preceding_scope_directives": [],
         "qualified_name": "FEPComposed.ReportCodec.verified",
-        "source_line": 152,
+        "source_line": 172,
         "source_owner": "src/fep_formal/formal/compositions/report_codec.lean",
         "statement": "theorem verified (m : Message Bool) (sig : Sig) :\n    verifier check key m sig = true ↔ valid m ∧ check key (body m) sig = true",
         "statement_sha256": "55c1c9baeb62bf3fef16465f9a51683f41ca1e8a149061a55610465353a9cca4"

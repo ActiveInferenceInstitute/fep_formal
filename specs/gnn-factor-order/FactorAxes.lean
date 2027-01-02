@@ -120,7 +120,7 @@ theorem reorder_read (h : source.HasFullFactorOrder) (k : target.HasFullFactorOr
 theorem decode_reorder (h : source.HasFullFactorOrder) (k : target.HasFullFactorOrder)
     (State : F → Type*) (x : source.Coordinates State) :
     k.decode State (reorder h k State x) = h.decode State x :=
-  (k.decode State).apply_symm_apply _
+  (k.decode State).apply_symm_apply (h.decode State x)
 
 end Naming
 

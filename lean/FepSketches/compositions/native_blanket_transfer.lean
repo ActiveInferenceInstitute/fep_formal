@@ -437,7 +437,8 @@ def perturbedBlanketIndex : ((Unit ⊕ Unit) ⊕ Empty) → Fin 2
 theorem perturbedBlanketIndex_injective : Function.Injective perturbedBlanketIndex := by
   rintro ((⟨⟩ | ⟨⟩) | e) ((⟨⟩ | ⟨⟩) | e') h <;>
     first | rfl | exact e.elim | exact e'.elim |
-      (exfalso; simp [perturbedBlanketIndex] at h)
+      exact (Nat.zero_ne_one (congrArg Fin.val h)).elim |
+      exact (Nat.zero_ne_one (congrArg Fin.val h.symm)).elim
 
 /-- Non-sparse countermodel precision in the generic partition. -/
 def nonSparseBlanketPrecision : Matrix ((Unit ⊕ Unit) ⊕ Empty)

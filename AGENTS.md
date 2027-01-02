@@ -322,6 +322,8 @@ Run them for the local Full tier. The hosted `lean` job also executes this lane.
 
 ```bash
 (cd lean && lake build FepSketches)
+uv run python specs/theorem-foundations/test_profiles.py
+uv run python specs/theorem-foundations/audit.py
 uv run pytest tests/ -q -m serial_lean -n 1 --no-cov
 uv run fep-formal verify --fail-on-warnings --receipt output/native-verification.json
 uv run python specs/cascadia-experiments/verify_diagnostic_bounds.py --compile output/cascadia-diagnostic-bounds

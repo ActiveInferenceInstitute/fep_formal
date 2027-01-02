@@ -103,7 +103,9 @@ theorem gains_telescope :
   have h₁ := fineLoss_le_groupedLoss truths loss first others blocks
   have h₂ := groupedLoss_le_erasedLoss truths loss first others blocks
   dsimp only
-  omega
+  apply Nat.add_right_cancel (m := observedLoss (rowLoss truths loss) first others blocks.flatten)
+  rw [Nat.add_assoc, Nat.sub_add_cancel h₁, Nat.sub_add_cancel h₂,
+    Nat.sub_add_cancel (Nat.le_trans h₁ h₂)]
 
 /-- Disclosing the fine observation improves on its block exactly when some
 block lacks a common minimizing action across its rows. -/

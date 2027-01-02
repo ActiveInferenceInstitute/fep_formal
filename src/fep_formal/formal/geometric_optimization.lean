@@ -867,13 +867,29 @@ theorem uniform_permute (g : Family) (hg : Invariant g) (hn : 2 ≤ n)
 omit [NeZero n] in
 theorem pair_permutation {i j a b : Fin n} (hij : i ≠ j) (hab : a ≠ b) :
     ∃ e : Equiv.Perm (Fin n), e i = a ∧ e j = b := by
-  let t := Equiv.swap i a
-  have hia : t i = a := Equiv.swap_apply_left i a
+  -- Use the same computable swap function with a direct involution proof.
+  -- The bundled permutation inherits choice from its inverse proof.
+  have invol (x y z : Fin n) : Equiv.swapCore x y (Equiv.swapCore x y z) = z := by
+    unfold Equiv.swapCore
+    by_cases hx : z = x
+    · subst z
+      by_cases hy : y = x
+      · subst y
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      rw [ite_eq_left rfl, ite_eq_right hy, ite_eq_left rfl]
+    rw [ite_eq_right hx]
+    by_cases hy : z = y
+    · rw [ite_eq_left hy, ite_eq_left rfl, hy]
+    rw [ite_eq_right hy, ite_eq_right hx, ite_eq_right hy]
+  let swap (x y : Fin n) : Equiv.Perm (Fin n) :=
+    ⟨Equiv.swapCore x y, Equiv.swapCore x y, invol x y, invol x y⟩
+  have left (x y : Fin n) : swap x y x = y := ite_eq_left rfl
+  let t := swap i a
+  have hia : t i = a := left i a
   have h : a ≠ t j := hia ▸ t.injective.ne hij
-  refine ⟨t.trans (Equiv.swap (t j) b), ?_, ?_⟩
-  · change Equiv.swap (t j) b (t i) = a
-    rw [hia, Equiv.swap_apply_of_ne_of_ne h hab]
-  · exact Equiv.swap_apply_left _ _
+  refine ⟨t.trans (swap (t j) b), ?_, left _ _⟩
+  change Equiv.swapCore (t j) b (t i) = a
+  rw [hia, Equiv.swapCore, ite_eq_right h, ite_eq_right hab]
 
 /-- At a uniform law the centered Gram matrix has only a diagonal and
 an off-diagonal entry. Its second term vanishes on zero-sum vectors. -/

@@ -120,6 +120,12 @@ scientific evidence separate.
 proposed proof to its Lean owner, first lemma and mathematical controls.
 The [open backlog](../TODO.md) records prerequisites and priorities.
 
+[Theorem foundations](../docs/development/theorem-foundations.md) explains
+how Lean reports the axioms behind each proof and what can be executed.
+The [certified controller](theorem-foundations/ExactControl.lean) uses the
+finite minimizer twice to select a first action and a response to each
+possible report.
+
 [Finite decision theory](finite-map-information/README.md) compares minimum
 loss with full, grouped, randomized or erased observations. The Lean modules
 characterize equality for deterministic groups and rational channels. An

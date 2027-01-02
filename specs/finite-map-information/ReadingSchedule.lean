@@ -52,7 +52,7 @@ theorem count_total (ss : List Sensor) (t : Bool) :
     rw [← Nat.mul_add, ← Nat.mul_add]
     have h := s.bounded t
     have hsum : s.count t none + s.count t (some false) + s.count t (some true) = s.tickets := by
-      cases t <;> simp [Sensor.count] at * <;> omega
+      cases t <;> simpa [Sensor.count] using Nat.add_sub_of_le h
     rw [hsum, Nat.mul_comm]
 
 private def ambiguity (ss : List Sensor) (p q : Nat) : Nat :=

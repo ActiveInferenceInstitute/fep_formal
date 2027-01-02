@@ -1,0 +1,610 @@
+{
+  "BeliefTable": [
+    "free FilterActions.BeliefTable.advance",
+    "free FilterActions.BeliefTable.observations_only"
+  ],
+  "BinaryChannelOrder": [
+    "reviewed FEP.FiniteMAP.BinaryChannelOrder.witness_denominator",
+    "reviewed _private.BinaryChannelOrder.0.FEP.FiniteMAP.BinaryChannelOrder.oriented_sum"
+  ],
+  "CascadiaGeo.TypedGeospatial": [
+    "free CascadiaGeo.reach_cons",
+    "free CascadiaGeo.reach_mono",
+    "free CascadiaGeo.reach_refl",
+    "free CascadiaGeo.reach_succ_of_reach",
+    "reviewed CascadiaGeo.reach_potential"
+  ],
+  "ChannelComparison": [
+    "free FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.refl",
+    "free FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.symm",
+    "free _private.ChannelComparison.0.FEP.FiniteMAP.FiniteChannel.total_congr_on",
+    "free _private.ChannelComparison.0.FEP.FiniteMAP.FiniteChannel.total_scaled",
+    "reviewed FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.compose_right",
+    "reviewed FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.optimalLoss",
+    "reviewed FEP.FiniteMAP.FiniteChannel.ProbabilityEquivalent.trans",
+    "reviewed FEP.FiniteMAP.FiniteChannel.mutual_postprocessing_loss_eq",
+    "reviewed FEP.FiniteMAP.FiniteChannel.postprocessing_loss_le",
+    "reviewed FEP.FiniteMAP.FiniteChannel.postprocessing_trans"
+  ],
+  "ChannelComposition": [
+    "free FEP.FiniteMAP.FiniteChannel.compose_row_sum",
+    "free _private.ChannelComposition.0.FEP.FiniteMAP.FiniteChannel.sum_congr",
+    "free _private.ChannelComposition.0.FEP.FiniteMAP.FiniteChannel.sum_swap",
+    "reviewed FEP.FiniteMAP.FiniteChannel.channelCost_compose",
+    "reviewed FEP.FiniteMAP.FiniteChannel.sequential_loss_bounds"
+  ],
+  "ChannelRegret": [
+    "free FEP.FiniteMAP.FiniteChannel.channelLoss_le_scaledErasedLoss",
+    "free FEP.FiniteMAP.FiniteChannel.erasedLoss_channelCost",
+    "free FEP.FiniteMAP.FiniteChannel.fixedLoss_channelCost",
+    "free FEP.FiniteMAP.FiniteChannel.optimalLossGap_eq_totalRegret",
+    "free FEP.FiniteMAP.FiniteChannel.policyLoss_eq_fine_add_regret"
+  ],
+  "ChannelSeparation": [
+    "free _private.ChannelSeparation.0.FEP.FiniteMAP.FiniteChannel.sum_le",
+    "reviewed FEP.FiniteMAP.FiniteChannel.not_postprocessing_of_payoff_separation",
+    "reviewed FEP.FiniteMAP.FiniteChannel.postprocessing_identityPayoff_le",
+    "reviewed _private.ChannelSeparation.0.FEP.FiniteMAP.FiniteChannel.compose_score_le",
+    "reviewed _private.ChannelSeparation.0.FEP.FiniteMAP.FiniteChannel.equivalent_score_le"
+  ],
+  "ComplementarySensors": [
+    "free _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.composed_cell",
+    "free _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.mem_states",
+    "free _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.minimum_eq",
+    "reviewed FEP.FiniteMAP.ComplementarySensors.noPostprocessing",
+    "reviewed FEP.FiniteMAP.ComplementarySensors.optimalLosses",
+    "reviewed FEP.FiniteMAP.ComplementarySensors.ranking_reverses",
+    "reviewed _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.firstCost",
+    "reviewed _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.no_post_of_collision",
+    "reviewed _private.ComplementarySensors.0.FEP.FiniteMAP.ComplementarySensors.secondCost"
+  ],
+  "Counts": [
+    "free FEP.FourReports.census",
+    "free FEP.FourReports.joint"
+  ],
+  "EmpiricalRisk": [
+    "free FEP.EmpiricalRisk.Joint.positive",
+    "free FEP.EmpiricalRisk.mass_throughChannel",
+    "free _private.EmpiricalRisk.0.FEP.EmpiricalRisk.output_costs"
+  ],
+  "ErasureCoupling": [
+    "free FEP.FiniteMAP.ErasureCoupling.Masks.coordinate_marginals",
+    "free _private.ErasureCoupling.0.FEP.FiniteMAP.ErasureCoupling.Masks.attained_min",
+    "reviewed FEP.FiniteMAP.ErasureCoupling.Masks.attainable_iff",
+    "reviewed FEP.FiniteMAP.ErasureCoupling.Masks.cell_total",
+    "reviewed FEP.FiniteMAP.ErasureCoupling.Masks.pair_mistakes",
+    "reviewed FEP.FiniteMAP.ErasureCoupling.Masks.single_mistakes"
+  ],
+  "ExactControl": [
+    "free FEP.ExactControl.Problem.bill_plan",
+    "free FEP.ExactControl.Problem.plan_allowed",
+    "free FEP.ExactControl.Problem.plan_optimal"
+  ],
+  "FactorAxes": [
+    "reviewed FEP.GnnFactorized.AxisExamples.collision_loses_state",
+    "reviewed FEP.GnnFactorized.AxisExamples.duplicate_rejected",
+    "reviewed FEP.GnnFactorized.AxisExamples.missing_rejected",
+    "reviewed FEP.GnnFactorized.AxisExamples.same_tuple",
+    "reviewed FEP.GnnFactorized.Naming.HasFullFactorOrder.iff_perm",
+    "reviewed FEP.GnnFactorized.Naming.full_iff_bijective",
+    "reviewed FEP.GnnFactorized.Naming.full_iff_lossless_bool",
+    "reviewed FEP.GnnFactorized.Naming.full_iff_unique_position"
+  ],
+  "FeedbackDependence": [
+    "free FEP.FeedbackDependence.read_copy"
+  ],
+  "FeedbackPaths": [
+    "free FEP.FeedbackPaths.extract_iff"
+  ],
+  "FepPolicy.BinaryGibbs": [
+    "free FEP.BinaryGibbs.gibbs",
+    "free FEP.BinaryGibbs.left",
+    "free FEP.BinaryGibbs.range",
+    "free FEP.BinaryGibbs.right",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.am",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.ratio",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.slope",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.smooth",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.step",
+    "free _private.FepPolicy.BinaryGibbs.0.FEP.BinaryGibbs.weighted"
+  ],
+  "FepPolicy.BinaryMixture": [
+    "free FEP.BinaryMixture.binary_interior",
+    "free FEP.BinaryMixture.grow_spec",
+    "free FEP.BinaryMixture.nearest_spec",
+    "free FEP.BinaryMixture.solve_spec"
+  ],
+  "FepPolicy.ChannelGate": [
+    "free FEP.ChannelGate.Model.budget",
+    "free FEP.ChannelGate.Model.interior",
+    "free FEP.ChannelGate.Model.order",
+    "free FEP.ChannelGate.Model.pos",
+    "free FEP.ChannelGate.Model.target",
+    "free FEP.ChannelGate.Model.upper",
+    "free FEP.ChannelGate.blocks",
+    "free FEP.ChannelGate.code",
+    "free FEP.ChannelGate.continuum",
+    "free FEP.ChannelGate.executable",
+    "free FEP.ChannelGate.refinement",
+    "free _private.FepPolicy.ChannelGate.0.FEP.ChannelGate.positive",
+    "free _private.FepPolicy.ChannelGate.0.FEP.ChannelGate.selfPos"
+  ],
+  "FepPolicy.Comparison": [
+    "reviewed _private.FepPolicy.Comparison.0.FEP.BinaryComparison.self_pos"
+  ],
+  "FepPolicy.CutKL": [
+    "free FEP.CutKL.adequacy",
+    "free FEP.CutKL.biased_blocked",
+    "free FEP.CutKL.fair_safe",
+    "free FEP.CutKL.refinement",
+    "free FEP.CutKL.samples",
+    "free FEP.CutKL.three",
+    "free _private.FepPolicy.CutKL.0.FEP.CutKL.inBand",
+    "free _private.FepPolicy.CutKL.0.FEP.CutKL.mid",
+    "free _private.FepPolicy.CutKL.0.FEP.CutKL.scalePeak"
+  ],
+  "FepPolicy.GridBank": [
+    "free FEP.GridBank.compile_iff",
+    "free FEP.GridBank.contiguous",
+    "free FEP.GridBank.optimal_bank",
+    "free FEP.GridBank.real_test",
+    "free FEP.GridBank.scanned",
+    "free FEP.GridBank.tile_iff",
+    "free _private.FepPolicy.GridBank.0.FEP.GridBank.inserted",
+    "free _private.FepPolicy.GridBank.0.FEP.GridBank.splitList"
+  ],
+  "FepPolicy.LogPower": [
+    "free FEP.LogPower.Cost.pa",
+    "free FEP.LogPower.Cost.pb",
+    "free FEP.LogPower.Cost.pv",
+    "free FEP.LogPower.Cost.tol",
+    "free FEP.LogPower.amplify",
+    "free FEP.LogPower.checked",
+    "free FEP.LogPower.monotone",
+    "free FEP.LogPower.open_failure",
+    "free _private.FepPolicy.LogPower.0.FEP.LogPower.dropExponent",
+    "free _private.FepPolicy.LogPower.0.FEP.LogPower.growth",
+    "free _private.FepPolicy.LogPower.0.FEP.LogPower.shrink"
+  ],
+  "FepPolicy.LogRisk": [
+    "free FEP.LogRisk.executable_bound",
+    "free FEP.LogRisk.order",
+    "free FEP.LogRisk.rescale",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.cancel",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.common",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.inflate",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.mass",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.own",
+    "free _private.FepPolicy.LogRisk.0.FEP.LogRisk.scaledL"
+  ],
+  "FepPolicy.RealGate": [
+    "free FEP.RealGate.Point.apart",
+    "free FEP.RealGate.Point.down",
+    "free FEP.RealGate.Point.located",
+    "free FEP.RealGate.Point.roundedL",
+    "free FEP.RealGate.Point.roundedR",
+    "free FEP.RealGate.Point.up",
+    "free FEP.RealGate.Rise.mono",
+    "free FEP.RealGate.Rise.openFail",
+    "free FEP.RealGate.Tick.pos",
+    "free FEP.RealGate.Tick.valid",
+    "free FEP.RealGate.accepted",
+    "free FEP.RealGate.at_zero",
+    "free FEP.RealGate.complete",
+    "free FEP.RealGate.end_ok",
+    "free FEP.RealGate.envelope_located",
+    "free FEP.RealGate.excludes",
+    "free FEP.RealGate.finite_envelope",
+    "free FEP.RealGate.flip_le",
+    "free FEP.RealGate.flip_lt",
+    "free FEP.RealGate.fold_iff",
+    "free FEP.RealGate.high_mono",
+    "free FEP.RealGate.leftLt",
+    "free FEP.RealGate.located_pairwise",
+    "free FEP.RealGate.meet_iff",
+    "free FEP.RealGate.noLt",
+    "free FEP.RealGate.pairwise",
+    "free FEP.RealGate.real_iff",
+    "free FEP.RealGate.refine",
+    "free FEP.RealGate.refl",
+    "free FEP.RealGate.reverse",
+    "free FEP.RealGate.rightLt",
+    "free FEP.RealGate.shared",
+    "free FEP.RealGate.thin",
+    "free FEP.RealGate.tight_iff",
+    "free FEP.RealGate.trans",
+    "free FEP.RealGate.unflip",
+    "free _private.FepPolicy.RealGate.0.FEP.RealGate.allFailures",
+    "free _private.FepPolicy.RealGate.0.FEP.RealGate.cancelStrict"
+  ],
+  "FepPolicy.RealSearch": [
+    "free FEP.RealSearch.all_scales",
+    "free FEP.RealSearch.correct",
+    "free FEP.RealSearch.interior",
+    "free FEP.RealSearch.log_feasible",
+    "free FEP.RealSearch.log_nonrational",
+    "free FEP.RealSearch.narrow_spec",
+    "free FEP.RealSearch.no_rejection",
+    "free FEP.RealSearch.permanent_gap",
+    "free _private.FepPolicy.RealSearch.0.FEP.RealSearch.finish",
+    "free _private.FepPolicy.RealSearch.0.FEP.RealSearch.found",
+    "free _private.FepPolicy.RealSearch.0.FEP.RealSearch.log_tests",
+    "free _private.FepPolicy.RealSearch.0.FEP.RealSearch.order",
+    "free _private.FepPolicy.RealSearch.0.FEP.RealSearch.start"
+  ],
+  "FepPolicy.Sampling": [
+    "free FEP.PolicySampling.counts_length"
+  ],
+  "FepPolicy.SensorCut": [
+    "reviewed FEP.SensorCut.refineCut_spec",
+    "reviewed _private.FepPolicy.SensorCut.0.FEP.SensorCut.power_pos"
+  ],
+  "FepPolicy.Timing": [
+    "free FEP.PolicyTiming.after_append",
+    "free FEP.PolicyTiming.after_tie_iff",
+    "free FEP.PolicyTiming.endpoint",
+    "free FEP.PolicyTiming.no_strict_terminal_gain",
+    "free FEP.PolicyTiming.schedules_differ",
+    "free FEP.PolicyTiming.selector_fixed",
+    "free FEP.PolicyTiming.terminal_approx_iff",
+    "free FEP.PolicyTiming.terminal_tie"
+  ],
+  "FepPolicy.WeightBank": [
+    "free FEP.WeightBank.Span.valid",
+    "free FEP.WeightBank.above_iff",
+    "free FEP.WeightBank.agree_spec",
+    "free FEP.WeightBank.duality",
+    "free FEP.WeightBank.key_count",
+    "free FEP.WeightBank.lower",
+    "free FEP.WeightBank.optimal",
+    "free FEP.WeightBank.pack_spec",
+    "free FEP.WeightBank.positive_le",
+    "free FEP.WeightBank.reserve",
+    "free FEP.WeightBank.reserve_le",
+    "free FEP.WeightBank.reserve_min",
+    "free FEP.WeightBank.route_spec",
+    "free FEP.WeightBank.size_le",
+    "free FEP.WeightBank.size_lt",
+    "free _private.FepPolicy.WeightBank.0.FEP.WeightBank.and_true",
+    "free _private.FepPolicy.WeightBank.0.FEP.WeightBank.correct",
+    "free _private.FepPolicy.WeightBank.0.FEP.WeightBank.least_spec",
+    "free _private.FepPolicy.WeightBank.0.FEP.WeightBank.match_bit",
+    "free _private.FepPolicy.WeightBank.0.FEP.WeightBank.parts"
+  ],
+  "FepSketches": [
+    "free fepSketchesRoot"
+  ],
+  "FepSketches.compositions.authenticated_reports": [
+    "free FEPComposed.AuthenticatedReports.accepted_append",
+    "free FEPComposed.AuthenticatedReports.accepted_cons",
+    "free FEPComposed.AuthenticatedReports.accepted_recovery",
+    "free FEPComposed.AuthenticatedReports.accepted_signed",
+    "free FEPComposed.AuthenticatedReports.consumed_tick",
+    "free FEPComposed.AuthenticatedReports.cursor_append",
+    "free FEPComposed.AuthenticatedReports.cursor_bounds",
+    "free FEPComposed.AuthenticatedReports.cursor_cons",
+    "free FEPComposed.AuthenticatedReports.cursor_eq",
+    "free FEPComposed.AuthenticatedReports.cursor_mono",
+    "free FEPComposed.AuthenticatedReports.cursor_order",
+    "free FEPComposed.AuthenticatedReports.cursor_signed",
+    "free FEPComposed.AuthenticatedReports.distinct_ticks",
+    "free FEPComposed.AuthenticatedReports.duplicate_discarded",
+    "free FEPComposed.AuthenticatedReports.eligible_iff",
+    "free FEPComposed.AuthenticatedReports.length_le",
+    "free FEPComposed.AuthenticatedReports.origin_payloads",
+    "free FEPComposed.AuthenticatedReports.origin_trace",
+    "free FEPComposed.AuthenticatedReports.rejected",
+    "free FEPComposed.AuthenticatedReports.rejected_iff",
+    "free FEPComposed.AuthenticatedReports.signed_append",
+    "free FEPComposed.AuthenticatedReports.signed_trace",
+    "free FEPComposed.AuthenticatedReports.stale_batch",
+    "free FEPComposed.AuthenticatedReports.ticks",
+    "free FEPComposed.AuthenticatedReports.trace_append",
+    "free FEPComposed.AuthenticatedReports.trace_sublist",
+    "free FEPComposed.AuthenticatedReports.verified"
+  ],
+  "FepSketches.compositions.finite_policy_action": [
+    "free FEPComposed.FinitePolicyAction.selectedPosteriorFeedback_changes_action"
+  ],
+  "FepSketches.compositions.finite_reference_agent": [
+    "free FEPComposed.FiniteReferenceAgent.boolPolicyState_not_equiv_boolBlanketState",
+    "free FEPComposed.FiniteReferenceAgent.finiteReferenceCoherence_uninhabited"
+  ],
+  "FepSketches.compositions.native_blanket_transfer": [
+    "free FEPComposed.GaussianBlanket.fin4BlanketIndex_injective",
+    "free FEPComposed.GaussianBlanket.perturbedBlanketIndex_injective"
+  ],
+  "FepSketches.compositions.report_codec": [
+    "free FEPComposed.ReportCodec.body_injective",
+    "free FEPComposed.ReportCodec.body_length",
+    "free FEPComposed.ReportCodec.byte_tail",
+    "free FEPComposed.ReportCodec.cursor_bound",
+    "free FEPComposed.ReportCodec.decode_little",
+    "free FEPComposed.ReportCodec.exhausted",
+    "free FEPComposed.ReportCodec.little_length",
+    "free FEPComposed.ReportCodec.only_issued",
+    "free FEPComposed.ReportCodec.read_word",
+    "free FEPComposed.ReportCodec.split_word",
+    "free FEPComposed.ReportCodec.verified",
+    "free FEPComposed.ReportCodec.word_length"
+  ],
+  "FepSketches.families.closed_loop_policy_trees": [
+    "free fep_fep131.FEP131.fep131_openLoopEmbedding_leaf",
+    "free fep_fep132.FEP132.fep132_finite_horizon_depth",
+    "free fep_fep134.FEP134.fep134_feedback_continuation_changes"
+  ],
+  "FepSketches.families.core_free_energy": [
+    "free fep_fep006.FEP006.fep006_iterateFlow_add",
+    "free fep_fep006.FEP006.fep006_iterateFlow_fixed",
+    "free fep_fep006.FEP006.fep006_iterateFlow_measurable",
+    "free fep_fep006.FEP006.fep006_iterateFlow_zero"
+  ],
+  "FepSketches.families.core_thermodynamics": [
+    "free fep_fep050.FEP050.fep050_erasure_not_injective"
+  ],
+  "FepSketches.fin4_gaussian_semigroup": [
+    "free FEP.Fin4GaussianSemigroup.axis_pairwise_ne"
+  ],
+  "FepSketches.geometric_optimization": [
+    "free FEP.GeometricOptimization.Refinement.pair_permutation"
+  ],
+  "FepSketches.path_thermodynamics": [
+    "free FEP.PathThermodynamics.pathReverse_involutive"
+  ],
+  "FepSketches.policy_tree": [
+    "free FEP.PolicyTrees.instNonemptyPolicyTree"
+  ],
+  "FiniteMAP": [
+    "free FEP.FiniteMAP.coarsened_eq_fine_iff",
+    "free FEP.FiniteMAP.coarsened_le_fine",
+    "free FEP.FiniteMAP.erased_eq_observed_iff",
+    "free FEP.FiniteMAP.erased_le_observed",
+    "free FEP.FiniteMAP.fineLoss_eq_coarsenedLoss_iff",
+    "free FEP.FiniteMAP.fineLoss_le_coarsenedLoss",
+    "free FEP.FiniteMAP.le_winner",
+    "free FEP.FiniteMAP.minimumAction_le",
+    "free FEP.FiniteMAP.minimumAction_mem",
+    "free FEP.FiniteMAP.observedCorrect_flatten",
+    "free FEP.FiniteMAP.observedLoss_eq_erasedLoss_iff",
+    "free FEP.FiniteMAP.observedLoss_eq_fixedLoss_iff",
+    "free FEP.FiniteMAP.observedLoss_le_erasedLoss",
+    "free FEP.FiniteMAP.observedLoss_le_policy",
+    "free FEP.FiniteMAP.policy_le_observed",
+    "free FEP.FiniteMAP.total_add_scores",
+    "free FEP.FiniteMAP.total_append",
+    "free FEP.FiniteMAP.total_le_add_error",
+    "free FEP.FiniteMAP.total_mul_right",
+    "free FEP.FiniteMAP.total_zero",
+    "free FEP.FiniteMAP.winner_mem",
+    "free FEP.FiniteMAP.zeroOne_common_action_iff",
+    "free FEP.FiniteMAP.zeroOne_erasedLoss_add_erasedCorrect",
+    "free FEP.FiniteMAP.zeroOne_loss_reduction_eq_correct_gain",
+    "free FEP.FiniteMAP.zeroOne_observedLoss_add_observedCorrect",
+    "free FEP.FiniteMAP.zeroOne_rowLoss_add_correct",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.min_add_max",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.observedLoss_flatten",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.selectBest_mem",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.selectBest_optimal",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.total_eq_iff",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.total_flatten",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.total_le",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.total_pair",
+    "free _private.FiniteMAP.0.FEP.FiniteMAP.zeroOne_of_absent"
+  ],
+  "GeometricCalibration": [
+    "reviewed FEP.GeometricCalibration.cap_balanced",
+    "reviewed FEP.GeometricCalibration.cap_bound",
+    "reviewed FEP.GeometricCalibration.two_points"
+  ],
+  "GroupedDecision": [
+    "free FEP.GroupedDecision.fineLoss_eq_groupedLoss_iff",
+    "free FEP.GroupedDecision.fineLoss_le_groupedLoss",
+    "free FEP.GroupedDecision.fixedLoss_poolBlocks",
+    "free FEP.GroupedDecision.gains_telescope",
+    "free FEP.GroupedDecision.groupedLoss_eq_blockwise",
+    "free FEP.GroupedDecision.groupedLoss_eq_erasedLoss_iff",
+    "free FEP.GroupedDecision.groupedLoss_le_erasedLoss",
+    "free FEP.GroupedDecision.poolBlocks_preserves_mass",
+    "free FEP.GroupedDecision.rowLoss_poolCounts",
+    "free _private.GroupedDecision.0.FEP.GroupedDecision.erasedLoss_poolBlocks"
+  ],
+  "Homeward": [
+    "free Homeward.habit_uniform",
+    "free Homeward.same_posterior_iff_proportional",
+    "free Homeward.sum_scale"
+  ],
+  "MarketDelivery": [
+    "reviewed FilterActions.MarketDelivery.suffix_bound",
+    "reviewed FilterActions.MarketDelivery.tail_bound",
+    "reviewed FilterActions.MarketDelivery.typed_delivery"
+  ],
+  "MarketPackets": [
+    "free FilterActions.MarketPackets.golden"
+  ],
+  "MathlibRepeatedObservation": [
+    "free _private.MathlibRepeatedObservation.0.FEP.RepeatedObservation.HalfErasure.mass_four"
+  ],
+  "MathlibTicketKernel": [
+    "free _private.MathlibTicketKernel.0.FEP.TicketExperiment.total_eq_sum_map"
+  ],
+  "ObservationLimitChecks": [
+    "reviewed ObservationLimitChecks.resolution_tendsto"
+  ],
+  "PaidReading": [
+    "free FEP.FiniteMAP.PaidReading.bellman",
+    "free FEP.FiniteMAP.PaidReading.both_attain_at_tie",
+    "free FEP.FiniteMAP.PaidReading.horizon_zero",
+    "free FEP.FiniteMAP.PaidReading.optimal_attains",
+    "free FEP.FiniteMAP.PaidReading.scale_pos",
+    "free _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.scale_replicate",
+    "free _private.PaidReading.0.FEP.FiniteMAP.PaidReading.bestReport_cost",
+    "free _private.PaidReading.0.FEP.FiniteMAP.PaidReading.score_report",
+    "reviewed FEP.FiniteMAP.PaidReading.Examples.lookahead_thresholds",
+    "reviewed FEP.FiniteMAP.PaidReading.HalfErasure.buy_iff",
+    "reviewed FEP.FiniteMAP.PaidReading.HalfErasure.cheap_value",
+    "reviewed FEP.FiniteMAP.PaidReading.HalfErasure.expensive_value",
+    "reviewed FEP.FiniteMAP.PaidReading.HalfErasure.stop_strict",
+    "reviewed FEP.FiniteMAP.PaidReading.HalfErasure.tie_at_quarter",
+    "reviewed FEP.FiniteMAP.PaidReading.value_le_mixture",
+    "reviewed FEP.FiniteMAP.PaidReading.value_le_score",
+    "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.fair_le_stop",
+    "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.more_eq",
+    "reviewed _private.PaidReading.0.FEP.FiniteMAP.PaidReading.HalfErasure.stop_eq"
+  ],
+  "PlanStability": [
+    "free FEP.ExactControl.Problem.Upper.bill_le",
+    "free FEP.ExactControl.Problem.Upper.cost",
+    "free FEP.ExactControl.Problem.Upper.fee",
+    "free FEP.ExactControl.Problem.Upper.menu",
+    "free FEP.ExactControl.Problem.Upper.rows",
+    "free FEP.ExactControl.Problem.Upper.transport",
+    "free FEP.ExactControl.Problem.deployment_regret",
+    "free FEP.ExactControl.Problem.initial_stable",
+    "free FEP.ExactControl.StabilityExample.fee_shift",
+    "free FEP.ExactControl.StabilityExample.tight"
+  ],
+  "PortfolioPanel": [
+    "free FilterActions.PortfolioPanel.chronological"
+  ],
+  "PortfolioReturns": [
+    "free FilterActions.PortfolioReturns.Ratio.pos",
+    "free FilterActions.PortfolioReturns.panel_positive"
+  ],
+  "RandomizedDecision": [
+    "free FEP.FiniteMAP.BinaryFourToOne.binaryCost_eq_rowLoss",
+    "free FEP.FiniteMAP.FiniteChannel.denominator_pos",
+    "free FEP.FiniteMAP.FiniteChannel.row_sum",
+    "free FEP.FiniteMAP.channelCost_rowLoss",
+    "free FEP.FiniteMAP.fineLoss_eq_channelLoss_iff",
+    "free FEP.FiniteMAP.fineLoss_le_channelLoss",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.BinaryFourToOne.bestOfTwo",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.cost_eq_fixed",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.fine_total",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.mem_copies",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.output_total",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.scale_sum",
+    "free _private.RandomizedDecision.0.FEP.FiniteMAP.total_copies"
+  ],
+  "ReadingSchedule": [
+    "free FEP.FiniteMAP.ReadingSchedule.Sensor.bounded",
+    "free FEP.FiniteMAP.ReadingSchedule.Sensor.positive",
+    "free _private.ReadingSchedule.0.FEP.FiniteMAP.ReadingSchedule.attained_min",
+    "free _private.ReadingSchedule.0.FEP.FiniteMAP.ReadingSchedule.total_map"
+  ],
+  "RecoverableChannel": [
+    "free FEP.FiniteMAP.FiniteChannel.matching_preserved_iff_separates",
+    "free FEP.FiniteMAP.FiniteChannel.preserves_all_iff_separates",
+    "free FEP.FiniteMAP.FiniteChannel.preserves_of_separates",
+    "free FEP.FiniteMAP.FiniteChannel.separates_iff_decode"
+  ],
+  "Regeneration": [
+    "free FEP.Regeneration.recover"
+  ],
+  "RepeatedChannel": [
+    "free _private.RepeatedChannel.0.FEP.FiniteMAP.RepeatedChannel.channel_ext",
+    "reviewed FEP.FiniteMAP.RepeatedChannel.ticketContrast",
+    "reviewed FEP.FiniteMAP.RepeatedChannel.ticketTotal",
+    "reviewed _private.RepeatedChannel.0.FEP.FiniteMAP.RepeatedChannel.min_and_contrast",
+    "reviewed _private.RepeatedChannel.0.FEP.FiniteMAP.RepeatedChannel.positiveTotal"
+  ],
+  "ReportSufficiency": [
+    "free FEP.ReportSufficiency.FiniteReport.fiber_disjoint",
+    "free FEP.ReportSufficiency.FiniteReport.fiber_empty_of_notMem",
+    "free FEP.ReportSufficiency.FiniteReport.fiber_nodup",
+    "free FEP.ReportSufficiency.FiniteReport.reports_nodup",
+    "free FEP.ReportSufficiency.constant_preference_preserved_by_lossy_report",
+    "free FEP.ReportSufficiency.nonmeasurable_point_mass_counterexample",
+    "free FEP.ReportSufficiency.report_measurable_preserves_argmin",
+    "free FEP.ReportSufficiency.report_measurable_preserves_order",
+    "free FEP.ReportSufficiency.report_measurable_score",
+    "free FEP.ReportSufficiency.report_score_preservation_iff_measurable",
+    "free FEP.ReportSufficiency.report_sufficiency",
+    "free FEP.ReportSufficiency.report_sufficiency_converse",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.fiber_notMem_of_ne",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.originalScore_pointWeight",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.pointWeight_of_ne",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.pointWeight_self",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.reportedScore_pointWeight",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.sum_map_mul_right",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.sum_map_unique",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.sum_map_zero",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightSum_pointWeight_mem",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightSum_pointWeight_notMem",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightedScore_append",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightedScore_flatMap",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightedScore_pointWeight_mem",
+    "free _private.ReportSufficiency.0.FEP.ReportSufficiency.weightedScore_pointWeight_notMem",
+    "reviewed FEP.ReportSufficiency.constant_report_cannot_preserve_nonconstant_preference"
+  ],
+  "RetryCounts": [
+    "free FEP.RetryCounts.above_target",
+    "free FEP.RetryCounts.below"
+  ],
+  "RetryDecision": [
+    "free FEP.RetryDecision.fact_eq"
+  ],
+  "Sharp": [
+    "free FEP.FourReports.on_tape",
+    "reviewed FEP.FourReports.mark"
+  ],
+  "SmithRiverHoming": [
+    "free CascadiaGeo.SmithRiverHoming.homingPlan_length"
+  ],
+  "StochasticComposition": [
+    "free FEP.StochasticComposition.deterministic_channel_preserves",
+    "free FEP.StochasticComposition.identity_channel_preserves",
+    "free FEP.StochasticComposition.identity_channel_sufficient",
+    "free FEP.StochasticComposition.natAbsDiff_le_iff",
+    "free FEP.StochasticComposition.natAbsDiff_le_left",
+    "free FEP.StochasticComposition.natAbsDiff_le_right",
+    "free FEP.StochasticComposition.natAbsDiff_mul_left_le",
+    "free _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_mul_left",
+    "free _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_mul_right",
+    "free _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_unique",
+    "free _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_zero",
+    "reviewed FEP.StochasticComposition.natAbsDiff_triangle",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_add",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_le_sum_map",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_mul_add",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.sum_map_swap",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.weighted_le_add",
+    "reviewed _private.StochasticComposition.0.FEP.StochasticComposition.weighted_natAbsDiff_le"
+  ],
+  "StochasticReport": [
+    "free FEP.StochasticReport.FiniteChannel.outcomes_nodup",
+    "free FEP.StochasticReport.FiniteChannel.reports_nodup",
+    "free FEP.StochasticReport.FiniteChannel.row_sum",
+    "free FEP.StochasticReport.FiniteChannel.scale_pos",
+    "free FEP.StochasticReport.stochastic_channel_has_nondeterministic_row",
+    "free FEP.StochasticReport.stochastic_channel_preserves_nonconstant_preference",
+    "free FEP.StochasticReport.stochastic_channel_report_preserves_argmin",
+    "free FEP.StochasticReport.stochastic_channel_report_preserves_order",
+    "free FEP.StochasticReport.stochastic_channel_report_preserves_score",
+    "free FEP.StochasticReport.stochastic_constant_preference_preserved",
+    "free FEP.StochasticReport.stochastic_originalScore_eq_scale_mul",
+    "free FEP.StochasticReport.stochastic_report_score_preservation_iff_conditional",
+    "free FEP.StochasticReport.stochastic_report_sufficiency",
+    "free FEP.StochasticReport.stochastic_report_sufficiency_converse",
+    "free FEP.StochasticReport.stochastic_stability_bound_sharp_reverse",
+    "free FEP.StochasticReport.uniform_channel_preserves_constant_preference",
+    "free _private.StochasticReport.0.FEP.StochasticReport.natAbsDiff_le_iff",
+    "free _private.StochasticReport.0.FEP.StochasticReport.natAbsDiff_le_left",
+    "free _private.StochasticReport.0.FEP.StochasticReport.natAbsDiff_le_right",
+    "free _private.StochasticReport.0.FEP.StochasticReport.originalScore_pointWeight",
+    "free _private.StochasticReport.0.FEP.StochasticReport.pointWeight_of_ne",
+    "free _private.StochasticReport.0.FEP.StochasticReport.pointWeight_self",
+    "free _private.StochasticReport.0.FEP.StochasticReport.reportedScore_pointWeight",
+    "free _private.StochasticReport.0.FEP.StochasticReport.sum_map_mul_right",
+    "free _private.StochasticReport.0.FEP.StochasticReport.sum_map_unique",
+    "free _private.StochasticReport.0.FEP.StochasticReport.sum_map_zero",
+    "reviewed FEP.StochasticReport.stochastic_report_stability_bound",
+    "reviewed FEP.StochasticReport.stochastic_report_stable_argmin",
+    "reviewed FEP.StochasticReport.uniform_lossy_channel_boundary",
+    "reviewed _private.StochasticReport.0.FEP.StochasticReport.sum_map_le_sum_map",
+    "reviewed _private.StochasticReport.0.FEP.StochasticReport.sum_map_mul_add",
+    "reviewed _private.StochasticReport.0.FEP.StochasticReport.weighted_le_add"
+  ],
+  "fep103_policy_decay_reduction_controls": [
+    "free FEP103Controls.no_action_depth_one"
+  ]
+}

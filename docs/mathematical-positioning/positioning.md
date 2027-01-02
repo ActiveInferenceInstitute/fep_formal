@@ -20136,7 +20136,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/collective_inference.lean` | `f29ed5c7a736b84da55ca1fcbc9b0e89e34b7d8616775029615f362c546ac784` |
 | `formal/composed.lean` | `d2baf2b5a138fcbc369c731d3bf60b35e083bfc199c81f4cdaf6028a6e2e06c3` |
 | `formal/compositions/active_series.lean` | `f0a2c43656d165954f3b38cd760850d26726debc624bbbe10a3de4f811c3212c` |
-| `formal/compositions/authenticated_reports.lean` | `5cfd3085fa85344ef871d502a7b3349dc2cb5d195d0305949f0057af4b376ca6` |
+| `formal/compositions/authenticated_reports.lean` | `7d4f0a84b4866fde7eac3c0e4e4019b4c88ff258dca9c0ec5630e4be4a5c71ab` |
 | `formal/compositions/average_control.lean` | `1f57114df488d1e1a604b0c3cf04a283eb9002e5a938d4ad617f4aa4627cf00a` |
 | `formal/compositions/average_limit.lean` | `40709681275b9e07343ab9c521294c29eeaa83409994991086ecfe455d71b165` |
 | `formal/compositions/bayesian_model_reduction.lean` | `4a6e5113397c66cd4ec3967a14830eec685fb409fd9a6b95547263cd50e9b817` |
@@ -20156,7 +20156,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/exponential_family.lean` | `f9597994791db5f07d770aedee8d9972851f1954fc59deb39b6a4b74b505c3bc` |
 | `formal/compositions/finite_kernel_category.lean` | `b47e8ae41f53b96e0b6f53b8dbfbd850f401d98c45bc80531bfc2be891457e47` |
 | `formal/compositions/finite_policy_action.lean` | `25f4bec435db845832cae0ff9a3ada4017bac2845aba922bbe96a96d4ca34507` |
-| `formal/compositions/finite_reference_agent.lean` | `af13e798f61a038f9760b2f019ddcfb01e1c86a5fa0f324c6be0e76edeff8f00` |
+| `formal/compositions/finite_reference_agent.lean` | `61bb9fa3a3c3951d9c9b5e38cf22f98e1510a805f8b7238be859b7f7fe78453e` |
 | `formal/compositions/finite_scientific_implications.lean` | `e45a35a2de0b1b746b07daca1d675b840a26d276f47646025592773be19147b0` |
 | `formal/compositions/gain_bounds.lean` | `efaa7e20f004a2734c8276a907f5efaa4b7fc02f27c4b14f90e84a1f9d46bea4` |
 | `formal/compositions/gaussian_control.lean` | `5d0100081de0c1e67b8a2e0f521c2c73bfe461a3140a684311eb82440c54a1d6` |
@@ -20175,7 +20175,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/market_sensor.lean` | `5d41a7108df22cb6d5b86a279416fb42c6c5cbdbad046cd352df3390dc9876a1` |
 | `formal/compositions/measure_variational.lean` | `63496c6d4add85393bcdbc5b147e94873f8533ee1d88311cf7865c6e7496e69d` |
 | `formal/compositions/multivariate_filter.lean` | `7a7fa57ac1e9c7c5b3980fda056149c911c15e77d66d100e05df371c1e619938` |
-| `formal/compositions/native_blanket_transfer.lean` | `24f47ab14eb59463cccf85a9d79b7d666ad9763f81d1557d7301ae8772b290e7` |
+| `formal/compositions/native_blanket_transfer.lean` | `359e0cb356d7bb756c0a1c64a7e3c1fd9fe220e6069c8e2625dd5ef53fc588a0` |
 | `formal/compositions/nonlinear_average.lean` | `e25dd22e8321c756bfa72f4f5d8a0056da965534b6027307c6ce8d2283a0cf05` |
 | `formal/compositions/nonlinear_feedback.lean` | `3f7a96a45703687a8e333f6fced0154c55acedd1b935cf541545e0a297789759` |
 | `formal/compositions/nonlinear_sensor.lean` | `b83ca703697baaeebb42976a46cba0a6f8205119a3b153a3daa072af6770447e` |
@@ -20188,7 +20188,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/portfolio_target.lean` | `3560428649327d2d60776507166f58fd0dba9a1e8d9801208cabd3b8614f1c39` |
 | `formal/compositions/portfolio_transfer.lean` | `040029e93de13981baa9b4f96ff8206334cdc780bac15a81b99b1a7e6f900d98` |
 | `formal/compositions/potential_control.lean` | `a2675976070bd46fc4baff54988cd72b48b6715e01bce984b8012353f5017e3a` |
-| `formal/compositions/report_codec.lean` | `7185b1e5f51b085fa15323fe132f70531d74fdf208225c9771d6d048f4986597` |
+| `formal/compositions/report_codec.lean` | `5ff2a2b7be851343265686641914a98e19f01c0a22433df1203688562b49aa4c` |
 | `formal/compositions/risk_calibration.lean` | `9361a95299a697b0bb13135b0cd7fcead79ae3f3f0cc546052ad753d3474132f` |
 | `formal/compositions/sensor_limit.lean` | `95b742b58a4468124495946f1d31cacb547a82d42b12b02dc51906fee802aca4` |
 | `formal/compositions/sensor_stability.lean` | `9ae41b54e19ddb7eef654c61154b7cc6d83341d1cde3be67d2b39515fed0e6d8` |
@@ -20198,7 +20198,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/compositions/vanishing_discount.lean` | `b05afd45a74f2b547f0ce79d0ee9628fbaaed6393946364454a6f5fd7dffb8e0` |
 | `formal/compositions/vector_control.lean` | `651ebb91fe7f807410a6fec19aaa7a2235afa9eedcb2b74abdbdebf59772bddd` |
 | `formal/continuous_time_markov.lean` | `778fa045dacc5d60140560042fe71b422b4ab122e3cf99c57b82b9bb63e45a5b` |
-| `formal/controlled_markov.lean` | `ac2d26fd847b86185a3e981cfbaa24107209093bc767733027752ad0bc9610e8` |
+| `formal/controlled_markov.lean` | `ca8a657d5c162fba74523910505c1f77294f25fc4288ff77ae3854a7a1bb597e` |
 | `formal/decision_risk.lean` | `2a17712653ed2671a93dfd9562316d2587cbf8355bf8873a94f8621586e359e9` |
 | `formal/declarations.py` | `f06d0f2d10edca4b4ef6eb8c96a924b0c6c1b8251055e1d40fa18fe278b774c6` |
 | `formal/efe_policy_selection.lean` | `66ef522aed607341dd37d3ec8a9082d3fde5df86e1d7132ea357d0057c730f8f` |
@@ -20214,7 +20214,7 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/gaussian_precision_conditioning.lean` | `b77f3f9187f93d15a359df5c22d4b28ee5ccfc6290d8c4bb9d59a8fadb87b93a` |
 | `formal/generalized_inference.lean` | `ca17418f919a65fa3384db7fcdb31282e71777c53a64179c198d6028f561b1f5` |
 | `formal/geometric_mechanics.lean` | `db8b3193566e100ace144840145bcbe2db912e3cd125ac894d75feb9315bc792` |
-| `formal/geometric_optimization.lean` | `3226fd4ec390454c12e6b6404dbba7e5b482986667562b48b2caeadd8d3fe873` |
+| `formal/geometric_optimization.lean` | `9010d736e46e64186996e8aeda874f1854dcbd142178cf2a3768da8670477459` |
 | `formal/gnn_denotation.lean` | `4aecc7033235fc546de8c5ba975c1e914caf3252d75e0214b980657ed39061dc` |
 | `formal/gnn_denotation_continuous.lean` | `129988b6ec863776c3834f84ae30bd8b2669bd8b5dd23cdec995001b0ebbc585` |
 | `formal/gnn_denotation_factorized.lean` | `b6a9c76b0758750c14af7ac287c6c54dfac6fc52f767afdd8f30abdeb0dbdf4d` |
@@ -20236,9 +20236,9 @@ SHA-256 values bind the bytes read for this informational projection. They are n
 | `formal/native_blanket.lean` | `75390e5966d433782ef1e6dd150a7079bcefac7208f0c0003dcc172a2ecc8860` |
 | `formal/ness_flow.lean` | `d09408edccda4103d6da2b8680c2c4dfcab9ead185983efa5fe25110a462fb38` |
 | `formal/packet_fusion.lean` | `c2f4b20235e873ae0ece5aa9bf2634f43c0bad75ea67746d3b57f4401e510089` |
-| `formal/path_thermodynamics.lean` | `701a47a603767a4a31d56f5eb64beb45447496acdde4234f1871a0035debb673` |
+| `formal/path_thermodynamics.lean` | `658b6bdce765afbd3a2dee03b8b8def5b6278ccee24bced51c244a43d379acad` |
 | `formal/perception_action_loop.lean` | `671af9c3966259aab59b71356449d39fd4cfbf712d5efb31e346fbba09dd7149` |
-| `formal/policy_tree.lean` | `a7070ae5e01cb2773478eeeb4bfa06feae562112b8be1d68626e235058235c8d` |
+| `formal/policy_tree.lean` | `0b70676df753ed2e46f7192e6dc9efe1e6afa73c6732807786e92c4b69cab4fa` |
 | `formal/posterior_convergence.lean` | `21c78105a1c318a717fd67e0c6f0df28cbdc458e4b6a3b3e6b422be19149dd6f` |
 | `formal/predictive_coding.lean` | `ef30d3fbe10511613f48bf6ec165d03c1ba89c356deaa47d61ed285ee4f814d0` |
 | `formal/scalar_gaussian_semigroup.lean` | `cdf2ef5c2912bfa481e276895d3810c1b04d79dec7e6c922f15e2130b78b26ff` |

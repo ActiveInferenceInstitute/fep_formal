@@ -47,8 +47,7 @@ theorem policyLoss_eq_fine_add_regret (channel : FiniteChannel inputs outputs)
   have splitCost (y : Output) (x : Input) :
       cost x (report y) = best x + inputRegret cost first others x (report y) := by
     have h := minimumAction_le (cost x) first others (admissible y)
-    simp only [best, inputRegret]
-    omega
+    exact (Nat.add_sub_of_le h).symm
   have splitOutput (y : Output) :
       channelCost channel cost y (report y) = channelCost channel baseline y () +
         outputRegret channel cost first others y (report y) := by

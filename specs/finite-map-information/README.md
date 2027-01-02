@@ -724,8 +724,8 @@ expected loss require positive total mass.
 From the repository root, use the pinned Python environment and put the
 pinned Lean and Lake on your path. The standard-library test builds the
 finite modules into temporary storage, treats warnings as errors, and
-checks their named axiom reports. Of 104 results on Lean 4.37, 12 avoid
-`Classical.choice`, 80 integer results inherit it through well-founded
+checks their named axiom reports. Of 104 results on Lean 4.37.1, 43 avoid
+`Classical.choice`, 49 integer results inherit it through well-founded
 recursion, and 12 rational results have additional paths to it. The only
 other permitted axioms are `propext` and `Quot.sound`.
 
@@ -742,7 +742,17 @@ traces types and bodies, excluding only the implementations of
 `WellFounded.fixF` and `WellFounded.fixGraph_fixF`. Only the 12 named
 rational results may still reach choice. This extra check detects new
 paths even when the full axiom set stays the same. It does not make
-the 80 integer proofs choice-free.
+the 49 integer proofs choice-free.
+
+Direct natural-number cancellation and monotonicity arguments in the
+common score and loss lemmas removed choice from 31 of these results.
+For example, equality of two ordered sums forces equality of their
+head terms by cancellation. The same reasoning then applies to the tails.
+The [theorem inventory](../../docs/development/theorem-foundations.md)
+also covers helper proofs and checks a two-decision controller built from
+the same finite minimizer. The [stability proof](../theorem-foundations/PlanStability.lean)
+uses `total_le_add_error` to sum asymmetric report errors and bound the
+cost of deploying a policy selected under another cost table.
 
 The Python tests include exact policy enumeration,
 witness direction, independently scaled denominator representations, and
