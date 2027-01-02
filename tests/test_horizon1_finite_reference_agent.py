@@ -84,8 +84,10 @@ def test_one_coherence_record_is_explicitly_uninhabited_by_current_carriers() ->
     assert "Bool ≃" in coherence
     assert "FEP.MarkovBlanket.DynamicState Bool Bool Bool Bool" in coherence
     assert "posteriorAfter_two_true_witness" in posterior_blocker
-    assert "Fintype.card_congr" in carrier_blocker
-    assert "learnedPosterior_ne_boolBeliefInterpret" in uninhabited
+    assert "e.symm.injective" in carrier_blocker
+    assert "distinct (e.symm x) (e.symm y) (e.symm z)" in carrier_blocker
+    assert "boolPolicyState_not_equiv_boolBlanketState" in uninhabited
+    assert "coherence.stateCarrierEquiv" in uninhabited
     assert tuple(re.findall(r"(?m)^theorem (\w+)", uncommented)) == PUBLIC_THEOREMS
     assert not re.search(r"(?m)^(?:noncomputable )?def\s+\w+", uncommented)
 

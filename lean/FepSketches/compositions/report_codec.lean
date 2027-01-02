@@ -114,7 +114,27 @@ theorem canonical (bs : Bytes) (m : Message Bool) :
 
 theorem body_injective (m n : Message Bool) (hm : valid m) (hn : valid n)
     (h : body m = body n) : m = n := by
-  rw [← fields_body m hm, h, fields_body n hn]
+  -- Compare the two fixed-width words, then the final payload byte.
+  have word_inj (a b : ℕ) (ha : a < 2^64) (hb : b < 2^64)
+      (xs ys : Bytes) (he : word a ++ xs = word b ++ ys) : a = b ∧ xs = ys := by
+    have hw := congrArg (List.take 8) he
+    rw [(split_word _ _).1, (split_word _ _).1] at hw
+    rw [hw] at he
+    exact ⟨(read_word a ha).symm.trans ((congrArg (fun w => number w.reverse) hw).trans
+      (read_word b hb)), List.append_cancel_left he⟩
+  have he := List.append_cancel_left (show tag ++ _ = tag ++ _ from h)
+  obtain ⟨hd, hs⟩ := word_inj _ _ hm.1 hn.1 _ _ he
+  obtain ⟨ht, hp⟩ := word_inj _ _ hm.2 hn.2 _ _ hs
+  cases m with
+  | mk d s y =>
+    cases n with
+    | mk d' s' y' =>
+      change d = d' at hd
+      change s = s' at ht
+      subst d' s'
+      have hb := congrArg Fin.val (List.cons.inj hp).1
+      cases y <;> cases y' <;> first | rfl | exact (Nat.zero_ne_one hb).elim |
+        exact (Nat.zero_ne_one hb.symm).elim
 
 /-- Exactly 43 bytes of signed content and a 64-byte signature. -/
 def packet (bs : Bytes) : Option (Packet Bool Bytes) :=

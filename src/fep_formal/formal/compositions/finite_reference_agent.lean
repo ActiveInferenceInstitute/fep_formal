@@ -57,19 +57,24 @@ right-associated sixteen-state Boolean blanket carrier used by H1.7. -/
 theorem boolPolicyState_not_equiv_boolBlanketState :
     ¬Nonempty
       (Bool ≃ FEP.MarkovBlanket.DynamicState Bool Bool Bool Bool) := by
-  rintro ⟨equiv⟩
-  have hCard := Fintype.card_congr equiv
-  norm_num [FEP.MarkovBlanket.DynamicState] at hCard
+  rintro ⟨e⟩
+  -- Three distinct states cannot have distinct Boolean preimages.
+  let x := (false, false, false, false)
+  let y := (true, false, false, false)
+  let z := (false, true, false, false)
+  have distinct (a b c : Bool) : a = b ∨ a = c ∨ b = c := by
+    cases a <;> cases b <;> cases c <;> decide
+  rcases distinct (e.symm x) (e.symm y) (e.symm z) with h | h | h
+  · exact Bool.false_ne_true (congrArg Prod.fst (e.symm.injective h))
+  · exact Bool.false_ne_true (congrArg (fun p => p.2.1) (e.symm.injective h))
+  · exact Bool.false_ne_true (congrArg (fun p => p.2.1) (e.symm.injective h))
 
 /-- No current concrete predecessor bundle discharges the terminal coherence
 record.  This is an explicit blocked merge, not a terminal certificate. -/
 theorem finiteReferenceCoherence_uninhabited :
     ¬Nonempty FiniteReferenceCoherence := by
   rintro ⟨coherence⟩
-  exact
-    learnedPosterior_ne_boolBeliefInterpret
-      (boolFeedbackModel.update false false coherence.feedbackObservation)
-      coherence.posterior_coherent
+  exact boolPolicyState_not_equiv_boolBlanketState ⟨coherence.stateCarrierEquiv⟩
 
 /-! ## Strongest retained predecessor conjunction -/
 
