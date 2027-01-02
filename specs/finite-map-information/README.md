@@ -750,7 +750,9 @@ For example, equality of two ordered sums forces equality of their
 head terms by cancellation. The same reasoning then applies to the tails.
 The [theorem inventory](../../docs/development/theorem-foundations.md)
 also covers helper proofs and checks a two-decision controller built from
-the same finite minimizer.
+the same finite minimizer. The [stability proof](../theorem-foundations/PlanStability.lean)
+uses `total_le_add_error` to sum asymmetric report errors and bound the
+cost of deploying a policy selected under another cost table.
 
 The Python tests include exact policy enumeration,
 witness direction, independently scaled denominator representations, and

@@ -133,6 +133,65 @@ of both definitions. It requires `plan` to have no axioms and allows only
 objectives, infinite action domains and continuous-belief optimization
 require their own realization arguments.
 
+## Stability under estimation error
+
+[PlanStability.lean](../../specs/theorem-foundations/PlanStability.lean)
+compares two cost tables on the same menu and ordered list of reports.
+Write `p` for the model used to plan and `q` for the model used to bill the
+decisions. All costs and error allowances must have a common scale.
+
+A certificate `Upper p q f d` bounds each fee in `p` by the corresponding
+fee in `q` plus `f`. Each allowed cost in report `y` is bounded by the
+corresponding cost plus `d y`. Only listed actions and reports require
+bounds. The total allowance is the fee error plus the sum of the row
+errors. Repeated reports contribute repeatedly.
+
+With both a forward and a reverse certificate, let `B` be the sum of their
+allowances. The two directions may differ.
+
+- `deployment_regret` proves that the bill in `q` for the plan chosen in
+  `p` is at most the bill for any admissible competitor in `q` plus `B`.
+- `marginCheck` evaluates the nominal first-action scores. If each distinct
+  alternative costs strictly more than the chosen score plus `B`,
+  `initial_stable` proves that both models select the same initial action.
+  The contingent response may still change.
+- `StabilityExample.tight` starts with tied fees of one. Changing the
+  fees to two and zero reverses the decision. The regret is exactly two,
+  equal to the combined error allowance. In the reverse direction a gap
+  of two is insufficient to guarantee stability at an allowance of two.
+
+The runtime check accepts an allowance of one on the separated example
+and rejects two. Lean also checks that `budget` and `marginCheck` have no
+axiom dependencies. A model user must justify the error bounds separately.
+
+## Follow a model variable to a proof
+
+The [linker](../../specs/theorem-foundations/links.py) reads the existing
+[ontology bindings](../../specs/ontology-gnn/README.md) through the packaged
+bridge. It joins each relation to a public, source-located theorem using both
+the Lean module and the full declaration name. The audit rejects stale source
+bindings, duplicate assignments, wrong-module matches and inconsistent
+GNN resolutions. It records both source revisions and the binding digest.
+
+Open `output/theorem-foundations/ontology-links.json` to inspect
+`relations` and `variables`. Each relation includes the reviewed scope and
+formal dependency profile. Variable identities include the model. For
+example, `F` means variational free energy in the finite example and a
+state transition matrix in the continuous example. The former has reviewed
+links and the latter remains unresolved in this vocabulary.
+
+| Variable status | Interpretation |
+| --- | --- |
+| `linked` | Both vocabularies agree and a reviewed relation identifies a theorem. |
+| `undeclared` | The label is absent from the declared vocabulary. |
+| `unresolved` | The vocabulary lists the label without a reviewed ontology ID. |
+| `reader-mismatch` | The ontology ID exists but the GNN reader does not agree. |
+| `resolved-without-theorem` | Both sides agree on an ID without a reviewed theorem for this label. |
+
+The variable table preserves unresolved annotations. A link documents the
+stated relationship only. It does not prove model correctness or turn a
+theorem that mentions a compiled definition into an executable solver.
+
 ## Review dependency changes
 
 The [limits](../../specs/theorem-foundations/choice-limits.json) protect
