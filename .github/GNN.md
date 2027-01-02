@@ -3,8 +3,8 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `16188499178b1c6249eb16315900a8961108b850`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/16188499178b1c6249eb16315900a8961108b850),
+Its `gnn` entry names GNN 2027.1.1 at `551b942263b2a745f3b5f7d5b46a696cf8393dbf`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/551b942263b2a745f3b5f7d5b46a696cf8393dbf),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
@@ -13,7 +13,8 @@ the custody record changes.
 
 Read `fep_lean.commit` and `fep_lean.owners` in that file together. The
 [2.6.0 snapshot](../docs/design/gnn-bridge/README.md#source-pin-and-conformance-job)
-retained the GNN revision above and used a later FEP reference and owner set.
+paired GNN `16188499178b1c6249eb16315900a8961108b850` with FEP
+`0cd1da6bf52933524d8aa216d98715e82932e736`.
 
 The [rewritten history renewal](../specs/gnn-bridge-q7-continuous-ou-proof/README.md#rewritten-history-renewal-2026-12-25)
 records the earlier FEP `0e32b259fee25c537d9a9d9d49ad995cee2163a8` pair.
