@@ -3,8 +3,8 @@
 `gnn conformance (pinned)` is the display name of the `gnn-conformance` job in
 `.github/workflows/ci.yml`. The job reads the
 [W2 source custody record](../specs/gnn-bridge-w2-source-custody/source-pin.json).
-Its `gnn` entry names `b7b963ea1b88d511f61fd7134e4ff38803668a2a`,
-the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/b7b963ea1b88d511f61fd7134e4ff38803668a2a),
+Its `gnn` entry names `551b942263b2a745f3b5f7d5b46a696cf8393dbf`,
+the [GNN source checked here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/commit/551b942263b2a745f3b5f7d5b46a696cf8393dbf),
 and records SHA-256 digests for six GNN owner files (`pyproject.toml`, `uv.lock`,
 `src/gnn/main.py`, `src/gnn/pipeline/step_registry.py`, `docs/gnn/gnn_syntax.md`
 and `docs/other/fep_lean/bridge-contract.md`). The `fep_lean` entry seals this
