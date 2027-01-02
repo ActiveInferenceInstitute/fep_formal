@@ -1097,7 +1097,7 @@ theorem kernelPower_predictive_pos [DecidableEq S] [Nonempty S]
   | zero => simpa [kernelPower, FiniteKernel.predictive_identity] using hInitial state
   | succ n ih =>
       rw [kernelPower_succ, FiniteKernel.predictive_comp, FiniteKernel.predictive_mass]
-      let source : S := Classical.choice inferInstance
+      obtain ⟨source⟩ := (inferInstance : Nonempty S)
       exact lt_of_lt_of_le (mul_pos (ih source) (hKernel source state))
         (Finset.single_le_sum (fun s _ => mul_nonneg
           (((kernelPower kernel n).predictive initial).nonneg s) (kernel.nonneg s state))

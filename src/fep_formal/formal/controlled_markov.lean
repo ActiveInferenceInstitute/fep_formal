@@ -313,7 +313,7 @@ theorem softBellmanPartition_pos [Nonempty Action] (temperature : ℝ)
     (stageCost : State → Action → ℝ) (continuation : Action → ℝ)
     (state : State) :
     0 < softBellmanPartition temperature stageCost continuation state := by
-  let action : Action := Classical.choice (inferInstance : Nonempty Action)
+  obtain ⟨action⟩ := (inferInstance : Nonempty Action)
   apply (Finset.sum_pos_iff_of_nonneg
     (fun candidate _ => (Real.exp_pos _).le)).mpr
   exact ⟨action, Finset.mem_univ action, Real.exp_pos _⟩
@@ -362,7 +362,7 @@ theorem softBellmanValue_partition_pos [Nonempty Action]
     0 < ∑ action,
       Real.exp (-((softBellmanActionEnergy temperature stageCost transition
         horizon state action) / temperature)) := by
-  let action : Action := Classical.choice (inferInstance : Nonempty Action)
+  obtain ⟨action⟩ := (inferInstance : Nonempty Action)
   apply (Finset.sum_pos_iff_of_nonneg
     (fun candidate _ ↦ (Real.exp_pos _).le)).mpr
   exact ⟨action, Finset.mem_univ action, Real.exp_pos _⟩
@@ -432,11 +432,8 @@ carrier. -/
 theorem exists_finite_minimizer {ι : Type*} [Fintype ι] [Nonempty ι]
     (objective : ι → ℝ) :
     ∃ minimizer, ∀ alternative, objective minimizer ≤ objective alternative := by
-  let witness : ι := Classical.choice (inferInstance : Nonempty ι)
-  have hNonempty : (Finset.univ : Finset ι).Nonempty :=
-    ⟨witness, Finset.mem_univ witness⟩
   obtain ⟨minimizer, _, hMinimum⟩ :=
-    Finset.exists_min_image Finset.univ objective hNonempty
+    Finset.exists_min_image Finset.univ objective Finset.univ_nonempty
   exact ⟨minimizer, fun alternative =>
     hMinimum alternative (Finset.mem_univ alternative)⟩
 

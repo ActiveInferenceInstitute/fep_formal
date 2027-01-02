@@ -52,8 +52,9 @@ instance instNonemptyPolicyTree [Nonempty Action] (depth : ℕ) :
   | succ depth inductionHypothesis =>
       change Nonempty
         (Action × (Observation → PolicyTree Action Observation depth))
-      exact ⟨(Classical.choice (inferInstance : Nonempty Action),
-        fun _ => Classical.choice inductionHypothesis)⟩
+      obtain ⟨action⟩ := (inferInstance : Nonempty Action)
+      obtain ⟨tail⟩ := inductionHypothesis
+      exact ⟨(action, fun _ => tail)⟩
 
 /-- Belief-indexed observation law, deterministic belief update, and
 stage-dependent finite-horizon cost. -/

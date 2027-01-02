@@ -168,9 +168,9 @@ theorem cursor_bound (d s : ℕ) (hs : s ≤ 2^64) (ps : List (Packet Bool Sig))
     apply ih
     split
     · rename_i h
-      by_contra! he
-      rw [exhausted check key d s (by omega) p] at h
-      contradiction
+      obtain ⟨_, he, hv⟩ := (eligible_iff _ _ _ _ _).mp h
+      have hseq := ((verified check key _ _).mp hv).1.2
+      exact Nat.succ_le_of_lt (he ▸ hseq)
     exact hs
 
 /-- An external contract about issued bytes lifts to the typed verifier. -/
