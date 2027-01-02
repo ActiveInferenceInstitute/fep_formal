@@ -745,15 +745,15 @@ vocabulary file. The bundled copy of the ontology affects two lookups.
 
 | Source of resolutions | Resolved | Unresolved |
 | --- | ---: | ---: |
-| Ontology copy bundled with the [FEP_Formal reader](../gnn-bridge-w2-source-custody/source-pin.json) | 15 | 49 |
+| Ontology copy bundled with the [FEP_Formal reader](../gnn-bridge-w2-source-custody/source-pin.json) | 17 | 47 |
 | [Ontology exchange](fixtures/formal-exchange.json) used by the CLI and map | 17 | 47 |
 
 The reader's copy names ontology commit
-`ad808b12d51ec990227d52c528f62db36dfd54bc`. In that copy,
-`LikelihoodMatrix` and `PriorOverHiddenStates` are unresolved. The current
-export includes the aliases *Likelihood Matrix* and *Prior over Hidden
-States*. They lead to `term-likelihood` and `term-prior`, respectively.
-The other 62 declarations agree. All 429 projected term records agree,
+`8ae7cd4bbf15c62954419ec55d04055c1d828956`. In that copy,
+`LikelihoodMatrix` and `PriorOverHiddenStates` resolve through the
+*Likelihood Matrix* and *Prior over Hidden States* aliases to
+`term-likelihood` and `term-prior`, respectively, matching the current
+export. All 64 declarations and all 429 projected term records agree,
 including IDs, status, tags and primary definitions. These counts describe
 lexical matches. Only the [reviewed links](links.yaml) assign Lean evidence.
 
@@ -773,13 +773,13 @@ exchange records the vocabulary digest. The [replay](replay.py) checks
 the digest of the reader's ontology pin and uses that pin to check the
 bundled copy. It compares every declared spelling and placeholder URI
 with the ontology input. URIs never select a term.
-`live_check.reader.resolved_only_in_current` reports the two additional
-matches. A reassignment fails even if the totals stay unchanged.
+`live_check.reader.resolved_only_in_current` is empty for the current pin.
+A reassignment fails even if the totals stay unchanged.
 
 The following GNN revisions have identical bytes for all nine files.
 
-* `16188499178b1c6249eb16315900a8961108b850`
-* `48914bc491a04dc345b9767a2fa93999a85e2614`
+* `551b942263b2a745f3b5f7d5b46a696cf8393dbf`
+* `6a62d301febb786c199cde987fe2db467ea46738`
 
 The replay accepts either reference in W2. It independently checks the
 six GNN owner digests as a group, so changing a file and updating W2 to

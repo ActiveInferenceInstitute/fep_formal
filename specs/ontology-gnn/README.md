@@ -127,21 +127,21 @@ for the files used in each comparison.
 | Source | Reviewed files and role |
 | --- | --- |
 | [Ontology snapshot](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/8ae7cd4bbf15c62954419ec55d04055c1d828956) | `ontology.source.json` supplies stable IDs, spellings, definitions and aliases. `ontology.json` exports the same term records. `GNN/declared-labels.json` records the reviewed vocabulary and `GNN/act_inf_ontology_terms.json` resolves labels. |
-| [GNN snapshot](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/7b484f20184d3bdba6939731cdf7239d17cd8002/src/gnn/ontology) | `act_inf_ontology_terms.json` declares labels. `ontology-pin.json` identifies the ontology revision used for the bundled `active_inference_ontology_terms.json`. |
-| [GNN at the FEP_Formal W2 revision](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/16188499178b1c6249eb16315900a8961108b850/src/gnn/ontology) | The same three files are byte-identical to those in the reviewed GNN snapshot. The [W2 custody pin](../gnn-bridge-w2-source-custody/source-pin.json) separately names the revision used for the existing bridge. |
+| [GNN snapshot](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/551b942263b2a745f3b5f7d5b46a696cf8393dbf/src/gnn/ontology) | `act_inf_ontology_terms.json` declares labels. `ontology-pin.json` identifies the ontology revision used for the bundled `active_inference_ontology_terms.json`. |
+| [GNN at the FEP_Formal W2 revision](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/551b942263b2a745f3b5f7d5b46a696cf8393dbf/src/gnn/ontology) | The same three files are byte-identical to those in the reviewed GNN snapshot. The [W2 custody pin](../gnn-bridge-w2-source-custody/source-pin.json) names this revision for the existing bridge. |
 
-The ontology export has 429 published term IDs. The two GNN snapshots
-bundle an [earlier ontology bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ad808b12d51ec990227d52c528f62db36dfd54bc/GNN/act_inf_ontology_terms.json).
-Of 64 declared labels, the reviewed ontology resolves 17 and the bundled
-bridge resolves 15. These counts describe the snapshots, independent of
+The ontology export has 429 published term IDs. The GNN snapshot pins ontology
+commit `8ae7cd4bbf15c62954419ec55d04055c1d828956` and bundles the published
+ontology bridge. Of 64 declared labels, both the reviewed ontology and the
+bundled bridge resolve 17. These counts describe the snapshots, independent of
 whether the two example documents use a label.
 
 - `term_id` is the stable ontology identifier. `term` preserves the exported spelling.
 - `gnn_labels` lists every declared label the reviewed ontology resolves to that ID.
 - `gnn_resolved` retains the labels both GNN copies also resolve to the same ID.
-- `LikelihoodMatrix` and `PriorOverHiddenStates` resolve only in the reviewed
-  ontology. Both sides already resolve `LikelihoodMapping` and `Prior` to
-  those respective IDs. The recorded annotations preserve their exact spelling.
+- `LikelihoodMatrix` and `PriorOverHiddenStates` resolve in both copies through
+  the *Likelihood Matrix* and *Prior over Hidden States* aliases, as do
+  `LikelihoodMapping` and `Prior`. The recorded annotations preserve their exact spelling.
 - Use `declared` to distinguish an unresolved label from one absent from
   the vocabulary. The declared `obo:ACTO_*` and `obo:TEMP_*` values are
   local placeholders. The crosswalk uses only published `term-*` IDs.
@@ -153,7 +153,7 @@ entries. Counts below are by variable.
 
 | Emitted model | Variables | Resolved by ontology | Resolved by both GNN copies | Outside declared vocabulary |
 | --- | ---: | ---: | ---: | ---: |
-| [Finite Boolean](../gnn-bridge-p1-finite-spike/gnn-input/FepLeanSymmetricBool.md) | 12 | 9 | 7 | 0 |
+| [Finite Boolean](../gnn-bridge-p1-finite-spike/gnn-input/FepLeanSymmetricBool.md) | 12 | 9 | 9 | 0 |
 | [Scalar continuous OU](../gnn-bridge-p4b-continuous-emission/gnn-input/FepLeanContinuousOU.md) | 9 | 1 | 1 | 6 |
 
 In the finite model `Habit`, `NextHiddenState` and `PolicyVector` are

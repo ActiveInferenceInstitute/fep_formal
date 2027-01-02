@@ -13,20 +13,20 @@
     },
     "gnn": {
       "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-      "commit": "7b484f20184d3bdba6939731cdf7239d17cd8002",
+      "commit": "551b942263b2a745f3b5f7d5b46a696cf8393dbf",
       "sha256": {
         "src/gnn/ontology/act_inf_ontology_terms.json": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
-        "src/gnn/ontology/ontology-pin.json": "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9",
-        "src/gnn/ontology/active_inference_ontology_terms.json": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0"
+        "src/gnn/ontology/ontology-pin.json": "44fe1db75850b821a63c1e6e76189410f994f4b0b1e651dc3d2118f1af62db06",
+        "src/gnn/ontology/active_inference_ontology_terms.json": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff"
       }
     },
     "gnn_w2": {
       "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-      "commit": "16188499178b1c6249eb16315900a8961108b850",
+      "commit": "551b942263b2a745f3b5f7d5b46a696cf8393dbf",
       "sha256": {
         "src/gnn/ontology/act_inf_ontology_terms.json": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
-        "src/gnn/ontology/ontology-pin.json": "9d2cae67664fb30a96f3ac7b36dd9ebb6be6ec6aab924fdeebc6ea25cc916cc9",
-        "src/gnn/ontology/active_inference_ontology_terms.json": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0"
+        "src/gnn/ontology/ontology-pin.json": "44fe1db75850b821a63c1e6e76189410f994f4b0b1e651dc3d2118f1af62db06",
+        "src/gnn/ontology/active_inference_ontology_terms.json": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff"
       }
     }
   },
@@ -254,7 +254,8 @@
         "PriorOverHiddenStates"
       ],
       "gnn_resolved": [
-        "Prior"
+        "Prior",
+        "PriorOverHiddenStates"
       ],
       "scope": "The Gaussian carrier recovers the declared prior covariance using the inverse-covariance convention."
     },
@@ -339,7 +340,8 @@
         "PriorOverHiddenStates"
       ],
       "gnn_resolved": [
-        "Prior"
+        "Prior",
+        "PriorOverHiddenStates"
       ],
       "scope": "The initial hidden-state law is a product of normalized factor priors."
     },
@@ -368,7 +370,8 @@
         "LikelihoodMatrix"
       ],
       "gnn_resolved": [
-        "LikelihoodMapping"
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
       ],
       "scope": "Multiplying normalized modality likelihoods conditional on the same state gives a normalized joint outcome law."
     },
@@ -413,7 +416,8 @@
         "LikelihoodMatrix"
       ],
       "gnn_resolved": [
-        "LikelihoodMapping"
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
       ],
       "scope": "Given discrete conformance and faithful target tables, A indexed by outcome then state recovers the denoted likelihood mass."
     },
@@ -444,7 +448,8 @@
         "PriorOverHiddenStates"
       ],
       "gnn_resolved": [
-        "Prior"
+        "Prior",
+        "PriorOverHiddenStates"
       ],
       "scope": "The D vector agrees with the initial state law under the discrete conformance and table fidelity hypotheses."
     },
@@ -953,7 +958,8 @@
         "LikelihoodMatrix"
       ],
       "gnn_resolved": [
-        "LikelihoodMapping"
+        "LikelihoodMapping",
+        "LikelihoodMatrix"
       ],
       "scope": "Under the stated finite-kernel and absolute-continuity assumptions, the likelihood density relative to the predictive law tilts the prior for almost every observation."
     },
@@ -1265,7 +1271,7 @@
     },
     "LikelihoodMatrix": {
       "ontology_term_id": "term-likelihood",
-      "gnn_term_id": null
+      "gnn_term_id": "term-likelihood"
     },
     "LikelihoodMatrixModality0": {
       "ontology_term_id": null,
@@ -1381,7 +1387,7 @@
     },
     "PriorOverHiddenStates": {
       "ontology_term_id": "term-prior",
-      "gnn_term_id": null
+      "gnn_term_id": "term-prior"
     },
     "PriorOverHiddenStatesFactor0": {
       "ontology_term_id": null,
@@ -1459,5 +1465,5 @@
       "t": "Time"
     }
   },
-  "gnn_ontology_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc"
+  "gnn_ontology_commit": "8ae7cd4bbf15c62954419ec55d04055c1d828956"
 }
