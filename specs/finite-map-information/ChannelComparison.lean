@@ -142,7 +142,7 @@ def asymmetric (copies : Nat) (positive : 0 < copies) : FiniteChannel [false, tr
   multiplicity x y := if x then copies else if y then 0 else 2 * copies
   denominator := 2 * copies
   denominator_pos := Nat.mul_pos (by decide) positive
-  row_sum x _ := by cases x <;> simp [total] <;> omega
+  row_sum x _ := by cases x <;> simp [total, Nat.two_mul]
 
 /-- The simulated table has four tickets per row, the target six. The source
 reveals the input and the target makes mistakes with positive probability. -/
