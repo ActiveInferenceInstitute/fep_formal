@@ -1,6 +1,6 @@
 {
   "fep_lean": {
-    "commit": "55fcef809789142ad87b1cbbef5edcbf238643d9",
+    "commit": "af622f118fada885e6b2c76a1348cba6f9a322f9",
     "owners": {
       "compat/fep-lean/pyproject.toml": "c64852d45abd54e9d2981b0ec2a47fe86f18656401d3c940fe961c06643ca5c6",
       "docs/design/gnn-bridge/bridge-contract.md": "8bfa57cb73f13b92e3874f81afefa7cce8f8d1ed4c41da532801bd9052c7a1c6",
@@ -17,7 +17,7 @@
       "src/fep_formal/bridge/certificates.py": "5808fb694951aeeee0398a8ecfe864b94618dc62f256403cc8143875cf19fcee",
       "src/fep_formal/bridge/cli.py": "f5052371034d6863bd9effbff364c0d13585345be0b4a29cf3b339dd97ac3b4c",
       "src/fep_formal/bridge/custody.py": "56f89c1e2d75af2b28d227dec01371fe8686322a9310701f50abbe0a36000fae",
-      "src/fep_formal/bridge/operations.py": "2aa3dc166e398c3f26df5d264b99f30f3ec2297739faa8e49078f763722c7428",
+      "src/fep_formal/bridge/operations.py": "f1d0f98fcebb328f0fa0cf2d7f2d75f855569d938a5a912d5fbce8de991309af",
       "src/fep_formal/catalogue/__init__.py": "8adb85af29296b38802dc7a593add98220966c4378481d21f8bab2a741c4c6f9",
       "src/fep_formal/catalogue/bodies/__init__.py": "05fb8d3ba5898df1ade0bb3279736b82e120a5211cac5da404f4d6eea5055c29",
       "src/fep_formal/catalogue/bodies/causal_blankets_interventions.py": "392a9cdc8fc401ca4b684f160049b1b48144dc59c986cbb2ad01760e9643bf99",
@@ -369,14 +369,14 @@
     }
   },
   "gnn": {
-    "commit": "129df468984f3177376a666112bd39432541de5b",
+    "commit": "551b942263b2a745f3b5f7d5b46a696cf8393dbf",
     "owners": {
       "docs/gnn/gnn_syntax.md": "25a35bb7a3dc62449f615033fd71ca32f2304b0ad9ca5b72aa09cbed858e28d7",
       "docs/other/fep_lean/bridge-contract.md": "66ca4b504afd2d25ffe57b2a3380aac9ac8dc8be0665f881cda1e6ad84a92916",
-      "pyproject.toml": "6e6c4299d6f03d494d484d357a9dd705534ffaa7c25cf0117cbb54f16c359900",
-      "src/gnn/main.py": "3bd3b0a0877b6d6d755de0e055a064adbda3951d954ae8295815f3b4b0a19bb6",
+      "pyproject.toml": "f54f4a0630a6f4fbd44dc397f16425f1ad6479a6ad04b5f0c00c84500eb24be5",
+      "src/gnn/main.py": "7ce1d371d34d86feebfd6ec5e43649c22169c0f6130fa618e11477e1426578f3",
       "src/gnn/pipeline/step_registry.py": "023c091b73a6a76a8d0344c40d1b33e8e03f79a8168171c655de7a3e71339144",
-      "uv.lock": "053c3b351019c39b53f987854f0bab3ffa476364f9c2e4c4990783bd76344291"
+      "uv.lock": "36bb9d1a7cb8d7ac46bee88e464050f6bc8f21dd8958003f3fb9b45dbffbca33"
     }
   },
   "schema_version": 1

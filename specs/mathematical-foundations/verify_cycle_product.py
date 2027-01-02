@@ -25,7 +25,7 @@ they do not change a topic or a scientific classification.
 """
 
 from fractions import Fraction
-from itertools import product
+from itertools import pairwise, product
 
 
 def circulant_cycle(size: int, clockwise: Fraction, counterclockwise: Fraction):
@@ -44,7 +44,7 @@ def circulant_cycle(size: int, clockwise: Fraction, counterclockwise: Fraction):
 
 def path_mass(kernel, initial, path) -> Fraction:
     mass = initial[path[0]]
-    for origin, destination in zip(path, path[1:]):
+    for origin, destination in pairwise(path):
         mass *= kernel[origin][destination]
     return mass
 
@@ -61,7 +61,7 @@ def step_sign(size: int, origin: int, destination: int):
 
 def net_clockwise_on(size: int, path):
     exponent = 0
-    for origin, destination in zip(path, path[1:]):
+    for origin, destination in pairwise(path):
         sign = step_sign(size, origin, destination)
         if sign is None:
             return None
@@ -141,9 +141,7 @@ def check_one_way(size: int) -> None:
     if path_mass(counterclockwise, point, backward) == 0:
         raise AssertionError("counterclockwise step should have forward mass")
     if path_mass(counterclockwise_adjoint, point, backward) != 0:
-        raise AssertionError(
-            "a one-way counterclockwise step must have adjoint mass 0"
-        )
+        raise AssertionError("a one-way counterclockwise step must have adjoint mass 0")
 
 
 def two_state_row(leave: Fraction, return_: Fraction):
@@ -177,14 +175,14 @@ def product_kernel(cycle, two):
 
 def product_mass(kernel, initial, path) -> Fraction:
     mass = initial[path[0]]
-    for origin, destination in zip(path, path[1:]):
+    for origin, destination in pairwise(path):
         mass *= kernel[origin, destination]
     return mass
 
 
 def product_exponent(path) -> int:
     exponent = 0
-    for (origin, _), (destination, _) in zip(path, path[1:]):
+    for (origin, _), (destination, _) in pairwise(path):
         if destination == (origin + 1) % 3:
             exponent += 1
         elif destination == (origin - 1) % 3:
@@ -274,7 +272,9 @@ def joint_initials(leave: Fraction, return_: Fraction):
         return law
 
     # Not a product: three atoms, still a probability.
-    mixed = {(cycle_state, bit): Fraction(0) for cycle_state in range(3) for bit in range(2)}
+    mixed = {
+        (cycle_state, bit): Fraction(0) for cycle_state in range(3) for bit in range(2)
+    }
     mixed[0, 0] = Fraction(1, 2)
     mixed[1, 1] = Fraction(1, 3)
     mixed[2, 0] = Fraction(1, 6)
@@ -296,7 +296,9 @@ def check_joint_one_way() -> None:
     two, _ = two_state_row(Fraction(1, 2), Fraction(1, 2))
     _, forward = product_kernel(cycle, two)
     _, adjoint = product_kernel(adjoint_cycle, two)
-    initial = {(cycle_state, bit): Fraction(0) for cycle_state in range(3) for bit in range(2)}
+    initial = {
+        (cycle_state, bit): Fraction(0) for cycle_state in range(3) for bit in range(2)
+    }
     initial[0, 0] = Fraction(1)
     step = ((0, 0), (1, 1))
     if product_mass(forward, initial, step) == 0:
@@ -325,9 +327,7 @@ def main() -> None:
                     continue
                 for initial in initial_grid(size):
                     for steps in (0, 1, 2):
-                        check_cycle(
-                            size, clockwise, counterclockwise, initial, steps
-                        )
+                        check_cycle(size, clockwise, counterclockwise, initial, steps)
                         cases += 1
     exits = (
         (Fraction(1, 5), Fraction(4, 5)),

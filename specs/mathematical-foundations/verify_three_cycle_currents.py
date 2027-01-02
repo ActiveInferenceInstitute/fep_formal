@@ -21,7 +21,7 @@ proof and they do not change a topic or a scientific classification.
 """
 
 from fractions import Fraction
-from itertools import product
+from itertools import pairwise, product
 
 
 def three_cycle(clockwise: Fraction, counterclockwise: Fraction):
@@ -40,14 +40,14 @@ def three_cycle(clockwise: Fraction, counterclockwise: Fraction):
 
 def path_mass(kernel, initial, path) -> Fraction:
     mass = initial[path[0]]
-    for origin, destination in zip(path, path[1:]):
+    for origin, destination in pairwise(path):
         mass *= kernel[origin][destination]
     return mass
 
 
 def current_exponent(path) -> int:
     exponent = 0
-    for origin, destination in zip(path, path[1:]):
+    for origin, destination in pairwise(path):
         if destination == (origin + 1) % 3:
             exponent += 1
         elif destination == (origin - 1) % 3:

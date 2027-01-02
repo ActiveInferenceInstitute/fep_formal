@@ -39,10 +39,7 @@ from math import lcm
 def _same_ratio(left: Fraction, right: Fraction) -> bool:
     if left <= 0 or right <= 0:
         raise AssertionError("log ratios must be positive", left, right)
-    return (
-        left.numerator * right.denominator
-        == left.denominator * right.numerator
-    )
+    return left.numerator * right.denominator == left.denominator * right.numerator
 
 
 def _cleared_power(terms, denominator: int) -> Fraction:
@@ -57,7 +54,7 @@ def _cleared_power(terms, denominator: int) -> Fraction:
         exponent = int(scaled)
         if exponent == 0 or ratio == 1:
             continue
-        product *= ratio ** exponent
+        product *= ratio**exponent
     return product
 
 
@@ -67,9 +64,7 @@ def log_sums_equal(left, right) -> bool:
     denominator = 1
     for coeff in coefficients:
         denominator = lcm(denominator, coeff.denominator)
-    return _cleared_power(left, denominator) == _cleared_power(
-        right, denominator
-    )
+    return _cleared_power(left, denominator) == _cleared_power(right, denominator)
 
 
 def _check_log_arithmetic() -> None:
@@ -154,15 +149,11 @@ def adjoint_kernel(kernel, law):
     for origin in range(3):
         row = []
         for destination in range(3):
-            row.append(
-                law[destination] * kernel[destination][origin] / law[origin]
-            )
+            row.append(law[destination] * kernel[destination][origin] / law[origin])
         adjoint.append(tuple(row))
     for destination in range(3):
         for origin in range(3):
-            from_formula = (
-                law[origin] * kernel[origin][destination] / law[destination]
-            )
+            from_formula = law[origin] * kernel[origin][destination] / law[destination]
             if adjoint[destination][origin] != from_formula:
                 raise AssertionError("adjoint index convention drifted")
     _row_stochastic(adjoint)
@@ -235,7 +226,7 @@ def _power_of(ratio: Fraction, base: Fraction):
     if base == 1:
         return None
     power = Fraction(1)
-    for exponent in range(0, 8):
+    for exponent in range(8):
         if power == ratio:
             return exponent
         power *= base
@@ -325,9 +316,7 @@ def check_kernel(kernel, expected_law=None):
     if is_zero != log_sums_equal(terms, []):
         raise AssertionError("zero test disagreed with itself")
     if is_zero != balanced:
-        raise AssertionError(
-            "production vanishes off detailed balance", law, kernel
-        )
+        raise AssertionError("production vanishes off detailed balance", law, kernel)
     if balanced and product != 1:
         raise AssertionError(product)
     if not balanced and product <= 1:
@@ -417,9 +406,7 @@ def main() -> None:
         nonlocal saw_equal_circulant, saw_unequal_circulant
         nonlocal saw_one_way_circulant, saw_nonuniform_balance
         key = tuple(
-            (entry.numerator, entry.denominator)
-            for row in kernel
-            for entry in row
+            (entry.numerator, entry.denominator) for row in kernel for entry in row
         )
         kind = check_kernel(kernel, expected_law)
         if kind is None or key in seen:

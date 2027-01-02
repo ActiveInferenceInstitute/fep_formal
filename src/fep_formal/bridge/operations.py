@@ -900,7 +900,7 @@ def verify_document(
 
 # The wheel can answer ontology queries offline. Seal the complete reviewed
 # snapshot in a rostered owner, independent of the model execution pins.
-_ONTOLOGY_SHA256 = "99af3689916780f1fb39f79794d1daa553ca7cf9fdb32cdf773b84e3be64d799"
+_ONTOLOGY_SHA256 = "608896b50853ef7f024e187c6e7134c1ca4c35639bc10e31b7c39913b2639420"
 
 
 def ontology_bindings(

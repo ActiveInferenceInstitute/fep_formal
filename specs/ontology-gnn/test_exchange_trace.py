@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from fep_formal.bridge import ontology_bindings
+
 HERE = Path(__file__).resolve().parent
 CLI = HERE / "exchange.py"
 
@@ -30,40 +32,33 @@ def run_review(*args: str, error: str | None = None) -> dict[str, Any]:
     return parsed
 
 
-def test_offline_lookup_keeps_the_execution_pin_and_the_adoption_distinct() -> None:
+def test_offline_lookup_compares_the_shared_execution_pin_to_the_exchange() -> None:
     result = run_review("--term-id", "term-policy", "--example", "overlap-asymmetric")
     source = result["sources"]
     assert source["external_owners_checked"] == 0
+    reviewed = "551b942263b2a745f3b5f7d5b46a696cf8393dbf"
     assert (
-        len(
-            {
-                source[k]
-                for k in (
-                    "gnn_crosswalk_revision",
-                    "gnn_execution_revision",
-                    "gnn_comparison_revision",
-                )
-            }
-        )
-        == 3
+        source["gnn_crosswalk_revision"] == source["gnn_execution_revision"] == reviewed
     )
-    vocabulary = result["vocabulary"]
     assert (
-        vocabulary["declared"],
-        vocabulary["reviewed_resolved"],
-        vocabulary["comparison_resolved"],
-    ) == (64, 15, 17)
-    assert {
-        label: (
-            row["reviewed_gnn"],
-            row["comparison_gnn"],
-            [(x["model"], x["variable"]) for x in row["variables"]],
-        )
-        for label, row in vocabulary["changes"].items()
-    } == {
-        "LikelihoodMatrix": (None, "term-likelihood", [("finite", "A")]),
-        "PriorOverHiddenStates": (None, "term-prior", [("finite", "D")]),
+        source["gnn_comparison_revision"] == "92f9ce9159c9702a7d7019c8a560ac70a32dbad3"
+    )
+    assert result["vocabulary"] == {
+        "declared": 64,
+        "reviewed_resolved": 17,
+        "comparison_resolved": 17,
+        "changes": {},
     }
+    for label, variable, target in (
+        ("LikelihoodMatrix", "A", "term-likelihood"),
+        ("PriorOverHiddenStates", "D", "term-prior"),
+    ):
+        lookup = ontology_bindings(label=label)
+        assert lookup["annotations"] == [
+            {"model": "finite", "variable": variable, "label": label}
+        ]
+        row = lookup["labels"][label]
+        assert row["gnn_term_id"] == row["ontology_term_id"] == target
     assert result["certificates"] == 112 and len(result["examples"]) == 8
     assert result["example"]["reports"][1] == {
         "mass": "13/24",
